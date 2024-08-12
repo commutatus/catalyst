@@ -80,6 +80,31 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   });
 });
 
+
+$(document).on('click', '[data-behaviour="redirect-with-drawer"]', function(e) {
+  e.preventDefault();
+  var request_url = "/admin/students/1";
+  $.ajax(request_url, {
+    type: "GET",
+    success: function (data) {
+      console.log(data)
+      $('.cm-drawer.show-as-drawer').removeClass('hidden')
+      $('.cm-drawer.show-as-drawer .cm-drawer__container').html(data)
+      $('[data-behaviour="show-drawer-redirect"]').attr('href', request_url)
+    },
+    error: function (jqxhr, textStatus, errorThrown) {
+      alert("Something went wrong. Please try again later.\n" + errorThrown);
+    },
+  });
+})
+  
+$(document).on('click', '[data-behaviour="show-drawer-close"]', function(e) {
+  e.preventDefault();
+  $('.cm-drawer.show-as-drawer').addClass('hidden')
+  $('.cm-drawer.show-as-drawer .cm-drawer__container').html('')
+})
+
+
 function apply_response_to_field(response) {
   $.each(response["fields"], function (key, value) {
     switch (value["target_type"]) {
@@ -148,3 +173,10 @@ var replaceAccordionTitle = function (element) {
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
 };
+
+
+$(document).on('click', '.menu-item:has(.menu-sub-list)', function(event) {
+  event.stopPropagation();
+  const subMenu = this.querySelector('.menu-sub-list');
+  subMenu.classList.toggle('is-visible');
+});

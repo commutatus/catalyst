@@ -112,8 +112,11 @@ module CmAdmin
             concat input_field_for_column(form_obj, field)
           else
             concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
+              drawer_action = field.drawer_action
               if field.label
                 concat form_obj.label field.label, field.label, class: 'field-label'
+                concat tag.span('&nbsp;'.html_safe)
+                concat link_to drawer_action[:label], cm_admin.send("constant_show_path", 1), data: { behaviour: 'redirect-with-drawer', id: 1 }, class: 'drawer-btn link-primary ml-2' if drawer_action.present?
                 concat tag.br
               end
               concat input_field_for_column(form_obj, field)
@@ -158,6 +161,7 @@ module CmAdmin
           concat split_form_into_section(resource, form_obj, entities)
           concat tag.br
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
+
         end
       end
 

@@ -108,3 +108,27 @@
     }
   }
 }
+
+
+.form-drawer {
+  .cm-drawer {
+    display: flex;
+    justify-content: flex-end;
+    &__actions {
+      display: flex;
+      flex-direction: column;
+      margin: 16px;
+    }
+    &__container {
+      width: 624px;
+      [class^="col-"] {
+        width: 100% !important;
+      }
+      .show-page__inner {
+        height: calc(100vh - 126px);
+      }
+    }
+
+    
+  }
+}
