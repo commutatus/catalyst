@@ -6,15 +6,14 @@ module CmAdmin
       include Pagy::Frontend
 
       def navigation_links(navigation_type)
-        sidebar = CmAdmin.config.sidebar
-        quick_links_content(navigation_type, sidebar)
+        quick_links_content(navigation_type, CmAdmin.config.sidebar)
       end
 
       private
 
       def sub_menu_link(sub_item, sidebar_item)
         if policy([:cm_admin, sidebar_item[:model].name.demodulize.classify.constantize]).send(sub_item[:method] + '?')
-          sub_path = CmAdmin::Engine.mount_path + '/' + (sub_item[:method].underscore == 'index' ? sidebar_item[:model].name.demodulize.underscore.pluralize : sub_item[:method].underscore)
+          sub_path = CmAdmin::Engine.mount_path + '/' + (sub_item[:method].underscore == 'index' ? sidebar_item[:model].name.demodulize.underscore.pluralize : sub_item[:method])
           content_tag(:a, href: sub_path || nil) do
             content_tag(:div, class: 'menu-sub-item') do
               sub_link_content = content_tag(:i, '', class: "sub-menu-icon #{sub_item[:icon]}")
@@ -28,19 +27,14 @@ module CmAdmin
         CmAdmin.config.cm_admin_models.map do |model|
           next unless model.is_visible_on_sidebar
           sidebar_item = sidebar.find { |item| item[:model].name.demodulize.underscore.downcase == model.model_name.underscore }
-          check_sidebar = sidebar_item && sidebar_item[:include].present?
 
-          permission_check = []
-          if check_sidebar
-            permission_check = sidebar_item[:include].map do |sub_item|
-              policy([:cm_admin, sidebar_item[:model].name.demodulize.classify.constantize]).send(sub_item[:method] + '?')
-            end
-          end
+          permission_check = sidebar_item&.dig(:include)&.map do |sub_item|
+            policy([:cm_admin, sidebar_item[:model].name.demodulize.classify.constantize]).send("#{sub_item[:method]}?")
+          end || []
 
-          has_permission = permission_check.any?
-          path = has_permission ? nil : CmAdmin::Engine.mount_path + '/' + model.name.underscore.pluralize
+          path = permission_check.any? ? nil : "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
 
-          if policy([:cm_admin, model.name.classify.constantize]).index? || has_permission
+          if policy([:cm_admin, model.name.classify.constantize]).index? || permission_check.any?
             if navigation_type == 'sidebar'
               content_tag(:a, href: path) do
                 content_tag(:div, class: 'menu-item') do
@@ -69,11 +63,9 @@ module CmAdmin
 
       def generate_sub_menu(sidebar_item)
         return ''.html_safe unless sidebar_item && sidebar_item[:include].present?
-
         sub_menu = sidebar_item[:include].map do |sub_item|
           sub_menu_link(sub_item, sidebar_item)
         end.join.html_safe
-
         content_tag(:div, sub_menu, class: 'menu-sub-list')
       end
     end
