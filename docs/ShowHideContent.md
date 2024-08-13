@@ -2,7 +2,7 @@
 
 This module provides methods for hiding form sections and fields with HTML attributes.
 
-## Method: Using HTML Attributes and JavaScript for Form Section
+## Method 1: Using HTML Attributes and JavaScript for Form Section
 
 ### Ruby: Form Section Definition
 
@@ -15,8 +15,6 @@ cm_section 'Private Van', html_attrs: { "data-behaviour" => "private_van-section
   form_field :transport_vehicle_in_charge_phone, input_type: :integer, label: 'Vehicle In Charge Phone'
 end
 ```
-
-### JavaScript: Visibility Toggle
 
 This JavaScript code manages the visibility of the "Private Van" section based on a condition.
 
@@ -40,3 +38,27 @@ function handleTransportTypeChange(event) {
   }
 }
 ```
+
+## Method 2: Using `display_if` Attribute for Form Section
+This Ruby code snippet defines a form section for "Private Van" with several fields.
+
+### Ruby: Form Section Definition
+
+```ruby
+cm_section 'Private Van', display_if:->(trip){trip.transport_type== "private_van" } do
+  form_field :transport_vehicle_number, input_type: :string, label: 'Vehicle Number'
+  form_field :transport_vehicle_in_charge, input_type: :string, label: 'Vehicle In Charge'
+  form_field :transport_vehicle_in_charge_phone, input_type: :integer, label: 'Vehicle In Charge Phone'
+end
+```
+
+### Ruby: Form Field Definition
+
+```ruby
+form_field :transport_vehicle_number, input_type: :single_select,collection: :mode_of_transport, display_if:->(trip){
+  trip.transport_type=="private_van" }
+```
+
+
+
+💡Note: The `display_if` attribute is used to conditionally display the section based on the value of `trip.transport_type`. It doesn't updated in real time like the JavaScript method.
