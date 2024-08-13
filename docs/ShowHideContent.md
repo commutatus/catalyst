@@ -1,4 +1,4 @@
-# Hide or Show Section Module
+# Hide or Show Section and Fields 🦹
 
 This module provides methods for hiding form sections and fields with HTML attributes.
 
