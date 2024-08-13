@@ -5,10 +5,12 @@
   - if @action.partial
     == render @action.partial
   - else
+    - unless @alerts.empty?
+      == render 'cm_admin/main/alert_card'
     - @model.available_fields[:show].each do |entity|
       .row
-        - if entity.class == CmAdmin::Models::Row
+        - if entity.is_a?(CmAdmin::Models::Row)
           - entity.sections.each do |section|
             = render partial: 'cm_admin/main/show_section', locals: { section: section }
-        - elsif entity.class == CmAdmin::Models::Section
+        - elsif entity.is_a?(CmAdmin::Models::Section)
           = render partial: 'cm_admin/main/show_section', locals: { section: entity }

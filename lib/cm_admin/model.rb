@@ -29,7 +29,7 @@ module CmAdmin
     include CmAdmin::Engine.routes.url_helpers
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
-                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name
+                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name, :alerts
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -44,6 +44,7 @@ module CmAdmin
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: []}
       @params = nil
+      @alerts = nil
       @filters ||= []
       instance_eval(&block) if block_given?
       actions unless @actions_set
@@ -74,6 +75,11 @@ module CmAdmin
         end
         return @ar_object
       end
+    end
+
+
+    def add_alert(alerts = [])
+      @alerts = alerts
     end
 
     # Insert into actions according to config block
