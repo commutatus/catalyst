@@ -112,11 +112,11 @@ module CmAdmin
             concat input_field_for_column(form_obj, field)
           else
             concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
-              drawer_action = field.drawer_action
+              drawer = field.drawer
               if field.label
                 concat form_obj.label field.label, field.label, class: 'field-label'
                 concat tag.span('&nbsp;'.html_safe)
-                concat link_to drawer_action[:label], cm_admin.send("constant_show_path", 1), data: { behaviour: 'redirect-with-drawer', id: 1 }, class: 'drawer-btn link-primary ml-2' if drawer_action.present?
+                concat link_to drawer[:label],"#", data: { behaviour: 'redirect-with-drawer', path: cm_admin.send("#{drawer[:action_name]}_path")  }, class: 'drawer-btn link-primary ml-2' if drawer.present?
                 concat tag.br
               end
               concat input_field_for_column(form_obj, field)

@@ -83,7 +83,7 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
 
 $(document).on('click', '[data-behaviour="redirect-with-drawer"]', function(e) {
   e.preventDefault();
-  var request_url = "/admin/students/1";
+  var request_url = $(this).data('path')
   $.ajax(request_url, {
     type: "GET",
     success: function (data) {
