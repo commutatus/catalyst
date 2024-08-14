@@ -14,10 +14,10 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   $("." + form_class + " select.required").each(function () {
     $(this).removeClass("is-invalid");
-    const value = Array.isArray($(this).val())
+    const selected_value = Array.isArray($(this).val())
       ? $(this).val()
       : $(this).val().trim();
-    if (value.length === 0) {
+    if (selected_value.length === 0) {
       $(this).parent().find("select").addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
