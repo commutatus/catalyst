@@ -9,7 +9,7 @@ This module provides methods for hiding form sections and fields with HTML attri
 Define the html_attrs attribute in a section / field to add custom HTML attributes.
 
 ```ruby
-cm_section 'Private Van', html_attrs: { "data-behaviour" : "private_van-section"} do
+cm_section 'Private Van', html_attrs: { "data-behaviour": "private_van-section"} do
   form_field :transport_vehicle_number, input_type: :string, label: 'Vehicle Number'
   form_field :transport_vehicle_in_charge, input_type: :string, label: 'Vehicle In Charge'
   form_field :transport_vehicle_in_charge_phone, input_type: :integer, label: 'Vehicle In Charge Phone'
@@ -17,6 +17,8 @@ end
 ```
 
 The below JavaScript code manages the visibility of the "Private Van" section based on a condition.
+
+**Location**: Define this JavaScript function in your application's JavaScript file.
 
 ```javascript
 $(document).on("turbo:load", function() {
