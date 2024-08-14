@@ -1,18 +1,24 @@
-# Population of drop-downs using Ajax 🅰️
+# Lisiting of Select Two using Ajax 🅰️
 
 ## Method 1: Using Ajax URL for Form Field
 
 This method demonstrates how to create a form field with a single select input that uses an Ajax URL to fetch data.
 
-### Form Field Definition
+### Adding Ajax URL Parameter
+
+The below form field creates a single select input for optional languages. It uses an Ajax URL to fetch the language options dynamically.
 
 ```ruby
 form_field :optional_language_id, input_type: :single_select, label: 'Optional Language', ajax_url: :fetch_optional_language
 ```
 
-This form field creates a single select input for optional languages. It uses an Ajax URL to fetch the language options dynamically.
 
 ### Custom Action for Fetching Data
+
+This custom action retrieves data from the database and returns it as a JSON response. Example below, is specifically designed to fetch optional language data based on a search parameter.
+
+**Location**: Define this custom action in the index section of your configuration.
+
 
 ```ruby
 custom_action name: 'fetch_optional_language', route_type: :collection, verb: 'get', path: '/fetch_optional_languages',
@@ -31,7 +37,7 @@ This custom action is used to fetch optional languages based on a search paramet
 
 This method shows how to create a form field with custom HTML attributes and use JavaScript to implement the select functionality.
 
-### Form Field Definition
+### Adding Custom HTML Attributes
 
 ```ruby
 form_field :optional_language_id, input_type: :single_select, label: 'Optional Language', html_attrs: { 'data-behaviour': 'optional_language-select' }
@@ -43,7 +49,7 @@ This form field creates a single select input for optional languages with a cust
 
 ### Custom Action for Fetching Data
 
-Objective: This custom action retrieves data from the database and returns it as a JSON response. Example below, is specifically designed to fetch optional language data based on a search parameter.
+This custom action retrieves data from the database and returns it as a JSON response. Example below, is specifically designed to fetch optional language data based on a search parameter.
 
 **Location**: Define this custom action in the index section of your configuration.
 
