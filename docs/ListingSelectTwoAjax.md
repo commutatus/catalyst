@@ -39,7 +39,31 @@ form_field :optional_language_id, input_type: :single_select, label: 'Optional L
 
 This form field creates a single select input for optional languages with a custom data attribute for JavaScript targeting.
 
+
+
+### Custom Action for Fetching Data
+
+Objective: This custom action retrieves data from the database and returns it as a JSON response. Example below, is specifically designed to fetch optional language data based on a search parameter.
+
+**Location**: Define this custom action in the index section of your configuration.
+
+
+```ruby
+custom_action name: 'fetch_optional_language', route_type: :collection, verb: 'get', path: '/fetch_optional_languages',
+display_type: :route do
+  @optional_language = ::Constant.search_constant_by_name(params[:search],"optional_language")
+  {
+    results: @optional_language.map { |language| { id: language.id, text: language.name.titleize } },
+    pagination: { more: false }
+  }
+end
+```
+
 ### JavaScript Function for Select2 Implementation
+
+This JavaScript function initializes a Select2 dropdown for the optional language select field. It configures Ajax loading of options, result processing, and pagination. We can also pass additional parameters to the server using the `data` attribute.
+
+**Location**: Define this JavaScript function in your application's JavaScript file.
 
 ```javascript
 function selectTwoAjaxCaller(){
