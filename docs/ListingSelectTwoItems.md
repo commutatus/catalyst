@@ -48,7 +48,7 @@ This custom action is designed to fetch transport type data from the database an
 
 ```ruby
 custom_action name: 'transport_type',  route_type: :collection, verb: 'get', path: '/transport_type', display_type: :route do
-transport_type = Constant.where(type:"transport_type").all.map { |item| [item.full_name, item.id] }
+transport_type = Constant.where(type: :transport_type).all.map { |item| [item.full_name, item.id] }
   {
     fields: [
       {

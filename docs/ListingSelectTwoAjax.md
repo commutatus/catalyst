@@ -1,4 +1,4 @@
-# Lisiting of Select Two using Ajax 🅰️
+# Population of drop-downs using Ajax 🅰️
 
 ## Method 1: Using Ajax URL for Form Field
 
