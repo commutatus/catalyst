@@ -26,7 +26,7 @@ Install the gem
 
 ## Documentation
 
-You can find more detailed documentation [here](https://github.com/commutatus/cm-admin/wiki)
+You can find more detailed documentation [here](https://docs.cm-admin.commutatus.com/)
 
 ## Demo
 
