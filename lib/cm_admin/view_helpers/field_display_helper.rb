@@ -3,7 +3,8 @@ module CmAdmin
     module FieldDisplayHelper
       def show_field(ar_object, field)
         return unless field.display_if.call(ar_object)
-        content_tag(:div, class: "card-info") do
+
+        content_tag(:div, class: 'card-info') do
           concat show_field_label(ar_object, field) if field.label
           concat value_with_prefix_and_suffix(ar_object, field)
         end
@@ -16,7 +17,7 @@ module CmAdmin
               next unless field.display_if.call(ar_object)
 
               content_tag(:div, class: "col-#{col_size}") do
-                content_tag(:div, class: "card-info") do
+                content_tag(:div, class: 'card-info') do
                   concat show_field_label(ar_object, field) if field.label
                   concat value_with_prefix_and_suffix(ar_object, field)
                 end
@@ -27,10 +28,10 @@ module CmAdmin
       end
 
       def show_field_label(ar_object, field)
-        content_tag(:div, class: "card-info__label") do
+        content_tag(:div, class: 'card-info__label') do
           field_label = if field.label.present?
                           field.label.to_s
-                        elsif field.association_type.to_s == "polymorphic"
+                        elsif field.association_type.to_s == 'polymorphic'
                           ar_object.send(field.association_name).class.to_s.titleize
                         else
                           field.field_name.to_s.titleize
@@ -41,7 +42,7 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: "card-info__description") do
+        content_tag(:div, class: 'card-info__description') do
           concat field.prefix
           concat value
           concat field.suffix
@@ -57,12 +58,12 @@ module CmAdmin
         when :string
           ar_object.send(field.field_name).to_s
         when :datetime
-          self.extend LocalTimeHelper
-          local_time(ar_object.send(field.field_name).strftime(field.format || "%d/%m/%Y").to_s) if ar_object.send(field.field_name)
+          extend LocalTimeHelper
+          local_time(ar_object.send(field.field_name).strftime(field.format || '%d/%m/%Y').to_s) if ar_object.send(field.field_name)
         when :date
           return unless ar_object.send(field.field_name)
 
-          self.extend LocalTimeHelper
+          extend LocalTimeHelper
           local_date(ar_object.send(field.field_name), (field.format || '%B %e, %Y'))
         when :text
           ar_object.send(field.field_name)
@@ -75,11 +76,7 @@ module CmAdmin
         when :custom
           send(field.helper_method, ar_object, field.field_name)
         when :link
-          if field.custom_link
-            link = field.custom_link
-          else
-            link = ar_object.send(field.field_name)
-          end
+          link = field.custom_link || ar_object.send(field.field_name)
           content_tag :a, href: link do
             ar_object.send(field.field_name).to_s
           end
@@ -118,10 +115,8 @@ module CmAdmin
             association_name = ar_object.send(field.association_name).class.to_s.underscore
             field_name = find_field_name(field, association_name)
             link_to ar_object.send(field.association_name).send(field_name), cm_admin.send("#{association_name}_show_path", ar_object.send(field.association_name))
-          elsif ['belongs_to', 'has_one'].include? field.association_type.to_s
-            if ar_object.send(field.association_name)
-              link_to ar_object.send(field.association_name).send(field.field_name), cm_admin.send("#{field.association_name}_show_path", ar_object.send(field.association_name))
-            end
+          elsif %w[belongs_to has_one].include? field.association_type.to_s
+            link_to ar_object.send(field.association_name).send(field.field_name), cm_admin.send("#{field.association_name}_show_path", ar_object.send(field.association_name)) if ar_object.send(field.association_name)
           end
         end
       end
@@ -137,20 +132,20 @@ module CmAdmin
       end
 
       def show_attachment_value(ar_object, field)
-        if ar_object.send(field.field_name).attached?
-          if has_one_image_attached?(ar_object, field)
-            content_tag :a, href: ar_object.send(field.field_name).url do
-              ar_object.send(field.field_name).filename.to_s
-            end
-          elsif has_many_image_attached?(ar_object, field)
-            ar_object.send(field.field_name).map do |asset|
-              content_tag(:div) do
-                content_tag :a, href: asset.url do
-                  asset.filename.to_s
-                end
-              end
-            end.join("\n").html_safe
+        return unless ar_object.send(field.field_name).attached?
+
+        if has_one_image_attached?(ar_object, field)
+          content_tag :a, href: ar_object.send(field.field_name).url do
+            ar_object.send(field.field_name).filename.to_s
           end
+        elsif has_many_image_attached?(ar_object, field)
+          ar_object.send(field.field_name).map do |asset|
+            content_tag(:div) do
+              content_tag :a, href: asset.url do
+                asset.filename.to_s
+              end
+            end
+          end.join("\n").html_safe
         end
       end
 

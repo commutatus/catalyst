@@ -6,7 +6,7 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-                    :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text
+                    :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text, :alerts
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text switch custom_single_select checkbox_group
@@ -20,17 +20,18 @@ module CmAdmin
           send("#{key}=", value)
         end
         set_default_placeholder
-        self.display_if = lambda { |arg| return true } if display_if.nil?
+        self.display_if = ->(arg) { true } if display_if.nil?
         raise ArgumentError, "Kindly select a valid input type like #{VALID_INPUT_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{self.input_type} for form field #{field_name}" unless VALID_INPUT_TYPES.include?(self.input_type.to_sym)
       end
 
       def set_default_values
-        self.disabled = lambda { |arg| return false } if display_if.nil?
-        self.label = self.field_name.to_s.titleize
+        self.disabled = ->(arg) { false } if display_if.nil?
+        self.label = field_name.to_s.titleize
         self.input_type = :string
         self.html_attrs = {}
         self.target = {}
         self.col_size = nil
+        self.alerts = []
       end
 
       def set_default_placeholder
@@ -42,6 +43,10 @@ module CmAdmin
                            else
                              "Enter #{humanized_field_value(field_name)}"
                            end
+      end
+
+      def alert_box(alert = [])
+        @alerts << alert
       end
     end
   end

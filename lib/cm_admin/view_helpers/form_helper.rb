@@ -65,6 +65,8 @@ module CmAdmin
 
       def create_sections(resource, form_obj, section)
         content_tag :div, class: 'col form-container' do
+          puts "section.alerts: #{section.alerts}"
+          concat render partial: '/cm_admin/main/alert_card', locals: { alerts:  section.alerts } if section.alerts.any?
           concat content_tag(:p, section.section_name, class: 'form-title') unless section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end

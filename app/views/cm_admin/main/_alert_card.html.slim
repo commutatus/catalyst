@@ -1,14 +1,4 @@
-.alert-card.alert-danger
-  .flex-container
-    .icon-column
-      .alert-title
-        i.fa.fa-triangle-exclamation
-    .content-column
-      .alert-wrapper 
-        .alert-heading
-          h6 Alert
-        .alert-message
-          ul
-            - @alerts.each do |alert|
-                li = alert
-            
+- alerts.each do |alert|
+  .alert.alert-danger role="alert"
+    h4.alert-heading = alert.alerts[1]
+    p = alert.alerts[2]
