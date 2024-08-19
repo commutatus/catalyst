@@ -57,7 +57,7 @@ This custom action retrieves data from the database and returns it as a JSON res
 ```ruby
 custom_action name: 'fetch_optional_language', route_type: :collection, verb: 'get', path: '/fetch_optional_languages',
 display_type: :route do
-  @optional_language = ::Constant.search_constant_by_name(params[:search],"optional_language")
+  @optional_language = ::Constant.search_constant(params[:search], params[:class],"optional_language")
   {
     results: @optional_language.map { |language| { id: language.id, text: language.name.titleize } },
     pagination: { more: false }
@@ -83,17 +83,14 @@ function selectTwoAjaxCaller(){
             data: function (params) {
                 return {
                     search: params.term,
+                    class: 12
                 };
             },
             processResults: function (data, params) {
                 return {
-                    results: data.results,
-                    pagination: {
-                        more: data.length === 10
-                    }
+                    results: data.results
                 };
             },
-            cache: true
         },
         minimumInputLength: 0,
     });
