@@ -106,7 +106,11 @@ module CmAdmin
 
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
-        is_required = form_obj.object._validators[field.field_name].map(&:kind).include?(:presence)
+
+        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
+          association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
+        end
+        is_required = form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present?
 
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
           if field.input_type.eql?(:hidden)
