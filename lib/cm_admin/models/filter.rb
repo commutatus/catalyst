@@ -92,7 +92,7 @@ module CmAdmin
               }
               sql = ''
               query_variables.each.with_index do |column, i|
-                sql.concat("#{column} ILIKE ?")
+                sql.concat("#{column}::TEXT ILIKE ?")
                 sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
               end
 
