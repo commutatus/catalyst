@@ -107,7 +107,7 @@ module CmAdmin
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
 
-        is_required = check_field_required?(form_obj, field)
+        is_required = is_field_presence_validated?(form_obj, field)
 
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
           if field.input_type.eql?(:hidden)
@@ -175,7 +175,7 @@ module CmAdmin
         url + '?' + query_params.to_query unless query_params.empty?
       end
 
-      def check_field_required?(form_obj, field)
+      def is_field_presence_validated?(form_obj, field)
         associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
           association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
         end
