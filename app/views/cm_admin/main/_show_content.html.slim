@@ -2,11 +2,11 @@
   == render 'cm_admin/main/top_navbar'
   == render 'cm_admin/main/tabs', via_xhr: defined?(via_xhr) ? via_xhr : false
 .show-page__inner
+  -unless @alert.empty?
+    == create_alerts(@alert)
   - if @action.partial
     == render @action.partial
   - else
-    - unless @alerts.empty?
-      == render 'cm_admin/main/alert_card'
     - @model.available_fields[:show].each do |entity|
       .row
         - if entity.is_a?(CmAdmin::Models::Row)

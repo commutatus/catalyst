@@ -10,11 +10,11 @@ module CmAdmin
       end
 
       def show_rows(ar_object, rows, col_size: 3)
+        concat create_alerts(ar_object.alerts)
         rows.map do |row|
           content_tag(:div, class: 'row') do
             row.row_fields.map do |field|
               next unless field.display_if.call(ar_object)
-
               content_tag(:div, class: "col-#{col_size}") do
                 content_tag(:div, class: "card-info") do
                   concat show_field_label(ar_object, field) if field.label
@@ -25,6 +25,15 @@ module CmAdmin
           end
         end.join.html_safe
       end
+
+      def create_alerts(alert)
+        alert.map do |alert|
+          content_tag(:div, class: "alert alert-#{alert.message_type}") do
+          concat content_tag(:strong, alert.message_header)
+          concat content_tag(:p, alert.message_body)
+         end
+       end.join.html_safe
+     end
 
       def show_field_label(ar_object, field)
         content_tag(:div, class: "card-info__label") do

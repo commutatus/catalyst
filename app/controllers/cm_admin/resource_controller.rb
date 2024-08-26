@@ -32,11 +32,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
       scoped_model = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
-      @alerts = @model.alerts.map do |alert|
-        value = @ar_object.send(alert)
-        value if value.present?
-      end.compact
-
+      @alert = @model.alerts
       resource_identifier
       respond_to do |format|
         if request.xhr?
