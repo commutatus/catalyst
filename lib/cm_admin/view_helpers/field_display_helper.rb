@@ -29,7 +29,7 @@ module CmAdmin
       end
 
       def create_alerts(alerts)
-        icon_info = { 'success' => 'check-circle', 'error' => 'times-circle', 'info' => 'info-circle' }
+        icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation', 'info' => 'info-circle' }
         render partial: 'cm_admin/main/alert_banner', locals: { alerts: alerts, icon: icon_info }
       end
 
