@@ -3,7 +3,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   var submit = [];
   var form_class = $(this).data("form-class");
   $(
-    "." + form_class + " input.required, ." + form_class + " textarea.required"
+    "." + form_class + " input.required, ." + form_class + " textarea.required",
   ).each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).val().trim().length === 0) {
@@ -14,7 +14,11 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   $("." + form_class + " select.required").each(function () {
     $(this).removeClass("is-invalid");
-    if ($(this).val().trim().length === 0) {
+    let selected_value = $(this).val();
+    if (!Array.isArray(selected_value)) {
+      selected_value = selected_value.trim();
+    }
+    if (selected_value.length === 0) {
       $(this).parent().find("select").addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
