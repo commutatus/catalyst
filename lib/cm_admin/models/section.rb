@@ -34,7 +34,7 @@ module CmAdmin
         end
       end
 
-      def alert_box(input_message = {}, display_if: nil, html_attrs: {})
+      def alert_box(input_message, display_if: nil, html_attrs: {})
         message = input_message.first if input_message.is_a?(Array)
         message_header = message[:header]
         message_body = message[:body]

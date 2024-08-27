@@ -44,10 +44,6 @@ module CmAdmin
                              "Enter #{humanized_field_value(field_name)}"
                            end
       end
-
-      def alert_box(alert = [])
-        @alerts << alert
-      end
     end
   end
 end

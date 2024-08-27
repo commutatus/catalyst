@@ -3,7 +3,7 @@
   == render 'cm_admin/main/tabs', via_xhr: defined?(via_xhr) ? via_xhr : false
 .show-page__inner
   -unless @alert.empty?
-    == create_alerts(@alert)
+    == create_alerts(@alert,@ar_object)
   - if @action.partial
     == render @action.partial
   - else

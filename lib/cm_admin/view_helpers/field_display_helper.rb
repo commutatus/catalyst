@@ -2,7 +2,7 @@ module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
       def show_field(ar_object, field)
-        return create_alerts([field]) if field.is_a?(CmAdmin::Models::Alert)
+        return create_alerts([field], ar_object) if field.is_a?(CmAdmin::Models::Alert)
         return unless field.display_if.call(ar_object)
 
         content_tag(:div, class: 'card-info') do
@@ -28,9 +28,15 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def create_alerts(alerts)
-        icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation', 'info' => 'info-circle' }
-        render partial: 'cm_admin/main/alert_banner', locals: { alerts: alerts, icon: icon_info }
+      def create_alerts(alerts, ar_object)
+        alerts.map do |alert|
+          next unless alert.display_if.call(ar_object)
+
+          icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation' }
+          icon_class = icon_info.fetch(alert.message_type, 'circle-info')
+          html_attrs = alert.html_attrs.to_h.map { |k, v| "#{k}='#{v}'" }.join(' ')
+          render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class, html_attrs: html_attrs }
+        end.join.html_safe
       end
 
       def show_field_label(ar_object, field)
