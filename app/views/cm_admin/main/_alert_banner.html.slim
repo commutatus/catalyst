@@ -1,0 +1,10 @@
+- alerts.each do |alert|
+  - icon_class = icon.fetch(alert.message_type, "circle-info")
+  .alert class="alert-#{alert.message_type}"
+    .d-flex.justify-content-between.align-items-center
+      .d-flex.justify-content-between.align-items-start.h-100
+        i.fa class="fas fa-#{icon_class} fs-5.ms-2"
+      .d-flex.justify-content-between.align-items-center
+        .ms-3
+          strong= alert.message_header
+          p= alert.message_body

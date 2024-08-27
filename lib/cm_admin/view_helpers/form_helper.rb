@@ -108,6 +108,8 @@ module CmAdmin
 
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
+        return create_alerts([field]) if field.is_a?(CmAdmin::Models::Alert)
+
         is_required = form_obj.object._validators[field.field_name].map(&:kind).include?(:presence)
 
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do

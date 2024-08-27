@@ -45,8 +45,8 @@ module CmAdmin
       @available_tabs ||= []
       @available_fields ||= { index: [], show: [], edit: [], new: [] }
       @params = nil
-      @alerts = []
       @filters ||= []
+      @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -76,10 +76,6 @@ module CmAdmin
         return @ar_object, @associated_model, @associated_ar_object
       end
       @ar_object
-    end
-
-    def alert_box(alerts = [])
-      @alerts << alerts
     end
 
     # Insert into actions according to config block
@@ -116,6 +112,16 @@ module CmAdmin
 
     def table_name
       @display_name.present? ? @display_name : @ar_model.table_name
+    end
+
+    # Input is like alert_box << [header: 'Route Check', message: 'Route check', type: 'warning']
+
+    def alert_box(input_message = {}, display_if: nil, html_attrs: {})
+      message = input_message.first if input_message.is_a?(Array)
+      message_header = message[:header]
+      message_body = message[:body]
+      message_type = message[:type]
+      @alerts << CmAdmin::Models::Alert.new(message_header, message_body, message_type, display_if: display_if, html_attrs: html_attrs)
     end
 
     def model_name
