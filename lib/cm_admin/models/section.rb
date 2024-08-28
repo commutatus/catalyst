@@ -7,7 +7,7 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :alerts
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, &block)
         @section_fields = []
