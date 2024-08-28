@@ -34,12 +34,8 @@ module CmAdmin
         end
       end
 
-      def alert_box(input_message, display_if: nil, html_attrs: {})
-        message = input_message.first if input_message.is_a?(Array)
-        message_header = message[:header]
-        message_body = message[:body]
-        message_type = message[:type]
-        @section_fields << CmAdmin::Models::Alert.new(message_header, message_body, message_type, display_if: display_if, html_attrs: html_attrs)
+      def alert_box(header:, body:, type:, display_if: nil, html_attrs: {})
+        @section_fields << CmAdmin::Models::Alert.new(header, body, type, display_if: display_if, html_attrs: html_attrs)
       end
 
       def form_field(field_name, options = {}, arg = nil)

@@ -1,8 +1,8 @@
-.alert class="alert-#{alert.message_type}"
+.alert class="alert-#{alert.type}"
   .d-flex.justify-content-between.align-items-start
     .d-flex.justify-content-between.align-items-start.py-1
       i.fa class="fas fa-#{icon_class} fs-5.ms-2"
     .d-flex.justify-content-between.align-items-center
       .ms-3
-        strong= alert.message_header
-        p= alert.message_body
+        strong= alert.header
+        p= alert.body

@@ -32,8 +32,8 @@ module CmAdmin
         alerts.map do |alert|
           next unless alert.display_if.call(ar_object)
 
-          icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation' }
-          icon_class = icon_info.fetch(alert.message_type, 'circle-info')
+          alert_icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation' }
+          icon_class = alert_icon_info.fetch(alert.type, 'circle-info')
           html_attrs = alert.html_attrs.to_h.map { |k, v| "#{k}='#{v}'" }.join(' ')
           render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class, html_attrs: html_attrs }
         end.join.html_safe
