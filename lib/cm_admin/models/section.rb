@@ -22,7 +22,6 @@ module CmAdmin
         @current_nested_field = nil
         @nested_sections = []
         @parent_section = nil
-        @alerts = []
         instance_eval(&block)
       end
 
