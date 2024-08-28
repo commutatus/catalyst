@@ -106,7 +106,7 @@ module CmAdmin
 
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
-        return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
+        return create_alert(field, form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
         is_required = is_field_presence_validated?(form_obj, field)
 
