@@ -33,6 +33,10 @@ module CmAdmin
         end
       end
 
+      def alert_box(header:, body:, type:, display_if: nil, html_attrs: {})
+        @section_fields << CmAdmin::Models::Alert.new(header, body, type, display_if: display_if, html_attrs: html_attrs)
+      end
+
       def form_field(field_name, options = {}, arg = nil)
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)

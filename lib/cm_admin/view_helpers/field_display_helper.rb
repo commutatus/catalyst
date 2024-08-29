@@ -2,8 +2,10 @@ module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
       def show_field(ar_object, field)
+        return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
         return unless field.display_if.call(ar_object)
-        content_tag(:div, class: "card-info") do
+
+        content_tag(:div, class: 'card-info') do
           concat show_field_label(ar_object, field) if field.label
           concat value_with_prefix_and_suffix(ar_object, field)
         end
@@ -16,7 +18,7 @@ module CmAdmin
               next unless field.display_if.call(ar_object)
 
               content_tag(:div, class: "col-#{col_size}") do
-                content_tag(:div, class: "card-info") do
+                content_tag(:div, class: 'card-info') do
                   concat show_field_label(ar_object, field) if field.label
                   concat value_with_prefix_and_suffix(ar_object, field)
                 end
@@ -24,6 +26,21 @@ module CmAdmin
             end.compact.join.html_safe
           end
         end.join.html_safe
+      end
+
+      def create_alerts(alerts, ar_object)
+        alerts.map do |alert|
+          create_alert(alert, ar_object)
+        end.join.html_safe
+      end
+
+      def create_alert(alert, ar_object)
+        return unless alert.display_if.call(ar_object)
+
+        alert_icon_info = { warning: 'triangle-exclamation', danger: 'triangle-exclamation', success: 'circle-check' }
+        icon_class = alert_icon_info.fetch(alert.type, 'circle-info')
+        alert.body = alert.body.is_a?(Array) ? alert.body : [alert.body]
+        render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
 
       def show_field_label(ar_object, field)

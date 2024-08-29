@@ -2,6 +2,8 @@
   == render 'cm_admin/main/top_navbar'
   == render 'cm_admin/main/tabs', via_xhr: defined?(via_xhr) ? via_xhr : false
 .show-page__inner
+  -unless @alerts.empty?
+    == create_alerts(@alerts,@ar_object)
   - if @action.partial
     == render @action.partial
   - else

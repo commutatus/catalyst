@@ -14,6 +14,7 @@ require_relative 'models/section'
 require_relative 'models/row'
 require_relative 'models/tab'
 require_relative 'models/dsl_method'
+require_relative 'models/alert'
 require 'pagy'
 require 'axlsx'
 require 'cocoon'
@@ -29,7 +30,7 @@ module CmAdmin
     include CmAdmin::Engine.routes.url_helpers
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
-                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name
+                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name, :alerts
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -42,9 +43,10 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= {index: [], show: [], edit: [], new: []}
+      @available_fields ||= { index: [], show: [], edit: [], new: [] }
       @params = nil
       @filters ||= []
+      @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -112,6 +114,10 @@ module CmAdmin
       @display_name.present? ? @display_name : @ar_model.table_name
     end
 
+    def alert_box(header:, body:, type:, display_if: nil, html_attrs: {})
+      @alerts << CmAdmin::Models::Alert.new(header, body, type, display_if: display_if, html_attrs: html_attrs)
+    end
+
     def model_name
       @display_name.present? ? @display_name : @name
     end
@@ -152,9 +158,9 @@ module CmAdmin
           Current.user
         end
 
-        private
+          private
 
-        def user_not_authorized
+           def user_not_authorized
           flash[:alert] = 'You are not authorized to perform this action.'
           redirect_to CmAdmin::Engine.mount_path + '/access-denied'
         end
