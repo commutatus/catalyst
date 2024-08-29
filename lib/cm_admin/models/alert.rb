@@ -7,7 +7,7 @@ module CmAdmin
         @header = header
         @body = body
         @type = type
-        @display_if = display_if || ->(arg) { true }
+        @display_if = display_if || ->(_arg) { true }
         @html_attrs = html_attrs
       end
     end
