@@ -29,7 +29,6 @@ module CmAdmin
       end
 
       def create_alerts(alerts, ar_object)
-        create_alert(alerts, ar_object) unless alerts.is_a?(Array)
         alerts.map do |alert|
           create_alert(alert, ar_object)
         end.join.html_safe
@@ -38,9 +37,9 @@ module CmAdmin
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
 
-        alert_icon_info = { 'warning' => 'triangle-exclamation', 'danger' => 'triangle-exclamation' }
+        alert_icon_info = { warning: 'triangle-exclamation', danger: 'triangle-exclamation', success: 'circle-check' }
         icon_class = alert_icon_info.fetch(alert.type, 'circle-info')
-        html_attrs = alert.html_attrs.to_h.map { |k, v| "#{k}='#{v}'" }.join(' ')
+        alert.body = alert.body.is_a?(Array) ? alert.body : [alert.body]
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class, html_attrs: html_attrs }
       end
 
