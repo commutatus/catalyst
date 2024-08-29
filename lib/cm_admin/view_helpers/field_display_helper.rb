@@ -40,7 +40,7 @@ module CmAdmin
         alert_icon_info = { warning: 'triangle-exclamation', danger: 'triangle-exclamation', success: 'circle-check' }
         icon_class = alert_icon_info.fetch(alert.type, 'circle-info')
         alert.body = alert.body.is_a?(Array) ? alert.body : [alert.body]
-        render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class, html_attrs: html_attrs }
+        render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
 
       def show_field_label(ar_object, field)
