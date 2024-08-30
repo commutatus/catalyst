@@ -49,3 +49,35 @@
     mask-position: -200% 0%;
   }
 }
+
+%flex {
+  @extend .d-flex;
+}
+
+%justify-content-between {
+  @extend .justify-content-between;
+}
+
+%align-items-start {
+  @extend .align-items-start;
+}
+
+%align-items-center {
+  @extend .align-items-center;
+}
+
+%fs-5 {
+  @extend .fs-5;
+}
+
+%ms-2 {
+  @extend .ms-2;
+}
+
+%mb-0 {
+  @extend .mb-0;
+}
+
+%flex-column {
+  @extend .flex-column;
+}
