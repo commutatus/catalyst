@@ -115,7 +115,8 @@ module CmAdmin
     end
 
     def alert_box(header:, body:, type:, display_if: nil, html_attrs: {})
-      raise ArgumentError, "body must be an array" unless body.is_a?(Array)
+      raise ArgumentError, 'body must be an array' unless body.is_a?(Array)
+      
       @alerts << CmAdmin::Models::Alert.new(header, body, type, display_if: display_if, html_attrs: html_attrs)
     end
 
