@@ -1,6 +1,12 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
+      ALERT_ICON_CLASSES = {
+        warning: 'triangle-exclamation',
+        danger: 'triangle-exclamation',
+        success: 'circle-check'
+      }.freeze
+
       def show_field(ar_object, field)
         return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
         return unless field.display_if.call(ar_object)
@@ -36,9 +42,9 @@ module CmAdmin
 
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
-
-        alert_icon_defaults = { warning: 'triangle-exclamation', danger: 'triangle-exclamation', success: 'circle-check' }
-        icon_class = alert_icon_defaults.fetch(alert.type, 'circle-info')
+        return render partial: alert.partial if alert.partial
+      
+        icon_class = ALERT_ICON_CLASSES.fetch(alert.type, 'circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
 
