@@ -34,7 +34,6 @@ module CmAdmin
       end
 
       def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
-        raise ArgumentError, 'body must be an array' unless body.is_a?(Array) || partial
         @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial: partial, display_if: display_if, html_attrs: html_attrs)
       end
 

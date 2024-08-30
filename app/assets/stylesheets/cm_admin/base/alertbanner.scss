@@ -1,0 +1,34 @@
+.alert {
+
+  .alert-banner-body {
+    @extend .d-flex;
+    @extend .justify-content-between;
+    @extend .align-items-start;
+
+    .alert-banner-icon {
+      margin-top: 5px;
+      i.fas {
+        @extend .fs-5;
+        @extend .ms-2;
+      }
+    }
+
+    .alert-banner-content {
+      margin-left: 10px;
+      @extend .d-flex;
+      @extend .flex-column;
+
+      .alert-banner-header {
+        strong {
+          font-weight: bold;
+        }
+      }
+
+      .alert-banner-text {
+        p.mb-0 {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+}

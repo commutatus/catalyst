@@ -335,6 +335,44 @@ module CmAdmin
       def sort_column(column = :created_at)
         @current_action.sort_column = column.to_sym if @current_action
       end
+
+      # Adds a new alert to the current section.
+      #
+      # @param [String, nil] header The title text for the alert.
+      # @param [String, nil] body A string to display as the body of the alert.
+      # @param [Symbol, nil] type The type of alert. Accepts one of the following symbols: :info, :success, :danger, :warning.
+      # @param [String, nil] partial The path to a custom partial or HTML for the alert.
+      # @param [Proc, nil] display_if A lambda function that determines whether the alert should be shown. Should return a boolean.
+      # @param [Hash] html_attrs Additional HTML attributes to apply to the alert. Has no effect on partials.
+      #
+      # @example Basic info alert
+      #   alert_box(header: "Information", body: "This is an informational message.", type: :info)
+      #
+      # @example Basic info alert with custom body
+      #   alert_box(header: "Information", body: "This is an informational message. <br>This is a break text", type: :info)
+      #
+      # @example Alert with custom partial
+      #   alert_box(partial: "/users/sessions/alert", display_if: ->(arg) { arg.present? })
+      #
+      # @example Alert with conditional display and custom HTML attributes
+      #   alert_box(
+      #     header: "Warning",
+      #     body: "Please review your submission.",
+      #     type: :warning,
+      #     display_if: ->(user) { user.submissions.any?(&:incomplete?) },
+      #     html_attrs: { id: "submission-warning", data: { turbo_frame: "warnings" } }
+      #   )
+      #
+      # @note Alerts cannot be placed inside nested sections. If added within a nested section,
+      #   the alert will appear on the wrapped cm_show_section.
+      # @note Only the specified types (info, success, danger, warning) are supported.
+      #   Any other type will default to a standard div.
+      #
+      # @see file:docs/AddingAlert.md For more information on how to add alerts to your model.
+      #
+      def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
+        @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial: partial, display_if: display_if, html_attrs: html_attrs)
+      end
     end
   end
 end

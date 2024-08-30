@@ -19,7 +19,7 @@ The Alert Banner is implemented using the `alert_box` helper. Below are the key 
 **1. Using Parameters:**
 
 ```ruby
-alert_box header:"Title", body:["Body1", "Body2"], type: :info, display_if:->(arg){arg.present?}, html_attrs:{}
+alert_box header:"Title", body:"Body1", type: :info, display_if:->(arg){arg.present?}, html_attrs:{}
 ```
 
 **2. Using a Partial:**
@@ -31,7 +31,7 @@ alert_box partial:"/users/sessions/alert", display_if:->(arg){arg.present?}, htm
 ### Parameters
 
 - **`header:`** (optional) - The title text for the alert.
-- **`body:`** (optional) - An array of strings to display as the body of the alert.
+- **`body:`** (optional) - A string to display as the body of the alert.
 - **`type:`** (optional) - The type of alert. Accepts one of the following symbols: `:info`, `:success`, `:danger`, `:warning`.
 - **`partial:`** (optional) - The path to a custom partial or HTML for the alert.
 - **`display_if:`** (optional) - A lambda function that determines whether the alert should be shown. Should return a boolean.
@@ -51,21 +51,32 @@ The following types are supported:
 #### Example 1: Basic Info Alert
 
 ```ruby
-alert_box header:"Information", body:["This is an informational message."], type: :info, display_if:->(arg){arg.present?}
+alert_box header:"Information", body:"This is an informational message.", type: :info, display_if:->(arg){arg.present?}
 ```
 
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/4ff85594-c9e4-46bb-98e4-fa70a2a61827)
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/7b749683-f771-4187-8a67-4a165f8fd1d0)
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/cb0c9a09-5084-4204-ae83-64ac06065cf9)
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/8bc1c066-03c0-4e34-8e38-217062db4579)
 - **Description:** Displays an alert with a title and body text.
 
-#### Example 2: Using Partial
+#### Example 2: Using Custom Body
+
+```ruby
+alert_box header:"Information", body:"This is an informational message. <br>This is a break text.", type: :info, display_if:->(arg){arg.present?}
+```
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/5614e104-4675-49e8-a2db-034a890fd581)
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/41c22856-4647-4c47-ba48-d144833c2074)
+- **Description:** Displays a custom body for the alert, allowing for more customized content.
+
+
+#### Example 3: Using Partial
 
 ```ruby
 alert_box partial:"/check/alert", display_if:->(arg){arg.present?}
 ```
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/6ea6dc94-3c60-48f8-a52c-a945f071fadd)
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/83108d33-a083-49e8-ad62-0d868ed5d1af)
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/5614e104-4675-49e8-a2db-034a890fd581)
+- **Screenshot:** ![image](https://github.com/user-attachments/assets/41c22856-4647-4c47-ba48-d144833c2074)
 - **Description:** Displays a custom partial for the alert, allowing for more customized HTML or content.
+
 
 ### Important Notes
 
