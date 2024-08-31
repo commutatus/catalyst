@@ -42,8 +42,8 @@ module CmAdmin
 
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
-        
         return render partial: alert.partial if alert.partial
+        
         icon_class = ALERT_ICON_CLASSES.fetch(alert.type, 'circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
