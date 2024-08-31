@@ -40,36 +40,14 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def create_alerts(alerts, ar_object)
-        alerts.map do |alert|
-          create_alert(alert, ar_object)
-        end.join.html_safe
-      end
-      
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
-      
+
         return render partial: alert.partial if alert.partial
-      
+
         icon_class = ALERT_ICON_CLASSES.fetch(alert.type, 'circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
-      
-      def show_field_label(ar_object, field)
-        content_tag(:div, class: "card-info__label") do
-          field_label = if field.label.present?
-                          field.label.to_s
-                        elsif field.association_type.to_s == "polymorphic"
-                          ar_object.send(field.association_name).class.to_s.titleize
-                        else
-                          field.field_name.to_s.titleize
-                        end
-          p = field_label
-        end
-      end
-      
-      def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field)
 
       def show_field_label(ar_object, field)
         content_tag(:div, class: "card-info__label") do
