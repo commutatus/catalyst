@@ -82,8 +82,3 @@ alert_box partial:"/check/alert", display_if:->(arg){arg.present?}
 
 - **Nested Sections:** Alerts cannot be placed inside nested sections. If added within a nested section, the alert will appear on the wrapped `cm_show_section`.
 - **Unsupported Types:** Only the specified types (`info`, `success`, `danger`, `warning`) are supported. Any other type will default to a standard div.
-
-## Screenshots and Recordings
-
-- **Example Screenshots:** Included to demonstrate the appearance and behavior of different types of alerts.
-- **Recordings:** [Screencast from 08-29-2024 06:17:49 PM.webm](https://github.com/user-attachments/assets/2cc41992-a24b-4eef-a38c-d4bc54776a62)
