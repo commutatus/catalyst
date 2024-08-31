@@ -1,23 +1,21 @@
-@import "bootstrap";
-
 .alert {
   .alert-banner-body {
-    @extend .d-flex;
-    @extend .justify-content-between;
-    @extend .align-items-start;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
 
     .alert-banner-icon {
       margin-top: 5px;
       i.fas {
-        @extend .fs-5;
-        @extend .ms-2;
+        font-size: 1.25rem;
+        margin-left: 0.5rem;
       }
     }
 
     .alert-banner-content {
       margin-left: 10px;
-      @extend .d-flex;
-      @extend .flex-column;
+      display: flex;
+      flex-direction: column;
 
       .alert-banner-header {
         strong {
