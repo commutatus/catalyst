@@ -33,7 +33,7 @@ module CmAdmin
         end
       end
 
-      def alert_box(options={})
+      def alert_box(options = {})
         @section_fields << CmAdmin::Models::Alert.new(options)
       end
 

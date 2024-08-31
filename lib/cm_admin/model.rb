@@ -114,7 +114,7 @@ module CmAdmin
       @display_name.present? ? @display_name : @ar_model.table_name
     end
 
-    def alert_box(options={})
+    def alert_box(options = {})
       @alerts << CmAdmin::Models::Alert.new(options)
     end
 
