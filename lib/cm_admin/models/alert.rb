@@ -3,10 +3,11 @@ module CmAdmin
     class Alert
       attr_accessor :header, :body, :type, :partial, :display_if, :html_attrs
 
-      def initialize(attributes={})
+      def initialize(attributes = {})
         set_default_values
+        
         attributes.each do |key, value|
-          self.send("#{key.to_s}=", value)
+          send("#{key}=", value)
         end
       end
 
@@ -15,10 +16,9 @@ module CmAdmin
         self.body = nil
         self.type = nil
         self.partial = nil
-        self.display_if = lambda { |arg| return true }
+        self.display_if = ->(_args) { true }
         self.html_attrs = {}
       end
-
     end
   end
 end
