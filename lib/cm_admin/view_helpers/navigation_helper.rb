@@ -1,5 +1,4 @@
 require 'pagy'
-
 module CmAdmin
   module ViewHelpers
     module NavigationHelper
@@ -7,7 +6,7 @@ module CmAdmin
 
       def navigation_links(navigation_type)
         if CmAdmin.config.sidebar.present?
-        quick_links_content(navigation_type, CmAdmin.config.sidebar)
+          custom_navigation_links(navigation_type, CmAdmin.config.sidebar)
         else
           default_navigation_links(navigation_type)
         end
@@ -19,25 +18,25 @@ module CmAdmin
         CmAdmin.config.cm_admin_models.map do |model|
           next unless model.is_visible_on_sidebar
 
-          path = CmAdmin::Engine.mount_path + '/' + model.name.underscore.pluralize
+          path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
           if policy([:cm_admin, model.name.classify.constantize]).index?
             if navigation_type == 'sidebar'
               content_tag(:a, href: path) do
                 content_tag(:div, class: 'menu-item') do
                   content_tag(:span, class: 'menu-icon') do
-                    concat tag.i class: "#{model.icon_name}"
+                    concat tag.i class: model.icon_name.to_s
                   end +
-                      model.model_name.titleize.pluralize
+                    model.model_name.titleize.pluralize
                 end
               end
             elsif navigation_type == 'quick_links'
               content_tag(:a, href: path, class: 'visible') do
                 content_tag(:div, class: 'result-item') do
                   content_tag(:span) do
-                    concat tag.i class: "#{model.icon_name}"
+                    concat tag.i class: model.icon_name.to_s
                   end +
                     content_tag(:span) do
-                        model.model_name
+                      model.model_name
                     end
                 end
               end
@@ -46,36 +45,35 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def quick_links_content(navigation_type, sidebar = [])
+      def custom_navigation_links(navigation_type, sidebar = [])
         sidebar.filter_map do |main_item|
-          path = main_item[:path].to_s
-          model_class = constantize_path(path) unless is_url?(path)
+          path = main_item[:children].present? ? nil : route_exists?(main_item[:path])
+          next unless main_item[:display_if].nil? || main_item[:display_if].call(current_user)
 
-          next unless permission_check(main_item[:children]) || is_url?(path) || (model_class && authorized?(model_class, main_item[:policy_name]))
+          if navigation_type == 'sidebar'
+            content_tag(:a, href: path) do
+              content_tag(:div, class: 'menu-item') do
+                content_tag(:span, class: 'menu-icon') do
+                  tag.i(class: main_item[:icon_name] || 'fas fa-cogs')
+                end +
+                  main_item[:display_name] +
+                  generate_sub_menu(main_item)
+              end
+            end
+          elsif navigation_type == 'quick_links'
+            (main_item[:children] || [main_item]).filter_map do |item|
+              link_path = route_exists?(item[:path])
+              next unless main_item[:display_if].nil? || main_item[:display_if].call(current_user)
 
-          full_path = if is_url?(path)
-                        path
-                      else
-                        main_item[:children].present? ? nil : "#{CmAdmin::Engine.mount_path}/#{path}"
-                      end
-          build_navigation_item(navigation_type, main_item, full_path)
-        end.join.html_safe
-      end
-
-      def build_navigation_item(navigation_type, item, path)
-        if navigation_type == 'sidebar'
-          content_tag(:a, href: path) do
-            content_tag(:div, class: 'menu-item') do
-              content_tag(:span, class: 'menu-icon') do
-                tag.i(class: item[:icon_name] || 'fas fa-cogs')
-              end +
-                item[:display_name] +
-                generate_sub_menu(item)
+              content_tag(:a, href: link_path, class: 'visible') do
+                content_tag(:div, class: 'result-item') do
+                  content_tag(:span) { tag.i(class: item[:icon_name] || 'fas fa-cogs') } +
+                    content_tag(:span, item[:display_name])
+                end
+              end
             end
           end
-        elsif navigation_type == 'quick_links'
-          build_quick_link(item, path)
-        end
+        end.join.html_safe
       end
 
       def generate_sub_menu(sidebar_item)
@@ -88,10 +86,8 @@ module CmAdmin
       end
 
       def sub_menu_link(sub_item)
-        path = sub_item[:path].to_s
-        return unless is_url?(path) || (model_class = constantize_path(path)) && authorized?(model_class, sub_item[:policy_name])
-
-        full_path = is_url?(path) ? path : "#{CmAdmin::Engine.mount_path}/#{path}"
+        full_path = sub_item[:children].present? ? nil : route_exists?(sub_item[:path])
+        return unless sub_item[:display_if].nil? || sub_item[:display_if].call(current_user)
 
         content_tag(:a, href: full_path) do
           content_tag(:div, class: 'menu-sub-item') do
@@ -101,52 +97,12 @@ module CmAdmin
         end
       end
 
-      def build_quick_link(item, base_path)
-        item[:children].to_a.filter_map do |sub_item|
-          path = sub_item[:path].to_s
-          model_class = begin
-            constantize_path(path)
-          rescue StandardError
-            nil
-          end
-          next unless is_url?(path) || (model_class && authorized?(model_class, sub_item[:policy_name]))
-
-          link_path = is_url?(path) ? path : "#{CmAdmin::Engine.mount_path}/#{path}"
-
-          content_tag(:a, href: link_path, class: 'visible') do
-            content_tag(:div, class: 'result-item') do
-              content_tag(:span) do
-                tag.i(class: sub_item[:icon_name] || 'fas fa-cogs')
-              end +
-                content_tag(:span, sub_item[:display_name])
-            end
-          end
-        end.join.html_safe
-      end
-
-      def is_url?(value)
-        value.present? && value.match?(%r{\b((http|https)://)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+([/?].*)?\b})
-      end
-
-      def authorized?(model_class, policy_name)
-        policy([:cm_admin, model_class]).send(:"#{policy_name}?")
-      end
-
-      def permission_check(children)
-        children&.all? do |sub_item|
-          path = sub_item[:path].to_s
-          is_url?(path) || (model_class = constantize_path(path)) && authorized?(model_class, sub_item[:policy_name])
+      def route_exists?(path)
+        if Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
+          send("#{path}_path".to_sym)
+        else
+          cm_admin.send("#{path}_path".to_sym)
         end
-      end
-
-      def constantize_path(path)
-        # Return nil if the path is a URL
-        return nil if is_url?(path)
-
-        # Attempt to constantize the path
-        path.classify.constantize
-      rescue NameError
-        nil
       end
     end
   end
