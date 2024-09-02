@@ -69,7 +69,6 @@
 
     .menu-sub-list {
       display: none;
-
       &.is-visible {
         display: block;
       }
@@ -80,6 +79,7 @@
 
       .menu-sub-item {
         @include font($size: $t4-text, $color: $ink-lightest-clr);
+        
         padding: 8px 24px;
         transition: all 0.2s linear;
         &:hover {
