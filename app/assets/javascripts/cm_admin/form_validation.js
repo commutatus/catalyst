@@ -5,6 +5,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   $(
     "." + form_class + " input.required, ." + form_class + " textarea.required",
   ).each(function () {
+    if($(this).attr('type') === 'file') return;
     $(this).removeClass("is-invalid");
     if ($(this).val().trim().length === 0) {
       $(this).addClass("is-invalid");
