@@ -216,21 +216,22 @@ module CmAdmin
 
       def attachment_list(form_obj, cm_field, _value, _required_class, _target_action)
         attached = form_obj.object.send(cm_field.field_name)
+        attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
         content_tag(:div) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
-              concat attachment_with_icon(attachment)
+              concat attachment_with_icon(attachment, attachment_name:)
             end
           elsif attached.attached?
-            concat attachment_with_icon(attached)
+            concat attachment_with_icon(attached, attachment_name:)
           end
         end
       end
 
-      def attachment_with_icon(attachment)
-        content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id }) do
+      def attachment_with_icon(attachment, attachment_name:)
+        content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id, attachment_name: }) do
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
           end)

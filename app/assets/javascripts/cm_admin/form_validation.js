@@ -8,7 +8,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     $(this).removeClass("is-invalid");
     let isValueNull = $(this).val().trim().length === 0
     if(isValueNull && $(this).attr('type') === 'file') {
-      isValueNull = $(this).next('div').find('div.destroy-attachment').not('.hidden').length === 0
+      isValueNull = $(`[data-attachment-name="${$(this).attr('id')}_attachments"]`).not('.hidden').length === 0
     }
     if (isValueNull) {
       $(this).addClass("is-invalid");
