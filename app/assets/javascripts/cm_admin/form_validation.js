@@ -5,9 +5,12 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   $(
     "." + form_class + " input.required, ." + form_class + " textarea.required",
   ).each(function () {
-    if($(this).attr('type') === 'file') return;
     $(this).removeClass("is-invalid");
-    if ($(this).val().trim().length === 0) {
+    let isValueNull = $(this).val().trim().length === 0
+    if(isValueNull && $(this).attr('type') === 'file') {
+      isValueNull = $(this).next('div').find('div.destroy-attachment').not('.hidden').length === 0
+    }
+    if (isValueNull) {
       $(this).addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
