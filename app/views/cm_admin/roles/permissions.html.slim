@@ -1,0 +1,26 @@
+.form-page.permission-form
+  .form-page__body
+    .form-container
+      = form_for Permission.new, url: "/cm_admin/roles/#{params[:id]}/create_role_permission", method: :post do |f|
+        - CmAdmin.config.cm_admin_models.each do |model|
+          .row
+            .col.form-container
+              p.form-title
+                = model.name.titleize
+              .form-container__inner
+                .row
+                  .col
+                    .form-field.disabled
+                      - model.available_actions.each do |action|
+                        - permission = @ar_object.permissions.where(ar_model_name: model.name, action_name: action.name).first
+                        - unless ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
+                          .form-check
+                            .permission-form__checkbox-wrapper
+                              input.form-check-input.permission-check-box[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]"]
+                              .cm-checkbox-label
+                                span.action-name
+                                  = action.display_name || action.name.titleize
+                            .cm-select-tag class="#{permission.present? ? '' : 'hidden'}"
+                              = select_tag(:policy_scope_name, options_for_select(model.policy_scopes.map{|scope_name| [scope_name.to_s.titleize, scope_name.to_s]}, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]"})
+                div
+        = f.button :submit, class: "btn btn-primary"
