@@ -30,7 +30,7 @@ module CmAdmin
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
-                  :policy_scopes
+                  :policy_scopes, :override_policy
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -45,13 +45,14 @@ module CmAdmin
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: []}
       @params = nil
+      @override_policy = false
       @filters ||= []
-      @policy_scopes ||= [:all]
+      @policy_scopes ||= [{display_name: 'Full Access', scope_name: 'all'}]
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
-      define_pundit_policy(@ar_model)
+      define_pundit_policy(@ar_model) unless @override_policy
     end
 
     class << self
@@ -103,6 +104,10 @@ module CmAdmin
       @icon_name = name
     end
 
+    def override_pundit_policy(override_status=false)
+      @override_policy = override_status
+    end
+
     def set_display_name(name)
       @display_name = name
     end
@@ -120,7 +125,7 @@ module CmAdmin
     end
 
     def set_policy_scopes(scopes=[])
-      @policy_scopes = ([:all] + scopes).uniq
+      @policy_scopes = ([{display_name: 'Full Access', scope_name: 'all'}] + scopes).uniq
     end
 
     # Shared between export controller and resource controller
