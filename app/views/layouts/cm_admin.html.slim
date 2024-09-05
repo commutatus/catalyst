@@ -16,7 +16,7 @@ html
         |   'projectName': "#{project_name_with_env}"
         | });
     title
-      = "#{CmAdmin.config.project_name} Admin"
+      = project_name_with_env
     meta[name="viewport" content="width=device-width,initial-scale=1"]
     = csrf_meta_tags
     = csp_meta_tag
