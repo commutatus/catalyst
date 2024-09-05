@@ -21,12 +21,14 @@ module CmAdmin
             elsif navigation_type == 'quick_links'
               content_tag(:a, href: path, class: 'visible') do
                 content_tag(:div, class: 'result-item') do
-                  content_tag(:span) do
+                  content_tag(:div, class: 'result-text') do
+                  content_tag(:span, class: 'result-icon') do
                     concat tag.i class: "#{model.icon_name}"
                   end +
                     content_tag(:span) do
                         model.model_name
                     end
+                  end
                 end
               end
             end
