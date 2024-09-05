@@ -13,7 +13,7 @@ module CmAdmin
       def set_default_values
         self.header = nil
         self.body = nil
-        self.type = nil
+        self.type = :info
         self.partial = nil
         self.display_if = ->(_args) { true }
         self.html_attrs = {}
