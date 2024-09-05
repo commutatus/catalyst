@@ -98,7 +98,10 @@ module CmAdmin
       end
 
       def route_exists?(path)
-        if Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
+        if path.is_a?(String)
+          uri = URI.parse(path)
+          uri.scheme ? uri : URI.parse("http://#{path}")
+      elsif Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
           send("#{path}_path".to_sym)
         else
           cm_admin.send("#{path}_path".to_sym)
