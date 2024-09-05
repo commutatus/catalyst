@@ -1,4 +1,6 @@
 require 'pagy'
+require 'uri'
+
 module CmAdmin
   module ViewHelpers
     module NavigationHelper
@@ -16,7 +18,7 @@ module CmAdmin
 
       def default_navigation_links(navigation_type)
         CmAdmin.config.cm_admin_models.map do |model|
-          next unless model.is_visible_on_sidebar
+          next unless model.is_visible_on_sidebar 
 
           path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
           if policy([:cm_admin, model.name.classify.constantize]).index?
@@ -53,11 +55,14 @@ module CmAdmin
           if navigation_type == 'sidebar'
             content_tag(:a, href: path) do
               content_tag(:div, class: 'menu-item') do
-                content_tag(:span, class: 'menu-icon') do
+                content_tag(:div, class: 'menu-icon') do
                   tag.i(class: main_item[:icon_name] || 'fas fa-cogs')
                 end +
-                  main_item[:display_name] +
-                  generate_sub_menu(main_item)
+                content_tag(:div, class: 'menu-text') do
+                  concat content_tag(:span, main_item[:display_name])
+                  concat tag.i(class: 'fa fa-chevron-down') if main_item[:children].present?
+                end +
+                generate_sub_menu(main_item)
               end
             end
           elsif navigation_type == 'quick_links'
@@ -80,9 +85,7 @@ module CmAdmin
         return ''.html_safe unless sidebar_item[:children].present?
 
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
-        content_tag(:span, '', class: 'ms-2') +
-          tag.i(class: 'fa fa-chevron-down') +
-          content_tag(:div, sub_menu, class: 'menu-sub-list')
+        content_tag(:div, sub_menu, class: 'menu-sub-list')
       end
 
       def sub_menu_link(sub_item)
@@ -100,12 +103,15 @@ module CmAdmin
       def route_exists?(path)
         if path.is_a?(String)
           uri = URI.parse(path)
-          uri.scheme ? uri : URI.parse("http://#{path}")
-      elsif Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
+          uri = uri.scheme ? uri : URI.parse("https://#{path}")
+          return uri.to_s if uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
+        elsif Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
           send("#{path}_path".to_sym)
         else
           cm_admin.send("#{path}_path".to_sym)
         end
+      rescue URI::InvalidURIError
+        nil
       end
     end
   end
