@@ -68,6 +68,34 @@ $(document).on("click", ".destroy-attachment button", function (e) {
   );
 });
 
+$(document).on(
+  "click",
+  '.permission-check-box',
+  function (e) {
+    var form_check = $(this).closest('.form-check')
+    if($(this).is(':checked')){
+      form_check.find('.cm-select-tag').removeClass('hidden')
+    } else {
+      form_check.find('.cm-select-tag').addClass('hidden')
+    }
+  }
+);
+
+$(document).on(
+  "click",
+  '.permission-check-all',
+  function (e) {
+    var form_field = $(this).closest('.form-field')
+    if($(this).is(':checked')){
+      form_field.find('.permission-check-box').attr('checked', true)
+      form_field.find('.cm-select-tag').removeClass('hidden')
+    } else {
+      form_field.find('.permission-check-box').attr('checked', false)
+      form_field.find('.cm-select-tag').addClass('hidden')
+    }
+  }
+);
+
 window.addEventListener("popstate", (e) => window.location.reload());
 
 function setup_select_2_ajax() {
