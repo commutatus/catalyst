@@ -49,15 +49,12 @@
     overflow-y: auto;
     .menu-item {
       @include font($size: $t4-text, $color: $ink-lightest-clr);
+      @include flex($align:center);
       padding: 8px 24px;
       transition: all 0.2s linear;
       cursor: pointer;
-      display: flex;
-      align-items: center;
       .menu-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        @include flex($justify:center, $align:center);
         height: 16px;
         width: 16px;
         margin-right: 8px;

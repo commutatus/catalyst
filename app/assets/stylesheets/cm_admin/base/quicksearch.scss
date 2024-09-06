@@ -27,9 +27,7 @@
   .search-results-container {
     margin: 16px 0;
     .result-item {
-      display: flex;
-      align-items: center;
-      justify-items: center;
+     @include flex($align:center);
       padding: 8px 16px;
       font-size: $t4-text;
       line-height: 22px;  
@@ -40,9 +38,7 @@
         }
       }
       .result-icon {
-        display: flex;
-        align-items: center;
-        justify-items: center;  
+        @include flex($justify:center, $align:center);
         svg {
           width: 16px;
           height: 16px;
