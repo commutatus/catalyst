@@ -6,7 +6,7 @@ module CmAdmin
 
         # Returns the humanized value of the field.
         def humanized_field_value(name, capitalize: false)
-          name.to_s.humanize(capitalize: capitalize)
+          name.to_s.humanize(capitalize:)
         end
       end
     end

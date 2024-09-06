@@ -53,8 +53,8 @@ module CmAdmin
           concat hidden_field_tag 'class_name', klass.name.to_s, id: 'export-to-file-klass'
           concat checkbox_row(klass)
           concat tag.hr
-          # TODO: export-to-file-btn class is used for JS functionality, Have to remove 
-          concat submit_tag 'Export', class: 'btn-primary export-to-file-btn' 
+          # TODO: export-to-file-btn class is used for JS functionality, Have to remove
+          concat submit_tag 'Export', class: 'btn-primary export-to-file-btn'
         end
       end
     end
@@ -76,7 +76,20 @@ module CmAdmin
 
     def humanized_ar_collection_count(count, model_name)
       table_name = count == 1 ? model_name.singularize : model_name.pluralize
-      return "#{count} #{table_name.humanize.downcase} found"
+      "#{count} #{table_name.humanize.downcase} found"
+    end
+
+    def project_name_with_env
+      return CmAdmin.config.project_name if Rails.env.production?
+
+      env = if Rails.env.development?
+              'DEV'
+            elsif Rails.env.staging?
+              'STG'
+            else
+              Rails.env
+            end
+      "[#{env}] #{CmAdmin.config.project_name}"
     end
   end
 end
