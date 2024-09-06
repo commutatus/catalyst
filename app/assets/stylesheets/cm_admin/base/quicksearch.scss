@@ -26,6 +26,7 @@
 
   .search-results-container {
     margin: 16px 0;
+  
     .result-item {
       display: flex;
       align-items: center;
@@ -33,27 +34,30 @@
       padding: 8px 16px;
       font-size: $t4-text;
       line-height: 22px;
-
+  
       .result-text {
         display: flex;
+  
         span {
           margin: 0;
         }
       }
-
+  
       .result-icon {
         display: flex;
         align-items: center;
         justify-items: center;
+  
         svg {
           width: 16px;
           height: 16px;
         }
-        
       }
+  
       span:nth-child(1) {
         color: $grey-dark-clr;
       }
+  
       span:nth-child(2) {
         margin-left: 8px;
         color: $primary-text-clr;
