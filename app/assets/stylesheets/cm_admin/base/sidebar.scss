@@ -47,6 +47,7 @@
     height: calc(100vh - 180px);
     padding: 16px 0;
     overflow-y: auto;
+
     .menu-item {
       @include font($size: $t4-text, $color: $ink-lightest-clr);
       padding: 8px 24px;
@@ -67,6 +68,7 @@
           height: 100%;
         }
       }
+      
       .list-arrow {
         font-size: 10px;
         margin-left: 8px;

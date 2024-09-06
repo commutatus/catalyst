@@ -23,6 +23,7 @@
       cursor: pointer;
     }
   }
+
   .search-results-container {
     margin: 16px 0;
     .result-item {
@@ -48,6 +49,7 @@
           width: 16px;
           height: 16px;
         }
+        
       }
       span:nth-child(1) {
         color: $grey-dark-clr;
@@ -58,6 +60,7 @@
       }
     }
   }
+
   .results-action {
     display: flex;
     align-items: center;
