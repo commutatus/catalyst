@@ -26,7 +26,7 @@ module CmAdmin
                     concat tag.i class: "#{model.icon_name}"
                   end +
                     content_tag(:span) do
-                        model.model_name
+                        model.model_name.titleize.pluralize
                     end
                   end
                 end
