@@ -13,7 +13,7 @@ module CmAdmin
               content_tag(:a, href: path) do
                 content_tag(:div, class: 'menu-item') do
                   content_tag(:span, class: 'menu-icon') do
-                    concat tag.i class: "#{model.icon_name}"
+                    concat tag.i class: model.icon_name.to_s
                   end +
                       model.model_name.titleize.pluralize
                 end
@@ -23,10 +23,10 @@ module CmAdmin
                 content_tag(:div, class: 'result-item') do
                   content_tag(:div, class: 'result-text') do
                     content_tag(:span, class: 'result-icon') do
-                      concat tag.i class: "#{model.icon_name}"
+                      concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
-                          model.model_name.titleize.pluralize
+                        model.model_name.titleize.pluralize
                       end
                   end
                 end
