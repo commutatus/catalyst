@@ -3,3 +3,4 @@ lib/cm_admin/models/dsl_method.rb
 docs/ShowHideContent.md
 docs/ListingSelectTwoItems.md
 docs/ListingSelectTwoAjax.md
+docs/AddingAlert.md
