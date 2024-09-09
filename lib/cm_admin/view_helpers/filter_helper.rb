@@ -73,9 +73,8 @@ module CmAdmin
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1} more" if value.size > 1
         end
-
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
-          concat tag.span "#{filter.db_column_name.to_s.titleize} is "
+          concat tag.span "#{filter.placeholder.presence || filter.db_column_name.to_s.titleize} is "
           concat tag.span "#{filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value}"
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
