@@ -19,7 +19,7 @@ We can manage the roles and permission through CmAdmin. CmAdmin creates pundit p
 
 - Rake task creates a default migration
 
-- Create a role column on the user table.
+- Create a role column on the user table. Note: The column name has to be `cm_role_id` else policy will fail
 
 ```
 rails g migration AddCmRoleToUser cm_role:references

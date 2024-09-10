@@ -185,8 +185,9 @@ module CmAdmin
 
         $available_actions.each do |action|
           define_method "#{action.name}?".to_sym do
-            return false unless Current.user.respond_to?(:role_id)
-            return false if Current.user.role.nil?
+
+            return false unless Current.user.respond_to?(:cm_role_id)
+            return false if Current.user.cm_role.nil?
 
             Current.user.cm_role.cm_permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
           end
@@ -203,7 +204,7 @@ module CmAdmin
     
         define_method :resolve do
           action_name = Current.request_params.dig("action")
-          permission = Current.user.role.permissions.find_by(action_name: action_name, ar_model_name: ar_model.name)
+          permission = Current.user.cm_role.cm_permissions.find_by(action_name: action_name, ar_model_name: ar_model.name)
           if permission.present? && permission.scope_name.present?
             scope.send(permission.scope_name)
           else
