@@ -7,14 +7,14 @@
           .row
             .col.form-container
               p.form-title
-                = model.name.titleize
+                = model.model_name
               .form-container__inner
                 .row
                   .col
                     .form-field.disabled
                       .form-check
                         .permission-form__checkbox-wrapper
-                          input.form-check-input.permission-check-all[type="checkbox" value=""]
+                          input.form-check-input[type="checkbox" value="" data-behaviour="permission-check-all"]
                           .cm-checkbox-label
                             span.action-name
                               | All
@@ -23,7 +23,7 @@
                         - unless ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
                           .form-check
                             .permission-form__checkbox-wrapper
-                              input.form-check-input.permission-check-box[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]"]
+                              input.form-check-input[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]" data-behaviour="permission-check-box"]
                               .cm-checkbox-label
                                 span.action-name
                                   = action.display_name || action.name.titleize

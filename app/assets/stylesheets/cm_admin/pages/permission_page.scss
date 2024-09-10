@@ -11,4 +11,15 @@
   .select2-container {
     width: 124px !important;
   }
+
+  .cm-checkbox-label {
+    .action-name {
+      float: left;
+      margin-right: 10px;
+    }
+    .cm-select-tag {
+      float: left;
+    }
+  }
+  
 }

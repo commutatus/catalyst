@@ -180,6 +180,7 @@ module CmAdmin
         $available_actions.each do |action|
           define_method "#{action.name}?".to_sym do
             return false unless Current.user.respond_to?(:role_id)
+            return false if Current.user.role.nil?
 
             Current.user.role.permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
           end
@@ -210,23 +211,6 @@ module CmAdmin
       end
 
       policy.const_set 'Scope', klass
-
-      # klass = Class.new(policy) do
-      #   def initialize(user, scope)
-      #     @user = user
-      #     @scope = scope
-      #   end
-    
-      #   def resolve
-      #     scope.none
-      #   end
-    
-      #   private
-    
-      #   attr_reader :user, :scope
-      # end if $available_actions.present?
-      # scope = CmAdmin.const_set "#{ar_model.name}Policy::Scope", klass
-      # byebug
     end
   end
 end
