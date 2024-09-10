@@ -182,7 +182,7 @@ module CmAdmin
             return false unless Current.user.respond_to?(:role_id)
             return false if Current.user.role.nil?
 
-            Current.user.role.permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
+            Current.user.cm_role.cm_permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
           end
         end
 

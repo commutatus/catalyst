@@ -1,7 +1,7 @@
 .form-page.permission-form
   .form-page__body
     .form-container
-      = form_for Permission.new, url: "/cm_admin/roles/#{params[:id]}/create_role_permission", method: :post do |f|
+      = form_for CmPermission.new, url: "/cm_admin/roles/#{params[:id]}/create_role_permission", method: :post do |f|
         - CmAdmin.config.cm_admin_models.each do |model|
           - next if model.override_policy == true
           .row
@@ -19,7 +19,7 @@
                             span.action-name
                               | All
                       - model.available_actions.each do |action|
-                        - permission = @ar_object.permissions.where(ar_model_name: model.name, action_name: action.name).first
+                        - permission = @ar_object.cm_permissions.where(ar_model_name: model.name, action_name: action.name).first
                         - unless ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
                           .form-check
                             .permission-form__checkbox-wrapper

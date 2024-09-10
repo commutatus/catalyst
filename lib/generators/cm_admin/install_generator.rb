@@ -14,8 +14,6 @@ module CmAdmin
         copy_file 'application_policy.rb', 'app/policies/application_policy.rb'
         route 'mount CmAdmin::Engine => "/admin"'
         generate 'migration', 'CreateFileImport associated_model_name:string added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
-        generate 'migration', 'CreateRole name:string'
-        generate 'migration', 'CreatePermission action_name:string action_display_name:string ar_model_name:string scope_name:string role:references'
         rake 'db:migrate'
       end
     end

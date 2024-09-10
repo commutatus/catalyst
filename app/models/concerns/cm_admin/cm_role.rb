@@ -1,4 +1,4 @@
-module CmAdmin::Role
+module CmAdmin::CmRole
   extend ActiveSupport::Concern
   included do
     cm_admin do
