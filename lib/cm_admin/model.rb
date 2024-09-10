@@ -14,6 +14,7 @@ require_relative 'models/section'
 require_relative 'models/row'
 require_relative 'models/tab'
 require_relative 'models/dsl_method'
+require_relative 'models/alert'
 require 'pagy'
 require 'axlsx'
 require 'cocoon'
@@ -30,7 +31,7 @@ module CmAdmin
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
-                  :policy_scopes, :override_policy
+                  :policy_scopes, :override_policy, :alerts
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -43,11 +44,12 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= {index: [], show: [], edit: [], new: []}
+      @available_fields ||= { index: [], show: [], edit: [], new: [] }
       @params = nil
       @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: 'Full Access', scope_name: 'all'}]
+      @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -118,6 +120,10 @@ module CmAdmin
 
     def table_name
       @display_name.present? ? @display_name : @ar_model.table_name
+    end
+
+    def alert_box(options = {})
+      @alerts << CmAdmin::Models::Alert.new(options)
     end
 
     def model_name

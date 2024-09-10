@@ -33,6 +33,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
       scoped_model = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
+      @alerts = @model.alerts
       resource_identifier
       respond_to do |format|
         if request.xhr?
@@ -333,9 +334,9 @@ module CmAdmin
     def generate_nested_params(nested_table_field)
       if nested_table_field.parent_field
         ar_model = nested_table_field.parent_field.to_s.classify.constantize
-        table_name = ar_model.reflections[nested_table_field.field_name.to_s].klass.table_name
+        table_name = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].klass.table_name
       else
-        table_name = @model.ar_model.reflections[nested_table_field.field_name.to_s].klass.table_name
+        table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].klass.table_name
       end
       column_names = table_name.to_s.classify.constantize.column_names
       column_names = column_names.map {|column_name| column_name.gsub('_cents', '') }
