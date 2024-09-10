@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v1
-      - uses: ruby/setup-ruby@477b21f02be01bcb8030d50f37cfec92bfa615b6
+        uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.0.0
       - name: rubocop
@@ -19,7 +19,7 @@ jobs:
           rubocop_extensions: rubocop-rails:2.14.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:
