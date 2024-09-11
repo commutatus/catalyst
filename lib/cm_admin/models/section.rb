@@ -7,11 +7,12 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :table_fields, :column
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, &block)
         @section_fields = []
         @rows = []
+        @column = []
         @nested_table_fields = []
         @col_size = col_size
         @section_name = section_name
@@ -20,6 +21,7 @@ module CmAdmin
         @html_attrs = html_attrs || {}
         @display_if = display_if || ->(arg) { true }
         @current_nested_field = nil
+        @table_fields = []
         @nested_sections = []
         @parent_section = nil
         instance_eval(&block)
@@ -36,6 +38,16 @@ module CmAdmin
       def alert_box(options = {})
         @section_fields << CmAdmin::Models::Alert.new(options)
       end
+
+      def cm_table(table_name, options = {})
+        @table_fields ||= []
+        @table_fields << CmAdmin::Models::Table.new(table_name, options)
+        yield
+      end
+
+      def column(field_name, options = {})
+        @table_fields.last.column_fields << CmAdmin::Models::Column.new(field_name, options)
+    end
 
       def form_field(field_name, options = {}, arg = nil)
         if @current_nested_field

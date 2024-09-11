@@ -92,6 +92,7 @@ module CmAdmin
           concat set_form_fields(resource, form_obj, section.section_fields)
           concat set_nested_section_form_fields(resource, form_obj, section.nested_sections)
           concat set_nested_form_fields(form_obj, section)
+          concat set_table_fields(resource, form_obj, section.table_fields)
         end
       end
 
@@ -134,6 +135,23 @@ module CmAdmin
           next unless nested_section.display_if.call(form_obj.object)
 
           concat create_sections(resource, form_obj, nested_section)
+        end
+        nil
+      end
+
+      def set_table_fields(resource, form_obj, table_fields)
+        return if table_fields.blank?
+      
+        table_fields.each do |table_field|
+          format_table = table_field.column_fields.map do |column_field|
+            {
+              header: column_field.header || column_field.field_name.to_s.titleize,
+              field_name: column_field.field_name
+            }
+          end
+      
+          form_name = table_field.model.to_s.downcase
+          concat(render(partial: '/cm_admin/main/table_form', locals: { f: form_obj, table_field: format_table, model: table_field.model, form_name: form_name, table_name: table_field.name }))
         end
         nil
       end

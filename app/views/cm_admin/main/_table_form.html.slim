@@ -1,0 +1,13 @@
+table.table.table-striped.table-hover data-behaviour="lr_details-table"
+  thead.thead-dark
+    tr
+      th
+      - table_field.each do |column|
+        th = column[:header]
+  tbody
+    - model.all.each do |item|
+      tr
+        td
+          input.form-check-input.items_checkbox type="checkbox" value="#{item.id}" data-id="#{item.id}" name="#{form_name}[item_ids][]"
+        - table_field.each do |column|
+          td = item.send(column[:field_name])
