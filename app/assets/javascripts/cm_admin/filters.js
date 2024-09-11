@@ -50,7 +50,7 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null) {
     // filterParams and will be concadinated with the searchParams post deletion
     if (filterType == 'multi_select') {
       searchParams = getParamsAsObject(searchParams)
-      if (searchParams['filters'][filterType] != undefined) {
+      if (searchParams['filters'] && searchParams['filters'][filterType] !== undefined) {
         delete(searchParams['filters'][filterType][filterColumn])
       }
       searchParams = jQuery.param(searchParams)
