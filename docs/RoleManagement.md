@@ -48,3 +48,31 @@ module Authentication
   end
 end
 ```
+
+
+## Override policy
+
+By default, the Roles and policy gets enabled for all the models on the application. We can override the policy with the following
+
+```
+  ...
+    cm_admin do
+      actions only: []
+      set_icon "fa fa-user"
+      override_pundit_policy true
+      cm_index do
+        page_title 'User'
+  ....
+```
+
+and create a policy file on the application for the respective model. eg: `app/policies/cm_admin/user_policy.rb`
+```
+class CmAdmin::UserPolicy < ApplicationPolicy
+
+
+  def index?
+    true
+  end
+  ...
+end
+```

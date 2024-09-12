@@ -73,10 +73,17 @@ $(document).on(
   '[data-behaviour="permission-check-box"]',
   function (e) {
     var form_check = $(this).closest('.form-check')
+    var form_field = $(this).closest('.form-field')
     if($(this).is(':checked')){
       form_check.find('.cm-select-tag').removeClass('hidden')
     } else {
       form_check.find('.cm-select-tag').addClass('hidden')
+    }
+    if (form_field.find('[data-behaviour="permission-check-box"]:checked').length == form_field.find('[data-behaviour="permission-check-box"]').length) {
+      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', true)
+    }
+    else {
+      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', false)
     }
   }
 );
@@ -87,10 +94,10 @@ $(document).on(
   function (e) {
     var form_field = $(this).closest('.form-field')
     if($(this).is(':checked')){
-      form_field.find('[data-behaviour="permission-check-box"]').attr('checked', true)
+      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', true)
       form_field.find('.cm-select-tag').removeClass('hidden')
     } else {
-      form_field.find('[data-behaviour="permission-check-box"]').attr('checked', false)
+      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', false)
       form_field.find('.cm-select-tag').addClass('hidden')
     }
   }
