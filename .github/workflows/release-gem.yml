@@ -46,7 +46,7 @@ jobs:
         run: gem install gem-release
 
       - name: Bump the gem
-        run: gem bump --version ${{ github.events.inputs.bump_type }}
+        run: gem bump --version ${{ github.event.inputs.bump_type }} -p
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
