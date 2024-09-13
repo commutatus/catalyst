@@ -107,25 +107,25 @@ module CmAdmin
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
         return create_alert(field, form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
-
+      
         is_required = is_field_presence_validated?(form_obj, field)
-
+      
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
+            concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
               if field.label && %i[check_box switch].exclude?(field.input_type)
                 concat form_obj.label field.label, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
                 concat tag.br
               end
-              concat input_field_for_column(form_obj, field, is_required:)
-              concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+              concat input_field_for_column(form_obj, field, is_required: is_required)
+              concat(tag.small(field.helper_text, class: 'form-text text-muted')) if field.helper_text.present?
               if resource.errors[field.field_name].present?
                 error_message = resource.errors[field.field_name].first
-                concat tag.p("#{field.label} #{error_message}".html_safe)
+                concat(tag.p("#{field.label} #{error_message}".html_safe))
               end
-            end
+            end)
           end
         end
       end
