@@ -16,7 +16,7 @@
                         .permission-form__checkbox-wrapper
                           - saved_permission = @ar_object.cm_permissions.where(ar_model_name: model.name)
                           - available_actions = model.available_actions.reject {|x| ['custom_action_modal', 'custom_action', 'create', 'update'].include?(x.name)}
-                          - is_checked = (saved_permission.count == available_actions.count)
+                          - is_checked = (saved_permission.count >= available_actions.count)
                           input.form-check-input[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked]
                           .cm-checkbox-label
                             span.action-name
