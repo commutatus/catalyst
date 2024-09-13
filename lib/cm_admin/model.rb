@@ -30,7 +30,8 @@ module CmAdmin
     include CmAdmin::Engine.routes.url_helpers
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
-                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name, :alerts
+                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
+                  :policy_scopes, :override_policy, :alerts
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -45,12 +46,15 @@ module CmAdmin
       @available_tabs ||= []
       @available_fields ||= { index: [], show: [], edit: [], new: [] }
       @params = nil
+      @override_policy = false
       @filters ||= []
+      @policy_scopes ||= [{display_name: 'Full Access', scope_name: 'all'}]
       @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
+      define_pundit_policy(@ar_model) unless @override_policy
     end
 
     class << self
@@ -102,6 +106,10 @@ module CmAdmin
       @icon_name = name
     end
 
+    def override_pundit_policy(override_status=false)
+      @override_policy = override_status
+    end
+
     def set_display_name(name)
       @display_name = name
     end
@@ -120,6 +128,10 @@ module CmAdmin
 
     def model_name
       @display_name.present? ? @display_name : @name
+    end
+
+    def set_policy_scopes(scopes=[])
+      @policy_scopes = ([{display_name: 'Full Access', scope_name: 'all'}] + scopes).uniq
     end
 
     # Shared between export controller and resource controller
@@ -166,6 +178,46 @@ module CmAdmin
         end
       end if $available_actions.present?
       CmAdmin.const_set "#{@name}Controller", klass
+    end
+
+    def define_pundit_policy(ar_model)
+      klass = Class.new(ApplicationPolicy) do
+
+        $available_actions.each do |action|
+          define_method "#{action.name}?".to_sym do
+
+            return false unless Current.user.respond_to?(:cm_role_id)
+            return false if Current.user.cm_role.nil?
+
+            Current.user.cm_role.cm_permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
+          end
+        end
+
+      end if $available_actions.present?
+      policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
+
+      klass =  Class.new(policy) do
+        def initialize(user, scope)
+          @user = user
+          @scope = scope
+        end
+    
+        define_method :resolve do
+          action_name = Current.request_params.dig("action")
+          permission = Current.user.cm_role.cm_permissions.find_by(action_name: action_name, ar_model_name: ar_model.name)
+          if permission.present? && permission.scope_name.present?
+            scope.send(permission.scope_name)
+          else
+            scope.all
+          end
+        end
+    
+        private
+    
+        attr_reader :user, :scope
+      end
+
+      policy.const_set 'Scope', klass
     end
   end
 end

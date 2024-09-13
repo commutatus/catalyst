@@ -1,0 +1,2 @@
+class CmPermission < ApplicationRecord
+end
