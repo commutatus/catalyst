@@ -114,7 +114,7 @@ module CmAdmin
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
+            content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
               if field.label && %i[check_box switch].exclude?(field.input_type)
                 concat form_obj.label field.label, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
                 concat tag.br
@@ -125,7 +125,7 @@ module CmAdmin
                 error_message = resource.errors[field.field_name].first
                 concat tag.p("#{field.label} #{error_message}".html_safe)
               end
-      end)
+            end
           end
         end
       end
