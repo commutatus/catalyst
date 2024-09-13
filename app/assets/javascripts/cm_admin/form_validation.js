@@ -52,15 +52,8 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 });
 
 $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
-  // Prevent the default action of the button
   e.preventDefault();
-
-  // Find the closest form element
   const form = $(this).closest("form");
-
-  // Reset the form fields
   form[0].reset();
-
-  // Navigate back to the previous page
   window.history.back();
 });
