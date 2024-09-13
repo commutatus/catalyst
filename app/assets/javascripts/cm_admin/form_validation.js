@@ -16,6 +16,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       submit.push(true);
     }
   });
+
   $("." + form_class + " select.required").each(function () {
     $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
@@ -48,4 +49,18 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     $("." + form_class).submit();
     return $('[data-behaviour="form_submit"]').button("loading");
   }
+});
+
+$(document).on("click", '[data-behaviour="discard_form"]', function (e) {
+  // Prevent the default action of the button
+  e.preventDefault();
+
+  // Find the closest form element
+  const form = $(this).closest("form");
+
+  // Reset the form fields
+  form[0].reset();
+
+  // Navigate back to the previous page
+  window.history.back();
 });
