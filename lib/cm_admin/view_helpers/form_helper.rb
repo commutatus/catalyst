@@ -162,8 +162,8 @@ module CmAdmin
           concat tag.br
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
           concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' }
-          end
-          end
+        end
+      end
 
       def extract_query_params(url)
         query_params = {}
