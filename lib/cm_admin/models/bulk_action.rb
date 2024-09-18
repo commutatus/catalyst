@@ -7,11 +7,11 @@ module CmAdmin
 
       def initialize(attributes = {}, &block)
         super
+        self.icon_name ||= 'fa fa-layer-group' 
         override_default_values
       end
 
       def override_default_values
-        self.icon_name = 'fa fa-layer-group'
         self.verb = :post
       end
     end
