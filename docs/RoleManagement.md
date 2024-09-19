@@ -57,8 +57,11 @@ module Authentication
 
 end
 ```
-3. Add `belongs_to :cm_role, optional: true` to the `User` model.
-4. Add `CmRole` to the `config.included_models` in `config/initializers/zcm_admin.rb`.
+
+3. Add `belongs_to :cm_role, optional: true` in the `User` model.  
+4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.  
+5. Assign `cm_role_id` to `1` for any user in the `User` Model, and use that user to log in.
+
 
 ## Overriding Policies
 
