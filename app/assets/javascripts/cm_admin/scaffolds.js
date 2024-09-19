@@ -15,7 +15,6 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "jgrowl";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -24,7 +23,6 @@ Select2();
 // import '@nathanvda/cocoon'
 import "daterangepicker";
 import "@fortawesome/fontawesome-free";
-import jqueryJgrowl from "jgrowl";
 
 document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='date-only']", {
@@ -39,8 +37,10 @@ document.addEventListener("turbo:load", function () {
   $(".select-2").select2({
     theme: "bootstrap-5",
   });
-  jqueryJgrowl();
   setup_select_2_ajax();
+  const toastLiveExample = document.getElementById("liveToast");
+  const toast = new bootstrap.Toast(toastLiveExample);
+  toast.show();
 });
 
 $(document).on(
@@ -49,7 +49,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  }
+  },
 );
 
 $(document).on("click", function (e) {
@@ -64,7 +64,9 @@ $(document).on("click", ".destroy-attachment button", function (e) {
   var ar_id = $(this).parent(".destroy-attachment").data("ar-id");
   $(this).parent(".destroy-attachment").addClass("hidden");
   $(this).append(
-    '<input type="text" name="attachment_destroy_ids[]" value="' + ar_id + '"/>'
+    '<input type="text" name="attachment_destroy_ids[]" value="' +
+      ar_id +
+      '"/>',
   );
 });
 
@@ -72,35 +74,46 @@ $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
   function (e) {
-    var form_check = $(this).closest('.form-check')
-    var form_field = $(this).closest('.form-field')
-    if($(this).is(':checked')){
-      form_check.find('.cm-select-tag').removeClass('hidden')
+    var form_check = $(this).closest(".form-check");
+    var form_field = $(this).closest(".form-field");
+    if ($(this).is(":checked")) {
+      form_check.find(".cm-select-tag").removeClass("hidden");
     } else {
-      form_check.find('.cm-select-tag').addClass('hidden')
+      form_check.find(".cm-select-tag").addClass("hidden");
     }
-    if (form_field.find('[data-behaviour="permission-check-box"]:checked').length == form_field.find('[data-behaviour="permission-check-box"]').length) {
-      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', true)
+    if (
+      form_field.find('[data-behaviour="permission-check-box"]:checked')
+        .length ==
+      form_field.find('[data-behaviour="permission-check-box"]').length
+    ) {
+      form_field
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", true);
+    } else {
+      form_field
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", false);
     }
-    else {
-      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', false)
-    }
-  }
+  },
 );
 
 $(document).on(
   "click",
   '[data-behaviour="permission-check-all"]',
   function (e) {
-    var form_field = $(this).closest('.form-field')
-    if($(this).is(':checked')){
-      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', true)
-      form_field.find('.cm-select-tag').removeClass('hidden')
+    var form_field = $(this).closest(".form-field");
+    if ($(this).is(":checked")) {
+      form_field
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", true);
+      form_field.find(".cm-select-tag").removeClass("hidden");
     } else {
-      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', false)
-      form_field.find('.cm-select-tag').addClass('hidden')
+      form_field
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", false);
+      form_field.find(".cm-select-tag").addClass("hidden");
     }
-  }
+  },
 );
 
 window.addEventListener("popstate", (e) => window.location.reload());

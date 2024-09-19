@@ -1,9 +1,18 @@
 - if flash[:notice].present?
-  javascript:
-    $.jGrowl("#{flash[:notice]}", { theme: 'notice' })
+  div class="position-fixed bottom-0 end-0 p-3 " style="z-index: 11"
+    .toast.text-white.bg-primary[role="alert" aria-live="assertive" aria-atomic="true" id="liveToast" ]
+      .d-flex
+        .toast-body = flash[:notice]
+        button.btn-close.me-2.m-auto[type="button" data-bs-dismiss="toast" aria-label="Close"]
 - elsif flash[:success].present?
-  javascript:
-    $.jGrowl("#{flash[:success]}", { theme: 'success' })
+  div class="position-fixed bottom-0 end-0 p-3 " style="z-index: 11"
+    .toast.text-white.bg-success[role="alert" aria-live="assertive" aria-atomic="true" id="liveToast" ]
+      .d-flex
+        .toast-body = flash[:success]
+        button.btn-close.me-2.m-auto[type="button" data-bs-dismiss="toast" aria-label="Close"]
 - elsif flash[:alert].present?
-  javascript:
-    $.jGrowl("#{flash[:alert].html_safe}", { theme: 'error' })
+  div class="position-fixed bottom-0 end-0 p-3 " style="z-index: 11"
+    .toast.text-white.bg-danger[role="alert" aria-live="assertive" aria-atomic="true" id="liveToast" ]
+      .d-flex
+        .toast-body = flash[:alert]
+        button.btn-close.me-2.m-auto[type="button" data-bs-dismiss="toast" aria-label="Close"]
