@@ -16,7 +16,7 @@ Role and permission management is facilitated through CmAdmin, which dynamically
 Run the following command to add the role and permission table:
 
 ```bash
-rake cm_admin:install_role
+rails g cm_admin:install_role
 ```
 
 This Rake task generates a default migration.
@@ -61,7 +61,6 @@ end
 3. Add `belongs_to :cm_role, optional: true` in the `User` model.  
 4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.  
 5. Assign `cm_role_id` to `1` for any user in the `User` Model, and use that user to log in.
-
 
 ## Overriding Policies
 
