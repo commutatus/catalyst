@@ -57,6 +57,8 @@ module Authentication
 
 end
 ```
+3. Add `belongs_to :cm_role, optional: true` to the `User` model.
+4. Add `CmRole` to the `config.included_models` in `config/initializers/zcm_admin.rb`.
 
 ## Overriding Policies
 
