@@ -36,6 +36,7 @@ module CmAdmin
 
     def initialize(entity, &block)
       @name = entity.name
+      @display_name = entity.name
       @ar_model = entity
       @is_visible_on_sidebar = true
       @icon_name = 'fa fa-th-large'
