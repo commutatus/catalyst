@@ -279,27 +279,15 @@ module CmAdmin
       # @param name [String] the name of action
       # @param display_name [String] the display name of action
       # @param display_if [Proc] A lambda that takes the current object and return true or false
-      # @param redirection_url [String] the redirection url of action [always current path]
-      # @param icon_name [String] the icon name of action, follow font-awesome icon name [always fa fa-layer-group]
-      # @param verb [String] the verb of action +post+ [always post]
-      # @param display_type [Symbol] the display type of action, +:button+, +:icon_only+, +:modal+
+      # @param redirection_url [String] the redirection url of action
+      # @param icon_name [String] the icon name of action, follow font-awesome icon name
+      # @param verb [String] the verb of action, +get+, +post+, +put+, +patch+ or +delete+
+      # @param display_type [Symbol] the display type of action, +:page+, +:modal+
       # @param modal_configuration [Hash] the configuration of modal
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
       # @example Creating a bulk action
       #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
-      #     posts = ::Post.where(id: params[:ids])
-      #     posts.each(&:approved!)
-      #     posts
-      #   end
-      # @example Creating a bulk action with button
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, icon_name: 'fa-regular fa-circle-check', verb: :post, display_type: :button do
-      #     posts = ::Post.where(id: params[:ids])
-      #     posts.each(&:approved!)
-      #     posts
-      #   end
-      # @example Creating a bulk action with icon only
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, icon_name: 'fa-regular fa-circle-check', verb: :post, display_type: :icon_only do
       #     posts = ::Post.where(id: params[:ids])
       #     posts.each(&:approved!)
       #     posts
