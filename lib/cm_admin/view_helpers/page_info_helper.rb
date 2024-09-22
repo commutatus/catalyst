@@ -56,18 +56,16 @@ module CmAdmin
       end
 
       def custom_action_icon(custom_action, current_action_name)
-        button_to cm_admin.send("#{@model.name.underscore}_#{custom_action.name}_path"), method: :post, params: {selected_ids: ''}, class: 'btn-secondary' do
+        button_to cm_admin.send("#{@model.name.underscore}_#{custom_action.name}_path"), method: :post, params: {selected_ids: ''} do
           content_tag(:span) do
-            content_tag(:i, '', class: custom_action.icon_name, title: custom_action_title(custom_action))
+            content_tag(:i, '', class: custom_action.icon_name)
           end
         end
       end
 
       def custom_action_button(custom_action, current_action_name)
         if current_action_name == "index"
-          button_to @model.ar_model.table_name + '/' + (custom_action.path || custom_action.name), class: 'btn-secondary ms-2', method: custom_action.verb do
-            content_tag(:i, '', class: custom_action.icon_name) + custom_action_title(custom_action)
-          end
+          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + custom_action.path, class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
           button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
         end
