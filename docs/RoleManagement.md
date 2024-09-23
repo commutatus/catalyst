@@ -1,38 +1,46 @@
-# Role and Permission Management
+# Role and Permission Management 🎭
 
 ## Overview
 
-We can manage the roles and permission through CmAdmin. CmAdmin creates pundit policies dynamically and helps us the manage the permission through a interface. 
+Role and permission management is facilitated through CmAdmin, which dynamically creates Pundit policies. This tool allows us to manage permissions via an intuitive interface.
 
 ## Features
 
-- **Create Role:** We can create any role we want on the application
-- **Manage Permissions:** All the possible actions are listed for each role and we can enable or disable permission for each role.
+- **Create Role:** Easily create any role needed for the application.
+- **Manage Permissions:** View and modify all possible actions for each role, enabling or disabling permissions as necessary.
 
 ## Usage
 
-- To add role and permission table
+### Adding Role and Permission Table
 
+Run the following command to add the role and permission table:
+
+```bash
+rails g cm_admin:install_role
 ```
-  rake cm_admin:install_role
-```
 
-- Rake task creates a default migration
+This Rake task generates a default migration.
 
-- Create a role column on the user table. Note: The column name has to be `cm_role_id` else policy will fail
+**Note:** Ensure that you have the `paper_trail` gem installed before running the command.
 
-```
+### Creating Role Column on User Table
+
+To create a role column in the user table, execute:
+
+```bash
 rails g migration AddCmRoleToUser cm_role:references
 ```
 
-- Assign the role to the user. Right now only one role can be assigned to a user.
+**Note:** The column name must be `cm_role_id`, or the policy will fail.
 
-- Assigning the params in the current attribute.
-```
-In the `app/models/current.rb` add request_params as attribure
+### Assigning Roles to Users
 
-In the `app/controllers/concerns/authentation.rb` set the request_params. This helps cm-admin identify which action is being performed in the pundit policy.
+Currently, each user can be assigned only one role. To set the current request parameters:
 
+1. In `app/models/current.rb`, add `request_params` as an attribute.
+2. In `app/controllers/concerns/authentication.rb`, set the request parameters to help CmAdmin identify the action in the Pundit policy.
+
+```ruby
 module Authentication
   extend ActiveSupport::Concern
 
@@ -40,39 +48,45 @@ module Authentication
     before_action :check_current_user
     before_action :set_params
   end
-  ...
+  
   def set_params
-    if params
-      Current.request_params = params
-    end
+    Current.request_params = params if params
+  end
+
+  # Add other methods here 
+
+end
+```
+
+3. Add `belongs_to :cm_role, optional: true` in the `User` model.  
+4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.  
+5. Assign `cm_role_id` to `1` for any user in the `User` Model, and use that user to log in.
+
+## Overriding Policies
+
+By default, roles and policies are enabled for all models in the application. To override a policy, use the following syntax:
+
+```ruby
+...
+cm_admin do
+  actions only: []
+  set_icon "fa fa-user"
+  override_pundit_policy true
+  cm_index do
+    page_title 'User'
   end
 end
 ```
 
+Then, create a policy file for the respective model, e.g., `app/policies/cm_admin/user_policy.rb`:
 
-## Override policy
-
-By default, the Roles and policy gets enabled for all the models on the application. We can override the policy with the following
-
-```
-  ...
-    cm_admin do
-      actions only: []
-      set_icon "fa fa-user"
-      override_pundit_policy true
-      cm_index do
-        page_title 'User'
-  ....
-```
-
-and create a policy file on the application for the respective model. eg: `app/policies/cm_admin/user_policy.rb`
-```
+```ruby
 class CmAdmin::UserPolicy < ApplicationPolicy
-
-
   def index?
     true
   end
-  ...
+  # Add other actions here
 end
 ```
+
+This structure helps ensure that your application's role and permission management is both flexible and secure.
