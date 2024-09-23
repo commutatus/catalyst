@@ -277,6 +277,14 @@ module CmAdmin
         end
       end
 
+      def cm_radio_button_group_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
+        content_tag :div, class: 'btn-group', role: 'group' do
+          value.each do |key, val|
+            format_radio_button_group_option(val || key, key, cm_field, form_obj)
+          end
+        end
+      end
+
       def cm_hidden_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
         form_obj.hidden_field cm_field.field_name,
                               merge_wrapper_options(
@@ -317,6 +325,13 @@ module CmAdmin
           concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ class: 'form-check-input' }, cm_field.html_attrs)
           concat content_tag(:div, key, class: 'form-check-label')
         end
+      end
+
+      def format_radio_button_group_option(val, key, cm_field, form_obj)
+        id = "#{cm_field.field_name}_#{val}"
+        concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ id:, class: 'btn-check' },
+                                                                                     cm_field.html_attrs)
+        concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
       end
 
       def merge_wrapper_options(options, html_attrs)
