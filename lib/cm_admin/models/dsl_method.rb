@@ -307,7 +307,6 @@ module CmAdmin
       # @param placeholder [String] the placeholder of filter
       # @param helper_method [String] the helper method for filter, should be defined in custom_helper.rb file
       # @param filter_with [Symbol] filter with scope name on model
-      # @param active_by_default [Boolean] make filter active by default
       # @param collection [Array] the collection of filter, use with single_select or multi_select
       # @example Creating a filter
       #  filter('name', :search)
@@ -373,6 +372,15 @@ module CmAdmin
       #
       def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
         @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial:, display_if:, html_attrs:)
+        @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial:, display_if:, html_attrs:)
+      end
+
+      # Configure sortable columns for model
+      # @param columns [Array] the array of hash for column and display name
+      # @example Sortable Columns
+      #   set_sortable_columns([{column: 'id', display_name: 'ID'}, {column: 'updated_at', display_name: 'Last Updated At'}])
+      def set_sortable_columns(columns)
+        @sortable_columns = columns
       end
     end
   end

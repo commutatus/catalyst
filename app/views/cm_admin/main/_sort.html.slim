@@ -1,0 +1,28 @@
+.dropdown
+  button.sort-button data-bs-toggle="dropdown"
+    - if params[:sort_column].present?
+      span
+        - if params[:sort_direction] == 'asc'
+          i.fa-solid.fa-arrow-up-short-wide
+        - else
+          i.fa-solid.fa-arrow-down-short-wide
+      = "#{model.sortable_columns.find{ |c| c[:column] == params[:sort_column] }[:display_name]}"
+    - else
+      span
+        i.fa-solid.fa-arrow-down-up-across-line
+      | Sort
+  .dropdown-menu.sort-menu
+    div.sort-menu__top
+      select.form-select.form-select-sm name="sort_column" data-behaviour="sort-column"
+        option value="" Select Column
+        - model.sortable_columns.each do |column|
+          option value="#{column[:column]}" selected=(params[:sort_column] == column[:column].to_s ? true : nil) = "#{column[:display_name]}"
+      .div.btn-group role="group"
+        input.btn-check type="radio" name="sort_direction" id="asc" value="asc" autocomplete="off" data-behaviour="sort-direction" checked=(params[:sort_direction].blank? ? true : (params[:sort_direction] == 'asc' ? true : nil))
+        label.btn.btn-outline-dark.btn-sm for="asc" Ascending
+
+        input.btn-check type="radio" name="sort_direction" id="desc" value="desc" autocomplete="off" data-behaviour="sort-direction" checked=(params[:sort_direction] == 'desc' ? true : nil)
+        label.btn.btn-outline-dark.btn-sm for="desc" Descending
+    .sort-menu__bottom
+      button.btn.btn-sm.btn-ghost data-behaviour="reset-sort"
+        | Reset
