@@ -52,7 +52,7 @@ module CmAdmin
         form_tag cm_admin.send('export_to_file_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form' do
           concat(content_tag(:div, class: 'column export-select-container') do
             concat check_box_tag('select_all', '1', false, data: { behaviour: 'export-select-all' })
-            concat 'Select All'
+            concat 'All'
           end)
           concat hidden_field_tag 'class_name', klass.name.to_s, id: 'export-to-file-klass'
           concat checkbox_row(klass)
