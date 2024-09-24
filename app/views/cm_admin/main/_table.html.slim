@@ -8,7 +8,7 @@
         a.btn.btn-ghost href="#{cm_admin.send("#{@model.name.underscore}_index_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
 
-  - if @model.sortable_columns.present?
+  - if @model.sort_columns.present?
     = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - if flash[:alert].present?

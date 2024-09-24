@@ -272,10 +272,11 @@ module CmAdmin
       sort_column = if db_columns.include?(params[:sort_column]&.to_sym)
                       params[:sort_column]
                     else
-                      'created_at'
+                      @current_action.sort_column
                     end
+      sort_direction = params[:sort_direction] || @current_action.sort_direction
       records = "CmAdmin::#{@model.name}Policy::#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = records.order("#{sort_column} #{params[:sort_direction]}")
+      records = records.order("#{sort_column} #{sort_direction}")
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
       pagy, records = pagy(final_data)
       filtered_result.data = records
