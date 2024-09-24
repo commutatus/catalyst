@@ -50,6 +50,10 @@ module CmAdmin
     def pop_up_body(klass, _required_filters)
       tag.div class: 'modal-body' do
         form_tag cm_admin.send('export_to_file_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form' do
+          concat(content_tag(:div, class: 'column export-select-container') do
+            concat check_box_tag('select_all', '1', false, data: { behaviour: 'export-select-all' })
+            concat 'All'
+          end)
           concat hidden_field_tag 'class_name', klass.name.to_s, id: 'export-to-file-klass'
           concat checkbox_row(klass)
           concat tag.hr
@@ -69,7 +73,7 @@ module CmAdmin
 
     def create_checkbox(column)
       tag.div class: 'col-md-4' do
-        concat check_box_tag 'columns[]', column.field_name, id: column.field_name.to_s.gsub('/', '-')
+        concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), data: { behaviour: 'export-checkbox' })
         concat " #{column.header.to_s.gsub('/', '_').humanize}"
       end
     end
