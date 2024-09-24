@@ -2,16 +2,7 @@
 
 .dropdown-popup {
   border: none !important;
-  .popup-base {
-    position: absolute;
-    min-width: 256px;
-    height: 56px;
-    padding: 8px;
-    background: $white;
-    border: 1px solid $grey-lighter-clr;
-    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
-    border-radius: $radius-4;
-  }
+
   .popup-inner {
     position: relative;
     min-width: 240px;
@@ -22,19 +13,7 @@
     border-radius: $radius-4;
     .search-area {
       input {
-        width: 100%;
-        min-height: 40px;
-        padding: 9px 16px;
-        font-size: $t4-text;
-        border: none;
-        border-radius: 4px 4px 0 0;
-        &::placeholder {
-          color: $ink-lightest-clr;
-        }
-        &:focus {
-          outline: none;
-          border: 1px solid $brand-color;
-        }
+        @extend .form-control;
       }
     }
     .search-with-chips {
