@@ -36,6 +36,7 @@ module CmAdmin
 
     def initialize(entity, &block)
       @name = entity.name
+      @display_name = entity.name
       @ar_model = entity
       @is_visible_on_sidebar = true
       @icon_name = 'fa fa-th-large'
@@ -196,28 +197,32 @@ module CmAdmin
       end if $available_actions.present?
       policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
 
-      klass =  Class.new(policy) do
-        def initialize(user, scope)
-          @user = user
-          @scope = scope
-        end
-    
-        define_method :resolve do
-          action_name = Current.request_params.dig("action")
-          permission = Current.user.cm_role.cm_permissions.find_by(action_name: action_name, ar_model_name: ar_model.name)
-          if permission.present? && permission.scope_name.present?
-            scope.send(permission.scope_name)
-          else
-            scope.all
-          end
-        end
-    
-        private
-    
-        attr_reader :user, :scope
-      end
+      $available_actions.each do |action|
+        next if ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
 
-      policy.const_set 'Scope', klass
+        klass = Class.new(policy) do
+          def initialize(user, scope)
+            @user = user
+            @scope = scope
+          end
+
+          define_method :resolve do
+            # action_name = Current.request_params.dig("action")
+            permission = Current.user.cm_role.cm_permissions.find_by(action_name: action.name, ar_model_name: ar_model.name)
+            if permission.present? && permission.scope_name.present?
+              scope.send(permission.scope_name)
+            else
+              scope.all
+            end
+          end
+
+          private
+
+          attr_reader :user, :scope
+        end
+
+        policy.const_set "#{action.name.classify}Scope", klass
+      end
     end
   end
 end

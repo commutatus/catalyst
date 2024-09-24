@@ -2,7 +2,8 @@
   .form-page__body
     .form-container
       = form_for CmPermission.new, url: cm_admin.send('cm_role_create_role_permission_path', @ar_object), method: :post do |f|
-        - CmAdmin.config.cm_admin_models.each do |model|
+        - cm_models = CmAdmin.config.cm_admin_models.sort_by{|k, v| k.display_name}
+        - cm_models.each do |model|
           - next if model.override_policy == true
           .row
             .col.form-container

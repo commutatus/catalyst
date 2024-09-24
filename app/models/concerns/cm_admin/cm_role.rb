@@ -5,7 +5,8 @@ module CmAdmin::CmRole
       actions only: []
       set_icon "fa fa-database"
       cm_index do
-        page_title 'Role'
+        page_title 'Roles & Permissions'
+        set_display_name 'Role'
 
         filter [:name], :search, placeholder: 'Search'
 
