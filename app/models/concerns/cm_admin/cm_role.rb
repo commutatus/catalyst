@@ -3,7 +3,7 @@ module CmAdmin::CmRole
   included do
     cm_admin do
       actions only: []
-      set_icon "fa fa-database"
+      set_icon 'fa fa-database'
       cm_index do
         page_title 'Role'
 
@@ -20,10 +20,13 @@ module CmAdmin::CmRole
           # allowed_params = params.permit(role_permission: []).to_h
           @role = CmRole.find(params[:id])
           params[:role_permission].except(:submit).each do |model_name, action_arr|
-            @role.cm_permissions.where(ar_model_name: model_name).where.not(action_name: action_arr.select{ |k,v| k if v.has_key?('is_checked')}.keys).destroy_all
+            action_names = action_arr.select { |k, v| k if v.key?('is_checked') }.keys
+            action_names << 'create' if action_names.include?('new')
+            action_names << 'update' if action_names.include?('edit')
+            @role.cm_permissions.where(ar_model_name: model_name).where.not(action_name: action_names).destroy_all
             action_arr.each do |action_name, selected_option|
               if selected_option.has_key?('is_checked')
-                permission = @role.cm_permissions.where(action_name: action_name, ar_model_name: model_name).first_or_create
+                permission = @role.cm_permissions.where(action_name:, ar_model_name: model_name).first_or_create
                 permission.update(scope_name: selected_option['scope_name'])
               end
             end
@@ -34,7 +37,7 @@ module CmAdmin::CmRole
           cm_show_section 'Role details' do
             field :name
             field :created_at, field_type: :date, format: '%d %b, %Y'
-            field :updated_at, field_type: :date, format: '%d %b, %Y'    
+            field :updated_at, field_type: :date, format: '%d %b, %Y'
           end
         end
         tab :permissions, 'permissions', layout_type: 'cm_association_show', partial: '/cm_admin/roles/permissions'
