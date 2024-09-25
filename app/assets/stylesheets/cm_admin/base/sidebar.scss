@@ -59,8 +59,8 @@
         width: 16px;
         margin-right: 8px;
         svg {
-          width: 100%;
-          height: 100%;
+          width: 16px;
+          height: 16px;
         }
       }
       .list-arrow {
@@ -68,21 +68,14 @@
         margin-left: 8px;
         vertical-align: text-bottom;
       }
+
       &:hover {
         color: $white;
         background: rgba(255, 255, 255, 0.1);
       }
     }
-    .menu-sub-list {
-      .menu-sub-item {
-        @include font($size: $t4-text, $color: $ink-lightest-clr);
-        padding: 8px 8px 8px 45px;
-        transition: all 0.2s linear;
-        &:hover {
-          color: $white;
-          background: rgba(255, 255, 255, 0.1);
-        }
-      }
+    .sidebar-item-submenu{
+      padding-left: 10px;
     }
     .menu-link {
       color: inherit;
