@@ -2,7 +2,7 @@ require 'pagy'
 
 module CmAdmin
   module ViewHelpers
-    module NavigationHelper
+    module NavigationHelper # rubocop:disable Metrics/ModuleLength
       include Pagy::Frontend
 
       def navigation_links(navigation_type)
@@ -16,7 +16,7 @@ module CmAdmin
       private
 
       def default_navigation_links(navigation_type)
-        CmAdmin.config.cm_admin_models.map do |model|
+        CmAdmin.config.cm_admin_models.map do |model| # rubocop:disable Metrics/BlockLength
           next unless model.is_visible_on_sidebar
 
           path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
@@ -28,7 +28,7 @@ module CmAdmin
                   content_tag(:span, class: 'menu-icon') do
                     concat tag.i class: model.icon_name.to_s
                   end +
-                  model.model_name.titleize.pluralize
+                    model.model_name.titleize.pluralize
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -38,9 +38,9 @@ module CmAdmin
                     content_tag(:span, class: 'result-icon') do
                       concat tag.i class: model.icon_name.to_s
                     end +
-                    content_tag(:span) do
-                      model.model_name.titleize.pluralize
-                    end
+                      content_tag(:span) do
+                        model.model_name.titleize.pluralize
+                      end
                   end
                 end
               end
@@ -49,8 +49,8 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def custom_navigation_links(navigation_type, sidebar = [])
-        sidebar.filter_map do |main_item|
+      def custom_navigation_links(navigation_type, sidebar = []) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+        sidebar.filter_map do |main_item| # rubocop:disable Metrics/BlockLength
           path = if main_item[:children].present?
                    {
                      'data-bs-toggle' => 'collapse',
@@ -71,15 +71,15 @@ module CmAdmin
                 content_tag(:span, class: 'menu-icon') do
                   tag.i(class: main_item[:icon_name] || 'fas fa-cogs')
                 end +
-                content_tag(:span, main_item[:display_name]) +
-                if main_item[:children].present?
-                  content_tag(:span, '', class: 'ms-2') +
-                  tag.i(class: 'fa fa-chevron-down')
-                else
-                  ''.html_safe
-                end
+                  content_tag(:span, main_item[:display_name]) +
+                  if main_item[:children].present?
+                    content_tag(:span, '', class: 'ms-2') +
+                    tag.i(class: 'fa fa-chevron-down')
+                  else
+                    ''.html_safe
+                  end
               end +
-              generate_sub_menu(main_item)
+                generate_sub_menu(main_item)
             end
           elsif navigation_type == 'quick_links'
             (main_item[:children] || [main_item]).filter_map do |item|
@@ -89,7 +89,7 @@ module CmAdmin
               content_tag(:a, href: link_path, class: 'visible') do
                 content_tag(:div, class: 'result-item') do
                   content_tag(:span) { tag.i(class: item[:icon_name] || 'fas fa-cogs') } +
-                  content_tag(:span, item[:display_name])
+                    content_tag(:span, item[:display_name])
                 end
               end
             end
@@ -115,7 +115,7 @@ module CmAdmin
             content_tag(:span, class: 'menu-icon') do
               tag.i(class: sub_item[:icon_name] || 'fas fa-cogs')
             end +
-            content_tag(:span, sub_item[:display_name])
+              content_tag(:span, sub_item[:display_name])
           end
         end
       end
