@@ -31,7 +31,7 @@ module CmAdmin
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
-                  :policy_scopes, :override_policy, :alerts, :sort_columns
+                  :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -50,7 +50,8 @@ module CmAdmin
       @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
-      sort_columns ||= []
+      @sort_columns ||= []
+      @default_sort_direction ||= 'asc'
       @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
@@ -200,7 +201,7 @@ module CmAdmin
       policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
 
       $available_actions.each do |action|
-        next if ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
+        next if %w[custom_action_modal custom_action create update].include?(action.name)
 
         klass = Class.new(policy) do
           def initialize(user, scope)

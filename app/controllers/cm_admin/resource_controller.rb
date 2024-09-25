@@ -5,6 +5,8 @@ module CmAdmin
 
     helper CmAdmin::ViewHelpers
 
+    skip_before_action :verify_authenticity_token, only: :reset_sort_columns
+
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       # Based on the params the filter and pagination object to be set
@@ -148,7 +150,7 @@ module CmAdmin
               format.html { render @action.layout }
             end
           elsif @action.display_type == :page
-            data = @action.parent == 'index' ? @ar_object.data : @ar_object
+            @action.parent == 'index' ? @ar_object.data : @ar_object
             # TODO: To set a default value for @action.layout, Since it is used in render above,
             # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
@@ -181,6 +183,12 @@ module CmAdmin
         custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
         render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
       end
+    end
+
+    def reset_sort_columns
+      @model = Model.find_by({ name: controller_name.classify })
+      @model.default_sort_column = nil
+      @model.default_sort_direction = nil
     end
 
     def get_nested_table_fields(fields)
@@ -272,11 +280,11 @@ module CmAdmin
       sort_column = if db_columns.include?(params[:sort_column]&.to_sym)
                       params[:sort_column]
                     else
-                      @current_action.sort_column
+                      cm_model.default_sort_column
                     end
-      sort_direction = params[:sort_direction] || @current_action.sort_direction
+      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
       records = "CmAdmin::#{@model.name}Policy::#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = records.order("#{sort_column} #{sort_direction}")
+      records = records.order("#{sort_column} #{sort_direction}") if sort_column.present?
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
       pagy, records = pagy(final_data)
       filtered_result.data = records
@@ -290,11 +298,11 @@ module CmAdmin
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
-      sort_column = if db_columns.include?(@current_action.sort_column)
-                      @current_action.sort_column
-                    else
-                      'created_at'
-                    end
+      if db_columns.include?(@current_action.sort_column)
+        @current_action.sort_column
+      else
+        'created_at'
+      end
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       # records = records.order("#{sort_column} #{@current_action.sort_direction}")
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
@@ -319,7 +327,7 @@ module CmAdmin
         filtered_result.data[column] = ''
         next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-        pagy, records = pagy(final_data.send(column), items: per_page.to_i)
+        _, records = pagy(final_data.send(column), items: per_page.to_i)
         filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records }
       end
       filtered_result

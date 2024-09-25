@@ -366,6 +366,15 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   delete queryString["sort_column"];
   delete queryString["sort_direction"];
   let queryParam = jQuery.param(queryString);
-  window.history.pushState("", "", url + "?" + queryParam);
-  window.location.reload();
+  $.ajax({
+    type: 'POST',
+    url: url + "/reset_sort_columns",
+    success: function(data) {
+      window.history.pushState("", "", url + "?" + queryParam);
+      window.location.reload();
+    },
+    error: function(jqxhr, textStatus, errorThrown) {
+      console.log(errorThrown, textStatus);
+    }
+  });
 });
