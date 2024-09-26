@@ -17,7 +17,7 @@ CmAdmin::Engine.routes.draw do
       end
     end
 
-    if model.default_sort_column
+    if model.sort_columns.present?
       scope model.name.tableize do
         send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "#{model.name.underscore}_reset_sort_columns")
       end

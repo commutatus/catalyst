@@ -352,11 +352,7 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
   }
 })
 
-$(document).on("change", '[data-behaviour="sort-column"]', function (e) {
-  getFilteredData(null, null, null);
-});
-
-$(document).on("change", '[data-behaviour="sort-direction"]', function (e) {
+$(document).on("change", '[data-behaviour="sort-column"], [data-behaviour="sort-direction"]', function (e) {
   getFilteredData(null, null, null);
 });
 
