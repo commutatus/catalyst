@@ -35,17 +35,17 @@ module CmAdmin
         end
       end
 
-      def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, &block)
-        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, &block)
+      def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)
+        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # This method is deprecated. Use cm_section instead.
-      def cm_show_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, &block)
-        cm_section(section_name, col_size: col_size, display_if: display_if, html_attrs: html_attrs, &block)
+      def cm_show_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)
+        cm_section(section_name, col_size: col_size, display_if: display_if, html_attrs: html_attrs, partial: partial, &block)
       end
 
-      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, &block)
-        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, &block)
+      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
+        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
         nested_section.parent_section = self
         @row_fields << nested_section
       end

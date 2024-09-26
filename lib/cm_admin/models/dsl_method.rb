@@ -175,14 +175,14 @@ module CmAdmin
       #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, &block)
+      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, &block)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
-      def cm_show_section(section_name, display_if: nil, html_attrs: nil, &block)
-        cm_section(section_name, display_if:, html_attrs:, &block)
+      def cm_show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &block)
+        cm_section(section_name, display_if:, html_attrs:, partial:, &block)
       end
 
       # Create a new column on index layout.
