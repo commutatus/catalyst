@@ -9,7 +9,7 @@ module CmAdmin
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block)
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) # rubocop:disable Metrics/ParameterLists
         @section_fields = []
         @rows = []
         @nested_table_fields = []
