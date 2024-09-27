@@ -43,20 +43,6 @@ document.addEventListener("turbo:load", function () {
   setup_select_2_ajax();
 });
 
-
-document.addEventListener("turbo:submit-start", function (event) {
-  // Find all buttons with type='submit' and class='btn-cta'
-  const buttons = document.querySelectorAll('button[type="submit"].btn-cta');
-  
-  // Iterate over each button and add the spinner
-  buttons.forEach(button => {
-    button.innerHTML = `
-      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-      Save
-    `;
-  }); 
-  });
-
 $(document).on(
   "click",
   '[data-behaviour="toggle-profile-popup"]',
