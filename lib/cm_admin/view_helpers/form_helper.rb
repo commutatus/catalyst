@@ -160,7 +160,7 @@ module CmAdmin
 
           concat split_form_into_section(resource, form_obj, entities)
           concat tag.br
-          concat button_tag 'Save', type: 'submit', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", turbo_submits_with: 'Saving' }          
+          concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
           concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' }
         end
       end
