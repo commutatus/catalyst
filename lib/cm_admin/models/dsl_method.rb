@@ -319,6 +319,7 @@ module CmAdmin
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort direction for filters
       # @param direction [Symbol] the direction of sort, +:asc+, +:desc+
       # @example Setting sort direction
@@ -329,6 +330,7 @@ module CmAdmin
         @current_action.sort_direction = direction.to_sym if @current_action
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort column for filters
       # @param column [Symbol] the column name
       # @example Setting sort column
