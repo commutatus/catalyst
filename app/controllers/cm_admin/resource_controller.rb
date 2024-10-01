@@ -5,19 +5,21 @@ module CmAdmin
 
     helper CmAdmin::ViewHelpers
 
+    skip_before_action :verify_authenticity_token, only: :reset_sort_columns
+
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       # Based on the params the filter and pagination object to be set
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       records = "CmAdmin::#{@model.name}Policy::IndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = apply_scopes(records)
-      if (['table', 'card'].include?(params[:view_type]) || [:table, :card].include?(@current_action.view_type))
-        @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
-      elsif (request.xhr? && params[:view_type] == 'kanban') || @current_action.view_type == :kanban
-        @ar_object = kanban_filter_by(params, records, @model.filter_params(params))
-      else
-        @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
-      end
+      @ar_object = if %w[table card].include?(params[:view_type]) || %i[table card].include?(@current_action.view_type)
+                     filter_by(params, records, filter_params: @model.filter_params(params))
+                   elsif (request.xhr? && params[:view_type] == 'kanban') || @current_action.view_type == :kanban
+                     kanban_filter_by(params, records, @model.filter_params(params))
+                   else
+                     filter_by(params, records, filter_params: @model.filter_params(params))
+                   end
       respond_to do |format|
         if request.xhr? && (params[:view_type] == 'kanban' || @current_action.view_type == :kanban)
           format.json { render json: @ar_object }
@@ -45,7 +47,7 @@ module CmAdmin
       end
     end
 
-    def cm_new(params)
+    def cm_new(_params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
       @ar_object = @model.ar_model.new
       resource_identifier
@@ -91,19 +93,17 @@ module CmAdmin
     end
 
     def import
-      @model = Model.find_by({name: controller_name.classify})
-      allowed_params = params.permit(file_import: [:associated_model_name, :import_file]).to_h
+      @model = Model.find_by({ name: controller_name.classify })
+      allowed_params = params.permit(file_import: %i[associated_model_name import_file]).to_h
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        if file_import.save!
-          format.html { redirect_back fallback_location: cm_admin.send("#{@model.name.underscore}_index_path"), notice: "Your import is successfully queued." }
-        end
+        format.html { redirect_back fallback_location: cm_admin.send("#{@model.name.underscore}_index_path"), notice: 'Your import is successfully queued.' } if file_import.save!
       end
     end
 
     def import_form
-      @model = Model.find_by({name: controller_name.classify})
+      @model = Model.find_by({ name: controller_name.classify })
       respond_to do |format|
         format.html { render '/cm_admin/main/import_form' }
       end
@@ -116,9 +116,9 @@ module CmAdmin
         if @bulk_action_processor.invalid_records.empty?
           format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
         else
-          error_messages = @bulk_action_processor.invalid_records.map { |invalid_record|
+          error_messages = @bulk_action_processor.invalid_records.map do |invalid_record|
             "<li>#{invalid_record.error_message}</li>"
-          }.join
+          end.join
           format.html { redirect_to request.referrer, alert: "<b>#{@action.name.humanize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
         end
       end
@@ -135,7 +135,7 @@ module CmAdmin
     def cm_custom_method(params)
       records = "CmAdmin::#{@model.name}Policy::#{@action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @current_action = @action
-      if  @action.parent == 'index'
+      if @action.parent == 'index'
         records = apply_scopes(records)
         @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
       else
@@ -150,7 +150,7 @@ module CmAdmin
               format.html { render @action.layout }
             end
           elsif @action.display_type == :page
-            data = @action.parent == "index" ? @ar_object.data : @ar_object
+            @action.parent == 'index' ? @ar_object.data : @ar_object
             # TODO: To set a default value for @action.layout, Since it is used in render above,
             # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
@@ -163,11 +163,11 @@ module CmAdmin
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.name.titleize} is successful" }
               else
-                error_messages = response_object.errors.full_messages.map{|error_message| "<li>#{error_message}</li>"}.join
+                error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
                 format.html { redirect_to request.referrer, alert: "<b>#{@action.name.titleize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
               end
-            rescue => exception
-              format.html { redirect_to request.referrer, alert: "<div><b>#{@action.name.titleize} is unsuccessful</b><br /><ul><li>#{exception.message}</li></ul></div>" }
+            rescue StandardError => e
+              format.html { redirect_to request.referrer, alert: "<div><b>#{@action.name.titleize} is unsuccessful</b><br /><ul><li>#{e.message}</li></ul></div>" }
             end
           end
         end
@@ -185,6 +185,12 @@ module CmAdmin
       end
     end
 
+    def reset_sort_columns
+      @model = Model.find_by({ name: controller_name.classify })
+      @model.default_sort_column = nil
+      @model.default_sort_direction = nil
+    end
+
     def get_nested_table_fields(fields)
       nested_table_fields = []
       fields.each do |field|
@@ -200,17 +206,17 @@ module CmAdmin
     def resource_identifier
       @ar_object, @associated_model, @associated_ar_object = custom_controller_action(action_name, params.permit!) if !@ar_object.present? && params[:id].present?
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
-      aar_model = request.url.split('/')[-2].classify.constantize  if params[:aar_id]
+      aar_model = request.url.split('/')[-2].classify.constantize if params[:aar_id]
       @associated_ar_object = fetch_ar_object(aar_model, params[:aar_id]) if params[:aar_id]
       nested_fields = get_nested_table_fields(@model.available_fields[:new])
       nested_fields += get_nested_table_fields(@model.available_fields[:edit])
       @reflections = @model.ar_model.reflect_on_all_associations
       nested_fields.each do |nested_field|
         table_name = nested_field.field_name
-        reflection = @reflections.select {|x| x if x.name == table_name}.first
+        reflection = @reflections.select { |x| x if x.name == table_name }.first
         if reflection.macro == :has_many
-          @ar_object.send(table_name).build if action_name == "new" || action_name == "edit"
-        elsif action_name == "new"
+          @ar_object.send(table_name).build if action_name == 'new' || action_name == 'edit'
+        elsif action_name == 'new'
           @ar_object.send(('build_' + table_name.to_s).to_sym)
         end
       end
@@ -226,9 +232,7 @@ module CmAdmin
                          else
                            cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
                          end
-          if params['attachment_destroy_ids'].present?
-            ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all
-          end
+          ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           format.html { redirect_to redirect_url, allow_other_host: true, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
         else
           format.html { render '/cm_admin/main/new', notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
@@ -259,7 +263,7 @@ module CmAdmin
                               else
                                 child_records
                               end
-      return @ar_object, @associated_model, @associated_ar_object
+      [@ar_object, @associated_model, @associated_ar_object]
     end
 
     def apply_scopes(records)
@@ -272,35 +276,32 @@ module CmAdmin
     def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      db_columns = cm_model.ar_model&.columns&.map{|x| x.name.to_sym}
-      if db_columns.include?(@current_action.sort_column)
-        sort_column = @current_action.sort_column
-      else
-        sort_column = 'created_at'
-      end
+      db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
+      sort_column = if db_columns.include?(params[:sort_column]&.to_sym)
+                      params[:sort_column]
+                    else
+                      cm_model.default_sort_column
+                    end
+      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
       records = "CmAdmin::#{@model.name}Policy::#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = records.order("#{sort_column} #{@current_action.sort_direction}")
+      records = records.order("#{sort_column} #{sort_direction}") if sort_column.present?
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
       pagy, records = pagy(final_data)
       filtered_result.data = records
       filtered_result.pagy = pagy
       filtered_result.parent_record = parent_record
       filtered_result.associated_model = @associated_model.name if @associated_model
-      # filtered_result.ar_model =
-      # filtered_result.facets = paginate(page, raw_data.size)
-      # filtered_result.sort = sort_params
-      # filtered_result.facets.sort = sort_params
-      return filtered_result
+      filtered_result
     end
 
-    def kanban_filter_by(params, records, filter_params={}, sort_params={})
+    def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      db_columns = cm_model.ar_model&.columns&.map{|x| x.name.to_sym}
+      db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
       if db_columns.include?(@current_action.sort_column)
-        sort_column = @current_action.sort_column
+        @current_action.sort_column
       else
-        sort_column = 'created_at'
+        'created_at'
       end
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       # records = records.order("#{sort_column} #{@current_action.sort_direction}")
@@ -313,7 +314,7 @@ module CmAdmin
       page = params[:page] || 1
       max_page = (group_record_count.values.max.to_i / per_page.to_f).ceil
       filtered_result.paging['next_page'] = (page.to_i < max_page)
-      filtered_result.column_count = group_record_count.reject {|key, value| key.blank? }
+      filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
       column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
       if @current_action.kanban_attr[:only].present?
@@ -326,8 +327,8 @@ module CmAdmin
         filtered_result.data[column] = ''
         next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-        pagy, records = pagy(final_data.send(column), items: per_page.to_i)
-        filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records}
+        _, records = pagy(final_data.send(column), items: per_page.to_i)
+        filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records }
       end
       filtered_result
     end
@@ -340,8 +341,8 @@ module CmAdmin
         table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].klass.table_name
       end
       column_names = table_name.to_s.classify.constantize.column_names
-      column_names = column_names.map {|column_name| column_name.gsub('_cents', '') }
-      column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + [:id, :_destroy]
+      column_names = column_names.map { |column_name| column_name.gsub('_cents', '') }
+      column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
       if nested_table_field.associated_fields
         nested_table_field.associated_fields.each do |associated_field|
           column_names << generate_nested_params(associated_field)
@@ -355,17 +356,17 @@ module CmAdmin
     end
 
     def resource_params(params)
-      columns = @model.ar_model.columns_hash.map {|key, ar_adapter|
+      columns = @model.ar_model.columns_hash.map do |_key, ar_adapter|
         ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
-      }
+      end
       columns += @model.ar_model.stored_attributes.values.flatten
       permittable_fields = @model.additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
       permittable_fields += attachment_fields(@model.ar_model.name.constantize)
       nested_table_fields = get_nested_table_fields(@model.available_fields[:new])
       nested_table_fields += get_nested_table_fields(@model.available_fields[:edit])
-      nested_fields = nested_table_fields.uniq.map {|nested_table_field|
+      nested_fields = nested_table_fields.uniq.map do |nested_table_field|
         generate_nested_params(nested_table_field)
-      }
+      end
       permittable_fields += nested_fields
       @model.ar_model.columns.map { |col| permittable_fields << col.name.split('_cents') if col.name.include?('_cents') }
       params.require(@model.name.underscore.to_sym).permit(*permittable_fields)
@@ -380,14 +381,15 @@ module CmAdmin
     private
 
     def attachment_fields(model_object)
-      model_object.reflect_on_all_associations.map {|reflection|
+      model_object.reflect_on_all_associations.map do |reflection|
         next if reflection.options[:polymorphic]
+
         if reflection.class.name.include?('HasOne')
           reflection.name.to_s.gsub('_attachment', '').gsub('rich_text_', '').to_sym
         elsif reflection.class.name.include?('HasMany')
           Hash[reflection.name.to_s.gsub('_attachments', ''), []]
         end
-      }.compact
+      end.compact
     end
   end
 end

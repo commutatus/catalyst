@@ -319,6 +319,7 @@ module CmAdmin
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort direction for filters
       # @param direction [Symbol] the direction of sort, +:asc+, +:desc+
       # @example Setting sort direction
@@ -329,6 +330,7 @@ module CmAdmin
         @current_action.sort_direction = direction.to_sym if @current_action
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort column for filters
       # @param column [Symbol] the column name
       # @example Setting sort column
@@ -373,6 +375,27 @@ module CmAdmin
       #
       def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
         @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial:, display_if:, html_attrs:)
+      end
+
+      # Configure sortable columns for model
+      # @param columns [Array] the array of hash for column and display name
+      # @example Sortable Columns
+      #   sortable_columns([{column: 'id', display_name: 'ID'}, {column: 'updated_at', display_name: 'Last Updated At'}])
+      #
+      # @example Sortable Columns with default column and direction
+      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'}, {column: 'updated_at', display_name: 'Last Updated At'}])
+      def sortable_columns(columns)
+        @sort_columns = columns
+        default_column = columns.filter do |column|
+          column.key?(:default) || column.key?(:default_direction)
+        end
+        raise ArgumentError, 'only one column can be default' if default_column.size > 1
+        return if default_column.blank?
+
+        default_column = default_column.first
+
+        @default_sort_column = default_column[:column]
+        @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
     end
   end

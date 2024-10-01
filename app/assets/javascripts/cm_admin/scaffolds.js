@@ -23,7 +23,6 @@ Select2();
 
 // import '@nathanvda/cocoon'
 import "daterangepicker";
-import "@fortawesome/fontawesome-free";
 import jqueryJgrowl from "jgrowl";
 
 document.addEventListener("turbo:load", function () {
