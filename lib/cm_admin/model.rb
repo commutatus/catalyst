@@ -120,7 +120,7 @@ module CmAdmin
     end
 
     def table_name
-      @display_name.present? ? @display_name : @ar_model.table_name
+      @display_name != @name ? @display_name : @ar_model.table_name
     end
 
     def alert_box(options = {})
