@@ -63,7 +63,7 @@ module CmAdmin
                    { href: route_exists?(main_item[:path]) }
                  end
 
-          next unless main_item[:display_if].nil? || main_item[:display_if].call(current_user)
+          next unless main_item[:display_if]&.call(current_user)
 
           if navigation_type == 'sidebar'
             content_tag(:a, path) do
