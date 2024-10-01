@@ -119,7 +119,7 @@ module CmAdmin
       @additional_permitted_fields = fields
     end
 
-    def table_name
+    def screen_name
       @display_name != @name ? @display_name : @ar_model.table_name
     end
 
