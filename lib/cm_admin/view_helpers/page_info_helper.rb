@@ -39,8 +39,10 @@ module CmAdmin
 
       def custom_action_items(custom_action, current_action_name)
         if custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
-          scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
-          if custom_action.display_if.call(@ar_object) && scoped_model.find_by(id: params[:id])
+          pundit_policy_scope = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve.find_by(id:params[:id])
+          cm_permission_scope = Current.user.cm_role.cm_permissions.where(action_name: custom_action.name, ar_model_name: @model.name).present?
+          scoped_model = pundit_policy_scope || cm_permission_scope
+          if custom_action.display_if.call(@ar_object) && scoped_model
             case custom_action.display_type
             when :icon_only
               custom_action_icon(custom_action, current_action_name)
