@@ -378,12 +378,15 @@ module CmAdmin
       end
 
       # Configure sortable columns for model
+      # @note default sort direction will be ascending
       # @param columns [Array] the array of hash for column and display name
       # @example Sortable Columns
-      #   sortable_columns([{column: 'id', display_name: 'ID'}, {column: 'updated_at', display_name: 'Last Updated At'}])
+      #   sortable_columns([{column: 'id', display_name: 'ID'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
       #
       # @example Sortable Columns with default column and direction
-      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'}, {column: 'updated_at', display_name: 'Last Updated At'}])
+      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
       def sortable_columns(columns)
         @sort_columns = columns
         default_column = columns.filter do |column|
