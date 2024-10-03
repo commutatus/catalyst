@@ -199,3 +199,23 @@
     height: 31px;
   }
 }
+
+.sort-button {
+  @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
+  gap: 4px;
+}
+
+.sort-menu {
+  padding: 0;
+  &__top {
+    @extend .p-3, .d-flex, .flex-column, .gap-3;
+  }
+  &__bottom {
+    @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
+    justify-content: center;
+    align-items: center;
+    button {
+      width: 100%;
+    }
+  }
+}
