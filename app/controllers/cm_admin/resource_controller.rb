@@ -111,7 +111,16 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
-      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
+      if @action.execution_mode.to_sym == :individual
+        # custom_errors = {
+        #     no_method_error: ->(exception, identifier) { "#{exception.message}" },
+        #     record_invalid: ->(exception, identifier) { "#{exception.message}" },
+        #     standard_error: ->(exception, identifier) { "#{exception.message}" }
+        #   }
+        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params, custom_errors = {}).perform_individual_action
+      else
+        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params, custom_errors = {}).perform_bulk_action
+      end
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
           format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
@@ -119,7 +128,12 @@ module CmAdmin
           error_messages = @bulk_action_processor.invalid_records.map { |invalid_record|
             "<li>#{invalid_record.error_message}</li>"
           }.join
-          format.html { redirect_to request.referrer, alert: "<b>#{@action.name.humanize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
+          flash[:alert] = "<b>#{@action.name.humanize} is unsuccessful</b>"
+          flash[:error] = "<div>
+          <div><b>#{@action.name.humanize} is unsuccessful</b></div>
+          <ul>#{error_messages}</ul>
+           </div>"
+          format.html { redirect_to request.referrer}
         end
       end
     end

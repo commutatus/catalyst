@@ -82,6 +82,7 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null) {
       } else {
         $('.cm-index-page__table-container').html(data);
       }
+      window.location.reload()
     },
     error: function(jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
@@ -184,6 +185,7 @@ var getParamsAsObject = function (query) {
       delete(params[prop]);
     }
   }
+
   return params;
 };
 
