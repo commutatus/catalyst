@@ -111,28 +111,33 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
-      if @action.execution_mode.to_sym == :individual
-        # custom_errors = {
-        #     no_method_error: ->(exception, identifier) { "#{exception.message}" },
-        #     record_invalid: ->(exception, identifier) { "#{exception.message}" },
-        #     standard_error: ->(exception, identifier) { "#{exception.message}" }
-        #   }
-        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params, custom_errors = {}).perform_individual_action
+      if @action.execution_mode.to_sym == :bulk
+        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
       else
-        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params, custom_errors = {}).perform_bulk_action
+        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_individual_action
       end
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
           format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
         else
-          error_messages = @bulk_action_processor.invalid_records.map { |invalid_record|
-            "<li>#{invalid_record.error_message}</li>"
-          }.join
-          flash[:alert] = "<b>#{@action.name.humanize} is unsuccessful</b>"
-          flash[:error] = "<div>
-          <div><b>#{@action.name.humanize} is unsuccessful</b></div>
-          <ul>#{error_messages}</ul>
-           </div>"
+          error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
+
+          if @action.execution_mode.to_sym == :individual
+            flash[:notice] = "#{@bulk_action_processor.success_records.size} records processed successfully" unless @bulk_action_processor.success_records.empty?
+            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} records failed to process.</b>"  
+            flash[:error] = "<div>
+              <div>
+                <div><b>#{@action.name.humanize} encountered issues.</b></div>
+                <ul>#{error_messages}</ul>
+              </div>
+            </div>"
+          else
+            flash[:alert] = "<b>#{@action.name.humanize} failed to complete.</b>"
+            flash[:error] = "<div>
+              <div><b>#{@action.name.humanize} encountered the following errors:</b></div>
+              <ul>#{error_messages}</ul>
+            </div>"
+          end          
           format.html { redirect_to request.referrer}
         end
       end
