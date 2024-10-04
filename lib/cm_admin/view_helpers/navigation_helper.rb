@@ -63,7 +63,7 @@ module CmAdmin
                    { href: route_exists?(main_item[:path]) }
                  end
 
-          next unless main_item[:display_if].nil? || main_item[:display_if].call(current_user)
+          next unless main_item[:display_if]&.call(current_user)
 
           if navigation_type == 'sidebar'
             content_tag(:a, path) do
@@ -84,7 +84,7 @@ module CmAdmin
           elsif navigation_type == 'quick_links'
             (main_item[:children] || [main_item]).filter_map do |item|
               link_path = route_exists?(item[:path])
-              next unless main_item[:display_if].nil? || main_item[:display_if].call(current_user)
+              next unless main_item[:display_if]&.call(current_user)
 
               content_tag(:a, href: link_path, class: 'visible') do
                 content_tag(:div, class: 'result-item') do
