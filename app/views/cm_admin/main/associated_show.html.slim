@@ -3,5 +3,7 @@
     p.section-heading = section.section_name
     .card
       .card-body
+        - if section.partial.present?
+          = render partial: section.partial, locals: { ar_object: @associated_ar_object }
         - section.section_fields.each do |field|
           = show_field(@associated_ar_object, field)
