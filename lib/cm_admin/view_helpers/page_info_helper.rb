@@ -40,7 +40,12 @@ module CmAdmin
       def custom_action_items(custom_action, current_action_name)
         if custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
           scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize)
-          if custom_action.display_if.call(@ar_object) && scoped_model.present?
+          if current_action_name == 'index'
+            has_scoped_record = scoped_model.present?
+          else
+            has_scoped_record = scoped_model.find_by(id: params[:id]).present?
+          end
+          if custom_action.display_if.call(@ar_object) && has_scoped_record
             case custom_action.display_type
             when :icon_only
               custom_action_icon(custom_action, current_action_name)
