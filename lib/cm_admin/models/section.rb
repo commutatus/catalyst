@@ -7,9 +7,9 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, &block)
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
         @section_fields = []
         @rows = []
         @nested_table_fields = []
@@ -22,6 +22,7 @@ module CmAdmin
         @current_nested_field = nil
         @nested_sections = []
         @parent_section = nil
+        @partial = partial || nil
         instance_eval(&block)
       end
 
@@ -63,8 +64,8 @@ module CmAdmin
         @rows << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &block)
       end
 
-      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, &block)
-        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, &block)
+      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
+        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section
