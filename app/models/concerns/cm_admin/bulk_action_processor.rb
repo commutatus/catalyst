@@ -45,7 +45,6 @@ module CmAdmin
         @error_message = e.message.to_s
       end
       @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), error_message: @error_message }) if @error_message
-      @success_records << OpenStruct.new({ row_identifier: ar_object.send(column_name) }) unless @error_message
       self
     end
   end

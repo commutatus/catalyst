@@ -111,10 +111,11 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
+      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
       if @action.execution_mode.to_sym == :bulk
-        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
+        @bulk_action_processor.perform_bulk_action
       else
-        @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_individual_action
+        @bulk_action_processor.perform_individual_action
       end
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
@@ -123,7 +124,7 @@ module CmAdmin
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
           if @action.execution_mode.to_sym == :individual
-            flash[:notice] = "#{@bulk_action_processor.success_records.size} records processed successfully" unless @bulk_action_processor.success_records.empty?
+            flash[:notice] = "#{@bulk_action_processor.success_records.size} records processed successfully" if @bulk_action_processor.success_records.present?
             flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} records failed to process.</b>"  
             flash[:error] = "<div>
               <div>
