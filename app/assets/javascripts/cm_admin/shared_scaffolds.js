@@ -147,10 +147,10 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-    initialNestedTablesElements();
+    initializeComponents();
 };
 
-function initialNestedTablesElements() {
+export function initializeComponents() {
   $('.select-2').select2({
     theme: "bootstrap-5",
   });
