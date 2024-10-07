@@ -286,8 +286,9 @@ module CmAdmin
       # @param modal_configuration [Hash] the configuration of modal
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
+      # @param execution_mode [Symbol] the types of execution mode are +:bulk+, +:individual+ [default +:individual+]
       # @example Creating a bulk action
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #     posts = ::Post.where(id: params[:ids])
       #     posts.each(&:approved!)
       #     posts
