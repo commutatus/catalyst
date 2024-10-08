@@ -18,7 +18,7 @@ var CmFilter = {
 
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
-var getFilteredData = function(filterType, filterValue, filterColumn=null) {
+var getFilteredData = function(filterType, filterValue, filterColumn=null, checkFilter=false) {
   let sortColumn = $('[data-behaviour="sort-column"]').val();
   let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
 
@@ -86,7 +86,9 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null) {
       } else {
         $('.cm-index-page__table-container').html(data);
       }
-      window.location.reload()
+      if (checkFilter) {
+        window.location.reload();
+      }
     },
     error: function(jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
@@ -226,6 +228,7 @@ $(document).on('click', '[data-behaviour="select-option"] .cm-checkbox', functio
 $(document).on('click', '[data-behaviour="select-option"]', function(e) {
   var filterType = $(this).data('filter-type')
   var filterColumn = $(this).data('db-column')
+  var checkFilter = true
 
   if (filterType == 'single_select') {
     var filterValue = $(this).data('value')
@@ -246,8 +249,9 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
     CmFilter.dropdown_search(searchInputElement)
 
     unhideClearFilterBtn(filterValue)
-    getFilteredData(filterType, filterValue, filterColumn)
+    getFilteredData(filterType, filterValue, filterColumn, checkFilter)
   }
+
   else if (filterType == 'multi_select') {
     var parentChip = $(this).parent().siblings(':first')
     var checkboxElement = $(this).find('.cm-checkbox')
