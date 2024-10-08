@@ -1,6 +1,6 @@
 - if nested_table_field.display_type == :table
   tr.nested-fields
-    - if nested_table_field.is_draggable.call(f.object)
+    - if nested_table_field.is_positionable.call(f.object)
       td
         i class='fa-solid fa-arrows-up-down-left-right drag-handle'
         = f.hidden_field :position, class: 'hidden-position'
