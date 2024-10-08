@@ -40,7 +40,7 @@ module CmAdmin
       def custom_action_items(custom_action, current_action_name)
         if custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
           scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize)
-          if current_action_name == 'index'
+          if current_action_name == 'index' || @model.name == "CmRole"
             has_scoped_record = scoped_model.present?
           else
             has_scoped_record = scoped_model.find_by(id: params[:id]).present?
