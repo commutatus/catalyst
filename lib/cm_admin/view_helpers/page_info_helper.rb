@@ -40,11 +40,8 @@ module CmAdmin
       def custom_action_items(custom_action, current_action_name)
         return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
 
-        scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize)
-        has_scoped_record = if @model.name == 'CmRole'
-                              # This is a hack to allow the all custom actions to be displayed only for CmRole model
-                              true
-                            elsif current_action_name == 'index'
+        scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+        has_scoped_record = if current_action_name == 'index'
                               scoped_model.present?
                             else
                               scoped_model.find_by(id: params[:id]).present?
