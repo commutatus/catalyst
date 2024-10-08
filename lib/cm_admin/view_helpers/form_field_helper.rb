@@ -236,6 +236,11 @@ module CmAdmin
             concat tag.i(class: 'fa-regular fa-trash-can')
           end)
           concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+          concat(content_tag(:a, href: attachment.url, target: '_blank') do
+            if attachment.content_type.include?('image')
+              image_tag(attachment.url, height: 50, width: 50, class: "rounded")
+            end
+          end)
         end
       end
 
