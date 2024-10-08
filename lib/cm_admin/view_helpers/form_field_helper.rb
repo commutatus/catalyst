@@ -92,7 +92,7 @@ module CmAdmin
                               field_name: cm_field.field_name,
                               field_type: 'linked-field',
                               target_action: target_action&.name,
-                              target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : '',
+                              target_url: target_action&.name ? cm_admin.send("#{target_action&.name}_#{@model.name.underscore}_cm_path") : '',
                               ajax_url:
                             }
                           }, cm_field.html_attrs
@@ -111,7 +111,7 @@ module CmAdmin
                          field_name: cm_field.field_name,
                          field_type: 'linked-field',
                          target_action: target_action&.name,
-                         target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : ''
+                         target_url: target_action&.name ? cm_admin.send("#{target_action&.name}_#{@model.name.underscore}_cm_path") : ''
                        }
                      }, cm_field.html_attrs
                    )
@@ -249,7 +249,7 @@ module CmAdmin
                                         data: {
                                           field_name: cm_field.field_name,
                                           target_action: target_action&.name,
-                                          target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : ''
+                                          target_url: target_action&.name ? cm_admin.send("#{target_action&.name}_#{@model.name.underscore}_cm_path") : ''
                                         }
                                       }, cm_field.html_attrs
                                     )

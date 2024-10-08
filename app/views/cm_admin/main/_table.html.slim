@@ -3,9 +3,9 @@
   .table-top__column-action
     - if @current_action.view_type == :card_view
       .btn-group[role="group" aria-label="Card Toggle"]
-        a.btn.btn-ghost href="#{cm_admin.send("#{@model.name.underscore}_index_path")}?page=#{params[:page] || 1}"
+        a.btn.btn-ghost href="#{cm_admin.send("index_#{@model.name.underscore}_cm_path")}?page=#{params[:page] || 1}"
           i.fa.fa-table
-        a.btn.btn-ghost href="#{cm_admin.send("#{@model.name.underscore}_index_path")}?page=#{params[:page] || 1}&view_type=card"
+        a.btn.btn-ghost href="#{cm_admin.send("index_#{@model.name.underscore}_cm_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
 
   - if @model.sort_columns.present?
@@ -44,7 +44,7 @@
             - if column.display_if.call(Current.user) && column.viewable
               td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
                 - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                  = link_to ar_object.send(column.field_name), cm_admin.send("#{ar_object.model_name.singular}_show_path", ar_object)
+                  = link_to ar_object.send(column.field_name), cm_admin.send("show_#{ar_object.model_name.singular}_cm_path", ar_object)
                 - else
                   = show_field_value(ar_object, column)
                   - if column.field_type == :drawer

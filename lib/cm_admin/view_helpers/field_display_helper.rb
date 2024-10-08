@@ -140,10 +140,10 @@ module CmAdmin
           if field.association_type.to_s == 'polymorphic'
             association_name = ar_object.send(field.association_name).class.to_s.underscore
             field_name = find_field_name(field, association_name)
-            link_to ar_object.send(field.association_name).send(field_name), cm_admin.send("#{association_name}_show_path", ar_object.send(field.association_name))
+            link_to ar_object.send(field.association_name).send(field_name), cm_admin.send("show_#{association_name}_cm_path", ar_object.send(field.association_name))
           elsif ['belongs_to', 'has_one'].include? field.association_type.to_s
             if ar_object.send(field.association_name)
-              link_to ar_object.send(field.association_name).send(field.field_name), cm_admin.send("#{field.association_name}_show_path", ar_object.send(field.association_name))
+              link_to ar_object.send(field.association_name).send(field.field_name), cm_admin.send("show_#{field.association_name}_cm_path", ar_object.send(field.association_name))
             end
           end
         end

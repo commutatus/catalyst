@@ -82,7 +82,7 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
+      redirect_url = request.referrer || cm_admin.send("index_#{@model.name.underscore}_cm_path")
       respond_to do |format|
         if @ar_object.destroy
           format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
@@ -98,7 +98,7 @@ module CmAdmin
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        format.html { redirect_back fallback_location: cm_admin.send("#{@model.name.underscore}_index_path"), notice: 'Your import is successfully queued.' } if file_import.save!
+        format.html { redirect_back fallback_location: cm_admin.send("index_#{@model.name.underscore}_cm_path"), notice: 'Your import is successfully queued.' } if file_import.save!
       end
     end
 
@@ -230,7 +230,7 @@ module CmAdmin
                          elsif @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
                          else
-                           cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
+                           cm_admin.send("show_#{@model.name.underscore}_cm_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           format.html { redirect_to redirect_url, allow_other_host: true, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
