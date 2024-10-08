@@ -8,13 +8,17 @@
       table.nested-form-table
         thead
           tr
-            th
-              | 
-            - nested_table_field.fields.each do |field|
+            - if nested_table_field.is_positionable.call(f.object)
+              th
+                | 
+            - if nested_table_field.is_deletable.call(f.object)
+              th
+                |
+            - nested_table_field.fields.each do |field| 
               th data-field-type="#{field.input_type}"
                 - if field.label
                   = field.label.to_s || field.field_name.to_s.titleize 
-        tbody class="insert-cocoon-position-#{uniq_no}"
+        tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
               = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field }
