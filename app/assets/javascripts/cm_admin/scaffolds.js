@@ -15,7 +15,6 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "jgrowl";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -23,7 +22,6 @@ Select2();
 
 // import '@nathanvda/cocoon'
 import "daterangepicker";
-import jqueryJgrowl from "jgrowl";
 
 document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='date-only']", {
@@ -38,8 +36,10 @@ document.addEventListener("turbo:load", function () {
   $(".select-2").select2({
     theme: "bootstrap-5",
   });
-  jqueryJgrowl();
   setup_select_2_ajax();
+  const bsToast = $('[data-behaviour="toast"]')[0];
+  const toast = new bootstrap.Toast(bsToast);
+  toast.show();
   var el = $("[data-section='nested-form-body']")
   if(el[0]) {
     Sortable.create(el[0],{
