@@ -182,7 +182,7 @@ module CmAdmin
       scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from: 'custom_action_modal' }
+        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'custom_action_modal' }
       else
         custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
         render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
