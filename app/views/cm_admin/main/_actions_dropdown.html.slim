@@ -11,9 +11,9 @@
       .popup-card.table-export-popup.hidden
         - if edit_action.present?
           - if @associated_model
-            - path = cm_admin.send("edit_#{current_model.name.underscore}_cm_path", ar_object, referrer: request.path)
+            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
           - else
-            - path = cm_admin.send("edit_#{current_model.name.underscore}_cm_path", ar_object)
+            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
           = link_to path do
             .popup-option
               span
@@ -21,7 +21,7 @@
               | Edit
         - if destroy_action.present?
           - if @associated_model
-            = button_to cm_admin.send("destroy_#{current_model.name.underscore}_cm_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
+            = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
               .popup-option
                 span
                   i.fa.fa-trash
@@ -36,7 +36,7 @@
           - if custom_action.display_if.call(ar_object)
             - case custom_action.display_type
             - when :button
-              = button_to cm_admin.send("index_#{cm_model.name.underscore}_cm_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
+              = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
                 .popup-option
                   span
                     i class="#{custom_action.icon_name}"
