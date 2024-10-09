@@ -85,9 +85,9 @@ module CmAdmin
       redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.display_name} was deleted" }
+          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.formatted_name} was deleted" }
         else
-          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.display_name} could not be deleted" }
+          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
       end
     end
@@ -234,15 +234,15 @@ module CmAdmin
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           notice = if @current_action&.name == 'new'
-                     "#{@model&.display_name&.titleize} was created"
+                     "#{@model&.formatted_name} was created"
                    elsif @current_action&.name == 'edit'
-                     "#{@model&.display_name&.titleize} was updated"
+                     "#{@model&.formatted_name} was updated"
                    else
-                     "#{@action&.formatted_name} #{@model&.display_name&.titleize} was successful"
+                     "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
                    end
           format.html { redirect_to redirect_url, allow_other_host: true, notice: }
         else
-          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.display_name} was unsuccessful" }
+          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
         end
       end
     end
