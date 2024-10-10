@@ -191,6 +191,15 @@ module CmAdmin
       @model.default_sort_direction = nil
     end
 
+    def fetch_drawer
+      @model = Model.find_by({ name: controller_name.classify })
+      return if @model.blank?
+
+      drawer_title = params[:drawer_title].presence || "New #{@model&.formatted_name}"
+      @ar_object = @model.ar_model.new
+      render partial: 'layouts/drawer', locals: { drawer_title:, from_field_id: params[:from_field_id] }
+    end
+
     def get_nested_table_fields(fields)
       nested_table_fields = []
       fields.each do |field|
@@ -241,8 +250,13 @@ module CmAdmin
                      "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
                    end
           format.html { redirect_to redirect_url, allow_other_host: true, notice: }
+          format.json { render json: { message: notice, data: @ar_object }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
+          format.json do
+            formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+            render json: { message: formatted_error_response }, status: :unprocessable_entity
+          end
         end
       end
     end

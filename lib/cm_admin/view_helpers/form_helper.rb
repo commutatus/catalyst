@@ -7,8 +7,9 @@ module CmAdmin
     module FormHelper
       include FormFieldHelper
       REJECTABLE = %w[id created_at updated_at]
+      attr_accessor :is_drawer_form
 
-      def generate_form(resource, cm_model)
+      def generate_form(resource, cm_model, is_drawer_form: false)
         if resource.new_record?
           action = :new
           method = :post
@@ -16,6 +17,7 @@ module CmAdmin
           action = :edit
           method = :patch
         end
+        @is_drawer_form = is_drawer_form
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
         form_with_mentioned_fields(resource, cm_model.available_fields[action], method)
@@ -66,6 +68,7 @@ module CmAdmin
       def create_sections(resource, form_obj, section)
         content_tag :div, class: 'col form-container' do
           return render partial: section.partial, locals: { form_obj: } if section.partial
+
           concat content_tag(:p, section.section_name, class: 'form-title') unless section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
@@ -116,16 +119,31 @@ module CmAdmin
             concat input_field_for_column(form_obj, field, is_required:)
           else
             concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
-              if field.label && %i[check_box switch].exclude?(field.input_type)
-                concat form_obj.label field.label, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
-                concat tag.br
-              end
+              concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
               concat tag.p resource.errors[field.field_name].first if resource.errors[field.field_name].present?
             end)
           end
         end
+      end
+
+      def set_form_label(field, form_obj, is_required)
+        return unless field.label && %i[check_box switch].exclude?(field.input_type)
+
+        content_tag(:div, class: 'd-flex') do
+          concat form_obj.label field.label, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat set_drawer_form_button(field, form_obj)
+        end
+      end
+
+      def set_drawer_form_button(field, form_obj)
+        ar_object = field.drawer_configuration[:model].constantize.new if field.drawer_configuration[:model].present?
+        return unless field.input_type.to_s == 'single_select' && field.drawer_configuration[:model].present? && has_valid_policy(ar_object, 'new')
+
+        field_id = form_obj.field_id(field.field_name.to_sym)
+        drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{field.drawer_configuration[:model].tableize}/fetch_drawer?drawer_title=#{field.drawer_configuration[:title]}&from_field_id=#{field_id}"
+        tag.div 'New Entity', class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
       def set_nested_section_form_fields(resource, form_obj, nested_sections)
@@ -142,7 +160,7 @@ module CmAdmin
       def set_nested_form_fields(form_obj, section)
         content_tag(:div) do
           section.nested_table_fields.each do |nested_table_field|
-            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: nested_table_field }))
+            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: }))
           end
         end
       end
@@ -150,7 +168,7 @@ module CmAdmin
       def set_form_with_sections(resource, entities, url, method)
         url_with_query_params = extract_query_params(url)
 
-        form_for(resource, url: url_with_query_params || url, method: method, html: { class: "cm_#{resource.class.name.downcase}_form" }) do |form_obj|
+        form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" }, data: { is_drawer_form: @is_drawer_form }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field params[:polymorphic_name] + '_type', class: 'normal-input', hidden: true, value: params[:associated_class].classify
@@ -162,7 +180,7 @@ module CmAdmin
           concat split_form_into_section(resource, form_obj, entities)
           concat tag.br
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
-          concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' }
+          concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form
         end
       end
 

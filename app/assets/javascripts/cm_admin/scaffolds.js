@@ -65,7 +65,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  },
+  }
 );
 
 $(document).on("click", function (e) {
@@ -80,9 +80,7 @@ $(document).on("click", ".destroy-attachment button", function (e) {
   var ar_id = $(this).parent(".destroy-attachment").data("ar-id");
   $(this).parent(".destroy-attachment").addClass("hidden");
   $(this).append(
-    '<input type="text" name="attachment_destroy_ids[]" value="' +
-      ar_id +
-      '"/>',
+    '<input type="text" name="attachment_destroy_ids[]" value="' + ar_id + '"/>'
   );
 });
 
@@ -110,7 +108,7 @@ $(document).on(
         .find('[data-behaviour="permission-check-all"]')
         .prop("checked", false);
     }
-  },
+  }
 );
 
 $(document).on(
@@ -129,7 +127,7 @@ $(document).on(
         .prop("checked", false);
       form_field.find(".cm-select-tag").addClass("hidden");
     }
-  },
+  }
 );
 
 window.addEventListener("popstate", (e) => window.location.reload());
