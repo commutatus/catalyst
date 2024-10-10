@@ -81,6 +81,70 @@ module CmAdmin
         end
       end
 
+      def bulk_action_items(bulk_items, current_action_name)
+        content_tag :div, class: 'dropdown' do
+          concat(link_to('Bulk Actions', '#', class: 'dropdown-toggle', role: 'button', id: 'dropdownMenuLink', data: { bs_toggle: 'dropdown' }, aria: { expanded: false }))
+
+          concat(
+            content_tag(:ul, class: 'dropdown-menu', aria: { labelledby: 'dropdownMenuLink' }) do
+              bulk_action_item(bulk_items, current_action_name)
+            end
+          )
+        end
+      end
+
+      def bulk_action_item(bulk_items, current_action_name)
+        bulk_items.each do |bulk_action|
+          next unless bulk_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          scoped_model = bulk_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          has_scoped_record = if current_action_name == 'index'
+                                scoped_model.present?
+                              else
+                                scoped_model.find_by(id: params[:id]).present?
+                              end
+
+          next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
+
+          case bulk_action.display_type
+          when :button, :icon_only
+            bulk_action_button(bulk_action)
+          when :modal
+            bulk_action_modal(bulk_action)
+          when :page
+            bulk_action_page(bulk_action)
+          end
+        end
+      end
+
+      def bulk_action_button(bulk_action)
+        concat(content_tag(:li, class: 'dropdown-item') do
+          button_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path"), method: :post, params: { selected_ids: '' }, class: 'link-button' do
+            concat(content_tag(:i, '', class: bulk_action.icon_name))
+            concat(content_tag(:span, custom_action_title(bulk_action)))
+          end
+        end)
+      end
+
+      def bulk_action_modal(bulk_action)
+        concat(content_tag(:li, class: 'dropdown-item') do
+          link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{params[:id]}" }, class: 'link-button' do
+            concat(content_tag(:i, '', class: bulk_action.icon_name))
+            concat(content_tag(:span, bulk_action.display_name))
+          end
+        end)
+      end
+
+      def bulk_action_page(bulk_action)
+        concat(content_tag(:li, class: 'dropdown-item') do
+          link_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path", @ar_object, bulk_action.url_params), class: 'link-button' do
+            concat(content_tag(:i, '', class: bulk_action.icon_name))
+            concat(content_tag(:span, bulk_action.display_name))
+          end
+        end)
+      end
+
       def custom_action_title(custom_action)
          custom_action.display_name.to_s.presence || custom_action.name.to_s.titleize
       end
