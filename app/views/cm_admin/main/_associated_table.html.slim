@@ -13,12 +13,6 @@
     - if @associated_model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
 
-- if flash[:alert].present?
-  .alert.alert-danger role="alert"
-    = flash[:alert].html_safe
-- elsif flash[:notice].present?
-  .alert.alert-success
-    = flash[:notice].html_safe
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 - if bulk_actions.present?
   .table-top.hidden data-section="bulk-action"
