@@ -85,9 +85,9 @@ module CmAdmin
       redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
+          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.formatted_name} was deleted" }
         else
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
+          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
       end
     end
@@ -182,13 +182,13 @@ module CmAdmin
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
-                format.html { redirect_to redirect_url, notice: "#{@action.name.titleize} is successful" }
+                format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                format.html { redirect_to request.referrer, alert: "<b>#{@action.name.titleize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
+                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
               end
             rescue StandardError => e
-              format.html { redirect_to request.referrer, alert: "<div><b>#{@action.name.titleize} is unsuccessful</b><br /><ul><li>#{e.message}</li></ul></div>" }
+              format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>" }
             end
           end
         end
@@ -254,9 +254,16 @@ module CmAdmin
                            cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          format.html { redirect_to redirect_url, allow_other_host: true, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
+          notice = if @current_action&.name == 'new'
+                     "#{@model&.formatted_name} was created"
+                   elsif @current_action&.name == 'edit'
+                     "#{@model&.formatted_name} was updated"
+                   else
+                     "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
+                   end
+          format.html { redirect_to redirect_url, allow_other_host: true, notice: }
         else
-          format.html { render '/cm_admin/main/new', notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
+          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
         end
       end
     end

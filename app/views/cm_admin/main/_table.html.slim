@@ -23,6 +23,7 @@
 - elsif flash[:notice].present?
   .alert.alert-success.me-4
     = flash[:notice].html_safe
+    = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
