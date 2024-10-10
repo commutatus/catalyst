@@ -20,7 +20,7 @@ module CmAdmin
       def add_filters_dropdown(filters)
         concat(content_tag(:button, class: 'dropdown btn-ghost', data: { bs_toggle: 'dropdown' }) do
           concat tag.i(class: 'fas fa-filter')
-          concat tag.span 'Filter'
+          concat tag.span 'Filters'
         end)
 
         concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
