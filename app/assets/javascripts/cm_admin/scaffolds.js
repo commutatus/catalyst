@@ -38,8 +38,10 @@ document.addEventListener("turbo:load", function () {
   });
   setup_select_2_ajax();
   const bsToast = $('[data-behaviour="toast"]')[0];
-  const toast = new bootstrap.Toast(bsToast);
-  toast.show();
+  if (bsToast) {
+    const toast = new bootstrap.Toast(bsToast);
+    toast.show();
+  }
   var el = $("[data-section='nested-form-body']")
   if(el[0]) {
     Sortable.create(el[0],{
