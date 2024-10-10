@@ -42,8 +42,6 @@ module CmAdmin
           scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
           if custom_action.display_if.call(@ar_object) && scoped_model.find_by(id: params[:id])
             case custom_action.display_type
-            when :icon_only
-              custom_action_icon(custom_action, current_action_name)
             when :button
               custom_action_button(custom_action, current_action_name)
             when :modal
