@@ -27,7 +27,8 @@
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
   .table-top.hidden data-section="bulk-action"
-    = bulk_action_items(bulk_actions, 'index')
+    - bulk_actions.each do |action|
+      = custom_action_items(action, 'index')
 .table-wrapper
   table.index-table data-bulk-actions=(bulk_actions.present? && "present")
     thead
