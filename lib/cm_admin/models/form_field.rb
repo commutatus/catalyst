@@ -6,7 +6,8 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-                    :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text
+                    :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text,
+                    :image_preview
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text switch custom_single_select checkbox_group
@@ -32,6 +33,7 @@ module CmAdmin
         self.html_attrs = {}
         self.target = {}
         self.col_size = nil
+        self.image_preview = false
       end
 
       def set_default_placeholder
