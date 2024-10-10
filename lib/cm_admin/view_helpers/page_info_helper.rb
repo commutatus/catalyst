@@ -108,7 +108,7 @@ module CmAdmin
           next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
 
           case bulk_action.display_type
-          when :button, :icon_only
+          when :button
             bulk_action_button(bulk_action)
           when :modal
             bulk_action_modal(bulk_action)
