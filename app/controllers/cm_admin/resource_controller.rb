@@ -110,24 +110,25 @@ module CmAdmin
     end
 
     def cm_bulk_action(params)
+      bulk_action_name = @action.display_name || action_name.titleize
       @model = Model.find_by({ name: controller_name.classify })
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
-          flash[:bulk_action_success] = "<b>#{action_name} was successful</b>"
+          flash[:notice] = "#{bulk_action_name} was successful"
+          flash[:bulk_action_success] = "<b>#{bulk_action_name} was successful</b>"
           format.html { redirect_to request.referrer }
         else
           error_messages = @bulk_action_processor.invalid_records.map do |invalid_record|
             "<li>#{invalid_record.error_message}</li>"
           end.join
-          flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
+          flash[:alert] = "#{bulk_action_name} was unsuccessful"
           flash[:bulk_action_error] = "<div>
-              <div><b>#{action_name} encountered the following errors:</b></div>
+              <div><b>#{bulk_action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
-          end          
           format.html { redirect_to request.referrer }
-=        end
+        end
       end
     end
 
