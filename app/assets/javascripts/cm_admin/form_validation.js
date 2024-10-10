@@ -47,7 +47,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   if (submit.length === 0) {
     $("." + form_class).submit();
-    return $('[data-behaviour="form_submit"]').button("loading");
+    return $('[data-behaviour="form_submit"]')
   }
 });
 
