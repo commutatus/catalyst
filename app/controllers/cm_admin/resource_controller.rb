@@ -126,16 +126,17 @@ module CmAdmin
 
           if @action.execution_mode.to_sym == :individual
             flash[:notice] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
-            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"  
-            flash[:error] = "<div>
+            flash[:bulk_action_success] = "{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present? 
+            flash[:alert] = "#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}"
+            flash[:bulk_action_error] = "<div>
               <div>
                 <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
                 <ul>#{error_messages}</ul>
               </div>
             </div>"
           else
-            flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
-            flash[:error] = "<div>
+            flash[:alert] = "#{action_name} was unsuccessful"
+            flash[:bulk_action_error] = "<div>
               <div><b>#{action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"

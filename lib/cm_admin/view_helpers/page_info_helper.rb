@@ -136,7 +136,7 @@ module CmAdmin
 
       def bulk_action_modal(bulk_action)
         concat(content_tag(:li, class: 'dropdown-item') do
-          link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{params[:id]}" }, class: 'link-button' do
+          link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'link-button' do
             concat(content_tag(:i, '', class: bulk_action.icon_name))
             concat(content_tag(:span, bulk_action.display_name))
           end

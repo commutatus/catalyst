@@ -23,12 +23,14 @@ function setBulkActionParams() {
   $('[data-behaviour="bulk-action-checkbox"]:checked').each(function(){ selected_ids.push($(this).data('ar-object-id')) })
   var bulk_action_form = '[data-section="bulk-action"] form'
   if ($(bulk_action_form)) {
-    if ($(bulk_action_form + ' [name="selected_ids"]').length == 0) {
-      $('<input>').attr({
-        type: 'hidden',
-        name: 'selected_ids'
-      }).appendTo(bulk_action_form);
-    }
+     $(bulk_action_form).each(function( i ) {
+      if ($(this).find('[name="selected_ids"]').length == 0) {
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'selected_ids'
+        }).appendTo(this);
+      }
+    })
   }
   $('[data-section="bulk-action"] [name="selected_ids"]').each(function( i ) {
     $(this).val(selected_ids)
