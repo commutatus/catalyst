@@ -42,17 +42,19 @@ document.addEventListener("turbo:load", function () {
     const toast = new bootstrap.Toast(bsToast);
     toast.show();
   }
-  var el = $("[data-section='nested-form-body']")
-  if(el[0]) {
-    Sortable.create(el[0],{
-      handle: '.drag-handle',
+  var el = $("[data-section='nested-form-body']");
+  if (el[0]) {
+    Sortable.create(el[0], {
+      handle: ".drag-handle",
       animation: 150,
       onUpdate: function (evt) {
-        var itemEl = evt.item
-        $("[data-section='nested-form-body'] tr").each(function(index, el){
-          $(el).find('.hidden-position').val(index+1)
-        })
-      }
+        var itemEl = evt.item;
+        $("[data-section='nested-form-body'] tr").each(function (index, el) {
+          $(el)
+            .find(".hidden-position")
+            .val(index + 1);
+        });
+      },
     });
   }
 });
@@ -86,18 +88,25 @@ $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
   function (e) {
-    var form_check = $(this).closest('.form-check')
-    var form_field = $(this).closest('.form-field')
-    if($(this).is(':checked')){
-      form_check.find('.cm-select-tag').removeClass('hidden')
+    var form_check = $(this).closest(".form-check");
+    var form_field = $(this).closest(".form-field");
+    if ($(this).is(":checked")) {
+      form_check.find(".cm-select-tag").removeClass("hidden");
     } else {
-      form_check.find('.cm-select-tag').addClass('hidden')
+      form_check.find(".cm-select-tag").addClass("hidden");
     }
-    if (form_field.find('[data-behaviour="permission-check-box"]:checked').length == form_field.find('[data-behaviour="permission-check-box"]').length) {
-      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', true)
-    }
-    else {
-      form_field.find('[data-behaviour="permission-check-all"]').prop('checked', false)
+    if (
+      form_field.find('[data-behaviour="permission-check-box"]:checked')
+        .length ==
+      form_field.find('[data-behaviour="permission-check-box"]').length
+    ) {
+      form_field
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", true);
+    } else {
+      form_field
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", false);
     }
   }
 );
@@ -106,13 +115,17 @@ $(document).on(
   "click",
   '[data-behaviour="permission-check-all"]',
   function (e) {
-    var form_field = $(this).closest('.form-field')
-    if($(this).is(':checked')){
-      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', true)
-      form_field.find('.cm-select-tag').removeClass('hidden')
+    var form_field = $(this).closest(".form-field");
+    if ($(this).is(":checked")) {
+      form_field
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", true);
+      form_field.find(".cm-select-tag").removeClass("hidden");
     } else {
-      form_field.find('[data-behaviour="permission-check-box"]').prop('checked', false)
-      form_field.find('.cm-select-tag').addClass('hidden')
+      form_field
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", false);
+      form_field.find(".cm-select-tag").addClass("hidden");
     }
   }
 );
