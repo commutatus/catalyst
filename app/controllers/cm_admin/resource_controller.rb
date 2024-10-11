@@ -118,26 +118,25 @@ module CmAdmin
         @bulk_action_processor.perform_individual_action
       end
       respond_to do |format|
-        action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
           format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
           if @action.execution_mode.to_sym == :individual
-            flash[:notice] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
-            flash[:bulk_action_success] = "{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present? 
-            flash[:alert] = "#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}"
+            flash[:notice] = "#{@bulk_action_processor.success_records.size} rows were successful for #{@action.formatted_name}" if @bulk_action_processor.success_records.present?
+            flash[:bulk_action_success] = "{@bulk_action_processor.success_records.size} rows were successful for #{@action.formatted_name}" if @bulk_action_processor.success_records.present? 
+            flash[:alert] = "#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{@action.formatted_name}"
             flash[:bulk_action_error] = "<div>
               <div>
-                <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
+                <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{@action.formatted_name}</b></div>
                 <ul>#{error_messages}</ul>
               </div>
             </div>"
           else
-            flash[:alert] = "#{action_name} was unsuccessful"
+            flash[:alert] = "#{@action.formatted_name} was unsuccessful"
             flash[:bulk_action_error] = "<div>
-              <div><b>#{action_name} encountered the following errors:</b></div>
+              <div><b>#{@action.formatted_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
           end          
