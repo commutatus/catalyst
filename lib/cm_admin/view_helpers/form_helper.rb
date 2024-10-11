@@ -138,11 +138,12 @@ module CmAdmin
       end
 
       def set_drawer_form_button(field, form_obj)
-        ar_object = field.drawer_configuration[:model].constantize.new if field.drawer_configuration[:model].present?
-        return unless field.input_type.to_s == 'single_select' && field.drawer_configuration[:model].present? && has_valid_policy(ar_object, 'new')
+        model_name = find_model_name(form_obj, field)
+        ar_object = model_name.constantize.new if model_name.present?
+        return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
 
         field_id = form_obj.field_id(field.field_name.to_sym)
-        drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{field.drawer_configuration[:model].tableize}/fetch_drawer?drawer_title=#{field.drawer_configuration[:title]}&from_field_id=#{field_id}"
+        drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}"
         tag.div 'New Entity', class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
@@ -201,6 +202,16 @@ module CmAdmin
           association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
         end
         form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present?
+      end
+
+      def find_model_name(form_obj, field)
+        return unless field.can_create_new_entity.presence
+        return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
+
+        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).select do |association|
+          "#{association.name}_id" == field.field_name.to_s
+        end
+        associated_field&.first&.klass&.name
       end
     end
   end

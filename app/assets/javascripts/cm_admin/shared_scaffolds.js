@@ -63,6 +63,10 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
+$(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
+  $(document).off("submit", "[data-is-drawer-form='true']");
+});
+
 function handleDrawerFormSubmission(drawerForm) {
   $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
     e.preventDefault();
@@ -84,22 +88,34 @@ function handleDrawerFormSubmission(drawerForm) {
       success: function (response) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
-        const from_field = $('[data-behavior="cm-drawer"]').attr('data-from-field-id');
-        sessionStorage.setItem("drawerContext", JSON.stringify({id: response?.data?.id, toastMessage: response?.message, fromField: from_field}));
-        location.reload();
+        $(document).off("submit", "[data-is-drawer-form='true']");
+        const fromFieldId = $('[data-behavior="cm-drawer"]').attr(
+          "data-from-field-id",
+        );
+        const fromField = $(`#${fromFieldId}`);
+        toastMessage(response?.message);
+        const bsToast = $('[data-behaviour="drawer-toast"]')[0];
+        if (bsToast) {
+          const toast = new bootstrap.Toast(bsToast);
+          toast.show();
+        }
+        fromField.append(
+          `<option value="${response?.data?.id}">${response?.data?.name}</option>`,
+        );
+        fromField.val(response?.data?.id).change();
       },
       error: function (error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
       },
-    }
+    };
     if (isMultipart) {
-      ajaxOptions["data"] =  new FormData($(this)[0]);
+      ajaxOptions["data"] = new FormData($(this)[0]);
       ajaxOptions["contentType"] = false;
       ajaxOptions["processData"] = false;
       $.ajax(ajaxOptions);
     } else {
-      ajaxOptions["data"] =  $(this).serialize();
+      ajaxOptions["data"] = $(this).serialize();
       $.ajax(ajaxOptions);
     }
   });
@@ -118,21 +134,6 @@ function toastMessage(message) {
   `;
   $('[data-behaviour="flash-container"]').html(toastHtml);
 }
-
-$(document).on('turbo:load', function () {
-  const drawerContext = JSON.parse(sessionStorage.getItem("drawerContext"));
-  if (!drawerContext || !drawerContext.id || !drawerContext.toastMessage) return;
-
-  toastMessage(drawerContext.toastMessage);
-  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-  const fromField = $(`#${drawerContext.fromField}`)
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast);
-    toast.show();
-  }
-  fromField.val(drawerContext.id).change();
-  sessionStorage.removeItem("drawerContext");
-});
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   e.stopPropagation();

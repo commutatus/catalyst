@@ -195,7 +195,8 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
-      drawer_title = params[:drawer_title].presence || "New #{@model&.formatted_name}"
+      action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
+      drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
       @ar_object = @model.ar_model.new
       render partial: 'layouts/drawer', locals: { drawer_title:, from_field_id: params[:from_field_id] }
     end
@@ -250,7 +251,14 @@ module CmAdmin
                      "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
                    end
           format.html { redirect_to redirect_url, allow_other_host: true, notice: }
-          format.json { render json: { message: notice, data: @ar_object }, status: :ok }
+          name = if @ar_object.respond_to?(:formatted_name)
+                   @ar_object.formatted_name
+                 elsif @ar_object.respond_to?(:name)
+                   @ar_object.name
+                 else
+                   @ar_object&.id
+                 end
+          format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
