@@ -119,6 +119,7 @@ module CmAdmin
       end
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
+          flash[:bulk_action_success] = "#{@action.formatted_name} was successful"
           format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
