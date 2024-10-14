@@ -120,14 +120,15 @@ module CmAdmin
       respond_to do |format|
         action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
-          format.html { redirect_to request.referrer, notice: "#{action_name} is successful" }
+          flash[:bulk_action_success] = "#{action_name} was successful"
+          format.html { redirect_to request.referrer, notice: "#{action_name} was successful" }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
           if @action.execution_mode.to_sym == :individual
-            flash[:notice] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
+            flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
             flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"  
-            flash[:error] = "<div>
+            flash[:bulk_action_error] = "<div>
               <div>
                 <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
                 <ul>#{error_messages}</ul>
@@ -135,7 +136,7 @@ module CmAdmin
             </div>"
           else
             flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
-            flash[:error] = "<div>
+            flash[:bulk_action_error] = "<div>
               <div><b>#{action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
