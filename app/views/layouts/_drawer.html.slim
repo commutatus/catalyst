@@ -1,8 +1,8 @@
-.offcanvas.offcanvas-end.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="offcanvasExampleLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}"
+.offcanvas.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="offcanvasExampleLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}"
   .drawer-btn-group
-    button.btn.btn-small.btn-ghost.drawer-nav-btn type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+    button.drawer-nav-btn type="button" data-bs-dismiss="offcanvas" aria-label="Close"
       i.fa-solid.fa-x
-    a.btn.btn-small.btn-ghost.drawer-nav-btn href="#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/new"
+    a.drawer-nav-btn href="#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/new"
       i.fa-solid.fa-up-right-and-down-left-from-center
   .offcanvas-header
     h4 = drawer_title
