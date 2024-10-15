@@ -328,7 +328,7 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
   $(this).parent().remove()
 
   for(var i = 0; i < selectElement.length; i++) {
-    if ($(selectElement[i]).data('value') == filterValue) {
+    if ($(selectElement[i]).text() == filterValue) {
       var checkboxElement = $(selectElement[i]).find('[data-behaviour="multi-select-filter-checkbox"]')
       checkboxElement.prop('checked', !checkboxElement.prop('checked'))
       break

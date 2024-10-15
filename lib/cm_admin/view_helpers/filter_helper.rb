@@ -187,7 +187,7 @@ module CmAdmin
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value_mapped_text, filter)
 
-          concat(content_tag(:div, class: 'position-absolute mt-2 dropdown-popup hidden') do
+          concat(content_tag(:div, class: 'position-absolute mt-2 dropdown-popup hidden', data: { behaviour: 'multi-select-filter-dropdown' }) do
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
                 concat(content_tag(:div) do
@@ -221,7 +221,7 @@ module CmAdmin
                 end)
                 concat(content_tag(:div, class: 'popup-footer') do
                   concat tag.button 'Clear', class: 'btn-ghost', data: { behaviour: 'multi-select-filter-clear' }
-                  concat tag.button 'Apply', class: 'btn-primary' 
+                  concat tag.button 'Apply', class: 'btn-primary', data: { behaviour: 'multi-select-filter-apply' }
                 end)
               end)
             end)
