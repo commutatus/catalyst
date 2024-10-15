@@ -44,7 +44,7 @@ module CmAdmin
         has_scoped_record = if current_action_name == 'index'
                               scoped_model.present?
                             else
-                              scoped_model.find_by(id: params[:id]).present?
+                              scoped_model.find_by(id: @ar_object.id).present?
                             end
         return unless custom_action.display_if.call(@ar_object) && has_scoped_record
 
