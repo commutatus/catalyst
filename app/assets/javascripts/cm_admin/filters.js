@@ -217,7 +217,7 @@ var unhideClearFilterBtn = function(filterValue) {
   }
 }
 
-$(document).on('click', '[data-behaviour="select-option"] .cm-checkbox', function(e) {
+$(document).on('click', '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]', function(e) {
   $(this).prop('checked', !$(this).prop('checked'));
 })
 // Selecting options for single and multi select filters
@@ -248,9 +248,11 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
   }
   else if (filterType == 'multi_select') {
     var parentChip = $(this).parent().siblings(':first')
-    var checkboxElement = $(this).find('.cm-checkbox')
+    var checkboxElement = $(this).find('[data-behaviour="multi-select-filter-checkbox"]')
     checkboxElement.prop('checked', !checkboxElement.prop('checked'))
-    var checkedCount = $(this).parent().find('.cm-checkbox').filter(':checked').length
+    var checkedCount = $(this).parent().find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').length
+    var filterValue = []
+    var filterValueText = []
     if (checkboxElement.prop('checked')) {
       var chip = $('<div class="chip"></div>')
       var firstSpan = $('<span></span>').text($(this).text())
@@ -265,52 +267,40 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
         }
       }
     }
-
+    $(this).parent().find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').each(function() {
+      filterValue.push($(this).parent().data('value'))
+      filterValueText.push($(this).parent().text())
+    })
     if (checkedCount > 0) {
-      parentChip.addClass('search-with-chips').removeClass('search-area')
+      parentChip.addClass('chips-area')
       $(this).parents(':nth(1)').children(':last').addClass('active')
     } else {
-      parentChip.addClass('search-area').removeClass('search-with-chips')
+      parentChip.removeClass('chips-area')
       $(this).parents(':nth(1)').children(':last').removeClass('active')
     }
-  }
-});
-
-// Apply button for multi select filters
-$(document).on('click', '.apply-area', function(e) {
-  var filterInputElement = $(this).parents(':nth(3)').children(':first')
-  var filterType = filterInputElement.data('filter-type')
-  var filterColumn = filterInputElement.data('db-column')
-  var filterValue = []
-  var filterValueText = []
-
-  var selectFilterElement = $('[data-behaviour="select-option"][data-filter-type=' + filterType + '][data-db-column=' + filterColumn + ']')
-  var checkedElements = selectFilterElement.find('.cm-checkbox').filter(':checked')
-
-  if (checkedElements.length > 0) {
-    for(var i = 0; i < checkedElements.length; i++) {
-      filterValue.push($(checkedElements[i]).parent().data('value'))
-      filterValueText.push($(checkedElements[i]).parent().text())
-    }
-
+    // Truncate filter value logic
     var truncatedFilterValue = filterValueText[0]
     if (filterValue.length > 1) {
-      truncatedFilterValue += ' + ' + (filterValue.length - 1) + ' more'
+      truncatedFilterValue += ' + ' + (filterValue.length - 1);
     }
-
-    filterInputElement.children(':nth(1)').text(truncatedFilterValue)
-    filterInputElement.children(':last').removeClass('hidden')
-    selectFilterElement.parents(':nth(3)').addClass('hidden')
-
+    // Update the filter input element with the truncated value
+    var filterInputElement = $(this).parents(':nth(4)').children(':first')
+    if (filterValue.length > 0) {
+      filterInputElement.children(':nth(1)').text(truncatedFilterValue)
+      filterInputElement.children(':last').removeClass('hidden')
+    } else {
+      filterInputElement.children(':nth(1)').text('')
+      filterInputElement.children(':last').addClass('hidden')
+    }
     // Clear the search value post selection and regenerate the dropdown elements.
-    var searchInputElement = $(this).parent().children(':first').children(':last')
+    var searchInputElement = $(this).parents(':nth(1)').children(':first').children(':last')
     searchInputElement.val('')
     CmFilter.dropdown_search(searchInputElement)
-
     unhideClearFilterBtn(filterValue)
     getFilteredData(filterType, filterValue, filterColumn)
   }
 });
+
 
 // Remove single applied filter.
 $(document).on('click', '.filter-chip-remove', function(e) {
@@ -339,15 +329,15 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
 
   for(var i = 0; i < selectElement.length; i++) {
     if ($(selectElement[i]).data('value') == filterValue) {
-      var checkboxElement = $(selectElement[i]).find('.cm-checkbox')
+      var checkboxElement = $(selectElement[i]).find('[data-behaviour="multi-select-filter-checkbox"]')
       checkboxElement.prop('checked', !checkboxElement.prop('checked'))
       break
     }
   }
 
-  var checkedCount = $(selectElement).find('.cm-checkbox').filter(':checked').length
+  var checkedCount = $(selectElement).find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').length
   if (checkedCount < 1) {
-    $(selectElement).parent().siblings(':first').addClass('search-area').removeClass('search-with-chips')
+    $(selectElement).parent().siblings(':first').removeClass('chips-area')
     $(selectElement).parent().siblings(':last').removeClass('active')
   }
 })
