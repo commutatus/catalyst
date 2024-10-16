@@ -272,10 +272,10 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
       filterValueText.push($(this).parent().text())
     })
     if (checkedCount > 0) {
-      parentChip.addClass('chips-area')
+      parentChip.addClass('active')
       $(this).parents(':nth(1)').children(':last').addClass('active')
     } else {
-      parentChip.removeClass('chips-area')
+      parentChip.removeClass('active')
       $(this).parents(':nth(1)').children(':last').removeClass('active')
     }
     // Truncate filter value logic
@@ -337,7 +337,7 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
 
   var checkedCount = $(selectElement).find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').length
   if (checkedCount < 1) {
-    $(selectElement).parent().siblings(':first').removeClass('chips-area')
+    $(selectElement).parent().siblings(':first').removeClass('active')
     $(selectElement).parent().siblings(':last').removeClass('active')
   }
 })
@@ -364,3 +364,38 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     }
   });
 });
+
+$(document).on(
+  "click",
+  '[data-behaviour="multi-select-filter-apply"]',
+  function (e) {
+    $(this).closest('[data-behaviour="multi-select-filter-dropdown"]').addClass('hidden');
+  }
+);
+
+$(document).on(
+  "click",
+  '[data-behaviour="multi-select-filter-clear"]',
+  function (e) {
+    const checkboxes = document.querySelectorAll('[data-behaviour="multi-select-filter-dropdown"] [data-behaviour="multi-select-filter-checkbox"]:checked');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = false;
+    });
+
+    const chips = document.querySelectorAll('[data-behaviour="multi-select-filter-dropdown"] .chip');
+    chips.forEach(chip => {
+      chip.remove();
+    });
+
+    const chipsArea = document.querySelector('[data-behaviour="multi-select-filter-chips-area"]');
+    chipsArea.classList.remove('active');
+  }
+);
+
+document.addEventListener('turbo:load', function() {
+  const chipsArea = document.querySelector('[data-behaviour="multi-select-filter-chips-area"]');
+  if (chipsArea) {
+    chipsArea.classList.add('active');
+  }
+});
+

@@ -190,7 +190,7 @@ module CmAdmin
           concat(content_tag(:div, class: 'position-absolute mt-2 dropdown-popup hidden', data: { behaviour: 'multi-select-filter-dropdown' }) do
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div) do
+                concat(content_tag(:div, class: 'chips-area', data: { behaviour: 'multi-select-filter-chips-area' }) do
                   if value_mapped_text
                     value_mapped_text.each do |val|
                       concat(content_tag(:div, class: 'chip') do
