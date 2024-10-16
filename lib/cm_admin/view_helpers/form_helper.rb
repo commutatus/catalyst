@@ -142,9 +142,14 @@ module CmAdmin
         ar_object = model_name.constantize.new if model_name.present?
         return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
 
+        entity_formatted_name = if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
+                                  field.can_create_new_entity[:display_name]
+                                else
+                                  CmAdmin::Model.find_by(name: model_name)&.formatted_name
+                                end
         field_id = form_obj.field_id(field.field_name.to_sym)
         drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}"
-        tag.div 'New Entity', class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
+        tag.div "New #{entity_formatted_name}", class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
       def set_nested_section_form_fields(resource, form_obj, nested_sections)
