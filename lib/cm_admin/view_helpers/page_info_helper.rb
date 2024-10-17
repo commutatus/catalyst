@@ -44,7 +44,7 @@ module CmAdmin
         has_scoped_record = if current_action_name == 'index'
                               scoped_model.present?
                             else
-                              scoped_model.find_by(id: params[:id]).present?
+                              scoped_model.find_by(id: @ar_object.id).present?
                             end
         return unless custom_action.display_if.call(@ar_object) && has_scoped_record
 
@@ -71,7 +71,7 @@ module CmAdmin
 
       def custom_action_button(custom_action, current_action_name)
         if current_action_name == "index"
-          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + custom_action.path, class: 'btn-secondary ms-2', method: custom_action.verb
+          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + (custom_action.path || custom_action.name), class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
           button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
         end
