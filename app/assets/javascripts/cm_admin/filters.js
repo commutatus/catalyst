@@ -271,6 +271,7 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
       filterValue.push($(this).parent().data('value'))
       filterValueText.push($(this).parent().text())
     })
+
     if (checkedCount > 0) {
       parentChip.addClass('active')
       $(this).parents(':nth(1)').children(':last').addClass('active')
@@ -321,26 +322,30 @@ $(document).on('click', '.filter-chip-remove', function(e) {
 });
 
 $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
-  var filterType = $(this).parents(':nth(5)').find('.filter-chip').data('filter-type')
-  var filterColumn = $(this).parents(':nth(5)').find('.filter-chip').data('db-column')
-  var filterValue = $(this).siblings().text()
-  var selectElement = $('[data-behaviour="select-option"][data-filter-type=' + filterType + '][data-db-column=' + filterColumn + ']')
-  $(this).parent().remove()
-
-  for(var i = 0; i < selectElement.length; i++) {
-    if ($(selectElement[i]).text() == filterValue) {
-      var checkboxElement = $(selectElement[i]).find('[data-behaviour="multi-select-filter-checkbox"]')
-      checkboxElement.prop('checked', !checkboxElement.prop('checked'))
-      break
-    }
+  var filterType = $(this).parents(':nth(5)').find('.filter-chip').data('filter-type');
+  var filterColumn = $(this).parents(':nth(5)').find('.filter-chip').data('db-column');
+  var filterValue = []; 
+  var filterValueText = $(this).siblings().text();
+  var selectElement = $('[data-behaviour="select-option"][data-filter-type=' + filterType + '][data-db-column=' + filterColumn + ']');
+  $(this).parent().remove();
+  for (var i = 0; i < selectElement.length; i++) {
+      if ($(selectElement[i]).text() == filterValueText) {
+          var checkboxElement = $(selectElement[i]).find('[data-behaviour="multi-select-filter-checkbox"]');
+          checkboxElement.prop('checked', false);  // Uncheck the box
+          break;
+      }
   }
-
-  var checkedCount = $(selectElement).find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').length
+  selectElement.find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').each(function() {
+      filterValue.push($(this).parent().data('value'));
+  });
+  var checkedCount = selectElement.find('[data-behaviour="multi-select-filter-checkbox"]').filter(':checked').length;
   if (checkedCount < 1) {
-    $(selectElement).parent().siblings(':first').removeClass('active')
-    $(selectElement).parent().siblings(':last').removeClass('active')
+      selectElement.parent().siblings(':first').removeClass('active');
+      selectElement.parent().siblings(':last').removeClass('active');
   }
-})
+  unhideClearFilterBtn(filterValue);
+  getFilteredData(filterType, filterValue, filterColumn);
+});
 
 $(document).on("change", '[data-behaviour="sort-column"], [data-behaviour="sort-direction"]', function (e) {
   getFilteredData(null, null, null);
@@ -377,25 +382,35 @@ $(document).on(
   "click",
   '[data-behaviour="multi-select-filter-clear"]',
   function (e) {
-    const checkboxes = document.querySelectorAll('[data-behaviour="multi-select-filter-dropdown"] [data-behaviour="multi-select-filter-checkbox"]:checked');
-    checkboxes.forEach(checkbox => {
-      checkbox.checked = false;
+    const dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
+
+    const filterInputElement = $(this).parents(':nth(4)').children(':first')
+    filterInputElement.children(':nth(1)').text('')
+
+    const checkboxes = dropdown.find('[data-behaviour="multi-select-filter-checkbox"]:checked');
+    checkboxes.each(function() {
+      this.checked = false;
     });
 
-    const chips = document.querySelectorAll('[data-behaviour="multi-select-filter-dropdown"] .chip');
-    chips.forEach(chip => {
-      chip.remove();
+    const chips = dropdown.find('.chip');
+    chips.each(function() {
+      $(this).remove();
     });
 
-    const chipsArea = document.querySelector('[data-behaviour="multi-select-filter-chips-area"]');
-    chipsArea.classList.remove('active');
+    const chipsArea = dropdown.find('[data-behaviour="multi-select-filter-chips-area"]');
+    chipsArea.removeClass('active');
+
+    const filter_element = dropdown.prev();
+    const db_column = filter_element.attr('data-db-column');
+    getFilteredData(filter_element.attr('data-filter-type'), [], db_column);
   }
 );
 
 document.addEventListener('turbo:load', function() {
-  const chipsArea = document.querySelector('[data-behaviour="multi-select-filter-chips-area"]');
-  if (chipsArea) {
+  const chipsAreas = document.querySelectorAll('[data-behaviour="multi-select-filter-chips-area"]');
+  chipsAreas.forEach(function(chipsArea) {
     chipsArea.classList.add('active');
-  }
+  });
 });
+
 
