@@ -85,9 +85,9 @@ module CmAdmin
       redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
+          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.formatted_name} was deleted" }
         else
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
+          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
       end
     end
@@ -114,12 +114,19 @@ module CmAdmin
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
       respond_to do |format|
         if @bulk_action_processor.invalid_records.empty?
-          format.html { redirect_to request.referrer, notice: "#{@action.name.humanize} is successful" }
+          flash[:notice] = "#{@action.formatted_name} was successful"
+          flash[:bulk_action_success] = "<b>#{@action.formatted_name} was successful</b>"
+          format.html { redirect_to request.referrer }
         else
           error_messages = @bulk_action_processor.invalid_records.map do |invalid_record|
             "<li>#{invalid_record.error_message}</li>"
           end.join
-          format.html { redirect_to request.referrer, alert: "<b>#{@action.name.humanize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
+          flash[:alert] = "#{@action.formatted_name} was unsuccessful"
+          flash[:bulk_action_error] = "<div>
+              <div><b>#{@action.formatted_name} encountered the following errors:</b></div>
+              <ul>#{error_messages}</ul>
+            </div>"
+          format.html { redirect_to request.referrer }
         end
       end
     end
@@ -161,13 +168,13 @@ module CmAdmin
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
-                format.html { redirect_to redirect_url, notice: "#{@action.name.titleize} is successful" }
+                format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                format.html { redirect_to request.referrer, alert: "<b>#{@action.name.titleize} is unsuccessful</b><br /><ul>#{error_messages}</ul>" }
+                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
               end
             rescue StandardError => e
-              format.html { redirect_to request.referrer, alert: "<div><b>#{@action.name.titleize} is unsuccessful</b><br /><ul><li>#{e.message}</li></ul></div>" }
+              format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>" }
             end
           end
         end
@@ -189,6 +196,16 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       @model.default_sort_column = nil
       @model.default_sort_direction = nil
+    end
+
+    def fetch_drawer
+      @model = Model.find_by({ name: controller_name.classify })
+      return if @model.blank?
+
+      action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
+      drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
+      @ar_object = @model.ar_model.new
+      render partial: 'layouts/drawer', locals: { drawer_title:, from_field_id: params[:from_field_id] }
     end
 
     def get_nested_table_fields(fields)
@@ -233,9 +250,28 @@ module CmAdmin
                            cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          format.html { redirect_to redirect_url, allow_other_host: true, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
+          notice = if @current_action&.name == 'new'
+                     "#{@model&.formatted_name} was created"
+                   elsif @current_action&.name == 'edit'
+                     "#{@model&.formatted_name} was updated"
+                   else
+                     "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
+                   end
+          format.html { redirect_to redirect_url, allow_other_host: true, notice: }
+          name = if @ar_object.respond_to?(:formatted_name)
+                   @ar_object.formatted_name
+                 elsif @ar_object.respond_to?(:name)
+                   @ar_object.name
+                 else
+                   @ar_object&.id
+                 end
+          format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
-          format.html { render '/cm_admin/main/new', notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
+          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
+          format.json do
+            formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+            render json: { message: formatted_error_response }, status: :unprocessable_entity
+          end
         end
       end
     end
