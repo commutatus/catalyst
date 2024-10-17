@@ -162,8 +162,8 @@ module CmAdmin
           concat split_form_into_section(resource, form_obj, entities)
           concat tag.br
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", turbo_submits_with: 'Submitting...' }
-          concat (button_tag(type: 'button', class: 'btn btn-primary visually-hidden', disabled: true, data: { behaviour: 'form_submit_spinner' }) do
-            concat content_tag(:span, '', class: 'spinner-grow spinner-grow-sm', role: 'status', aria: { hidden: true })
+          concat (button_tag(type: 'button', class: 'btn-cta visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+            concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
             concat ' Submitting...'
           end)
           concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' }
