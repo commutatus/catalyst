@@ -92,13 +92,13 @@ module CmAdmin
 
           concat(
             content_tag(:ul, class: 'dropdown-menu', aria: { labelledby: 'dropdownMenuLink' }) do
-              bulk_action_item(bulk_items, current_action_name)
+              bulk_action_dropdown_items(bulk_items, current_action_name)
             end
           )
         end
       end
 
-      def bulk_action_item(bulk_items, current_action_name)
+      def bulk_action_dropdown_items(bulk_items, current_action_name)
         bulk_items.each do |bulk_action|
           next unless bulk_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{bulk_action.name}?")
 
