@@ -111,22 +111,37 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
-      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
+      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
+      if @action.execution_mode.to_sym == :bulk
+        @bulk_action_processor.perform_bulk_action
+      else
+        @bulk_action_processor.perform_individual_action
+      end
       respond_to do |format|
+        action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
-          flash[:notice] = "#{@action.formatted_name} was successful"
-          flash[:bulk_action_success] = "<b>#{@action.formatted_name} was successful</b>"
-          format.html { redirect_to request.referrer }
+          flash[:bulk_action_success] = "#{action_name} was successful"
+          format.html { redirect_to request.referrer, notice: "#{action_name} was successful" }
         else
-          error_messages = @bulk_action_processor.invalid_records.map do |invalid_record|
-            "<li>#{invalid_record.error_message}</li>"
-          end.join
-          flash[:alert] = "#{@action.formatted_name} was unsuccessful"
-          flash[:bulk_action_error] = "<div>
-              <div><b>#{@action.formatted_name} encountered the following errors:</b></div>
+          error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
+
+          if @action.execution_mode.to_sym == :individual
+            flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
+            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"  
+            flash[:bulk_action_error] = "<div>
+              <div>
+                <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
+                <ul>#{error_messages}</ul>
+              </div>
+            </div>"
+          else
+            flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
+            flash[:bulk_action_error] = "<div>
+              <div><b>#{action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
-          format.html { redirect_to request.referrer }
+          end          
+          format.html { redirect_to request.referrer}
         end
       end
     end
