@@ -8,7 +8,7 @@ $(document).on(
     if (charCode > 31 && charCode != 46 && (charCode < 48 || charCode > 57))
       return false;
     return true;
-  },
+  }
 );
 
 $(document).on(
@@ -18,12 +18,12 @@ $(document).on(
     $(this).val(
       $(this)
         .val()
-        .replace(/[^\d].+/, ""),
+        .replace(/[^\d].+/, "")
     );
     if (event.which < 48 || event.which > 57) {
       event.preventDefault();
     }
-  },
+  }
 );
 
 $(document).on("click", ".row-action-cell", function (e) {
@@ -51,7 +51,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     success: function (response) {
       drawerContainer.html(response);
       const drawerForm = new bootstrap.Offcanvas(
-        drawerContainer.children().first(),
+        drawerContainer.children().first()
       );
       drawerForm.show();
       initializeComponents();
@@ -90,7 +90,7 @@ function handleDrawerFormSubmission(drawerForm) {
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
         const fromFieldId = $('[data-behavior="cm-drawer"]').attr(
-          "data-from-field-id",
+          "data-from-field-id"
         );
         const fromField = $(`#${fromFieldId}`);
         toastMessage(response?.message);
@@ -100,7 +100,7 @@ function handleDrawerFormSubmission(drawerForm) {
           toast.show();
         }
         fromField.append(
-          `<option value="${response?.data?.id}">${response?.data?.name}</option>`,
+          `<option value="${response?.data?.id}">${response?.data?.name}</option>`
         );
         fromField.val(response?.data?.id).change();
       },
@@ -123,7 +123,7 @@ function handleDrawerFormSubmission(drawerForm) {
 
 function toastMessage(message) {
   const toastHtml = ` 
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div class="cm-toast-container">
       <div class="toast" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
@@ -176,7 +176,7 @@ function update_options_in_select(field_obj) {
   select_tag.empty();
   $.each(field_obj["field_value"], function (key, value) {
     select_tag.append(
-      $("<option></option>").attr("value", value[1]).text(value[0]),
+      $("<option></option>").attr("value", value[1]).text(value[0])
     );
   });
 }

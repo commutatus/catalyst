@@ -142,9 +142,14 @@ module CmAdmin
         ar_object = model_name.constantize.new if model_name.present?
         return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
 
+        entity_formatted_name = if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
+                                  field.can_create_new_entity[:display_name]
+                                else
+                                  CmAdmin::Model.find_by(name: model_name)&.formatted_name
+                                end
         field_id = form_obj.field_id(field.field_name.to_sym)
         drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}"
-        tag.div 'New Entity', class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
+        tag.div "New #{entity_formatted_name}", class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
       def set_nested_section_form_fields(resource, form_obj, nested_sections)
@@ -180,7 +185,11 @@ module CmAdmin
 
           concat split_form_into_section(resource, form_obj, entities)
           concat tag.br
-          concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
+          concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", turbo_submits_with: 'Submitting...' }
+          concat (button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+            concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
+            concat ' Submitting...'
+          end)
           concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form
         end
       end

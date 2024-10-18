@@ -1,4 +1,5 @@
 .cm-drawer {
+  @extend .offcanvas-end;
   width: 640px !important;
 }
 
@@ -16,11 +17,11 @@
 .drawer-btn-group {
   @extend .d-flex, .flex-column, .gap-2;
   position: absolute;
-  margin-left: -47px;
-  margin-top: 16px;
+  margin: 16px 0 0 -47px;
 }
 
 .drawer-nav-btn {
+  @extend .btn-ghost;
   width: 31px;
   height: 31px;
 }
