@@ -188,7 +188,6 @@ var getParamsAsObject = function (query) {
       delete(params[prop]);
     }
   }
-
   return params;
 };
 
@@ -225,7 +224,6 @@ $(document).on('click', '[data-behaviour="select-option"] .cm-checkbox', functio
 $(document).on('click', '[data-behaviour="select-option"]', function(e) {
   var filterType = $(this).data('filter-type')
   var filterColumn = $(this).data('db-column')
-  var checkFilter = true
 
   if (filterType == 'single_select') {
     var filterValue = $(this).data('value')
@@ -248,7 +246,6 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
     unhideClearFilterBtn(filterValue)
     getFilteredData(filterType, filterValue, filterColumn)
   }
-
   else if (filterType == 'multi_select') {
     var parentChip = $(this).parent().siblings(':first')
     var checkboxElement = $(this).find('.cm-checkbox')
