@@ -18,7 +18,7 @@ var CmFilter = {
 
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
-var getFilteredData = function(filterType, filterValue, filterColumn=null, checkFilter=false) {
+var getFilteredData = function(filterType, filterValue, filterColumn=null) {
   let sortColumn = $('[data-behaviour="sort-column"]').val();
   let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
 
@@ -85,9 +85,6 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null, check
         });
       } else {
         $('.cm-index-page__table-container').html(data);
-      }
-      if (checkFilter) {
-        window.location.reload();
       }
     },
     error: function(jqxhr, textStatus, errorThrown) {
@@ -249,7 +246,7 @@ $(document).on('click', '[data-behaviour="select-option"]', function(e) {
     CmFilter.dropdown_search(searchInputElement)
 
     unhideClearFilterBtn(filterValue)
-    getFilteredData(filterType, filterValue, filterColumn, checkFilter)
+    getFilteredData(filterType, filterValue, filterColumn)
   }
 
   else if (filterType == 'multi_select') {
