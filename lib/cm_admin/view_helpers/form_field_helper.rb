@@ -222,20 +222,25 @@ module CmAdmin
         content_tag(:div) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
-              concat attachment_with_icon(attachment, attachment_name:)
+              concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
           elsif attached.attached?
-            concat attachment_with_icon(attached, attachment_name:)
+            concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
       end
 
-      def attachment_with_icon(attachment, attachment_name:)
+      def attachment_with_icon(cm_field, attachment, attachment_name:)
         content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id, attachment_name: }) do
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
           end)
           concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+          concat(content_tag(:a, href: attachment.url, target: '_blank') do
+            if attachment.content_type.include?('image')
+              image_tag(attachment.url, height: 50, width: 50, class: "rounded")
+            end
+          end) if cm_field.image_preview
         end
       end
 
@@ -273,6 +278,14 @@ module CmAdmin
         content_tag :div do
           value.each do |key, val|
             concat format_radio_option(val || key, key, cm_field, form_obj)
+          end
+        end
+      end
+
+      def cm_radio_button_group_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
+        content_tag :div, class: 'btn-group', role: 'group' do
+          value.each do |key, val|
+            format_radio_button_group_option(val || key, key, cm_field, form_obj)
           end
         end
       end
@@ -317,6 +330,13 @@ module CmAdmin
           concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ class: 'form-check-input' }, cm_field.html_attrs)
           concat content_tag(:div, key, class: 'form-check-label')
         end
+      end
+
+      def format_radio_button_group_option(val, key, cm_field, form_obj)
+        id = "#{cm_field.field_name}_#{val}"
+        concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ id:, class: 'btn-check' },
+                                                                                     cm_field.html_attrs)
+        concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
       end
 
       def merge_wrapper_options(options, html_attrs)

@@ -50,6 +50,10 @@ module CmAdmin
     def pop_up_body(klass, _required_filters)
       tag.div class: 'modal-body' do
         form_tag cm_admin.send('export_to_file_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form' do
+          concat(content_tag(:div, class: 'column export-select-container') do
+            concat check_box_tag('select_all', '1', false, data: { behaviour: 'export-select-all' })
+            concat 'All'
+          end)
           concat hidden_field_tag 'class_name', klass.name.to_s, id: 'export-to-file-klass'
           concat checkbox_row(klass)
           concat tag.hr
@@ -69,7 +73,7 @@ module CmAdmin
 
     def create_checkbox(column)
       tag.div class: 'col-md-4' do
-        concat check_box_tag 'columns[]', column.field_name, id: column.field_name.to_s.gsub('/', '-')
+        concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), data: { behaviour: 'export-checkbox' })
         concat " #{column.header.to_s.gsub('/', '_').humanize}"
       end
     end
@@ -77,6 +81,17 @@ module CmAdmin
     def humanized_ar_collection_count(count, model_name)
       table_name = count == 1 ? model_name.singularize : model_name.pluralize
       "#{count} #{table_name.humanize.downcase} found"
+    end
+
+    def toast_message(message, toast_type)
+      tag.div class: 'position-fixed bottom-0 end-0 p-3', style: 'z-index: 11' do
+        tag.div class: "toast #{toast_type == 'alert' ? 'text-white bg-danger' : ''}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
+          tag.div class: 'd-flex' do
+            concat tag.div message.html_safe, class: 'toast-body'
+            concat tag.button '', type: 'button', class: "btn-close me-2 m-auto #{toast_type == 'alert' ? 'btn-close-white' : ''}", data: { 'bs-dismiss': 'toast' }, 'aria-label': 'Close'
+          end
+        end
+      end
     end
 
     def project_name_with_env

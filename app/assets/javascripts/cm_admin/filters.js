@@ -19,6 +19,9 @@ var CmFilter = {
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
 var getFilteredData = function(filterType, filterValue, filterColumn=null) {
+  let sortColumn = $('[data-behaviour="sort-column"]').val();
+  let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
+
   var url = window.location.pathname
 
   // Based on the value changed for recent filter generate the filterParams hash
@@ -27,15 +30,16 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null) {
     filterParams[filterType] = {};
     filterParams[filterType][filterColumn] = filterValue
   } else {
-    filterParams[filterType] = filterValue
+    if (filterType) filterParams[filterType] = filterValue
   }
 
-  // TODO add sort params in the queryString
   // page params is reinitialized to 1 when any new filter value is applied so
   // that it won't throw the error when the user doesn't have sufficent data
   // to display on the table.
   var queryString = {
     filters: filterParams,
+    sort_column: sortColumn,
+    sort_direction: sortDirection,
     page: 1
   };
 
@@ -347,3 +351,26 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
     $(selectElement).parent().siblings(':last').removeClass('active')
   }
 })
+
+$(document).on("change", '[data-behaviour="sort-column"], [data-behaviour="sort-direction"]', function (e) {
+  getFilteredData(null, null, null);
+});
+
+$(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
+  let url = window.location.pathname;
+  let queryString = getParamsAsObject(window.location.search);
+  delete queryString["sort_column"];
+  delete queryString["sort_direction"];
+  let queryParam = jQuery.param(queryString);
+  $.ajax({
+    type: 'POST',
+    url: url + "/reset_sort_columns",
+    success: function(data) {
+      window.history.pushState("", "", url + "?" + queryParam);
+      window.location.reload();
+    },
+    error: function(jqxhr, textStatus, errorThrown) {
+      console.log(errorThrown, textStatus);
+    }
+  });
+});

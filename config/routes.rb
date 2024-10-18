@@ -17,7 +17,17 @@ CmAdmin::Engine.routes.draw do
       end
     end
 
-    model.available_actions.sort_by {|act| act.name}.each do |act|
+    if model.sort_columns.present?
+      scope model.name.tableize do
+        send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "#{model.name.underscore}_reset_sort_columns")
+      end
+    end
+
+    scope model.name.tableize do
+      send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
+    end
+
+    model.available_actions.sort_by { |act| act.name }.each do |act|
       scope model.name.tableize do
         # Define route only when action trail related field is present
         if act.name == 'history'

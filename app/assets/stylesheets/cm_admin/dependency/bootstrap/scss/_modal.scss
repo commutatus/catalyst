@@ -151,6 +151,12 @@
   // when there should be a fixed height on `.modal-dialog`.
   flex: 1 1 auto;
   padding: var(--#{$prefix}modal-padding);
+
+  .export-select-container {
+    display: flex;
+    gap: 5px;
+  }
+
 }
 
 // Footer (for actions)

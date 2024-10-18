@@ -20,7 +20,7 @@ module CmAdmin
       def add_filters_dropdown(filters)
         concat(content_tag(:button, class: 'dropdown btn-ghost', data: { bs_toggle: 'dropdown' }) do
           concat tag.i(class: 'fas fa-filter')
-          concat tag.span 'Filter'
+          concat tag.span 'Filters'
         end)
 
         concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
@@ -32,7 +32,7 @@ module CmAdmin
               concat(content_tag(:div, class: 'list-area') do
                 filters.each do |filter|
                   concat(content_tag(:div, class: 'pointer list-item', data: { behaviour: 'filter-option', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }) do
-                    tag.span filter.placeholder.to_s.titleize
+                    tag.span filter.display_name.to_s
                   end)
                 end
               end)
@@ -96,7 +96,8 @@ module CmAdmin
 
       def add_range_filter(filter)
         value = params.dig(:filters, :range, :"#{filter.db_column_name}")
-        concat(content_tag(:div, class: "position-relative me-3 #{value ? '' : 'hidden'}") do
+        is_active = value || filter.active_by_default
+        concat(content_tag(:div, class: "position-relative me-3 #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
 
           concat(content_tag(:div, class: 'position-absolute mt-2 range-container hidden') do
@@ -109,7 +110,8 @@ module CmAdmin
 
       def add_date_filter(filter)
         value = params.dig(:filters, :date, :"#{filter.db_column_name}")
-        concat(content_tag(:div, class: "position-relative me-3 #{value ? '' : 'hidden'}") do
+        is_active = value || filter.active_by_default
+        concat(content_tag(:div, class: "position-relative me-3 #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
 
           concat(content_tag(:div, class: 'date-filter-wrapper w-100') do
@@ -121,6 +123,7 @@ module CmAdmin
 
       def add_single_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        is_active = value || filter.active_by_default
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
@@ -128,7 +131,7 @@ module CmAdmin
                          else
                            []
                          end
-        concat(content_tag(:div, class: "position-relative me-3 #{value ? '' : 'hidden'}") do
+        concat(content_tag(:div, class: "position-relative me-3 #{is_active ? '' : 'hidden'}") do
           selected_value_text = if value && select_options[0].class == Array
                                   select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
                                 else
@@ -164,6 +167,7 @@ module CmAdmin
 
       def add_multi_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        is_active = value || filter.active_by_default
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
@@ -180,7 +184,7 @@ module CmAdmin
           value_mapped_text = value
         end
 
-        concat(content_tag(:div, class: "position-relative me-3 #{value ? '' : 'hidden'}") do
+        concat(content_tag(:div, class: "position-relative me-3 #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value_mapped_text, filter)
 
           concat(content_tag(:div, class: 'position-absolute mt-2 dropdown-popup hidden') do

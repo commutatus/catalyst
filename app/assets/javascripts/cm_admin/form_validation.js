@@ -16,6 +16,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       submit.push(true);
     }
   });
+
   $("." + form_class + " select.required").each(function () {
     $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
@@ -46,6 +47,14 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   if (submit.length === 0) {
     $("." + form_class).submit();
-    return $('[data-behaviour="form_submit"]').button("loading");
+    $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+    return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
   }
+});
+
+$(document).on("click", '[data-behaviour="discard_form"]', function (e) {
+  e.preventDefault();
+  const form = $(this).closest("form");
+  form[0].reset();
+  window.history.back();
 });

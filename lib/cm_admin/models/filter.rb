@@ -5,7 +5,8 @@ module CmAdmin
     class Filter
       include Utils::Helpers
 
-      attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method, :display_name
+      attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
+                    :display_name, :active_by_default
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
 
@@ -55,13 +56,13 @@ module CmAdmin
           if filter_params
             filter_params.each do |scope_type, scope_value|
               filter_method = case scope_type
-                           when 'date', 'range'
-                             'date_and_range'
-                           when 'single_select', 'multi_select'
-                             'dropdown'
-                           else
-                             scope_type
-                           end
+                              when 'date', 'range'
+                                'date_and_range'
+                              when 'single_select', 'multi_select'
+                                'dropdown'
+                              else
+                                scope_type
+                              end
               records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
             end
           end
@@ -73,43 +74,41 @@ module CmAdmin
 
           table_name = records.table_name
           filters.select { |x| x if x.filter_type.eql?(:search) }.each do |filter|
-            if filter.filter_with.present?
-              return records.send(filter.filter_with, scope_value)
-            else
-              query_variables = []
-              filter.db_column_name.each do |col|
-                case col
-                when Symbol
-                  query_variables << "#{table_name.pluralize}.#{col}"
-                when Hash
-                  col.map do |key, value|
-                    value.map { |val| query_variables << "#{key.to_s.pluralize}.#{val}" }
-                  end
+            return records.send(filter.filter_with, scope_value) if filter.filter_with.present?
+
+            query_variables = []
+            filter.db_column_name.each do |col|
+              case col
+              when Symbol
+                query_variables << "#{table_name.pluralize}.#{col}"
+              when Hash
+                col.map do |key, value|
+                  value.map { |val| query_variables << "#{key.to_s.pluralize}.#{val}" }
                 end
               end
-              terms = scope_value.downcase.split(/\s+/)
-              terms = terms.map { |e|
-                (e.gsub('*', '%').prepend('%') + '%').gsub(/%+/, '%')
-              }
-              sql = ''
-              query_variables.each.with_index do |column, i|
-                sql.concat("#{column}::TEXT ILIKE ?")
-                sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
-              end
-
-              if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-                associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
-                records = records.left_joins(associations_hash.keys).distinct
-              end
-
-              records = records.where(
-                terms.map { |term|
-                  sql
-                }.join(' AND '),
-                *terms.map { |e| [e] * query_variables.size }.flatten
-              )
-              return records
             end
+            terms = scope_value.downcase.split(/\s+/)
+            terms = terms.map do |e|
+              (e.gsub('*', '%').prepend('%') + '%').gsub(/%+/, '%')
+            end
+            sql = ''
+            query_variables.each.with_index do |column, i|
+              sql.concat("#{column}::TEXT ILIKE ?")
+              sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
+            end
+
+            if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
+              associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
+              records = records.left_joins(associations_hash.keys).distinct
+            end
+
+            records = records.where(
+              terms.map do |_term|
+                sql
+              end.join(' AND '),
+              *terms.map { |e| [e] * query_variables.size }.flatten
+            )
+            return records
           end
         end
 
@@ -117,18 +116,17 @@ module CmAdmin
           return nil if scope_value.nil?
 
           scope_value.each do |key, value|
-            filters.select { |x| x if [:date, :range].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
-
+            filters.select { |x| x if %i[date range].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
               next unless value.present?
 
               value = value.split(' to ')
               from = value[0].presence
               to = value[1].presence
-              if filter.filter_with.present?
-                records = records.send(filter.filter_with, from, to)
-              else
-                records = records.where(key => from..to)
-              end
+              records = if filter.filter_with.present?
+                          records.send(filter.filter_with, from, to)
+                        else
+                          records.where(key => from..to)
+                        end
             end
           end
           records
@@ -138,11 +136,11 @@ module CmAdmin
           return nil if scope_value.nil?
 
           scope_value.each do |key, value|
-            filters.select { |x| x if [:single_select, :multi_select].include?(x.filter_type) && x.db_column_name.to_s == key.to_s  }.each do |filter|
+            filters.select { |x| x if %i[single_select multi_select].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
               if filter.filter_with.present?
                 records = records.send(filter.filter_with, value) if value.present?
-              else
-                records = records.where(key => value) if value.present?
+              elsif value.present?
+                records = records.where(key => value)
               end
             end
           end
