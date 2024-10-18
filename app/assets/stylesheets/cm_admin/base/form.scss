@@ -138,9 +138,7 @@
   }
 
   .bulk-action-button {
-    @extend .d-flex;
-    @extend .gap-2;
-    @extend .align-items-center;
+    @extend .d-flex, .align-items-center, .gap-2;
   
     &:hover {
       color: inherit;
