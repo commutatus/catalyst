@@ -124,7 +124,7 @@ module CmAdmin
       end
 
       def bulk_action_button(bulk_action)
-        concat(content_tag(:li, class: 'bulk-action-item') do
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           button_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path"), method: :post, params: { selected_ids: '' }, class: 'bulk-action-button dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
@@ -135,7 +135,7 @@ module CmAdmin
       end
       
       def bulk_action_modal(bulk_action)
-        concat(content_tag(:li, class: 'bulk-action-item') do
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
@@ -146,7 +146,7 @@ module CmAdmin
       end
       
       def bulk_action_page(bulk_action)
-        concat(content_tag(:li, class: 'bulk-action-item') do
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
