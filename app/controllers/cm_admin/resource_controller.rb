@@ -82,12 +82,16 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
+      redirect_url = if params[:from_action] == 'show'
+                       cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     else
+                       request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     end
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.formatted_name} was deleted" }
+          format.html { redirect_to redirect_url, notice: "#{@model.formatted_name} was deleted" }
         else
-          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
+          format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
       end
     end
@@ -98,7 +102,7 @@ module CmAdmin
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        format.html { redirect_back fallback_location: cm_admin.send("#{@model.name.underscore}_index_path"), notice: 'Your import is successfully queued.' } if file_import.save!
+        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), notice: 'Your import is successfully queued.' } if file_import.save!
       end
     end
 
@@ -200,7 +204,7 @@ module CmAdmin
       scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object }
+        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'custom_action_modal' }
       else
         custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
         render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
@@ -262,7 +266,7 @@ module CmAdmin
                          elsif @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
                          else
-                           cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
+                           cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           notice = if @current_action&.name == 'new'
