@@ -118,3 +118,37 @@
 .discard-form {
   margin-left: 16px;
 }
+
+// Bulk Actions Dropdown
+.bulk-action-item {
+
+  form {
+    width: 100%;
+  }
+
+  .bulk-action-icon {
+    width: 20px;
+    height: 20px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .bulk-action-button {
+    @extend .d-flex, .align-items-center, .gap-2;
+  
+    &:hover {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  a {
+    display: flex;
+    gap: 8px;
+  }
+}
+

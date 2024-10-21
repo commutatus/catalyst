@@ -222,20 +222,25 @@ module CmAdmin
         content_tag(:div) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
-              concat attachment_with_icon(attachment, attachment_name:)
+              concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
           elsif attached.attached?
-            concat attachment_with_icon(attached, attachment_name:)
+            concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
       end
 
-      def attachment_with_icon(attachment, attachment_name:)
+      def attachment_with_icon(cm_field, attachment, attachment_name:)
         content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id, attachment_name: }) do
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
           end)
           concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+          concat(content_tag(:a, href: attachment.url, target: '_blank') do
+            if attachment.content_type.include?('image')
+              image_tag(attachment.url, height: 50, width: 50, class: "rounded")
+            end
+          end) if cm_field.image_preview
         end
       end
 

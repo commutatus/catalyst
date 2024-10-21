@@ -122,7 +122,7 @@ module CmAdmin
     end
 
     def formatted_name
-      @display_name != @name ? @display_name : @ar_model.table_name
+      @display_name != @name ? @display_name : @name.titleize
     end
 
     def alert_box(options = {})

@@ -1,9 +1,6 @@
 - if flash[:notice].present?
-  javascript:
-    $.jGrowl("#{flash[:notice]}", { theme: 'notice' })
+  = toast_message(flash[:notice], 'notice')
 - elsif flash[:success].present?
-  javascript:
-    $.jGrowl("#{flash[:success]}", { theme: 'success' })
+  = toast_message(flash[:success], 'success')
 - elsif flash[:alert].present?
-  javascript:
-    $.jGrowl("#{flash[:alert].html_safe}", { theme: 'error' })
+  = toast_message(flash[:alert], 'alert')

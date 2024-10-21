@@ -1,10 +1,3 @@
-- if flash[:alert].present?
-  .alert.alert-danger role="alert"
-    = flash[:alert].html_safe
-- elsif flash[:notice].present?
-  .alert.alert-success
-    = flash[:notice].html_safe
-
 .kanban-container
   - column_names = @ar_object.data.keys
   = hidden_field_tag :kanban_column_names, column_names
