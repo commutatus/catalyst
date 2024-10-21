@@ -82,12 +82,16 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      redirect_url = request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
+      redirect_url = if params[:from_action] == 'show'
+                       cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     else
+                       request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     end
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
+          format.html { redirect_to redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is successful" }
         else
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
+          format.html { redirect_to redirect_url, notice: "#{action_name.titleize} #{@ar_object.class.name.downcase} is unsuccessful" }
         end
       end
     end
@@ -178,7 +182,7 @@ module CmAdmin
       scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object }
+        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'custom_action_modal' }
       else
         custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
         render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
