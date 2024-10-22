@@ -8,7 +8,7 @@
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
   - if @model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+    = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - if flash[:bulk_action_success].present?
   .alert.alert-success.me-4 role="success"
@@ -52,5 +52,3 @@
   .pagination-bar
     p.count-text.m-0 Showing #{@ar_object.pagy.from} to #{@ar_object.pagy.to} out of #{@ar_object.pagy.count}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
-
-/ = render partial: 'cm_admin/main/member_custom_action_modal', locals: { cm_model: @model, ar_collection: @ar_object }
