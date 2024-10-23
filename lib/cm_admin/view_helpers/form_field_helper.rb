@@ -193,7 +193,7 @@ module CmAdmin
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         class: "field-control #{required_class}",
+                                         class: "field-control #{required_class} #{form_obj.object.persisted? ? 'hidden' : ''}",
                                          disabled: cm_field.disabled.call(form_obj.object)
                                        }, cm_field.html_attrs
                                      )

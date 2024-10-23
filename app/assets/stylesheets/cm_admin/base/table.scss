@@ -290,16 +290,8 @@
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
     width: max-content;
-    .item-delete-cell {
-      vertical-align: middle;
-      text-align: center;
-    }
   }
-  th:nth-child(1) {
-    min-width: 47px;
-    max-width: 47px;
-  }
-  td:nth-child(1) {
+  [data-behaviour="action-icons"] {
     min-width: 47px;
     max-width: 47px;
   }
