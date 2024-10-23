@@ -18,7 +18,7 @@ import "flatpickr";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
-import LocalTime from "local-time"
+import LocalTime from "./local-time"
 Select2();
 
 // import '@nathanvda/cocoon'
