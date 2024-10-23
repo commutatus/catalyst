@@ -31,7 +31,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'caxlsx_rails'
   spec.add_runtime_dependency 'cocoon', '~> 1.2.15'
   spec.add_runtime_dependency 'csv-importer', '~> 0.8.2'
-  spec.add_runtime_dependency 'local_time', '~> 2.1.0'
+  spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
   spec.add_runtime_dependency('rails', '>= 6.0')
