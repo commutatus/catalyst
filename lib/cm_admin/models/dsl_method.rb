@@ -282,7 +282,7 @@ module CmAdmin
       # @param redirection_url [String] the redirection url of action
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param verb [String] the verb of action, +get+, +post+, +put+, +patch+ or +delete+
-      # @param display_type [Symbol] the display type of action, +:page+, +:modal+
+      # @param display_type [Symbol] the display type of action, +:page+, +:modal+, +:button+, +:icon_only+[deprecated]
       # @param modal_configuration [Hash] the configuration of modal
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action

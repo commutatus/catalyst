@@ -111,9 +111,9 @@ module CmAdmin
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
         return create_alert(field, form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
-
+      
         is_required = is_field_presence_validated?(form_obj, field)
-
+      
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
@@ -122,7 +122,10 @@ module CmAdmin
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
-              concat tag.p resource.errors[field.field_name].first if resource.errors[field.field_name].present?
+              if resource.errors[field.field_name].present?
+                error_message = resource.errors[field.field_name].first
+                concat(tag.p("#{field.label} #{error_message}".html_safe))
+              end
             end)
           end
         end
