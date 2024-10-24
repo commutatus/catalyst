@@ -1,7 +1,7 @@
 - sort_column = params[:sort_column] || model.default_sort_column
 - sort_direction = params[:sort_direction] || model.default_sort_direction
 .dropdown
-  button.sort-button data-bs-toggle="dropdown"
+  button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside" data-behaviour="sort-button-toggle"
     - if sort_column.present?
       span
         - if sort_direction == 'asc'
