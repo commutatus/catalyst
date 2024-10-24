@@ -18,7 +18,7 @@ var CmFilter = {
 
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
-var getFilteredData = function(filterType, filterValue, filterColumn=null) {
+var getFilteredData = function(filterType, filterValue, filterColumn=null, sortData=null) {
   let sortColumn = $('[data-behaviour="sort-column"]').val();
   let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
 
@@ -85,6 +85,13 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null) {
         });
       } else {
         $('.cm-index-page__table-container').html(data);
+      }
+      if (sortData) {
+        const dropdownElement = document.querySelector('[data-behaviour="sort-button-toggle"]');
+        if (dropdownElement) {
+          const dropdown = new bootstrap.Dropdown(dropdownElement);
+          dropdown.show();
+        }
       }
     },
     error: function(jqxhr, textStatus, errorThrown) {
@@ -353,7 +360,7 @@ $(document).on('click', '[data-behaviour="selected-chip"]', function(e) {
 })
 
 $(document).on("change", '[data-behaviour="sort-column"], [data-behaviour="sort-direction"]', function (e) {
-  getFilteredData(null, null, null);
+  getFilteredData(null, null, null, true);
 });
 
 $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
