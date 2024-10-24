@@ -47,8 +47,9 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   if (submit.length === 0) {
     $("." + form_class).submit();
-    $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
-    return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+    // $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+    // return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+    return $('[data-behaviour="form_submit"]')
   }
 });
 
