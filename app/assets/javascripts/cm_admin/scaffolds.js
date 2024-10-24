@@ -79,6 +79,7 @@ $(document).on("click", ".destroy-attachment button", function (e) {
   e.preventDefault();
   var ar_id = $(this).parent(".destroy-attachment").data("ar-id");
   $(this).parent(".destroy-attachment").addClass("hidden");
+  $(this).closest('[data-field-type="single_file_upload"]').find('input').removeClass('hidden')
   $(this).append(
     '<input type="text" name="attachment_destroy_ids[]" value="' + ar_id + '"/>'
   );
