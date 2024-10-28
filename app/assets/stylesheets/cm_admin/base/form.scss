@@ -56,6 +56,20 @@
 .destroy-attachment {
   margin-top: 4px;
 }
+[data-section="image-preview"] {
+  .destroy-attachment{
+    background-color: #F8F9FA;
+    mix-blend-mode: multiply;
+    padding: 8px;
+    margin-bottom: 5px;
+    .btn-ghost {
+      float: right;
+      margin-top: 12px;
+    }
+  }
+}
+
+
 
 //Form card UI
 .form-card {

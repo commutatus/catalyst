@@ -292,9 +292,20 @@
     width: max-content;
   }
   [data-behaviour="action-icons"] {
-    min-width: 47px;
-    max-width: 47px;
+    min-width: 48px;
+    max-width: 48px;
+    text-align: center;
   }
+  [data-section="action-icon-header"] {
+    min-width: 48px;
+    max-width: 48px;
+  }
+  [data-action-title-pad="2"] {
+   padding-left: 53px !important;
+  }
+  [data-action-title-pad="3"] {
+    padding-left: 101px !important;
+   }
   th,
   td {
     min-width: 120px;

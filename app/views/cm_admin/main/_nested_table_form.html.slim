@@ -15,7 +15,7 @@
               - colspan_count +=1
             - nested_table_field.fields.each_with_index do |field, index|
               - if index.zero?
-                th data-field-type="#{field.input_type}" colspan="#{colspan_count}"
+                th data-field-type="#{field.input_type}" data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
                   - if field.label
                   = field.label.to_s || field.field_name.to_s.titleize 
               - else
