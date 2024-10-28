@@ -295,6 +295,9 @@
     min-width: 48px;
     max-width: 48px;
     text-align: center;
+    .drag-handle {
+      cursor: pointer;
+    }
   }
   [data-section="action-icon-header"] {
     min-width: 48px;
