@@ -38,7 +38,8 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
+        action_name = "#{custom_action.name}?".to_sym
+        return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).respond_to?(action_name) && policy([:cm_admin, @model.name.classify.constantize]).send(action_name)
 
         scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
         has_scoped_record = if current_action_name == 'index'
@@ -125,7 +126,7 @@ module CmAdmin
 
       def bulk_action_button(bulk_action)
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
-          button_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path"), method: :post, params: { selected_ids: '' }, class: 'bulk-action-button dropdown-item' do
+          button_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path"), method: :post, params: { selected_ids: '' }, class: 'bulk-action-button dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
             end)
@@ -147,7 +148,7 @@ module CmAdmin
       
       def bulk_action_page(bulk_action)
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
-          link_to cm_admin.send("#{@model.name.underscore}_#{bulk_action.name}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
+          link_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
             end)
