@@ -18,6 +18,7 @@ import "flatpickr";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
+import LocalTime from "./local-time"
 Select2();
 
 // import '@nathanvda/cocoon'
@@ -36,7 +37,10 @@ document.addEventListener("turbo:load", function () {
   $(".select-2").select2({
     theme: "bootstrap-5",
   });
+  LocalTime.start()
+
   setup_select_2_ajax();
+  
   const bsToast = $('[data-behaviour="toast"]')[0];
   if (bsToast) {
     const toast = new bootstrap.Toast(bsToast);

@@ -3,12 +3,12 @@
   .table-top__column-action
     - if @current_action.view_type == :card_view
       .btn-group[role="group" aria-label="Card Toggle"]
-        a.btn.btn-ghost href="#{cm_admin.send("#{@model.name.underscore}_index_path")}?page=#{params[:page] || 1}"
+        a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}"
           i.fa.fa-table
-        a.btn.btn-ghost href="#{cm_admin.send("#{@model.name.underscore}_index_path")}?page=#{params[:page] || 1}&view_type=card"
+        a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
   - if @model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+    = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - if flash[:bulk_action_success].present?
   .alert.alert-success.me-4 role="success"
@@ -20,8 +20,7 @@
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
   .table-top.hidden data-section="bulk-action"
-    - bulk_actions.each do |action|
-      = custom_action_items(action, 'index')
+    = bulk_action_items(bulk_actions, 'index')
 .table-wrapper
   table.index-table data-bulk-actions=(bulk_actions.present? && "present")
     thead
@@ -43,7 +42,7 @@
             - if column.display_if.call(Current.user) && column.viewable
               td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
                 - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                  = link_to ar_object.send(column.field_name), cm_admin.send("#{ar_object.model_name.singular}_show_path", ar_object)
+                  = link_to ar_object.send(column.field_name), cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                 - else
                   = show_field_value(ar_object, column)
                   - if column.field_type == :drawer
@@ -53,5 +52,3 @@
   .pagination-bar
     p.count-text.m-0 Showing #{@ar_object.pagy.from} to #{@ar_object.pagy.to} out of #{@ar_object.pagy.count}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
-
-/ = render partial: 'cm_admin/main/member_custom_action_modal', locals: { cm_model: @model, ar_collection: @ar_object }

@@ -82,12 +82,16 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      redirect_url = request.referrer || cm_admin.send("#{@model.name.underscore}_index_path")
+      redirect_url = if params[:from_action] == 'show'
+                       cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     else
+                       request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                     end
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_back fallback_location: redirect_url, notice: "#{@model.formatted_name} was deleted" }
+          format.html { redirect_to redirect_url, notice: "#{@model.formatted_name} was deleted" }
         else
-          format.html { redirect_back fallback_location: redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
+          format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
       end
     end
@@ -98,7 +102,7 @@ module CmAdmin
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        format.html { redirect_back fallback_location: cm_admin.send("#{@model.name.underscore}_index_path"), notice: 'Your import is successfully queued.' } if file_import.save!
+        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), notice: 'Your import is successfully queued.' } if file_import.save!
       end
     end
 
@@ -111,22 +115,37 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
-      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params).perform_bulk_action
+      @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
+      if @action.execution_mode.to_sym == :bulk
+        @bulk_action_processor.perform_bulk_action
+      else
+        @bulk_action_processor.perform_individual_action
+      end
       respond_to do |format|
+        action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
-          flash[:notice] = "#{@action.formatted_name} was successful"
-          flash[:bulk_action_success] = "<b>#{@action.formatted_name} was successful</b>"
-          format.html { redirect_to request.referrer }
+          flash[:bulk_action_success] = "#{action_name} was successful"
+          format.html { redirect_to request.referrer, notice: "#{action_name} was successful" }
         else
-          error_messages = @bulk_action_processor.invalid_records.map do |invalid_record|
-            "<li>#{invalid_record.error_message}</li>"
-          end.join
-          flash[:alert] = "#{@action.formatted_name} was unsuccessful"
-          flash[:bulk_action_error] = "<div>
-              <div><b>#{@action.formatted_name} encountered the following errors:</b></div>
+          error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
+
+          if @action.execution_mode.to_sym == :individual
+            flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
+            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"  
+            flash[:bulk_action_error] = "<div>
+              <div>
+                <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
+                <ul>#{error_messages}</ul>
+              </div>
+            </div>"
+          else
+            flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
+            flash[:bulk_action_error] = "<div>
+              <div><b>#{action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
-          format.html { redirect_to request.referrer }
+          end          
+          format.html { redirect_to request.referrer}
         end
       end
     end
@@ -185,7 +204,7 @@ module CmAdmin
       scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object }
+        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'custom_action_modal' }
       else
         custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
         render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
@@ -247,7 +266,7 @@ module CmAdmin
                          elsif @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
                          else
-                           cm_admin.send("#{@model.name.underscore}_show_path", @ar_object)
+                           cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           notice = if @current_action&.name == 'new'

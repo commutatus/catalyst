@@ -9,11 +9,8 @@
 .form-page {
   background-color: $white;
   &__header {
-    @extend .position-sticky, .top-0, .bg-white;
+    @extend .top-0, .bg-white;
     z-index: 5;
-  }
-  &__body {
-    padding: 24px;
   }
   .form-container {
     margin-bottom: 24px;
@@ -32,6 +29,17 @@
         padding: 1rem !important;
       }
     }
+  }
+
+  .form-section-container {
+    @extend .p-4;
+    margin-bottom: 40px;
+  }
+
+  .form-submit-button-container {
+    @extend .position-absolute, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    border-top: 1px solid $gray-300;
+    z-index: 5;
   }
 }
 
@@ -117,4 +125,37 @@
 
 .discard-form {
   margin-left: 16px;
+}
+
+// Bulk Actions Dropdown
+.bulk-action-item {
+
+  form {
+    width: 100%;
+  }
+
+  .bulk-action-icon {
+    width: 20px;
+    height: 20px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .bulk-action-button {
+    @extend .d-flex, .align-items-center, .gap-2;
+  
+    &:hover {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  a {
+    display: flex;
+    gap: 8px;
+  }
 }
