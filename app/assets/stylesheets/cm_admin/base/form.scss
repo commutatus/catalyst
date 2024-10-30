@@ -9,14 +9,10 @@
 .form-page {
   background-color: $white;
   &__header {
-    @extend .position-sticky, .top-0, .bg-white;
+    @extend .top-0, .bg-white;
     z-index: 5;
   }
-  &__body {
-    padding: 24px;
-  }
   .form-container {
-    margin-bottom: 24px;
     .form-title {
       @extend .h6, .fw-semibold;
       color: $primary-text-clr;
@@ -32,6 +28,17 @@
         padding: 1rem !important;
       }
     }
+  }
+
+  .form-section-container {
+    @extend .p-4;
+    margin-bottom: 64px;
+  }
+
+  .form-submit-button-container {
+    @extend .position-absolute, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    border-top: 1px solid $gray-300;
+    z-index: 5;
   }
 }
 
@@ -151,4 +158,3 @@
     gap: 8px;
   }
 }
-
