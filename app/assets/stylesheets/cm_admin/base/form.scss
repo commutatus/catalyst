@@ -61,18 +61,18 @@
 }
 
 //upload attachment style
-[data-section="destroy-attachment"] {
-  margin-top: 4px;
-}
 [data-section="image-preview"] {
   [data-section="destroy-attachment"] {
     background-color: $grey-lightest-clr;
     mix-blend-mode: multiply;
     padding: 8px;
     margin-bottom: 5px;
-    .btn-ghost {
-      float: right;
-      margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .btn-link {
+      width: 125px;
+      justify-content: start !important;
     }
   }
 }
