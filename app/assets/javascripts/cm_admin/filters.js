@@ -122,7 +122,6 @@ const checkValue = function(value) {
 }
 
 $(document).on('change', '[data-behaviour="filter"]', function(e) {
-  console
   var filterType = $(this).data('filter-type')
   var filterColumn = $(this).data('db-column')
 
