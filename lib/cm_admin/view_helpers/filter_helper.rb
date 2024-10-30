@@ -27,7 +27,7 @@ module CmAdmin
           concat(content_tag(:div, class: 'popup-base') do
             concat(content_tag(:div, class: 'popup-inner') do
               concat(content_tag(:div, class: 'search-area') do
-                concat tag.input placeholder: 'Search for filter', data: { behaviour: 'dropdown-filter-search' }
+                concat tag.input placeholder: 'Search', data: { behaviour: 'dropdown-filter-search' }
               end)
               concat(content_tag(:div, class: 'list-area') do
                 filters.each do |filter|
@@ -67,14 +67,14 @@ module CmAdmin
 
       def filter_chip(value, filter)
         data_hash = { behaviour: 'filter-input', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
-        data_hash.merge!(bs_toggle: 'dropdown') if filter.filter_type.to_s.eql?('single_select')
+        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if ['single_select', 'multi_select'].include?(filter.filter_type.to_s)
 
         if value && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1}" if value.size > 1
         end
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
-          concat tag.span "#{filter.display_name} is "
+          concat tag.span "#{filter.display_name} ", class: 'filter-name'
           concat tag.span "#{filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value}"
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
@@ -143,7 +143,7 @@ module CmAdmin
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
                 concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "#{filter.placeholder}", data: { behaviour: 'dropdown-filter-search' }
+                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
                 end)
                 concat(content_tag(:div, class: 'list-area') do
                   select_options.each do |val|
@@ -184,10 +184,10 @@ module CmAdmin
           value_mapped_text = value
         end
 
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
+        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: { behaviour: 'multi-select-filter-wrapper' }) do
           concat filter_chip(value_mapped_text, filter)
 
-          concat(content_tag(:div, class: 'position-absolute mt-2 dropdown-popup hidden', data: { behaviour: 'multi-select-filter-dropdown' }) do
+          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup', data: { behaviour: 'multi-select-filter-dropdown' }) do
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
                 concat(content_tag(:div, class: 'chips-area', data: { behaviour: 'multi-select-filter-chips-area' }) do
@@ -203,7 +203,7 @@ module CmAdmin
                   end
                 end)
                 concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "#{filter.placeholder}", data: { behaviour: 'dropdown-filter-search' }
+                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
                 end)
                 concat(content_tag(:div, class: 'list-area') do
                   select_options.each do |val|

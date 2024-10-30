@@ -3,14 +3,16 @@ var currentRequest = null;
 var CmFilter = {
   // Generate or remove elements of the dropdown based on the search value.
   dropdown_search: function(element) {
-    var filter = element.val().toUpperCase();
-    var dropdownElements = element.parents(':nth(1)').find('.list-area').children();
-    for (var i = 0; i < dropdownElements.length; i++) {
-      var txtValue = $(dropdownElements[i]).children().text();
-      if (txtValue.toUpperCase().indexOf(filter) > -1) {
-        $(dropdownElements[i]).css('display', 'flex');
-      } else {
-        $(dropdownElements[i]).css('display', 'none');
+    if(element.val()) { 
+      var filter = element.val().toUpperCase();
+      var dropdownElements = element.parents(':nth(1)').find('.list-area').children();
+      for (var i = 0; i < dropdownElements.length; i++) {
+        var txtValue = $(dropdownElements[i]).children().text();
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+          $(dropdownElements[i]).css('display', 'flex');
+        } else {
+          $(dropdownElements[i]).css('display', 'none');
+        }
       }
     }
   }
@@ -63,6 +65,21 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null, sortD
     var availableParams = searchParams + '&' + filterParams
     var queryString = getParamsAsObject(availableParams)
   }
+  
+  if (filterColumn) {
+    const filterChip = $(`[data-db-column="${filterColumn}"]`);
+    const filterName = filterChip.find('.filter-name');
+    
+    if (checkValue(filterValue)) {
+        if (!filterName.data('appended')) {
+            filterName.html(`${filterName.text()} is `);
+            filterName.data('appended', true);
+        }
+    } else {
+        filterName.html(filterName.text().replace(/\s*is $/, ''));
+        filterName.data('appended', false);
+    }
+  }
 
   return currentRequest = $.ajax(url, {
     type: 'GET',
@@ -100,7 +117,12 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null, sortD
   });
 }
 
+const checkValue = function(value) { 
+  return value !== undefined && value !== null && value !== '' && (!Array.isArray(value) || value.length !== 0);
+}
+
 $(document).on('change', '[data-behaviour="filter"]', function(e) {
+  console
   var filterType = $(this).data('filter-type')
   var filterColumn = $(this).data('db-column')
 
@@ -206,8 +228,6 @@ $(document).on('click', '[data-behaviour="filter-input"]', function(e) {
 
   if (filterType == 'range') {
     filterElement.parent().toggleClass('hidden')
-  } else if (filterType == 'multi_select') {
-    $(this).parent().children(':last').toggleClass('hidden')
   } else if (filterType == 'date') {
     filterElement.click()
   }
@@ -219,7 +239,7 @@ $(document).on('click', '.clear-btn', function(e) {
 })
 
 var unhideClearFilterBtn = function(filterValue) {
-  if (filterValue) {
+  if (checkValue(filterValue)) {
     $('.clear-btn').removeClass('hidden')
   }
 }
@@ -381,7 +401,9 @@ $(document).on(
   "click",
   '[data-behaviour="multi-select-filter-apply"]',
   function (e) {
-    $(this).closest('[data-behaviour="multi-select-filter-dropdown"]').addClass('hidden');
+    $(this).parent();
+    $(this).closest('[data-behaviour="multi-select-filter-dropdown"]').removeClass('show');
+    $(this).closest('[data-behaviour="multi-select-filter-wrapper"]').find('[data-behaviour="filter-input"]').removeClass('show');
   }
 );
 
@@ -413,7 +435,28 @@ $(document).on(
   }
 );
 
-document.addEventListener('turbo:load', function() {
+const initializeFilterLabels = function(filterParams) {
+  Object.keys(filterParams).forEach(filterType => {
+      const filterObj = filterParams[filterType];
+      Object.keys(filterObj).forEach(filterColumn => {
+          const filterChip = $(`[data-db-column="${filterColumn}"]`);
+          const filterName = filterChip.find('.filter-name');
+
+          // Append "is" to indicate active filter
+          if (filterName.length && !filterName.text().endsWith('is')) {
+              filterName.html(`${filterName.text()} is `);
+              filterName.data('appended', true);
+          }
+      });
+  });
+};
+
+$(document).ready(function() {
+  const initialFilterParams = getParamsAsObject(window.location.search);
+  initializeFilterLabels(initialFilterParams.filters || {});
+});
+
+$(document).ready(function() {
   const chipsAreas = document.querySelectorAll('[data-behaviour="multi-select-filter-chips-area"]');
   chipsAreas.forEach(function(chipsArea) {
     chipsArea.classList.add('active');
