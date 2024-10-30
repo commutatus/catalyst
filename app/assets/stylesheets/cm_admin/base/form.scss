@@ -53,11 +53,11 @@
 }
 
 //upload attachment style
-.destroy-attachment {
+[data-section="destroy-attachment"] {
   margin-top: 4px;
 }
 [data-section="image-preview"] {
-  .destroy-attachment{
+  [data-section="destroy-attachment"] {
     background-color: #F8F9FA;
     mix-blend-mode: multiply;
     padding: 8px;

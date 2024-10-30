@@ -231,7 +231,7 @@ module CmAdmin
       end
 
       def attachment_with_icon(cm_field, attachment, attachment_name:)
-        content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id, attachment_name: }) do
+        content_tag(:div, data: { section: 'destroy-attachment', ar_id: attachment.id, attachment_name: }) do
           concat(content_tag(:a, href: attachment.url, target: '_blank') do
             if attachment.content_type.include?('image')
               image_tag(attachment.url, height: 50, width: 50, class: "rounded")

@@ -75,10 +75,10 @@ $(document).on("click", function (e) {
   }
 });
 
-$(document).on("click", ".destroy-attachment button", function (e) {
+$(document).on("click", '[data-section="destroy-attachment"] button', function (e) {
   e.preventDefault();
-  var ar_id = $(this).parent(".destroy-attachment").data("ar-id");
-  $(this).parent(".destroy-attachment").addClass("hidden");
+  var ar_id = $(this).parent('[data-section="destroy-attachment"]').data("ar-id");
+  $(this).parent('[data-section="destroy-attachment"]').addClass("hidden");
   $(this).closest('[data-field-type="single_file_upload"]').find('input').removeClass('hidden')
   $(this).append(
     '<input type="text" name="attachment_destroy_ids[]" value="' + ar_id + '"/>'
@@ -92,8 +92,8 @@ $(document).on('change', '[data-field-type="single_file_upload"] input', functio
     // blah.src = URL.createObjectURL(file)
     const upload_div = $(this).closest('[data-field-type="single_file_upload"]')
     $(upload_div).find('input').addClass('hidden')
-    $(upload_div).find('.destroy-attachment').removeClass("hidden");
-    $(upload_div).find('[data-section="image-preview"]').html(`<div class="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
+    $(upload_div).find('[data-section="destroy-attachment"]').removeClass("hidden")
+    $(upload_div).find('[data-section="image-preview"]').html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
         <span class="btn-link">${file.name}</span>\
         <button class="btn-ghost">\
           <i class="fa-regular fa-trash-can"></i>\
@@ -106,7 +106,7 @@ $(document).on('change', '[data-field-type="single_file_upload"] input', functio
     if (allowExtention.indexOf(extention) > -1) {
       var img = $('<img height="50" width="50" class="rounded"/>');
       img.attr("src", URL.createObjectURL(file));
-      $(upload_div).find('[data-section="image-preview"]').find('.destroy-attachment').prepend(img);
+      $(upload_div).find('[data-section="image-preview"]').find('[data-section="destroy-attachment"]').prepend(img);
     }
   }
 })
@@ -119,8 +119,8 @@ $(document).on('change', '[data-field-type="multi_file_upload"] input', function
   $(upload_div).find('[data-section="image-preview"]').html('')
   if (files) {
     $.each(files, function(index, file) {
-      $(upload_div).find('.destroy-attachment').removeClass("hidden");
-      $(upload_div).find('[data-section="image-preview"]').append(`<div class="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
+      $(upload_div).find('[data-section="destroy-attachment"]').removeClass("hidden");
+      $(upload_div).find('[data-section="image-preview"]').append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
           <span class="btn-link">${file.name}</span>\
         </div>`
       )
