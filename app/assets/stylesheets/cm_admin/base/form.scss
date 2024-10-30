@@ -13,6 +13,7 @@
     z-index: 5;
   }
   .form-container {
+    margin-bottom: 24px;
     .form-title {
       @extend .h6, .fw-semibold;
       color: $primary-text-clr;
@@ -32,7 +33,7 @@
 
   .form-section-container {
     @extend .p-4;
-    margin-bottom: 64px;
+    margin-bottom: 40px;
   }
 
   .form-submit-button-container {
