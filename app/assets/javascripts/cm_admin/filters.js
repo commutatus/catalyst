@@ -70,7 +70,7 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null, sortD
     const filterChip = $(`[data-db-column="${filterColumn}"]`);
     const filterName = filterChip.find('.filter-name');
     
-    if (checkValue(filterValue)) {
+    if (isValueEmpty(filterValue)) {
         if (!filterName.data('appended')) {
             filterName.html(`${filterName.text()} is `);
             filterName.data('appended', true);
@@ -117,7 +117,7 @@ var getFilteredData = function(filterType, filterValue, filterColumn=null, sortD
   });
 }
 
-const checkValue = function(value) { 
+const isValueEmpty = function(value) { 
   return value !== undefined && value !== null && value !== '' && (!Array.isArray(value) || value.length !== 0);
 }
 
@@ -238,7 +238,7 @@ $(document).on('click', '.clear-btn', function(e) {
 })
 
 var unhideClearFilterBtn = function(filterValue) {
-  if (checkValue(filterValue)) {
+  if (isValueEmpty(filterValue)) {
     $('.clear-btn').removeClass('hidden')
   }
 }
