@@ -1,4 +1,5 @@
 // This file is shared between rails 6 and 7 version
+import LocalTime from "./local-time"
 
 $(document).on(
   "keypress keyup blur",
@@ -40,11 +41,15 @@ $(document).on("mouseleave", ".row-action-cell", function () {
 });
 
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
+  e.preventDefault();
   const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
   const drawerContainer = $("[data-behaviour='cm-drawer-container']");
 
+  debugger
+
   if (!drawerFetchUrl || !drawerContainer) return;
 
+  
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",

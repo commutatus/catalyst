@@ -13,16 +13,18 @@ module CmAdmin
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       records = "CmAdmin::#{@model.name}Policy::IndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = apply_scopes(records)
-      @ar_object = if %w[table card].include?(params[:view_type]) || %i[table card].include?(@current_action.view_type)
-                     filter_by(params, records, filter_params: @model.filter_params(params))
-                   elsif (request.xhr? && params[:view_type] == 'kanban') || @current_action.view_type == :kanban
+      @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
       respond_to do |format|
-        if request.xhr? && (params[:view_type] == 'kanban' || @current_action.view_type == :kanban)
-          format.json { render json: @ar_object }
+        if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
+          if request.xhr?
+            format.json { render json: @ar_object }
+          else
+            format.html { render '/cm_admin/main/' + action_name }
+          end
         elsif request.xhr?
           format.html { render partial: '/cm_admin/main/table' }
         else

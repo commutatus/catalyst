@@ -68,5 +68,4 @@ html
           = yield
     div data-behaviour="flash-container"
     = render 'layouts/cm_flash_message'
-    - unless (@current_action&.view_type == :kanban || params[:view_type] == 'kanban')
-      = render 'layouts/custom_action_modals'
+    = render 'layouts/custom_action_modals'
