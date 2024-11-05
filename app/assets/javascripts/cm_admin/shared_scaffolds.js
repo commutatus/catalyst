@@ -1,5 +1,7 @@
 // This file is shared between rails 6 and 7 version
 import LocalTime from "./local-time"
+import * as bootstrap from "bootstrap";
+window.bootstrap = bootstrap;
 
 $(document).on(
   "keypress keyup blur",
@@ -63,7 +65,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
-      console.error("Error:", error);
+      console.log("Error:", error);
     },
   });
 });
