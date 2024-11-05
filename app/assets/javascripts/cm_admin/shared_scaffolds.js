@@ -47,8 +47,6 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
   const drawerContainer = $("[data-behaviour='cm-drawer-container']");
 
-  debugger
-
   if (!drawerFetchUrl || !drawerContainer) return;
 
   
