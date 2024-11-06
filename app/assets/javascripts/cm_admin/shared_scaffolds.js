@@ -1,5 +1,5 @@
 // This file is shared between rails 6 and 7 version
-
+import LocalTime from "./local-time";
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
@@ -245,6 +245,5 @@ export function initializeComponents() {
   var headerElemHeight = $(".page-top-bar").height() + 64;
   var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
   $(".table-wrapper").css("maxHeight", calculatedHeight);
-  
-  LocalTime.start()
-}
+  LocalTime.start();
+  }
