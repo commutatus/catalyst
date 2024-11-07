@@ -141,9 +141,12 @@
   margin-left: 16px;
 }
 
+.dropdown-toggle {
+  align-items: center;
+}
+
 // Bulk Actions Dropdown
 .bulk-action-item {
-
   form {
     width: 100%;
   }
@@ -163,7 +166,6 @@
     @extend .d-flex, .align-items-center, .gap-2;
   
     &:hover {
-      color: inherit;
       text-decoration: none;
     }
   }
@@ -171,5 +173,6 @@
   a {
     display: flex;
     gap: 8px;
+    align-items: center;
   }
 }
