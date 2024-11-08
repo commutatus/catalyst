@@ -164,7 +164,11 @@
 
   .bulk-action-button {
     @extend .d-flex, .align-items-center, .gap-2;
-  
+
+    .dropdown-toggle {
+      @extend .d-flex;
+    }
+
     &:hover {
       text-decoration: none;
     }
