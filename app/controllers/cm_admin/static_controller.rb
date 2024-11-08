@@ -5,7 +5,9 @@ module CmAdmin
     def dashboard; end
 
     def index
-      redirect_to current_user&.cm_role&.default_redirect_path || '/users/sign_in'
+      fallback_path = current_user.present? ? "#{CmAdmin::Engine.mount_path}/users" : '/users/sign_in'
+      redirect_path = current_user&.cm_role&.default_redirect_path || fallback_path
+      redirect_to redirect_path
     end
 
     def error_403; end
