@@ -18,7 +18,6 @@ module CmAdmin::CmRole
       cm_show page_title: :name do
         custom_action name: 'create_role_permission', route_type: 'member', verb: 'post', path: ':id/create_role_permission',
                       display_type: :route do
-          # allowed_params = params.permit(role_permission: []).to_h
           @role = CmRole.find(params[:id])
           params[:role_permission].except(:submit).each do |model_name, action_arr|
             action_names = action_arr.select { |k, v| k if v.key?('is_checked') }.keys
@@ -37,6 +36,7 @@ module CmAdmin::CmRole
         tab :profile, '' do
           cm_show_section 'Role details' do
             field :name
+            field :default_redirect_path
             field :created_at, field_type: :date, format: '%d %b, %Y'
             field :updated_at, field_type: :date, format: '%d %b, %Y'
           end
@@ -47,12 +47,14 @@ module CmAdmin::CmRole
       cm_new page_title: 'Add Role', page_description: 'Enter all details to add role' do
         cm_section 'Details' do
           form_field :name, input_type: :string
+          form_field :default_redirect_path, input_type: :string
         end
       end
 
       cm_edit page_title: 'Edit Role', page_description: 'Enter all details to edit role' do
         cm_section 'Details' do
           form_field :name, input_type: :string
+          form_field :default_redirect_path, input_type: :string
         end
       end
     end
