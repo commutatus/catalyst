@@ -15,6 +15,3 @@
       == render "cm_admin/#{@model.name.underscore}/card"
     - elsif params[:view_type] == 'kanban' || @current_action.view_type == :kanban
       == render 'cm_admin/main/kanban'
-    = column_pop_up(@model)
-    = manage_column_pop_up(@model)
-
