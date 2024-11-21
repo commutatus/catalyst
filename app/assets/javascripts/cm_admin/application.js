@@ -9,4 +9,3 @@ import "./form_validation.js";
 import "./quick_search.js";
 import "./custom.js";
 import "./kanban.js";
-import "./custom_action";

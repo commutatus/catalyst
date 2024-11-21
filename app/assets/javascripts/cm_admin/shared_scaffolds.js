@@ -226,6 +226,38 @@ var replaceAccordionTitle = function (element) {
   initializeComponents();
 };
 
+// Custom Action modal opening.
+document.addEventListener("turbo:load", function () {
+  $('[data-action="fetch-modal"]').on("click", function (e) {
+    const actionName = $(this).attr("data-action_name");
+    const modelName = $(this).attr("data-model_name");
+    const recordId = $(this).attr("data-record_id");
+    const modalContainer = $(
+      "[data-behaviour='custom-action-modal-container']"
+    );
+    const routeMount = document.location.href.split("/")[3];
+
+    if (!actionName || !modelName || !recordId || !modalContainer) return;
+    $.ajax({
+      url: `/${routeMount}/${modelName}/${recordId}/custom_action_modal/${actionName}`,
+      method: "GET",
+      success: function (response) {
+        modalContainer.html(response);
+        const actionModal = new bootstrap.Modal(
+          modalContainer.children().first()
+        );
+        actionModal.show();
+        initializeComponents();
+      },
+      error: function (error) {
+        console.error("Error:", error);
+      },
+    });
+  });
+});
+
+
+
 export function initializeComponents() {
   $(".select-2").select2({
     theme: "bootstrap-5",
