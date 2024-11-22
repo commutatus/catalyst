@@ -1,7 +1,7 @@
 import * as bootstrap from "bootstrap";
 window.bootstrap = bootstrap;
 
-document.addEventListener("turbo:load", function () {
+export function handleFetchModalClick() {
   $('[data-action="fetch-modal"]').on("click", function (e) {
     const actionName = $(this).attr("data-action_name");
     const modelName = $(this).attr("data-model_name");
@@ -27,4 +27,8 @@ document.addEventListener("turbo:load", function () {
       },
     });
   });
+}
+
+document.addEventListener("turbo:load", function () {
+  handleFetchModalClick();
 });

@@ -1,3 +1,5 @@
+import { handleFetchModalClick } from "./custom_action";
+
 var currentRequest = null;
 
 var CmFilter = {
@@ -123,6 +125,7 @@ var getFilteredData = function (
           dropdown.show();
         }
       }
+      handleFetchModalClick();
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
