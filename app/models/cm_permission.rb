@@ -19,4 +19,10 @@ class CmPermission < ApplicationRecord
       CmPermission.where(action_name: 'update', ar_model_name:, cm_role_id:).first&.destroy
     end
   end
+
+  class << self
+    def has_access_to(ar_model, action)
+      find {|permission| permission.ar_model_name == ar_model.name && permission.action_name == action.name }.present?
+    end
+  end
 end

@@ -192,8 +192,11 @@ module CmAdmin
             define_method "#{action.name}?".to_sym do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
+              return false if Current.user.cm_role.cm_permissions.empty?
 
-              Current.user.cm_role.cm_permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
+              CmCurrent.user_permissions = Current.user.cm_role.cm_permissions unless CmCurrent.user_permissions.present?
+
+              CmCurrent.user_permissions.has_access_to(ar_model, action)
             end
           end
         end
