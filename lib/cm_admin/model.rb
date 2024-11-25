@@ -188,15 +188,14 @@ module CmAdmin
     def define_pundit_policy(ar_model)
       if $available_actions.present?
         klass = Class.new(ApplicationPolicy) do
+          include CmAdmin::PermissionHelper
           $available_actions.each do |action|
             define_method "#{action.name}?".to_sym do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
-              return false if Current.user.cm_role.cm_permissions.empty?
+              return false if CmCurrent.user_permissions.empty?
 
-              CmCurrent.user_permissions = Current.user.cm_role.cm_permissions unless CmCurrent.user_permissions.present?
-
-              CmCurrent.user_permissions.has_access_to(ar_model, action)
+              has_access_to?(ar_model, action)
             end
           end
         end
@@ -214,7 +213,7 @@ module CmAdmin
 
           define_method :resolve do
             # action_name = Current.request_params.dig("action")
-            permission = Current.user.cm_role.cm_permissions.find_by(action_name: action.name, ar_model_name: ar_model.name)
+            permission = find_permission_by(ar_model, action)
             if permission.present? && permission.scope_name.present?
               scope.send(permission.scope_name)
             else
