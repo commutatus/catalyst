@@ -18,7 +18,7 @@ module CmAdmin
       # Based on the params the filter and pagination object to be set
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       records = "CmAdmin::#{@model.name}Policy::IndexScope".constantize.new(Current.user, @model.name.constantize).resolve
-      records = records.includes(@model.included_associations) if @model.included_associations.present?
+      records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
       @ar_object = if %w[table card].include?(params[:view_type]) || %i[table card].include?(@current_action.view_type)
                      filter_by(params, records, filter_params: @model.filter_params(params))
@@ -170,6 +170,7 @@ module CmAdmin
       @current_action = @action
       if @action.parent == 'index'
         records = apply_scopes(records)
+        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
         @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
       else
         resource_identifier
@@ -311,6 +312,7 @@ module CmAdmin
       return @ar_object unless @current_action.child_records
 
       child_records = @ar_object.send(@current_action.child_records)
+      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       child_records = apply_scopes(child_records)
       @reflection = @model.ar_model.reflect_on_association(@current_action.child_records)
       @associated_model = if @reflection.klass.column_names.include?('type')

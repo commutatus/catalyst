@@ -402,6 +402,20 @@ module CmAdmin
         @default_sort_column = default_column[:column]
         @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
+
+      # Configure sortable columns for model
+      # @note default sort direction will be ascending
+      # @param columns [Array] the array of hash for column and display name
+      # @example Sortable Columns
+      #   sortable_columns([{column: 'id', display_name: 'ID'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      #
+      # @example Sortable Columns with default column and direction
+      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      def eager_load_associations(associations=[])
+        @current_action.eager_load_associations = associations if @current_action
+      end
     end
   end
 end
