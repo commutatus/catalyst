@@ -16,13 +16,6 @@ module CmAdmin
   @@cm_admin_models ||= []
 
   class << self
-    def webpacker
-      @webpacker ||= ::Webpacker::Instance.new(
-        root_path: CmAdmin::Engine.root,
-        config_path: CmAdmin::Engine.root.join('config', 'webpacker.yml')
-      )
-    end
-
     def configure
       # instance_eval(&block)
       @config ||= Configuration.new
