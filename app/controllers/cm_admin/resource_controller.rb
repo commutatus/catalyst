@@ -6,6 +6,12 @@ module CmAdmin
     helper CmAdmin::ViewHelpers
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
+    before_action :set_current_user_permission
+
+
+    def set_current_user_permission
+      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
+    end
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
