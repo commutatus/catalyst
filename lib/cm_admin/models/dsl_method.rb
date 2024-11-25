@@ -403,10 +403,10 @@ module CmAdmin
         @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
 
-      # Configure eager load associations for model
+      # Configure Eager load associations for action
       # This will help us avoid N+1 query
       #
-      # @example eager load associations
+      # @example Eager load associations
       #  eager_load_assocations [:association_name]
       #  eager_load_assocations [:constant]
       #
