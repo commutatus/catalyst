@@ -12,6 +12,7 @@ module CmAdmin
       # Based on the params the filter and pagination object to be set
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       records = "CmAdmin::#{@model.name}Policy::IndexScope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = records.includes(@model.included_associations) if @model.included_associations.present?
       records = apply_scopes(records)
       @ar_object = if %w[table card].include?(params[:view_type]) || %i[table card].include?(@current_action.view_type)
                      filter_by(params, records, filter_params: @model.filter_params(params))
