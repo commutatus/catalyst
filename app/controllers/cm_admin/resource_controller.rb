@@ -8,11 +8,6 @@ module CmAdmin
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
 
-
-    def set_current_user_permission
-      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
-    end
-
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       # Based on the params the filter and pagination object to be set
@@ -138,7 +133,7 @@ module CmAdmin
 
           if @action.execution_mode.to_sym == :individual
             flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
-            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"  
+            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"
             flash[:bulk_action_error] = "<div>
               <div>
                 <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
@@ -151,7 +146,7 @@ module CmAdmin
               <div><b>#{action_name} encountered the following errors:</b></div>
               <ul>#{error_messages}</ul>
             </div>"
-          end          
+          end
           format.html { redirect_to request.referrer}
         end
       end
@@ -322,7 +317,6 @@ module CmAdmin
                           end
 
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
                               else
                                 child_records
@@ -443,6 +437,10 @@ module CmAdmin
     end
 
     private
+
+    def set_current_user_permission
+      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
+    end
 
     def attachment_fields(model_object)
       model_object.reflect_on_all_associations.map do |reflection|

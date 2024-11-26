@@ -5,7 +5,8 @@ CmAdmin::Engine.routes.draw do
   end
 
   controller 'exports' do
-    post '/export_to_file', action: 'export'
+    post '/send_export_email', action: 'send_export_email'
+    get '/download_export_file', action: 'download_export_file'
   end
 
   # Defining action routes for each model
