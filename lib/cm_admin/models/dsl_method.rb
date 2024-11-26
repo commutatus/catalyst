@@ -404,7 +404,7 @@ module CmAdmin
       end
 
       # Configure Eager load associations for action
-      # This will help us avoid N+1 query
+      # This will help us avoid N+1 queries
       #
       # @example Eager load associations
       #  eager_load_assocations [:association_name]
