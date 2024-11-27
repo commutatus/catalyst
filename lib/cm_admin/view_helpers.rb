@@ -84,7 +84,7 @@ module CmAdmin
     end
 
     def toast_message(message, toast_type)
-      tag.div class: 'position-fixed bottom-0 end-0 p-3', style: 'z-index: 11' do
+      tag.div class: 'cm-toast-container' do
         tag.div class: "toast #{toast_type == 'alert' ? 'text-white bg-danger' : ''}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
           tag.div class: 'd-flex' do
             concat tag.div message.html_safe, class: 'toast-body'

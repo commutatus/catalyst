@@ -48,25 +48,25 @@ module Authentication
     before_action :check_current_user
     before_action :set_params
   end
-  
+
   def set_params
     Current.request_params = params if params
   end
 
-  # Add other methods here 
+  # Add other methods here
 
 end
 ```
 
-3. Add `belongs_to :cm_role, optional: true` in the `User` model.  
-4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.  
+3. Add `belongs_to :cm_role, optional: true` in the `User` model.
+4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.
 5. Assign `cm_role_id` to `1` for any user in the `User` Model, and use that user to log in.
 
 ## Setting up scopes
 
 By default, `Full Access` scopes is added to each permission item. To add additional scopes, use the following syntax:
 
-```ruby
+````ruby
 ...
 cm_admin do
   actions only: []
@@ -91,7 +91,7 @@ cm_admin do
     page_title 'User'
   end
 end
-```
+````
 
 Then, create a policy file for the respective model, e.g., `app/policies/cm_admin/user_policy.rb`:
 
@@ -105,7 +105,6 @@ end
 ```
 
 This structure helps ensure that your application's role and permission management is both flexible and secure.
-
 
 ## Permission based fields
 
@@ -126,3 +125,19 @@ end
 
 ```
 
+## Adding Default Redirect Path for a Role
+
+- We can add default redirect path for a role via cm admin.
+- need to add this on `routes.rb`.
+
+```ruby
+...
+  root 'cm_admin/static#index'
+```
+
+- Create a migration to add a column for default redirect path. (Will be automatically added in new apps)
+
+```ruby
+...
+  add_column :cm_roles, :default_redirect_path, :string, default: "#{CmAdmin::Engine.mount_path}/users"
+```
