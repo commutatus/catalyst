@@ -15,10 +15,15 @@ module CmAdmin
     include ActionView::Helpers::TagHelper
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil)
+      has_default_email = Rails.application.credentials.dig(:postmark, :from_email).present?
       tag.div class: 'modal fade form-modal', id: 'exportModal', role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: 'exportModalLabel' } do
         tag.div class: 'modal-dialog modal-dialog-centered modal-dialog-scrollable', role: 'document' do
-          tag.div class: 'export-modal-content', data: { behaviour: 'export-modal-content' } do
-            modal_content(klass, action_name, associated_klass, required_filters)
+          tag.div class: "#{has_default_email ? 'export-modal-content' : 'modal-content'}", data: { behaviour: 'export-modal-content' } do
+            if has_default_email
+              modal_content(klass, action_name, associated_klass, required_filters)
+            else
+              modal_content_with_error
+            end
           end
         end
       end
@@ -64,6 +69,16 @@ module CmAdmin
         concat tag.button 'Close', type: 'button', class: 'btn btn-secondary', data: { bs_dismiss: 'modal' }
         concat tag.button 'Export', type: 'submit', class: 'btn btn-primary', data: { behaviour: 'export-submit' }
       end
+    end
+
+    def modal_content_with_error
+      concat(content_tag(:div, class: 'modal-header') do
+        concat tag.h5 'Export Data', class: 'modal-title', id: 'exportModalLabel', data: { behaviour: 'export-modal-title' }
+        concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
+      end)
+      concat(content_tag(:div, class: 'modal-body') do
+        p 'Please add default email, contact the developer.'
+      end)
     end
 
     def checkbox_row(klass, action_name)

@@ -33,18 +33,20 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   exportContent.addClass("modal-content");
 });
 
-document
-  .querySelector('[data-behaviour="export-modal"]')
-  .addEventListener("hidden.bs.modal", function () {
-    const exportFormBody = $("[data-behaviour='export-form-container']");
-    const exportProcessing = $("[data-behaviour='export-processing']");
-    const exportTitle = $("[data-behaviour='export-modal-title']");
-    const exportFooter = $("[data-behaviour='export-modal-footer']");
-    const exportContent = $("[data-behaviour='export-modal-content']");
-    exportTitle.html("Export Data");
-    exportProcessing.addClass("hidden");
-    exportFormBody.removeClass("hidden");
-    exportFooter.removeClass("hidden");
-    exportContent.addClass("export-modal-content");
-    exportContent.removeClass("modal-content");
-  });
+document.addEventListener("turbo:load", function () {
+  document
+    .querySelector('[data-behaviour="export-modal"]')
+    .addEventListener("hidden.bs.modal", function () {
+      const exportFormBody = $("[data-behaviour='export-form-container']");
+      const exportProcessing = $("[data-behaviour='export-processing']");
+      const exportTitle = $("[data-behaviour='export-modal-title']");
+      const exportFooter = $("[data-behaviour='export-modal-footer']");
+      const exportContent = $("[data-behaviour='export-modal-content']");
+      exportTitle.html("Export Data");
+      exportProcessing.addClass("hidden");
+      exportFormBody.removeClass("hidden");
+      exportFooter.removeClass("hidden");
+      exportContent.addClass("export-modal-content");
+      exportContent.removeClass("modal-content");
+    });
+});
