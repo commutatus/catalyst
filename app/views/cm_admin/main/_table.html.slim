@@ -50,7 +50,7 @@
           - if @model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object }
   .pagination-bar
-    p.count-text.m-0 Showing #{@ar_object.pagy.from} to #{@ar_object.pagy.to} out of #{@ar_object.pagy.count}
+    p.count-text.m-0 Showing #{@ar_object.pagy.from.to_i.humanize.capitalize} to #{@ar_object.pagy.to.to_i.humanize.capitalize} out of #{@ar_object.pagy.count.to_i.humanize.capitalize}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 
 = column_pop_up(@model)

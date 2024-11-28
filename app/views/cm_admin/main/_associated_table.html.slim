@@ -59,6 +59,6 @@
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object }
 
   .pagination-bar
-    p.count-text.m-0 Showing #{@associated_ar_object.pagy.from} to #{@associated_ar_object.pagy.to} out of #{@associated_ar_object.pagy.count}
+    p.count-text.m-0 Showing #{@associated_ar_object.pagy.from.to_i.humanize.capitalize} to #{@associated_ar_object.pagy.to.to_i.humanize.capitalize} out of #{@associated_ar_object.pagy.count.to_i.humanize.capitalize}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
 / = render partial: 'cm_admin/main/member_custom_action_modal', locals: { cm_model: @associated_model, ar_collection: @associated_ar_object }
