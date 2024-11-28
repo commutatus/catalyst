@@ -12,9 +12,6 @@
 .export-container {
   position: relative;
   margin: 0 24px 0 auto;
-  .export-btn {
-    @extend .btn, .btn-outline-dark, .btn-sm;
-  }
 }
 
 .export-modal-content {

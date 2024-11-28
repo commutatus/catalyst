@@ -13,9 +13,7 @@
   }
 
   &__filters {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include flex(row, space-between, center);
   }
 
   &__table-container {
