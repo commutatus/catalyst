@@ -77,7 +77,7 @@ module CmAdmin
         concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
       end)
       concat(content_tag(:div, class: 'modal-body') do
-        p 'Please add default email, contact the developer.'
+        p "Your application does not have a default sender, so we can't send out any emails, please contact a developer."
       end)
     end
 
