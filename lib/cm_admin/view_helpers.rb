@@ -1,3 +1,5 @@
+require 'humanize'
+
 module CmAdmin
   module ViewHelpers
     Dir[File.expand_path('view_helpers', __dir__) + '/*.rb'].each { |f| require f }
@@ -80,7 +82,7 @@ module CmAdmin
 
     def humanized_ar_collection_count(count, model_name)
       table_name = count == 1 ? model_name.singularize : model_name.pluralize
-      "#{count} #{table_name.humanize.downcase} found"
+      "#{count.to_i.humanize.capitalize} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)

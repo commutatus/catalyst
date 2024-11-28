@@ -34,6 +34,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
+  spec.add_runtime_dependency 'humanize', '>= 3.1.0'
   spec.add_runtime_dependency 'rails', '>= 7.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
   spec.add_dependency 'importmap-rails'
