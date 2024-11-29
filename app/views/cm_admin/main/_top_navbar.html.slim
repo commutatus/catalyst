@@ -6,7 +6,7 @@
     h4 = action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
-      - if has_valid_policy(@ar_object, :exportable)
+      - if has_valid_policy(@ar_object, :export)
         .export-container
           .dropdown
             button.btn-secondary.dropdown-toggle data-bs-toggle='dropdown'

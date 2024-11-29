@@ -60,6 +60,11 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
+      $("#cm-drawer .select-2").select2({
+        theme: "bootstrap-5",
+        dropdownParent: "#cm-drawer",
+      });
+
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
@@ -282,6 +287,5 @@ export function initializeComponents() {
   var headerElemHeight = $(".page-top-bar").height() + 64;
   var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
   $(".table-wrapper").css("maxHeight", calculatedHeight);
-  
-  LocalTime.start()
+  LocalTime.start();
 }
