@@ -35,7 +35,7 @@ jobs:
         run: |
           cp config/database.yml.ci config/database.yml
           RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:setup
+          RAILS_ENV=test bundle exec rails db:migrate
 
       - name: Precompile assets
         working-directory: feature-app
