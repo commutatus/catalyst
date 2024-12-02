@@ -13,6 +13,7 @@ module CmAdmin
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
+    include ActionView::Helpers::NumberHelper
 
     def exportable(_klass, html_class: [])
       tag.a 'Export as excel', class: html_class.append('filter-btn modal-btn me-2'), data: { toggle: 'modal', target: '#exportmodal' } do
@@ -80,7 +81,7 @@ module CmAdmin
 
     def humanized_ar_collection_count(count, model_name)
       table_name = count == 1 ? model_name.singularize : model_name.pluralize
-      "#{count} #{table_name.humanize.downcase} found"
+      "#{number_with_delimiter(count.to_i)} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)
