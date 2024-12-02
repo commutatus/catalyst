@@ -3,14 +3,16 @@ require 'rails_helper'
 RSpec.describe CmAdmin::UserController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:user) { FactoryBot.create(:user) }
+  let(:cm_role) { FactoryBot.create(:cm_role) }
+  let(:user) { FactoryBot.create(:user, cm_role: cm_role) }
 
   before do
     sign_in user
   end
 
   describe 'GET #index' do
-    let(:users) { FactoryBot.create_list(:user, 5) }
+    let(:users) { FactoryBot.create_list(:user, 5, cm_role: cm_role) }
+
     it 'returns a OK status response' do
       get :index, params: { use_route: 'cm_admin/users' }
       expect(response).to have_http_status(:ok)
