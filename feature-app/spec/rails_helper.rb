@@ -66,3 +66,9 @@ RSpec.configure do |config|
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end
+
+def merge_params(params = {})
+  return {} unless defined?(:default_params)
+
+  default_params.merge(params)
+end
