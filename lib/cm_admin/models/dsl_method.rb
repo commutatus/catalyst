@@ -175,14 +175,14 @@ module CmAdmin
       #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, &block)
+      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, &block)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
-      def cm_show_section(section_name, display_if: nil, html_attrs: nil, &block)
-        cm_section(section_name, display_if:, html_attrs:, &block)
+      def cm_show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &block)
+        cm_section(section_name, display_if:, html_attrs:, partial:, &block)
       end
 
       # Create a new column on index layout.
@@ -282,20 +282,22 @@ module CmAdmin
       # @param redirection_url [String] the redirection url of action
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param verb [String] the verb of action, +get+, +post+, +put+, +patch+ or +delete+
-      # @param display_type [Symbol] the display type of action, +:page+, +:modal+
+      # @param display_type [Symbol] the display type of action, +:page+, +:modal+, +:button+, +:icon_only+[deprecated]
       # @param modal_configuration [Hash] the configuration of modal
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
+      # @param execution_mode [Symbol] the types of execution mode are +:bulk+, +:individual+ [default +:individual+]
       # @example Creating a bulk action
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #     posts = ::Post.where(id: params[:ids])
       #     posts.each(&:approved!)
       #     posts
       #   end
-      def bulk_action(name: nil, display_name: nil, display_if: ->(_arg) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, &block)
+      def bulk_action(name: nil, display_name: nil, display_if: ->(_arg) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
+          execution_mode:,
           verb:, display_type:, route_type:, partial:, &block
         )
         @available_actions << bulk_action
@@ -319,6 +321,7 @@ module CmAdmin
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort direction for filters
       # @param direction [Symbol] the direction of sort, +:asc+, +:desc+
       # @example Setting sort direction
@@ -329,6 +332,7 @@ module CmAdmin
         @current_action.sort_direction = direction.to_sym if @current_action
       end
 
+      # @deprecated: use {#sortable_columns} instead of this method
       # Set sort column for filters
       # @param column [Symbol] the column name
       # @example Setting sort column
@@ -373,6 +377,30 @@ module CmAdmin
       #
       def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
         @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial:, display_if:, html_attrs:)
+      end
+
+      # Configure sortable columns for model
+      # @note default sort direction will be ascending
+      # @param columns [Array] the array of hash for column and display name
+      # @example Sortable Columns
+      #   sortable_columns([{column: 'id', display_name: 'ID'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      #
+      # @example Sortable Columns with default column and direction
+      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
+      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      def sortable_columns(columns)
+        @sort_columns = columns
+        default_column = columns.filter do |column|
+          column.key?(:default) || column.key?(:default_direction)
+        end
+        raise ArgumentError, 'only one column can be default' if default_column.size > 1
+        return if default_column.blank?
+
+        default_column = default_column.first
+
+        @default_sort_column = default_column[:column]
+        @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
     end
   end

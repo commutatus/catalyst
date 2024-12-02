@@ -92,7 +92,7 @@ module CmAdmin
                               field_name: cm_field.field_name,
                               field_type: 'linked-field',
                               target_action: target_action&.name,
-                              target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : '',
+                              target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                               ajax_url:
                             }
                           }, cm_field.html_attrs
@@ -111,7 +111,7 @@ module CmAdmin
                          field_name: cm_field.field_name,
                          field_type: 'linked-field',
                          target_action: target_action&.name,
-                         target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : ''
+                         target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : ''
                        }
                      }, cm_field.html_attrs
                    )
@@ -189,28 +189,28 @@ module CmAdmin
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
-        content_tag(:div) do
+        content_tag(:div, data: { 'field-type': 'single_file_upload' }) do
+          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         class: "field-control #{required_class}",
+                                         class: "field-control #{required_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
                                          disabled: cm_field.disabled.call(form_obj.object)
                                        }, cm_field.html_attrs
                                      )
-          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
         end
       end
 
       def cm_multi_file_upload_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
-        content_tag(:div) do
+        content_tag(:div, data: { 'field-type': 'multi_file_upload' }) do
+          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         multiple: true, class: "field-control #{required_class}",
+                                         multiple: true, class: "field-control #{required_class}}",
                                          disabled: cm_field.disabled.call(form_obj.object)
                                        }, cm_field.html_attrs
                                      )
-          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
         end
       end
 
@@ -219,23 +219,28 @@ module CmAdmin
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
-        content_tag(:div) do
+        content_tag(:div, data: { section: 'image-preview'}) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
-              concat attachment_with_icon(attachment, attachment_name:)
+              concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
           elsif attached.attached?
-            concat attachment_with_icon(attached, attachment_name:)
+            concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
       end
 
-      def attachment_with_icon(attachment, attachment_name:)
-        content_tag(:div, class: 'destroy-attachment', data: { ar_id: attachment.id, attachment_name: }) do
+      def attachment_with_icon(cm_field, attachment, attachment_name:)
+        content_tag(:div, data: { section: 'destroy-attachment', ar_id: attachment.id, attachment_name: }) do
+          concat(content_tag(:a, href: attachment.url, target: '_blank') do
+            if attachment.content_type.include?('image')
+              image_tag(attachment.url, height: 50, width: 50, class: "rounded")
+            end
+          end) if cm_field.image_preview
+          concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
-          end)
-          concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+          end) if cm_field.input_type == :single_file_upload
         end
       end
 
@@ -249,7 +254,7 @@ module CmAdmin
                                         data: {
                                           field_name: cm_field.field_name,
                                           target_action: target_action&.name,
-                                          target_url: target_action&.name ? cm_admin.send("#{@model.name.underscore}_#{target_action&.name}_path") : ''
+                                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : ''
                                         }
                                       }, cm_field.html_attrs
                                     )

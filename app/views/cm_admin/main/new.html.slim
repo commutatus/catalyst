@@ -1,3 +1,4 @@
+.drawer-container data-behaviour="cm-drawer-container"
 .form-page
   .form-page__header
     == render 'cm_admin/main/top_navbar'
@@ -5,9 +6,9 @@
     - if @ar_object.errors.present?
       .flag-alert.mb-4
         p.alert-header
-            span
-              i.fa.fa-exclamation-triangle
-            | Attention
+          span
+            i.fa.fa-exclamation-triangle
+          | Attention
         .alert-body
           p.body-title 
             | Error: unable to save #{@ar_object.class.name.downcase}
