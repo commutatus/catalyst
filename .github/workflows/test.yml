@@ -20,26 +20,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Change directory to feature-app
-        run: cd feature-app
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: 3.3
           bundler-cache: true
 
       - name: Install dependencies
+        working-directory: feature-app
         run: bundle install
 
       - name: Set up database
+        working-directory: feature-app
         run: |
           cp config/database.yml.ci config/database.yml
           RAILS_ENV=test bundle exec rails db:create
           RAILS_ENV=test bundle exec rails db:setup
 
       - name: Precompile assets
+        working-directory: feature-app
         run: RAILS_ENV=test bundle exec rails assets:precompile
 
       - name: Run RSpec tests
-        run: |
-          bundle exec rspec
+        working-directory: feature-app
+        run: bundle exec rspec
