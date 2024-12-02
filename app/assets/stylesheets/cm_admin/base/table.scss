@@ -39,7 +39,6 @@
 
   // Table UI v2
   .table-wrapper {
-    @include flex(column);
     min-width: 720px;
     max-width: fit-content;
     height: calc(100vh - 215px);
@@ -237,12 +236,6 @@
     }
   }
 
-  .table-space-filler {
-    flex-grow: 1;
-    border-left: 1px solid $grey-lighter-clr;
-    border-right: 1px solid $grey-lighter-clr;
-  }
-
   .pagination-bar {
     @extend .position-sticky,
       .bottom-0,
@@ -254,7 +247,6 @@
       .py-2,
       .px-4,
       .bg-white !optional;
-    margin-top: auto;
     bottom: 0;
     left: 0;
     border: 1px solid $grey-lighter-clr;
