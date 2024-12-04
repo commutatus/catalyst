@@ -16,7 +16,8 @@ Gem::Specification.new do |spec|
 
   spec.metadata = {
     'homepage_uri' => spec.homepage,
-    'source_code_uri' => 'https://github.com/commutatus/cm-admin'
+    'source_code_uri' => 'https://github.com/commutatus/cm-admin',
+    'github_repo' => 'ssh://github.com/commutatus/cm-admin'
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
