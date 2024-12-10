@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (3.0.13)
+    cm-admin (4.1.2)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv-importer (~> 0.8.2)
@@ -9,9 +9,8 @@ PATH
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
       pundit (~> 2.2.0)
-      rails (>= 6.0)
-      slim (~> 4.1.0)
-      webpacker (~> 5.4.3)
+      rails (>= 7.0)
+      slim (>= 4.1.0)
 
 GEM
   remote: https://rubygems.org/
@@ -178,8 +177,6 @@ GEM
       activesupport (>= 3.0.0)
     racc (1.8.1)
     rack (3.1.8)
-    rack-proxy (0.7.7)
-      rack
     rack-session (2.0.0)
       rack (>= 3.0.0)
     rack-test (2.1.0)
@@ -258,7 +255,6 @@ GEM
       rubocop-ast (>= 1.31.1, < 2.0)
     ruby-progressbar (1.13.0)
     rubyzip (2.3.2)
-    semantic_range (3.0.0)
     slim (4.1.0)
       temple (>= 0.7.6, < 0.9)
       tilt (>= 2.0.6, < 2.1)
@@ -275,11 +271,6 @@ GEM
       axiom-types (~> 0.1)
       coercible (~> 1.0)
       descendants_tracker (~> 0.0, >= 0.0.3)
-    webpacker (5.4.4)
-      activesupport (>= 5.2)
-      rack-proxy (>= 0.6.1)
-      railties (>= 5.2)
-      semantic_range (>= 2.3.0)
     webrick (1.8.2)
     websocket-driver (0.7.6)
       websocket-extensions (>= 0.1.0)
