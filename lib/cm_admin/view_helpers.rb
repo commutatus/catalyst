@@ -48,7 +48,7 @@ module CmAdmin
         form_tag cm_admin.send('send_export_email_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do
           concat tag.p 'You’ll receive the exported file in your email soon.', class: 'hidden', data: { behaviour: 'export-processing' }
           concat(content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do
-            concat tag.label 'Select Columns to export', class: 'required-label mb-2'
+            concat tag.label 'Select columns to export', class: 'required-label mb-2'
             concat(content_tag(:div, class: 'column export-select-container') do
               concat check_box_tag('select_all', '1', false, class: 'form-check-input', data: { behaviour: 'export-select-all' })
               concat 'All'

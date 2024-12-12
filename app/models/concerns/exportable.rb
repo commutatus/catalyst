@@ -28,10 +28,10 @@ module Exportable
       child_records = parent_record.send(params[:child_records])
     end
     selected_column_names = params[:columns] || []
-    records = if associated_klass_name.blank?
-                "CmAdmin::#{klass_name}Policy::Scope".constantize.new(Current.user, klass).resolve
-              else
+    records = if associated_klass_name.present?
                 child_records
+              else
+                "CmAdmin::#{klass_name}Policy::Scope".constantize.new(Current.user, klass).resolve
               end
     records.includes(current_action.eager_load_associations) if current_action.eager_load_associations.present?
     filter_params = JSON.parse(params[:filters] || '{}')
