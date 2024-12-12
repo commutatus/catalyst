@@ -90,7 +90,7 @@ module CmAdmin
       end
       
       def policy_check(main_item)
-        model_name = main_item[:path].to_s.split('_')[2..-1].join('_').classify.constantize
+        model_name = main_item[:path].to_s.split('_')[2..-2].join('_').classify.constantize
         action_name = main_item[:path].to_s.split('_')[1]
         policy([:cm_admin, model_name]).send("#{action_name}?")
       end
@@ -126,13 +126,10 @@ module CmAdmin
       end
       
       def route_exists?(path)
-        return cm_admin.send("#{path}_path".to_sym) if path.start_with?('cm_')
-        return send("#{path}_path".to_sym) if Rails.application.routes.url_helpers.method_defined?("#{path}_path".to_sym)
-      
-        uri = URI.parse(path)
-        uri.scheme ? uri : URI.parse("http://#{path}")
+        return cm_admin.send(path.to_sym) if path.start_with?('cm_')
+        return send(path.to_sym) if Rails.application.routes.url_helpers.method_defined?(path.to_sym)
+        URI.parse(path).scheme ? URI.parse(path) : URI.parse("http://#{path}")
       end
-      
     end
   end
 end
