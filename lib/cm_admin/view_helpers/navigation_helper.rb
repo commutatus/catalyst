@@ -52,6 +52,7 @@ module CmAdmin
       # Custom Navbar Code
       def custom_navigation_links(navigation_type, sidebar = []) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
         sidebar.filter_map do |main_item|
+          @sidebar_model = nil
           next unless display_item?(main_item)
       
           path = main_item[:children].present? ? collapse_path(main_item) : { href: route_exists?(main_item[:path]) }
@@ -59,8 +60,8 @@ module CmAdmin
           if navigation_type == 'sidebar'
             content_tag(:a, path) do
               content_tag(:div, class: 'menu-item') do
-                content_tag(:span, class: 'menu-icon') { tag.i(class: main_item[:icon_name] || 'fas fa-cogs') } +
-                content_tag(:span, main_item[:display_name]) + content_tag(:span) +
+                content_tag(:span, class: 'menu-icon') { tag.i(class: main_item[:icon_name] || @sidebar_model&.icon_name || 'fas fa-cogs') } +
+                content_tag(:span, main_item[:display_name] || @sidebar_model&.display_name) + content_tag(:span) +
                 (main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe)
               end +
               generate_sub_menu(main_item)
@@ -71,28 +72,28 @@ module CmAdmin
           
               content_tag(:a, href: route_exists?(item[:path]), class: 'visible') do
                 content_tag(:div, class: 'result-item') do
-                  content_tag(:span) { tag.i(class: item[:icon_name] || 'fas fa-cogs') } +
-                  content_tag(:span, item[:display_name])
+                  content_tag(:span) { tag.i(class: item[:icon_name] || @sidebar_model&.icon_name || 'fas fa-cogs') } +
+                  content_tag(:span, item[:display_name] || @sidebar_model&.display_name)
                 end
               end
             end
           end
         end.join.html_safe
-      end
+      end 
       
       #Helper Methods
       def display_item?(main_item)
         return true if main_item[:children]&.any? { |sub_item| display_item?(sub_item) }
-        return true if main_item[:path]&.start_with?('cm_') && policy_check(main_item)
+        return @sidebar_model if main_item[:path]&.start_with?('cm_') && policy_check(main_item)
         return true if main_item[:display_if]&.call(current_user)
         return true if main_item[:display_if].nil? && !main_item[:path]&.start_with?('cm_')
         false
       end
       
       def policy_check(main_item)
-        model_name = main_item[:path].to_s.split('_')[2..-2].join('_').classify.constantize
+        @sidebar_model = CmAdmin::Model.find_by(name:main_item[:path].to_s.split('_')[2..-2].join('_').classify)
         action_name = main_item[:path].to_s.split('_')[1]
-        policy([:cm_admin, model_name]).send("#{action_name}?")
+        policy([:cm_admin,@model&.name.constantize]).send("#{action_name}?")? @sidebar_model : false
       end
       
       def collapse_path(main_item)
