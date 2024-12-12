@@ -84,16 +84,16 @@ module CmAdmin
       #Helper Methods
       def display_item?(main_item)
         return true if main_item[:children]&.any? { |sub_item| display_item?(sub_item) }
-        return @sidebar_model if main_item[:path]&.start_with?('cm_') && policy_check(main_item)
+        @sidebar_model if main_item[:path]&.start_with?('cm_') && policy_check(main_item)
         return true if main_item[:display_if]&.call(current_user)
-        return true if main_item[:display_if].nil? && !main_item[:path]&.start_with?('cm_')
+        return true if main_item[:display_if].nil?
         false
       end
       
       def policy_check(main_item)
         @sidebar_model = CmAdmin::Model.find_by(name:main_item[:path].to_s.split('_')[2..-2].join('_').classify)
         action_name = main_item[:path].to_s.split('_')[1]
-        policy([:cm_admin,@model&.name.constantize]).send("#{action_name}?")? @sidebar_model : false
+        policy([:cm_admin, @sidebar_model&.name.constantize]).send("#{action_name}?") ? @sidebar_model : false
       end
       
       def collapse_path(main_item)
@@ -101,7 +101,7 @@ module CmAdmin
           'data-bs-toggle' => 'collapse',
           'href' => "##{main_item[:display_name].classify}Collapse",
           'role' => 'button',
-          'aria-expanded' => 'false',
+          'aria-expanded' => 'true',
           'aria-controls' => "##{main_item[:display_name].classify}Collapse"
         }
       end
