@@ -16,7 +16,7 @@ module CmAdmin
     include ActionView::Helpers::NumberHelper
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil)
-      has_default_email = Rails.application.credentials.dig(:postmark, :from_email).present?
+      has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
       tag.div class: 'modal fade form-modal', id: 'exportModal', role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: 'exportModalLabel' } do
         tag.div class: 'modal-dialog modal-dialog-centered modal-dialog-scrollable', role: 'document' do
           tag.div class: "#{has_default_email ? 'export-modal-content' : 'modal-content'}", data: { behaviour: 'export-modal-content' } do
