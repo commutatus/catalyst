@@ -68,7 +68,7 @@ module CmAdmin
             end
           elsif navigation_type == 'quick_links'
             (main_item[:children] || [main_item]).filter_map do |item|
-              next unless item[:display_if]&.call(current_user)
+              next unless item[:display_if]&.call(current_user) || item[:display_if].nil?
           
               content_tag(:a, href: route_exists?(item[:path]), class: 'visible') do
                 content_tag(:div, class: 'result-item') do
