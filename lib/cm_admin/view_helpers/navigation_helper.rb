@@ -128,7 +128,7 @@ module CmAdmin
       def route_exists?(path)
         return cm_admin.send(path.to_sym) if path.start_with?('cm_')
         return send(path.to_sym) if Rails.application.routes.url_helpers.method_defined?(path.to_sym)
-        URI.parse(path).scheme ? URI.parse(path) : URI.parse("http://#{path}")
+        URI.parse(path).scheme ? URI.parse(path) : URI.parse("https://#{path}")
       end
     end
   end
