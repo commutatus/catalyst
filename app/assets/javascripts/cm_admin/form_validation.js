@@ -59,3 +59,8 @@ $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   form[0].reset();
   window.history.back();
 });
+
+$(document).on("turbo:submit-end", function(e){
+  $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+  return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+});

@@ -4,6 +4,9 @@
 
   &.associated-index {
     background-color: transparent;
+    .table-wrapper {
+      height: calc(100vh - 290px);
+    }
   }
 
   .sticky-container {
@@ -38,7 +41,7 @@
   .table-wrapper {
     min-width: 720px;
     max-width: fit-content;
-    max-height: calc(100vh - 240px);
+    height: calc(100vh - 215px);
     overflow: auto;
     .index-table {
       @extend .table, .table-hover;

@@ -13,6 +13,7 @@ module CmAdmin
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
+    include ActionView::Helpers::NumberHelper
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil)
       has_default_email = Rails.application.credentials.dig(:postmark, :from_email).present?
@@ -98,7 +99,7 @@ module CmAdmin
 
     def humanized_ar_collection_count(count, model_name)
       table_name = count == 1 ? model_name.singularize : model_name.pluralize
-      "#{count} #{table_name.humanize.downcase} found"
+      "#{number_with_delimiter(count.to_i)} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)
