@@ -20,6 +20,12 @@ module CmAdmin
       end
     end
 
+    def policy_check(main_item)
+      @policy_model = CmAdmin::Model.find_by(name:main_item[:path].to_s.split('_')[2..-2].join('_').classify)
+      action_name = main_item[:path].to_s.split('_')[1]
+      policy([:cm_admin, @policy_model&.name.constantize]).send("#{action_name}?")
+    end
+
     def action(action_name)
       case action_name.to_sym
       when :update
