@@ -16,7 +16,7 @@
   }
 
   &__filters {
-    // If you want to overwrite filters styles ---> add styles here
+    @include flex(row, space-between, center);
   }
 
   &__table-container {

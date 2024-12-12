@@ -7,30 +7,14 @@
       line-height: 22px;
     }
   }
+}
 
-  &__actions {
-    @extend .d-flex.align-items-start;
-    .export-container {
-      position: relative;
-      .export-popup {
-        top: 45px;
-        width: 156px;
-        padding: 8px 0;
-        animation: fadeIn 0.2s ease-in-out;
-        .popup-option {
-          padding: 8px 16px;
-          @include font($size: $t4-text, $color: $primary-text-clr);
-          line-height: 22px;
-          transition: all 0.2s linear;
-          cursor: pointer;
-          &:hover {
-            background-color: $grey-lighter-clr;
-          }
-          span {
-            margin-right: 8px;
-          }
-        }
-      }
-    }
-  }
+.export-container {
+  position: relative;
+  margin: 0 24px 0 auto;
+}
+
+.export-modal-content {
+  @extend .modal-content;
+  height: 80vh;
 }

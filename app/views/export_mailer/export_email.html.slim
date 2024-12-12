@@ -1,0 +1,19 @@
+table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 24px;"
+  tr
+    td colspan="3" style="text-align: center; margin-bottom: 24px;"
+      img src="#{Rails.configuration.x.project_settings.logo_url}" alt="logo" style="height: auto; width: 50px;"
+  tr style="width: fit-content; style=width: 100px;"
+    td
+    td style="background: #fff; padding: 40px; padding-bottom: 56px;"
+      p style="color: #333333; font-weight: 700; font-size: 24px; line-height: 36px; margin: 0; margin-bottom: 24px;"
+        = "#{@model} Export is ready"
+      div style="margin-bottom: 40px;"
+        p
+          | The download link will expire at <strong>#{@expires_at.strftime("%H:%M:%S")} UTC</strong> on <strong>#{@expires_at.strftime("%d %B %Y")}.</strong>
+        p Make sure to save the file before the link expires.
+      a style="border: none; background: #6D0094; color: #fff; padding: 16px 32px; width: fit-content; border-radius: 5px; text-decoration: none;" href="#{@link}"
+        | Download Excel
+    td
+  tr
+    td colspan="3" style="text-align: center; color: #5F6166; font-size: 16px; margin-top: 24px;"
+      = "© #{Time.current.year} #{Rails.configuration.x.project_settings.name}"

@@ -50,10 +50,11 @@
 
 .field-label {
   @extend .form-label;
-  &.required-label::after {
-    content: " *";
-    color: $red;
-  }
+}
+
+.required-label::after {
+  content: " *";
+  color: $red;
 }
 
 .field-control {
@@ -76,8 +77,6 @@
     }
   }
 }
-
-
 
 //Form card UI
 .form-card {
@@ -164,7 +163,7 @@
 
   .bulk-action-button {
     @extend .d-flex, .align-items-center, .gap-2;
-  
+
     &:hover {
       text-decoration: none;
     }

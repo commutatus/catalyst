@@ -6,9 +6,20 @@ require 'cm_admin/view_helpers'
 
 module CmAdmin
   class ExportsController < ApplicationController
-    def export
-      file_path = CmAdmin::Models::Export.generate_excel(params[:class_name], params, helpers)
-      send_file file_path, disposition: 'attachment'
+    before_action :set_current_user_permission
+
+    def send_export_email
+      export_params = params.permit(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
+                                    :action_name, :filters, columns: []).to_h
+      associated_model_name = params[:associated_class_name].presence || params[:class_name]
+      expires_at = DateTime.now + 1.day
+      FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params)
+    end
+
+    private
+
+    def set_current_user_permission
+      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
     end
   end
 end
