@@ -83,10 +83,10 @@ module CmAdmin
       end 
       
       #Helper Methods
-      def display_item?(main_item)
-        return true if main_item[:children]&.any? { |sub_item| display_item?(sub_item) }
-        return policy_check(main_item) if main_item[:path]&.start_with?('cm_') && (main_item[:display_if].nil? || main_item[:display_if]&.call(current_user))
-        return true if main_item[:display_if]&.call(current_user) || main_item[:display_if].nil? && main_item[:children].nil?
+      def display_item?(sidebar_item)
+        return true if sidebar_item[:children]&.any? { |sub_item| display_item?(sub_item) }
+        return check_model_policy(sidebar_item[:path].to_s.split('_')[2..-2].join('_').classify, sidebar_item[:path].to_s.split('_')[1]) if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
+        return true if sidebar_item[:display_if]&.call(current_user) || sidebar_item[:display_if].nil? && sidebar_item[:children].nil?
         false
       end
       

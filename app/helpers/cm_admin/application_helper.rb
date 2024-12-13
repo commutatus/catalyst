@@ -20,9 +20,8 @@ module CmAdmin
       end
     end
 
-    def policy_check(main_item)
-      @policy_model = CmAdmin::Model.find_by(name:main_item[:path].to_s.split('_')[2..-2].join('_').classify)
-      action_name = main_item[:path].to_s.split('_')[1]
+    def check_model_policy(model_name, action_name)
+      @policy_model = CmAdmin::Model.find_by(name: model_name)
       policy([:cm_admin, @policy_model&.name.constantize]).send("#{action_name}?")
     end
 
