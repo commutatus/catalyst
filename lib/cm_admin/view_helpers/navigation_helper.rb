@@ -53,11 +53,11 @@ module CmAdmin
       def custom_navigation_links(navigation_type, sidebar = []) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
           sidebar.filter_map do |main_item|
             @policy_model = nil
-            next unless display_item?(main_item)
+            next unless should_display_item?(main_item)
         
             path = main_item[:children].present? ? collapse_path(main_item) : { href: get_route(main_item[:path]) }
-            current_path = current_page?(get_route(main_item[:path])) ? ' selected-item' : ''
-        
+            current_path = get_route(main_item[:path]).present? && request.path.include?(get_route(main_item[:path])) ? ' selected-item' : ''
+                    
             if navigation_type == 'sidebar'
               content_tag(:a, path) do
                 content_tag(:div, class: 'menu-item' + current_path) do
@@ -69,7 +69,7 @@ module CmAdmin
               end
             elsif navigation_type == 'quick_links'
               (main_item[:children] || [main_item]).filter_map do |item|
-                next unless item[:display_if]&.call(current_user) || item[:display_if].nil?
+                next unless should_display_item?(item)
             
                 content_tag(:a, href: get_route(item[:path]), class: 'visible') do
                   content_tag(:div, class: 'result-item') do
@@ -83,8 +83,8 @@ module CmAdmin
       end 
       
       #Helper Methods
-      def display_item?(sidebar_item)
-        return true if sidebar_item[:children]&.any? { |sub_item| display_item?(sub_item) }
+      def should_display_item?(sidebar_item)
+        return true if sidebar_item[:children]&.any? { |sub_item| should_display_item?(sub_item) }
         return validate_cm_path_policy(sidebar_item[:path]) if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
         return true if sidebar_item[:display_if]&.call(current_user) || sidebar_item[:display_if].nil? && sidebar_item[:children].nil?
         false
@@ -105,15 +105,15 @@ module CmAdmin
         return ''.html_safe unless sidebar_item[:children].present?
       
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
-        sub_menu_state_class = sidebar_item[:children].any? { |sub_item| current_page?(get_route(sub_item[:path])) } ? 'show' : 'collapse'
+        sub_menu_state_class = sidebar_item[:children].any? { |sub_item| get_route(sub_item[:path]).present? && request.path.include?(get_route(sub_item[:path])) } ? 'show' : 'collapse'
         content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", "data-cm-nav-id": "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", class: sub_menu_state_class) do
         sub_menu
         end
       end
       
       def sub_menu_link(sub_item)
-        return unless display_item?(sub_item)
-        current_path = current_page?(get_route(sub_item[:path])) ? ' selected-item' : ''
+        return unless should_display_item?(sub_item)
+        current_path = get_route(sub_item[:path]).present? && request.path.include?(get_route(sub_item[:path])) ? ' selected-item' : ''
       
         content_tag(:a, href: get_route(sub_item[:path])) do
           content_tag(:div, class: 'menu-item submenu-item' + current_path) do
