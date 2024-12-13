@@ -71,7 +71,7 @@
 
       &:hover {
         color: $white;
-        @include: white-rgba($opacity: 0.3);
+        @include white-rgba($opacity: 0.3);
       }
 
       .menu-sub-list {
@@ -81,7 +81,7 @@
           transition: all 0.2s linear;
           &:hover {
             color: $white;
-             @include: white-rgba($opacity: 0.1);
+             @include white-rgba($opacity: 0.1);
           }
         }
       }
@@ -97,7 +97,7 @@
     }
 
     .selected-item {
-       @include: white-rgba($opacity: 0.1);
+       @include white-rgba($opacity: 0.1);
       font-weight: bold;
     }
 
