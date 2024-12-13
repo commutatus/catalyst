@@ -85,7 +85,7 @@ module CmAdmin
       #Helper Methods
       def display_item?(sidebar_item)
         return true if sidebar_item[:children]&.any? { |sub_item| display_item?(sub_item) }
-        return check_model_policy(sidebar_item[:path].to_s.split('_')[2..-2].join('_').classify, sidebar_item[:path].to_s.split('_')[1]) if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
+        return validate_cm_path_policy(sidebar_item[:path]) if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
         return true if sidebar_item[:display_if]&.call(current_user) || sidebar_item[:display_if].nil? && sidebar_item[:children].nil?
         false
       end
