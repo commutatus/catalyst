@@ -21,9 +21,9 @@ module CmAdmin
     end
 
     def validate_cm_path_policy(path)
-      @policy_model = CmAdmin::Model.find_by(name:path.to_s.split('_')[2..-2].join('_').classify)
+      @policy_model = CmAdmin::Model.find_by(name: path.to_s.split('_')[2..-2].join('_').classify)
       action_name = path.to_s.split('_')[1]
-      policy([:cm_admin, @policy_model&.name.constantize]).send("#{action_name}?")
+      policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
     end
 
     def action(action_name)
