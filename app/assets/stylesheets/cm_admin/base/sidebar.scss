@@ -71,7 +71,7 @@
 
       &:hover {
         color: $white;
-        background: rgba(255, 255, 255, 0.3);
+        @include: white-rgba($opacity: 0.3);
       }
 
       .menu-sub-list {
