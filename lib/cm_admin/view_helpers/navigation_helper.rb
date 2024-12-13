@@ -97,6 +97,7 @@ module CmAdmin
           'role' => 'button',
           'aria-expanded' => 'true',
           'aria-controls' => "#{(main_item[:display_name] || @policy_model&.display_name).parameterize}Collapse",
+          'data-cm-nav-id' => "##{(main_item[:display_name] || @policy_model&.display_name).parameterize}Collapse"
         }
       end
       
@@ -105,7 +106,7 @@ module CmAdmin
       
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
         sub_menu_state_class = sidebar_item[:children].any? { |sub_item| current_page?(get_route(sub_item[:path])) } ? 'show' : 'collapse'
-        content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", class: sub_menu_state_class) do
+        content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", "data-cm-nav-id": "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", class: sub_menu_state_class) do
         sub_menu
         end
       end
