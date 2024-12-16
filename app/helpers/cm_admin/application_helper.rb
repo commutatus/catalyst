@@ -20,9 +20,20 @@ module CmAdmin
       end
     end
 
-    def validate_cm_path_policy(path)
-      @policy_model = CmAdmin::Model.find_by(name: path.to_s.split('_')[2..-2].join('_').classify)
-      action_name = path.to_s.split('_')[1]
+    def validate_cm_path_policy(path_helper)
+      http_methods = [:get, :post, :patch, :delete, :put, :options]
+      cm_admin_path = cm_admin.send(path_helper)
+      http_methods.each do |method|
+        begin
+          recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
+          break if recognized_path
+        rescue ActionController::RoutingError
+          next
+        end
+      end
+      model_name = recognized_path[:controller].split('/').last.singularize.classify
+      action_name = action(recognized_path[:action])
+      @policy_model = CmAdmin::Model.find_by(name: model_name)
       policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
     end
 
