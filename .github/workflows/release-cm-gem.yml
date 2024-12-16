@@ -41,26 +41,26 @@ jobs:
           bundler-cache: true
           ruby-version: ruby
 
-      - name: Install the gem-release
-        run: gem install gem-release
+      # - name: Install the gem-release
+      #   run: gem install gem-release
 
-      - name: Bump the gem
-        run: gem bump --version ${{ github.event.inputs.bump_type }} -p
+      # - name: Bump the gem
+      #   run: gem bump --version ${{ github.event.inputs.bump_type }} -p
 
-      - name: Remove lock on bundle
-        run: bundle config set frozen false
+      # - name: Remove lock on bundle
+      #   run: bundle config set frozen false
 
-      - name: Bundle Install
-        run: bundle install
+      # - name: Bundle Install
+      #   run: bundle install
 
-      - name: Git Add files
-        run: git add Gemfile.lock
+      # - name: Git Add files
+      #   run: git add Gemfile.lock
 
-      - name: Git Commit
-        run: git commit -m "Add bundle files"
+      # - name: Git Commit
+      #   run: git commit -m "Add bundle files"
 
-      - name: Push the new version
-        run: git push origin ${{ github.ref_name }}
+      # - name: Push the new version
+      #   run: git push origin ${{ github.ref_name }}
 
   release:
     name: Release gem
@@ -94,6 +94,8 @@ jobs:
       - name: Push gem
         env:
           GEM_FILE: ${{ env.GEM_FILE }}
-          CM_GEMS_HOST: ${{ secrets.CM_GEMS_HOST }}
+          CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
+          CM_GEMS_HOST_SECRET: ${{ secrets.CM_GEMS_HOST }}
         run: |
-          gem push "$GEM_FILE" --host "$CM_GEMS_HOST"
+          echo $CM_GEMS_HOST
+          echo $CM_GEMS_HOST_SECRET
