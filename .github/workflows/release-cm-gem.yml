@@ -85,6 +85,12 @@ jobs:
       - name: Remove lock on bundle
         run: bundle config set frozen false
 
+      - name: Update Rubygems
+        run: |
+          gem install rubygems-update
+          update_rubygems
+          gem update --system
+
       - name: Build gem
         run: |
           gem build cm_admin.gemspec
