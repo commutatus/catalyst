@@ -116,7 +116,7 @@ tab :details, '' do
   row do
     cm_show_section 'Details' do
       field :status, field_type: :tag, tag_class: Item::STATUS_TAG_COLOR, display_if: -> (record) {
-        scoped_model = CmAdmin::ItemPolicy::ArchiveScope.new(Current.user, ::Item).resolve
+        scoped_model = CmAdmin::ItemPolicyArchiveScope.new(Current.user, ::Item).resolve
         return scoped_model.find_by(id: record.id).present?
       }
     end

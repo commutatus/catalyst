@@ -21,7 +21,7 @@ module Exportable
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
     if associated_klass_name.present? && params[:parent_id].present?
-      scoped_model = "CmAdmin::#{model.name}Policy::#{action_name.classify}Scope".constantize.new(Current.user, klass).resolve
+      scoped_model = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, klass).resolve
       parent_model = model
       model = CmAdmin::Model.find_by({ name: associated_klass_name })
       parent_record = fetch_ar_object(scoped_model, params[:parent_id])
