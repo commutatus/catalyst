@@ -79,14 +79,11 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.0.4
+          ruby-version: ruby
           bundler-cache: true
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
-
-      - name: Install Gem in a Box
-        run: gem install geminabox
 
       - name: Build gem
         run: |
@@ -99,5 +96,4 @@ jobs:
           GEM_FILE: ${{ env.GEM_FILE }}
           CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
         run: |
-          gem sources --add $CM_GEMS_HOST
           gem push $GEM_FILE --host $CM_GEMS_HOST
