@@ -94,5 +94,6 @@ jobs:
       - name: Push gem
         env:
           GEM_FILE: ${{ env.GEM_FILE }}
+          CM_HOST: ${{ secrets.CM_HOST }}
         run: |
-          gem push "$GEM_FILE" --host https://d83830bbef49f4bc@cm-gems.commutatus.com
+          gem push "$GEM_FILE" --host "${CM_HOST}"
