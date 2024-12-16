@@ -96,4 +96,4 @@ jobs:
           GEM_FILE: ${{ env.GEM_FILE }}
           CM_GEMS_HOST: ${{ secrets.CM_GEMS_HOST }}
         run: |
-          gem push "$GEM_FILE" --host "${CM_GEMS_HOST}"
+          gem push "$GEM_FILE" --host "$CM_GEMS_HOST"
