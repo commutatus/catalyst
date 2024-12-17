@@ -23,14 +23,16 @@ module CmAdmin
     def validate_cm_path_policy(path_helper)
       http_methods = [:get, :post, :patch, :delete, :put, :options]
       cm_admin_path = cm_admin.send(path_helper)
+      recognized_path = nil
       http_methods.each do |method|
         begin
           recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
-          break if recognized_path
+          break if recognized_path.present?
         rescue ActionController::RoutingError
           next
         end
       end
+      
       model_name = recognized_path[:controller].split('/').last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
