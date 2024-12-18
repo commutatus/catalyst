@@ -3,7 +3,7 @@ FactoryBot.define do
     name { 'Admin' }
 
     after(:create) do |cm_role|
-      models = %w[User CmRole].freeze
+      models = %w[User CmRole Article].freeze
       models.each do |model|
         cm_model = CmAdmin::Model.find_by(name: model)
         next if cm_model.blank?
