@@ -1,6 +1,6 @@
-// import * as bootstrap from "bootstrap";
-// import { initializeComponents } from "./shared_scaffolds";
-// window.bootstrap = bootstrap;
+import * as bootstrap from "bootstrap";
+import { initializeComponents } from "./initialize_components";
+window.bootstrap = bootstrap;
 
 export function handleFetchModalClick() {
   $('[data-action="fetch-modal"]').on("click", function (e) {
@@ -22,6 +22,7 @@ export function handleFetchModalClick() {
           modalContainer.children().first()
         );
         actionModal.show();
+        initializeComponents();
       },
       error: function (error) {
         console.error("Error:", error);

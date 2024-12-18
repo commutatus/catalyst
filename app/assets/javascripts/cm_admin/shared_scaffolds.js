@@ -1,7 +1,6 @@
 // This file is shared between rails 6 and 7 version
-import LocalTime from "./local-time"
-import * as bootstrap from "bootstrap";
-window.bootstrap = bootstrap;
+import { initializeComponents } from "./initialize_components";
+
 
 $(document).on(
   "keypress keyup blur",
@@ -232,60 +231,33 @@ var replaceAccordionTitle = function (element) {
 };
 
 // Custom Action modal opening.
-document.addEventListener("turbo:load", function () {
-  $('[data-action="fetch-modal"]').on("click", function (e) {
-    const actionName = $(this).attr("data-action_name");
-    const modelName = $(this).attr("data-model_name");
-    const recordId = $(this).attr("data-record_id");
-    const modalContainer = $(
-      "[data-behaviour='custom-action-modal-container']"
-    );
-    const routeMount = document.location.href.split("/")[3];
+// document.addEventListener("turbo:load", function () {
+//   $('[data-action="fetch-modal"]').on("click", function (e) {
+//     const actionName = $(this).attr("data-action_name");
+//     const modelName = $(this).attr("data-model_name");
+//     const recordId = $(this).attr("data-record_id");
+//     const modalContainer = $(
+//       "[data-behaviour='custom-action-modal-container']"
+//     );
+//     const routeMount = document.location.href.split("/")[3];
 
-    if (!actionName || !modelName || !recordId || !modalContainer) return;
-    $.ajax({
-      url: `/${routeMount}/${modelName}/${recordId}/custom_action_modal/${actionName}`,
-      method: "GET",
-      success: function (response) {
-        modalContainer.html(response);
-        const actionModal = new bootstrap.Modal(
-          modalContainer.children().first()
-        );
-        actionModal.show();
-        initializeComponents();
-      },
-      error: function (error) {
-        console.error("Error:", error);
-      },
-    });
-  });
-});
+//     if (!actionName || !modelName || !recordId || !modalContainer) return;
+//     $.ajax({
+//       url: `/${routeMount}/${modelName}/${recordId}/custom_action_modal/${actionName}`,
+//       method: "GET",
+//       success: function (response) {
+//         modalContainer.html(response);
+//         const actionModal = new bootstrap.Modal(
+//           modalContainer.children().first()
+//         );
+//         actionModal.show();
+//         initializeComponents();
+//       },
+//       error: function (error) {
+//         console.error("Error:", error);
+//       },
+//     });
+//   });
+// });
 
 
-
-export function initializeComponents() {
-  $(".select-2").select2({
-    theme: "bootstrap-5",
-  });
-  flatpickr("[data-behaviour='date-only']", {
-    dateFormat: "d-m-Y",
-  });
-  flatpickr("[data-behaviour='date-time']", {
-    enableTime: true,
-  });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
-  });
-  var el = document.getElementsByClassName("columns-list");
-  if (el[0]) {
-    Sortable.create(el[0], {
-      handle: ".dragger",
-      animation: 150,
-    });
-  }
-
-  var headerElemHeight = $(".page-top-bar").height() + 64;
-  var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
-  $(".table-wrapper").css("maxHeight", calculatedHeight);
-  LocalTime.start();
-}

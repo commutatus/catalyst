@@ -32,6 +32,12 @@ module CmAdmin
           else
             format.html { render '/cm_admin/main/' + action_name }
           end
+        elsif params[:view_type] == 'card' || @current_action.view_type == :card
+          if request.xhr?
+            format.html { render partial: "/cm_admin/#{@model.name.underscore}/card" }
+          else
+            format.html { render '/cm_admin/main/' + action_name }
+          end
         elsif request.xhr?
           format.html { render partial: '/cm_admin/main/table' }
         else
