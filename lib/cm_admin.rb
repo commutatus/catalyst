@@ -1,4 +1,4 @@
-require "zeitwerk"
+require 'zeitwerk'
 require 'slim'
 require 'cm_admin/version'
 require 'cm_admin/engine'
@@ -6,7 +6,6 @@ require 'cm_admin/model'
 require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
-
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
@@ -49,8 +48,5 @@ module CmAdmin
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
     end
-
   end
-
-  
 end

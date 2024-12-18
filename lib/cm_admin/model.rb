@@ -66,7 +66,7 @@ module CmAdmin
       end
 
       def delete_entity(entity_name)
-        CmAdmin.config.cm_admin_models.delete_if {|x| x.name == entity_name}
+        CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
       end
     end
 
@@ -229,8 +229,8 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-        scope = CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
-        policy_scope = policy.const_set "#{action.name.classify}Scope", klass
+        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
+        policy.const_set "#{action.name.classify}Scope", klass
       end
     end
   end
