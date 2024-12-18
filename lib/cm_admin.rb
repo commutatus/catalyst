@@ -1,3 +1,4 @@
+require 'zeitwerk'
 require 'slim'
 require 'cm_admin/version'
 require 'cm_admin/engine'
@@ -6,7 +7,20 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 
+ActiveSupport.on_load(:active_record) do
+  module ActiveRecord
+    class Base
+      def self.cm_admin(&block)
+        CmAdmin.initialize_model(self, &block)
+      end
+    end
+  end
+end
+
 module CmAdmin
+  # autoload :Model, 'cm_admin/model'
+  # autoload :ViewHelpers, 'cm_admin/view_helpers'
+
   class Error < StandardError; end
 
   mattr_accessor :layout, :authorized_roles
@@ -30,7 +44,7 @@ module CmAdmin
 
     def initialize_model(entity, &block)
       return unless entity.is_a?(Class)
-      return if CmAdmin::Model.find_by({ name: entity.name })
+      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
     end

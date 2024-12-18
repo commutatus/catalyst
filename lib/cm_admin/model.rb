@@ -64,6 +64,10 @@ module CmAdmin
       def find_by(search_hash)
         CmAdmin.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
       end
+
+      def delete_entity(entity_name)
+        CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+      end
     end
 
     def custom_controller_action(action_name, params)
@@ -225,7 +229,7 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-
+        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
         policy.const_set "#{action.name.classify}Scope", klass
       end
     end
