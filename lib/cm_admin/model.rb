@@ -64,6 +64,10 @@ module CmAdmin
       def find_by(search_hash)
         CmAdmin.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
       end
+
+      def delete_entity(entity_name)
+        CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+      end
     end
 
     def custom_controller_action(action_name, params)
@@ -188,12 +192,14 @@ module CmAdmin
     def define_pundit_policy(ar_model)
       if $available_actions.present?
         klass = Class.new(ApplicationPolicy) do
+          include CmAdmin::PermissionHelper
           $available_actions.each do |action|
             define_method "#{action.name}?".to_sym do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
+              return false if CmCurrent.user_permissions.empty?
 
-              Current.user.cm_role.cm_permissions.where(action_name: action.name, ar_model_name: ar_model.name).present?
+              has_access_to?(ar_model, action)
             end
           end
         end
@@ -211,7 +217,7 @@ module CmAdmin
 
           define_method :resolve do
             # action_name = Current.request_params.dig("action")
-            permission = Current.user.cm_role.cm_permissions.find_by(action_name: action.name, ar_model_name: ar_model.name)
+            permission = find_permission_by(ar_model, action)
             if permission.present? && permission.scope_name.present?
               scope.send(permission.scope_name)
             else
@@ -223,7 +229,7 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-
+        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
         policy.const_set "#{action.name.classify}Scope", klass
       end
     end

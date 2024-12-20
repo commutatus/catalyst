@@ -1,5 +1,6 @@
 // This file is shared between rails 6 and 7 version
 import LocalTime from "./local-time";
+
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
@@ -55,6 +56,11 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
+      $("#cm-drawer .select-2").select2({
+        theme: "bootstrap-5",
+        dropdownParent: "#cm-drawer",
+      });
+
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
@@ -246,4 +252,4 @@ export function initializeComponents() {
   var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
   $(".table-wrapper").css("maxHeight", calculatedHeight);
   LocalTime.start();
-  }
+}

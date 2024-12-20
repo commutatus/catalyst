@@ -6,16 +6,6 @@
     h4 = action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
-      - if has_valid_policy(@ar_object, :exportable)
-        .export-container
-          .dropdown
-            button.btn-secondary.dropdown-toggle data-bs-toggle='dropdown'
-              i.fa.fa-arrow-down
-              | Export
-            ul.dropdown-menu.export-popup
-              li
-                .popup-option.pointer data-bs-toggle='modal' data-bs-target='#exportmodal'
-                  span Export
       - if @model.importer && has_valid_policy(@ar_object, :importable)
         = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
       - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}

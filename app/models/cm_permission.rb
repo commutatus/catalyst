@@ -19,4 +19,5 @@ class CmPermission < ApplicationRecord
       CmPermission.where(action_name: 'update', ar_model_name:, cm_role_id:).first&.destroy
     end
   end
+
 end

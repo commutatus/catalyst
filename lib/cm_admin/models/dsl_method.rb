@@ -402,6 +402,17 @@ module CmAdmin
         @default_sort_column = default_column[:column]
         @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
+
+      # Configure Eager load associations for action
+      # This will help us avoid N+1 queries
+      #
+      # @example Eager load associations
+      #  eager_load_assocations [:association_name]
+      #  eager_load_assocations [:constant]
+      #
+      def eager_load_associations(associations=[])
+        @current_action.eager_load_associations = associations if @current_action
+      end
     end
   end
 end
