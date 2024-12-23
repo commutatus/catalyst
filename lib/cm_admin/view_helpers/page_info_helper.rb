@@ -41,7 +41,7 @@ module CmAdmin
         action_name = "#{custom_action.name}?".to_sym
         return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).respond_to?(action_name) && policy([:cm_admin, @model.name.classify.constantize]).send(action_name)
 
-        scoped_model = "CmAdmin::#{@model.name}Policy::#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+        scoped_model = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
         has_scoped_record = if current_action_name == 'index'
                               scoped_model.present?
                             else

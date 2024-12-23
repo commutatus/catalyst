@@ -4,9 +4,14 @@
 .cm-index-page.cm-page-container
   .sticky-container.page-top-bar
     == render 'cm_admin/main/top_navbar'
-    - if @model.filters.present? && @action.partial.nil?
+    - if (@model.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
       .cm-index-page__filters
         == render partial: 'cm_admin/main/filters', locals: { filters: @model.filters }
+        - if has_valid_policy(@ar_object, :export)
+          .export-container
+            button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModal"
+              i.fa-regular.fa-file-export.me-1
+              | Export
   .cm-index-page__table-container
     - if @action.partial
       == render @action.partial
