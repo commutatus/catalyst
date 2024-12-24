@@ -1,5 +1,5 @@
 .kanban-container
-  - column_names = @ar_object.data.keys
+  - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
   = hidden_field_tag :kanban_column_names, column_names
   - column_names.each do |column_name|
     .kanban-list class="#{column_name}"
@@ -11,7 +11,7 @@
                 
 .pagination-bar.kanban-pagination
   .btn.btn-primary.kanban-show-more data-page=1 Show more
-= render partial: 'cm_admin/main/show_as_drawer'
+/ = render partial: 'cm_admin/main/show_as_drawer'
 
 = export_modal(@model)
 = manage_column_pop_up(@model)

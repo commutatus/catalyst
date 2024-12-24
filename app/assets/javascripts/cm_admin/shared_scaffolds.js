@@ -1,5 +1,6 @@
 // This file is shared between rails 6 and 7 version
-import LocalTime from "./local-time";
+import { initializeComponents } from "./initialize_components";
+
 
 $(document).on(
   "keypress keyup blur",
@@ -41,11 +42,13 @@ $(document).on("mouseleave", ".row-action-cell", function () {
 });
 
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
+  e.preventDefault();
   const drawerFetchUrl = $(this).attr("data-drawer-fetch-url");
   const drawerContainer = $("[data-behaviour='cm-drawer-container']");
 
   if (!drawerFetchUrl || !drawerContainer) return;
 
+  
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",
@@ -64,7 +67,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
-      console.error("Error:", error);
+      console.log("Error:", error);
     },
   });
 });
@@ -227,29 +230,4 @@ var replaceAccordionTitle = function (element) {
   initializeComponents();
 };
 
-export function initializeComponents() {
-  $(".select-2").select2({
-    theme: "bootstrap-5",
-  });
-  flatpickr("[data-behaviour='date-only']", {
-    dateFormat: "d-m-Y",
-  });
-  flatpickr("[data-behaviour='date-time']", {
-    enableTime: true,
-  });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
-  });
-  var el = document.getElementsByClassName("columns-list");
-  if (el[0]) {
-    Sortable.create(el[0], {
-      handle: ".dragger",
-      animation: 150,
-    });
-  }
 
-  var headerElemHeight = $(".page-top-bar").height() + 64;
-  var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
-  $(".table-wrapper").css("maxHeight", calculatedHeight);
-  LocalTime.start();
-}
