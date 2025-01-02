@@ -62,7 +62,7 @@ module CmAdmin
             content_tag(:a, path) do
               content_tag(:div, class: "menu-item #{current_path}") do
                 content_tag(:span, class: 'menu-icon') { tag.i(class: main_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
-                  content_tag(:span, main_item[:display_name] || @policy_model&.formatted_name) + content_tag(:span) +
+                  content_tag(:span, main_item[:display_name] || @policy_model&.formatted_name.pluralize) + content_tag(:span) +
                   (main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe)
               end +
                 generate_sub_menu(main_item)
@@ -74,7 +74,7 @@ module CmAdmin
               content_tag(:a, href: get_route(item[:path]), class: 'visible') do
                 content_tag(:div, class: 'result-item') do
                   content_tag(:span) { tag.i(class: item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
-                    content_tag(:span, item[:display_name] || @policy_model&.formatted_name)
+                    content_tag(:span, item[:display_name] || @policy_model&.formatted_name.pluralize)
                 end
               end
             end
@@ -107,7 +107,7 @@ module CmAdmin
 
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
         sub_menu_state_class = sidebar_item[:children].any? { |sub_item| get_route(sub_item[:path]).present? && request.path.include?(get_route(sub_item[:path])) } ? 'show' : 'collapse'
-        content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", "data-cm-nav-id": "#{(sidebar_item[:display_name] || @policy_model&.formatted_name).parameterize}Collapse", class: sub_menu_state_class) do
+        content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name.pluralize).parameterize}Collapse", "data-cm-nav-id": "#{(sidebar_item[:display_name] || @policy_model&.formatted_name.pluralize).parameterize}Collapse", class: sub_menu_state_class) do
           sub_menu
         end
       end
@@ -120,7 +120,7 @@ module CmAdmin
         content_tag(:a, href: get_route(sub_item[:path])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path}") do
             content_tag(:span, class: 'menu-icon') { tag.i(class: sub_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
-              content_tag(:span, sub_item[:display_name] || @policy_model&.formatted_name)
+              content_tag(:span, sub_item[:display_name] || @policy_model&.formatted_name.pluralize)
           end
         end
       end
