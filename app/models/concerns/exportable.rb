@@ -69,7 +69,7 @@ module Exportable
         record_hash[column.field_name] = if column.field_type == :custom
                                            send(column.helper_method, record, column.field_name).to_s
                                           elsif column.field_type == :enum
-                                            record.send(column.field_name).to_s.humanize
+                                            record.send(column.field_name).to_s.titleize
                                           else
                                            record.send(column.field_name).to_s
                                          end
