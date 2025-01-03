@@ -1,4 +1,5 @@
 import * as bootstrap from "bootstrap";
+import { initializeComponents } from "./initialize_components";
 window.bootstrap = bootstrap;
 
 export function handleFetchModalClick() {
@@ -21,6 +22,7 @@ export function handleFetchModalClick() {
           modalContainer.children().first()
         );
         actionModal.show();
+        initializeComponents();
       },
       error: function (error) {
         console.error("Error:", error);

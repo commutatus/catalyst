@@ -15,16 +15,24 @@ module CmAdmin
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
-      @ar_object = if %w[table card].include?(params[:view_type]) || %i[table card].include?(@current_action.view_type)
-                     filter_by(params, records, filter_params: @model.filter_params(params))
-                   elsif (request.xhr? && params[:view_type] == 'kanban') || @current_action.view_type == :kanban
+      @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
       respond_to do |format|
-        if request.xhr? && (params[:view_type] == 'kanban' || @current_action.view_type == :kanban)
-          format.json { render json: @ar_object }
+        if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
+          if request.xhr?
+            format.json { render json: @ar_object }
+          else
+            format.html { render '/cm_admin/main/' + action_name }
+          end
+        elsif params[:view_type] == 'card' || @current_action.view_type == :card
+          if request.xhr?
+            format.html { render partial: "/cm_admin/#{@model.name.underscore}/card" }
+          else
+            format.html { render '/cm_admin/main/' + action_name }
+          end
         elsif request.xhr?
           format.html { render partial: '/cm_admin/main/table' }
         else
@@ -224,10 +232,18 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
-      action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
-      drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
-      @ar_object = @model.ar_model.new
-      render partial: 'layouts/drawer', locals: { drawer_title:, from_field_id: params[:from_field_id] }
+      if params[:action_name] == 'show'
+        @action = CmAdmin::Models::Action.find_by(@model, name: 'show')
+        scoped_model = "CmAdmin::#{@model.name}Policy::ShowScope".constantize.new(Current.user, @model.name.constantize).resolve
+        @ar_object = fetch_ar_object(scoped_model, params[:ar_object_id])
+        @alerts = @model.alerts
+        render partial: 'layouts/drawer_show'
+      else
+        action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
+        drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
+        @ar_object = @model.ar_model.new
+        render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
+      end
     end
 
     def get_nested_table_fields(fields)
