@@ -162,13 +162,13 @@ module CmAdmin
       def show_attachment_value(ar_object, field)
         if ar_object.send(field.field_name).attached?
           if has_one_image_attached?(ar_object, field)
-            content_tag :a, href: ar_object.send(field.field_name).url do
+            content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do 
               ar_object.send(field.field_name).filename.to_s
             end
           elsif has_many_image_attached?(ar_object, field)
             ar_object.send(field.field_name).map do |asset|
               content_tag(:div) do
-                content_tag :a, href: asset.url do
+                content_tag :a, href: asset.url, target: '_blank' do
                   asset.filename.to_s
                 end
               end
