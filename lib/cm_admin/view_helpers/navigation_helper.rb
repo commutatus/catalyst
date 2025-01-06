@@ -56,7 +56,8 @@ module CmAdmin
           next unless should_display_item?(main_item)
 
           path = main_item[:children].present? ? collapse_path(main_item) : { href: get_route(main_item[:path]) }
-          current_path = get_route(main_item[:path]).present? && request.path.include?(get_route(main_item[:path])) ? 'selected-item' : ''
+          recognized_path = main_item[:path].present? && main_item[:path].start_with?('cm_') ? cm_recognize_path(main_item[:path]) : {}
+          current_path = get_route(main_item[:path]).present? && request.params.dig(:tab_id) == (recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_") ? 'selected-item' : ''
 
           if navigation_type == 'sidebar'
             content_tag(:a, path) do
@@ -106,7 +107,9 @@ module CmAdmin
         return ''.html_safe unless sidebar_item[:children].present?
 
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
-        sub_menu_state_class = sidebar_item[:children].any? { |sub_item| get_route(sub_item[:path]).present? && request.path.include?(get_route(sub_item[:path])) } ? 'show' : 'collapse'
+        sub_menu_state_class = sidebar_item[:children].any? { |sub_item| 
+        recognized_path = sub_item[:path].present? && sub_item[:path].start_with?('cm_') ? cm_recognize_path(sub_item[:path]) : {}
+        get_route(sub_item[:path]).present? && request.params.dig(:tab_id) == ((recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")) } ? 'show' : 'collapse'
         content_tag(:div, id: "#{(sidebar_item[:display_name] || @policy_model&.formatted_name.pluralize).parameterize}Collapse", "data-cm-nav-id": "#{(sidebar_item[:display_name] || @policy_model&.formatted_name.pluralize).parameterize}Collapse", class: sub_menu_state_class) do
           sub_menu
         end
@@ -115,7 +118,8 @@ module CmAdmin
       def sub_menu_link(sub_item)
         return unless should_display_item?(sub_item)
 
-        current_path = get_route(sub_item[:path]).present? && request.path.include?(get_route(sub_item[:path])) ? 'selected-item' : ''
+        recognized_path = sub_item[:path].present? && sub_item[:path].start_with?('cm_') ? cm_recognize_path(sub_item[:path]) : {}
+        current_path = get_route(sub_item[:path]).present? && request.params.dig(:tab_id) == ((recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")) ? 'selected-item' : ''
 
         content_tag(:a, href: get_route(sub_item[:path])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path}") do
@@ -128,7 +132,10 @@ module CmAdmin
       def get_route(path)
         return '' unless path.present?
 
-        return cm_admin.send(path.to_sym) if path.start_with?('cm_')
+        recognized_path = path.start_with?('cm_') ? cm_recognize_path(path) : {}
+
+
+        return cm_admin.send(path.to_sym) + "?tab_id=#{(recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")}" if path.start_with?('cm_')
         return send(path.to_sym) if Rails.application.routes.url_helpers.method_defined?(path.to_sym)
 
         path
