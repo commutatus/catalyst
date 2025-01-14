@@ -386,7 +386,7 @@ module CmAdmin
       group_record_count = final_data.group(params[:kanban_column_name] || @current_action.kanban_attr[:column_name]).count
       per_page = params[:per_page] || 20
       page = params[:page] || 1
-      max_page = (group_record_count.values.max.to_i / per_page.to_f).ceil
+      max_page = (group_record_count.reject{ |k,v| k.nil? }.values.max.to_i / per_page.to_f).ceil
       filtered_result.paging['next_page'] = (page.to_i < max_page)
       filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
