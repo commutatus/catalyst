@@ -402,7 +402,7 @@ module CmAdmin
         next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
         _, records = pagy(final_data.send(column), items: per_page.to_i)
-        filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records }
+        filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records, column_name: column }
       end
       filtered_result
     end
