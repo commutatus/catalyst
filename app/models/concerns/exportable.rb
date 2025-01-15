@@ -67,11 +67,11 @@ module Exportable
 
         column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
         record_hash[column.field_name] = if column.field_type == :custom
-                                           send(column.helper_method, record, column.field_name).to_s
+                                            column.export_method.present? ? record.send(column.export_method) : send(column.helper_method, record, column.field_name).to_s
                                           elsif column.field_type == :enum
-                                            record.send(column.field_name).to_s.titleize
+                                            record.send(column.export_method || column.field_name).to_s.titleize
                                           else
-                                           record.send(column.field_name).to_s
+                                            record.send(column.export_method || column.field_name).to_s
                                          end
       end
       records_arr << record_hash
