@@ -1,5 +1,5 @@
 $(document).on("turbo:load", function() {
-  $(document).on('click', '.kanban-show-more', function(e) {
+  $(document).on('click', "[data-action='kanban-show-more']", function(e) {
     e.preventDefault();
     var page = $(this).data('page') + 1
     var query_string = window.location.search
@@ -12,11 +12,11 @@ $(document).on("turbo:load", function() {
       },
       success: function (data) {
         apply_response_to_board(data.table.data);
-        $('.kanban-show-more').data('page', page)
+        $("[data-action='kanban-show-more']").data('page', page)
         if (data.table.paging.next_page == false) {
-          $('.kanban-show-more').addClass('disabled')
+          $("[data-action='kanban-show-more']").addClass('disabled')
         }
-        $('.kanban-show-more').data('page', page)
+        $("[data-action='kanban-show-more']").data('page', page)
       },
       error: function (jqxhr, textStatus, errorThrown) {
         alert("Something went wrong. Please try again later.\n" + errorThrown);
@@ -26,7 +26,7 @@ $(document).on("turbo:load", function() {
 
   function apply_response_to_board(json_data) {
     $.each(json_data, function(key, value) {
-      $('.' + key + ' .cards').append(value)
+      $('.' + key + " [data-section='kanban-cards']").append(value)
     });
   }
 });
