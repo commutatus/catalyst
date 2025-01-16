@@ -191,6 +191,7 @@ module CmAdmin
       # @param header [String] the header of field
       # @param format [String] the format of field for date field
       # @param helper_method [Symbol] the helper method for field, should be defined in custom_helper.rb file, will take two arguments, +record+ and +field_name+
+      # @param export_method [Symbol] the export method for field, should be defined in model, will take no arguments
       # @param height [Integer] the height of field for image field
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field
