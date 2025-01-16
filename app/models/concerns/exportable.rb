@@ -68,7 +68,11 @@ module Exportable
         column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
         record_hash[column.field_name] = case column.field_type
                                          when :custom
-                                           column.export_method.present? ? record.send(column.export_method) : send(column.helper_method, record, column.field_name).to_s
+                                           if column.export_method.present?
+                                             record.send(column.export_method)
+                                           else
+                                             send(column.helper_method, record, column.field_name).to_s
+                                           end
                                          when :enum
                                            record.send(column.export_method || column.field_name).to_s.titleize
                                          else
