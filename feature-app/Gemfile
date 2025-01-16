@@ -45,5 +45,6 @@ group :test do
   gem 'selenium-webdriver'
 end
 
+gem 'appraisal'
 gem 'jwt'
 gem 'slim'
