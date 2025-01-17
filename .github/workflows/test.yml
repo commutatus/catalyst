@@ -34,8 +34,9 @@ jobs:
         working-directory: feature-app
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle install
-        run: bundle exec appraisal install
+        run: |
+          bundle install
+          bundle exec appraisal install
 
       - name: Set up database
         working-directory: feature-app
