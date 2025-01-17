@@ -7,6 +7,10 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[skip-tests]')"
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        rails-version: [7.1, 7.2, 8.0]
+
     services:
       postgres:
         image: postgres:17
@@ -28,10 +32,15 @@ jobs:
 
       - name: Install dependencies
         working-directory: feature-app
+        env:
+          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: bundle install
+        run: bundle exec appraisal install
 
       - name: Set up database
         working-directory: feature-app
+        env:
+          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
           RAILS_ENV=test bundle exec rails db:create
@@ -39,8 +48,12 @@ jobs:
 
       - name: Precompile assets
         working-directory: feature-app
+        env:
+          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: RAILS_ENV=test bundle exec rails assets:precompile
 
       - name: Run RSpec tests
         working-directory: feature-app
-        run: bundle exec rspec
+        env:
+          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
