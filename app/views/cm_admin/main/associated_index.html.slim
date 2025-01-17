@@ -1,3 +1,6 @@
 .cm-index-page.associated-index
   .cm-index-page__table-container
-    == render partial: 'cm_admin/main/associated_table'
+    - if params[:view_type] == 'card' || @current_action.view_type == :card
+      == render "cm_admin/#{@model.name.underscore}/associated_card"
+    - else
+      == render partial: 'cm_admin/main/associated_table'
