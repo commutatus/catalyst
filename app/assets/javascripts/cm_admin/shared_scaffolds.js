@@ -72,6 +72,11 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
+// Select2 focus on open
+$(document).on("select2:open", () => {
+  document.querySelector(".select2-search__field").focus();
+});
+
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
