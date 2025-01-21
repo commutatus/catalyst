@@ -66,7 +66,7 @@ module Exportable
         break unless available_fields.map(&:field_name).include?(column_name.to_sym)
 
         column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
-        record_hash[column.field_name] = case column.field_type                                      
+        record_hash[column.field_name] = case column.field_type
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
                                          else
