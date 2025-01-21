@@ -21,6 +21,7 @@ module CmAdmin
         self.height = 50 if self.field_type == :image && self.height.nil?
         self.width = 50 if self.field_type == :image && self.width.nil?
         self.display_if = lambda { |arg| return true } if self.display_if.nil?
+        self.export_method = self.field_name if self.export_method.nil?
 
         validation_for_association
       end
