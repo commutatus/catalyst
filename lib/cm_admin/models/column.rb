@@ -6,8 +6,8 @@ module CmAdmin
       include Utils::Associations
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
-      :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
-      :display_if, :association_name, :association_type, :viewable, :custom_link
+                    :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
+                    :display_if, :association_name, :association_type, :viewable, :custom_link, :export_method
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -21,6 +21,7 @@ module CmAdmin
         self.height = 50 if self.field_type == :image && self.height.nil?
         self.width = 50 if self.field_type == :image && self.width.nil?
         self.display_if = lambda { |arg| return true } if self.display_if.nil?
+        self.export_method = self.field_name if export_method.nil?
 
         validation_for_association
       end
