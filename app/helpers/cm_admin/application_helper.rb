@@ -36,13 +36,13 @@ module CmAdmin
 
     def validate_cm_path_policy(path_helper)
       recognized_path= cm_recognize_path(path_helper)
-      
+
       model_name = recognized_path[:controller].split('/').last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
       policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
     end
-    
+
 
     def action(action_name)
       case action_name.to_sym
@@ -105,6 +105,23 @@ module CmAdmin
 
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
+    end
+
+    def profile_picture_association(ar_object)
+      association = ar_object.class.reflect_on_all_attachments.find do |reflection|
+        reflection.macro == :has_one_attached && reflection.name.to_s.include?("#{ar_object.class.name.downcase}_profile")
+      end
+
+      return nil unless association
+
+      attachment = ar_object.try(association.name)
+      attachment&.content_type&.start_with?('image') ? attachment : nil
+    end
+
+    def profile_picture_url(attachment)
+      return nil unless attachment&.attached?
+
+      url_for(attachment)
     end
   end
 end
