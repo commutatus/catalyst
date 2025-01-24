@@ -1,12 +1,15 @@
-import LocalTime from "./local-time"
+import LocalTime from "./local-time";
 import * as bootstrap from "bootstrap";
 window.bootstrap = bootstrap;
 
-
-export function initializeComponents() {
-  $(".select-2").select2({
+export function initializeComponents(select2Parent = null) {
+  let select2Options = {
     theme: "bootstrap-5",
-  });
+  };
+  if (select2Parent) {
+    select2Options.dropdownParent = select2Parent;
+  }
+  $(".select-2").select2(select2Options);
   flatpickr("[data-behaviour='date-only']", {
     dateFormat: "d-m-Y",
   });
