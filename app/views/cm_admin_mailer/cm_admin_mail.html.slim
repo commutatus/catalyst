@@ -1,0 +1,24 @@
+table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0 24px; border-collapse: separate;"
+  tr
+    td colspan="3" style="text-align: center;"
+      img src="#{Rails.configuration.x.project_settings.logo_url}" alt="logo" style="height: auto; width: 50px;"
+  tr style="width: fit-content;"
+    td
+      div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
+        h4 style="margin: 0; font-size: 20px; color: #000;" Hello,
+        = raw(@body)
+        - if @button_link.present? && @button_link.present?
+          table width="100%" border="0" cellspacing="0" cellpadding="0"
+            tr 
+              td align='center'
+                div style="border: none; background: #6D0094; padding: 16px 32px; width: fit-content; border-radius: 5px;"
+                  a style="text-decoration: none; color: #fff;" href="#{@button_link}"
+                    = @button_text
+        div
+          p style="margin: 0; color: #000; font-size: 14px;"
+            strong Best Regards,
+          p style="margin: 0; color: #000; font-size: 14px;"
+            strong = Rails.configuration.x.project_settings.name
+  tr
+    td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
+      = "© #{Time.current.year} #{Rails.configuration.x.project_settings.name}"

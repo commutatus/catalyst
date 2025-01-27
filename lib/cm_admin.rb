@@ -44,9 +44,14 @@ module CmAdmin
 
     def initialize_model(entity, &block)
       return unless entity.is_a?(Class)
+
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
+    end
+
+    def send_email(to, subject, body, button_text = nil, button_link = nil)
+      SendCmAdminEmailJob.perform_later(to, subject, body, button_text, button_link)
     end
   end
 end
