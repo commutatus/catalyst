@@ -46,6 +46,24 @@ module Exportable
     klass.available_fields[action_name].select(&:exportable)
   end
 
+  class_methods do
+    def email_html_body(model, expires_at)
+      <<~HTML
+        <p style="color: #333333; font-weight: 700; font-size: 16px; line-height: 36px; margin: 0; margin-bottom: 16px;">
+          #{model} Export is ready
+        </p>
+        <div style="margin-bottom: 40px;">
+          <p>
+            The download link will expire at <strong>#{expires_at.strftime("%H:%M:%S")} UTC</strong> on <strong>#{expires_at.strftime("%d %B %Y")}.</strong>
+          </p>
+          <p>
+            Make sure to save the file before the link expires.
+          </p>
+        </div>
+      HTML
+    end
+  end
+
   private
 
   def fetch_ar_object(model_object, id)
