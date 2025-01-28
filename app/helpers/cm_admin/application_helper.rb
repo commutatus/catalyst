@@ -106,22 +106,5 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
-
-    def profile_picture_association(ar_object)
-      association = ar_object.class.reflect_on_all_attachments.find do |reflection|
-        reflection.macro == :has_one_attached && reflection.name.to_s.include?("#{ar_object.class.name.downcase}_profile")
-      end
-
-      return nil unless association
-
-      attachment = ar_object.try(association.name)
-      attachment&.content_type&.start_with?('image') ? attachment : nil
-    end
-
-    def profile_picture_url(attachment)
-      return nil unless attachment&.attached?
-
-      url_for(attachment)
-    end
   end
 end
