@@ -1,12 +1,13 @@
 // This file is shared between rails 6 and 7 version
 import { initializeComponents } from "./initialize_components";
 
+
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
   function (e) {
     var charCode = e.which ? e.which : e.keyCode;
-    if (charCode > 31 && charCode != 46 && (charCode < 48 || charCode > 57))
+    if (charCode > 31 && charCode != 46 && charCode != 45 && (charCode < 48 || charCode > 57))
       return false;
     return true;
   }
@@ -19,9 +20,9 @@ $(document).on(
     $(this).val(
       $(this)
         .val()
-        .replace(/[^\d].+/, "")
+        .replace(/[^\d].-+/, "")
     );
-    if (event.which < 48 || event.which > 57) {
+    if ((event.which < 48 || event.which > 57) && (event.which != 45)) {
       event.preventDefault();
     }
   }
@@ -47,6 +48,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
 
   if (!drawerFetchUrl || !drawerContainer) return;
 
+  
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",
@@ -68,11 +70,6 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       console.log("Error:", error);
     },
   });
-});
-
-// Select2 focus on open
-$(document).on("select2:open", () => {
-  document.querySelector(".select2-search__field").focus();
 });
 
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
@@ -230,6 +227,7 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
-  initializeComponents(dropdownParent);
+  initializeComponents();
 };
+
+
