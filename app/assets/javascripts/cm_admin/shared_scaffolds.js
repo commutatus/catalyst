@@ -240,7 +240,8 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  initializeComponents();
+  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
+  initializeComponents(dropdownParent);
 };
 
 
