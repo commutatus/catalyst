@@ -13,7 +13,8 @@ html
       script
         | window.dataLayer = window.dataLayer || [];
         | dataLayer.push({
-        |   'projectName': "#{project_name_with_env}"
+        |   'projectName': "#{project_name_with_env}",
+        |   'userId': "#{current_user&.id}"
         | });
     title
       = project_name_with_env

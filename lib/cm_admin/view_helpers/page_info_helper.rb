@@ -167,7 +167,9 @@ module CmAdmin
 
       def user_full_name
         return false unless current_user
+
         return current_user.full_name if defined?(current_user.full_name)
+
         current_user.email.split('@').first
       end
 

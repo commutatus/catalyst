@@ -131,19 +131,20 @@ module CmAdmin
       # @param layout [String] the layout of tab
       # @param partial [String] the partial path of tab
       # @param display_if [Proc] A lambda that takes the current object and return true or false
+      # @param view_type [Symbol] view type of page +:table+ or +:card+
       #
       # @example Creating a tab
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index' do
       #     column :message
       #   end
-      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, &block)
+      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, view_type: nil, &block)
         if custom_action.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
         else
           action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ':id/' + custom_action,
                                                layout_type:, layout:, partial:, child_records: associated_model,
-                                               action_type: :custom, display_type: :page, model_name: name)
+                                               action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, &block)
@@ -191,6 +192,7 @@ module CmAdmin
       # @param header [String] the header of field
       # @param format [String] the format of field for date field
       # @param helper_method [Symbol] the helper method for field, should be defined in custom_helper.rb file, will take two arguments, +record+ and +field_name+
+      # @param export_method [Symbol] the export method for field, should be defined in model, will take no arguments
       # @param height [Integer] the height of field for image field
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field

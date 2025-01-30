@@ -1,7 +1,6 @@
 // This file is shared between rails 6 and 7 version
 import { initializeComponents } from "./initialize_components";
 
-
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
@@ -48,7 +47,6 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
 
   if (!drawerFetchUrl || !drawerContainer) return;
 
-  
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",
@@ -70,6 +68,11 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       console.log("Error:", error);
     },
   });
+});
+
+// Select2 focus on open
+$(document).on("select2:open", () => {
+  document.querySelector(".select2-search__field").focus();
 });
 
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
@@ -227,7 +230,6 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  initializeComponents();
+  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
+  initializeComponents(dropdownParent);
 };
-
-

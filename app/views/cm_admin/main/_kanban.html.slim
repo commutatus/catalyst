@@ -6,11 +6,11 @@
       .kanban-list__header
           p = column_name.to_s.titleize
           p.counter = @ar_object.column_count[column_name].to_i
-      .cards 
+      .cards data-section='kanban-cards'
         = @ar_object.data[column_name]
                 
 .pagination-bar.kanban-pagination
-  .btn.btn-primary.kanban-show-more data-page=1 Show more
+  .btn.btn-primary.kanban-show-more data-action='kanban-show-more' data-page=1 Show more
 / = render partial: 'cm_admin/main/show_as_drawer'
 
 = export_modal(@model)

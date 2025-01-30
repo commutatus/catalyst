@@ -46,6 +46,24 @@ module Exportable
     klass.available_fields[action_name].select(&:exportable)
   end
 
+  class_methods do
+    def email_html_body(model, expires_at)
+      <<~HTML
+        <p style="color: #333333; font-weight: 700; font-size: 16px; line-height: 36px; margin: 0; margin-bottom: 16px;">
+          #{model} Export is ready
+        </p>
+        <div style="margin-bottom: 40px;">
+          <p>
+            The download link will expire at <strong>#{expires_at.strftime("%H:%M:%S")} UTC</strong> on <strong>#{expires_at.strftime("%d %B %Y")}.</strong>
+          </p>
+          <p>
+            Make sure to save the file before the link expires.
+          </p>
+        </div>
+      HTML
+    end
+  end
+
   private
 
   def fetch_ar_object(model_object, id)
@@ -58,7 +76,7 @@ module Exportable
     deserialized_columns = CmAdmin::Utils.deserialize_csv_columns(selected_column_names, :as_json_params)
     main_model = parent_model || model
     available_fields = main_model.available_fields[action_name.to_sym]
-    # This includes isn't recursve, a full solution should be recursive
+    # This includes isn't recursive, a full solution should be recursive
     records_arr = []
     records.includes(deserialized_columns[:include].keys).find_each do |record|
       record_hash = record.as_json({ only: selected_column_names.map(&:to_sym) })
@@ -66,12 +84,11 @@ module Exportable
         break unless available_fields.map(&:field_name).include?(column_name.to_sym)
 
         column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
-        record_hash[column.field_name] = if column.field_type == :custom
-                                           send(column.helper_method, record, column.field_name).to_s
-                                          elsif column.field_type == :enum
-                                            record.send(column.field_name).to_s.titleize
-                                          else
-                                           record.send(column.field_name).to_s
+        record_hash[column.field_name] = case column.field_type
+                                         when :enum
+                                           record.send(column.export_method).to_s.titleize
+                                         else
+                                           record.send(column.export_method).to_s
                                          end
       end
       records_arr << record_hash
