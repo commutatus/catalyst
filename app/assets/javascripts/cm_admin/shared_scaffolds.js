@@ -70,9 +70,17 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
-// Select2 focus on open
-$(document).on("select2:open", () => {
-  document.querySelector(".select2-search__field").focus();
+// Select2 search input focus on open
+$(document).on("select2:open", function () {
+  // Find the search input inside the Select2 dropdown and focus it
+  setTimeout(() => {
+    const searchInput = document.querySelector(
+      ".select2-container--open .select2-search__field"
+    );
+    if (searchInput) {
+      searchInput.focus();
+    }
+  }, 100);
 });
 
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
