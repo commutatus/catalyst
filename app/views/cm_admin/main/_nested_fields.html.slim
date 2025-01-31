@@ -1,8 +1,8 @@
 - if nested_table_field.display_type == :table
   tr.nested-fields
     - if nested_table_field.is_positionable.call(f.object)
-      td data-behaviour='action-icons' class='drag-handle '
-        i class='fa-solid fa-grip-dots-vertical pointer'
+      td data-behaviour='action-icons' class='drag-handle pointer'
+        i class='fa-solid fa-grip-dots-vertical'
         = f.hidden_field :position, class: 'hidden-position'
     - if nested_table_field.is_deletable.call(f.object)
       td.item-delete-cell data-behaviour='action-icons'
