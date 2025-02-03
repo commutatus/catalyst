@@ -1,4 +1,4 @@
-name: [Deprecated] Bump Gem
+name: (Deprecated) Bump Gem
 
 on:
   workflow_dispatch:
