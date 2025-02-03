@@ -26,7 +26,12 @@ export function initializeComponents(select2Parent = null) {
       animation: 150,
     });
   }
-
+  $("select").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      dropdownParent: $(this).parent(),
+    });
+  });
   var headerElemHeight = $(".page-top-bar").height() + 64;
   var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
   $(".table-wrapper").css("maxHeight", calculatedHeight);
