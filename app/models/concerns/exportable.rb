@@ -1,5 +1,9 @@
 module Exportable
   extend ActiveSupport::Concern
+  include ActionView::Helpers::DateHelper
+  include ActionView::Helpers::SanitizeHelper
+  include CmAdmin::ViewHelpers
+  
 
   def attach_export_file
     file_path = generate_excel
@@ -87,6 +91,8 @@ module Exportable
         record_hash[column.field_name] = case column.field_type
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
+                                         when :datetime || :date
+                                          strip_tags(show_field_value(record, column))
                                          else
                                            record.send(column.export_method).to_s
                                          end
