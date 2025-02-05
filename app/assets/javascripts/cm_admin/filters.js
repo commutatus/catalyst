@@ -19,7 +19,7 @@ var CmFilter = {
           $(dropdownElements[i]).css("display", "none");
         }
       }
-    }else{
+    } else {
       var dropdownElements = element
         .parents(":nth(1)")
         .find(".list-area")
