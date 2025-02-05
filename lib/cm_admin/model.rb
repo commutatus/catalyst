@@ -52,7 +52,7 @@ module CmAdmin
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
       @sort_columns ||= []
       default_sort_columns
-      @default_sort_direction ||= 'desc'
+      @default_sort_direction ||= 'asc'
       @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
@@ -123,10 +123,11 @@ module CmAdmin
     end
 
     def default_sort_columns
-      %i[created_at updated_at].each do |column|
-        @sort_columns << { column: column.to_s, display_name: column.to_s.humanize } if @ar_model.column_names.include?(column.to_s)
+      if @sort_columns.empty?
+        %i[created_at updated_at].each do |column|
+          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize } if @ar_model.column_names.include?(column.to_s)
+        end
       end
-
       @default_sort_column = @sort_columns.first[:column] unless @sort_columns.empty?
     end
 
