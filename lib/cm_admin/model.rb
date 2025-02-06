@@ -123,12 +123,10 @@ module CmAdmin
     end
 
     def default_sort_columns
-      if @sort_columns.empty?
         %i[created_at updated_at].each do |column|
           @sort_columns << { column: column.to_s, display_name: column.to_s.humanize } if @ar_model.column_names.include?(column.to_s)
         end
-      end
-      @default_sort_column = @sort_columns.first[:column] unless @sort_columns.empty?
+        @default_sort_column = @sort_columns.first[:column]
     end
 
     def permit_additional_fields(fields = [])
