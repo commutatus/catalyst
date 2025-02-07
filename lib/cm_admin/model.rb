@@ -51,6 +51,7 @@ module CmAdmin
       @filters ||= []
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
       @sort_columns ||= []
+      default_sort_columns
       @default_sort_direction ||= 'asc'
       @alerts = []
       instance_eval(&block) if block_given?
@@ -119,6 +120,13 @@ module CmAdmin
 
     def set_display_name(name)
       @display_name = name
+    end
+
+    def default_sort_columns
+        %i[created_at updated_at].each do |column|
+          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize } if @ar_model.column_names.include?(column.to_s)
+        end
+        @default_sort_column = @sort_columns.first[:column]
     end
 
     def permit_additional_fields(fields = [])

@@ -397,7 +397,10 @@ module CmAdmin
           column.key?(:default) || column.key?(:default_direction)
         end
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
-        return if default_column.blank?
+        if default_column.blank?
+          @default_sort_column = nil
+          return
+        end
 
         default_column = default_column.first
 
