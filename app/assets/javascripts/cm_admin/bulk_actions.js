@@ -5,12 +5,12 @@ function toggleBulkActionSection() {
 
 function setSelectedIds() {
   const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
-    .map(function() {
+    .map(function () {
       return $(this).data('ar-object-id');
     }).get();
 
   const url = new URL(window.location.href);
-  
+
   if (selectedIds.length > 0) {
     url.searchParams.set('selected_ids', selectedIds.join(','));
     $('[data-section="bulk-action"]').removeClass('hidden');
@@ -18,15 +18,15 @@ function setSelectedIds() {
     url.searchParams.delete('selected_ids');
     $('[data-section="bulk-action"]').addClass('hidden');
   }
-  
+
   window.history.pushState({}, '', url.toString());
   updateBulkActionForm(selectedIds);
 }
 
 function updateBulkActionForm(selectedIds) {
   const bulkActionForm = '[data-section="bulk-action"] form';
-  
-  $(bulkActionForm).each(function() {
+
+  $(bulkActionForm).each(function () {
     let input = $(this).find('[name="selected_ids"]');
     if (input.length === 0) {
       input = $('<input>').attr({ type: 'hidden', name: 'selected_ids' }).appendTo(this);
@@ -57,19 +57,19 @@ export function checkSelectedIds() {
   setSelectedIds();
 }
 
-$(document).ready(function() {
+$(document).ready(function () {
   checkSelectedIds();
 });
 
-$(document).on('click', '[data-behaviour="bulk-action-checkbox"], [data-behaviour="bulk-action-select-all"]', function() {
+$(document).on('click', '[data-behaviour="bulk-action-checkbox"], [data-behaviour="bulk-action-select-all"]', function () {
   setSelectedIds();
 });
 
-$(document).on('change', '[data-behaviour="bulk-action-checkbox"], [data-behaviour="bulk-action-select-all"]', function() {
+$(document).on('change', '[data-behaviour="bulk-action-checkbox"], [data-behaviour="bulk-action-select-all"]', function () {
   setSelectedIds();
 });
 
-$(document).on('click', '[data-behaviour="bulk-action-select-all"]', function() {
+$(document).on('click', '[data-behaviour="bulk-action-select-all"]', function () {
   const isChecked = $(this).is(':checked');
   $('[data-behaviour="bulk-action-checkbox"]').prop('checked', isChecked);
   toggleBulkActionSection();
