@@ -1,15 +1,12 @@
 $(document).on('click', '[data-behaviour="bulk-action-checkbox"]', function(e) {
   if ($('[data-behaviour="bulk-action-checkbox"]').is(':checked')) {
-    $('[data-section="bulk-action"]').removeClass('hidden')
-    setBulkActionParams()
+    $('[data-section="bulk-action"]').removeClass('hidden');
   } else {
-    $('[data-section="bulk-action"]').addClass('hidden')
+    $('[data-section="bulk-action"]').addClass('hidden');
   }
+  setSelectedIds();
 });
 
-$(document).on('click', '[data-behaviour="bulk-action-checkbox"]', function(e) {
-  toggleBulkActionSection();
-});
 
 export function checkSelectedIds() {
   const urlParams = new URLSearchParams(window.location.search);
