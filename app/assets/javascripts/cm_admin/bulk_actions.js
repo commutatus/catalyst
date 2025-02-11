@@ -20,10 +20,10 @@ function setSelectedIds() {
   }
 
   window.history.pushState({}, '', url.toString());
-  setBulkActionParams(selectedIds);
+  updateBulkActionForm(selectedIds);
 }
 
-function setBulkActionParams(selectedIds) {
+function updateBulkActionForm(selectedIds) {
   const bulkActionForm = '[data-section="bulk-action"] form';
 
   $(bulkActionForm).each(function () {
