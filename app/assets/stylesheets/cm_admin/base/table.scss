@@ -115,11 +115,7 @@
           .popup-card {
             .popup-option {
               a {
-                @include font(
-                  $size: $t4-text,
-                  $color: $ink-regular-clr,
-                  $weight: 500
-                );
+                @include font($size: $t4-text, $color: $ink-regular-clr, $weight: 500);
                 line-height: 22px;
               }
             }

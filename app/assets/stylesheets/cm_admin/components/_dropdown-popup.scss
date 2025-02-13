@@ -79,3 +79,19 @@
     }
   }
 }
+
+.table-action-dropdown {
+  .popup-option {
+    padding: 8px 16px;
+    @include font($size: $t4-text, $color: $primary-text-clr);
+    line-height: 22px;
+    transition: all 0.2s linear;
+    cursor: pointer;
+    &:hover {
+      background-color: $grey-lighter-clr;
+    }
+    span {
+      margin-right: 8px;
+    }
+  }
+}
