@@ -159,8 +159,11 @@ module CmAdmin
             </div>"
           end
           failed_ids = @bulk_action_processor.invalid_records.map(&:failed_id).join(',')
-          redirect_url = request.referrer + "selected_ids=#{failed_ids}"
-          format.html { redirect_to redirect_url }
+          redirect_url = URI.parse(request.referrer)
+          query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
+          query_params << ['selected_ids', failed_ids]
+          redirect_url.query = URI.encode_www_form(query_params)
+          format.html { redirect_to redirect_url.to_s }
         end
       end
     end
