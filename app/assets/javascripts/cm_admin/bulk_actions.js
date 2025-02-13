@@ -57,7 +57,7 @@ export function checkSelectedIds() {
   setSelectedIds();
 }
 
-$(document).ready(function () {
+$(document).on('turbo:load', function () {
   checkSelectedIds();
 });
 

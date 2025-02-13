@@ -135,7 +135,10 @@ module CmAdmin
         action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
           flash[:bulk_action_success] = "#{action_name} was successful"
-          format.html { redirect_to request.referrer, notice: "#{action_name} was successful" }
+          redirect_url = URI.parse(request.referrer)
+          query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
+          redirect_url.query = URI.encode_www_form(query_params)
+          format.html { redirect_to redirect_url.to_s , notice: "#{action_name} was successful" }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
@@ -155,7 +158,9 @@ module CmAdmin
               <ul>#{error_messages}</ul>
             </div>"
           end
-          format.html { redirect_to request.referrer}
+          failed_ids = @bulk_action_processor.invalid_records.map(&:failed_id).join(',')
+          redirect_url = request.referrer + "selected_ids=#{failed_ids}"
+          format.html { redirect_to redirect_url }
         end
       end
     end
