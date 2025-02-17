@@ -5,45 +5,46 @@
 - if custom_actions.map { |custom_action| custom_action.display_if.call(ar_object) }.any? || edit_action.present? || destroy_action.present?
   td.row-action-cell
     .row-action-tool
-      button.btn-ghost.dropdown-toggle
-        span
-          i.fa.fa-bars.bolder
-      .popup-card.table-export-popup.hidden
-        - if edit_action.present?
-          - if @associated_model
-            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
-          - else
-            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
-          = link_to path do
-            .popup-option
-              span
-                i.fa.fa-edit
-              | Edit
-        - if destroy_action.present?
-          - if @associated_model
-            = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
+      .btn-group.dropstart
+        button.btn-ghost.dropdown-toggle[type="button" data-bs-toggle="dropdown" aria-expanded="false"]
+          span 
+            i.fa.fa-bars.bolder
+        ul.dropdown-menu.table-action-dropdown
+          - if edit_action.present?
+            - if @associated_model
+              - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
+            - else
+              - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
+            = link_to path do
               .popup-option
                 span
-                  i.fa.fa-trash
-                | Destroy
-          - else
-            div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
-              .popup-option
-                span
-                  i.fa.fa-trash
-                | Destroy
-        - custom_actions.each do |custom_action|
-          - if custom_action.display_if.call(ar_object)
-            - case custom_action.display_type
-            - when :button
-              = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
+                  i.fa.fa-edit
+                | Edit
+          - if destroy_action.present?
+            - if @associated_model
+              = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
                 .popup-option
                   span
-                    i class="#{custom_action.icon_name}"
-                  = custom_action_title(custom_action)
-            - when :modal
-              div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id.to_s}"}
+                    i.fa.fa-trash
+                  | Destroy
+            - else
+              div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
                 .popup-option
                   span
-                    i class="#{custom_action.icon_name}"
-                  = custom_action_title(custom_action)
+                    i.fa.fa-trash
+                  | Destroy
+          - custom_actions.each do |custom_action|
+            - if custom_action.display_if.call(ar_object)
+              - case custom_action.display_type
+              - when :button
+                = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
+                  .popup-option
+                    span
+                      i class="#{custom_action.icon_name}"
+                    = custom_action_title(custom_action)
+              - when :modal
+                div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id.to_s}"}
+                  .popup-option
+                    span
+                      i class="#{custom_action.icon_name}"
+                    = custom_action_title(custom_action)
