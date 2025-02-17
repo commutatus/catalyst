@@ -19,6 +19,14 @@ var CmFilter = {
           $(dropdownElements[i]).css("display", "none");
         }
       }
+    } else {
+      var dropdownElements = element
+        .parents(":nth(1)")
+        .find(".list-area")
+        .children();
+      for (var i = 0; i < dropdownElements.length; i++) {
+        $(dropdownElements[i]).css("display", "flex");
+      }
     }
   },
 };
