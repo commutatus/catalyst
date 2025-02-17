@@ -66,7 +66,7 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        content_tag :div, class: 'col form-container' do
+        content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
           concat content_tag(:p, section.section_name, class: 'form-title') unless section.parent_section.present?
