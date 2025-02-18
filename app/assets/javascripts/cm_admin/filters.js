@@ -1,4 +1,5 @@
 import { handleFetchModalClick } from "./custom_action";
+import { checkSelectedIds } from "./bulk_actions";
 
 var currentRequest = null;
 
@@ -100,6 +101,7 @@ var getFilteredData = function (
       filterName.html(filterName.text().replace(/\s*is $/, ""));
       filterName.data("appended", false);
     }
+
   }
 
   return (currentRequest = $.ajax(url, {
@@ -134,6 +136,7 @@ var getFilteredData = function (
         }
       }
       handleFetchModalClick();
+      checkSelectedIds();
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
@@ -429,6 +432,7 @@ $(document).on("click", ".filter-chip-remove", function (e) {
       var queryParam = jQuery.param(queryString);
       window.history.pushState("", "", url + "?" + queryParam);
       window.location.reload();
+      checkSelectedIds();
     }
   }
 });
@@ -498,6 +502,7 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     success: function (data) {
       window.history.pushState("", "", url + "?" + queryParam);
       window.location.reload();
+      checkSelectedIds();
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
@@ -570,9 +575,12 @@ const initializeFilterLabels = function (filterParams) {
   });
 };
 
+
 $(document).ready(function () {
   const initialFilterParams = getParamsAsObject(window.location.search);
+
   initializeFilterLabels(initialFilterParams.filters || {});
+  checkSelectedIds();
 });
 
 $(document).ready(function () {
