@@ -400,6 +400,7 @@ module CmAdmin
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
         if default_column.blank?
           @default_sort_column = nil
+          @default_sort_direction = 'asc'
           return
         end
 

@@ -52,7 +52,7 @@ module CmAdmin
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
       @sort_columns ||= []
       default_sort_columns
-      @default_sort_direction ||= 'asc'
+      @default_sort_direction ||= 'desc'
       @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
