@@ -25,7 +25,9 @@ module CmAdmin
         rescue StandardError => e
           @error_message = "#{ar_object.send(column_name)} - #{e.message}"
         end
-        @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), error_message: @error_message, failed_id:ar_object.id  }) if @error_message
+        if @error_message
+          @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), error_message: @error_message, failed_id: ar_object.id })
+        end
         @success_records << OpenStruct.new({ row_identifier: ar_object.send(column_name) }) unless @error_message
       end
       self
@@ -44,7 +46,10 @@ module CmAdmin
       rescue StandardError => e
         @error_message = e.message.to_s
       end
-      @invalid_records << OpenStruct.new({ row_identifier: ar_object.map(&column_name), error_message: @error_message, failed_id: @params[:selected_ids].split(',')}) if @error_message
+      if @error_message
+        @invalid_records << OpenStruct.new({ row_identifier: ar_object.map(&column_name), error_message: @error_message,
+                                             failed_id: @params[:selected_ids].split(',') })
+      end
       self
     end
   end

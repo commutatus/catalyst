@@ -138,7 +138,7 @@ module CmAdmin
           redirect_url = URI.parse(request.referrer)
           query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
           redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s , notice: "#{action_name} was successful" }
+          format.html { redirect_to redirect_url.to_s, notice: "#{action_name} was successful" }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
