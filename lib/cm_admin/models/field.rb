@@ -5,8 +5,8 @@ module CmAdmin
     class Field
       include Utils::Associations
 
-      attr_accessor :field_name, :label, :header, :field_type, :format, :precision, :height,
-        :width, :helper_method, :preview, :custom_link, :prefix, :suffix, :tag_class,
+      attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
+        :width, :helper_method, :preview, :custom_link, :prefix, :suffix, :tag_class, :height,
         :display_if, :association_name, :association_type, :col_size
 
       def initialize(field_name, attributes = {})
