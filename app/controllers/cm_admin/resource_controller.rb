@@ -4,6 +4,7 @@ module CmAdmin
     include Pagy::Backend
 
     helper CmAdmin::ViewHelpers
+    helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
