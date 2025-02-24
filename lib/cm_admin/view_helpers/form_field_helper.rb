@@ -307,6 +307,8 @@ module CmAdmin
           send(cm_field.helper_method, object, cm_field.field_name)
         elsif cm_field.collection
           cm_field.collection
+        elsif object.class.defined_enums[cm_field.field_name.to_s]
+          object.class.send(cm_field.field_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
           []
         end
