@@ -6,7 +6,7 @@
     .card.col-7
       .card-body
         ul.history-items-list
-          - @ar_object.versions.each do |version|
+          - @ar_object.respond_to?(:versions) && @ar_object.versions.each do |version|
             li.history-item
               .d-inline-flex.mb-2
                 span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
@@ -30,6 +30,6 @@
                         tr
                           td = key
                           td = value[0] || '-'
-                          td = value[1].instance_of?(ActiveSupport::TimeWithZone) ? value[1].strftime("%B %d, %Y, %H:%M %p") : value[1]
+                          td = value[1].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[1].strftime("%B %d, %Y, %H:%M %p")) : value[1]
 
 
