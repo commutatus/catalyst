@@ -316,8 +316,10 @@
     display: grid;
     grid-template-columns: 14px 1fr;
     grid-gap: 8px;
+    width: 100%;
     padding: 8px 16px;
     @include font($size: $t4-text, $color: $primary-text-clr);
+    text-align: left;
     line-height: 22px;
     transition: all 0.2s linear;
     cursor: pointer;
@@ -328,6 +330,15 @@
       svg {
         width: 14px;
       }
+    }
+  }
+  button {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    &:hover {
+      background: $grey-lighter-clr;
     }
   }
 }
