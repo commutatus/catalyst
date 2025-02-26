@@ -234,7 +234,7 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       @model.default_sort_column = nil
       @model.default_sort_direction = nil
-      @model.default_sort_datatype = nil
+      @model.default_sort_datatype = 'STRING'
     end
 
     def fetch_drawer
@@ -388,7 +388,6 @@ module CmAdmin
         end
       end
       records.order("#{sort_column} #{sort_direction} NULLS LAST")
-      end
     end
 
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
