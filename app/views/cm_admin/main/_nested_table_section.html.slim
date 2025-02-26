@@ -8,14 +8,14 @@
         thead
           tr
             - nested_field.fields.each do |field|
-              th scope="col" data-field-type="#{field.field_type}" data-section="nested-td-#{field.field_name.to_s.gsub('_', '-')}"  *field.header_html_attrs
+              th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
                 - if field.label
                   = field.label || field.field_name.to_s.titleize
         tbody
           - associated_records.each do |record|
             tr
               - nested_field.fields.each do |field|
-                td data-field-type="#{field.field_type}" data-section="nested-td-#{field.field_name.to_s.gsub('_', '-')}"
+                td data-field-type="#{field.field_type}" *field.header_html_attrs
                   = show_field_value(record, field)  
 - else
   - associated_records.each do |record|
