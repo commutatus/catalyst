@@ -386,9 +386,8 @@ module CmAdmin
             return records
           end
         end
-        records.order("#{sort_column} #{sort_direction} NULLS LAST")
-      else
-        records.order("#{sort_column} #{sort_direction} NULLS LAST")
+      end
+      records.order("#{sort_column} #{sort_direction} NULLS LAST")
       end
     end
 
