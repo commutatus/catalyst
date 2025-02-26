@@ -49,12 +49,11 @@ export function checkSelectedIds() {
     if (selectedIds.length === $('[data-behaviour="bulk-action-checkbox"]').length) {
       $('[data-behaviour="bulk-action-select-all"]').prop('checked', true);
     }
+    setSelectedIds();
   } else {
     urlParams.delete('selected_ids');
     window.history.pushState({}, '', `${window.location.pathname}?${urlParams}`);
   }
-
-  setSelectedIds();
 }
 
 $(document).on('turbo:load', function () {
