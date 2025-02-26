@@ -66,7 +66,7 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        content_tag :div, class: 'col form-container' do
+        content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
           concat content_tag(:p, section.section_name, class: 'form-title') unless section.parent_section.present?
@@ -111,9 +111,9 @@ module CmAdmin
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
         return create_alert(field, form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
-      
+
         is_required = is_field_presence_validated?(form_obj, field)
-      
+
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)

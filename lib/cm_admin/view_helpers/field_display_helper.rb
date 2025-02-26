@@ -51,7 +51,9 @@ module CmAdmin
 
       def show_field_label(ar_object, field)
         content_tag(:div, class: "card-info__label") do
-          field_label = if field.label.present?
+          field_label = if field.label_method.present?
+                          send(field.label_method, ar_object, field.field_name).to_s
+                        elsif field.label.present?
                           field.label.to_s
                         elsif field.association_type.to_s == "polymorphic"
                           ar_object.send(field.association_name).class.to_s.titleize

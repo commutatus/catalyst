@@ -1,13 +1,17 @@
 // This file is shared between rails 6 and 7 version
 import { initializeComponents } from "./initialize_components";
 
-
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
   function (e) {
     var charCode = e.which ? e.which : e.keyCode;
-    if (charCode > 31 && charCode != 46 && charCode != 45 && (charCode < 48 || charCode > 57))
+    if (
+      charCode > 31 &&
+      charCode != 46 &&
+      charCode != 45 &&
+      (charCode < 48 || charCode > 57)
+    )
       return false;
     return true;
   }
@@ -22,23 +26,15 @@ $(document).on(
         .val()
         .replace(/[^\d].-+/, "")
     );
-    if ((event.which < 48 || event.which > 57) && (event.which != 45)) {
+    if ((event.which < 48 || event.which > 57) && event.which != 45) {
       event.preventDefault();
     }
   }
 );
 
-$(document).on("click", ".row-action-cell", function (e) {
-  e.stopPropagation();
-  if ($(this).find(".table-export-popup").hasClass("hidden")) {
-    return $(this).find(".table-export-popup").removeClass("hidden");
-  } else {
-    return $(this).find(".table-export-popup").addClass("hidden");
-  }
-});
-
 $(document).on("mouseleave", ".row-action-cell", function () {
-  $(this).find(".table-export-popup").addClass("hidden");
+  $(this).find(".dropdown-toggle").removeClass("show");
+  $(this).find(".table-action-dropdown").removeClass("show");
 });
 
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
@@ -48,7 +44,6 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
 
   if (!drawerFetchUrl || !drawerContainer) return;
 
-  
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",
@@ -243,5 +238,3 @@ var replaceAccordionTitle = function (element) {
   const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
   initializeComponents(dropdownParent);
 };
-
-

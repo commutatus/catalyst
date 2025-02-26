@@ -48,18 +48,23 @@ document.addEventListener("turbo:load", function () {
   }
   var el = $("[data-section='nested-form-body']");
   if (el[0]) {
-    Sortable.create(el[0], {
-      handle: ".drag-handle",
-      animation: 150,
-      onUpdate: function (evt) {
-        var itemEl = evt.item;
-        $("[data-section='nested-form-body'] tr").each(function (index, el) {
-          $(el)
-            .find(".hidden-position")
-            .val(index + 1);
-        });
-      },
-    });
+    for (var i = 0; i < el.length; i++) {
+      Sortable.create(el[i], {
+        group: 'nested',
+        handle: ".drag-handle",
+        animation: 150,
+        fallbackOnBody: true,
+        swapThreshold: 0.65,
+        onUpdate: function (evt) {
+          var itemEl = evt.item;
+          $(itemEl).parent('[data-section="nested-form-body"]').find("[data-section='draggable']").each(function (index, el) {
+            $(el)
+              .find(".hidden-position")
+              .val(index + 1);
+          });
+        },
+      });
+    }
   }
 });
 

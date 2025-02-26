@@ -46,6 +46,10 @@
 //form field styles
 .form-field {
   @extend .mb-4;
+
+  select+.select2-container--bootstrap-5 {
+    width: 100% !important;
+  }
 }
 
 .field-label {

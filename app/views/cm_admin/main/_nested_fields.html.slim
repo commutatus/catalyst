@@ -1,5 +1,5 @@
 - if nested_table_field.display_type == :table
-  tr.nested-fields
+  tr.nested-fields data-section='draggable'
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle pointer'
         i class='fa-solid fa-grip-dots-vertical'
@@ -8,18 +8,23 @@
       td.item-delete-cell data-behaviour='action-icons'
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - nested_table_field.fields.each do |field|
-      td data-field-type="#{field.input_type}"
+      td data-field-type="#{field.input_type}" data-section="nested-td-#{field.field_name.to_s.gsub('_', '-')}"
         = input_field_for_column(f, field)
 - else
-  .form-card.nested-fields
+  .form-card.nested-fields data-section='draggable'
     .card-body
       .card-item data-card-name=assoc_name
         - if nested_table_field.is_deletable.call(f.object)
           .card-title-wrapper
             h6.card-title
               | Title 1
-            .card-delete
-              = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+            - if nested_table_field.is_deletable.call(f.object)
+              .card-delete
+                = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+            - if nested_table_field.is_positionable.call(f.object)
+              .drag-handle.pointer
+                i class='fa-solid fa-grip-dots-vertical'
+                = f.hidden_field :position, class: 'hidden-position'
         div
           - nested_table_field.fields.each do |field|
             .form-field

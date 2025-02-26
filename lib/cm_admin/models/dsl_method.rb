@@ -19,6 +19,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
+        page_title = page_title || name.humanize.pluralize
         @current_action.set_values(page_title, page_description, partial, view_type)
         yield
       end
@@ -399,6 +400,7 @@ module CmAdmin
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
         if default_column.blank?
           @default_sort_column = nil
+          @default_sort_direction = 'asc'
           return
         end
 
