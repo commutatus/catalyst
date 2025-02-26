@@ -390,8 +390,10 @@ module CmAdmin
       #                     {column: 'updated_at', display_name: 'Last Updated At'}])
       #
       # @example Sortable Columns with default column and direction
+      # verified_at is a JSONB column, so we need to specify the sort_datatype
       #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
-      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      #                     {column: 'updated_at', display_name: 'Last Updated At'},
+      #                     {column: 'verified_at', display_name: 'Verified At', sort_datatype: 'TIMESTAMP'}])
       def sortable_columns(columns)
         @sort_columns = columns
         default_column = columns.filter do |column|

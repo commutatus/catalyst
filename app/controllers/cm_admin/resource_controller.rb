@@ -234,6 +234,7 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       @model.default_sort_column = nil
       @model.default_sort_direction = nil
+      @model.default_sort_datatype = nil
     end
 
     def fetch_drawer
@@ -365,8 +366,9 @@ module CmAdmin
                       cm_model.default_sort_column
                     end
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
+      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = sort_records(cm_model, records, sort_column, sort_direction) if sort_column.present?
+      records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
       pagy, records = pagy(final_data)
       filtered_result.data = records
@@ -376,11 +378,11 @@ module CmAdmin
       filtered_result
     end
 
-    def sort_records(cm_model, records, sort_column, sort_direction)
+    def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
       if cm_model.ar_model.column_for_attribute(sort_column).type == nil
         cm_model.ar_model.columns.select{|x| x.type == :jsonb}.each do |jsonb_column|
           if cm_model.ar_model.store_accessor(jsonb_column.name.to_sym).include?(sort_column.to_sym)
-            records = records.order(Arel.sql("CAST(#{jsonb_column.name}->>'#{sort_column}' AS TIMESTAMP) #{sort_direction} NULLS LAST"))
+            records = records.order(Arel.sql("CAST(#{jsonb_column.name}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
             return records
           end
         end
