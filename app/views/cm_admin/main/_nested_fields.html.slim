@@ -10,6 +10,7 @@
     - nested_table_field.fields.each do |field|
       td data-field-type="#{field.input_type}" data-section="nested-td-#{field.field_name.to_s.gsub('_', '-')}"
         = input_field_for_column(f, field)
+        
 - else
   .form-card.nested-fields data-section='draggable'
     .card-body
@@ -30,9 +31,10 @@
             .form-field
               - if field.label
                 .field-label-wrapper
-                  label.field-label = field.field_name.to_s.titleize 
+                  label.field-label = field.label || field.field_name.to_s.titleize 
               .field-input-wrapper
                 = input_field_for_column(f, field)
+                = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
       - if nested_table_field.associated_fields.present?
         - nested_table_field.associated_fields.each do |associated_nested_field|
           = render partial: '/cm_admin/main/nested_table_form', locals: { f: f, nested_table_field: associated_nested_field }
