@@ -64,3 +64,13 @@ $(document).on("turbo:submit-end", function(e){
   $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
   return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
 });
+
+$(document).on("turbo:load", function() {
+  window.onbeforeunload = null;
+  if ($(document).find(".form-page").length > 0) {
+    window.onbeforeunload = function() {
+      return "You have unsaved changes. Are you sure you want to leave this page?";
+    };
+  }
+});
+
