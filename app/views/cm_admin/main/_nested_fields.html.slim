@@ -8,7 +8,7 @@
       td.item-delete-cell data-behaviour='action-icons'
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - nested_table_field.fields.each do |field|
-      td data-field-type="#{field.input_type}" data-section="nested-td-#{field.field_name.to_s.gsub('_', '-')}"
+      td data-field-type="#{field.input_type}" *field.header_html_attrs
         = input_field_for_column(f, field)
         
 - else
