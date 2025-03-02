@@ -572,7 +572,7 @@ $(document).ready(function () {
   const initialFilterParams = getParamsAsObject(window.location.search);
 
   initializeFilterLabels(initialFilterParams.filters || {});
-  checkSelectedIds();
+  if ($('div.cm-index-page').length > 0) return checkSelectedIds();
 });
 
 $(document).ready(function () {

@@ -57,10 +57,11 @@ export function checkSelectedIds() {
   setSelectedIds();
 }
 
-$(document).on('turbo:load', function () {
-  checkSelectedIds();
-});
 
+$(document).on('turbo:load', function () {
+  if ($('div.cm-index-page').length > 0) return checkSelectedIds();
+
+});
 $(document).on('click', '[data-behaviour="bulk-action-checkbox"], [data-behaviour="bulk-action-select-all"]', function () {
   setSelectedIds();
 });
