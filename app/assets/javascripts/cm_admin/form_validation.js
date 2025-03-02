@@ -69,7 +69,7 @@ $(document).on("turbo:submit-end", function(e){
   return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
 });
 
-$(document).on('change', 'input, textarea, select', function() {
+$(document).on('input', 'input, textarea, select', function() {
     hasUnsavedChanges = true;
 });
 
