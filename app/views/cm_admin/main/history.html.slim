@@ -13,7 +13,7 @@
                 span.me-1 = version.event
                 span.me-1 the
                 span.fw-bold.me-1 = version.item_type
-                span.text-body-tertiary.me-1 = version.created_at.strftime("%B %d, %Y, %H:%M %p")
+                span.text-body-tertiary.me-1 = local_time(version.created_at.strftime("%B %d, %Y, %H:%M %p"))
               - if version.event == 'update' && version.changeset.present?
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
@@ -31,5 +31,3 @@
                           td = key
                           td = value[0] || '-'
                           td = value[1].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[1].strftime("%B %d, %Y, %H:%M %p")) : value[1]
-
-
