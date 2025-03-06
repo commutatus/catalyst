@@ -1,6 +1,6 @@
 function toggleBulkActionSection() {
   const isChecked = $('[data-behaviour="bulk-action-checkbox"]:checked').length > 0;
-  $('[data-section="bulk-action"]').toggleClass('hidden', !isChecked);
+  $('[data-section="cm-bulk-action"]').toggleClass('hidden', !isChecked);
 }
 
 function setSelectedIds() {
@@ -13,10 +13,10 @@ function setSelectedIds() {
 
   if (selectedIds.length > 0) {
     url.searchParams.set('selected_ids', selectedIds.join(','));
-    $('[data-section="bulk-action"]').removeClass('hidden');
+    $('[data-section="cm-bulk-action"]').removeClass('hidden');
   } else {
     url.searchParams.delete('selected_ids');
-    $('[data-section="bulk-action"]').addClass('hidden');
+    $('[data-section="cm-bulk-action"]').addClass('hidden');
   }
 
   window.history.pushState({}, '', url.toString());
@@ -24,7 +24,7 @@ function setSelectedIds() {
 }
 
 function updateBulkActionForm(selectedIds) {
-  const bulkActionForm = '[data-section="bulk-action"] form';
+  const bulkActionForm = '[data-section="cm-bulk-action"] form';
 
   $(bulkActionForm).each(function () {
     let input = $(this).find('[name="selected_ids"]');
