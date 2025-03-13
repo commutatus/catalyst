@@ -1,3 +1,5 @@
+let hasUnsavedChanges = false;
+
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   e.preventDefault();
   var submit = [];
@@ -47,6 +49,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
   if (submit.length === 0) {
     $("." + form_class).submit();
+    hasUnsavedChanges = false;
     if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
     $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
       return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
@@ -57,10 +60,29 @@ $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   e.preventDefault();
   const form = $(this).closest("form");
   form[0].reset();
+  hasUnsavedChanges = false;
   window.history.back();
 });
 
 $(document).on("turbo:submit-end", function(e){
   $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
   return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+});
+
+$(document).on('input', 'input, textarea, select', function() {
+    hasUnsavedChanges = true;
+});
+
+
+$(document).on('turbo:load', function() {
+  window.onbeforeunload = null;
+  if ($(document).find(".form-page").length > 0) {
+      window.onbeforeunload = function(e) {
+          if (hasUnsavedChanges) {
+              const confirmationMessage = "You have unsaved changes. Are you sure you want to leave this page?";
+              (e || window.event).returnValue = confirmationMessage; // Gecko + IE
+              return confirmationMessage; // Webkit, Safari, Chrome etc.
+          }
+      };
+  }
 });

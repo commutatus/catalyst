@@ -7,7 +7,7 @@ module CmAdmin
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
         :width, :helper_method, :preview, :custom_link, :prefix, :suffix, :tag_class, :height,
-        :display_if, :association_name, :association_type, :col_size
+        :display_if, :association_name, :association_type, :col_size, :header_html_attrs
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -25,6 +25,7 @@ module CmAdmin
       def set_default_values
         self.precision = 2
         self.tag_class = {}
+        self.header_html_attrs = {}
         self.col_size = nil
         self.field_type = :string
         self.label = field_name.to_s.titleize
