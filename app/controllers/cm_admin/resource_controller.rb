@@ -200,13 +200,20 @@ module CmAdmin
             # TODO: To set a default value for @action.layout, Since it is used in render above,
             # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
+          elsif @action.display_type == :form
+            @action.parent == 'index' ? @ar_object.data : @ar_object
+
+            format.html { render '/cm_admin/main/new' }
           else
             begin
               response_object = @action.code_block.call(@response_object)
               if response_object.class == Hash
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
-                redirect_url = @model.current_action.redirection_url || @action.redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
+                redirection_url = if @action.redirect_to.present?
+                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + @action.redirect_to&.gsub(':id', response_object.id.to_s)
+                                  end
+                redirect_url = @model.current_action.redirection_url || @action.redirection_url|| redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
@@ -217,6 +224,29 @@ module CmAdmin
             end
           end
         end
+      end
+    end
+
+    def cm_custom_form(params)
+      @current_action = CmAdmin::Models::CustomAction.find_by!(@model, name: params[:action_name])
+      @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
+      resource_identifier
+
+      respond_to do |format|
+        format.html { render @current_action.partial, locals: { form: generate_form(@ar_object, @model) } }
+      end
+    end
+
+    def cm_custom_form_submit(params)
+      @current_action = CmAdmin::Models::CustomAction.find_by!(@model, name: params[:action_name])
+      @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
+      @ar_object.assign_attributes(resource_params(params))
+      resource_identifier
+
+      if @ar_object.save
+        redirect_to cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object), notice: "#{@model.formatted_name} was updated"
+      else
+        render @current_action.partial, locals: { form: generate_form(@ar_object, @model) }
       end
     end
 
