@@ -92,7 +92,7 @@ module CmAdmin
         when :text
           ar_object.send(field.field_name)
         when :rich_text
-          sanitize ar_object.send(field.field_name)
+          sanitize ar_object.send(field.field_name).to_s
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
