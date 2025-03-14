@@ -279,8 +279,9 @@ module CmAdmin
         @available_actions << @current_action
 
         return unless @current_action.display_type == :form
-          @available_fields[@current_action.name.to_sym] ||= []
-          instance_eval(&block)
+
+        @available_fields[@current_action.name.to_sym] ||= []
+        instance_eval(&block)
       end
 
       # Create a new bulk action for model
