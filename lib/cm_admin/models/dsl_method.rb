@@ -270,7 +270,7 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
         true
       }, route_type: nil, icon_name: 'fa fa-th-large', &block)
-        @current_action = CmAdmin::Models::CustomAction.new(
+        @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
@@ -279,10 +279,11 @@ module CmAdmin
           action_type: :custom, route_type:, icon_name:, modal_configuration:,
           model_name: self.name, url_params:, &block
         )
-        @available_actions << @current_action
+        @available_actions << @action
 
-        return unless @current_action.display_type == :form
+        return unless @action.display_type == :form
 
+        @current_action = @action
         @available_fields[@current_action.name.to_sym] ||= []
         instance_eval(&block)
       end

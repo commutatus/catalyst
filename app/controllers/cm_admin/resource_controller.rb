@@ -227,29 +227,6 @@ module CmAdmin
       end
     end
 
-    def cm_custom_form(params)
-      @current_action = CmAdmin::Models::CustomAction.find_by!(@model, name: params[:action_name])
-      @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      resource_identifier
-
-      respond_to do |format|
-        format.html { render @current_action.partial, locals: { form: generate_form(@ar_object, @model) } }
-      end
-    end
-
-    def cm_custom_form_submit(params)
-      @current_action = CmAdmin::Models::CustomAction.find_by!(@model, name: params[:action_name])
-      @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      @ar_object.assign_attributes(resource_params(params))
-      resource_identifier
-
-      if @ar_object.save
-        redirect_to cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object), notice: "#{@model.formatted_name} was updated"
-      else
-        render @current_action.partial, locals: { form: generate_form(@ar_object, @model) }
-      end
-    end
-
     def cm_custom_action_modal(params)
       scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
