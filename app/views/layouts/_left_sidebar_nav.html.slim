@@ -1,6 +1,6 @@
 .cm-sidebar
   .cm-sidebar__logo-header
-    = image_tag('/assets/logo.png', alt: 'logo image')
+    = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
 
   .cm-sidebar__quick-search
     span
