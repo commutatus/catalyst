@@ -53,6 +53,7 @@ module CmAdmin
                             )
       end
 
+      #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)\
         content_tag :div, class: 'form-check form-switch' do
           concat form_obj.check_box cm_field.field_name,
@@ -244,6 +245,7 @@ module CmAdmin
         end
       end
 
+      # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, _value, required_class, target_action, _ajax_url)
         content_tag :div, class: 'form-check' do
           concat form_obj.check_box cm_field.field_name,
