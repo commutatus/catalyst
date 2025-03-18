@@ -267,26 +267,65 @@ module CmAdmin
       #     post
       #   end
 
-      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
-        true
-      }, route_type: nil, icon_name: 'fa fa-th-large', &block)
+    def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
+      true
+    }, route_type: nil, icon_name: 'fa fa-th-large', &block)
         @action = CmAdmin::Models::CustomAction.new(
-          page_title:, page_description:,
-          name:, display_name:, verb:, layout:,
-          layout_type:, partial:, path:,
-          parent: current_action.name, display_type:, display_if:,
-          redirect_to:,
-          action_type: :custom, route_type:, icon_name:, modal_configuration:,
-          model_name: self.name, url_params:, &block
+          page_title: , page_description: ,
+          name: , display_name: , verb: verb || 'get', layout: ,
+          layout_type: , partial: , path: ,
+          parent: current_action.name, display_type: , display_if: ,
+          redirect_to: , action_type: :custom, route_type: ,
+          icon_name: , modal_configuration: ,
+          model_name: self.name, url_params: , &block
         )
+
+      if display_type == :form
+        handle_form_action(name, path, redirect_to, route_type, &block)
+      else
         @available_actions << @action
-
-        return unless @action.display_type == :form
-
-        @current_action = @action
-        @available_fields[@current_action.name.to_sym] ||= []
-        instance_eval(&block)
       end
+    end
+
+    def handle_form_action(name, path, redirect_to, route_type, &block)
+      @current_action = @action
+      @current_action.verb = 'get'
+      @available_actions << @action
+
+      return unless block_given?
+
+      define_singleton_method(:cm_custom_method) do |&update_block|
+        @update_logic = update_block
+        auto_generate_update_action(name, path, redirect_to, route_type)
+      end
+
+      instance_eval(&block)
+    end
+
+    def auto_generate_update_action(name, path, redirect_to, _route_type)
+      return unless @update_logic
+
+      @update_action = CmAdmin::Models::CustomAction.new(
+        name: "#{name}_update",
+        page_title: "Update #{name.titleize}",
+        path: path,
+        redirect_to: redirect_to,
+        route_type: 'collection',
+        icon_name: 'fa fa-save',
+        verb: :post,
+        action_type: :custom
+      )
+
+      @update_action.code_block = @update_logic
+      @available_actions << @update_action
+    end
+
+    def cm_custom_form(&block)
+      raise 'No active action found for cm_custom_form' unless @current_action
+
+      @available_fields[@current_action.name.to_sym] ||= []
+      instance_eval(&block)
+    end
 
       # Create a new bulk action for model
       # @param name [String] the name of action
