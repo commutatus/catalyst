@@ -202,7 +202,12 @@ module CmAdmin
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
           elsif @action.display_type == :form
             @action.parent == 'index' ? @ar_object.data : @ar_object
-
+            @action.parent_path = if @action.parent == 'index'
+                                    cm_admin.send("cm_#{@action.model_name.underscore}_path", nil)
+                                  else
+                                    cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
+                                                  @ar_object.id)
+                                  end
             format.html { render '/cm_admin/main/new' }
           else
             begin
@@ -212,7 +217,9 @@ module CmAdmin
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?
                                     CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + @action.redirect_to&.gsub(':id', response_object.id.to_s)
-                                  end
+                elsif @action.parent.present?
+                    CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
+                end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else

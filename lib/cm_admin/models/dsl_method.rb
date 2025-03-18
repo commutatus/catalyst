@@ -272,7 +272,7 @@ module CmAdmin
       }, route_type: nil, icon_name: 'fa fa-th-large', &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
-          name:, display_name:, verb: verb || 'get', layout:,
+          name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
@@ -292,31 +292,26 @@ module CmAdmin
         @current_action.verb = 'get'
         @available_actions << @action
 
-        return unless block_given?
-
-        define_singleton_method(:cm_custom_method) do |&update_block|
-          @update_logic = update_block
-          auto_generate_update_action(name, path, redirect_to, route_type)
+        define_singleton_method(:cm_custom_method) do |&code_block|
+          generate_update_action(name, path, redirect_to, route_type, &code_block)
         end
 
         instance_eval(&block)
       end
 
-      def auto_generate_update_action(name, path, redirect_to, _route_type)
-        return unless @update_logic
+      def generate_update_action(name, path, redirect_to, _route_type, &block)
+        return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
           name: "#{name}_update",
-          page_title: "Update #{name.titleize}",
-          path: path,
-          redirect_to: redirect_to,
+          path:,
+          redirect_to:,
           route_type: 'collection',
-          icon_name: 'fa fa-save',
           verb: :post,
-          action_type: :custom
+          action_type: :custom,
+          parent: name,
+          &block
         )
-
-        @update_action.code_block = @update_logic
         @available_actions << @update_action
       end
 
