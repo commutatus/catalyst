@@ -6,7 +6,7 @@
         button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
       .modal-body
         .custom-modal-body
-          .modal-info data-section="bulk-action"
+          .modal-info data-section="cm-bulk-action"
             | Are you sure you want to delete this #{@model.name.classify}?
           .modal-footer
             = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do

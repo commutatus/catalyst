@@ -42,6 +42,7 @@ var getFilteredData = function (
 ) {
   let sortColumn = $('[data-behaviour="sort-column"]').val();
   let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
+  let sortDatatype = $('[data-behaviour="sort-column"] option:selected').data('sortDatatype');
 
   var url = window.location.pathname;
 
@@ -61,6 +62,7 @@ var getFilteredData = function (
     filters: filterParams,
     sort_column: sortColumn,
     sort_direction: sortDirection,
+    sort_datatype: sortDatatype,
     page: 1,
   };
 
@@ -580,7 +582,7 @@ $(document).ready(function () {
   const initialFilterParams = getParamsAsObject(window.location.search);
 
   initializeFilterLabels(initialFilterParams.filters || {});
-  checkSelectedIds();
+  if ($('div.cm-index-page').length > 0) return checkSelectedIds();
 });
 
 $(document).ready(function () {

@@ -235,6 +235,7 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       @model.default_sort_column = nil
       @model.default_sort_direction = nil
+      @model.default_sort_datatype = 'STRING'
     end
 
     def fetch_drawer
@@ -360,14 +361,15 @@ module CmAdmin
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
-      sort_column = if db_columns.include?(params[:sort_column]&.to_sym)
+      sort_column = if params[:sort_column].present?
                       params[:sort_column]
                     else
                       cm_model.default_sort_column
                     end
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
+      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = records.order("#{sort_column} #{sort_direction}") if sort_column.present?
+      records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
       pagy, records = pagy(final_data)
       filtered_result.data = records
@@ -375,6 +377,18 @@ module CmAdmin
       filtered_result.parent_record = parent_record
       filtered_result.associated_model = @associated_model.name if @associated_model
       filtered_result
+    end
+
+    def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+      if cm_model.ar_model.column_for_attribute(sort_column).type == nil
+        cm_model.ar_model.columns.select{|x| x.type == :jsonb}.each do |jsonb_column|
+          if cm_model.ar_model.store_accessor(jsonb_column.name.to_sym).include?(sort_column.to_sym)
+            records = records.order(Arel.sql("CAST(#{jsonb_column.name}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
+            return records
+          end
+        end
+      end
+      records.order("#{sort_column} #{sort_direction} NULLS LAST")
     end
 
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})

@@ -1,5 +1,4 @@
 .cm-index-page {
-  background-color: $white;
   overflow: auto;
 
   &.associated-index {
@@ -16,6 +15,7 @@
   }
 
   &__filters {
+    background-color: $grey-lightest-clr;
     @include flex(row, space-between, center);
   }
 
@@ -42,10 +42,10 @@
     min-width: 720px;
     max-width: fit-content;
     height: calc(100vh - 215px);
+    border: 1px solid $grey-lighter-clr;
     overflow: auto;
     .index-table {
       @extend .table, .table-hover;
-      border: 1px solid $grey-lighter-clr;
       position: relative;
       min-width: 720px;
       margin: 0;
@@ -312,6 +312,8 @@
 }
 
 .table-action-dropdown {
+  width: max-content;
+  min-width: 160px;
   .popup-option {
     display: grid;
     grid-template-columns: 14px 1fr;
