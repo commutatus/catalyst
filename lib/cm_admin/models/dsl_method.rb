@@ -280,7 +280,7 @@ module CmAdmin
           model_name: self.name, url_params:, &block
         )
 
-        if display_type == :form
+        if %i[form form_modal].include?(display_type)
           handle_form_action(name, path, redirect_to, route_type, &block)
         else
           @available_actions << @action
