@@ -287,41 +287,6 @@ module CmAdmin
         end
       end
 
-      def handle_form_action(name, path, redirect_to, route_type, &block)
-        @current_action = @action
-        @current_action.verb = 'get'
-        @available_actions << @action
-
-        define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, &code_block)
-        end
-
-        instance_eval(&block)
-      end
-
-      def generate_update_action(name, path, redirect_to, _route_type, &block)
-        return unless block_given?
-
-        @update_action = CmAdmin::Models::CustomAction.new(
-          name: "#{name}_update",
-          path:,
-          redirect_to:,
-          route_type: 'collection',
-          verb: :post,
-          action_type: :custom,
-          parent: name,
-          &block
-        )
-        @available_actions << @update_action
-      end
-
-      def form(&block)
-        raise 'No active action found for cm_custom_form' unless @current_action
-
-        @available_fields[@current_action.name.to_sym] ||= []
-        instance_eval(&block)
-      end
-
       # Create a new bulk action for model
       # @param name [String] the name of action
       # @param display_name [String] the display name of action
@@ -466,6 +431,44 @@ module CmAdmin
       def eager_load_associations(associations=[])
         @current_action.eager_load_associations = associations if @current_action
       end
+
+      private 
+
+      def handle_form_action(name, path, redirect_to, route_type, &block)
+        @current_action = @action
+        @current_action.verb = 'get'
+        @available_actions << @action
+
+        define_singleton_method(:on_submit) do |&code_block|
+          generate_update_action(name, path, redirect_to, route_type, &code_block)
+        end
+
+        instance_eval(&block)
+      end
+
+      def generate_update_action(name, path, redirect_to, _route_type, &block)
+        return unless block_given?
+
+        @update_action = CmAdmin::Models::CustomAction.new(
+          name: "#{name}_update",
+          path:,
+          redirect_to:,
+          route_type: 'collection',
+          verb: :post,
+          action_type: :custom,
+          parent: name,
+          &block
+        )
+        @available_actions << @update_action
+      end
+
+      def form(&block)
+        raise 'No active action found for cm_custom_form' unless @current_action
+
+        @available_fields[@current_action.name.to_sym] ||= []
+        instance_eval(&block)
+      end
+
     end
   end
 end
