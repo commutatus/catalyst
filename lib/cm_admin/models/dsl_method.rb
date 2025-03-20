@@ -19,7 +19,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title = page_title || name.humanize.pluralize
+        page_title ||= name.humanize.pluralize
         @current_action.set_values(page_title, page_description, partial, view_type)
         yield
       end
@@ -143,7 +143,7 @@ module CmAdmin
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
         else
-          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ':id/' + custom_action,
+          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
@@ -179,7 +179,8 @@ module CmAdmin
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
+                                                                                       col_size, partial, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -203,7 +204,9 @@ module CmAdmin
       #  column('name', field_type: :string)
       def column(field_name, options = {})
         @available_fields[@current_action.name.to_sym] ||= []
-        raise 'Only one column can be locked in a table.' if @available_fields[@current_action.name.to_sym].select { |x| x.lockable }.size > 0 && options[:lockable]
+        if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
+          raise 'Only one column can be locked in a table.'
+        end
 
         duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
         terminate = false
@@ -305,7 +308,9 @@ module CmAdmin
       #     posts.each(&:approved!)
       #     posts
       #   end
-      def bulk_action(name: nil, display_name: nil, display_if: ->(_arg) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
+      def bulk_action(name: nil, display_name: nil, display_if: lambda { |_arg|
+        true
+      }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
@@ -339,7 +344,10 @@ module CmAdmin
       # @example Setting sort direction
       #  sort_direction(:asc)
       def sort_direction(direction = :desc)
-        raise ArgumentError, "Select a valid sort direction like #{CmAdmin::Models::Action::VALID_SORT_DIRECTION.join(' or ')} instead of #{direction}" unless CmAdmin::Models::Action::VALID_SORT_DIRECTION.include?(direction.to_sym.downcase)
+        unless CmAdmin::Models::Action::VALID_SORT_DIRECTION.include?(direction.to_sym.downcase)
+          raise ArgumentError,
+                "Select a valid sort direction like #{CmAdmin::Models::Action::VALID_SORT_DIRECTION.join(' or ')} instead of #{direction}"
+        end
 
         @current_action.sort_direction = direction.to_sym if @current_action
       end
@@ -409,6 +417,7 @@ module CmAdmin
           column.key?(:default) || column.key?(:default_direction)
         end
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
+
         if default_column.blank?
           @default_sort_column = nil
           @default_sort_direction = 'asc'
@@ -428,11 +437,11 @@ module CmAdmin
       #  eager_load_assocations [:association_name]
       #  eager_load_assocations [:constant]
       #
-      def eager_load_associations(associations=[])
+      def eager_load_associations(associations = [])
         @current_action.eager_load_associations = associations if @current_action
       end
 
-      private 
+      private
 
       def handle_form_action(name, path, redirect_to, route_type, &block)
         @current_action = @action
@@ -468,7 +477,6 @@ module CmAdmin
         @available_fields[@current_action.name.to_sym] ||= []
         instance_eval(&block)
       end
-
     end
   end
 end
