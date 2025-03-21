@@ -283,8 +283,8 @@ module CmAdmin
           model_name: self.name, url_params:, &block
         )
 
-        if %i[form form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, &block)
+        if %i[form_page form_modal].include?(display_type)
+          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
         else
           @available_actions << @action
         end
@@ -443,19 +443,19 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, &block)
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
         @current_action = @action
         @current_action.verb = 'get'
         @available_actions << @action
 
         define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, &code_block)
+          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
         end
 
-        instance_eval(&block)
+        yield
       end
 
-      def generate_update_action(name, path, redirect_to, _route_type, &block)
+      def generate_update_action(name, path, redirect_to, _route_type, page_title, page_description, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -466,16 +466,18 @@ module CmAdmin
           verb: :post,
           action_type: :custom,
           parent: name,
+          page_title:,
+          page_description:,
           &block
         )
         @available_actions << @update_action
       end
 
-      def form(&block)
-        raise 'No active action found for cm_custom_form' unless @current_action
+      def form
+        raise 'Form block can be used only with custom action' unless @current_action.instance_of?(CmAdmin::Models::CustomAction)
 
         @available_fields[@current_action.name.to_sym] ||= []
-        instance_eval(&block)
+        yield
       end
     end
   end
