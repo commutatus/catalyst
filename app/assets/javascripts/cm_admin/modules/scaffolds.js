@@ -18,7 +18,7 @@ import "flatpickr";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
-import LocalTime from "./local-time";
+import LocalTime from "local-time";
 Select2();
 
 // import '@nathanvda/cocoon'
@@ -50,18 +50,21 @@ document.addEventListener("turbo:load", function () {
   if (el[0]) {
     for (var i = 0; i < el.length; i++) {
       Sortable.create(el[i], {
-        group: 'nested',
+        group: "nested",
         handle: ".drag-handle",
         animation: 150,
         fallbackOnBody: true,
         swapThreshold: 0.65,
         onUpdate: function (evt) {
           var itemEl = evt.item;
-          $(itemEl).parent('[data-section="nested-form-body"]').find("[data-section='draggable']").each(function (index, el) {
-            $(el)
-              .find(".hidden-position")
-              .val(index + 1);
-          });
+          $(itemEl)
+            .parent('[data-section="nested-form-body"]')
+            .find("[data-section='draggable']")
+            .each(function (index, el) {
+              $(el)
+                .find(".hidden-position")
+                .val(index + 1);
+            });
         },
       });
     }

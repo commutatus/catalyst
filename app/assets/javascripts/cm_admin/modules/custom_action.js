@@ -1,5 +1,5 @@
 import * as bootstrap from "bootstrap";
-import { initializeComponents } from "./initialize_components";
+import { initializeComponents } from "cm_admin/modules/initialize_components";
 window.bootstrap = bootstrap;
 
 export function handleFetchModalClick() {
