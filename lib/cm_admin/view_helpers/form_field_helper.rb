@@ -238,7 +238,12 @@ module CmAdmin
               image_tag(attachment.url, height: 50, width: 50, class: "rounded")
             end
           end) if cm_field.image_preview
-          concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+      
+          truncated_name = attachment.filename.to_s
+          if truncated_name.length > 15
+            truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}"
+          end
+          concat content_tag(:span, truncated_name, class: 'btn-link')
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
           end) if cm_field.input_type == :single_file_upload
