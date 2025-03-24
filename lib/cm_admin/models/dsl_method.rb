@@ -19,7 +19,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title = page_title || name.humanize.pluralize
+        page_title ||= ar_model.model_name.plural.titleize
         @current_action.set_values(page_title, page_description, partial, view_type)
         yield
       end
@@ -43,6 +43,7 @@ module CmAdmin
       #   end
       def cm_show(page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
+        page_title ||= ar_model.model_name.plural.titleize
         @current_action.set_values(page_title, page_description, partial)
         yield
       end
@@ -69,6 +70,7 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
+        page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
@@ -95,6 +97,7 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
+        page_title ||= "Add #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
