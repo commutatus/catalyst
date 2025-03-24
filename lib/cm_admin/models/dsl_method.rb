@@ -69,7 +69,7 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
@@ -95,7 +95,7 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= "Add #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
