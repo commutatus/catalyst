@@ -64,6 +64,7 @@ module CmAdmin
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
@@ -89,6 +90,7 @@ module CmAdmin
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)

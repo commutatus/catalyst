@@ -214,7 +214,7 @@ module CmAdmin
         associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
           association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
         end
-        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present?
+        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
       def find_model_name(form_obj, field)
