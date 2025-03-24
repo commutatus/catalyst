@@ -36,6 +36,7 @@ module CmAdmin
         self.col_size = nil
         self.image_preview = false
         self.can_create_new_entity = false
+        self.is_required = false
       end
 
       def set_default_placeholder
