@@ -287,7 +287,7 @@ module CmAdmin
       # @example Creating a custom action with form modal and form page
       # custom_action name: 'change_password', route_type: 'member', verb: 'get', icon_name: 'fa-solid fa-key',
       # page_title: 'Change Password',
-      # path: ':id/change_password', display_type: :form_modal, redirect_to: ":id"
+      # path: ':id/change_password', display_type: :form_modal do
       #     form do
       #       cm_section 'Password Details' do
       #         form_field :username
