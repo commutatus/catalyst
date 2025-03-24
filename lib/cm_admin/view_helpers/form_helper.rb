@@ -14,9 +14,12 @@ module CmAdmin
         if resource.new_record?
           action = :new
           method = :post
-        else
+        elsif @has_post_custom_action
           action = cm_model.current_action.name.to_sym
-          method = cm_model.current_action.display_type == :form_page && @has_post_custom_action ? :post : :patch
+          method = :post
+        else
+          action = :edit
+          method = :patch
         end
         @is_drawer_form = is_drawer_form
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
