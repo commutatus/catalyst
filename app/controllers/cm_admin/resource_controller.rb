@@ -227,7 +227,10 @@ module CmAdmin
               format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
               end
             rescue StandardError => e
-              if ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).display_type == :form_page
+              parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
+              if parent_action.nil?
+                format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>Parent action not found</li></ul></div>" }
+              elsif parent_action.display_type == :form_page
                 @ar_object.errors.add(:base, e.message)
                 format.html { render "/cm_admin/main/new", notice: 'Failed' }
               else
