@@ -82,13 +82,11 @@ module CmAdmin
         when :string
           ar_object.send(field.field_name).to_s
         when :datetime
-          self.extend LocalTimeHelper
           local_time(ar_object.send(field.field_name).strftime(field.format || "%d/%m/%Y").to_s) if ar_object.send(field.field_name)
         when :date
           return unless ar_object.send(field.field_name)
 
-          self.extend LocalTimeHelper
-          local_date(ar_object.send(field.field_name), (field.format || '%B %e, %Y'))
+          ar_object.send(field.field_name).strftime(field.format || "%B %e, %Y").to_s
         when :text
           ar_object.send(field.field_name)
         when :rich_text
