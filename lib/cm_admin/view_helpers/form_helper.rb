@@ -16,7 +16,7 @@ module CmAdmin
           method = :post
         else
           action = cm_model.current_action.name.to_sym
-          method = cm_model.current_action.display_type == :form && @has_post_custom_action ? :post : :patch
+          method = cm_model.current_action.display_type == :form_page && @has_post_custom_action ? :post : :patch
         end
         @is_drawer_form = is_drawer_form
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
@@ -36,7 +36,7 @@ module CmAdmin
         # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
         # columns.reject! { |i| REJECTABLE.include?(i.name) }
-        if action.display_type == :form && @has_post_custom_action
+        if action.display_type == :form_page && @has_post_custom_action
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else

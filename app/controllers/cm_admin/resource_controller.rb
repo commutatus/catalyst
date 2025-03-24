@@ -200,7 +200,7 @@ module CmAdmin
             # TODO: To set a default value for @action.layout, Since it is used in render above,
             # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
-          elsif @action.display_type == :form
+          elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
             @action.parent_path = if @action.parent == 'index'
                                     cm_admin.send("cm_#{@action.model_name.underscore}_path", nil)
