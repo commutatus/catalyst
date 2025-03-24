@@ -112,9 +112,9 @@ $(document).on(
   "change",
   '[data-field-type="single_file_upload"] input',
   function (e) {
+    // blah.src = URL.createObjectURL(file)
     const [file] = $(this)[0].files;
     if (file) {
-      // blah.src = URL.createObjectURL(file)
       const upload_div = $(this).closest(
         '[data-field-type="single_file_upload"]'
       );
@@ -122,9 +122,17 @@ $(document).on(
       $(upload_div)
         .find('[data-section="destroy-attachment"]')
         .removeClass("hidden");
+      // Truncate the file name in the format: file...me.png
+      const fileName = file.name;
+      const maxLength = 7; 
+      const extension = fileName.split('.').pop(); 
+      const nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.')); 
+      const truncatedName = nameWithoutExtension.length > maxLength
+        ? `${nameWithoutExtension.substring(0, maxLength)}...${nameWithoutExtension.slice(-2)}.${extension}`
+        : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
-        <span class="btn-link">${file.name}</span>\
+        <span class="btn-link">${truncatedName}</span>\
         <button class="btn-ghost">\
           <i class="fa-regular fa-trash-can"></i>\
         </button>\
@@ -133,7 +141,6 @@ $(document).on(
       var extention = file.name
         .substring(file.name.lastIndexOf(".") + 1)
         .toLowerCase();
-
       if (allowExtention.indexOf(extention) > -1) {
         var img = $('<img height="50" width="50" class="rounded"/>');
         img.attr("src", URL.createObjectURL(file));
