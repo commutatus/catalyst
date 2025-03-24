@@ -266,7 +266,7 @@ module CmAdmin
       # @param layout_type [String] the layout type of action, +cm_association_index+, +cm_association_show+
       # @param partial [String] the partial path of action
       # @param path [String] the path of action
-      # @param display_type [Symbol] the display type of action, +:button+, +:modal+
+      # @param display_type [Symbol] the display type of action, +:button+, +:modal+ , +:form_modal+, +:form_page+, +:page+, +:icon_only+
       # @param modal_configuration [Hash] the configuration of modal
       # @param url_params [Hash] the url params of action
       # @param display_if [Proc] A lambda that takes the current object and return true or false
@@ -284,6 +284,26 @@ module CmAdmin
       #     post.approved!
       #     post
       #   end
+      # @example Creating a custom action with form modal and form page
+      # custom_action name: 'change_password', route_type: 'member', verb: 'get', icon_name: 'fa-solid fa-key',
+      # page_title: 'Change Password',
+      # path: ':id/change_password', display_type: :form_modal, redirect_to: ":id"
+      #     form do
+      #       cm_section 'Password Details' do
+      #         form_field :username
+      #         form_field :age_group_id, input_type: :single_select, helper_method: :age_group_type_collection
+      #         form_field :cultural_background_ids, input_type: :multi_select, helper_method: :cultural_background_type_collection
+      #         form_field :language, input_type: :single_select, helper_method: :language_collection
+      #       end
+      #     end
+      #     on_submit do
+      #       @customer = ::Customer.find(params[:id])
+      #       @customer.update!(gender_id: params[:customer][:age_group_id])
+      #       @customer
+      #     end
+      # end
+      # Note: The form block is mandatory for form modal and form page.
+      # Params fields will always be under the parent class, for example: params[:customer][:age_group_id]
 
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
         true
