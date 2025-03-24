@@ -26,13 +26,13 @@
                 .popup-option
                   span
                     i.fa.fa-trash
-                  | Destroy
+                  | Delete
             - else
               div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
                 .popup-option
                   span
                     i.fa.fa-trash
-                  | Destroy
+                  | Delete
           - custom_actions.each do |custom_action|
             - if custom_action.display_if.call(ar_object)
               - case custom_action.display_type

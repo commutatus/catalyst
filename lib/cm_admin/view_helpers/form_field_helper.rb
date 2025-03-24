@@ -53,6 +53,7 @@ module CmAdmin
                             )
       end
 
+      #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)\
         content_tag :div, class: 'form-check form-switch' do
           concat form_obj.check_box cm_field.field_name,
@@ -237,13 +238,19 @@ module CmAdmin
               image_tag(attachment.url, height: 50, width: 50, class: "rounded")
             end
           end) if cm_field.image_preview
-          concat content_tag(:span, attachment.filename.to_s, class: 'btn-link')
+      
+          truncated_name = attachment.filename.to_s
+          if truncated_name.length > 15
+            truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}"
+          end
+          concat content_tag(:span, truncated_name, class: 'btn-link')
           concat(content_tag(:button, '', class: 'btn-ghost') do
             concat tag.i(class: 'fa-regular fa-trash-can')
           end) if cm_field.input_type == :single_file_upload
         end
       end
 
+      # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, _value, required_class, target_action, _ajax_url)
         content_tag :div, class: 'form-check' do
           concat form_obj.check_box cm_field.field_name,

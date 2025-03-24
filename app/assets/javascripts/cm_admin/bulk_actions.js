@@ -19,7 +19,7 @@ function setSelectedIds() {
     $('[data-section="cm-bulk-action"]').addClass('hidden');
   }
 
-  window.history.pushState({}, '', url.toString());
+  window.history.replaceState({}, '', url.toString());
   updateBulkActionForm(selectedIds);
 }
 
@@ -51,7 +51,7 @@ export function checkSelectedIds() {
     }
   } else {
     urlParams.delete('selected_ids');
-    window.history.pushState({}, '', `${window.location.pathname}?${urlParams}`);
+    window.history.replaceState({}, '', `${window.location.pathname}?${urlParams.toString()}`);
   }
 
   setSelectedIds();

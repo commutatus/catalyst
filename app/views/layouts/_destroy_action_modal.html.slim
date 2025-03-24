@@ -2,7 +2,7 @@
   .modal-dialog
     .modal-content
       .modal-header
-        h5.modal-title id="#{@model.name.classify}DestroyModalLabel" = "#{@model.name.classify} Destroy"
+        h5.modal-title id="#{@model.name.classify}DestroyModalLabel" = "#{@model.name.classify} Delete"
         button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
       .modal-body
         .custom-modal-body
@@ -12,4 +12,4 @@
             = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
               span
                 i.fa.fa-trash
-              | &nbsp;Destroy
+              | &nbsp;Delete

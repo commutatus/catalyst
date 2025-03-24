@@ -29,5 +29,5 @@
                       - version.changeset.each do |key, value|
                         tr
                           td = key
-                          td = value[0] || '-'
+                          td = value[0].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[0].strftime("%B %d, %Y, %H:%M %p")) : value[0] || '-'
                           td = value[1].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[1].strftime("%B %d, %Y, %H:%M %p")) : value[1]
