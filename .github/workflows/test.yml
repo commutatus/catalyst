@@ -33,6 +33,7 @@ jobs:
       - name: Install dependencies
         working-directory: feature-app
         env:
+          BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           bundle install

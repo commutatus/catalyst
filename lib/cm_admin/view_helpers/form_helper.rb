@@ -14,9 +14,12 @@ module CmAdmin
         if resource.new_record?
           action = :new
           method = :post
-        else
+        elsif @has_post_custom_action
           action = cm_model.current_action.name.to_sym
-          method = cm_model.current_action.display_type == :form && @has_post_custom_action ? :post : :patch
+          method = :post
+        else
+          action = :edit
+          method = :patch
         end
         @is_drawer_form = is_drawer_form
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
@@ -36,7 +39,7 @@ module CmAdmin
         # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
         # columns.reject! { |i| REJECTABLE.include?(i.name) }
-        if action.display_type == :form && @has_post_custom_action
+        if action.display_type == :form_page && @has_post_custom_action
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else
@@ -220,7 +223,7 @@ module CmAdmin
         associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
           association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
         end
-        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present?
+        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
       def find_model_name(form_obj, field)
