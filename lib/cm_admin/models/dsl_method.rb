@@ -19,7 +19,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title = page_title || name.humanize.pluralize
+        page_title ||= ar_model.model_name.plural.titleize
         @current_action.set_values(page_title, page_description, partial, view_type)
         yield
       end
@@ -43,6 +43,7 @@ module CmAdmin
       #   end
       def cm_show(page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
+        page_title ||= ar_model.model_name.plural.titleize
         @current_action.set_values(page_title, page_description, partial)
         yield
       end
@@ -64,10 +65,12 @@ module CmAdmin
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
+        page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
@@ -89,10 +92,12 @@ module CmAdmin
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
+      #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
+        page_title ||= "Add #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(page_title, page_description, partial, redirect_to)
         yield
       end
@@ -153,7 +158,7 @@ module CmAdmin
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
         else
-          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ':id/' + custom_action,
+          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
@@ -189,7 +194,8 @@ module CmAdmin
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
+                                                                                       col_size, partial, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -213,7 +219,9 @@ module CmAdmin
       #  column('name', field_type: :string)
       def column(field_name, options = {})
         @available_fields[@current_action.name.to_sym] ||= []
-        raise 'Only one column can be locked in a table.' if @available_fields[@current_action.name.to_sym].select { |x| x.lockable }.size > 0 && options[:lockable]
+        if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
+          raise 'Only one column can be locked in a table.'
+        end
 
         duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
         terminate = false
@@ -258,7 +266,7 @@ module CmAdmin
       # @param layout_type [String] the layout type of action, +cm_association_index+, +cm_association_show+
       # @param partial [String] the partial path of action
       # @param path [String] the path of action
-      # @param display_type [Symbol] the display type of action, +:button+, +:modal+
+      # @param display_type [Symbol] the display type of action, +:button+, +:modal+ , +:form_modal+, +:form_page+, +:page+, +:icon_only+
       # @param modal_configuration [Hash] the configuration of modal
       # @param url_params [Hash] the url params of action
       # @param display_if [Proc] A lambda that takes the current object and return true or false
@@ -276,16 +284,45 @@ module CmAdmin
       #     post.approved!
       #     post
       #   end
-      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, modal_configuration: {}, url_params: {}, display_if: ->(_arg) { true }, route_type: nil, icon_name: 'fa fa-th-large', &block)
-        action = CmAdmin::Models::CustomAction.new(
+      # @example Creating a custom action with form modal and form page
+      # custom_action name: 'change_password', route_type: 'member', verb: 'get', icon_name: 'fa-solid fa-key',
+      # page_title: 'Change Password',
+      # path: ':id/change_password', display_type: :form_modal do
+      #     form do
+      #       cm_section 'Password Details' do
+      #         form_field :username
+      #         form_field :age_group_id, input_type: :single_select, helper_method: :age_group_type_collection
+      #         form_field :cultural_background_ids, input_type: :multi_select, helper_method: :cultural_background_type_collection
+      #         form_field :language, input_type: :single_select, helper_method: :language_collection
+      #       end
+      #     end
+      #     on_submit do
+      #       @customer = ::Customer.find(params[:id])
+      #       @customer.update!(gender_id: params[:customer][:age_group_id])
+      #       @customer
+      #     end
+      # end
+      # Note: The form block is mandatory for form modal and form page.
+      # Params fields will always be under the parent class, for example: params[:customer][:age_group_id]
+
+      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
+        true
+      }, route_type: nil, icon_name: 'fa fa-th-large', &block)
+        @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
           parent: current_action.name, display_type:, display_if:,
-          action_type: :custom, route_type:, icon_name:, modal_configuration:,
+          redirect_to:, action_type: :custom, route_type:,
+          icon_name:, modal_configuration:,
           model_name: self.name, url_params:, &block
         )
-        @available_actions << action
+
+        if %i[form_page form_modal].include?(display_type)
+          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+        else
+          @available_actions << @action
+        end
       end
 
       # Create a new bulk action for model
@@ -306,7 +343,9 @@ module CmAdmin
       #     posts.each(&:approved!)
       #     posts
       #   end
-      def bulk_action(name: nil, display_name: nil, display_if: ->(_arg) { true }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
+      def bulk_action(name: nil, display_name: nil, display_if: lambda { |_arg|
+        true
+      }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
@@ -340,7 +379,10 @@ module CmAdmin
       # @example Setting sort direction
       #  sort_direction(:asc)
       def sort_direction(direction = :desc)
-        raise ArgumentError, "Select a valid sort direction like #{CmAdmin::Models::Action::VALID_SORT_DIRECTION.join(' or ')} instead of #{direction}" unless CmAdmin::Models::Action::VALID_SORT_DIRECTION.include?(direction.to_sym.downcase)
+        unless CmAdmin::Models::Action::VALID_SORT_DIRECTION.include?(direction.to_sym.downcase)
+          raise ArgumentError,
+                "Select a valid sort direction like #{CmAdmin::Models::Action::VALID_SORT_DIRECTION.join(' or ')} instead of #{direction}"
+        end
 
         @current_action.sort_direction = direction.to_sym if @current_action
       end
@@ -410,6 +452,7 @@ module CmAdmin
           column.key?(:default) || column.key?(:default_direction)
         end
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
+
         if default_column.blank?
           @default_sort_column = nil
           @default_sort_direction = 'asc'
@@ -429,8 +472,47 @@ module CmAdmin
       #  eager_load_assocations [:association_name]
       #  eager_load_assocations [:constant]
       #
-      def eager_load_associations(associations=[])
+      def eager_load_associations(associations = [])
         @current_action.eager_load_associations = associations if @current_action
+      end
+
+      private
+
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+        @current_action = @action
+        @current_action.verb = 'get'
+        @available_actions << @action
+
+        define_singleton_method(:on_submit) do |&code_block|
+          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
+        end
+
+        yield
+      end
+
+      def generate_update_action(name, path, redirect_to, _route_type, page_title, page_description, &block)
+        return unless block_given?
+
+        @update_action = CmAdmin::Models::CustomAction.new(
+          name: "#{name}_update",
+          path:,
+          redirect_to:,
+          route_type: 'collection',
+          verb: :post,
+          action_type: :custom,
+          parent: name,
+          page_title:,
+          page_description:,
+          &block
+        )
+        @available_actions << @update_action
+      end
+
+      def form
+        raise 'Form block can be used only with custom action' unless @current_action.instance_of?(CmAdmin::Models::CustomAction)
+
+        @available_fields[@current_action.name.to_sym] ||= []
+        yield
       end
     end
   end

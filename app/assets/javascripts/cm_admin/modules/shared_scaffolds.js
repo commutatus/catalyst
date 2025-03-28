@@ -1,5 +1,5 @@
 // This file is shared between rails 6 and 7 version
-import { initializeComponents } from "./initialize_components";
+import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $(document).on(
   "keypress keyup blur",

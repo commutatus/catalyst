@@ -1,4 +1,4 @@
-import LocalTime from "./local-time";
+import LocalTime from "local-time";
 import * as bootstrap from "bootstrap";
 window.bootstrap = bootstrap;
 

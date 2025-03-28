@@ -42,7 +42,7 @@
                     span
                       i class="#{custom_action.icon_name}"
                     = custom_action_title(custom_action)
-              - when :modal
+              - when :modal, :form_modal
                 div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id.to_s}"}
                   .popup-option
                     span
