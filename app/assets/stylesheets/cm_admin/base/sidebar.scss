@@ -6,7 +6,29 @@
   height: 100%;
   background-color: $sidebar-bg-color;
   z-index: 3;
-
+  @media screen and (max-width: 991px) {
+    position: absolute;
+    top: 0;
+    left: -212px;
+    bottom: 0;
+    z-index: 10;
+    transition: left cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
+  }
+  &__toggle {
+    position: absolute;
+    top: 23px;
+    right: -18px;
+    width: 31px;
+    height: 31px;
+    color: $white;
+    background-color: $sidebar-bg-color;
+    border-radius: $radius-4;
+    cursor: pointer;
+    @include flex($justify: center, $align: center);
+    @media screen and (min-width: 991px) {
+      display: none;
+    }
+  }
   &__logo-header {
     display: flex;
     align-items: center;
@@ -237,4 +259,12 @@
       }
     }
   }
+}
+
+.cm-sidebar-slider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: $sidebar-bg-color;
+  z-index: 10;
 }
