@@ -10,8 +10,12 @@ module CmAdmin
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false)
+        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb == :post
         if resource.new_record?
           action = :new
+          method = :post
+        elsif @has_post_custom_action
+          action = cm_model.current_action.name.to_sym
           method = :post
         else
           action = :edit
@@ -20,7 +24,7 @@ module CmAdmin
         @is_drawer_form = is_drawer_form
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
-        form_with_mentioned_fields(resource, cm_model.available_fields[action], method)
+        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
       end
 
       def form_with_all_fields(resource, method)
@@ -31,11 +35,16 @@ module CmAdmin
         set_form_for_fields(resource, columns, url, method)
       end
 
-      def form_with_mentioned_fields(resource, entities, method)
+      def form_with_mentioned_fields(resource, entities, method, action = nil)
         # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
         # columns.reject! { |i| REJECTABLE.include?(i.name) }
-        url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
+        if action.display_type == :form_page && @has_post_custom_action
+          path = action.path.gsub(':id', resource.id.to_s)
+          url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
+        else
+          url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
+        end
         set_form_with_sections(resource, entities, url, method)
       end
 
