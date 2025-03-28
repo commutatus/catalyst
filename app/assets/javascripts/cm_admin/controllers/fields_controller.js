@@ -9,78 +9,63 @@ export default class extends Controller {
       this.dispatchEvent(event);
     });
 
-    this.hide();
-    this.show();
+    this.cmVisibleTargets.forEach((visibleField) => {
+      this.hideCmElement(visibleField);
+    });
   }
 
   hide(event) {
     if (!event) {
       return;
     }
-    const trigger = event.target;
-    const toggleValue = trigger.dataset.cmToggleValue;
-    if (!trigger.dataset.cmHiddenId) return;
-
-    const hiddenIds = trigger.dataset.cmHiddenId.split(" ");
-    let toggleValues = {};
-    if (
-      trigger.dataset.cmToggleValues !== undefined &&
-      trigger.dataset.cmToggleValues !== null
-    ) {
-      toggleValues = JSON.parse(trigger.dataset.cmToggleValues);
-    }
-
-    const hiddenFields = this.cmHiddenTargets.filter((hidden) =>
-      hiddenIds.includes(hidden.dataset.cmId)
-    );
-
-    if (!hiddenFields || hiddenFields.length === 0) return;
-
-    hiddenFields.forEach((hiddenField) => {
-      const valueToMatch =
-        toggleValues[hiddenField.dataset.cmId] || toggleValue;
-      if (trigger.value === valueToMatch) {
-        this.hideCmElement(hiddenField);
-      } else {
-        this.showCmElement(hiddenField);
-      }
-    });
+    this.toggle(event, "hide");
   }
 
   show(event) {
-    this.cmVisibleTargets.forEach((visibleField) => {
-      this.hideCmElement(visibleField);
-    });
     if (!event) {
       return;
     }
-    const trigger = event.target;
-    const toggleValue = trigger.dataset.cmToggleValue;
-    if (!trigger.dataset.cmVisibleId) return;
+    this.toggle(event, "show");
+  }
 
-    const visibleIds = trigger.dataset.cmVisibleId.split(" ");
-    let toggleValues = {};
-    if (
-      trigger.dataset.cmToggleValues !== undefined &&
-      trigger.dataset.cmToggleValues !== null
-    ) {
-      toggleValues = JSON.parse(trigger.dataset.cmToggleValues);
+  toggle(event, method) {
+    const inputElement = event.target;
+    let targetIds, targetElements;
+    if (method === "show") {
+      targetIds = inputElement.dataset.cmVisibleId.split(" ");
+      targetElements = this.cmVisibleTargets;
+    } else {
+      targetIds = inputElement.dataset.cmHiddenId.split(" ");
+      targetElements = this.cmHiddenTargets;
     }
-    const visibleFields = this.cmVisibleTargets.filter((visible) =>
-      visibleIds.includes(visible.dataset.cmId)
+    if (!targetIds) return;
+
+    const toggleValue = inputElement.dataset.cmToggleValue;
+    const toggleValues = JSON.parse(
+      inputElement.dataset.cmToggleValues || "{}"
     );
 
-    if (!visibleFields || visibleFields.length === 0) return;
+    const targetFields = targetElements.filter((targetElement) =>
+      targetIds.includes(targetElement.dataset.cmId)
+    );
 
-    visibleFields.forEach((visibleField) => {
+    if (!targetFields || targetFields.length === 0) return;
+
+    targetFields.forEach((targetField) => {
       const valueToMatch =
-        toggleValues[visibleField.dataset.cmId] || toggleValue;
-      if (trigger.value === valueToMatch) {
-        this.showCmElement(visibleField);
-      } else {
-        this.hideCmElement(visibleField);
-      }
+        toggleValues[targetField.dataset.cmId] || toggleValue;
+      const isMatch = valueToMatch === inputElement.value;
+      const showElement = method === "show" ? isMatch : !isMatch;
+      this.handleElementToggle(targetField, showElement);
     });
+  }
+
+  handleElementToggle(element, showElement) {
+    if (showElement) {
+      this.showCmElement(element);
+    } else {
+      this.hideCmElement(element);
+    }
   }
 
   hideCmElement(element) {
