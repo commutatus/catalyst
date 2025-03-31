@@ -124,12 +124,19 @@ $(document).on(
         .removeClass("hidden");
       // Truncate the file name in the format: file...me.png
       const fileName = file.name;
-      const maxLength = 7; 
-      const extension = fileName.split('.').pop(); 
-      const nameWithoutExtension = fileName.substring(0, fileName.lastIndexOf('.')); 
-      const truncatedName = nameWithoutExtension.length > maxLength
-        ? `${nameWithoutExtension.substring(0, maxLength)}...${nameWithoutExtension.slice(-2)}.${extension}`
-        : fileName;
+      const maxLength = 7;
+      const extension = fileName.split(".").pop();
+      const nameWithoutExtension = fileName.substring(
+        0,
+        fileName.lastIndexOf(".")
+      );
+      const truncatedName =
+        nameWithoutExtension.length > maxLength
+          ? `${nameWithoutExtension.substring(
+              0,
+              maxLength
+            )}...${nameWithoutExtension.slice(-2)}.${extension}`
+          : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
         <span class="btn-link">${truncatedName}</span>\
@@ -254,3 +261,25 @@ function setup_select_2_ajax() {
     });
   });
 }
+
+// sidebar_toggle
+document.addEventListener("turbo:load", function () {
+  var $sidebar = $('[data-section="sidebar"]');
+  var $toggleButton = $('[data-action="toggle-sidebar"]');
+
+  $toggleButton.on("click", function () {
+    var leftPosition = $sidebar.hasClass("open") ? "-212px" : "0";
+
+    $sidebar.animate({ left: leftPosition }, 300, function () {
+      $sidebar.toggleClass("open");
+
+      if ($sidebar.hasClass("open")) {
+        $toggleButton.find(".fa-bars").addClass("hidden");
+        $toggleButton.find(".fa-times").removeClass("hidden");
+      } else {
+        $toggleButton.find(".fa-bars").removeClass("hidden");
+        $toggleButton.find(".fa-times").addClass("hidden");
+      }
+    });
+  });
+});

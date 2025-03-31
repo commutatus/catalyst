@@ -3,18 +3,23 @@ module CmAdmin
     module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
         return unless cm_field.display_if.call(form_obj.object)
-
-        value = if cm_field.helper_method
-                  send(cm_field.helper_method, form_obj.object, cm_field.field_name)
-                elsif cm_field.input_type.to_s.include?('custom')
-                  nil
-                else
-                  form_obj.object.send(cm_field.field_name)
-                end
+        value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
         required_class = is_required ? 'required' : ''
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
         send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, required_class, target_action, cm_field.ajax_url)
+      end
+
+      def field_value_generator(form_obj, cm_field)
+        if params[:cm_ff].present? && params[:cm_ff][cm_field.field_name].present?
+          params[:cm_ff][cm_field.field_name]
+        elsif cm_field.helper_method
+          send(cm_field.helper_method, form_obj.object, cm_field.field_name)
+        elsif cm_field.input_type.to_s.include?('custom')
+          nil
+        else
+          form_obj.object.send(cm_field.field_name)
+        end
       end
 
       def cm_integer_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
