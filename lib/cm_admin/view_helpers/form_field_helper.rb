@@ -11,8 +11,8 @@ module CmAdmin
       end
 
       def field_value_generator(form_obj, cm_field)
-        if params[:cm_ff].present? && params[:cm_ff][cm_field.field_name].present?
-          params[:cm_ff][cm_field.field_name]
+        if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
+          params[:cm_pf][cm_field.field_name]
         elsif cm_field.helper_method
           send(cm_field.helper_method, form_obj.object, cm_field.field_name)
         elsif cm_field.input_type.to_s.include?('custom')
