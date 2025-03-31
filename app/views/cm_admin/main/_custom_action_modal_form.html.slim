@@ -1,10 +1,15 @@
 .custom-modal-body
-  .modal-info data-section="cm-bulk-action"
+  .modal-info data-section="cm-custom-action"
     - if custom_action.display_type == :form_modal
       - @model.current_action = CmAdmin::Models::CustomAction.find_by(@model, { name: custom_action.name })
       - @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{custom_action.name}_update")&.verb == :post
 
-      - url = @has_post_custom_action ? cm_admin.send("cm_#{custom_action.name}_#{@ar_object.class.name.underscore}_path", @ar_object.id) : cm_admin.send("cm_#{custom_action.parent}_#{@ar_object.class.name.underscore}_path", @ar_object.id)
+      - if custom_action.route_type.to_sym == :collection
+        - url = cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path")
+        - @ar_object = @model.ar_model.new
+      - else
+        - url = @has_post_custom_action ? cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path", @ar_object.id) : cm_admin.send("cm_#{custom_action.parent}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
+    
       - method = @has_post_custom_action ? :post : :patch
 
       = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
