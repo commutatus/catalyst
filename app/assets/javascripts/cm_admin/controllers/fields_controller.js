@@ -15,20 +15,18 @@ export default class extends Controller {
   }
 
   hide(event) {
-    if (!event) {
-      return;
-    }
     this.toggle(event, "hide");
   }
 
   show(event) {
-    if (!event) {
-      return;
-    }
     this.toggle(event, "show");
   }
 
   toggle(event, method) {
+    if (!event) {
+      return;
+    }
+
     const inputElement = event.target;
     let targetIds, targetElements;
     if (method === "show") {
