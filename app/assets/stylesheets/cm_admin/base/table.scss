@@ -1,5 +1,9 @@
 .cm-index-page {
   overflow: auto;
+  @media screen and (max-width: 991px) {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 
   &.associated-index {
     background-color: transparent;
@@ -44,6 +48,9 @@
     height: calc(100vh - 215px);
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    @media screen and (max-width: 991px) {
+      min-width: auto;
+    }
     .index-table {
       @extend .table, .table-hover;
       position: relative;
