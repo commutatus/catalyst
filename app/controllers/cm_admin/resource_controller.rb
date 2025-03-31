@@ -203,7 +203,7 @@ module CmAdmin
           elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
             @action.parent_path = if @action.parent == 'index'
-                                    cm_admin.send("cm_#{@action.model_name.underscore}_path", nil)
+                                    cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
                                   else
                                     cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
                                                   @ar_object.id)
@@ -221,7 +221,6 @@ module CmAdmin
                                       CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
-                puts "Redirect URL: #{redirect_url}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
