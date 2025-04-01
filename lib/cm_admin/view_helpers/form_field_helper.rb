@@ -91,7 +91,7 @@ module CmAdmin
 
       def cm_single_select_field(form_obj, cm_field, value, required_class, target_action, ajax_url)
         class_name = ajax_url.present? ? 'select-2-ajax' : 'select-2'
-        param_value = params[:cm_pf][cm_field.field_name] if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
+        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
@@ -130,7 +130,7 @@ module CmAdmin
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
-        param_value = params[:cm_pf][cm_field.field_name] if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
+        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name,
                         options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         {},
