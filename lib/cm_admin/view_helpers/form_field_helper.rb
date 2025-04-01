@@ -89,9 +89,10 @@ module CmAdmin
                        )
       end
 
-      def cm_single_select_field(form_obj, cm_field, _value, required_class, target_action, ajax_url)
+      def cm_single_select_field(form_obj, cm_field, value, required_class, target_action, ajax_url)
         class_name = ajax_url.present? ? 'select-2-ajax' : 'select-2'
-        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), form_obj.object.send(cm_field.field_name)),
+        param_value = params[:cm_pf][cm_field.field_name] if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
+        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
                           {
@@ -128,9 +129,10 @@ module CmAdmin
                    )
       end
 
-      def cm_multi_select_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_multi_select_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+        param_value = params[:cm_pf][cm_field.field_name] if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
         form_obj.select cm_field.field_name,
-                        options_for_select(select_collection_value(form_obj.object, cm_field), form_obj.object.send(cm_field.field_name)),
+                        options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         {},
                         merge_wrapper_options(
                           {
@@ -147,7 +149,7 @@ module CmAdmin
                               {
                                 class: "field-control #{required_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value: value&.strftime('%d-%m-%Y'),
+                                value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
                                 data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
