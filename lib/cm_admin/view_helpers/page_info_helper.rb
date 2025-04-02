@@ -39,23 +39,23 @@ module CmAdmin
 
       def custom_action_items(custom_action, current_action_name)
         action_name = "#{custom_action.name}?".to_sym
-        return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).respond_to?(action_name) && policy([:cm_admin, @model.name.classify.constantize]).send(action_name)
-
-        scoped_model = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+        policy_object = policy([:cm_admin, @model.name.classify.constantize])
+        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
+      
+        policy_scope_class = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize
+        scoped_model = policy_scope_class.new(Current.user, @model.name.constantize).resolve.select(:id)
+      
         has_scoped_record = if current_action_name == 'index'
-                              scoped_model.present?
+                              scoped_model.exists?
                             else
-                              scoped_model.find_by(id: @ar_object.id).present?
+                              scoped_model.where(id: @ar_object.id).exists?
                             end
         return unless custom_action.display_if.call(@ar_object) && has_scoped_record
-
+      
         case custom_action.display_type
-        when :icon_only
-          custom_action_icon(custom_action, current_action_name)
-        when :button
-          custom_action_button(custom_action, current_action_name)
-        when :modal, :form_modal
-          custom_modal_button(custom_action)
+        when :icon_only then custom_action_icon(custom_action, current_action_name)
+        when :button then custom_action_button(custom_action, current_action_name)
+        when :modal, :form_modal then custom_modal_button(custom_action)
         when :page, :form_page
           path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
           link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: custom_action.verb, target: '_blank'
