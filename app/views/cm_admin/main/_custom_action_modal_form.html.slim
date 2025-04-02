@@ -9,15 +9,14 @@
         - @ar_object = @model.ar_model.new
       - else
         - url = @has_post_custom_action ? cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path", @ar_object.id) : cm_admin.send("cm_#{custom_action.parent}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
-    
-      - method = @has_post_custom_action ? :post : :patch
+        - method = @has_post_custom_action ? :post : :patch
 
       = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
         = split_form_into_section(@ar_object, f, @model.available_fields[custom_action.name.to_sym]).html_safe
         .modal-footer.mt-2
           = f.button :submit, custom_action.modal_configuration[:confirmation_text] || 'Update', class: (custom_action.modal_configuration[:button_class] || "btn btn-primary")
     - else
-        = custom_action.modal_configuration[:description]
-        .modal-footer
-          = simple_form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
-            = f.button :submit, custom_action.modal_configuration[:confirmation_text] || 'Update', class: (custom_action.modal_configuration[:button_class] || "btn btn-primary")
+      = custom_action.modal_configuration[:description]
+      .modal-footer
+        = simple_form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
+          = f.button :submit, custom_action.modal_configuration[:confirmation_text] || 'Update', class: (custom_action.modal_configuration[:button_class] || "btn btn-primary")

@@ -218,7 +218,8 @@ module CmAdmin
       # @example Creating a column
       #  column('name', field_type: :string)
       def column(field_name, options = {})
-      return unless @current_action.instance_of?(CmAdmin::Models::Action)
+        return unless @current_action.instance_of?(CmAdmin::Models::Action)
+
         @available_fields[@current_action.name.to_sym] ||= []
         if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
           raise 'Only one column can be locked in a table.'
@@ -238,6 +239,7 @@ module CmAdmin
         end
 
         return if terminate
+
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
@@ -478,7 +480,7 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description)
         @current_action = @action
         @current_action.verb = 'get'
         @available_actions << @action
