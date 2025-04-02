@@ -203,7 +203,7 @@ module CmAdmin
           elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
             @action.parent_path = if @action.parent == 'index'
-                                    cm_admin.send("cm_#{@action.model_name.underscore}_path", nil)
+                                    cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
                                   else
                                     cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
                                                   @ar_object.id)
@@ -216,12 +216,12 @@ module CmAdmin
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?
-                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + @action.redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(':parent_id', @ar_object.id.to_s)
+                                    redirect_to = @action.redirect_to.call(@ar_object)
+                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(':parent_id', @ar_object&.id.to_s)
                                   elsif @action.parent.present?
                                       CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
-                puts "Redirect URL: #{redirect_url}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
@@ -448,9 +448,9 @@ module CmAdmin
     def generate_nested_params(nested_table_field)
       if nested_table_field.parent_field
         ar_model = nested_table_field.parent_field.to_s.classify.constantize
-        table_name = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].klass.table_name
+        table_name = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
       else
-        table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].klass.table_name
+        table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
       end
       column_names = table_name.to_s.classify.constantize.column_names
       column_names = column_names.map { |column_name| column_name.gsub('_cents', '') }

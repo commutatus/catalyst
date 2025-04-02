@@ -17,6 +17,7 @@ module CmAdmin
         elsif @has_post_custom_action
           action = cm_model.current_action.name.to_sym
           method = :post
+          resource = cm_model.ar_model.new if cm_model.current_action.route_type == "collection"
         else
           action = :edit
           method = :patch

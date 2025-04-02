@@ -1,5 +1,5 @@
-import { handleFetchModalClick } from "./custom_action";
-import { checkSelectedIds } from "./bulk_actions";
+import { handleFetchModalClick } from "cm_admin/modules/custom_action";
+import { checkSelectedIds } from "cm_admin/modules/bulk_actions";
 
 var currentRequest = null;
 
@@ -42,7 +42,9 @@ var getFilteredData = function (
 ) {
   let sortColumn = $('[data-behaviour="sort-column"]').val();
   let sortDirection = $('[data-behaviour="sort-direction"]:checked').val();
-  let sortDatatype = $('[data-behaviour="sort-column"] option:selected').data('sortDatatype');
+  let sortDatatype = $('[data-behaviour="sort-column"] option:selected').data(
+    "sortDatatype"
+  );
 
   var url = window.location.pathname;
 
@@ -103,7 +105,6 @@ var getFilteredData = function (
       filterName.html(filterName.text().replace(/\s*is $/, ""));
       filterName.data("appended", false);
     }
-
   }
 
   return (currentRequest = $.ajax(url, {
@@ -577,12 +578,11 @@ const initializeFilterLabels = function (filterParams) {
   });
 };
 
-
 $(document).ready(function () {
   const initialFilterParams = getParamsAsObject(window.location.search);
 
   initializeFilterLabels(initialFilterParams.filters || {});
-  if ($('div.cm-index-page').length > 0) return checkSelectedIds();
+  if ($("div.cm-index-page").length > 0) return checkSelectedIds();
 });
 
 $(document).ready(function () {

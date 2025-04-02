@@ -1,4 +1,7 @@
-.cm-sidebar
+.cm-sidebar data-section='sidebar'
+  .cm-sidebar__toggle data-action='toggle-sidebar'
+    i.fa.fa-bars
+    i.fa.fa-times.hidden
   .cm-sidebar__logo-header
     = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
 

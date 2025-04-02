@@ -11,7 +11,15 @@ ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
       def self.cm_admin(&block)
+        # skip initialization for db migrate task.
+        return if db_task_running?
+
         CmAdmin.initialize_model(self, &block)
+      end
+
+      def self.db_task_running?
+        defined?(Rake) && Rake.methods.include?(:application) &&
+          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') }
       end
     end
   end
