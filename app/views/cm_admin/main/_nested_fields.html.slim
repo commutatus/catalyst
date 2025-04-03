@@ -28,7 +28,7 @@
                 = f.hidden_field :position, class: 'hidden-position'
         div
           - nested_table_field.fields.each do |field|
-            .form-field
+            .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
               - if field.label
                 .field-label-wrapper
                   label.field-label = field.label || field.field_name.to_s.titleize 
