@@ -11,7 +11,7 @@ module CmAdmin
 
       def generate_form(resource, cm_model, is_drawer_form: false)
         @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
-        if @has_post_custom_action == false
+        unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
                                                                          name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
         end
