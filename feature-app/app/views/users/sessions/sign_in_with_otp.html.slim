@@ -14,7 +14,7 @@ body.devise-body
         .field
           = hidden_field_tag :email, @email
         .form-inputs
-          .resend-cta-cotainer
+          .resend-cta-container
             label
               |  OTP 
             = link_to "Resend OTP", resend_otp_path(email: @email), class: 'resend-otp-btn'
