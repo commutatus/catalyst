@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Users::SessionsController < Devise::SessionsController
+  before_action :password_authenticable?, only: [:new, :create, :validate_credentials]
   def create
     user = User.find_by!(email: params.dig(:user, :email))
     if user.can_access_admin_panel?
@@ -28,37 +29,23 @@ class Users::SessionsController < Devise::SessionsController
     yield resource if block_given?
     if sign_in_params.blank?
       respond_with(resource, serialize_options(resource))
-    elsif CmAdmin.config.login_configuration == :password
-      redirect_to sign_in_with_password_path(email: resource.email)
     else
-      User.find_by(email: sign_in_params[:email])&.create_otp_request
-      redirect_to sign_in_with_otp_path(email: resource.email)
+      User.find_by(email: sign_in_params[:email])&.create_otp_request unless password_authenticable?
+      redirect_to sign_in_with_credentials_path(email: resource.email)
     end
   end
 
-  def validate_password
-    user = User.find_by(email: params[:email])
-    password = params[:password]
-    if user.present? && user.valid_password?(password)
-      sign_in(user)
-      flash[:success] = 'Success'
-      redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
-    else
-      flash[:alert] = 'Password is wrong'
-      redirect_back(fallback_location: sign_in_with_password_path(email: params[:email]))
-    end
-  end
-
-  def validate_otp
+  def validate_credentials
     user = User.find_by(email: params[:email])
     otp = params[:otp]
-    if user.present? && (user.verify_otp(otp) || user.valid_password?(otp))
+    password = params[:password]
+    if user.present? && (user.verify_otp(otp) || user.valid_password?(password))
       sign_in(user)
       flash[:success] = 'Success'
-      redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
+      redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/admins'
     else
-      flash[:alert] = 'OTP is wrong'
-      redirect_back(fallback_location: sign_in_with_otp_path(email: params[:email]))
+      flash[:alert] = password_authenticable? ? 'Invalid password' : 'Invalid OTP'
+      redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
     end
   end
 
@@ -67,15 +54,16 @@ class Users::SessionsController < Devise::SessionsController
     user.create_otp_request if user.present?
     respond_to do |format|
       flash[:success] = 'OTP is sent successfully'
-      format.html { redirect_to sign_in_with_otp_path(email: params[:email]) }
+      format.html { redirect_to sign_in_with_credentials_path(email: params[:email]) }
     end
   end
 
-  def sign_in_with_otp
+
+  def sign_in_with_credentials
     @email = params[:email]
   end
 
-  def sign_in_with_password
-    @email = params[:email]
+  def password_authenticable?
+    CmAdmin.config.auth_method == :password
   end
 end

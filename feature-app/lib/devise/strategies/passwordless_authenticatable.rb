@@ -8,7 +8,7 @@ module Devise
         user = User.find_by(email: params[:user][:email])
         user.create_otp_request if user.can_access_admin_panel?
         encoded_email = URI.encode_www_form_component(params[:user][:email])
-        redirect!("/#{CmAdmin.config.login_configuration == :password ? "sign_in_with_password" : "sign_in_with_otp"}?email=#{encoded_email}")
+        redirect!("/sign_in_with_credentials?email=#{encoded_email}")
       end
     end
   end

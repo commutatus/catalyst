@@ -1,6 +1,6 @@
 module CmAdmin
   class Configuration
-    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar, :login_configuration
+    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar, :auth_method
 
     def initialize
       @layout = 'admin'
@@ -9,7 +9,7 @@ module CmAdmin
       @enable_tracking = false
       @project_name = ''
       @sidebar = []
-      @login_configuration = :otp
+      @auth_method = :otp
     end
   end
 end
