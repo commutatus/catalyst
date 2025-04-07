@@ -53,9 +53,12 @@ module CmAdmin
         return unless custom_action.display_if.call(@ar_object) && has_scoped_record
       
         case custom_action.display_type
-        when :icon_only then custom_action_icon(custom_action, current_action_name)
-        when :button then custom_action_button(custom_action, current_action_name)
-        when :modal, :form_modal then custom_modal_button(custom_action)
+        when :icon_only
+          custom_action_icon(custom_action, current_action_name)
+        when :button
+          custom_action_button(custom_action, current_action_name)
+        when :modal, :form_modal
+          custom_modal_button(custom_action)
         when :page, :form_page
           path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
           link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: custom_action.verb, target: '_blank'
