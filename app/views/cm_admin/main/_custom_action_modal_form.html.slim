@@ -8,7 +8,8 @@
         - url = cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path")
         - @ar_object = @model.ar_model.new
       - else
-        - url = @has_post_custom_action ? cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path", @ar_object.id) : cm_admin.send("cm_#{custom_action.parent}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
+        - parent_action = @has_post_custom_action ? custom_action.name : custom_action.parent
+        - url = cm_admin.send("cm_#{parent_action}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
         - method = @has_post_custom_action ? :post : :patch
 
       = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
