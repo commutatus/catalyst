@@ -10,12 +10,16 @@ module CmAdmin
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false)
-        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb == :post
+        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
+        if @has_post_custom_action == false
+          @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
+                                                                         name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
+        end
         if resource.new_record?
           action = :new
           method = :post
-        elsif @has_post_custom_action
-          action = cm_model.current_action.name.to_sym
+        elsif @has_get_custom_action || @has_post_custom_action
+          action = @has_post_custom_action ? cm_model.current_action.name.to_sym : cm_model.current_action.parent.to_sym
           method = :post
           resource = cm_model.ar_model.new if cm_model.current_action.route_type == "collection"
         else

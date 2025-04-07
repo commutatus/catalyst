@@ -3,7 +3,7 @@
     - if cm_admin.method_defined?(:"cm_index_#{@model.name.underscore}_path") && (@model.current_action.name == 'show'|| @model.current_action.name == 'history' || @model.current_action.layout_type.present?)
       .breadcrumb
         = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send(:"cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
-    h4 = action_title
+    h4 = @action.action_type == :custom ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
       - if @model.importer && has_valid_policy(@ar_object, :importable)
