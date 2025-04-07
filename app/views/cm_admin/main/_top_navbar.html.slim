@@ -2,7 +2,13 @@
   .entity-header__info
     - if cm_admin.method_defined?(:"cm_index_#{@model.name.underscore}_path") && (@model.current_action.name == 'show'|| @model.current_action.name == 'history' || @model.current_action.layout_type.present?)
       .breadcrumb
-        = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send(:"cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
+        - if params[:parent_model].present?
+          = link_to "#{params[:parent_model].titleize.pluralize} /", cm_admin.send(:"cm_index_#{params[:parent_model]}_path"), class: 'text-reset'
+          - if params[:parent_id].present?
+            = link_to "#{params[:parent_id].titleize} /", cm_admin.send(:"cm_show_#{params[:parent_model]}_path", params[:parent_id]), class: 'text-reset'
+          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send(:"cm_eway_bill_details_trip_path", params[:parent_id]), class: 'text-reset'
+        - else
+          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send(:"cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
     h4 = action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'

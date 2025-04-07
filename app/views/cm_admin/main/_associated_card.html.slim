@@ -28,7 +28,7 @@
                 .card-text
                   th = "#{column.header.titleize}:"
                   - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                    a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}" = show_field_value(ar_object, column)
+                    a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?parent_model=#{@model.name.underscore}&parent_id=#{params[:id]}" = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)
                     - if column.field_type == :drawer
