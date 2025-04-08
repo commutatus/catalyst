@@ -223,19 +223,17 @@ module CmAdmin
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
-              error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-              format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
+                if parent_action&.display_type == :form_page
+                  @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
+                  format.html { render "/cm_admin/main/new", notice: 'Failed' }
+                else
+                error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
               end
+            end
             rescue StandardError => e
-              parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
-              if parent_action.nil?
-                format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>Parent action not found</li></ul></div>" }
-              elsif parent_action.display_type == :form_page
-                @ar_object.errors.add(:base, e.message)
-                format.html { render "/cm_admin/main/new", notice: 'Failed' }
-              else
               format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>" }
-              end
             end
           end
         end

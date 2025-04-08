@@ -20,6 +20,7 @@ module CmAdmin
           method = :post
         elsif @has_get_custom_action || @has_post_custom_action
           action = @has_post_custom_action ? cm_model.current_action.name.to_sym : cm_model.current_action.parent.to_sym
+          cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
           method = :post
         else
           action = :edit
@@ -43,7 +44,7 @@ module CmAdmin
         # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
         # columns.reject! { |i| REJECTABLE.include?(i.name) }
-        if action.display_type == :form_page && @has_post_custom_action
+        if action.display_type == :form_page
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else
