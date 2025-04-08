@@ -6,7 +6,7 @@
           = link_to "#{params[:cm_bc][:model].titleize.pluralize} /", cm_admin.send(:"cm_index_#{params[:cm_bc][:model]}_path"), class: 'text-reset'
           - if params[:cm_bc][:id].present?
             = link_to "#{params[:cm_bc][:id].titleize} /", cm_admin.send(:"cm_show_#{params[:cm_bc][:model]}_path", params[:cm_bc][:id]), class: 'text-reset'
-          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.model_name.pluralize.underscore}_trip_path", params[:cm_bc][:id]), class: 'text-reset'
+          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.model_name.pluralize.underscore}_#{params[:cm_bc][:model]}_path", params[:cm_bc][:id]), class: 'text-reset'
         - else
           = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send(:"cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
     h4 = action_title
