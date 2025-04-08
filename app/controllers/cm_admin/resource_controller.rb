@@ -224,13 +224,13 @@ module CmAdmin
                                     CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
-                               request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
+                               request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
                   @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
-                  format.html { render "/cm_admin/main/new", notice: 'Failed' }
+                  format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
                   format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
