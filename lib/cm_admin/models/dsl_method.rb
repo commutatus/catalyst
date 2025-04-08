@@ -239,7 +239,6 @@ module CmAdmin
         end
 
         return if terminate
-
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
