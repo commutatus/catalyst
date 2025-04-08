@@ -213,13 +213,14 @@ module CmAdmin
             begin
               response_object = @action.code_block.call(@response_object)
               if response_object.is_a?(Hash)
-              format.json { render json: response_object }
+                format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?
-                                    redirect_to = @action.redirect_to.call(@ar_object)
-                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(':parent_id', @ar_object&.id.to_s)
+                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + @action.redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(
+                                      ':parent_id', @ar_object.id.to_s
+                                    )
                                   elsif @action.parent.present?
-                                      CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
+                                    CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
@@ -229,12 +230,14 @@ module CmAdmin
                   @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
                   format.html { render "/cm_admin/main/new", notice: 'Failed' }
                 else
-                error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+                  format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                end
               end
-            end
             rescue StandardError => e
-              format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>" }
+              format.html do
+                redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>"
+              end
             end
           end
         end
