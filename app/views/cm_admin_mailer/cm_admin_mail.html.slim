@@ -19,4 +19,9 @@ table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing
           p style="margin: 0;" = Rails.configuration.x.project_settings.name
   tr
     td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
-      = "© #{Time.current.year} #{Rails.configuration.x.project_settings.name}"
+      - if CmAdmin.config.email_template_settings[:show_copyright]
+        = "© #{Time.current.year} "
+      - if CmAdmin.config.email_template_settings[:footer_content].present?
+        = raw CmAdmin.config.email_template_settings[:footer_content]
+      - else
+        = Rails.configuration.x.project_settings.name
