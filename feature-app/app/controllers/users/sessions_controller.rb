@@ -37,15 +37,31 @@ module Users
     end
 
     def validate_credentials
+      password_authenticable? ? validate_password : validate_otp
+    end
+
+    def validate_otp
       user = User.find_by(email: params[:email])
       otp = params[:otp]
-      password = params[:password]
-      if user.present? && (user.verify_otp(otp) || user.valid_password?(password))
+      if user.present? && user.verify_otp(otp)
         sign_in(user)
         flash[:success] = 'Success'
         redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/admins'
       else
-        flash[:alert] = password_authenticable? ? 'Invalid password' : 'Invalid OTP'
+        flash[:alert] = 'Invalid OTP'
+        redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+      end
+    end
+
+    def validate_password
+      user = User.find_by(email: params[:email])
+      password = params[:password]
+      if user.present? && user.valid_password?(password)
+        sign_in(user)
+        flash[:success] = 'Success'
+        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/admins'
+      else
+        flash[:alert] = 'Invalid password'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
       end
     end
