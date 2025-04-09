@@ -7,7 +7,7 @@ table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing
       div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
         - if @partial_file_path.present?
           = render partial: @partial_file_path, locals: @partial_locals
-        - elsif @body
+        - elsif @body.present?
           = raw(@body)
         - if @button_link.present? && @button_link.present?
           table width="100%" border="0" cellspacing="0" cellpadding="0"
