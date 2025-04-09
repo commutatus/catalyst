@@ -472,6 +472,9 @@ module CmAdmin
         end
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
+      @model.additional_permitted_fields.each do |permitted_field|
+        column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
+      end
       Hash[
         "#{table_name}_attributes",
         column_names

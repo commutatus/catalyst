@@ -30,7 +30,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
-                                data: { behaviour: 'integer-only' }
+                                data: { behaviour: 'integer-only', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
       end
@@ -42,7 +42,7 @@ module CmAdmin
                                                     disabled: cm_field.disabled.call(form_obj.object),
                                                     value:,
                                                     placeholder: cm_field.placeholder,
-                                                    data: { behaviour: 'decimal-only' }
+                                                    data: { behaviour: 'decimal-only', cm_id: cm_field.field_name }
                                                   }, cm_field.html_attrs)
       end
 
@@ -53,7 +53,8 @@ module CmAdmin
                                 class: "field-control #{required_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
-                                placeholder: cm_field.placeholder
+                                placeholder: cm_field.placeholder,
+                                data: { cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
       end
@@ -67,7 +68,8 @@ module CmAdmin
                                         class: "field-control form-check-input #{required_class}",
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         value:,
-                                        role: 'switch'
+                                        role: 'switch',
+                                        data: { cm_id: cm_field.field_name }
                                       }, cm_field.html_attrs
                                     )
           concat content_tag(:div, cm_field.label, class: 'cm-switch-label')
@@ -81,14 +83,16 @@ module CmAdmin
                            value:,
                            class: "field-control #{required_class}",
                            disabled: cm_field.disabled.call(form_obj.object),
-                           placeholder: cm_field.placeholder
+                           placeholder: cm_field.placeholder,
+                           data: { cm_id: cm_field.field_name }
                          }, cm_field.html_attrs
                        )
       end
 
-      def cm_single_select_field(form_obj, cm_field, _value, required_class, target_action, ajax_url)
+      def cm_single_select_field(form_obj, cm_field, value, required_class, target_action, ajax_url)
         class_name = ajax_url.present? ? 'select-2-ajax' : 'select-2'
-        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), form_obj.object.send(cm_field.field_name)),
+        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
+        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
                           {
@@ -99,7 +103,8 @@ module CmAdmin
                               field_type: 'linked-field',
                               target_action: target_action&.name,
                               target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
-                              ajax_url:
+                              ajax_url:,
+                              cm_id: cm_field.field_name
                             }
                           }, cm_field.html_attrs
                         )
@@ -117,20 +122,23 @@ module CmAdmin
                          field_name: cm_field.field_name,
                          field_type: 'linked-field',
                          target_action: target_action&.name,
-                         target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : ''
+                         target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
+                         cm_id: cm_field.field_name
                        }
                      }, cm_field.html_attrs
                    )
       end
 
-      def cm_multi_select_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_multi_select_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name,
-                        options_for_select(select_collection_value(form_obj.object, cm_field), form_obj.object.send(cm_field.field_name)),
+                        options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         {},
                         merge_wrapper_options(
                           {
                             class: "field-control #{required_class} select-2",
-                            disabled: cm_field.disabled.call(form_obj.object), multiple: true
+                            disabled: cm_field.disabled.call(form_obj.object), multiple: true,
+                            data: { cm_id: cm_field.field_name }
                           }, cm_field.html_attrs
                         )
       end
@@ -141,9 +149,9 @@ module CmAdmin
                               {
                                 class: "field-control #{required_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value: value&.strftime('%d-%m-%Y'),
+                                value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
-                                data: { behaviour: 'date-only' }
+                                data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
       end
@@ -156,7 +164,7 @@ module CmAdmin
                            disabled: cm_field.disabled.call(form_obj.object),
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
-                           data: { behaviour: 'date-only' }
+                           data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                          }, cm_field.html_attrs
                        )
       end
@@ -169,7 +177,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
-                                data: { behaviour: 'date-time' }
+                                data: { behaviour: 'date-time', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
       end
@@ -179,7 +187,8 @@ module CmAdmin
                            merge_wrapper_options(
                              {
                                class: "field-control #{required_class}",
-                               placeholder: cm_field.placeholder
+                               placeholder: cm_field.placeholder,
+                               data: { cm_id: cm_field.field_name }
                              }, cm_field.html_attrs
                            )
       end
@@ -189,7 +198,8 @@ module CmAdmin
                                 merge_wrapper_options(
                                   {
                                     class: "field-control #{required_class}",
-                                    placeholder: cm_field.placeholder
+                                    placeholder: cm_field.placeholder,
+                                    data: { cm_id: cm_field.field_name }
                                   }, cm_field.html_attrs
                                 )
       end
@@ -201,7 +211,8 @@ module CmAdmin
                                      merge_wrapper_options(
                                        {
                                          class: "field-control #{required_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
-                                         disabled: cm_field.disabled.call(form_obj.object)
+                                         disabled: cm_field.disabled.call(form_obj.object),
+                                         data: { cm_id: cm_field.field_name }
                                        }, cm_field.html_attrs
                                      )
         end
@@ -214,44 +225,10 @@ module CmAdmin
                                      merge_wrapper_options(
                                        {
                                          multiple: true, class: "field-control #{required_class}}",
-                                         disabled: cm_field.disabled.call(form_obj.object)
+                                         disabled: cm_field.disabled.call(form_obj.object),
+                                         data: { cm_id: cm_field.field_name }
                                        }, cm_field.html_attrs
                                      )
-        end
-      end
-
-      def attachment_list(form_obj, cm_field, _value, _required_class, _target_action)
-        attached = form_obj.object.send(cm_field.field_name)
-        attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
-        return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
-
-        content_tag(:div, data: { section: 'image-preview'}) do
-          if attached.class == ActiveStorage::Attached::Many
-            attached.each do |attachment|
-              concat attachment_with_icon(cm_field, attachment, attachment_name:)
-            end
-          elsif attached.attached?
-            concat attachment_with_icon(cm_field, attached, attachment_name:)
-          end
-        end
-      end
-
-      def attachment_with_icon(cm_field, attachment, attachment_name:)
-        content_tag(:div, data: { section: 'destroy-attachment', ar_id: attachment.id, attachment_name: }) do
-          concat(content_tag(:a, href: attachment.url, target: '_blank') do
-            if attachment.content_type.include?('image')
-              image_tag(attachment.url, height: 50, width: 50, class: "rounded")
-            end
-          end) if cm_field.image_preview
-      
-          truncated_name = attachment.filename.to_s
-          if truncated_name.length > 15
-            truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}"
-          end
-          concat content_tag(:span, truncated_name, class: 'btn-link')
-          concat(content_tag(:button, '', class: 'btn-ghost') do
-            concat tag.i(class: 'fa-regular fa-trash-can')
-          end) if cm_field.input_type == :single_file_upload
         end
       end
 
@@ -266,7 +243,8 @@ module CmAdmin
                                         data: {
                                           field_name: cm_field.field_name,
                                           target_action: target_action&.name,
-                                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : ''
+                                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
+                                          cm_id: cm_field.field_name
                                         }
                                       }, cm_field.html_attrs
                                     )
@@ -307,9 +285,45 @@ module CmAdmin
                               merge_wrapper_options(
                                 {
                                   value:,
-                                  name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]"
+                                  name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]",
+                                  data: { cm_id: cm_field.field_name }
                                 }, cm_field.html_attrs
                               )
+      end
+
+      def attachment_list(form_obj, cm_field, _value, _required_class, _target_action)
+        attached = form_obj.object.send(cm_field.field_name)
+        attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
+        return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
+
+        content_tag(:div, data: { section: 'image-preview' }) do
+          if attached.class == ActiveStorage::Attached::Many
+            attached.each do |attachment|
+              concat attachment_with_icon(cm_field, attachment, attachment_name:)
+            end
+          elsif attached.attached?
+            concat attachment_with_icon(cm_field, attached, attachment_name:)
+          end
+        end
+      end
+
+      def attachment_with_icon(cm_field, attachment, attachment_name:)
+        content_tag(:div, data: { section: 'destroy-attachment', ar_id: attachment.id, attachment_name: }) do
+          if cm_field.image_preview
+            concat(content_tag(:a, href: attachment.url, target: '_blank') do
+              image_tag(attachment.url, height: 50, width: 50, class: "rounded") if attachment.content_type.include?('image')
+            end)
+          end
+
+          truncated_name = attachment.filename.to_s
+          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
+          concat content_tag(:span, truncated_name, class: 'btn-link')
+          if cm_field.input_type == :single_file_upload
+            concat(content_tag(:button, '', class: 'btn-ghost') do
+              concat tag.i(class: 'fa-regular fa-trash-can')
+            end)
+          end
+        end
       end
 
       # Refactor: Collection argument can be removed.
@@ -332,7 +346,8 @@ module CmAdmin
                                merge_wrapper_options(
                                  {
                                    class: "form-check-input #{required_class}",
-                                   disabled: cm_field.disabled.call(form_obj.object)
+                                   disabled: cm_field.disabled.call(form_obj.object),
+                                   data: { cm_id: cm_field.field_name }
                                  }, cm_field.html_attrs
                                )
           concat content_tag(:div, key, class: 'cm-checkbox-label')
@@ -341,15 +356,27 @@ module CmAdmin
 
       def format_radio_option(val, key, cm_field, form_obj)
         content_tag :div, class: 'form-check' do
-          concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ class: 'form-check-input' }, cm_field.html_attrs)
+          concat form_obj.radio_button cm_field.field_name, val,
+                                       merge_wrapper_options(
+                                         {
+                                           class: 'form-check-input',
+                                           data: { cm_id: cm_field.field_name }
+                                          }, cm_field.html_attrs
+                                       )
           concat content_tag(:div, key, class: 'form-check-label')
         end
       end
 
       def format_radio_button_group_option(val, key, cm_field, form_obj)
         id = "#{cm_field.field_name}_#{val}"
-        concat form_obj.radio_button cm_field.field_name, val, merge_wrapper_options({ id:, class: 'btn-check' },
-                                                                                     cm_field.html_attrs)
+        concat form_obj.radio_button cm_field.field_name, val,
+                                     merge_wrapper_options(
+                                       {
+                                         id:,
+                                         class: 'btn-check',
+                                         data: { cm_id: cm_field.field_name }
+                                       }, cm_field.html_attrs
+                                     )
         concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
       end
 
