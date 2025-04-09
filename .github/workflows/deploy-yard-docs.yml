@@ -3,7 +3,7 @@ name: Deploy Yard Docs
 on:
   workflow_run:
     workflows:
-      - Bump Gem
+      - Bump Gem to CM Gems
     types:
       - completed
   workflow_dispatch:
