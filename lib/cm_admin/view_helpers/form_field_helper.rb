@@ -76,11 +76,11 @@ module CmAdmin
         end
       end
 
-      def cm_custom_string_field(form_obj, cm_field, value, required_class, _target_action_ajax_url)
+      def cm_custom_string_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
         text_field_tag cm_field.html_attrs[:name] || cm_field.field_name,
+        value,
                        merge_wrapper_options(
                          {
-                           value:,
                            class: "field-control #{required_class}",
                            disabled: cm_field.disabled.call(form_obj.object),
                            placeholder: cm_field.placeholder,

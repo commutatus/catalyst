@@ -50,6 +50,19 @@ module CmAdmin
         # @current_action.is_nested_field = true
         # @current_action.nested_table_name = field_name
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
+        if nested_field.is_serializable.call(@model)
+          nested_field.fields << CmAdmin::Models::FormField.new(
+            'cm_serial_no',
+            '',
+            {
+              input_type: 'custom_string',
+              disabled: ->(_obj) { true },
+              label: 'Sl No.',
+              placeholder: 'Sl No.',
+              header_html_attrs: { 'data-cm-header': 'cm_serial_no' },
+            }
+          )
+        end
         if nested_field.parent_field
           @current_nested_field.associated_fields << nested_field
         else
