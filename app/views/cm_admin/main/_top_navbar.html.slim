@@ -5,7 +5,7 @@
         - if params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present?
           = link_to "#{params.dig(:cm_bc, :model).titleize.pluralize} /", cm_admin.send("cm_index_#{params.dig(:cm_bc, :model)}_path"), class: 'text-reset'
           = link_to "#{params.dig(:cm_bc, :id).titleize} /", cm_admin.send("cm_show_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
-          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.model_name.pluralize.underscore}_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
+          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.ar_model.model_name.plural}_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
         - else
           = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
     h4 = action_title
