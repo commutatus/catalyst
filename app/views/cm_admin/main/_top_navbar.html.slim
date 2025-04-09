@@ -8,7 +8,7 @@
           = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.ar_model.model_name.plural}_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
         - else
           = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
-    h4 = action_title
+    h4 = @action.action_type == :custom ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
       - if @model.importer && has_valid_policy(@ar_object, :importable)

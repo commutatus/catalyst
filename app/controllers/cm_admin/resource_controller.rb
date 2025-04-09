@@ -212,23 +212,34 @@ module CmAdmin
           else
             begin
               response_object = @action.code_block.call(@response_object)
-              if response_object.class == Hash
+              if response_object.is_a?(Hash)
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?
-                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" + @action.redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(':parent_id', @ar_object.id.to_s)
+                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" +
+                                      @action.redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(
+                                        ':parent_id', @ar_object.id.to_s
+                                      )
                                   elsif @action.parent.present?
-                                      CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
+                                    CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
-                redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url || request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
-                puts "Redirect URL: #{redirect_url}"
+                redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
+                               request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
-                error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
+                if parent_action&.display_type == :form_page
+                  @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
+                  format.html { render "/cm_admin/main/new", notice: 'Failed' }
+                else
+                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+                  format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                end
               end
             rescue StandardError => e
-              format.html { redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>" }
+              format.html do
+                redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>"
+              end
             end
           end
         end
@@ -461,6 +472,9 @@ module CmAdmin
         end
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
+      @model.additional_permitted_fields.each do |permitted_field|
+        column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
+      end
       Hash[
         "#{table_name}_attributes",
         column_names

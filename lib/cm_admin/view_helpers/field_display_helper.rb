@@ -23,7 +23,7 @@ module CmAdmin
             row.row_fields.map do |field|
               next unless field.display_if.call(ar_object)
 
-              content_tag(:div, class: "col-#{col_size}") do
+              content_tag(:div, class: "col-#{field.col_size || col_size}") do
                 content_tag(:div, class: 'card-info') do
                   concat show_field_label(ar_object, field) if field.label
                   concat value_with_prefix_and_suffix(ar_object, field)
@@ -74,7 +74,8 @@ module CmAdmin
       end
 
       def show_field_value(ar_object, field)
-        case field.field_type || :string
+        field_type = field.field_type || :string
+        case field_type
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
@@ -99,18 +100,17 @@ module CmAdmin
         when :custom
           send(field.helper_method, ar_object, field.field_name)
         when :link
-          if field.custom_link
-            link = field.custom_link
-          else
-            link = ar_object.send(field.field_name)
-          end
-          content_tag :a, href: link do
-            ar_object.send(field.field_name).to_s
+          link = ar_object.send(field.field_name)
+          return unless link.present?
+
+          link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
+          content_tag :a, href: link, target: '_blank' do
+            link_text.presence || link
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
         when :tag
-          tag_class = field.tag_class.dig("#{ar_object.send(field.field_name.to_s)}".to_sym).to_s
+          tag_class = field.tag_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
           tag_class = 'neutral' if tag_class.blank?
           content_tag :span, class: "status-tag #{tag_class}" do
             ar_object.send(field.field_name).to_s.titleize.upcase

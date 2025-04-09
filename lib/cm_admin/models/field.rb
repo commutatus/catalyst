@@ -6,18 +6,18 @@ module CmAdmin
       include Utils::Associations
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
-        :width, :helper_method, :preview, :custom_link, :prefix, :suffix, :tag_class, :height,
-        :display_if, :association_name, :association_type, :col_size, :header_html_attrs
+                    :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
+                    :display_if, :association_name, :association_type, :col_size, :header_html_attrs
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
         set_default_values
         attributes.each do |key, value|
-          self.send("#{key.to_s}=", value)
+          send("#{key}=", value)
         end
-        self.height = 50 if self.field_type == :image && self.height.nil?
-        self.width = 50 if self.field_type == :image && self.width.nil?
-        self.display_if = lambda { |arg| return true } if self.display_if.nil?
+        self.height = 50 if field_type == :image && height.nil?
+        self.width = 50 if field_type == :image && width.nil?
+        self.display_if = ->(_arg) { true } if display_if.nil?
 
         validation_for_association
       end
