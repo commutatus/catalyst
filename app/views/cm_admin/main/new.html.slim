@@ -12,7 +12,7 @@
         .alert-body
           p.body-title 
             | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
-          p.body-inf
+          p.body-info
             ul
               - @ar_object.errors.full_messages.each do |error_message|
                 li = error_message
