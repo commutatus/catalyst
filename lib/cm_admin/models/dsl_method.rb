@@ -218,6 +218,8 @@ module CmAdmin
       # @example Creating a column
       #  column('name', field_type: :string)
       def column(field_name, options = {})
+        return unless @current_action.instance_of?(CmAdmin::Models::Action)
+
         @available_fields[@current_action.name.to_sym] ||= []
         if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
           raise 'Only one column can be locked in a table.'
@@ -478,7 +480,7 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description)
         @current_action = @action
         @current_action.verb = 'get'
         @available_actions << @action
@@ -490,14 +492,14 @@ module CmAdmin
         yield
       end
 
-      def generate_update_action(name, path, redirect_to, _route_type, page_title, page_description, &block)
+      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
           name: "#{name}_update",
           path:,
           redirect_to:,
-          route_type: 'collection',
+          route_type:,
           verb: :post,
           action_type: :custom,
           parent: name,
@@ -513,6 +515,8 @@ module CmAdmin
 
         @available_fields[@current_action.name.to_sym] ||= []
         yield
+
+        @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
       end
     end
   end

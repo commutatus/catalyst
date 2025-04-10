@@ -10,9 +10,12 @@ div[data-behaviour="custom-action-modal-container"]
 - if @current_action&.name == 'index'
   - bulk_action_with_modals.each do |bulk_action|
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: bulk_action, ar_object: nil }
-
+  - custom_action_with_modals.each do |custom_action|
+    - next unless custom_action.route_type.to_sym == :collection
+    = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: @ar_object }
 - elsif @current_action&.name == 'show'
   - custom_action_with_modals.each do |custom_action|
+    - next unless custom_action.route_type.to_sym == :member
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: @ar_object }
   - if destroy_action
       = render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: @current_action&.name }
