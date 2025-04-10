@@ -317,10 +317,10 @@ module CmAdmin
     def resource_responder
       respond_to do |format|
         if @ar_object.save
-          redirect_url = if params['referrer']
-                           params['referrer']
-                         elsif @current_action.redirect_to.present?
-                           @current_action.redirect_to.call(@ar_object)
+          redirect_url = if @current_action.redirect_to.present?
+                          @current_action.redirect_to.call(@ar_object)
+                         elsif params['referrer']
+                          params['referrer']
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
