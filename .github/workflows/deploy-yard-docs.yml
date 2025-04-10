@@ -26,7 +26,6 @@ jobs:
         with:
           name: github-pages # name of the artifact
           path: ./doc
-          if-no-files-found: error
 
   deploy:
     # Add a dependency to the build job
