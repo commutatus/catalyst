@@ -16,10 +16,10 @@
       - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
       - if new_action.any? && has_valid_policy(@ar_object, 'new')
         = link_to 'Add', cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
-      - @model.available_actions.select{|act| act if act.route_type == 'collection'}.each do |custom_action|
+      - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
         = custom_action_items(custom_action, 'index')
     - elsif @model.current_action.name == 'show'
-      - @model.available_actions.select{|act| act if act.route_type == 'member'}.each do |custom_action|
+      - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
         = custom_action_items(custom_action, 'show')
 
       - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}

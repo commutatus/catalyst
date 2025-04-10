@@ -51,7 +51,7 @@ html
               == render 'cm_admin/main/tabs', via_xhr: false
             .show-page__inner
               = yield
-        - elsif defined?(@action) && (@action&.layout_type.to_s == 'cm_association_index' || @action.parent == "index")
+        - elsif defined?(@action) && (@action&.layout_type.to_s == 'cm_association_index' || (@action.parent == "index" && @action.display_type != :form_page))
           .show-page
             .show-page__header.page-top-bar
               == render 'cm_admin/main/top_navbar'

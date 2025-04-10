@@ -31,9 +31,10 @@ Here are some examples of how to use the `CmAdmin.send_email` method to send ema
 
 ```ruby
 CmAdmin.send_email(
-  "example@example.com",
-  "Test Email",
-  "<p>This is a test email from CM Admin.</p>"
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_locals: { user: User.last }
 )
 ```
 
@@ -41,10 +42,10 @@ CmAdmin.send_email(
 
 ```ruby
 CmAdmin.send_email(
-  "example@example.com",
-  "Test Email",
-  "<p>This is a test email from CM Admin.</p>",
-  "This is link",
-  "https://google.com"
+  to: ['info@commutatus.com'],
+  subject: "New User Created!",
+  partial_file_path: '/cm_admin/mailers/user_admin_notification',
+  partial_locals: { user: User.last },
+  button_text: 'View user', 'http://domain.com/user/1'
 )
 ```

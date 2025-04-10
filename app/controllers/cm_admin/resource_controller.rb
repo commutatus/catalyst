@@ -203,7 +203,7 @@ module CmAdmin
           elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
             @action.parent_path = if @action.parent == 'index'
-                                    cm_admin.send("cm_#{@action.model_name.underscore}_path", nil)
+                                    cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
                                   else
                                     cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
                                                   @ar_object.id)
@@ -224,13 +224,13 @@ module CmAdmin
                                     CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
-                               request.referrer || "/cm_admin/#{@model.ar_model.table_name}/#{@response_object.id}"
+                               request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
                 format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
                   @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
-                  format.html { render "/cm_admin/main/new", notice: 'Failed' }
+                  format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
                   format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
@@ -473,6 +473,8 @@ module CmAdmin
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
       @model.additional_permitted_fields.each do |permitted_field|
+        next unless permitted_field["#{nested_table_field.field_name}_attributes".to_sym].present?
+
         column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
       end
       Hash[
