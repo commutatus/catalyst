@@ -70,6 +70,34 @@
       }
     }
 
+    .range-container {
+      display: flex;
+      padding: 8px;
+      @media screen and (max-width: 991px) {
+        flex-direction: column;
+      }
+      .range-item {
+        width: 200px;
+        @media screen and (max-width: 991px) {
+          width: auto;
+        }
+        @extend .form-control;
+        &:nth-child(1) {
+          margin-right: 4px;
+          @media screen and (max-width: 991px) {
+            margin-right: 0;
+            margin-bottom: 4px;
+          }
+        }
+        &:nth-child(2) {
+          margin-left: 4px;
+          @media screen and (max-width: 991px) {
+            margin-left: 0;
+          }
+        }
+      }
+    }
+
     .popup-footer {
       display: grid;
       grid-template-columns: 50px 1fr;

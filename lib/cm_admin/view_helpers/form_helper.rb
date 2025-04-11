@@ -10,13 +10,19 @@ module CmAdmin
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false)
-        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb == :post
+        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
+        unless @has_post_custom_action
+          @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
+                                                                         name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
+        end
         if resource.new_record?
           action = :new
           method = :post
-        elsif @has_post_custom_action
-          action = cm_model.current_action.name.to_sym
+        elsif @has_get_custom_action || @has_post_custom_action
+          action = @has_post_custom_action ? cm_model.current_action.name.to_sym : cm_model.current_action.parent.to_sym
+          cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
           method = :post
+          resource = cm_model.ar_model.new if cm_model.current_action.route_type == "collection"
         else
           action = :edit
           method = :patch
@@ -39,7 +45,7 @@ module CmAdmin
         # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
         # columns.reject! { |i| REJECTABLE.include?(i.name) }
-        if action.display_type == :form_page && @has_post_custom_action
+        if action.display_type == :form_page
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else
@@ -99,7 +105,8 @@ module CmAdmin
       end
 
       def set_form_for_fields(resource, form_obj, section)
-        content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}", **section.html_attrs.except(:class)) do
+        content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}",
+                          **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
           concat set_form_fields(resource, form_obj, section.section_fields)
@@ -186,10 +193,12 @@ module CmAdmin
       def set_form_with_sections(resource, entities, url, method)
         url_with_query_params = extract_query_params(url)
 
-        form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" }, data: { is_drawer_form: @is_drawer_form }) do |form_obj|
+        form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
+                           data: { is_drawer_form: @is_drawer_form, controller: 'fields' }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
-            concat form_obj.text_field params[:polymorphic_name] + '_type', class: 'normal-input', hidden: true, value: params[:associated_class].classify
+            concat form_obj.text_field params[:polymorphic_name] + '_type', class: 'normal-input', hidden: true,
+                                                                            value: params[:associated_class].classify
             concat form_obj.text_field params[:polymorphic_name] + '_id', class: 'normal-input', hidden: true, value: params[:associated_id]
           elsif params[:associated_class] && params[:associated_id]
             concat form_obj.text_field params[:associated_class] + '_id', class: 'normal-input', hidden: true, value: params[:associated_id]
@@ -197,7 +206,8 @@ module CmAdmin
 
           concat split_form_into_section(resource, form_obj, entities)
           concat(content_tag(:div, class: 'form-submit-button-container') do
-            concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form"}
+            concat form_obj.submit 'Save', class: 'btn-cta',
+                                           data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
             concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form

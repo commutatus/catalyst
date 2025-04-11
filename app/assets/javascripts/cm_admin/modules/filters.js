@@ -159,25 +159,26 @@ const isValueEmpty = function (value) {
 $(document).on("change", '[data-behaviour="filter"]', function (e) {
   var filterType = $(this).data("filter-type");
   var filterColumn = $(this).data("db-column");
+  var filterValue;
 
   if (filterType == "range") {
-    var rangeElements = $(this).parent().children();
-    var filterValue =
-      $(rangeElements[0]).val() + " to " + $(rangeElements[1]).val();
+    var rangeContainer = $(this).closest(".range-container");
+    var rangeInputs = rangeContainer.find('input[type="number"]');
+    filterValue = $(rangeInputs[0]).val() + " to " + $(rangeInputs[1]).val();
   } else {
-    var filterValue = $(this).val();
+    filterValue = $(this).val();
   }
 
-  $(this)
-    .parents(":nth(1)")
-    .children(":first")
-    .children(":nth(1)")
-    .text(filterValue);
-  $(this)
-    .parents(":nth(1)")
-    .children(":first")
-    .children(":last")
-    .removeClass("hidden");
+  var filterChipContainer = $(this)
+    .closest(".position-relative")
+    .find(".filter-chip");
+
+  filterChipContainer.find("span:not(.filter-name)").text(filterValue);
+
+  var removeIcon = filterChipContainer.find(".filter-chip-remove");
+  filterValue
+    ? removeIcon.removeClass("hidden")
+    : removeIcon.addClass("hidden");
 
   unhideClearFilterBtn(filterValue);
   getFilteredData(filterType, filterValue, filterColumn);
@@ -288,9 +289,7 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
       "]"
   );
 
-  if (filterType == "range") {
-    filterElement.parent().toggleClass("hidden");
-  } else if (filterType == "date") {
+  if (filterType == "date") {
     filterElement.click();
   }
 });

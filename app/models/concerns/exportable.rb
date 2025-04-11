@@ -35,7 +35,7 @@ module Exportable
     records = if associated_klass_name.present?
                 child_records
               else
-                "CmAdmin::#{klass_name}Policy::Scope".constantize.new(Current.user, klass).resolve
+                "CmAdmin::#{klass_name}PolicyIndexScope".constantize.new(Current.user, klass).resolve
               end
     records.includes(current_action.eager_load_associations) if current_action.eager_load_associations.present?
     filter_params = JSON.parse(params[:filters] || '{}')

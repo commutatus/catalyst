@@ -39,16 +39,19 @@ module CmAdmin
 
       def custom_action_items(custom_action, current_action_name)
         action_name = "#{custom_action.name}?".to_sym
-        return unless custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).respond_to?(action_name) && policy([:cm_admin, @model.name.classify.constantize]).send(action_name)
-
-        scoped_model = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+        policy_object = policy([:cm_admin, @model.name.classify.constantize])
+        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
+      
+        policy_scope_class = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize
+        scoped_model = policy_scope_class.new(Current.user, @model.name.constantize).resolve.select(:id)
+      
         has_scoped_record = if current_action_name == 'index'
-                              scoped_model.present?
+                              scoped_model.exists?
                             else
-                              scoped_model.find_by(id: @ar_object.id).present?
+                              scoped_model.where(id: @ar_object.id).exists?
                             end
         return unless custom_action.display_if.call(@ar_object) && has_scoped_record
-
+      
         case custom_action.display_type
         when :icon_only
           custom_action_icon(custom_action, current_action_name)
@@ -71,8 +74,9 @@ module CmAdmin
       end
 
       def custom_action_button(custom_action, current_action_name)
-        if current_action_name == "index"
-          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + (custom_action.path || custom_action.name), class: 'btn-secondary ms-2', method: custom_action.verb
+        if current_action_name == 'index'
+          button_to custom_action_title(custom_action),
+                    "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
           button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
         end
