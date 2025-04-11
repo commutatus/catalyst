@@ -4,7 +4,7 @@ body.devise-body
       = image_tag Rails.configuration.x.project_settings.logo_url, class: 'auth-form-logo'
       h1.main-header = Rails.configuration.x.project_settings.name 
       h5.secondary-header
-        | Enter your email to get started
+        = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
     = render '/layouts/shared/error_messages'
     .login-form
       = simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f|

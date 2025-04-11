@@ -20,7 +20,7 @@ module Users
         redirect_back(fallback_location: 'users/sign_in')
       end
     rescue ActiveRecord::RecordNotFound
-      flash[:alert] = 'Your email is not registered'
+      flash[:alert] = "This email doesn’t match our records. Please contact your admin for help."
       redirect_back(fallback_location: 'users/sign_in')
     end
 
