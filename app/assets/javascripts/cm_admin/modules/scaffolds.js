@@ -283,3 +283,18 @@ document.addEventListener("turbo:load", function () {
     });
   });
 });
+
+document.addEventListener("turbo:load", () => {
+  const scopedDropdowns = document.querySelectorAll(
+    ".cm-filters-v2 [data-bs-toggle='dropdown']"
+  );
+
+  scopedDropdowns.forEach((dropdownTriggerEl) => {
+    new bootstrap.Dropdown(dropdownTriggerEl, {
+      popperConfig: (defaultConfig) => ({
+        ...defaultConfig,
+        strategy: "fixed",
+      }),
+    });
+  });
+});
