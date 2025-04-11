@@ -31,7 +31,6 @@ module Users
       if sign_in_params.blank?
         respond_with(resource, serialize_options(resource))
       else
-        User.find_by(email: sign_in_params[:email])&.create_otp_request unless password_authenticable?
         redirect_to sign_in_with_credentials_path(email: resource.email)
       end
     end
@@ -46,7 +45,7 @@ module Users
       if user.present? && user.verify_otp(otp)
         sign_in(user)
         flash[:success] = 'Success'
-        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/admins'
+        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid OTP'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
@@ -59,7 +58,7 @@ module Users
       if user.present? && user.valid_password?(password)
         sign_in(user)
         flash[:success] = 'Success'
-        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/admins'
+        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid password'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
