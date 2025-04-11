@@ -216,9 +216,10 @@ module CmAdmin
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?
+                                    redirect_to = @action.redirect_to.call(@ar_object)
                                     CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" +
-                                      @action.redirect_to&.gsub(':id', response_object.id.to_s)&.gsub(
-                                        ':parent_id', @ar_object.id.to_s
+                                      redirect_to&.gsub(':id', response_object&.id.to_s)&.gsub(
+                                        ':parent_id', @ar_object&.id.to_s
                                       )
                                   elsif @action.parent.present?
                                     CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
@@ -316,10 +317,10 @@ module CmAdmin
     def resource_responder
       respond_to do |format|
         if @ar_object.save
-          redirect_url = if params['referrer']
-                           params['referrer']
-                         elsif @current_action.redirect_to.present?
+          redirect_url = if @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
+                         elsif params['referrer']
+                           params['referrer']
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
