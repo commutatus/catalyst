@@ -7,9 +7,10 @@ Rails.application.routes.draw do
     sessions: 'users/sessions'
   }
   devise_scope :user do
-    get 'sign_in_with_otp', to: 'users/sessions#sign_in_with_otp'
+    post 'users/validate_email', to: 'users/sessions#validate_email', as: :validate_email
+    get 'sign_in_with_credentials', to: 'users/sessions#sign_in_with_credentials', as: :sign_in_with_credentials
     get 'resend_otp', to: 'users/sessions#resend_otp'
-    post 'validate_otp', to: 'users/sessions#validate_otp'
+    post 'validate_credentials', to: 'users/sessions#validate_credentials'
   end
 
   mount CmAdmin::Engine => '/cm_admin'

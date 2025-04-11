@@ -3,18 +3,10 @@
 module Users
   class SessionsController < Devise::SessionsController
     before_action :password_authenticable?, only: %i[new create validate_credentials]
-    def create
+    def validate_email
       user = User.find_by!(email: params.dig(:user, :email))
       if user.can_access_admin_panel?
-        self.resource = warden.authenticate!(auth_options)
-        set_flash_message(:notice, :signed_in) if is_navigational_format?
-        sign_in(resource_name, resource)
-        if !session[:return_to].blank?
-          redirect_to session[:return_to]
-          session[:return_to] = nil
-        else
-          respond_with resource, location: after_sign_in_path_for(resource)
-        end
+        warden.authenticate!(auth_options)
       else
         flash[:alert] = 'User not authorized to access admin panel'
         redirect_back(fallback_location: 'users/sign_in')
