@@ -46,6 +46,18 @@ CmAdmin.send_email(
   subject: "New User Created!",
   partial_file_path: '/cm_admin/mailers/user_admin_notification',
   partial_locals: { user: User.last },
-  button_text: 'View user', 'http://domain.com/user/1'
+  button_text: 'View user',
+  button_link: 'http://domain.com/user/1'
 )
 ```
+
+
+For sending simple HTML content.
+```ruby
+CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  body: '<p>Simple HTML content to be added here.<p>'
+)
+```
+Note: button_text and button_link are optional
