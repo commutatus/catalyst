@@ -8,11 +8,17 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     "." + form_class + " input.required, ." + form_class + " textarea.required",
   ).each(function () {
     $(this).removeClass("is-invalid");
+    if ($(this).hasClass("flatpickr-input")) {
+      $(this).next('input').removeClass("is-invalid");
+    }
     let isValueNull = $(this).val().trim().length === 0
     if(isValueNull && $(this).attr('type') === 'file') {
       isValueNull = $(`[data-attachment-name="${$(this).attr('id')}_attachments"]`).not('.hidden').length === 0
     }
     if (isValueNull) {
+      if ($(this).hasClass("flatpickr-input")) {
+        $(this).next('input').addClass("is-invalid");
+      }
       $(this).addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
