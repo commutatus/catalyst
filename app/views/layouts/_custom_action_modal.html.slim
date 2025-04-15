@@ -9,3 +9,5 @@
           = render partial: custom_action.partial, locals: { custom_action: custom_action, ar_object: ar_object }
         - else
           = render partial: 'cm_admin/main/custom_action_modal_form', locals: { custom_action: custom_action, ar_object: ar_object }
+          .modal-footer
+            = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn btn-primary"), data: { behavior: "custom_form_submit" }

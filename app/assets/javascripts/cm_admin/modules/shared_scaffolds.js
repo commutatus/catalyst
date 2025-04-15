@@ -238,3 +238,14 @@ var replaceAccordionTitle = function (element) {
   const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
   initializeComponents(dropdownParent);
 };
+
+$(document).on("turbo:load", function () {
+  const externalButton = $('button[data-behavior="custom_form_submit"]');
+  const form = $('div[data-section="cm-custom-action"] form');
+
+  if (externalButton.length && form.length) {
+    externalButton.on("click", function () {
+      form.submit();
+    });
+  }
+});
