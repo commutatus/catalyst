@@ -5,11 +5,14 @@
         - if params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present?
           = link_to "#{CmAdmin::Model.find_by(name: params.dig(:cm_bc, :model).classify).model_name.pluralize} /", cm_admin.send("cm_index_#{params.dig(:cm_bc, :model)}_path"), class: 'text-reset'
           = link_to "#{params.dig(:cm_bc, :id).titleize} /", cm_admin.send("cm_show_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
-          = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{@model.ar_model.model_name.plural}_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
-          = link_to "#{params[:id]&.titleize}", "#", class: 'text-reset'
+          - self_associated = @model.ar_model.model_name.singular == params.dig(:cm_bc, :model)
+          = link_to "#{self_associated ? @model.display_name.titleize.pluralize : @model.model_name.titleize.pluralize} /", cm_admin.send("cm_#{self_associated ? @model.display_name.pluralize.underscore : @model.ar_model.model_name.plural}_#{params.dig(:cm_bc, :model)}_path", params.dig(:cm_bc, :id)), class: 'text-reset'
+          = link_to "#{params[:id]&.titleize}", 
+            cm_admin.send("cm_show_#{@model.model_name.underscore}_path", params.dig(:id), cm_bc: { model: params.dig(:cm_bc, :model), id: params.dig(:cm_bc, :id) }), 
+            class: 'text-reset'
         - else
           = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
-          = link_to "#{params[:id]&.titleize}", "#", class: 'text-reset'
+          = link_to "#{params[:id]&.titleize}", cm_admin.send("cm_show_#{@model.model_name.underscore}_path", params.dig(:id)), class: 'text-reset'
     h4 = @action.action_type == :custom ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'

@@ -28,7 +28,7 @@
               td class="text-ellipsis"
                 span class="#{column.field_type.to_s} #{column.cm_css_class} "
                   - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                    a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[model]=#{@model.name.underscore}&cm_bc[id]=#{params[:id]}" = show_field_value(ar_object, column)
+                    a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}" = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)
                     - if column.field_type == :drawer
