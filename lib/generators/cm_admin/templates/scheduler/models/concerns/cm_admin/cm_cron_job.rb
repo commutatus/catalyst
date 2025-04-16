@@ -77,7 +77,7 @@ module CmAdmin
           end
         end
 
-        cm_new page_title: 'Add Cron Job', page_description: 'Enter all details to add CronJ ob' do
+        cm_new page_title: 'Add Cron Job', page_description: 'Enter all details to add Cron Job' do
           cm_section 'Details' do
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
