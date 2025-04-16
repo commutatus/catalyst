@@ -17,7 +17,7 @@ module CmAdmin
                                           collection: [%w[Active active], %w[Disabled disabled]]
           filter :last_run_at, :date, placeholder: 'Last Run At'
           filter :last_run_status, :single_select, placeholder: 'Last Run Status',
-                                                   collection: [%w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :with_last_run_status
+                                                   collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :with_last_run_status
 
           sort_column :last_run_at
           sort_direction :desc
@@ -72,7 +72,7 @@ module CmAdmin
 
           tab :logs, 'cm_cron_job_log', associated_model: :cron_job_logs, layout_type: 'cm_association_index' do
             column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-            column :change_log_status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
+            column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
             column :cron_job_link, field_type: :link, header: 'Logs', link_text: 'View Logs'
           end
         end

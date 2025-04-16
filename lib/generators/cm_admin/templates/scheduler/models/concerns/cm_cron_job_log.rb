@@ -23,7 +23,7 @@ module CmAdmin
 
           column :cron_job_name, header: 'Cron Job'
           column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-          column :change_log_status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
         end
 
         cm_show page_title: :cron_job_name do
@@ -31,7 +31,7 @@ module CmAdmin
             cm_show_section 'Log Details' do
               field :cron_job_name, label: 'Cron Job'
               field :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-              field :change_log_status, field_type: :tag, label: 'Status', tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :tag, label: 'Status', tag_class: STATUS_TAG_COLOR
             end
             cm_show_section 'Job Run Results' do
               field :format_log_output, label: 'Logs', field_type: :rich_text

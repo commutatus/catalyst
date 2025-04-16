@@ -4,11 +4,17 @@ class CmCronJob < ApplicationRecord
   include CmAdmin::CmCronJob
   enum :status, %i[disabled active]
 
-  store_accessor :status_change_log
-
   has_many :cron_job_logs, lambda {
     order('completed_at DESC')
   }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
+
+  PREDEFINED_CRON_STRING = {
+      '@hourly' => '0 * * * *',
+      '@daily' => '0 0 * * *',
+      '@weekly' => '0 0 * * 0',
+      '@monthly' => '0 0 1 * *',
+      '@yearly' => '0 0 1 1 *'
+}.freeze
 
   has_one :last_run_log, -> { order('completed_at DESC') }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
 
@@ -23,20 +29,12 @@ class CmCronJob < ApplicationRecord
 
   scope :active, -> { where(status: :active) }
 
-  scope :with_last_run_status, lambda { |status|
-    left_joins(:last_run_log).where("cm_cron_job_logs.status_change_log->>'status' = ?", status.to_s).distinct
+  scope :last_run_status, lambda { |status|
+    cm_cron_job_logs.last.where(status: status)
   }
 
   def formatted_cron_string
-    predefined_cron_strings = {
-      '@hourly' => '0 * * * *',
-      '@daily' => '0 0 * * *',
-      '@weekly' => '0 0 * * 0',
-      '@monthly' => '0 0 1 * *',
-      '@yearly' => '0 0 1 1 *'
-    }
-
-    predefined_cron_strings[cron_string] || cron_string
+    PREDEFINED_CRON_STRING[cron_string] || cron_string
   end
 
   def schedule_job
@@ -72,10 +70,10 @@ class CmCronJob < ApplicationRecord
   end
 
   def last_run_status
-    last_run_log&.change_log_status || 'scheduled'
+    last_run_log&.status
   end
 
   def last_run_output
-    last_run_log&.change_log_output&.truncate(1000)
+    last_run_log&.execution_log&.truncate(1000)
   end
 end
