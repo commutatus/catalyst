@@ -23,7 +23,6 @@ class CronJobWorker
         completed_at: Time.current
       )
     rescue StandardError => e
-      # Capture the full stack trace
       stack_trace = e.full_message(highlight: true, order: :top)
 
       cron_job.cron_job_logs.create(
@@ -32,7 +31,6 @@ class CronJobWorker
         completed_at: Time.current
       )
 
-      # Log the error and stack trace to Sidekiq logs
       Sidekiq.logger.error "CronJobWorker failed: #{e.message}"
       Sidekiq.logger.error stack_trace
     end
@@ -41,27 +39,27 @@ class CronJobWorker
   private
 
   def execute_command(command)
-    logs = [] # Collect logs here
+    logs = []
 
     Open3.popen3(command) do |_stdin, stdout, stderr, wait_thr|
       stdout.each_line do |line|
         timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] #{line.strip}"
-        logs << timestamped_line # Add to logs
+        logs << timestamped_line
         Sidekiq.logger.info timestamped_line
-        $stdout.puts timestamped_line # Write to $stdout for live updates
+        $stdout.puts timestamped_line
       end
 
       stderr.each_line do |line|
         timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] ERROR: #{line.strip}"
-        logs << timestamped_line # Add to logs
+        logs << timestamped_line
         Sidekiq.logger.error timestamped_line
-        $stdout.puts timestamped_line # Write to $stdout for live updates
+        $stdout.puts timestamped_line
       end
 
       exit_status = wait_thr.value
       raise "Command failed with exit status #{exit_status.exitstatus}" unless exit_status.success?
     end
 
-    logs.join("\n") # Return the collected logs as a single string
+    logs.join("\n")
   end
 end
