@@ -31,9 +31,9 @@ class CmCronJob < ApplicationRecord
 
   scope :last_run_status, lambda { |status|
    if status == 'scheduled'
-    left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil })
+    left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil }).distinct
    else
-    left_joins(:cron_job_logs).where(cm_cron_job_logs: { status: status })
+    left_joins(:cron_job_logs).where(cm_cron_job_logs: { status: status }).distinct
    end
   }
 

@@ -7,7 +7,7 @@ module CmAdmin
                          active: 'completed', failed: 'danger' }.freeze
     included do
       cm_admin do
-        actions except: %i[history import]
+        actions except: %i[import]
         set_display_name 'Cron Job'
         set_icon 'fa fa-user'
         cm_index do
@@ -17,7 +17,7 @@ module CmAdmin
                                           collection: [%w[Active active], %w[Disabled disabled]]
           filter :last_run_at, :date, placeholder: 'Last Run At'
           filter :last_run_status, :single_select, placeholder: 'Last Run Status',
-                                                   collection: [%w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :with_last_run_status
+                                                   collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :last_run_status
 
           sort_column :last_run_at
           sort_direction :desc
@@ -48,7 +48,8 @@ module CmAdmin
             custom_action name: 'execute_job', display_name: 'Execute Job', route_type: 'member', verb: 'patch',
                           icon_name: 'fa-solid fa-ban',
                           path: ':id/execute_job', display_type: :button, display_if: lambda(&:active?) do
-              @job = ::CmCronJob.find(params[:id])&.execute_job
+              @job = ::CmCronJob.find(params[:id])
+              @job&.execute_job
               @job
             end
 

@@ -15,6 +15,8 @@ class CmCronJobLog < ApplicationRecord
   end
 
   def format_log_output
+    return unless execution_log
+
     execution_log.split("\n").map { |line| "<p>#{line}</p>" }.join
   end
 

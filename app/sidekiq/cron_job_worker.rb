@@ -9,7 +9,7 @@ class CronJobWorker
   def perform(cron_job_id)
     cron_job = CmCronJob.find(cron_job_id)
 
-    cron_job.cron_job_logs.create(
+    cron_job_log = cron_job.cron_job_logs.create!(
       status: :processing,
       started_at: Time.current
     )
@@ -17,7 +17,7 @@ class CronJobWorker
     begin
       output = execute_command(cron_job.command)
 
-      cron_job.cron_job_logs.last.update(
+      cron_job_log.update!(
         status: :success,
         execution_log: output,
         completed_at: Time.current
@@ -25,7 +25,7 @@ class CronJobWorker
     rescue StandardError => e
       stack_trace = e.full_message(highlight: true, order: :top)
 
-      cron_job.cron_job_logs.create(
+      cron_job_log.update!(
         status: :failed,
         execution_log: "#{e.message}\n\n#{stack_trace}",
         completed_at: Time.current

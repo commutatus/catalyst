@@ -7,7 +7,7 @@ module CmAdmin
                          active: 'completed', failed: 'danger' }.freeze
     included do
       cm_admin do
-        actions only: %i[index show export]
+        actions only: %i[index show export history]
         set_icon 'fa fa-user'
         set_display_name 'Cron Job Log'
         cm_index do
