@@ -474,7 +474,7 @@ module CmAdmin
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
       @model.additional_permitted_fields.each do |permitted_field|
-        next unless permitted_field.is_a?(Array) && permitted_field.key?("#{nested_table_field.field_name}_attributes".to_sym)
+        next unless permitted_field.is_a?(Array) && permitted_field["#{nested_table_field.field_name}_attributes".to_sym].present?
 
         column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
       end
