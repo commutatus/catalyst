@@ -4,9 +4,7 @@ class CmCronJob < ApplicationRecord
   include CmAdmin::CmCronJob
   enum :status, %i[disabled active]
 
-  has_many :cron_job_logs, lambda {
-    order('completed_at DESC')
-  }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
+  has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
 
   PREDEFINED_CRON_STRING = {
       '@hourly' => '0 * * * *',
@@ -16,10 +14,10 @@ class CmCronJob < ApplicationRecord
       '@yearly' => '0 0 1 1 *'
 }.freeze
 
-  has_one :last_run_log, -> { order('completed_at DESC') }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
+  has_one :last_run_log, -> { order(completed_at: :desc) }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
 
-  validates :name, :command, presence: true
-  validates :cron_string, presence: true
+  validates :cron_string, :command, presence: true
+  validates :name, presence: true, uniqueness: { case_sensitive: false }
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
 
@@ -29,7 +27,7 @@ class CmCronJob < ApplicationRecord
 
   scope :active, -> { where(status: :active) }
 
-  scope :last_run_status, lambda { |status|
+  scope :filter_last_run_status, lambda { |status|
    if status == 'scheduled'
     left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil }).distinct
    else

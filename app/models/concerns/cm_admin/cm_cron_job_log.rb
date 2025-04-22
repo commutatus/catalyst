@@ -11,7 +11,12 @@ module CmAdmin
         set_icon 'fa fa-user'
         set_display_name 'Cron Job Log'
         cm_index do
-          page_title 'Cron Job Logs'
+          sortable_columns [
+            { column: 'started_at', display_name: 'Started At' },
+            { column: 'completed_at', display_name: 'Completed At', default: true, default_direction: 'desc' },
+            { column: 'updated_at', display_name: 'Updated At' },
+            { column: 'created_at', display_name: 'Created At' }
+          ]
 
           filter %i[name], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',

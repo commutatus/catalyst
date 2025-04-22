@@ -11,16 +11,18 @@ module CmAdmin
         set_display_name 'Cron Job'
         set_icon 'fa fa-user'
         cm_index do
-          page_title 'Cron Jobs'
           filter %i[name], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Active active], %w[Disabled disabled]]
           filter :last_run_at, :date, placeholder: 'Last Run At'
           filter :last_run_status, :single_select, placeholder: 'Last Run Status',
-                                                   collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :last_run_status
+                                                   collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :filter_last_run_status
 
-          sort_column :last_run_at
-          sort_direction :desc
+          sortable_columns [
+            { column: 'name', display_name: 'Name' },
+            { column: 'updated_at', display_name: 'Updated At' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
+          ]
 
           column :name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Job Status'
