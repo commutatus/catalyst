@@ -4,13 +4,8 @@ module Users
   class SessionsController < Devise::SessionsController
     before_action :password_authenticable?, only: %i[new create validate_credentials]
     def validate_email
-      user = User.find_by!(email: params.dig(:user, :email))
-      if user.can_access_admin_panel?
-        warden.authenticate!(auth_options)
-      else
-        flash[:alert] = 'User not authorized to access admin panel'
-        redirect_back(fallback_location: 'users/sign_in')
-      end
+        user  = warden.authenticate!(auth_options)
+        user
     rescue ActiveRecord::RecordNotFound
       flash[:alert] = "This email doesn’t match our records. Please contact your admin for help."
       redirect_back(fallback_location: 'users/sign_in')
@@ -19,12 +14,8 @@ module Users
     def new
       self.resource = resource_class.new(sign_in_params)
       clean_up_passwords(resource)
-      yield resource if block_given?
-      if sign_in_params.blank?
-        respond_with(resource, serialize_options(resource))
-      else
-        redirect_to sign_in_with_credentials_path(email: resource.email)
-      end
+      respond_with(resource, serialize_options(resource))
+      
     end
 
     def validate_credentials

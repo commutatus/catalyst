@@ -3,12 +3,10 @@ module Devise
   module Strategies
     class PasswordlessAuthenticatable < Authenticatable
       def authenticate!
-        return unless params[:user].present?
-
         user = User.find_by(email: params[:user][:email])
-        user.create_otp_request if user.can_access_admin_panel?
-        encoded_email = URI.encode_www_form_component(params[:user][:email])
-        redirect!("/sign_in_with_credentials?email=#{encoded_email}")
+        return fail!('This email doesn’t match our records. Please contact your admin for help.') unless user.present? && user.can_access_admin_panel?
+
+        redirect!('/sign_in_with_credentials?email=' + user.email)
       end
     end
   end

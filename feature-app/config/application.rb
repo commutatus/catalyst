@@ -9,6 +9,7 @@ Bundler.require(*Rails.groups)
 module FeatureApp
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
+    config.autoload_paths += %W(#{config.root}/lib)
     config.load_defaults ENV['RAILS_TEST_VERSION'] || '7.0'
 
     # Configuration for the application, engines, and railties goes here.
