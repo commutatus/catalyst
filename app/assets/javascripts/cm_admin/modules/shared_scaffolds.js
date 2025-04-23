@@ -240,12 +240,10 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  const externalButton = $('button[data-behavior="custom_form_submit"]');
-  const form = $('div[data-section="cm-custom-action"] form');
-
-  if (externalButton.length && form.length) {
-    externalButton.on("click", function () {
+  $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
+    const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
+    if (form.length) {
       form.submit();
-    });
-  }
+    }
+  });
 });

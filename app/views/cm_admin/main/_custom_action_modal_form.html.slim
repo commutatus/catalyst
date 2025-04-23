@@ -1,6 +1,6 @@
-.modal-body
+.modal-body data-section="cm-custom-action"
   .custom-modal-body
-    .modal-info data-section="cm-custom-action"
+    .modal-info
       - if custom_action.display_type == :form_modal
         - @model.current_action = CmAdmin::Models::CustomAction.find_by(@model, { name: custom_action.name })
         - @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{custom_action.name}_update")&.verb == :post
