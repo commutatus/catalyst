@@ -3,19 +3,15 @@
 module Users
   class SessionsController < Devise::SessionsController
     before_action :password_authenticable?, only: %i[new create validate_credentials]
+
     def validate_email
-        user  = warden.authenticate!(auth_options)
-        user
-    rescue ActiveRecord::RecordNotFound
-      flash[:alert] = "This email doesn’t match our records. Please contact your admin for help."
-      redirect_back(fallback_location: 'users/sign_in')
+      warden.authenticate!(:passwordless_authenticatable)
     end
 
     def new
       self.resource = resource_class.new(sign_in_params)
       clean_up_passwords(resource)
       respond_with(resource, serialize_options(resource))
-      
     end
 
     def validate_credentials
