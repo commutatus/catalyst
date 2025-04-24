@@ -248,7 +248,9 @@ $(document).on("turbo:load", function () {
       form.submit();
     }
   });
+  updateSerialNumbers($(".nested-field-wrapper"));
 });
+
 const updateSerialNumbers = (wrapper) => {
   const serialNoInputs = wrapper.find('input[data-cm-id="serial_no"]');
     serialNoInputs.each((index, input) => {
