@@ -36,7 +36,7 @@ class CmCronJob < ApplicationRecord
   }
 
   def formatted_cron_string
-    PREDEFINED_CRON_STRING[cron_string] || cron_string
+    PREDEFINED_CRON_STRING[cron_string].presence || cron_string
   end
 
   def schedule_job
