@@ -23,7 +23,6 @@ module FeatureApp
     config.x.project_settings.slug = 'feature_test_app'
     config.x.project_settings.logo_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-badge.png'
     config.x.project_settings.favicon_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/favicon-32x32.png'
-    config.x.project_settings.default_from_email = 'no-reply@commutatus.com'
 
     config.active_record.yaml_column_permitted_classes = [Symbol, Hash, Array, ActiveSupport::TimeWithZone,
                                                           ActiveSupport::TimeZone, ActiveSupport::HashWithIndifferentAccess,
