@@ -8,7 +8,7 @@ module Devise
 
       def authenticate!
         @user = User.find_by(email: params[:user][:email])
-        if user&.can_access_admin_panel?
+        if @user&.can_access_admin_panel?
           success!
         else
           fail!('This email doesn’t match our records. Please contact your admin for help.')
