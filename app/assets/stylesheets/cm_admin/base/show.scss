@@ -8,6 +8,14 @@
     .tabs {
       @extend .nav.nav-pills.ms-2;
       box-shadow: 0px -1px 0px 0px #94979b26 inset;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      .nav-item {
+        flex-shrink: 0;
+        &:last-child {
+          margin-right: 24px;
+        }
+      }
       .nav-link {
         @include font($size: $t4-text, $color: $ink-lighter-clr);
         border-radius: 0px;

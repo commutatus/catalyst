@@ -46,6 +46,47 @@ CmAdmin.send_email(
   subject: "New User Created!",
   partial_file_path: '/cm_admin/mailers/user_admin_notification',
   partial_locals: { user: User.last },
-  button_text: 'View user', 'http://domain.com/user/1'
+  button_text: 'View user',
+  button_link: 'http://domain.com/user/1'
 )
 ```
+
+- For sending simple HTML content.
+
+```ruby
+CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  body: '<p>Simple HTML content to be added here.<p>'
+)
+```
+
+Note: button_text and button_link are optional
+
+- Sending Attachments with email
+
+```ruby
+CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  body: '<p>Simple HTML content to be added here.<p>'
+  attachments: [
+    {
+      filename: 'sample.pdf', file_content: '...'
+    },
+    {
+      filename: 'sample.pdf', url_path: '...'
+    }
+  ]
+)
+```
+
+NOTE: attachments should be a array of hash, hash should have two keys only:
+
+1. filename
+2. file_content or url_path
+
+NOTE: file_content should be base64 encoded string of file content/blob. We can use
+
+1. `Base64.encode64(File.open(file_path).read)` to read the file content from a file path and encode it.
+2. `Base64.encode64(URI.open(file_url).read)` to read the file content from a url and encode it.

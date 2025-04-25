@@ -28,12 +28,23 @@
       &.nested_section {
         padding: 1rem !important;
       }
+      @media screen and (max-width: 991px) {
+        .row > [class^="col"] {
+          width: 100% !important;
+          flex: none !important;
+        }
+      }
     }
   }
 
   .form-section-container {
     @extend .p-4;
     margin-bottom: 40px;
+    @media screen and (max-width: 991px) {
+      .row > [class^="col"] {
+        width: 100% !important;
+      }
+    }
   }
 
   .form-submit-button-container {
@@ -47,7 +58,7 @@
 .form-field {
   @extend .mb-4;
 
-  select+.select2-container--bootstrap-5 {
+  select + .select2-container--bootstrap-5 {
     width: 100% !important;
   }
 }
@@ -75,6 +86,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    img {
+      object-fit: contain;
+    }
     .btn-link {
       width: 125px;
       justify-content: start !important;
