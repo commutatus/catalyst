@@ -63,7 +63,10 @@ module CmAdmin
             content_tag(:a, path) do
               content_tag(:div, class: "menu-item #{current_path}") do
                 content_tag(:span, class: 'menu-icon') { tag.i(class: main_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
-                  content_tag(:span, main_item[:display_name] || @policy_model&.formatted_name.pluralize) + content_tag(:span) +
+                content_tag(:span, 
+                (main_item[:display_name] || @policy_model&.formatted_name.pluralize),
+                { class: 'menu-name', 
+                  title: (main_item[:display_name] || @policy_model&.formatted_name.pluralize) }) + content_tag(:span) +
                   (main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe)
               end +
                 generate_sub_menu(main_item)
@@ -124,7 +127,11 @@ module CmAdmin
         content_tag(:a, href: get_route(sub_item[:path])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path}") do
             content_tag(:span, class: 'menu-icon') { tag.i(class: sub_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
-              content_tag(:span, sub_item[:display_name] || @policy_model&.formatted_name.pluralize)
+              content_tag(:span, sub_item[:display_name] || @policy_model&.formatted_name.pluralize, {
+                  class: 'menu-name',
+                  title: sub_item[:display_name] || @policy_model&.formatted_name.pluralize
+                }
+              )
           end
         end
       end
