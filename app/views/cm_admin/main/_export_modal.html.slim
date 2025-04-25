@@ -1,0 +1,52 @@
+- has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
+
+.modal.fade.form-modal#exportModal role="dialog" data-behaviour="export-modal" aria-labelledby="exportModalLabel"
+  .modal-dialog.modal-dialog-centered.modal-dialog-scrollable role="document"
+    div class="#{has_default_email ? 'export-modal-content' : 'modal-content'}" data-behaviour="export-modal-content"
+      - if has_default_email
+        .modal-header
+          h5.modal-title#exportModalLabel data-behaviour="export-modal-title"
+            | Export Data
+          button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+
+        .modal-body data-behaviour="export-modal-body-form"
+          = form_tag cm_admin.send('send_export_email_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do
+            p.hidden data-behaviour="export-processing"
+              | You’ll receive the exported file in your email soon.
+
+            .export-form-container data-behaviour="export-form-container"
+              label.required-label.mb-2
+                | Select columns to export
+              div class="input-group mb-3"
+                div class="input-group-text"
+                  = check_box_tag('select_all', '1', false, class: 'form-check-input mt-0', data: { behaviour: 'export-select-all' })
+                  label.ms-2 All
+                input type="text" class="form-control export-search-input" data-behaviour="export-search-input" placeholder="Search Columns"
+
+              = hidden_field_tag 'class_name', klass.name.to_s
+              = hidden_field_tag 'associated_class_name', associated_klass&.name.to_s.presence
+              = hidden_field_tag 'parent_id', params[:id]
+              = hidden_field_tag 'child_records', @current_action.child_records
+              = hidden_field_tag 'action_name', @current_action.name
+              = hidden_field_tag 'filters', params[:filters].to_json
+
+              .row data-behaviour="export-checkbox-container"
+                - CmAdmin::Models::Export.exportable_columns(klass, action_name: action_name).each do |column|
+                  div
+                    = check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input', data: { behaviour: 'export-checkbox' })
+                    label class="ms-2" for="#{column.field_name.to_s.gsub('/', '-')}" = "#{column.header.to_s.gsub('/', '_').humanize}"
+
+        .modal-footer data-behaviour="export-modal-footer"
+          button.btn.btn-secondary type="button" data-bs-dismiss="modal"
+            | Close
+          button.btn.btn-primary type="submit" data-behaviour="export-submit"
+            | Export
+      - else
+        .modal-header
+          h5.modal-title#exportModalLabel data-behaviour="export-modal-title"
+            | Export Data
+          button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+
+        .modal-body
+          p
+            | Your application does not have a default sender, so we can't send out any emails, please contact a developer.

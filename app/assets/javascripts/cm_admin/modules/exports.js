@@ -1,8 +1,8 @@
 $(document).on("click", '[data-behaviour="export-select-all"]', function (e) {
   if ($(this).is(":checked")) {
-    $('[data-behaviour="export-checkbox"]').prop("checked", true);
+    $('[data-behaviour="export-checkbox"]:visible').prop("checked", true);
   } else {
-    $('[data-behaviour="export-checkbox"]').prop("checked", false);
+    $('[data-behaviour="export-checkbox"]:visible').prop("checked", false);
   }
 });
 
@@ -49,5 +49,23 @@ document.addEventListener("turbo:load", function () {
     exportFooter.removeClass("hidden");
     exportContent.addClass("export-modal-content");
     exportContent.removeClass("modal-content");
+  });
+});
+
+$(document).on("input", '[data-behaviour="export-search-input"]', function () {
+  const search = $(this).val().toLowerCase();
+  $('[data-behaviour="export-select-all"]').prop("checked", false);
+  $('[data-behaviour="export-checkbox"]').prop("checked", false);
+
+  $('[data-behaviour="export-checkbox"]').each(function () {
+    const checkbox = $(this);
+    const label = $('label[for="' + checkbox.attr("id") + '"]');
+    const labelText = label.text().trim().toLowerCase();
+
+    if (labelText.includes(search)) {
+      checkbox.closest("div").show();
+    } else {
+      checkbox.closest("div").hide();
+    }
   });
 });

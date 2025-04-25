@@ -55,5 +55,5 @@
     p.count-text.m-0 Showing #{@ar_object.pagy.from} to #{@ar_object.pagy.to} out of #{@ar_object.pagy.count}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 
-= export_modal(@model)
+= render partial: 'cm_admin/main/export_modal', locals: { klass: @model, associated_klass: nil, action_name: :index }
 = manage_column_pop_up(@model)

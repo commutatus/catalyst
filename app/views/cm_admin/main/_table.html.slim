@@ -56,5 +56,5 @@
     p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 
-= export_modal(@model)
+= render partial: 'cm_admin/main/export_modal', locals: { klass: @model, associated_klass: nil, action_name: :index }
 = manage_column_pop_up(@model)

@@ -13,5 +13,5 @@
   .btn.btn-primary.kanban-show-more data-action='kanban-show-more' data-page=1 Show more
 / = render partial: 'cm_admin/main/show_as_drawer'
 
-= export_modal(@model)
+= render partial: 'cm_admin/main/export_modal', locals: { klass: @model, associated_klass: nil, action_name: :index }
 = manage_column_pop_up(@model)
