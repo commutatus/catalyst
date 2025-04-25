@@ -70,16 +70,23 @@ CmAdmin.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   body: '<p>Simple HTML content to be added here.<p>'
-  attachments: [{filename: 'sample.pdf', file_content: '...'}]
+  attachments: [
+    {
+      filename: 'sample.pdf', file_content: '...'
+    },
+    {
+      filename: 'sample.pdf', url_path: '...'
+    }
+  ]
 )
 ```
 
 NOTE: attachments should be a array of hash, hash should have two keys only:
 
 1. filename
-2. file_content
+2. file_content or url_path
 
-NOTE: file_content should be string of file content/blob. We can use
+NOTE: file_content should be base64 encoded string of file content/blob. We can use
 
-1. `File.open(file_path).read` to read the file content from a file path.
-2. `URI.open(file_url).read` to read the file content from a url.
+1. `Base64.encode64(File.open(file_path).read)` to read the file content from a file path and encode it.
+2. `Base64.encode64(URI.open(file_url).read)` to read the file content from a url and encode it.
