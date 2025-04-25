@@ -59,7 +59,7 @@ html
                 == render 'cm_admin/main/tabs', via_xhr: false
               - if @associated_model && (@associated_model.filters.present? || has_valid_policy(@associated_ar_object, :export))
                 .cm-index-page__filters
-                  .filters-bar
+                  .filters-bar.w-100
                     == render partial: 'cm_admin/main/filters', locals: { filters: @associated_model.filters }
                   - if has_valid_policy(@associated_ar_object, :export)
                     .export-container

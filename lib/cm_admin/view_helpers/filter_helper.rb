@@ -67,7 +67,7 @@ module CmAdmin
 
       def filter_chip(value, filter)
         data_hash = { behaviour: 'filter-input', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
-        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if ['single_select', 'multi_select'].include?(filter.filter_type.to_s)
+        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if ['single_select', 'multi_select', 'range'].include?(filter.filter_type.to_s)
 
         if value && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
@@ -100,9 +100,15 @@ module CmAdmin
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
 
-          concat(content_tag(:div, class: 'position-absolute mt-2 range-container hidden') do
-            concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[0] : ''}", placeholder: 'From', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
-            concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[1] : ''}", placeholder: 'To', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
+          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
+            concat(content_tag(:div, class: 'popup-base') do
+              concat(content_tag(:div, class: 'popup-inner') do
+                concat(content_tag(:div, class: 'range-container') do
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[0] : ''}", placeholder: 'From', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[1] : ''}", placeholder: 'To', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
+                end)
+              end)
+            end)
           end)
         end)
         nil

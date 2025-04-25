@@ -9,8 +9,8 @@
             .modal-header
               h5.modal-title id="#{custom_action.name.classify}ModalLabel" = custom_action_title(custom_action)
               button.btn-close aria-label='Close' data-bs-dismiss='modal'
-            .modal-body
-              - if custom_action.partial
+            - if custom_action.partial
+              .modal-body
                 = render partial: custom_action.partial
-              - else
-                = render partial: 'cm_admin/main/custom_action_modal_form', locals: { custom_action: custom_action, ar_object: ar_object }
+            - else
+              = render partial: 'cm_admin/main/custom_action_modal_form', locals: { custom_action: custom_action, ar_object: ar_object }

@@ -23,29 +23,68 @@
           = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
           = link_to "#{params[:id]&.titleize}", cm_admin.send("cm_show_#{@model.model_name.underscore}_path", params[:id]), class: 'text-reset'
 
-    h4 = @action.action_type == :custom ? @action.page_title : action_title
+    h4 = @action.action_type == :custom && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
-      - if @model.importer && has_valid_policy(@ar_object, :importable)
-        = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
-      - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-      - if new_action.any? && has_valid_policy(@ar_object, 'new')
-        = link_to 'Add', cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
-      - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
-        = custom_action_items(custom_action, 'index')
+      .custom-action-list
+        - if @model.importer && has_valid_policy(@ar_object, :importable)
+          = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
+        - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
+        - if new_action.any? && has_valid_policy(@ar_object, 'new')
+          = link_to 'Add', cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
+        - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
+          = custom_action_items(custom_action, 'index')
+    
+      .custom-action-dropdown
+        button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+          span 
+            i.fa.fa-bars.bolder
+        ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
+          - if @model.importer && has_valid_policy(@ar_object, :importable)
+            li
+              = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
+          - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
+          - if new_action.any? && has_valid_policy(@ar_object, 'new')
+            li
+              = link_to 'Add', cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item'
+          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
+            li
+              = custom_action_items(custom_action, 'index')
+    
     - elsif @model.current_action.name == 'show'
-      - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
-        = custom_action_items(custom_action, 'show')
-
-      - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
-      - destroy_action = available_actions(@model, @ar_object, 'destroy')
-      - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
-        = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
-          span
-            i.fa.fa-edit
-          | Edit
-      - if destroy_action
-        = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
-          span
-            i.fa-regular.fa-trash-can
-          | Delete
+      .custom-action-list
+        - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
+          = custom_action_items(custom_action, 'show')
+        - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
+        - destroy_action = available_actions(@model, @ar_object, 'destroy')
+        - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
+          = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
+            span
+              i.fa.fa-edit
+            | Edit
+        - if destroy_action
+          = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
+            span
+              i.fa-regular.fa-trash-can
+            | Delete
+      
+      .custom-action-dropdown
+        button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+          span 
+            i.fa.fa-bars.bolder
+        ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
+          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
+            li
+              = custom_action_items(custom_action, 'show')
+          - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
+          - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
+            li
+              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item' do
+                i.fa.fa-edit.me-2
+                | Edit
+          - destroy_action = available_actions(@model, @ar_object, 'destroy')
+          - if destroy_action
+            li
+              = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
+                i.fa-regular.fa-trash-can.me-2
+                | Delete

@@ -74,8 +74,9 @@ module CmAdmin
       end
 
       def custom_action_button(custom_action, current_action_name)
-        if current_action_name == "index"
-          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + (custom_action.path || custom_action.name), class: 'btn-secondary ms-2', method: custom_action.verb
+        if current_action_name == 'index'
+          button_to custom_action_title(custom_action),
+                    "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
           button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
         end
@@ -103,10 +104,12 @@ module CmAdmin
       end
 
       def bulk_action_dropdown_items(bulk_items, current_action_name)
-        bulk_items.each do |bulk_action|
-          next unless bulk_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{bulk_action.name}?")
+        model_name = @associated_model&.name.presence || @model.name
 
-          scoped_model = bulk_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{bulk_action.name}?")
+        bulk_items.each do |bulk_action|
+          next unless bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          scoped_model = bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
 
           has_scoped_record = if current_action_name == 'index'
                                 scoped_model.present?
@@ -128,8 +131,9 @@ module CmAdmin
       end
 
       def bulk_action_button(bulk_action)
+        model_name = @associated_model.present? ? @associated_model.name : @model.name
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
-          button_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path"), method: :post, params: { selected_ids: '' }, class: 'bulk-action-button dropdown-item' do
+          button_to cm_admin.send("cm_#{bulk_action.name}_#{model_name.underscore}_path"), method: :post, params: { selected_ids: '', associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id }, class: 'bulk-action-button dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
               concat(content_tag(:i, '', class: bulk_action.icon_name))
             end)

@@ -8,19 +8,25 @@
   &.associated-index {
     background-color: transparent;
     .table-wrapper {
-      height: calc(100vh - 290px);
+      height: calc(100dvh - 290px);
     }
   }
 
   .sticky-container {
     .cm-filters-v2 {
       padding: 16px 24px;
+      @media screen and (max-width: 991px) {
+        padding-right: 0;
+      }
     }
   }
 
   &__filters {
     background-color: $grey-lightest-clr;
     @include flex(row, space-between, center);
+    @media screen and (max-width: 991px) {
+      flex-wrap: wrap;
+    }
   }
 
   &__table-container {
@@ -248,6 +254,10 @@
     border: 1px solid $grey-lighter-clr;
     box-shadow: 0px 1px 0px 0px rgba(148, 151, 155, 0.3) inset;
     z-index: 2;
+    @media screen and (max-width: 991px) {
+      flex-direction: column;
+      gap: 8px;
+    }
     .count-text {
       @include font($size: $t4-text, $color: var(--bs-body-color));
     }

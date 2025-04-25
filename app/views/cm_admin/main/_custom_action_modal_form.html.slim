@@ -1,23 +1,22 @@
-.custom-modal-body
-  .modal-info data-section="cm-custom-action"
-    - if custom_action.display_type == :form_modal
-      - @model.current_action = CmAdmin::Models::CustomAction.find_by(@model, { name: custom_action.name })
-      - @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{custom_action.name}_update")&.verb == :post
+.modal-body data-section="cm-custom-action"
+  .custom-modal-body
+    .modal-info
+      - if custom_action.display_type == :form_modal
+        - @model.current_action = CmAdmin::Models::CustomAction.find_by(@model, { name: custom_action.name })
+        - @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{custom_action.name}_update")&.verb == :post
 
-      - if custom_action.route_type.to_sym == :collection
-        - url = cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path")
-        - @ar_object = @model.ar_model.new
+        - if custom_action.route_type.to_sym == :collection
+          - url = cm_admin.send("cm_#{custom_action.name}_#{@model.ar_model.model_name.singular}_path")
+          - @ar_object = @model.ar_model.new
+        - else
+          - parent_action = @has_post_custom_action ? custom_action.name : custom_action.parent
+          - url = cm_admin.send("cm_#{parent_action}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
+          - method = @has_post_custom_action ? :post : :patch
+
+        = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
+          = split_form_into_section(@ar_object, f, @model.available_fields[custom_action.name.to_sym]).html_safe
       - else
-        - parent_action = @has_post_custom_action ? custom_action.name : custom_action.parent
-        - url = cm_admin.send("cm_#{parent_action}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
-        - method = @has_post_custom_action ? :post : :patch
-
-      = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
-        = split_form_into_section(@ar_object, f, @model.available_fields[custom_action.name.to_sym]).html_safe
-        .modal-footer.mt-2
-          = f.button :submit, custom_action.modal_configuration[:confirmation_text] || 'Update', class: (custom_action.modal_configuration[:button_class] || "btn btn-primary")
-    - else
-      = custom_action.modal_configuration[:description]
-      .modal-footer
-        = simple_form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
-          = f.button :submit, custom_action.modal_configuration[:confirmation_text] || 'Update', class: (custom_action.modal_configuration[:button_class] || "btn btn-primary")
+        = custom_action.modal_configuration[:description]
+        = simple_form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb)
+.modal-footer
+  = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn btn-primary"), data: { behavior: "custom_form_submit" }

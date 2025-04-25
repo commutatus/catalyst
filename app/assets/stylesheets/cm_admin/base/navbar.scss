@@ -9,13 +9,35 @@
     }
   }
   &__actions {
-    @include flex();
+    .custom-action-list {
+      @include flex($wrap: wrap);
+      row-gap: 8px;
+      @media screen and (max-width: 991px) {
+        display: none !important;
+      }
+    }
+    .custom-action-dropdown {
+      @extend .dropdown;
+      display: none;
+      @media screen and (max-width: 991px) {
+        display: block;
+      }
+      li > [class^="btn"] {
+        @extend .dropdown-item;
+        justify-content: flex-start !important;
+        font-size: 16px;
+        margin: 0 !important;
+      }
+    }
   }
 }
 
 .export-container {
   position: relative;
   margin: 0 24px 0 auto;
+  width: 150px;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .export-modal-content {
