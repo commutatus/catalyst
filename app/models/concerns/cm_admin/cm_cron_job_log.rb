@@ -8,7 +8,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show export history]
-        set_icon 'fa fa-user'
+        set_icon 'fa-regular fa-clock'
         set_display_name 'Cron Job Log'
         cm_index do
           sortable_columns [

@@ -7,17 +7,17 @@ class CmCronJob < ApplicationRecord
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
 
   PREDEFINED_CRON_STRING = {
-      '@hourly' => '0 * * * *',
-      '@daily' => '0 0 * * *',
-      '@weekly' => '0 0 * * 0',
-      '@monthly' => '0 0 1 * *',
-      '@yearly' => '0 0 1 1 *'
-}.freeze
+    '@hourly' => '0 * * * *',
+    '@daily' => '0 0 * * *',
+    '@weekly' => '0 0 * * 0',
+    '@monthly' => '0 0 1 * *',
+    '@yearly' => '0 0 1 1 *'
+  }.freeze
 
   has_one :last_run_log, -> { order(completed_at: :desc) }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
 
   validates :cron_string, :command, presence: true
-  validates :name, presence: true, uniqueness: { case_sensitive: false }
+  validates :name, presence: true, uniqueness: true
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
 
@@ -28,11 +28,11 @@ class CmCronJob < ApplicationRecord
   scope :active, -> { where(status: :active) }
 
   scope :filter_last_run_status, lambda { |status|
-   if status == 'scheduled'
-    left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil }).distinct
-   else
-    left_joins(:cron_job_logs).where(cm_cron_job_logs: { status: status }).distinct
-   end
+    if status == 'scheduled'
+      left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil }).distinct
+    else
+      left_joins(:cron_job_logs).where(cm_cron_job_logs: { status: status }).distinct
+    end
   }
 
   def formatted_cron_string
