@@ -63,8 +63,10 @@ module CmAdmin
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
     end
 
-    def send_email(to:, subject:, body: nil, partial_file_path: nil, partial_locals: {}, button_text: nil, button_link: nil)
-      SendCmAdminEmailJob.perform_later(to, subject, body, partial_file_path, partial_locals, button_text, button_link)
+    def send_email(to:, subject:, body: nil, partial_file_path: nil, partial_locals: {}, button_text: nil,
+                   button_link: nil, attachments: [])
+      SendCmAdminEmailJob.perform_later(to, subject, body, partial_file_path, partial_locals, button_text, button_link,
+                                        attachments)
     end
   end
 end

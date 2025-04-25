@@ -51,8 +51,8 @@ CmAdmin.send_email(
 )
 ```
 
+- For sending simple HTML content.
 
-For sending simple HTML content.
 ```ruby
 CmAdmin.send_email(
   to: ['anbu@commutatus.com'],
@@ -60,4 +60,26 @@ CmAdmin.send_email(
   body: '<p>Simple HTML content to be added here.<p>'
 )
 ```
+
 Note: button_text and button_link are optional
+
+- Sending Attachments with email
+
+```ruby
+CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  body: '<p>Simple HTML content to be added here.<p>'
+  attachments: [{filename: 'sample.pdf', file_content: '...'}]
+)
+```
+
+NOTE: attachments should be a array of hash, hash should have two keys only:
+
+1. filename
+2. file_content
+
+NOTE: file_content should be string of file content/blob. We can use
+
+1. `File.open(file_path).read` to read the file content from a file path.
+2. `URI.open(file_url).read` to read the file content from a url.

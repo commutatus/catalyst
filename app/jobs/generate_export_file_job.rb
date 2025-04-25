@@ -14,7 +14,8 @@ class GenerateExportFileJob < ApplicationJob
     expires_at = file_export.expires_at.utc
     html_body = ::FileExport.email_html_body(model, expires_at)
     subject = "#{model} Export is ready for download"
-    SendCmAdminEmailJob.perform_later(file_export.exported_by.email, subject, html_body, nil, {}, 'Download Excel', link)
+    SendCmAdminEmailJob.perform_later(file_export.exported_by.email, subject, html_body, nil, {}, 'Download Excel',
+                                      link, [])
 
     file_export.success!
   rescue StandardError => e
