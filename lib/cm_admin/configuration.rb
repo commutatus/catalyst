@@ -1,6 +1,6 @@
 module CmAdmin
   class Configuration
-    VALID_AUTH_METHODS = %i[otp password custom].freeze
+    VALID_AUTH_METHODS = %i[otp password].freeze
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar,
                   :email_template_settings, :auth_method

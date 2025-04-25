@@ -1,7 +1,7 @@
 require 'devise/strategies/authenticatable'
 module Devise
   module Strategies
-    class PasswordlessAuthenticatable < Authenticatable
+    class CmAdminAuthenticatable < Authenticatable
       def valid?
         params.dig(:user, :email).present?
       end
@@ -22,4 +22,4 @@ module Devise
     end
   end
 end
-Warden::Strategies.add(:passwordless_authenticatable, Devise::Strategies::PasswordlessAuthenticatable)
+Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)

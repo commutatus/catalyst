@@ -2,10 +2,8 @@
 
 module Users
   class SessionsController < Devise::SessionsController
-    before_action :password_authenticable?, only: %i[new create validate_credentials]
-
     def validate_email
-      warden.authenticate!(:passwordless_authenticatable)
+      warden.authenticate!(:cm_admin_authenticatable)
     end
 
     def new
@@ -15,7 +13,7 @@ module Users
     end
 
     def validate_credentials
-      password_authenticable? ? validate_password : validate_otp
+      CmAdmin.config.auth_method == :password ? validate_password : validate_otp
     end
 
     def validate_otp
@@ -55,10 +53,6 @@ module Users
 
     def sign_in_with_credentials
       @email = params[:email]
-    end
-
-    def password_authenticable?
-      CmAdmin.config.auth_method == :password
     end
   end
 end
