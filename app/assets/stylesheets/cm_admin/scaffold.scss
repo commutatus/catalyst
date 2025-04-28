@@ -1,7 +1,7 @@
 @import "helpers/index.scss";
 
 .nested-field-wrapper {
-  max-width: max-content;
+  // max-width: max-content;
   @media screen and (max-width: 1024px) {
     width: 100%;
     overflow-y: auto;
