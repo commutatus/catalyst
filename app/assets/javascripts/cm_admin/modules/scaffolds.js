@@ -99,7 +99,8 @@ $(document).on(
     $(this)
       .closest('[data-field-type="single_file_upload"]')
       .find("input")
-      .removeClass("hidden");
+      .removeClass("hidden")
+      .val("");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
         ar_id +
