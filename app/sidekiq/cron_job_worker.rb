@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+class CronJobWorker
+  include Sidekiq::Worker
+  require 'open3'
+
+  sidekiq_options queue: :cm_cron
+
+  def perform(cron_job_id)
+    cron_job = CmCronJob.find(cron_job_id)
+
+    cron_job_log = cron_job.cron_job_logs.create!(
+      status: :processing,
+      started_at: Time.current
+    )
+
+    begin
+      output = execute_command(cron_job.command)
+
+      cron_job_log.update!(
+        status: :success,
+        execution_log: output,
+        completed_at: Time.current
+      )
+    rescue StandardError => e
+      stack_trace = e.full_message(highlight: true, order: :top)
+
+      cron_job_log.update!(
+        status: :failed,
+        execution_log: "#{e.message}\n\n#{stack_trace}",
+        completed_at: Time.current
+      )
+
+      Sidekiq.logger.error "CronJobWorker failed: #{e.message}"
+      Sidekiq.logger.error stack_trace
+    end
+  end
+
+  private
+
+  def execute_command(command)
+    logs = []
+
+    Open3.popen3(command) do |_stdin, stdout, stderr, wait_thr|
+      stdout.each_line do |line|
+        timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] #{line.strip}"
+        logs << timestamped_line
+        Sidekiq.logger.info timestamped_line
+        $stdout.puts timestamped_line
+      end
+
+      stderr.each_line do |line|
+        timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] ERROR: #{line.strip}"
+        logs << timestamped_line
+        Sidekiq.logger.error timestamped_line
+        $stdout.puts timestamped_line
+      end
+
+      exit_status = wait_thr.value
+      raise "Command failed with exit status #{exit_status.exitstatus}" unless exit_status.success?
+    end
+
+    logs.join("\n")
+  end
+end
