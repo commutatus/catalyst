@@ -38,5 +38,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'rails', '>= 7.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
   spec.add_runtime_dependency 'csv', '>= 3.3.0'
+  spec.add_runtime_dependency 'sidekiq', '~> 7.0'
+  spec.add_runtime_dependency 'sidekiq-cron', '~> 2.0'
   spec.add_dependency 'importmap-rails'
 end
