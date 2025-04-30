@@ -36,14 +36,16 @@ module CmAdmin
             custom_action name: 'disable_job', display_name: 'Disable Job', route_type: 'member', verb: 'patch',
                           icon_name: 'fa-solid fa-ban',
                           path: ':id/disable_job', display_type: :button, display_if: lambda(&:active?) do
-              @job = ::CmCronJob.find(params[:id])&.disabled!
+              @job = ::CmCronJob.find(params[:id])
+              @job&.disabled!
               @job
             end
 
             custom_action name: 'enable_job', display_name: 'Enable Job', route_type: 'member', verb: 'patch',
                           icon_name: 'fa-solid fa-ban',
                           path: ':id/enable_job', display_type: :button, display_if: lambda(&:disabled?) do
-              @job = ::CmCronJob.find(params[:id])&.active!
+              @job = ::CmCronJob.find(params[:id])
+              @job.active!
               @job
             end
 
