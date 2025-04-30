@@ -39,7 +39,7 @@ module CmAdmin
           Rails.logger.info 'Sidekiq shut down successfully.'
         end
       end
-     Sidekiq::Cron.configure { |config| config.default_namespace = 'cm_cron' }
+      Sidekiq::Cron.configure { |config| config.default_namespace = 'cm_cron' }
     end
 
     initializer 'cm_admin.importmap', before: 'importmap' do |app|
