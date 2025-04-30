@@ -3,8 +3,6 @@ require 'importmap-rails'
 require 'cm_admin/version_manager'
 require 'sidekiq'
 require 'sidekiq-cron'
-require 'sidekiq/web'
-require 'sidekiq/cron/web'
 
 module CmAdmin
   class Engine < Rails::Engine
