@@ -45,7 +45,7 @@ module CmAdmin
                           icon_name: 'fa-solid fa-ban',
                           path: ':id/enable_job', display_type: :button, display_if: lambda(&:disabled?) do
               @job = ::CmCronJob.find(params[:id])
-              @job.active!
+              @job&.active!
               @job
             end
 
