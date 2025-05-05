@@ -5,6 +5,7 @@
     .breadcrumb {
       @include font($size: $t4-text, $color: var(--bs-tertiary-color));
       line-height: 22px;
+      gap: 4px;
     }
   }
   &__actions {
