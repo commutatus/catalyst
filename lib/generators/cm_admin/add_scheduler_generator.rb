@@ -12,7 +12,7 @@ module CmAdmin
         copy_file "scheduler/migrate/migrate_cm_cron_job_logs.rb", "db/migrate/#{Time.now.strftime('%Y%m%d%H%M%S')}_create_cm_cron_job_logs.rb"
 
         say "\n✅ Scheduler setup complete!"
-        say "👉 Add `CmCronJob` to `config.included_models` in `zcm_admin.rb`"
+        say "👉 Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`"
         say "⚙️  Then run `rails db:migrate` and start Sidekiq.\n"
       end
     end
