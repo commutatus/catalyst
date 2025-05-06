@@ -100,12 +100,6 @@
     opacity: $form-check-input-disabled-opacity;
   }
 
-  &.readonly {
-    pointer-events: none;
-    filter: none;
-    opacity: $form-check-input-disabled-opacity;
-  }
-
   // Use disabled attribute in addition of :disabled pseudo-class
   // See: https://github.com/twbs/bootstrap/issues/28247
   &[disabled],
