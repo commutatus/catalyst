@@ -154,7 +154,7 @@ input.cm-checkbox[type="checkbox"] {
     color: $white;
     border: none;
   }
-  &.disabled, &.readonly {
+  &.disabled {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
@@ -215,7 +215,7 @@ input.cm-radio[type="radio"] {
     line-height: 16px;
     border: none;
   }
-  &.disabled, &.readonly {
+  &.disabled {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
