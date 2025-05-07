@@ -21,12 +21,13 @@ jobs:
         run: gem install yard
       - name: Build Yard Docs
         run: yardoc
+      - name: Debug doc directory
+        run: ls -la ./doc
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3 
         with:
           name: github-pages # name of the artifact
           path: ./doc
-
   deploy:
     # Add a dependency to the build job
     needs: build
