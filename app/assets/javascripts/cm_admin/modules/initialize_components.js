@@ -12,9 +12,25 @@ export function initializeComponents(select2Parent = null) {
   $(".select-2").select2(select2Options);
   flatpickr("[data-behaviour='date-only']", {
     dateFormat: "d-m-Y",
+    allowInput: true,
+    onOpen: function (selectedDates, dateStr, instance) {
+      $(instance.altInput).prop('readonly', true);
+    },
+    onClose: function (selectedDates, dateStr, instance) {
+      $(instance.altInput).prop('readonly', false);
+      $(instance.altInput).trigger("blur");
+    }
   });
   flatpickr("[data-behaviour='date-time']", {
     enableTime: true,
+    allowInput: true,
+    onOpen: function (selectedDates, dateStr, instance) {
+      $(instance.altInput).prop('readonly', true);
+    },
+    onClose: function (selectedDates, dateStr, instance) {
+      $(instance.altInput).prop('readonly', false);
+      $(instance.altInput).trigger("blur");
+    }
   });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
