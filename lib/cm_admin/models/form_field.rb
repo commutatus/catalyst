@@ -7,7 +7,7 @@ module CmAdmin
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
                     :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text,
-                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required
+                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text switch custom_single_select checkbox_group
