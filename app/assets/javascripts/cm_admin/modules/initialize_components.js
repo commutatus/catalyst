@@ -10,27 +10,31 @@ export function initializeComponents(select2Parent = null) {
     select2Options.dropdownParent = select2Parent;
   }
   $(".select-2").select2(select2Options);
-  flatpickr("[data-behaviour='date-only']", {
-    dateFormat: "d-m-Y",
-    allowInput: true,
-    onOpen: function (selectedDates, dateStr, instance) {
-      $(instance.altInput).prop('readonly', true);
-    },
-    onClose: function (selectedDates, dateStr, instance) {
-      $(instance.altInput).prop('readonly', false);
-      $(instance.altInput).trigger("blur");
-    }
+  document.querySelectorAll("[data-behaviour='date-only']").forEach(function(el) {
+    flatpickr(el, {
+      dateFormat: "d-m-Y",
+      allowInput: !el.hasAttribute("readonly"),
+      onOpen: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', true);
+      },
+      onClose: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', false);
+        $(instance.altInput).trigger("blur");
+      }
+    });
   });
-  flatpickr("[data-behaviour='date-time']", {
-    enableTime: true,
-    allowInput: true,
-    onOpen: function (selectedDates, dateStr, instance) {
-      $(instance.altInput).prop('readonly', true);
-    },
-    onClose: function (selectedDates, dateStr, instance) {
-      $(instance.altInput).prop('readonly', false);
-      $(instance.altInput).trigger("blur");
-    }
+  document.querySelectorAll("[data-behaviour='date-time']").forEach(function(el) {
+    flatpickr(el, {
+      enableTime: true,
+      allowInput: !el.hasAttribute("readonly"),
+      onOpen: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', true);
+      },
+      onClose: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', false);
+        $(instance.altInput).trigger("blur");
+      }
+    });
   });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
