@@ -140,7 +140,7 @@ module CmAdmin
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
               if resource.errors[field.field_name].present?
                 error_message = resource.errors[field.field_name].first
-                concat(tag.p("#{field.label} #{error_message}".html_safe))
+                concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback'))
               end
             end)
           end
@@ -151,7 +151,7 @@ module CmAdmin
         return unless field.label && %i[check_box switch].exclude?(field.input_type)
 
         content_tag(:div, class: 'd-flex') do
-          concat form_obj.label field.label, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat form_obj.label field.label.underscore, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
           concat set_drawer_form_button(field, form_obj)
         end
       end
