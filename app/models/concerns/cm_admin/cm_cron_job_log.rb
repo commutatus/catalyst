@@ -10,6 +10,7 @@ module CmAdmin
         actions only: %i[index show export history]
         set_icon 'fa-regular fa-clock'
         set_display_name 'Cron Job Log'
+        visible_on_sidebar false
         cm_index do
           sortable_columns [
             { column: 'started_at', display_name: 'Started At' },

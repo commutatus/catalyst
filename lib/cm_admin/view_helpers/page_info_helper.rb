@@ -78,7 +78,12 @@ module CmAdmin
           button_to custom_action_title(custom_action),
                     "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
-          button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
+          button_to custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb do
+            concat(content_tag(:span) do
+              tag.i class: custom_action.icon_name
+            end)
+            concat content_tag(:span, custom_action_title(custom_action))
+          end
         end
       end
 

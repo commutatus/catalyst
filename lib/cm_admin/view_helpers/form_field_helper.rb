@@ -5,9 +5,11 @@ module CmAdmin
         return unless cm_field.display_if.call(form_obj.object)
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
-        required_class = is_required ? 'required' : ''
+        is_invalid = form_obj.object.errors[cm_field.field_name].present?
+        additional_class = is_required ? 'required' : ''
+        additional_class += ' is-invalid' if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
-        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, required_class, target_action, cm_field.ajax_url)
+        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.ajax_url)
       end
 
       def field_value_generator(form_obj, cm_field)
@@ -22,11 +24,11 @@ module CmAdmin
         end
       end
 
-      def cm_integer_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
-                                class: "field-control #{required_class}",
+                                class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
@@ -35,10 +37,10 @@ module CmAdmin
                             )
       end
 
-      def cm_decimal_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_decimal_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options({
-                                                    class: "field-control #{required_class}",
+                                                    class: "field-control #{additional_class}",
                                                     disabled: cm_field.disabled.call(form_obj.object),
                                                     value:,
                                                     placeholder: cm_field.placeholder,
@@ -46,11 +48,11 @@ module CmAdmin
                                                   }, cm_field.html_attrs)
       end
 
-      def cm_string_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
-                                class: "field-control #{required_class}",
+                                class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
@@ -60,12 +62,12 @@ module CmAdmin
       end
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_switch_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)\
+      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)\
         content_tag :div, class: 'form-check form-switch' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
                                       {
-                                        class: "field-control form-check-input #{required_class}",
+                                        class: "field-control form-check-input #{additional_class}",
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         value:,
                                         role: 'switch',
@@ -76,12 +78,13 @@ module CmAdmin
         end
       end
 
-      def cm_custom_string_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         text_field_tag cm_field.html_attrs[:name] || cm_field.field_name,
         value,
                        merge_wrapper_options(
                          {
-                           class: "field-control #{required_class}",
+                           value:,
+                           class: "field-control #{additional_class}",
                            disabled: cm_field.disabled.call(form_obj.object),
                            placeholder: cm_field.placeholder,
                            data: { cm_id: cm_field.field_name }
@@ -89,14 +92,14 @@ module CmAdmin
                        )
       end
 
-      def cm_single_select_field(form_obj, cm_field, value, required_class, target_action, ajax_url)
+      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
         class_name = ajax_url.present? ? 'select-2-ajax' : 'select-2'
         param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
                           {
-                            class: "field-control #{required_class} #{class_name}",
+                            class: "field-control #{additional_class} #{class_name}",
                             disabled: cm_field.disabled.call(form_obj.object),
                             data: {
                               field_name: cm_field.field_name,
@@ -110,13 +113,13 @@ module CmAdmin
                         )
       end
 
-      def cm_custom_single_select_field(form_obj, cm_field, _value, required_class, target_action, _ajax_url)
+      def cm_custom_single_select_field(form_obj, cm_field, _value, additional_class, target_action, _ajax_url)
         select_tag cm_field.html_attrs[:name] || cm_field.field_name,
                    options_for_select(select_collection_value(form_obj.object, cm_field)),
                    { include_blank: cm_field.placeholder },
                    merge_wrapper_options(
                      {
-                       class: "field-control #{required_class} select-2",
+                       class: "field-control #{additional_class} select-2",
                        disabled: cm_field.disabled.call(form_obj.object),
                        data: {
                          field_name: cm_field.field_name,
@@ -129,25 +132,25 @@ module CmAdmin
                    )
       end
 
-      def cm_multi_select_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name,
                         options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
                         {},
                         merge_wrapper_options(
                           {
-                            class: "field-control #{required_class} select-2",
+                            class: "field-control #{additional_class} select-2",
                             disabled: cm_field.disabled.call(form_obj.object), multiple: true,
                             data: { cm_id: cm_field.field_name }
                           }, cm_field.html_attrs
                         )
       end
 
-      def cm_date_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
-                                class: "field-control #{required_class}",
+                                class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
@@ -156,11 +159,11 @@ module CmAdmin
                             )
       end
 
-      def cm_custom_date_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         text_field_tag cm_field.html_attrs[:name] || cm_field.field_name, value&.strftime('%d-%m-%Y'),
                        merge_wrapper_options(
                          {
-                           class: "field-control #{required_class}",
+                           class: "field-control #{additional_class}",
                            disabled: cm_field.disabled.call(form_obj.object),
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
@@ -169,11 +172,11 @@ module CmAdmin
                        )
       end
 
-      def cm_date_time_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
-                                class: "field-control #{required_class}",
+                                class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
@@ -182,35 +185,35 @@ module CmAdmin
                             )
       end
 
-      def cm_text_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         form_obj.text_area cm_field.field_name,
                            merge_wrapper_options(
                              {
-                               class: "field-control #{required_class}",
+                               class: "field-control #{additional_class}",
                                placeholder: cm_field.placeholder,
                                data: { cm_id: cm_field.field_name }
                              }, cm_field.html_attrs
                            )
       end
 
-      def cm_rich_text_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_rich_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         form_obj.rich_text_area cm_field.field_name,
                                 merge_wrapper_options(
                                   {
-                                    class: "field-control #{required_class}",
+                                    class: "field-control #{additional_class}",
                                     placeholder: cm_field.placeholder,
                                     data: { cm_id: cm_field.field_name }
                                   }, cm_field.html_attrs
                                 )
       end
 
-      def cm_single_file_upload_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         content_tag(:div, data: { 'field-type': 'single_file_upload' }) do
-          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         class: "field-control #{required_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
+                                         class: "field-control #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
                                          disabled: cm_field.disabled.call(form_obj.object),
                                          data: { cm_id: cm_field.field_name }
                                        }, cm_field.html_attrs
@@ -218,13 +221,13 @@ module CmAdmin
         end
       end
 
-      def cm_multi_file_upload_field(form_obj, cm_field, _value, required_class, _target_action, _ajax_url)
+      def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         content_tag(:div, data: { 'field-type': 'multi_file_upload' }) do
-          concat attachment_list(form_obj, cm_field, _value, required_class, _target_action)
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         multiple: true, class: "field-control #{required_class}}",
+                                         multiple: true, class: "field-control #{additional_class}}",
                                          disabled: cm_field.disabled.call(form_obj.object),
                                          data: { cm_id: cm_field.field_name }
                                        }, cm_field.html_attrs
@@ -233,12 +236,12 @@ module CmAdmin
       end
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_check_box_field(form_obj, cm_field, _value, required_class, target_action, _ajax_url)
+      def cm_check_box_field(form_obj, cm_field, _value, additional_class, target_action, _ajax_url)
         content_tag :div, class: 'form-check' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
                                       {
-                                        class: "form-check-input #{required_class} #{target_action.present? ? 'linked-field-request' : ''}",
+                                        class: "form-check-input #{additional_class} #{target_action.present? ? 'linked-field-request' : ''}",
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         data: {
                                           field_name: cm_field.field_name,
@@ -252,19 +255,19 @@ module CmAdmin
         end
       end
 
-      def cm_checkbox_group_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_checkbox_group_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         original_value = form_obj.object.send(cm_field.field_name)
         content_tag :div do
           concat form_obj.text_field cm_field.field_name, name: "#{@model.name.underscore}[#{cm_field.field_name}][]",
                                                           value: nil, hidden: true
           value.each do |key, val|
             is_checked = original_value.include?(val)
-            concat format_check_box(val || key, key, form_obj, cm_field, required_class, is_checked)
+            concat format_check_box(val || key, key, form_obj, cm_field, additional_class, is_checked)
           end
         end
       end
 
-      def cm_radio_button_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
+      def cm_radio_button_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
         content_tag :div do
           value.each do |key, val|
             concat format_radio_option(val || key, key, cm_field, form_obj)
@@ -272,7 +275,7 @@ module CmAdmin
         end
       end
 
-      def cm_radio_button_group_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
+      def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
         content_tag :div, class: 'btn-group', role: 'group' do
           value.each do |key, val|
             format_radio_button_group_option(val || key, key, cm_field, form_obj)
@@ -280,7 +283,7 @@ module CmAdmin
         end
       end
 
-      def cm_hidden_field(form_obj, cm_field, value, _required_class, _target_action, _ajax_url)
+      def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
         form_obj.hidden_field cm_field.field_name,
                               merge_wrapper_options(
                                 {
@@ -291,7 +294,7 @@ module CmAdmin
                               )
       end
 
-      def attachment_list(form_obj, cm_field, _value, _required_class, _target_action)
+      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action)
         attached = form_obj.object.send(cm_field.field_name)
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
@@ -340,12 +343,12 @@ module CmAdmin
         end
       end
 
-      def format_check_box(val, key, form_obj, cm_field, required_class, is_checked)
+      def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
         content_tag :div, class: 'form-check' do
           concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
                                merge_wrapper_options(
                                  {
-                                   class: "form-check-input #{required_class}",
+                                   class: "form-check-input #{additional_class}",
                                    disabled: cm_field.disabled.call(form_obj.object),
                                    data: { cm_id: cm_field.field_name }
                                  }, cm_field.html_attrs
