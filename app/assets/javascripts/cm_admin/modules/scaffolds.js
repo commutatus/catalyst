@@ -15,6 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
+import intlTelInput from "intl-tel-input";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -297,5 +298,29 @@ document.addEventListener("turbo:load", () => {
         strategy: "fixed",
       }),
     });
+  });
+});
+
+document.addEventListener("turbo:load", () => {
+  const input = document.querySelector("[type=tel]");
+  if (!input) return;
+
+  intlTelInput(input, {
+    initialCountry: "auto",
+    formatAsYouType: false,
+    formatOnDisplay: false,
+    strictMode: true,
+    validationNumberTypes: ["MOBILE"],
+    geoIpLookup: callback => {
+      fetch("https://ipapi.co/json")
+        .then(res => res.json())
+        .then(data => callback(data.country_code))
+        .catch(() => callback("us"));
+    },
+    loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+    initialCountry: $(input).data("initial-country") || "auto",
+    separateDialCode: $(input).data("separate-dial-code") || false,
+    onlyCountries: $(input).data("only-countries") || [],
+    excludeCountries: $(input).data("exclude-countries") || [],
   });
 });
