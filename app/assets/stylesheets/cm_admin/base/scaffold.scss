@@ -140,3 +140,17 @@ a {
 .toast {
   background-color: $white;
 }
+
+input[data-cm-id='cm_serial_no'] {
+@extend .form-control-plaintext;
+  background-color: $grey-lightest-clr !important;
+  border: 1px solid $grey-lightest-clr !important;
+  font-size: 14px !important;
+  text-align: center !important;
+  padding: 0.375rem 0.75rem !important;
+  min-width: none !important;
+}
+
+td[data-cm-header='cm_serial_no']{
+  min-width: 30px !important;
+}

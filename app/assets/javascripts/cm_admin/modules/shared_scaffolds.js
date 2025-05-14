@@ -206,11 +206,13 @@ function toggle_field_visibility(field_obj) {
 $(document).on("cocoon:after-insert", ".nested-field-wrapper", function (e) {
   e.stopPropagation();
   replaceAccordionTitle($(this));
+  updateSerialNumbers($(this));
 });
 
 $(document).on("cocoon:after-remove", ".nested-field-wrapper", function (e) {
   e.stopPropagation();
   replaceAccordionTitle($(this));
+  updateSerialNumbers($(this));
 });
 
 $(document).ready(function () {
@@ -246,4 +248,13 @@ $(document).on("turbo:load", function () {
       form.submit();
     }
   });
+  updateSerialNumbers($(".nested-field-wrapper"));
 });
+
+const updateSerialNumbers = (wrapper) => {
+  const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
+  console.log("serialNoInputs", serialNoInputs);
+    serialNoInputs.each((index, input) => {
+    $(input).val(index + 1);
+  });
+};
