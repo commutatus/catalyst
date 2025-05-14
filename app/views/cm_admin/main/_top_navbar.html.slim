@@ -2,27 +2,30 @@
   .entity-header__info
     - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@model.current_action.name) || @model.current_action.layout_type.present?
       .breadcrumb
-        - if params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present?
-          - cm_bc_model = params.dig(:cm_bc, :model)
-          - cm_bc_id = params.dig(:cm_bc, :id)
-          - cm_bc_associated = params.dig(:cm_bc, :associated)
-          - is_self_associated = @model.ar_model.model_name.singular == cm_bc_model
+        - begin
+          - if params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present?
+            - cm_bc_model = params.dig(:cm_bc, :model)
+            - cm_bc_id = params.dig(:cm_bc, :id)
+            - cm_bc_associated = params.dig(:cm_bc, :associated)
+            - is_self_associated = @model.ar_model.model_name.singular == cm_bc_model
 
-          - cm_bc_model_name = CmAdmin::Model.find_by(name: cm_bc_model.classify).model_name.pluralize
-          - associated_name = is_self_associated ? cm_bc_associated.titleize : @model.model_name.titleize.pluralize
-          - associated_path = is_self_associated ? cm_bc_associated.pluralize : @model.name.underscore.pluralize
+            - cm_bc_model_name = CmAdmin::Model.find_by(name: cm_bc_model.classify)&.model_name&.pluralize || "Unknown Model"
+            - associated_name = is_self_associated ? cm_bc_associated&.titleize : @model.model_name.titleize.pluralize
+            - associated_path = is_self_associated ? cm_bc_associated&.pluralize : @model.name.underscore.pluralize
 
-          = link_to "#{cm_bc_model_name} /", cm_admin.send("cm_index_#{cm_bc_model}_path"), class: 'text-reset'
-          = link_to "#{cm_bc_id.titleize} /", cm_admin.send("cm_show_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
-          = link_to "#{associated_name} /", cm_admin.send("cm_#{associated_path}_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
-          = link_to "#{params[:id]&.titleize}", 
-                    cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id], 
-                                  cm_bc: { model: cm_bc_model, id: cm_bc_id, associated: cm_bc_associated }), class: 'text-reset'
-        - else
-          - model_name_plural = @model.model_name.titleize.pluralize
-          - model_show_path = @model.current_action.action_type == :custom ? @model.current_action.path : cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id])
-          = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
-          = link_to "#{params[:id]&.titleize}", model_show_path, class: 'text-reset'
+            = link_to "#{cm_bc_model_name} /", cm_admin.send("cm_index_#{cm_bc_model}_path"), class: 'text-reset'
+            = link_to "#{cm_bc_id&.titleize} /", cm_admin.send("cm_show_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
+            = link_to "#{associated_name} /", cm_admin.send("cm_#{associated_path}_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
+            = link_to "#{params[:id]&.titleize}", 
+                      cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id], 
+                                    cm_bc: { model: cm_bc_model, id: cm_bc_id, associated: cm_bc_associated }), class: 'text-reset'
+          - else
+            - model_name_plural = @model.model_name.titleize.pluralize
+            - model_show_path = @model.current_action.action_type == :custom ? @model.current_action.path : cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id])
+            = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
+            = link_to "#{params[:id]&.titleize}", model_show_path, class: 'text-reset'
+        - rescue => e
+          - Rails.logger.error "Error in breadcrumb: #{e.message}"
 
     h4 = @action.action_type == :custom && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
   .entity-header__actions
