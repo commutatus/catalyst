@@ -91,6 +91,7 @@
     opacity: 1;
   }
 
+
   // File input buttons theming
   &::file-selector-button {
     padding: $input-padding-y $input-padding-x;
@@ -189,6 +190,24 @@ textarea {
   }
 }
 // stylelint-enable selector-no-qualifying-type
+
+// Readonly form styles
+.form-control[readonly] {
+  background-color: $input-disabled-bg;
+  border-color: $input-disabled-border-color;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+form .form-control[readonly] {
+  pointer-events: none;
+  color: $input-disabled-color;
+}
+
+form .form-check-label[readonly] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 
 .form-control-color {
   width: $form-color-width;

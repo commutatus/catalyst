@@ -3,6 +3,7 @@ module CmAdmin
     module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
         return unless cm_field.display_if.call(form_obj.object)
+
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
         is_invalid = form_obj.object.errors[cm_field.field_name].present?
@@ -10,18 +11,6 @@ module CmAdmin
         additional_class += ' is-invalid' if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
         send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.ajax_url)
-      end
-
-      def field_value_generator(form_obj, cm_field)
-        if params[:cm_pf].present? && params[:cm_pf][cm_field.field_name].present?
-          params[:cm_pf][cm_field.field_name]
-        elsif cm_field.helper_method
-          send(cm_field.helper_method, form_obj.object, cm_field.field_name)
-        elsif cm_field.input_type.to_s.include?('custom')
-          nil
-        else
-          form_obj.object.send(cm_field.field_name)
-        end
       end
 
       def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
@@ -62,24 +51,25 @@ module CmAdmin
       end
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)\
+      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         content_tag :div, class: 'form-check form-switch' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
                                       {
                                         class: "field-control form-check-input #{additional_class}",
                                         disabled: cm_field.disabled.call(form_obj.object),
-                                        value:,
                                         role: 'switch',
-                                        data: { cm_id: cm_field.field_name }
+                                        data: { cm_id: cm_field.field_name },
+                                        checked: value.presence
                                       }, cm_field.html_attrs
                                     )
           concat content_tag(:div, cm_field.label, class: 'cm-switch-label')
         end
       end
 
-      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action_ajax_url)
+      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         text_field_tag cm_field.html_attrs[:name] || cm_field.field_name,
+        value,
                        merge_wrapper_options(
                          {
                            value:,
@@ -93,8 +83,7 @@ module CmAdmin
 
       def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
         class_name = ajax_url.present? ? 'select-2-ajax' : 'select-2'
-        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
-        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
+        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), value),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
                           {
@@ -132,9 +121,8 @@ module CmAdmin
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
-        param_value = params.dig(:cm_pf, cm_field.field_name.to_sym)
         form_obj.select cm_field.field_name,
-                        options_for_select(select_collection_value(form_obj.object, cm_field), param_value || form_obj.object.send(cm_field.field_name)),
+                        options_for_select(select_collection_value(form_obj.object, cm_field), value),
                         {},
                         merge_wrapper_options(
                           {
@@ -195,13 +183,14 @@ module CmAdmin
                            )
       end
 
-      def cm_rich_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
+      def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.rich_text_area cm_field.field_name,
                                 merge_wrapper_options(
                                   {
                                     class: "field-control #{additional_class}",
                                     placeholder: cm_field.placeholder,
-                                    data: { cm_id: cm_field.field_name }
+                                    data: { cm_id: cm_field.field_name },
+                                    value:
                                   }, cm_field.html_attrs
                                 )
       end
@@ -235,7 +224,7 @@ module CmAdmin
       end
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_check_box_field(form_obj, cm_field, _value, additional_class, target_action, _ajax_url)
+      def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _ajax_url)
         content_tag :div, class: 'form-check' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
@@ -247,7 +236,8 @@ module CmAdmin
                                           target_action: target_action&.name,
                                           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                                           cm_id: cm_field.field_name
-                                        }
+                                        },
+                                        checked: value.presence
                                       }, cm_field.html_attrs
                                     )
           concat content_tag(:div, cm_field.label, class: 'cm-checkbox-label')
@@ -255,29 +245,31 @@ module CmAdmin
       end
 
       def cm_checkbox_group_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
-        original_value = form_obj.object.send(cm_field.field_name)
+        checkbox_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
           concat form_obj.text_field cm_field.field_name, name: "#{@model.name.underscore}[#{cm_field.field_name}][]",
                                                           value: nil, hidden: true
-          value.each do |key, val|
-            is_checked = original_value.include?(val)
-            concat format_check_box(val || key, key, form_obj, cm_field, additional_class, is_checked)
+          checkbox_options.each do |option_key, option_value|
+            is_checked = value.include?(option_value)
+            concat format_check_box(option_value || option_key, option_key, form_obj, cm_field, additional_class, is_checked)
           end
         end
       end
 
       def cm_radio_button_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
+        radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
-          value.each do |key, val|
-            concat format_radio_option(val || key, key, cm_field, form_obj)
+          radio_button_options.each do |option_key, option_value|
+            concat format_radio_option(option_value || option_key, option_key, cm_field, form_obj, value)
           end
         end
       end
 
       def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
+        radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div, class: 'btn-group', role: 'group' do
-          value.each do |key, val|
-            format_radio_button_group_option(val || key, key, cm_field, form_obj)
+          radio_button_options.each do |option_key, option_value|
+            format_radio_button_group_option(option_value || option_key, option_key, cm_field, form_obj, value)
           end
         end
       end
@@ -291,6 +283,30 @@ module CmAdmin
                                   data: { cm_id: cm_field.field_name }
                                 }, cm_field.html_attrs
                               )
+      end
+
+      ### HELPER METHOD ###
+
+      def field_value_generator(form_obj, cm_field)
+        if params.dig(:cm_pf, cm_field.field_name).present?
+          params.dig(:cm_pf, cm_field.field_name)
+        elsif cm_field.default_value.present?
+          fetch_default_value(form_obj, cm_field)
+        elsif cm_field.input_type.to_s.include?('custom')
+          nil
+        else
+          form_obj.object.send(cm_field.field_name)
+        end
+      end
+
+      def fetch_default_value(form_obj, cm_field)
+        if cm_field.default_value.is_a?(Symbol)
+          send(cm_field.default_value, form_obj.object, cm_field.field_name)
+        elsif cm_field.default_value.is_a?(Proc)
+          cm_field.default_value.call(form_obj.object)
+        else
+          cm_field.default_value
+        end
       end
 
       def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action)
@@ -356,27 +372,29 @@ module CmAdmin
         end
       end
 
-      def format_radio_option(val, key, cm_field, form_obj)
+      def format_radio_option(option_value, key, cm_field, form_obj, current_value)
         content_tag :div, class: 'form-check' do
-          concat form_obj.radio_button cm_field.field_name, val,
+          concat form_obj.radio_button cm_field.field_name, option_value,
                                        merge_wrapper_options(
                                          {
                                            class: 'form-check-input',
-                                           data: { cm_id: cm_field.field_name }
+                                           data: { cm_id: cm_field.field_name },
+                                           checked: current_value == option_value
                                           }, cm_field.html_attrs
                                        )
           concat content_tag(:div, key, class: 'form-check-label')
         end
       end
 
-      def format_radio_button_group_option(val, key, cm_field, form_obj)
-        id = "#{cm_field.field_name}_#{val}"
-        concat form_obj.radio_button cm_field.field_name, val,
+      def format_radio_button_group_option(option_value, key, cm_field, form_obj, current_value)
+        id = "#{cm_field.field_name}_#{option_value}"
+        concat form_obj.radio_button cm_field.field_name, option_value,
                                      merge_wrapper_options(
                                        {
                                          id:,
                                          class: 'btn-check',
-                                         data: { cm_id: cm_field.field_name }
+                                         data: { cm_id: cm_field.field_name },
+                                         checked: current_value == option_value
                                        }, cm_field.html_attrs
                                      )
         concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
