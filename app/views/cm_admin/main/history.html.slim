@@ -6,7 +6,7 @@
     .card.col-lg-12.col-xl-8
       .card-body
         ul.history-items-list
-          - @ar_object.respond_to?(:versions) && @ar_object.versions.each do |version|
+          - @ar_object.respond_to?(:versions) && @ar_object.versions.reorder('created_at DESC').each do |version|
             li.history-item
               .d-inline-flex.flex-wrap.mb-2
                 span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
