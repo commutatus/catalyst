@@ -57,7 +57,7 @@ module Exportable
         </p>
         <div style="margin-bottom: 40px;">
           <p>
-            The download link will expire at <strong>#{expires_at.strftime('%H:%M:%S')} UTC</strong> on <strong>#{expires_at.strftime('%B %d, %Y')}.</strong>
+            The download link will expire at <strong>#{expires_at.strftime('%H:%M:%S')} UTC</strong> on <strong>#{expires_at.strftime('%d %B %Y')}.</strong>
           </p>
           <p>
             Make sure to save the file before the link expires.
