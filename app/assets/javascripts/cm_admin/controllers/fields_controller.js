@@ -11,8 +11,6 @@ export default class extends Controller {
     this.cmVisibleTargets.forEach((visibleField) => {
       this.hideCmElement(visibleField);
     });
-
-    this.toggle(inputElement)
   }
 
   hide(event) {
@@ -52,16 +50,10 @@ export default class extends Controller {
 
     targetFields.forEach((targetField) => {
       // check if input field is a checkbox then use checked value
-      var showElement = false;
-      if (inputElement.type === "checkbox") {
-        var showElement = inputElement.checked;
-      } else {
-        const valueToMatch =
+      const valueToMatch =
         toggleValues[targetField.dataset.cmId] || toggleValue;
-        const isMatch = valueToMatch === inputElement.value;
-        var showElement = method === "show" ? isMatch : !isMatch;
-      }
-      
+      const isMatch = valueToMatch === inputElement.value;
+      var showElement = method === "show" ? isMatch : !isMatch;
       this.handleElementToggle(targetField, showElement);
     });
   }
