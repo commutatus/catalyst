@@ -9,8 +9,41 @@ export default class extends Controller {
       this.dispatchEvent(event);
     });
 
+    this.element.querySelectorAll('input[type="checkbox"][data-cm-behaviour="toggle"]').forEach((checkbox) => {
+      checkbox.addEventListener("change", (event) => {
+        const target = event.target;
+
+        // Use cm-visible-id or cm-hidden-id based on checkbox checked state
+        if (target.dataset.cmVisibleId || target.dataset.cmHiddenId) {
+          this.toggleCheckbox(event.target);
+        }
+      });
+      this.toggleCheckbox(checkbox);
+    });
+
     this.cmVisibleTargets.forEach((visibleField) => {
       this.hideCmElement(visibleField);
+    });
+  }
+
+  toggleCheckbox(checkbox) {
+    const checked = checkbox.checked;
+
+    const targetIds = checked
+      ? checkbox.dataset.cmVisibleId?.split(" ")
+      : checkbox.dataset.cmHiddenId?.split(" ");
+
+    const targetElements = checked ? this.cmVisibleTargets : this.cmHiddenTargets;
+    if (!targetIds || !targetElements) return;
+
+    const targetFields = targetElements.filter((targetElement) =>
+      targetIds.includes(targetElement.dataset.cmId)
+    );
+
+    if (!targetFields.length) return;
+
+    targetFields.forEach((targetField) => {
+      this.handleElementToggle(targetField, checked);
     });
   }
 
