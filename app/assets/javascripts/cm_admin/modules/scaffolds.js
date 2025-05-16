@@ -302,15 +302,15 @@ document.addEventListener("turbo:load", () => {
 });
 
 document.addEventListener("turbo:load", () => {
-  const input = document.querySelector("[type=tel]");
-  if (!input) return;
-
+  const telInputs = document.querySelectorAll("[type=tel]");
+  if (!telInputs) return;
+  telInputs.forEach((input) => {
   intlTelInput(input, {
     initialCountry: "auto",
     formatAsYouType: false,
     formatOnDisplay: false,
     strictMode: true,
-    validationNumberTypes: ["MOBILE"],
+    validationNumberTypes: $(input).data("validation-number-types") || ["MOBILE"],
     geoIpLookup: callback => {
       fetch("https://ipapi.co/json")
         .then(res => res.json())
@@ -323,4 +323,5 @@ document.addEventListener("turbo:load", () => {
     onlyCountries: $(input).data("only-countries") || [],
     excludeCountries: $(input).data("exclude-countries") || [],
   });
+})
 });

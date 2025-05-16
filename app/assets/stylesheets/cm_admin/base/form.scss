@@ -193,3 +193,10 @@
     align-items: center;
   }
 }
+// This is a style override for the intl-tel-input library
+.iti {
+  width: 100% !important;
+}
+.iti__search-input {
+  @extend .form-control;
+}
