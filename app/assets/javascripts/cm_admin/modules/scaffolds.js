@@ -54,9 +54,13 @@ document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
   });
-  $(".select-2").select2({
-    theme: "bootstrap-5",
+  $(".select-2").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      closeOnSelect: !$(this).prop("multiple")
+    });
   });
+  
   LocalTime.start();
 
   setup_select_2_ajax();
@@ -270,6 +274,7 @@ function setup_select_2_ajax() {
   $(".select-2-ajax").each(function (index, element) {
     $(element).select2({
       theme: "bootstrap-5",
+      closeOnSelect: !$(element).prop("multiple"),
       ajax: {
         url: $(element)[0]["dataset"].ajaxUrl,
         dataType: "json",
