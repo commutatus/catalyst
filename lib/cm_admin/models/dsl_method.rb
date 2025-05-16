@@ -153,7 +153,8 @@ module CmAdmin
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index' do
       #     column :message
       #   end
-      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, view_type: nil, &block)
+      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
+                                       display_if: nil, view_type: nil, &block)
         if custom_action.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
@@ -307,9 +308,10 @@ module CmAdmin
       # Note: The form block is mandatory for form modal and form page.
       # Params fields will always be under the parent class, for example: params[:customer][:age_group_id]
 
-      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
-        true
-      }, route_type: nil, icon_name: 'fa fa-th-large', &block)
+      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
+                        layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
+                        modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
+                        icon_name: 'fa fa-th-large', group_name: nil, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -317,7 +319,7 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, modal_configuration:,
-          model_name: self.name, url_params:, &block
+          model_name: self.name, url_params:, group_name:, &block
         )
 
         if %i[form_page form_modal].include?(display_type)
@@ -345,9 +347,9 @@ module CmAdmin
       #     posts.each(&:approved!)
       #     posts
       #   end
-      def bulk_action(name: nil, display_name: nil, display_if: lambda { |_arg|
-        true
-      }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
+      def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
+                      verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil,
+                      execution_mode: :individual, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,

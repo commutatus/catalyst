@@ -3,7 +3,7 @@ require_relative 'actions/blocks'
 module CmAdmin
   module Models
     class CustomAction < Action
-      attr_accessor :modal_configuration, :url_params
+      attr_accessor :modal_configuration, :url_params, :group_name
 
       def initialize(attributes = {}, &block)
         super

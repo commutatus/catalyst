@@ -16,6 +16,9 @@
         display: none !important;
       }
     }
+    .show-custom-action-dropdown {
+      display: block !important;
+    }
     .custom-action-dropdown {
       @extend .dropdown;
       display: none;
