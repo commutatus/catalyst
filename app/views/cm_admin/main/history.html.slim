@@ -6,14 +6,14 @@
     .card.col-lg-12.col-xl-8
       .card-body
         ul.history-items-list
-          - @ar_object.respond_to?(:versions) && @ar_object.versions.each do |version|
+          - @ar_object.respond_to?(:versions) && @ar_object.versions.reorder(created_at: :desc).each do |version|
             li.history-item
               .d-inline-flex.flex-wrap.mb-2
                 span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
-                span.me-1 = version.event
+                span.me-1 = version.event == 'update' ? 'updated' : 'created'
                 span.me-1 the
                 span.fw-bold.me-1 = version.item_type
-                span.text-body-tertiary.me-1 = local_time(version.created_at.strftime("%B %d, %Y, %H:%M %p"))
+                span.text-body-tertiary.me-1 = version.created_at.strftime("%B %d, %Y, %I:%M %p %Z")
               - if version.event == 'update' && version.changeset.present?
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
@@ -28,6 +28,7 @@
                     tbody
                       - version.changeset.each do |key, value|
                         tr
-                          td = key
-                          td = value[0].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[0].strftime("%B %d, %Y, %H:%M %p")) : value[0] || '-'
-                          td = value[1].instance_of?(ActiveSupport::TimeWithZone) ? local_time(value[1].strftime("%B %d, %Y, %H:%M %p")) : value[1]
+                          td
+                            strong = key.titleize
+                          td = format_history_values(@ar_object, key, value[0])
+                          td = format_history_values(@ar_object, key, value[1])
