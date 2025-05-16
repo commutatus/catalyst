@@ -8,43 +8,11 @@ export default class extends Controller {
       let event = new Event("change", { bubbles: true });
       this.dispatchEvent(event);
     });
-
-    this.element.querySelectorAll('input[type="checkbox"][data-cm-behaviour="toggle"]').forEach((checkbox) => {
-      checkbox.addEventListener("change", (event) => {
-        const target = event.target;
-
-        // Use cm-visible-id or cm-hidden-id based on checkbox checked state
-        if (target.dataset.cmVisibleId || target.dataset.cmHiddenId) {
-          this.toggleCheckbox(event.target);
-        }
-      });
-      this.toggleCheckbox(checkbox);
-    });
-
     this.cmVisibleTargets.forEach((visibleField) => {
       this.hideCmElement(visibleField);
     });
-  }
 
-  toggleCheckbox(checkbox) {
-    const checked = checkbox.checked;
-
-    const targetIds = checked
-      ? checkbox.dataset.cmVisibleId?.split(" ")
-      : checkbox.dataset.cmHiddenId?.split(" ");
-
-    const targetElements = checked ? this.cmVisibleTargets : this.cmHiddenTargets;
-    if (!targetIds || !targetElements) return;
-
-    const targetFields = targetElements.filter((targetElement) =>
-      targetIds.includes(targetElement.dataset.cmId)
-    );
-
-    if (!targetFields.length) return;
-
-    targetFields.forEach((targetField) => {
-      this.handleElementToggle(targetField, checked);
-    });
+    this.toggle(inputElement)
   }
 
   hide(event) {
@@ -83,10 +51,17 @@ export default class extends Controller {
     if (!targetFields || targetFields.length === 0) return;
 
     targetFields.forEach((targetField) => {
-      const valueToMatch =
+      // check if input field is a checkbox then use checked value
+      var showElement = false;
+      if (inputElement.type === "checkbox") {
+        var showElement = inputElement.checked;
+      } else {
+        const valueToMatch =
         toggleValues[targetField.dataset.cmId] || toggleValue;
-      const isMatch = valueToMatch === inputElement.value;
-      const showElement = method === "show" ? isMatch : !isMatch;
+        const isMatch = valueToMatch === inputElement.value;
+        var showElement = method === "show" ? isMatch : !isMatch;
+      }
+      
       this.handleElementToggle(targetField, showElement);
     });
   }
