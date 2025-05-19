@@ -201,6 +201,7 @@
   }
 
   &.disabled,
+  &.readonly,
   &:disabled {
     color: var(--#{$prefix}dropdown-link-disabled-color);
     pointer-events: none;
