@@ -7,7 +7,6 @@ module Users
     end
 
     def new
-      session[:referrer] = request.referer
       self.resource = resource_class.new(sign_in_params)
       clean_up_passwords(resource)
       respond_with(resource, serialize_options(resource))
@@ -23,7 +22,7 @@ module Users
       if user.present? && user.verify_otp(otp)
         sign_in(user)
         flash[:success] = 'Success'
-        redirect_to session[:referrer] || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
+        redirect_to session[:user_return_to] || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid OTP'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
