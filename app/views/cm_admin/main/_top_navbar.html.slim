@@ -24,7 +24,7 @@
             = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
             = link_to "#{params[:id]&.titleize}", model_show_path, class: 'text-reset'
         - rescue => e
-          - Rails.logger.error "Error in breadcrumb: #{e.message}"
+          - Airbrake.notify(e, { context: { params: params, model: @model.name } })
           - model_name_plural = @model.model_name.titleize.pluralize
           - model_show_path = @model.current_action.action_type == :custom ? @model.current_action.path : cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id])
           = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
