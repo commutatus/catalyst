@@ -45,9 +45,9 @@ document.addEventListener("turbo:load", function () {
     flatpickr(el, {
       enableTime: true,
       altInput: true,
+      altInputClass: "field-control",
       dateFormat: 'd-m-Y H:i',
       altFormat: window.cmAdminConfig.displayDateTimeFormat,
-      altInputClass: "field-control",
       allowInput: !el.hasAttribute("readonly"),
       onOpen: function (selectedDates, dateStr, instance) {
         $(instance.altInput).prop('readonly', true);
