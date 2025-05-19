@@ -7,14 +7,11 @@
             - cm_bc_model = params.dig(:cm_bc, :model)
             - cm_bc_id = params.dig(:cm_bc, :id)
             - cm_bc_associated = params.dig(:cm_bc, :associated)
-
             - cm_bc_model_name = CmAdmin::Model.find_by(name: cm_bc_model.classify)&.model_name&.pluralize
-            - associated_name = cm_bc_associated&.titleize
-            - associated_path = cm_bc_associated&.pluralize
 
             = link_to "#{cm_bc_model_name} /", cm_admin.send("cm_index_#{cm_bc_model}_path"), class: 'text-reset'
             = link_to "#{cm_bc_id&.titleize} /", cm_admin.send("cm_show_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
-            = link_to "#{associated_name} /", cm_admin.send("cm_#{associated_path}_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
+            = link_to "#{cm_bc_associated&.titleize} /", cm_admin.send("cm_#{cm_bc_associated&.pluralize}_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
             = link_to "#{params[:id]&.titleize}", 
                       cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id], 
                                     cm_bc: { model: cm_bc_model, id: cm_bc_id, associated: cm_bc_associated }), class: 'text-reset'
