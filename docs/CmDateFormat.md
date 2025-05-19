@@ -1,7 +1,3 @@
-Sure! Here's a concise version of your documentation:
-
----
-
 # CmAdmin Date & Date-Time Display Format Configuration
 
 Configure how dates and date-times are displayed across the **cm-admin** interface.
