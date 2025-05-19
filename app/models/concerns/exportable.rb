@@ -3,7 +3,6 @@ module Exportable
   include ActionView::Helpers::DateHelper
   include ActionView::Helpers::SanitizeHelper
   include CmAdmin::ViewHelpers
-  
 
   def attach_export_file
     file_path = generate_excel
@@ -58,7 +57,7 @@ module Exportable
         </p>
         <div style="margin-bottom: 40px;">
           <p>
-            The download link will expire at <strong>#{expires_at.strftime("%H:%M:%S")} UTC</strong> on <strong>#{expires_at.strftime("%d %B %Y")}.</strong>
+            The download link will expire at <strong>#{expires_at.strftime('%H:%M:%S')} UTC</strong> on <strong>#{expires_at.strftime('%B %d, %Y')}.</strong>
           </p>
           <p>
             Make sure to save the file before the link expires.
@@ -92,7 +91,7 @@ module Exportable
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
                                          when :datetime || :date
-                                          strip_tags(show_field_value(record, column))
+                                           strip_tags(show_field_value(record, column))
                                          else
                                            record.send(column.export_method).to_s
                                          end
