@@ -12,13 +12,10 @@ table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing
         - if @button_link.present? && @button_link.present?
           table width="100%" border="0" cellspacing="0" cellpadding="0"
             tr 
-              td align='center'
+              td
                 div style="border: none; background: #6D0094; padding: 16px 32px; width: fit-content; border-radius: 5px;"
                   a style="text-decoration: none; color: #fff;" href="#{@button_link}"
                     = @button_text
-        div
-          p style="margin: 0;" Best Regards,
-          p style="margin: 0;" = Rails.configuration.x.project_settings.name
   tr
     td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
       - if CmAdmin.config.email_template_settings[:show_copyright]
