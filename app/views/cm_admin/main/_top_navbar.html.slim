@@ -100,7 +100,7 @@
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
                 | Delete
-          - available_member_actions = @model.available_actions.select{ |act| act if act.route_type&.to_sym == :member }.group_by(&:group_name)
+          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
               li.dropdown-header #{group_name}

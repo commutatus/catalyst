@@ -28,8 +28,8 @@
       li > [class^="btn"],
       li > form > [class^="btn"] {
         @extend .dropdown-item;
+        @include font($size: $t4-text);
         justify-content: flex-start !important;
-        font-size: 16px;
         margin: 0 !important;
       }
     }
