@@ -98,7 +98,7 @@ module CmAdmin
 
     def format_history_values(model, key, value)
       if value.instance_of?(ActiveSupport::TimeWithZone)
-        value.strftime("%B %d, %Y, %I:%M %p %Z")
+        local_time(value, "%B %d, %Y, %I:%M %p %Z")
       elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
         value.to_s.titleize
       else
