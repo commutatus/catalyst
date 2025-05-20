@@ -1,7 +1,8 @@
 .cm-admin.auth-wrapper
   .auth-card
     .auth-card__header
-      = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
+      - if Rails.configuration.x.project_settings.logo_url
+        = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
       h1.heading = Rails.configuration.x.project_settings.name 
       h5.sub-heading
         = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
