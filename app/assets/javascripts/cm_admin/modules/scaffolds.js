@@ -27,7 +27,10 @@ import "daterangepicker";
 document.addEventListener("turbo:load", function () {
   document.querySelectorAll("[data-behaviour='date-only']").forEach(function(el) {
     flatpickr(el, {
-      dateFormat: "d-m-Y",
+      altInput: true,
+      altInputClass: "field-control",
+      dateFormat: 'd-m-Y',
+      altFormat: window.cmAdminConfig.displayDateFormat,
       allowInput: !el.hasAttribute("readonly"),
       onOpen: function (selectedDates, dateStr, instance) {
         $(instance.altInput).prop('readonly', true);
@@ -41,6 +44,10 @@ document.addEventListener("turbo:load", function () {
   document.querySelectorAll("[data-behaviour='date-time']").forEach(function(el) {
     flatpickr(el, {
       enableTime: true,
+      altInput: true,
+      altInputClass: "field-control",
+      dateFormat: 'd-m-Y H:i',
+      altFormat: window.cmAdminConfig.displayDateTimeFormat,
       allowInput: !el.hasAttribute("readonly"),
       onOpen: function (selectedDates, dateStr, instance) {
         $(instance.altInput).prop('readonly', true);
