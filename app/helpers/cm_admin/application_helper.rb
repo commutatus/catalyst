@@ -102,7 +102,7 @@ module CmAdmin
       elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
         value.to_s.titleize
       else
-        value || '-'
+        value.presence || '-'
       end
     end
 
