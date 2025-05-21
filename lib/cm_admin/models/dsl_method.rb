@@ -275,6 +275,7 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
+      # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @example Creating a custom action with modal
       #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
@@ -282,7 +283,7 @@ module CmAdmin
       #     post
       #   end
       # @example Creating a custom action with button
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :button, display_if: lambda(&:draft?) do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :button, display_if: lambda(&:draft?), group_name: 'my action' do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
