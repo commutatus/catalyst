@@ -189,12 +189,11 @@ module CmAdmin
         policy_scope_class = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize
         scoped_model = policy_scope_class.new(Current.user, @model.name.constantize).resolve.select(:id)
 
-        has_scoped_record = if current_action_name == 'index'
-                              scoped_model.exists?
-                            else
-                              scoped_model.where(id: @ar_object.id).exists?
-                            end
-        custom_action.display_if.call(@ar_object) && has_scoped_record
+        if current_action_name == 'index'
+          scoped_model.exists?
+        else
+          scoped_model.where(id: @ar_object.id).exists? && custom_action.display_if.call(@ar_object)
+        end
       end
     end
   end
