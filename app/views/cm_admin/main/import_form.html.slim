@@ -17,8 +17,9 @@
     - else
       = simple_form_for(FileImport.new, url: "#{cm_admin.send(:"cm_import_#{@model.name.underscore}_path")}", method: :post, html: { class: "csv-import-form" }) do |f|
         .form-card
-          = f.input :associated_model_name, as: :hidden, placeholder: 'Enter product title', label: false, input_html: { value: @model.name }
-          = f.input :import_file, as: :file, placeholder: 'Enter product title', label: false
+          = f.input :associated_model_name, as: :hidden, label: false, input_html: { value: @model.name }
+          = f.input :associated_model_id, as: :hidden, label: false, input_html: { value: params[:associated_model_id] }
+          = f.input :import_file, as: :file, label: false
           .note-card
             h6.note-title
               i.fa.fa-info-circle

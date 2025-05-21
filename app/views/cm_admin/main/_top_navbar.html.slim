@@ -57,6 +57,8 @@
     
     - elsif @model.current_action.name == 'show'
       .custom-action-list
+        - if @model.importer && has_valid_policy(@ar_object, :importable)
+          = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path", associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
         - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
           = custom_action_items(custom_action, 'show')
         - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
