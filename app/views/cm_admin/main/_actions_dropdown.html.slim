@@ -33,8 +33,11 @@
                   span
                     i.fa.fa-trash
                   | Delete
-          - custom_actions.each do |custom_action|
-            - if custom_action.display_if.call(ar_object)
+          - grouped_custom_actions = custom_actions.filter{ |act| check_custom_action_policy_and_display_if?(act, 'index') }.group_by(&:group_name)
+          - grouped_custom_actions.each do |group_name, actions|
+            - if group_name.present?
+              li.dropdown-header #{group_name}
+            - actions.each do |custom_action|
               - case custom_action.display_type
               - when :button
                 = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
