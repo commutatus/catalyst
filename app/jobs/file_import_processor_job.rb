@@ -4,7 +4,7 @@ class FileImportProcessorJob < ApplicationJob
   def perform(file_import)
     model = CmAdmin::Model.find_by({name: file_import.associated_model_name})
     content = file_import.import_file.download
-    importer = model.importer.class_name.classify.constantize.new(content: content, file_import: file_import)
+    importer = model.importer.class_name.classify.constantize.new(file_import: file_import)
     case model.importer.importer_type.to_s
     when 'csv_importer'
       run_csv_importer(importer, file_import)
