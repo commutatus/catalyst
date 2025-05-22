@@ -59,8 +59,22 @@
       .custom-action-list
         - if @model.importer && has_valid_policy(@ar_object, :importable)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path", associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
-        - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
-          = custom_action_items(custom_action, 'show')
+        - available_member_actions = @model.available_actions.select{ |act| act if act.route_type&.to_sym == :member }
+        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? }
+        - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
+        - non_group_member_actions.each do |action|
+          = custom_action_items(action, 'show')
+        - grouped_member_actions.each do |group_name, actions|
+          - next if actions.blank?
+
+          .custom-action-dropdown.show-custom-action-dropdown
+            button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+              span #{group_name}
+            ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              - actions.each do |action|
+                li
+                  = custom_action_items(action, 'show')
+
         - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')
         - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
@@ -79,9 +93,6 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
-          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :member}.each do |custom_action|
-            li
-              = custom_action_items(custom_action, 'show')
           - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
           - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
             li
@@ -94,3 +105,10 @@
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
                 | Delete
+          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
+          - available_member_actions.each do |group_name, actions|
+            - if group_name.present?
+              li.dropdown-header #{group_name}
+            - actions.each do |action|
+              li
+                = custom_action_items(action, 'show')
