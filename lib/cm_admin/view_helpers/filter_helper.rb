@@ -184,7 +184,7 @@ module CmAdmin
         if value && select_options[0].class == Array
           value_mapped_text = []
           select_options.each do |array|
-            value_mapped_text << array[0].titleize if value.include?(array[1].to_s)
+            value_mapped_text << array[0] if value.include?(array[1].to_s)
           end
         else
           value_mapped_text = value
@@ -221,7 +221,7 @@ module CmAdmin
                     end
                     concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}", value: filter_value }) do
                       concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox', checked: value ? value.include?(filter_value.to_s) : false, data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
-                      concat tag.label filter_text.to_s.titleize, class: 'form-check-label pointer'
+                      concat tag.label filter_text.to_s, class: 'form-check-label pointer'
                     end)
                   end
                 end)
