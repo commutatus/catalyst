@@ -306,7 +306,6 @@ document.addEventListener("turbo:load", () => {
   if (!telInputs) return;
   telInputs.forEach((input) => {
   intlTelInput(input, {
-    initialCountry: "auto",
     formatAsYouType: false,
     formatOnDisplay: false,
     strictMode: true,
