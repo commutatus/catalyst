@@ -2,6 +2,7 @@
 require 'spec_helper'
 require 'capybara/rspec'
 require_relative './support/flatpickr_helpers'
+require_relative './support/capybara'
 
 ENV['RAILS_ENV'] ||= 'test'
 require_relative '../config/environment'

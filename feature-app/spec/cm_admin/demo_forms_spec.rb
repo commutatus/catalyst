@@ -46,7 +46,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       find("trix-editor[id='demo_form_content']").click.set("Your rich text content here")
 
-      attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/image1.jpg')
+      attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg')
       attach_file 'demo_form_documents', [
         Rails.root.join('spec/support/fixtures/download.txt'),
         Rails.root.join('spec/support/fixtures/sample.pdf')
