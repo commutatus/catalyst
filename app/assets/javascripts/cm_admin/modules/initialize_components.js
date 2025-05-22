@@ -9,10 +9,7 @@ export function initializeComponents(select2Parent = null) {
   if (select2Parent) {
     select2Options.dropdownParent = select2Parent;
   }
-  $(".select-2").each(function () {
-    select2Options.closeOnSelect = !$(this).prop("multiple");
-    $(this).select2(select2Options);
-  });
+  $(".select-2").select2(select2Options);
   document.querySelectorAll("[data-behaviour='date-only']").forEach(function(el) {
     flatpickr(el, {
       dateFormat: "d-m-Y",
