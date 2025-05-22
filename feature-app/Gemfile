@@ -48,4 +48,5 @@ end
 
 gem 'appraisal'
 gem 'jwt'
+gem 'positioning'
 gem 'slim'

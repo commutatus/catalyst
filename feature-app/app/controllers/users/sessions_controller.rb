@@ -2,6 +2,9 @@
 
 module Users
   class SessionsController < Devise::SessionsController
+    layout 'cm_session'
+    helper CmAdmin::ViewHelpers
+
     def validate_email
       warden.authenticate!(:cm_admin_authenticatable)
     end

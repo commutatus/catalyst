@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2024_11_29_084437) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
 
   create_table "action_text_rich_texts", force: :cascade do |t|
@@ -61,6 +62,27 @@ ActiveRecord::Schema[8.0].define(version: 2024_11_29_084437) do
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
+  create_table "cm_cron_job_logs", force: :cascade do |t|
+    t.bigint "cron_job_id", null: false
+    t.integer "status", default: 0, null: false
+    t.text "execution_log"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cron_job_id"], name: "index_cm_cron_job_logs_on_cron_job_id"
+  end
+
+  create_table "cm_cron_jobs", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "command", null: false
+    t.string "cron_string", null: false
+    t.datetime "last_run_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_name"
     t.string "action_display_name"
@@ -77,6 +99,50 @@ ActiveRecord::Schema[8.0].define(version: 2024_11_29_084437) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "default_redirect_path", default: "/cm_admin/users"
+  end
+
+  create_table "constant_maps", force: :cascade do |t|
+    t.bigint "constant_id", null: false
+    t.string "mappable_type"
+    t.bigint "mappable_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["constant_id"], name: "index_constant_maps_on_constant_id"
+    t.index ["mappable_type", "mappable_id"], name: "index_constant_maps_on_mappable"
+  end
+
+  create_table "constants", force: :cascade do |t|
+    t.citext "name"
+    t.citext "short_code"
+    t.bigint "parent_id"
+    t.integer "constant_type", null: false
+    t.jsonb "meta"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["parent_id"], name: "index_constants_on_parent_id"
+  end
+
+  create_table "demo_forms", force: :cascade do |t|
+    t.integer "age"
+    t.decimal "price"
+    t.string "name"
+    t.bigint "user_id", null: false
+    t.bigint "tag_ids", default: [], array: true
+    t.integer "status", default: 0
+    t.text "description"
+    t.boolean "is_active"
+    t.boolean "is_featured"
+    t.date "birth_date"
+    t.datetime "last_login_at"
+    t.bigint "currency_id"
+    t.bigint "category_ids", default: [], array: true
+    t.string "preference"
+    t.string "form_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
+    t.index ["user_id"], name: "index_demo_forms_on_user_id"
   end
 
   create_table "file_imports", force: :cascade do |t|
@@ -132,7 +198,12 @@ ActiveRecord::Schema[8.0].define(version: 2024_11_29_084437) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
+  add_foreign_key "constant_maps", "constants"
+  add_foreign_key "constants", "constants", column: "parent_id"
+  add_foreign_key "demo_forms", "constants", column: "currency_id"
+  add_foreign_key "demo_forms", "users"
   add_foreign_key "otp_requests", "users"
   add_foreign_key "users", "cm_roles"
 end

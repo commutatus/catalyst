@@ -19,7 +19,7 @@ ActiveSupport.on_load(:active_record) do
 
       def self.db_task_running?
         defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') }
+          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') && task != 'db:seed' }
       end
 
       def self.assets_task_running?
