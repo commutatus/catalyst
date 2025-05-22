@@ -28,10 +28,11 @@ module CmAdmin::FileImport
           cm_show_section 'Import details' do
             field :id, label: 'Import ID'
             field :import_file, label: 'File', field_type: :attachment
-            field :created_at, header: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
-            field :completed_at, header: 'Completed At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
-            field :associated_model_name, header: 'Table name'
-            field :added_by_name, header: 'Uploaded By'
+            field :created_at, label: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
+            field :completed_at, label: 'Completed At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
+            field :associated_model_name, label: 'Table name'
+            field :associated_model_id, label: 'Table Record ID'
+            field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           end
           cm_show_section 'Errors' do

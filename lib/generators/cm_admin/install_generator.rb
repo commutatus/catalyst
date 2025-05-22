@@ -13,8 +13,10 @@ module CmAdmin
         remove_file 'app/assets/stylesheets/actiontext.css'
         copy_file 'application_policy.rb', 'app/policies/application_policy.rb'
         route 'mount CmAdmin::Engine => "/admin"'
-        generate 'migration', 'CreateFileImport associated_model_name:string added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
-        generate 'migration', 'CreateFileExport associated_model_name:string exported_by:references{polymorphic} expires_at:datetime status:integer params:jsonb'
+        generate 'migration',
+                 'CreateFileImport associated_model_name:string associated_model_id:integer added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
+        generate 'migration',
+                 'CreateFileExport associated_model_name:string exported_by:references{polymorphic} expires_at:datetime status:integer params:jsonb'
         rake 'db:migrate'
       end
     end
