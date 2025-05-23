@@ -12,7 +12,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_validation :assign_random_password, if: ->{
+  before_validation :assign_random_password, if: lambda {
     encrypted_password.blank?
   }
 
@@ -29,7 +29,6 @@ class User < ApplicationRecord
   def send_user_invite
     User::InviteToPortalJob.perform_later(id)
   end
-
 
   def remember_me
     true
