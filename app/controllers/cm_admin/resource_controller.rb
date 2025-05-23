@@ -109,7 +109,7 @@ module CmAdmin
 
     def import
       @model = Model.find_by({ name: controller_name.classify })
-      allowed_params = params.permit(file_import: %i[associated_model_name import_file]).to_h
+      allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
