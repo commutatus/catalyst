@@ -5,15 +5,13 @@ class User < ApplicationRecord
   include Auth::User
   include CmAdmin::User
 
-  attr_accessor :skip_password_validation
-
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
   before_validation :assign_random_password, if: lambda {
-    encrypted_password.blank?
+    CmAdmin.config.auth_method == :otp
   }
 
   belongs_to :cm_role
