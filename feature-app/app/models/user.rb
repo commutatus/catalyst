@@ -12,7 +12,9 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_validation :skip_password, on: :create
+  before_validation :assign_random_password, if: ->{
+    encrypted_password.blank?
+  }
 
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy
@@ -28,15 +30,15 @@ class User < ApplicationRecord
     User::InviteToPortalJob.perform_later(id)
   end
 
-  protected
 
-  def skip_password
-    self.skip_password_validation = true
+  def remember_me
+    true
   end
 
-  def password_required?
-    return false if skip_password_validation
+  protected
 
-    super
+  def assign_random_password
+    self.password = Devise.friendly_token.first(8)
+    self.password_confirmation = password
   end
 end
