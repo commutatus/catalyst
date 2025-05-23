@@ -10,8 +10,8 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_validation :assign_random_password, if: lambda {
-    CmAdmin.config.auth_method == :otp
+  before_save :assign_random_password, if: lambda {
+    encrypted_password.blank?
   }
 
   belongs_to :cm_role
@@ -33,6 +33,11 @@ class User < ApplicationRecord
   end
 
   protected
+
+  def password_required?
+    return false if CmAdmin.config.auth_method == :otp
+    true
+  end
 
   def assign_random_password
     self.password = Devise.friendly_token.first(8)
