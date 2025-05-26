@@ -10,6 +10,11 @@ To user CM Admin email use the `CmAdmin.send_email` method.
 
 ### Attributes
 
+- `from` (optional)
+
+  - Specify from whom mail should be delivered. Takes only string.
+  - If not specified, it will use the default from email from the project settings.
+
 - `to`
 
   - Specify to whom mail should be delivered. Takes array or single emails.
@@ -47,6 +52,18 @@ Here are some examples of how to use the `CmAdmin.send_email` method to send ema
 
 ```ruby
 CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
+  partial_locals: { user: User.last }
+)
+```
+
+- With from email:
+
+```ruby
+CmAdmin.send_email(
+  from: 'info@commutatus.com',
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
