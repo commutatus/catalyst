@@ -16,6 +16,6 @@ class CmAdminMailer < ApplicationMailer
                                            end
     end
 
-    mail(to: to, subject: subject, **(from.present? ? { from: from } : {}))
+    mail(to: to, subject: subject, from: from.presence)
   end
 end
