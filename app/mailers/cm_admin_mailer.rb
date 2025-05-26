@@ -1,6 +1,5 @@
 class CmAdminMailer < ApplicationMailer
   def cm_admin_mail(from, to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
-
     @body = body
     @partial_file_path = partial_file_path
     @partial_locals = partial_locals
