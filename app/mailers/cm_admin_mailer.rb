@@ -16,6 +16,9 @@ class CmAdminMailer < ApplicationMailer
                                            end
     end
 
-    mail(to: to, subject: subject, from: from.presence)
+    options = { to: to, subject: subject }
+    options[:from] = from if from.present?
+
+    mail(options)
   end
 end
