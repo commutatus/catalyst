@@ -18,12 +18,28 @@ To user CM Admin email use the `CmAdmin.send_email` method.
 
   - subject of email. Takes only string
 
+- `template` (optional)
+
+  - template of email. Takes only symbol
+  - options: `:blank`, `:standard`(default)
+
+- `partial_file_path` (optional)
+
+  - partial file path of email. Takes only string
+
+- `partial_locals` (optional)
+
+  - partial locals of email. Takes only hash
+
 - `body`
 
   - body of email. takes html string or normal string.
 
 - `button_text` (optional) and `button_link` (optional)
   - If email template requires a link with button, use these attributes.
+
+- `attachments` (optional)
+  - If email template requires attachments, use this attribute.
 
 ### Examples
 
@@ -62,6 +78,17 @@ CmAdmin.send_email(
 ```
 
 Note: button_text and button_link are optional
+
+- Sending Email with blank template
+
+```ruby
+CmAdmin.send_email(
+  to: ['anbu@commutatus.com'],
+  subject: "[DMSv2] New Prospect Created!",
+  template: :blank,
+  body: '<p>Simple HTML content to be added here.<p>'
+)
+```
 
 - Sending Attachments with email
 
