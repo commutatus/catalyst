@@ -1,5 +1,6 @@
 class CmAdminMailer < ApplicationMailer
-  def cm_admin_mail(to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
+  def cm_admin_mail(from:, to:, subject:, template:, body:, partial_file_path:, partial_locals:, button_text:, button_link:, file_attachments:)
+
     @body = body
     @partial_file_path = partial_file_path
     @partial_locals = partial_locals
@@ -16,6 +17,6 @@ class CmAdminMailer < ApplicationMailer
                                            end
     end
 
-    mail(to:, subject:)
+    mail(to: to, subject: subject, **(from.present? ? { from: from } : {}))
   end
 end
