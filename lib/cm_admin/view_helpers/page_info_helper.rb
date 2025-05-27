@@ -182,7 +182,7 @@ module CmAdmin
       end
 
       def check_custom_action_policy_and_display_if?(custom_action, current_action_name, current_model = nil)
-        model_name = current_model.name.presence || @model.name
+        model_name = current_model&.name.presence || @model.name
         action_name = "#{custom_action.name}?".to_sym
         policy_object = policy([:cm_admin, model_name.classify.constantize])
         return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
