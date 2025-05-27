@@ -17,8 +17,21 @@ class CmAdminMailer < ApplicationMailer
     end
 
     options = { to:, subject: }
-    options[:from] = from if from.present?
+    options[:from] = "#{environment_prefix}#{Rails.configuration.x.project_settings.name}<#{@from_email}>" if from.present?
 
     mail(options)
+  end
+
+  def environment_prefix
+    case Rails.env
+    when 'development'
+      '[DEV] '
+    when 'staging'
+      '[STG] '
+    when 'production'
+      ''
+    else
+      "[#{Rails.env}]"
+    end
   end
 end
