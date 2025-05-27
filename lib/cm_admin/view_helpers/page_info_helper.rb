@@ -181,13 +181,14 @@ module CmAdmin
         end
       end
 
-      def check_custom_action_policy_and_display_if?(custom_action, current_action_name)
+      def check_custom_action_policy_and_display_if?(custom_action, current_action_name, current_model = nil)
+        model_name = current_model.name.presence || @model.name
         action_name = "#{custom_action.name}?".to_sym
-        policy_object = policy([:cm_admin, @model.name.classify.constantize])
+        policy_object = policy([:cm_admin, model_name.classify.constantize])
         return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
 
-        policy_scope_class = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize
-        scoped_model = policy_scope_class.new(Current.user, @model.name.constantize).resolve.select(:id)
+        policy_scope_class = "CmAdmin::#{model_name}Policy#{custom_action.name.classify}Scope".constantize
+        scoped_model = policy_scope_class.new(Current.user, model_name.constantize).resolve.select(:id)
 
         if current_action_name == 'index'
           scoped_model.exists?
