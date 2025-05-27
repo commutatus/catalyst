@@ -16,7 +16,7 @@
             - nested_table_field.fields.each_with_index do |field, index|
               - if index.zero?
                 th data-field-type="#{field.input_type}" *field.header_html_attrs data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
-                  = field.label.to_s || field.field_name.to_s.titleize 
+                  = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
                   = field.label.to_s || field.field_name.to_s.titleize
