@@ -1,5 +1,6 @@
 class CmAdminMailer < ApplicationMailer
   def cm_admin_mail(from, to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
+    @from_email = from
     @body = body
     @partial_file_path = partial_file_path
     @partial_locals = partial_locals
@@ -17,7 +18,7 @@ class CmAdminMailer < ApplicationMailer
     end
 
     options = { to:, subject: }
-    options[:from] = "#{environment_prefix}#{Rails.configuration.x.project_settings.name}<#{@from_email}>" if from.present?
+    options[:from] = "#{environment_prefix}#{Rails.configuration.x.project_settings.name}<#{@from_email}>" if @from_email.present?
 
     mail(options)
   end
