@@ -413,8 +413,12 @@ module CmAdmin
 
       if (reflection = find_sortable_association(cm_model, sort_column))
         assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
-        return records.joins(reflection.name)
-                      .order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+        records = records.joins(reflection.name)
+        if reflection.macro == :has_many
+          primary_key = reflection.active_record.primary_key
+          records = records.distinct("#{reflection.active_record.table_name}.#{primary_key}")
+        end
+        return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
       end
 
       records.order("#{sort_column} #{sort_direction} NULLS LAST")
