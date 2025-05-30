@@ -4,8 +4,7 @@ RSpec.describe CmAdmin::UserController, type: :controller do
   include Devise::Test::ControllerHelpers
 
   let(:default_params) { { use_route: 'cm_admin/users' } }
-  let(:cm_role) { FactoryBot.create(:cm_role) }
-  let!(:users) { FactoryBot.create_list(:user, 5, cm_role: cm_role) }
+  let!(:users) { FactoryBot.create_list(:admin_user, 5) }
   let(:user) { users.first }
   let(:request_params) { default_params }
 

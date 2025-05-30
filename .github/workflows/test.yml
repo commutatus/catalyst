@@ -9,7 +9,7 @@ jobs:
 
     strategy:
       matrix:
-        rails-version: ["7.1", "7.2", "8.0"]
+        rails-version: ["7.2", "8.0"]
 
     services:
       postgres:
@@ -30,6 +30,11 @@ jobs:
           ruby-version: 3.3
           bundler-cache: true
 
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser xvfb
+
       - name: Install dependencies
         working-directory: feature-app
         env:
@@ -47,6 +52,7 @@ jobs:
           cp config/database.yml.ci config/database.yml
           RAILS_ENV=test bundle exec rails db:create
           RAILS_ENV=test bundle exec rails db:migrate
+          RAILS_ENV=test bundle exec rails db:seed
 
       - name: Precompile assets
         working-directory: feature-app
