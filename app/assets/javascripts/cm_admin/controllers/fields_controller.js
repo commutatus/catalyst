@@ -88,10 +88,12 @@ export default class extends Controller {
   }
 
   hideCmElement(element) {
-    element.closest(".row").classList.add("hidden");
+    const hideClass = element.dataset.toggleCmClass || "row";
+    element.closest(`.${hideClass}`).classList.add("hidden");
   }
 
   showCmElement(element) {
-    element.closest(".row").classList.remove("hidden");
+    const showClass = element.dataset.toggleCmClass || "row";
+    element.closest(`.${showClass}`).classList.remove("hidden");
   }
 }
