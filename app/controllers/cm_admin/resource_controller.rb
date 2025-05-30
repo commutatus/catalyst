@@ -109,7 +109,7 @@ module CmAdmin
 
     def import
       @model = Model.find_by({ name: controller_name.classify })
-      allowed_params = params.permit(file_import: %i[associated_model_name import_file]).to_h
+      allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
@@ -458,15 +458,19 @@ module CmAdmin
     end
 
     def generate_nested_params(nested_table_field)
-      if nested_table_field.parent_field
-        ar_model = nested_table_field.parent_field.to_s.classify.constantize
-        table_name = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
-      else
-        table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
-      end
+      ar_model = if nested_table_field.parent_field
+                   nested_table_field.parent_field.to_s.classify.constantize
+                 else
+                   @model.ar_model
+                 end
+      reflection = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s]
+      table_name = reflection&.class_name&.constantize&.table_name
+      association_name = reflection&.name
+
       column_names = table_name.to_s.classify.constantize.column_names
       column_names = column_names.map { |column_name| column_name.gsub('_cents', '') }
       column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
+
       if nested_table_field.associated_fields
         nested_table_field.associated_fields.each do |associated_field|
           column_names << generate_nested_params(associated_field)
@@ -479,7 +483,7 @@ module CmAdmin
         column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
       end
       Hash[
-        "#{table_name}_attributes",
+        "#{association_name}_attributes",
         column_names
       ]
     end

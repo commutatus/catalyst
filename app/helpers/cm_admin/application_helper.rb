@@ -96,6 +96,16 @@ module CmAdmin
       end
     end
 
+    def format_history_values(model, key, value)
+      if value.instance_of?(ActiveSupport::TimeWithZone)
+        local_time(value, "%B %d, %Y, %I:%M %p %Z")
+      elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
+        value.to_s.titleize
+      else
+        value.presence || '-'
+      end
+    end
+
     def is_show_action_available(model, ar_object)
 
       model &&

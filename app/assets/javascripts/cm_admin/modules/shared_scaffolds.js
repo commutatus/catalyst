@@ -57,6 +57,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       $("#cm-drawer .select-2").select2({
         theme: "bootstrap-5",
         dropdownParent: "#cm-drawer",
+        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple"),
       });
 
       handleDrawerFormSubmission(drawerForm);

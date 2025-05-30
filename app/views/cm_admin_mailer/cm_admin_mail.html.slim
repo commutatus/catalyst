@@ -1,26 +1,29 @@
-table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0 24px; border-collapse: separate;"
-  tr
-    td colspan="3" style="text-align: center;"
-      img src="#{Rails.configuration.x.project_settings.logo_url}" alt="logo" style="height: auto; width: 50px;"
-  tr style="width: fit-content;"
-    td
-      div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
-        - if @partial_file_path.present?
-          = render partial: @partial_file_path, locals: @partial_locals
-        - elsif @body.present?
-          = raw(@body)
-        - if @button_link.present? && @button_link.present?
-          table width="100%" border="0" cellspacing="0" cellpadding="0"
-            tr 
-              td
-                div style="border: none; background: #6D0094; padding: 16px 32px; width: fit-content; border-radius: 5px;"
-                  a style="text-decoration: none; color: #fff;" href="#{@button_link}"
-                    = @button_text
-  tr
-    td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
-      - if CmAdmin.config.email_template_settings[:show_copyright]
-        = "© #{Time.current.year} "
-      - if CmAdmin.config.email_template_settings[:footer_content].present?
-        = raw CmAdmin.config.email_template_settings[:footer_content]
-      - else
-        = Rails.configuration.x.project_settings.name
+- if @template == :blank
+  = raw(@body)
+- else
+  table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0 24px; border-collapse: separate;"
+    tr
+      td colspan="3" style="text-align: center;"
+        img src="#{Rails.configuration.x.project_settings.logo_url}" alt="logo" style="height: auto; width: 50px;"
+    tr style="width: fit-content;"
+      td
+        div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
+          - if @partial_file_path.present?
+            = render partial: @partial_file_path, locals: @partial_locals
+          - elsif @body.present?
+            = raw(@body)
+          - if @button_link.present? && @button_link.present?
+            table width="100%" border="0" cellspacing="0" cellpadding="0"
+              tr 
+                td
+                  div style="border: none; background: #6D0094; padding: 16px 32px; width: fit-content; border-radius: 5px;"
+                    a style="text-decoration: none; color: #fff;" href="#{@button_link}"
+                      = @button_text
+    tr
+      td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
+        - if CmAdmin.config.email_template_settings[:show_copyright]
+          = "© #{Time.current.year} "
+        - if CmAdmin.config.email_template_settings[:footer_content].present?
+          = raw CmAdmin.config.email_template_settings[:footer_content]
+        - else
+          = Rails.configuration.x.project_settings.name

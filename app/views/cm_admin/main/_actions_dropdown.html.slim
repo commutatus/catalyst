@@ -33,7 +33,7 @@
                   span
                     i.fa.fa-trash
                   | Delete
-          - grouped_custom_actions = custom_actions.filter{ |act| check_custom_action_policy_and_display_if?(act, 'index') && act.display_if.call(ar_object) }.group_by(&:group_name)
+          - grouped_custom_actions = custom_actions.filter{ |act| check_custom_action_policy_and_display_if?(act, 'index', current_model) && act.display_if.call(ar_object) }.group_by(&:group_name)
           - grouped_custom_actions.each do |group_name, actions|
             - if group_name.present?
               li.dropdown-header #{group_name}
