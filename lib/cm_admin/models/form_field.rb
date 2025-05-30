@@ -28,7 +28,7 @@ module CmAdmin
 
       def set_default_values
         self.disabled = ->(_arg) { false } if display_if.nil?
-        self.label = field_name.to_s.titleize
+        self.label = field_name.to_s.titleize.gsub(/url/i, 'URL')
         self.input_type = :string
         self.html_attrs = {}
         self.header_html_attrs = {}

@@ -28,7 +28,7 @@ module CmAdmin
         self.header_html_attrs = {}
         self.col_size = nil
         self.field_type = :string
-        self.label = field_name.to_s.titleize
+        self.label = field_name.to_s.titleize.gsub(/url/i, 'URL')
       end
     end
   end
