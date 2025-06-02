@@ -9,7 +9,7 @@ module CmAdmin
           name.to_s.humanize(capitalize:)
         end
 
-        def change_field_label_to_default(label)
+        def default_field_name_transformations(label)
           label.to_s.gsub(/url/i, 'URL')
         end
       end

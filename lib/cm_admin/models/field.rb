@@ -30,7 +30,7 @@ module CmAdmin
         self.header_html_attrs = {}
         self.col_size = nil
         self.field_type = :string
-        self.label = change_field_label_to_default(field_name.to_s.titleize)
+        self.label = default_field_name_transformations(field_name.to_s.titleize)
       end
     end
   end

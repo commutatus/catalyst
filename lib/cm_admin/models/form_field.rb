@@ -28,7 +28,7 @@ module CmAdmin
 
       def set_default_values
         self.disabled = ->(_arg) { false } if display_if.nil?
-        self.label = change_field_label_to_default(field_name.to_s.titleize)
+        self.label = default_field_name_transformations(field_name.to_s.titleize)
         self.input_type = :string
         self.html_attrs = {}
         self.header_html_attrs = {}
@@ -49,7 +49,7 @@ module CmAdmin
                                 "Enter #{humanized_field_value(field_name)}"
                               end
 
-        self.placeholder = change_field_label_to_default(default_placeholder)
+        self.placeholder = default_field_name_transformations(default_placeholder)
       end
     end
   end
