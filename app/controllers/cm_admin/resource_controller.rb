@@ -54,6 +54,24 @@ module CmAdmin
         else
           format.html { render '/cm_admin/main/' + action_name }
         end
+        format.turbo_stream do
+          custom_actions = @model.available_actions.select do |action|
+            action.respond_to?(:show_count) && action.show_count && action.respond_to?(:child_records) &&
+              action.child_records.present? && @ar_object.respond_to?(action.child_records)
+          end
+
+          updates = custom_actions.map do |action|
+            count = @ar_object.send(action.child_records).count
+            record_id = "#{@ar_object.model_name.singular}_#{@ar_object.id}_#{action.name}_count"
+            turbo_stream.update(record_id, number_with_delimiter(count))
+          end
+
+          if updates.any?
+            render turbo_stream: updates
+          else
+            render turbo_stream: turbo_stream.visit(request.path)
+          end
+        end
         format.json { render json: @ar_object.to_builder.target! }
       end
     end
@@ -192,6 +210,27 @@ module CmAdmin
           if @action.child_records
             if request.xhr?
               format.html { render partial: '/cm_admin/main/associated_table' }
+              format.turbo_stream do
+                # Handle Turbo Stream updates for tab counts in custom methods
+                if @ar_object.present? && @ar_object.persisted?
+                  custom_actions = @model.available_actions.select do |action|
+                    action.respond_to?(:show_count) && action.show_count && action.respond_to?(:child_records) &&
+                      action.child_records.present? && @ar_object.respond_to?(action.child_records)
+                  end
+
+                  updates = custom_actions.map do |action|
+                    count = @ar_object.send(action.child_records).count
+                    record_id = "#{@ar_object.model_name.singular}_#{@ar_object.id}_#{action.name}_count"
+                    turbo_stream.update(record_id, number_with_delimiter(count))
+                  end
+
+                  if updates.any?
+                    render turbo_stream: updates
+                    next
+                  end
+                end
+                render turbo_stream: turbo_stream.redirect_to(request.path)
+              end
             else
               format.html { render @action.layout }
             end
