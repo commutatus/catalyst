@@ -28,7 +28,7 @@ module CmAdmin
 
       def set_default_values
         self.disabled = ->(_arg) { false } if display_if.nil?
-        self.label = field_name.to_s.titleize
+        self.label = default_field_name_transformations(field_name.to_s.titleize)
         self.input_type = :string
         self.html_attrs = {}
         self.header_html_attrs = {}
@@ -42,12 +42,14 @@ module CmAdmin
       def set_default_placeholder
         return unless placeholder.nil?
 
-        self.placeholder = case input_type&.to_sym
-                           when :single_select, :multi_select, :date, :date_time
-                             "Select #{humanized_field_value(field_name)}"
-                           else
-                             "Enter #{humanized_field_value(field_name)}"
-                           end
+        default_placeholder = case input_type&.to_sym
+                              when :single_select, :multi_select, :date, :date_time
+                                "Select #{humanized_field_value(field_name)}"
+                              else
+                                "Enter #{humanized_field_value(field_name)}"
+                              end
+
+        self.placeholder = default_field_name_transformations(default_placeholder)
       end
     end
   end
