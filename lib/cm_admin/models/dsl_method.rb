@@ -148,9 +148,10 @@ module CmAdmin
       # @param partial [String] the partial path of tab
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param view_type [Symbol] view type of page +:table+ or +:card+
+      # @param show_count [Boolean] show count of records in tab, default is false
       #
       # @example Creating a tab
-      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index' do
+      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
       def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
