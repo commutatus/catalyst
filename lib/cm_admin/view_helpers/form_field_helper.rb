@@ -141,6 +141,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
+                                autocomplete: 'off',
                                 data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
@@ -154,6 +155,7 @@ module CmAdmin
                            disabled: cm_field.disabled.call(form_obj.object),
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
+                           autocomplete: 'off',
                            data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                          }, cm_field.html_attrs
                        )
@@ -167,6 +169,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
+                                autocomplete: 'off',
                                 data: { behaviour: 'date-time', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
