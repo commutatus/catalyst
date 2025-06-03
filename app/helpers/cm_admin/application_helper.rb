@@ -116,9 +116,5 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
-
-    def default_field_name_transformations(field_name)
-      field_name.to_s.gsub(/url/i, 'URL')
-    end
   end
 end
