@@ -154,17 +154,17 @@ module CmAdmin
       #     column :message
       #   end
       def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-                                       display_if: nil, view_type: nil, &block)
+                                       display_if: nil, show_count: false, view_type: nil, &block)
         if custom_action.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
         else
           action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, show_count, &block)
         end
         yield if block
       end
