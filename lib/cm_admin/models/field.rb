@@ -1,9 +1,11 @@
 require_relative 'utils/associations'
+require_relative 'utils/helpers'
 
 module CmAdmin
   module Models
     class Field
       include Utils::Associations
+      include Utils::Helpers
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
                     :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
@@ -28,7 +30,7 @@ module CmAdmin
         self.header_html_attrs = {}
         self.col_size = nil
         self.field_type = :string
-        self.label = field_name.to_s.titleize
+        self.label = default_field_name_transformations(field_name.to_s.titleize)
       end
     end
   end
