@@ -407,11 +407,13 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-      if (jsonb_column = find_jsonb_column(cm_model, sort_column))
+      jsonb_column = find_jsonb_column(cm_model, sort_column)
+      if jsonb_column.present?
         return records.order(Arel.sql("CAST(#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
       end
 
-      if (reflection = find_sortable_association(cm_model, sort_column))
+      reflection = find_sortable_association(cm_model, sort_column)
+      if reflection.present?
         assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
         records = records.joins(reflection.name)
         if reflection.macro == :has_many
