@@ -5,7 +5,7 @@
   width: 225px;
   height: 100%;
   background-color: $sidebar-bg-color;
-  z-index: 3;
+  z-index: 6;
   @media screen and (max-width: 991px) {
     position: absolute;
     top: 0;
