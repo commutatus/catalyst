@@ -148,23 +148,24 @@ module CmAdmin
       # @param partial [String] the partial path of tab
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param view_type [Symbol] view type of page +:table+ or +:card+
+      # @param show_count [Boolean] show count of records in tab, default is true
       #
       # @example Creating a tab
-      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index' do
+      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
       def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-                                       display_if: nil, view_type: nil, &block)
+                                       display_if: nil, show_count: true, view_type: nil, &block)
         if custom_action.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
         else
           action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, show_count, &block)
         end
         yield if block
       end

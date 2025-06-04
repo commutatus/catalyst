@@ -19,7 +19,20 @@
       .nav-link {
         @include font($size: $t4-text, $color: $ink-lighter-clr);
         border-radius: 0px;
+
+        .in-active-badge {
+          @extend .badge, .badge-pill !optional;
+          background: $gray-100;
+          color: #6b7585;
+        }
+
+        .active-badge {
+          @extend .badge, .badge-pill !optional;
+          background-color: $brand-color;
+          color: $white;
+        }
       }
+
       .nav-link.active {
         color: $brand-color;
         border-bottom: 3px $brand-color solid;
@@ -46,7 +59,11 @@
           margin-bottom: 0;
         }
         &__title {
-          @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
+          @include font(
+            $size: $t4-text,
+            $color: $primary-text-clr,
+            $weight: 600
+          );
         }
         &__label {
           @include font($size: $t4-text, $color: $ink-lighter-clr);
