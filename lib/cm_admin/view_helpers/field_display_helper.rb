@@ -87,12 +87,10 @@ module CmAdmin
           return unless field_value.present?
 
           field_value = DateTime.parse(field_value.to_s)
-
-
-          if for_export.present?
-            ar_object.send(field.field_name).in_time_zone.strftime("%Y-%m-%d %H:%M:%S %Z")
+          if for_export
+            field_value.strftime("%Y-%m-%d %H:%M:%S %Z")
           else
-            local_time(ar_object.send(field.field_name), field.format || "%b %-d, %Y, %-l:%M %p")
+            local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
           end
         when :date
           return unless ar_object.send(field.field_name).present?
