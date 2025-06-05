@@ -73,7 +73,7 @@ module CmAdmin
         end
       end
 
-      def show_field_value(ar_object, field)
+      def show_field_value(ar_object, field, for_export = false)
         field_type = field.field_type || :string
         case field_type
         when :integer
@@ -83,12 +83,15 @@ module CmAdmin
         when :string
           ar_object.send(field.field_name).to_s
         when :datetime
-          local_time(ar_object.send(field.field_name).strftime(field.format || "%d/%m/%Y").to_s) if ar_object.send(field.field_name)
-        when :date
           return unless ar_object.send(field.field_name).present?
 
+          return ar_object.send(field.field_name).strftime(field.format || "%B %e, %Y, %I:%M %p") if for_export.present?
+
+          local_time(ar_object.send(field.field_name), field.format || "%B %e, %Y, %I:%M %p") if ar_object.send(field.field_name)
+        when :date
+          return unless ar_object.send(field.field_name).present?
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
-          field_value.strftime(field.format || "%B %e, %Y").to_s
+          field_value.strftime(field.format || "%B %-d, %Y").to_s
         when :text
           ar_object.send(field.field_name)
         when :rich_text
