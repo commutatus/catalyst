@@ -83,7 +83,11 @@ module CmAdmin
         when :string
           ar_object.send(field.field_name).to_s
         when :datetime
-          return unless ar_object.send(field.field_name).present?
+          field_value = ar_object.send(field.field_name)
+          return unless field_value.present?
+
+          field_value = DateTime.parse(field_value.to_s)
+
 
           if for_export.present?
             ar_object.send(field.field_name).in_time_zone.strftime("%Y-%m-%d %H:%M:%S %Z")
