@@ -13,14 +13,8 @@ ul.tabs
               span = tab_display_name(nav_item.nav_item_name)
               - if nav_item.custom_action.present? && nav_item.show_count
                 - association_name = tab_custom_action&.child_records
-                - if association_name.present?
-                  - record_count = @ar_object.send(association_name)&.count
-                  - record_id = "#{@ar_object.model_name.singular}_#{@ar_object.id}_#{nav_item.custom_action}_count"
-                  turbo-frame id=record_id class="#{nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge'} ms-2"
-                    = number_with_delimiter(record_count)
-                  - if request.format.turbo_stream?
-                    = turbo_stream.update record_id do
-                      = number_with_delimiter(record_count)
+                - record_count = number_with_delimiter(@ar_object.send(association_name)&.count)
+                span class="ms-2 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
   - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
