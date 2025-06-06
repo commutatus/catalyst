@@ -5,7 +5,7 @@ class OtpRequest < ApplicationRecord
   belongs_to :user
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
 
-  validate :otp_sent_recently?
+  validate :otp_sent_recently?, on: :create
 
   def send_otp_email
     body = <<~HTML
