@@ -254,7 +254,6 @@ $(document).on("turbo:load", function () {
 
 const updateSerialNumbers = (wrapper) => {
   const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
-  console.log("serialNoInputs", serialNoInputs);
     serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });
