@@ -5,7 +5,7 @@ class OtpRequest < ApplicationRecord
   belongs_to :user
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
 
-  validate :otp_send_recently?
+  validate :otp_sent_recently?
 
   def send_otp_email
     body = <<~HTML
@@ -21,7 +21,7 @@ class OtpRequest < ApplicationRecord
 
   private
 
-  def otp_send_recently?
+  def otp_sent_recently?
     return unless user.otp_requests.where("created_at >= ?", 30.seconds.ago).count >= 5
 
     errors.add(:base, 'You’ve reached the resend limit. Please wait 30 seconds before trying again.')
