@@ -31,7 +31,7 @@
             .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
               - if field.label
                 .field-label-wrapper
-                  label.field-label = field.label || field.field_name.to_s.titleize 
+                  label.field-label = StaticTranslationStore.get(Current.user&.locale.to_sym, "#{@model.ar_model.table_name}.#{field.field_name}") || field.label || field.field_name.to_s.titleize 
               .field-input-wrapper
                 = input_field_for_column(f, field)
                 = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?

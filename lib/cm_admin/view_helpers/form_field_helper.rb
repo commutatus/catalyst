@@ -52,6 +52,8 @@ module CmAdmin
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        label = StaticTranslationStore.get(Current.user&.locale&.to_sym,
+                                           "#{@model.ar_model.table_name}.#{field.field_name}") || field.label.underscore
         content_tag :div, class: 'form-check form-switch' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
@@ -63,7 +65,7 @@ module CmAdmin
                                         checked: value.presence
                                       }, cm_field.html_attrs
                                     )
-          concat content_tag(:div, cm_field.label, class: 'cm-switch-label')
+          concat content_tag(:div, label, class: 'cm-switch-label')
         end
       end
 
@@ -228,6 +230,8 @@ module CmAdmin
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _ajax_url)
+        label = StaticTranslationStore.get(Current.user&.locale&.to_sym,
+                                           "#{@model.ar_model.table_name}.#{field.field_name}") || field.label.underscore
         content_tag :div, class: 'form-check' do
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
@@ -243,7 +247,8 @@ module CmAdmin
                                         checked: value.presence
                                       }, cm_field.html_attrs
                                     )
-          concat content_tag(:div, cm_field.label, class: 'cm-checkbox-label')
+              
+          concat content_tag(:div, label, class: 'cm-checkbox-label')
         end
       end
 

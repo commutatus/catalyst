@@ -60,7 +60,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-          p = field_label
+          p = StaticTranslationStore.get(Current.user&.locale.to_sym, "#{@model.ar_model.table_name}.#{field.field_name}") || field_label
         end
       end
 

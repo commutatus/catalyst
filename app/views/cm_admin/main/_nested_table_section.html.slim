@@ -10,7 +10,7 @@
             - nested_field.fields.each do |field|
               th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
                 - if field.label
-                  = field.label || field.field_name.to_s.titleize
+                  = StaticTranslationStore.get(Current.user&.locale.to_sym, "#{@model.ar_model.table_name}.#{field.field_name}") || field.label || field.field_name.to_s.titleize
         tbody
           - associated_records.each do |record|
             tr
