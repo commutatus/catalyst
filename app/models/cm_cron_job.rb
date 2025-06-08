@@ -7,6 +7,7 @@ class CmCronJob < ApplicationRecord
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
 
   PREDEFINED_CRON_STRING = {
+    '@every_5_minutes' => '*/5 * * * *',
     '@hourly' => '0 * * * *',
     '@daily' => '0 0 * * *',
     '@weekly' => '0 0 * * 0',
