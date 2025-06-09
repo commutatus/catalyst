@@ -81,12 +81,10 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        section_name = StaticTranslationStore.get(Current.user&.locale&.to_sym,
-                                                  "#{@model.ar_model.table_name}.section.#{section.section_name.underscore}") || section.section_name
         content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
-          concat content_tag(:p, section_name, class: 'form-title') unless section.parent_section.present?
+          concat content_tag(:p, cm_translate(section.section_name), class: 'form-title') unless section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
@@ -152,10 +150,8 @@ module CmAdmin
       def set_form_label(field, form_obj, is_required)
         return unless field.label && %i[check_box switch].exclude?(field.input_type)
 
-        label = StaticTranslationStore.get(Current.user&.locale&.to_sym,
-                                           "#{@model.ar_model.table_name}.#{field.field_name}") || field.label.underscore
         content_tag(:div, class: 'd-flex') do
-          concat form_obj.label field.label.underscore, label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat form_obj.label field.label.underscore, cm_translate(field.label), class: "field-label #{is_required ? 'required-label' : ''}"
           concat set_drawer_form_button(field, form_obj)
         end
       end

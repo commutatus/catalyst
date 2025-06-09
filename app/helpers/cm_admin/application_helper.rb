@@ -116,5 +116,9 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
+
+    def cm_translate(key)
+      StaticTranslationStore.get(Current.user&.locale.to_sym, key.downcase.gsub(' ', '_')) || key
+    end
   end
 end

@@ -19,7 +19,7 @@
                   = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
-                  = StaticTranslationStore.get(Current.user&.locale.to_sym, "#{@model.ar_model.table_name}.#{field.field_name}") || field.label.to_s
+                  = cm_translate(field.label.to_s)
         tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
