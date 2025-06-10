@@ -13,7 +13,7 @@
               input.cm-checkbox type="checkbox" data-behaviour="bulk-action-select-all"
         - @model.available_fields[@action.name.to_sym].each do |column|
           - if column.display_if.call(Current.user) && column.viewable
-            th = column.header
+            th = cm_translate(column.header)
         th data-field-type='action-cell-th'
     tbody.cm-table__body
       - @associated_ar_object.data.each do |ar_object|
