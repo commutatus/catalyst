@@ -6,6 +6,7 @@ module CmAdmin
   module ViewHelpers
     module FormHelper
       include FormFieldHelper
+
       REJECTABLE = %w[id created_at updated_at]
       attr_accessor :is_drawer_form
 
@@ -194,7 +195,7 @@ module CmAdmin
         url_with_query_params = extract_query_params(url)
 
         form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
-                           data: { is_drawer_form: @is_drawer_form, controller: 'fields' }) do |form_obj|
+                           data: { is_drawer_form: @is_drawer_form, controller: 'fields', auto_save: true, auto_save_id: url_with_query_params || url }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field params[:polymorphic_name] + '_type', class: 'normal-input', hidden: true,
@@ -212,7 +213,10 @@ module CmAdmin
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form
             end)
-            concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form
+            unless @is_drawer_form
+              concat button_tag 'Discard', class: 'btn-secondary discard-form',
+                                           data: { behaviour: 'discard_form', auto_save_cancel: true }
+            end
           end)
         end
       end

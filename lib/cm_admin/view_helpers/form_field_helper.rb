@@ -38,6 +38,14 @@ module CmAdmin
       end
 
       def cm_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        model_prefix = form_obj.object_name.to_s
+                        .gsub('_attributes', '')
+                        .gsub(/\A([^\[]+)/, '\1')
+                        .gsub(/\[([^\]]+)\]/) { |match|
+                          key = match[1..-2]
+                          key =~ /\A(new_|[0-9]+)/ ? '[]' : ".#{key}"
+                        }
+                        .gsub(/\A\./, '')
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
@@ -45,7 +53,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
-                                data: { cm_id: cm_field.field_name }
+                                data: { cm_id: cm_field.field_name, model_prefix: }
                               }, cm_field.html_attrs
                             )
       end
