@@ -5,8 +5,8 @@ module CmAdmin::Translation
       actions only: %i[]
       set_icon 'fa fa-file-upload'
       cm_index do
-        page_title 'File Import'
-        page_description 'Manage all file import progress here'
+        page_title 'Translation'
+        page_description 'Manage all translations here'
 
         filter %i[id key], :search, placeholder: 'ID, Key'
         filter :locale, :single_select,

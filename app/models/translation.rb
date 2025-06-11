@@ -1,7 +1,7 @@
 class Translation < ApplicationRecord
   include CmAdmin::Translation
 
-  validates :key, presence: true, uniqueness: true
+  validates :key, presence: true, uniqueness: { scope: :locale }
   validates :value, presence: true
   validates :locale, presence: true
 
