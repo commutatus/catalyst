@@ -243,18 +243,70 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
-    const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
-    if (form.length) {
-      form.submit();
+  $(document).on(
+    "click",
+    'button[data-behavior="custom_form_submit"]',
+    function () {
+      const form = $(this)
+        .parent()
+        .siblings('.modal-body[data-section="cm-custom-action"]')
+        .find("form");
+      if (form.length) {
+        form.submit();
+      }
     }
-  });
+  );
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
 const updateSerialNumbers = (wrapper) => {
   const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
-    serialNoInputs.each((index, input) => {
+  serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });
 };
+
+$(document).on("submit", "[data-behaviour='change-password']", function (e) {
+  e.preventDefault();
+  const form = $(this);
+  const password = form.find("input[name='password']").val();
+  const password_confirmation = form
+    .find("input[name='password_confirmation']")
+    .val();
+  $.ajaxSetup({
+    headers: {
+      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+    },
+  });
+  if (!password || !password_confirmation) {
+    $("[data-behaviour='change-password-error']")
+      .removeClass("hidden")
+      .html("Passwords are required");
+    return;
+  }
+  $.ajax({
+    url: "/update_password",
+    method: "POST",
+    data: {
+      password: password,
+      password_confirmation: password_confirmation,
+    },
+    success: function (response) {
+      const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
+      modal.hide();
+      console.log(response?.message);
+      toastMessage(response?.message);
+      const bsToast = $('[data-behaviour="drawer-toast"]')[0];
+      if (bsToast) {
+        const toast = new bootstrap.Toast(bsToast);
+        toast.show();
+      }
+    },
+    error: function (error) {
+      console.log(error);
+      $("[data-behaviour='change-password-error']")
+        .removeClass("hidden")
+        .html(error?.responseJSON?.message);
+    },
+  });
+});

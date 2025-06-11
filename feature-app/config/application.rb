@@ -18,6 +18,9 @@ module FeatureApp
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+    config.action_mailer.delivery_method = :postmark
+    config.action_mailer.postmark_settings = { api_token: Rails.application.credentials.dig(:postmark, :api_token) }
+
     config.x.project_settings.name = 'CM Admin - Feature Test App'
     config.x.project_settings.slug = 'feature_test_app'
     config.x.project_settings.logo_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-badge.png'

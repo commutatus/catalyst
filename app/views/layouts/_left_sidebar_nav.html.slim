@@ -27,7 +27,49 @@
             p.name-text = user_full_name
             p.email-text = current_user.email
           .profile-info__right #{user_full_name.first.titleize}
+        - if CmAdmin.config.auth_method == :password
+          .auth-option
+            div class="change-password-button auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
+              i.fa-solid.fa-key.me-2
+              | Change Password
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
             | Logout
 = render 'layouts/quick_links'
+
+#changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
+  .modal-dialog role="document"
+    .modal-content
+      .modal-header
+        h5#changePasswordLabel.modal-title
+          | Change Password
+        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button" 
+      div.p-3
+        .custom-auth-alert role="alert"
+          div.me-2
+            | 🔐
+          div
+            p.alert-heading 
+              strong
+                | Password Requirements
+            p To keep your account secure, your password must meet the following minimum requirements:
+            ul
+              li At least 8 characters long
+              li Must include at least three of the following:
+              ul
+                li An uppercase letter (A–Z)
+                li A lowercase letter (a–z)
+                li A number (0–9)
+                li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
+        .password-error-alert.hidden role="alert" data-behaviour="change-password-error"
+
+      = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
+        = csrf_meta_tags
+        .modal-body
+            .form-field-wrapper
+            label class="form-label is_required required-label" Password
+            = password_field_tag :password, nil, class: 'form-control mb-3', placeholder: 'Enter the Password'
+            label class="form-label is_required required-label" Confirm Password
+            = password_field_tag :password_confirmation, nil, class: 'form-control', placeholder: 'Confirm the Password'
+        .modal-footer
+          = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'

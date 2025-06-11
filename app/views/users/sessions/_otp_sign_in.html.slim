@@ -1,0 +1,20 @@
+- path = used_for == 'sign_in' ? '/validate_credentials' : '/validate_reset_password_otp'
+= form_tag(path, data: { turbo: false }) do
+  .field
+    = hidden_field_tag :email, @email
+  .form-field-wrapper
+    .resend-cta-container
+      label
+        |  OTP 
+      - if used_for == 'sign_in'
+        = link_to "Resend OTP", resend_otp_path(email: @email), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
+      - else
+        = link_to "Resend OTP", send_reset_password_otp_path(email: @email), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
+      - if flash['success'].present?
+        = toast_message(flash['success'].to_s, 'success')
+    = password_field_tag :otp, nil, class: 'form-control', placeholder: 'Enter the OTP'
+  .form-actions
+    - if used_for == 'sign_in'
+      = submit_tag "Log in", class: 'btn-cta auth-btn-cta'
+    - else
+      = submit_tag "Submit", class: 'btn-cta auth-btn-cta'

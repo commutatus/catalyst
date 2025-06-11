@@ -150,6 +150,12 @@
           border-radius: $circle;
         }
       }
+      .change-password-button {
+        @include font($size: $t4-text);
+        &:hover {
+          background-color: $grey-lighter-clr;
+        }
+      }
     }
     .page-options {
       padding: 8px 0;
@@ -167,7 +173,8 @@
       }
     }
     .auth-option {
-      padding: 8px 0;
+      padding: 6px 0;
+      box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       .auth-link {
         background: none;
         border: none;

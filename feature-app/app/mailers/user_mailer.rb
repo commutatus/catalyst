@@ -1,4 +1,5 @@
 class UserMailer < ApplicationMailer
+  
   def send_otp(user)
     otp = user.otp_requests.active.last&.otp
     return unless otp

@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+module Users
+  class PasswordsController < Devise::PasswordsController
+    layout 'cm_session'
+    helper CmAdmin::ViewHelpers
+
+    before_action :validate_reset_password_token
+    skip_before_action :assert_reset_token_passed
+
+    def edit
+      @email = @resource.email
+    end
+
+    def update
+      if params[:password].blank? || params[:password_confirmation].blank?
+        flash[:alert] = 'Password and Confirm Password are required'
+        return redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
+      end
+
+      if @resource.update(password: params[:password],
+                          password_confirmation: params[:password_confirmation],
+                          reset_password_token: nil)
+        flash[:notice] = 'Password set successfully'
+        redirect_to '/users/sign_in'
+      else
+        flash[:alert] = @resource.errors.full_messages.join('<br>')
+        redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
+      end
+    end
+
+    private
+
+    def validate_reset_password_token
+      @resource = User.find_by(reset_password_token: params[:reset_password_token])
+      if params[:reset_password_token].blank? || @resource.blank?
+        flash[:alert] = 'Invalid Password Token'
+        return redirect_to '/users/sign_in'
+      end
+
+      return if @resource.reset_password_sent_at > 2.hours.ago
+
+      flash[:alert] = 'Token expired'
+      redirect_to '/users/sign_in'
+    end
+  end
+end
