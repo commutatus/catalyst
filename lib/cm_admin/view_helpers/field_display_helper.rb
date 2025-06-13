@@ -2,9 +2,9 @@ module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
       ALERT_ICON_CLASSES = {
-        warning: 'triangle-exclamation',
-        danger: 'triangle-exclamation',
-        success: 'circle-check'
+        warning: 'fa fa-triangle-exclamation',
+        danger: 'fa fa-triangle-exclamation',
+        success: 'fa fa-circle-check'
       }.freeze
 
       def show_field(ar_object, field)
@@ -45,7 +45,7 @@ module CmAdmin
 
         return render partial: alert.partial if alert.partial
 
-        icon_class = ALERT_ICON_CLASSES.fetch(alert.type, 'circle-info')
+        icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, 'fa fa-circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
       end
 
