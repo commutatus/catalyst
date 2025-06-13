@@ -407,17 +407,46 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-      if cm_model.ar_model.column_for_attribute(sort_column).type == nil
-        cm_model.ar_model.columns.select{|x| x.type == :jsonb}.each do |jsonb_column|
-          if cm_model.ar_model.store_accessor(jsonb_column.name.to_sym).include?(sort_column.to_sym)
-            records = records.order(Arel.sql("CAST(#{jsonb_column.name}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
-            return records
-          end
-        end
+      jsonb_column = find_jsonb_column(cm_model, sort_column)
+      if jsonb_column.present?
+        return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
       end
-      records.order("#{sort_column} #{sort_direction} NULLS LAST")
+          
+      reflection = find_sortable_association(cm_model, sort_column)
+      if reflection.present?
+        assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
+        records = records.joins(reflection.name)
+        assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
+        jsonb_column = find_jsonb_column(assoc_cm_model, assoc_column)
+        if jsonb_column.present?
+          return records.order(Arel.sql("CAST(#{reflection.table_name}.#{jsonb_column}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
+        end
+    
+        if reflection.macro == :has_many
+          primary_key = cm_model.ar_model.primary_key
+          records = records.distinct("#{cm_model.ar_model.table_name}.#{primary_key}")
+        end
+    
+        return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+      end
+    
+      records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
     end
-
+    
+    def find_jsonb_column(cm_model, sort_column)
+      return unless cm_model.ar_model.column_for_attribute(sort_column).present?
+    
+      cm_model.ar_model.columns.find do |col|
+        col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(sort_column.to_sym)
+      end&.name
+    end
+    
+    def find_sortable_association(cm_model, sort_column)
+      cm_model.ar_model.reflect_on_all_associations.find do |assoc|
+        assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
+      end
+    end
+    
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
