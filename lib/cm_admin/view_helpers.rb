@@ -103,8 +103,9 @@ module CmAdmin
     end
 
     def toast_message(message, toast_type)
+      toast_color = { 'success' => 'text-white bg-success', 'alert' => 'text-white bg-danger' }.fetch(toast_type, '')
       tag.div class: 'cm-toast-container' do
-        tag.div class: "toast #{toast_type == 'alert' ? 'text-white bg-danger' : ''}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
+        tag.div class: "toast #{toast_color}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
           tag.div class: 'd-flex' do
             concat tag.div message.html_safe, class: 'toast-body'
             concat tag.button '', type: 'button', class: "btn-close me-2 m-auto #{toast_type == 'alert' ? 'btn-close-white' : ''}", data: { 'bs-dismiss': 'toast' }, 'aria-label': 'Close'
