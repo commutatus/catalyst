@@ -17,7 +17,7 @@
                                     cm_bc: { model: cm_bc_model, id: cm_bc_id, associated: cm_bc_associated }), class: 'text-reset'
           - else
             - model_name = @model.name.underscore
-            - show_path = @model.current_action.try(:custom?) && @model.current_action.layout_type != 'cm_association_index' ? @model.current_action.path : cm_admin.send("cm_show_#{model_name}_path", params[:id])
+            - show_path = @model.current_action.action_type == :custom && @model.current_action.layout_type != 'cm_association_index' ? @model.current_action.path : cm_admin.send("cm_show_#{model_name}_path", params[:id])
             = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_index_#{model_name}_path"), class: 'text-reset'
             = link_to params[:id]&.titleize.to_s, show_path, class: 'text-reset'
         - rescue => e
