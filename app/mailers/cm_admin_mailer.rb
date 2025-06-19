@@ -19,21 +19,8 @@ class CmAdminMailer < ApplicationMailer
     end
 
     options = { to:, subject: }
-    options[:from] = "#{environment_prefix}#{@from_name}<#{@from_email}>" if @from_email.present?
+    options[:from] = "#{EnvironmentUtilities.environment_abbreviation}#{@from_name}<#{@from_email}>" if @from_email.present?
 
     mail(options)
-  end
-
-  def environment_prefix
-    case Rails.env
-    when 'development'
-      '[DEV] '
-    when 'staging'
-      '[STG] '
-    when 'production'
-      ''
-    else
-      "[#{Rails.env}]"
-    end
   end
 end

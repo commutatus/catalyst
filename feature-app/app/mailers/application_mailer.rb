@@ -1,5 +1,9 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: Rails.configuration.x.project_settings.default_from_email
+  def self.default_from_name
+    "#{EnvironmentUtilities.environment_abbreviation}#{Rails.configuration.x.project_settings.name}"
+  end
+  
+  default from: email_address_with_name(Rails.configuration.x.project_settings.default_from_email, default_from_name)
   layout 'mailer'
 
   def template_model_base
@@ -8,21 +12,6 @@ class ApplicationMailer < ActionMailer::Base
       logo_url: Rails.configuration.x.project_settings.logo_url,
       current_year: Date.today.year.to_s
     }
-  end
-
-  def from_email
-    environment_prefix = case Rails.env
-                         when 'development'
-                           '[DEV] '
-                         when 'staging'
-                           '[STG] '
-                         when 'production'
-                           ''
-                         else
-                           "[#{Rails.env}]"
-                         end
-    postmark_from_email = Rails.configuration.x.project_settings.default_from_email
-    @from_email ||= "#{environment_prefix}#{Rails.configuration.x.project_settings.name}<#{postmark_from_email}>"
   end
 
   def postmark_client

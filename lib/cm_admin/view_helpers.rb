@@ -114,25 +114,11 @@ module CmAdmin
     end
 
     def project_name_with_env
-      return CmAdmin.config.project_name if Rails.env.production?
-      "[#{environment_abbreviation}]#{CmAdmin.config.project_name}"
+      "[#{EnvironmentUtilities.environment_abbreviation}]#{CmAdmin.config.project_name}"
     end
 
     def title_name_with_env
-      "#{environment_abbreviation}#{action_title.presence || CmAdmin.config.project_name}"
-    end
-
-    private
-
-    def environment_abbreviation
-      return '' if Rails.env.production?
-      if Rails.env.development?
-        '[DEV] '
-      elsif Rails.env.staging?
-        '[STG] '
-      else
-        "[#{Rails.env}] "
-      end
+      "#{EnvironmentUtilities.environment_abbreviation}#{action_title.presence || CmAdmin.config.project_name}"
     end
   end
 end
