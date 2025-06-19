@@ -100,7 +100,7 @@ module CmAdmin
                      end
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_to redirect_url, notice: "#{@model.formatted_name} was deleted" }
+          format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
         else
           format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
@@ -113,7 +113,7 @@ module CmAdmin
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), notice: 'Your import is successfully queued.' } if file_import.save!
+        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), flash: { success: 'Your import is successfully queued.' } if file_import.save! }
       end
     end
 
@@ -139,7 +139,7 @@ module CmAdmin
           redirect_url = URI.parse(request.referrer)
           query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
           redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s, notice: "#{action_name} was successful" }
+          format.html { redirect_to redirect_url.to_s, flash: { success: "#{action_name} was successful" } }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
@@ -226,7 +226,7 @@ module CmAdmin
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
-                format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
+                format.html { redirect_to redirect_url, flash: { success: "#{@action.formatted_name} was successful" } }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -325,14 +325,14 @@ module CmAdmin
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          notice = if @current_action&.name == 'new'
+          success = if @current_action&.name == 'new'
                      "#{@model&.formatted_name} was created"
                    elsif @current_action&.name == 'edit'
                      "#{@model&.formatted_name} was updated"
                    else
                      "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
                    end
-          format.html { redirect_to redirect_url, allow_other_host: true, notice: }
+          format.html { redirect_to redirect_url, allow_other_host: true, flash: { success: } }
           name = if @ar_object.respond_to?(:formatted_name)
                    @ar_object.formatted_name
                  elsif @ar_object.respond_to?(:name)
@@ -342,7 +342,7 @@ module CmAdmin
                  end
           format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
-          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
+          format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
             formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
             render json: { message: formatted_error_response }, status: :unprocessable_entity
