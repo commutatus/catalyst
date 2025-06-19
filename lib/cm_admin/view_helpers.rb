@@ -118,7 +118,7 @@ module CmAdmin
       "[#{environment_abbreviation}]#{CmAdmin.config.project_name}"
     end
 
-    def title_name_with_env(action)
+    def title_name_with_env
       page_title = @action.page_title
       "#{environment_abbreviation}#{page_title.presence || project_name_with_env}"
     end
