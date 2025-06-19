@@ -114,11 +114,11 @@ module CmAdmin
     end
 
     def project_name_with_env
-      "#{EnvironmentUtilities.environment_abbreviation}#{CmAdmin.config.project_name}"
+      "#{env_prefix}#{CmAdmin.config.project_name}"
     end
 
     def title_name_with_env
-      "#{EnvironmentUtilities.environment_abbreviation}#{action_title.presence || CmAdmin.config.project_name}"
+      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
     end
   end
 end

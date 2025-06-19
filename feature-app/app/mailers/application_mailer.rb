@@ -1,9 +1,8 @@
 class ApplicationMailer < ActionMailer::Base
-  def self.default_from_name
-    "#{EnvironmentUtilities.environment_abbreviation}#{Rails.configuration.x.project_settings.name}"
-  end
+  include EnvironmentHelper
   
-  default from: email_address_with_name(Rails.configuration.x.project_settings.default_from_email, default_from_name)
+  postmark_from_email = Rails.configuration.x.project_settings.default_from_email
+  default from: "#{env_prefix}#{Rails.configuration.x.project_settings.name}<#{postmark_from_email}>"
   layout 'mailer'
 
   def template_model_base
