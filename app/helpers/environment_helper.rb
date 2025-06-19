@@ -1,4 +1,3 @@
-# app/helpers/environment_helper.rb
 module EnvironmentHelper
     extend self
   
