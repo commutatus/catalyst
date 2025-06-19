@@ -114,7 +114,7 @@ module CmAdmin
     end
 
     def project_name_with_env
-      "[#{EnvironmentUtilities.environment_abbreviation}]#{CmAdmin.config.project_name}"
+      "#{EnvironmentUtilities.environment_abbreviation}#{CmAdmin.config.project_name}"
     end
 
     def title_name_with_env
