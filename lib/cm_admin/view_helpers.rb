@@ -115,16 +115,11 @@ module CmAdmin
     end
 
     def project_name_with_env
-      return CmAdmin.config.project_name if Rails.env.production?
+      "#{env_prefix}#{CmAdmin.config.project_name}"
+    end
 
-      env = if Rails.env.development?
-              'DEV'
-            elsif Rails.env.staging?
-              'STG'
-            else
-              Rails.env
-            end
-      "[#{env}] #{CmAdmin.config.project_name}"
+    def title_name_with_env
+      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
     end
   end
 end
