@@ -70,6 +70,11 @@
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
+          .color-picker {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+          }
         }
       }
     }

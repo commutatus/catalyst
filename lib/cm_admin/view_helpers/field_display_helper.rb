@@ -23,7 +23,7 @@ module CmAdmin
             row.row_fields.map do |field|
               next unless field.display_if.call(ar_object)
 
-              content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col' ) do
+              content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
                 content_tag(:div, class: 'card-info') do
                   concat show_field_label(ar_object, field) if field.label
                   concat value_with_prefix_and_suffix(ar_object, field)
@@ -123,6 +123,14 @@ module CmAdmin
           content_tag :span, class: "status-tag #{tag_class}" do
             ar_object.send(field.field_name).to_s.titleize.upcase
           end
+        when :color_picker
+          color = ar_object.send(field.field_name)
+          return unless color.present?
+
+          content_tag :div, class: 'd-flex' do
+            concat content_tag(:div, '', class: 'color-picker', style: "background-color: #{color}")
+            concat content_tag(:span, " #{color}", class: 'ps-1')
+          end
         when :attachment
           show_attachment_value(ar_object, field)
         when :drawer
@@ -149,10 +157,12 @@ module CmAdmin
           if field.association_type.to_s == 'polymorphic'
             association_name = ar_object.send(field.association_name).class.to_s.underscore
             field_name = find_field_name(field, association_name)
-            link_to ar_object.send(field.association_name).send(field_name), cm_admin.send("cm_show_#{association_name}_path", ar_object.send(field.association_name)), target: '_blank'
-          elsif ['belongs_to', 'has_one'].include? field.association_type.to_s
+            link_to ar_object.send(field.association_name).send(field_name), 
+cm_admin.send("cm_show_#{association_name}_path", ar_object.send(field.association_name)), target: '_blank'
+          elsif %w[belongs_to has_one].include? field.association_type.to_s
             if ar_object.send(field.association_name)
-              link_to ar_object.send(field.association_name).send(field.field_name), cm_admin.send("cm_show_#{field.association_name}_path", ar_object.send(field.association_name)), target: '_blank'
+              link_to ar_object.send(field.association_name).send(field.field_name), 
+cm_admin.send("cm_show_#{field.association_name}_path", ar_object.send(field.association_name)), target: '_blank'
             end
           end
         end
@@ -161,17 +171,19 @@ module CmAdmin
       def attachment_with_preview(attachment, field, custom_class = nil)
         content_tag :a, href: attachment.url, target: '_blank' do
           if attachment.content_type.include?('image')
-            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height, width: field.width, class: "rounded #{custom_class}")
+            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height, width: field.width, 
+class: "rounded #{custom_class}")
           else
-            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50, class: "rounded #{custom_class}")
+            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50, 
+class: "rounded #{custom_class}")
           end
         end
       end
 
       def show_attachment_value(ar_object, field)
-        if ar_object.send(field.field_name).attached?
+        return unless ar_object.send(field.field_name).attached?
           if has_one_image_attached?(ar_object, field)
-            content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do 
+            content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
               ar_object.send(field.field_name).filename.to_s
             end
           elsif has_many_image_attached?(ar_object, field)
@@ -183,7 +195,7 @@ module CmAdmin
               end
             end.join("\n").html_safe
           end
-        end
+        
       end
 
       def find_field_name(field, association_name)
