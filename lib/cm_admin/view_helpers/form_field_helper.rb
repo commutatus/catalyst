@@ -50,6 +50,20 @@ module CmAdmin
                             )
       end
 
+      def cm_color_picker_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        form_obj.text_field cm_field.field_name,
+                            merge_wrapper_options(
+                              {
+                                class: "field-control form-control-color #{additional_class}",
+                                disabled: cm_field.disabled.call(form_obj.object),
+                                value:,
+                                placeholder: cm_field.placeholder,
+                                type: 'color',
+                                data: { cm_id: cm_field.field_name }
+                              }, cm_field.html_attrs
+                            )
+      end
+
       def cm_phone_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
         form_obj.telephone_field cm_field.field_name,
                                  merge_wrapper_options(
