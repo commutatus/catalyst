@@ -8,6 +8,9 @@ html
     = csp_meta_tag
     = stylesheet_link_tag "cm_admin/cm_session", "data-turbo-track": "reload"
     = javascript_importmap_tags
+    = javascript_import_module_tag "cm_admin/application"
+    - if Rails.configuration.x.project_settings.favicon_url.present?
+      link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
   body
     = render 'layouts/shared/gtm_body'
     = yield

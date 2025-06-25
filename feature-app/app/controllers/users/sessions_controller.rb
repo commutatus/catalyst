@@ -47,11 +47,17 @@ module Users
 
     def resend_otp
       user = User.find_by(email: params[:email])
-      user.create_otp_request if user.present?
-      respond_to do |format|
-        flash[:success] = 'OTP is sent successfully'
-        format.html { redirect_to sign_in_with_credentials_path(email: params[:email]) }
+      if user.present?
+        otp_request = user.create_otp_request
+        if otp_request.errors.any?
+          flash[:alert] = otp_request.errors.full_messages.join(', ')
+        else
+          flash[:success] = 'OTP has been resent to your email.'
+        end
+      else
+        flash[:alert] = 'User not found.'
       end
+      redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
     end
 
     def sign_in_with_credentials

@@ -1,5 +1,6 @@
 module CmAdmin
   module ApplicationHelper
+    include EnvironmentHelper
     # Allow if policy is not defined.
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?

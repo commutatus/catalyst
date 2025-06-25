@@ -1,5 +1,7 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: Rails.configuration.x.project_settings.default_from_email
+  include EnvironmentHelper
+  postmark_from_email = Rails.configuration.x.project_settings.default_from_email
+  default from: "#{env_prefix}#{Rails.configuration.x.project_settings.name}<#{postmark_from_email}>"
   layout 'mailer'
 
   def template_model_base
@@ -8,21 +10,6 @@ class ApplicationMailer < ActionMailer::Base
       logo_url: Rails.configuration.x.project_settings.logo_url,
       current_year: Date.today.year.to_s
     }
-  end
-
-  def from_email
-    environment_prefix = case Rails.env
-                         when 'development'
-                           '[DEV] '
-                         when 'staging'
-                           '[STG] '
-                         when 'production'
-                           ''
-                         else
-                           "[#{Rails.env}]"
-                         end
-    postmark_from_email = Rails.configuration.x.project_settings.default_from_email
-    @from_email ||= "#{environment_prefix}#{Rails.configuration.x.project_settings.name}<#{postmark_from_email}>"
   end
 
   def postmark_client

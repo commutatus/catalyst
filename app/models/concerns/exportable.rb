@@ -91,7 +91,7 @@ module Exportable
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
                                          when :datetime || :date
-                                           strip_tags(show_field_value(record, column))
+                                           strip_tags(show_field_value(record, column, for_export: true))
                                          else
                                            record.send(column.export_method).to_s
                                          end
