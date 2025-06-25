@@ -127,9 +127,11 @@ module CmAdmin
           color = ar_object.send(field.field_name)
           return unless color.present?
 
-          content_tag :div, class: 'd-flex' do
-            concat content_tag(:div, '', class: 'color-picker', style: "background-color: #{color}")
-            concat content_tag(:span, " #{color}", class: 'ps-1')
+          content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
+            concat (content_tag :div, '', class: 'color-shade-box' do
+              content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
+            end)
+            concat content_tag(:span, " #{color}")
           end
         when :attachment
           show_attachment_value(ar_object, field)
