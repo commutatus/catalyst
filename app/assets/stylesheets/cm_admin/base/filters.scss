@@ -1,11 +1,18 @@
-@import "../helpers/index.scss";
-
 .cm-filters-v2 {
   padding: 16px 24px;
   background-color: transparent;
   z-index: 1;
+  @media screen and (max-width: 991px) {
+    width: 100%;
+  }
   &__inner {
     @include flex(row, flex-start, center, wrap);
+    gap: 8px;
+    @media screen and (max-width: 991px) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
     .filter-chips-wrapper {
       .filter-chip {
         margin-left: 16px;
@@ -28,8 +35,11 @@
       line-height: 22px;
       margin-left: 32px;
       cursor: pointer;
+      @media screen and (max-width: 991px) {
+        margin-right: 24px;
+      }
       &::before {
-        content: '';
+        content: "";
         position: absolute;
         top: -5px;
         left: -16px;
@@ -39,6 +49,11 @@
       &:hover {
         color: $primary-text-clr;
       }
+    }
+  }
+  &__inner > div {
+    @media screen and (max-width: 991px) {
+      flex-shrink: 0;
     }
   }
 }
@@ -78,7 +93,9 @@
         &:focus {
           border-color: $brand-color !important;
           outline: 0 !important;
-          box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6) !important;
+          box-shadow:
+            inset 0 1px 1px rgba(0, 0, 0, 0.075),
+            0 0 8px rgba(102, 175, 233, 0.6) !important;
         }
       }
 
@@ -95,7 +112,9 @@
             &:focus {
               border-color: $brand-color;
               outline: 0;
-              box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+              box-shadow:
+                inset 0 1px 1px rgba(0, 0, 0, 0.075),
+                0 0 8px rgba(102, 175, 233, 0.6);
             }
             .select2-selection__rendered {
               color: #555555;
@@ -189,6 +208,33 @@
       span {
         margin-right: 5px;
       }
+    }
+  }
+}
+
+//TODO: Fixing the filter search height by overriding. But this needs to be fixed on auth. The auth .form-control class styles causing this issue
+.filter-search {
+  input {
+    height: 31px;
+  }
+}
+
+.sort-button {
+  @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
+  gap: 4px;
+}
+
+.sort-menu {
+  padding: 0;
+  &__top {
+    @extend .p-3, .d-flex, .flex-column, .gap-3;
+  }
+  &__bottom {
+    @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
+    justify-content: center;
+    align-items: center;
+    button {
+      width: 100%;
     }
   }
 }

@@ -23,25 +23,6 @@ module CmAdmin
         end
       end
 
-      def action_description
-        show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        if @model.current_action.page_description
-          title = @model.current_action.page_description
-        elsif show_action.page_description
-          title = show_action.page_description
-        else
-          title = "#{@model.name}"
-          case action_name
-          when 'index'
-            title + " list record"
-          when 'new'
-            title + " new record"
-          when 'edit'
-            title + " edit record"
-          end
-        end
-      end
-
       def page_url(action_name=@action.name, ar_object=nil)
         base_path = CmAdmin::Engine.mount_path + '/' + @model.name.downcase.pluralize
         case action_name
@@ -57,30 +38,123 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        if custom_action.name.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{custom_action.name}?")
-          if custom_action.display_if.call(@ar_object)
-            case custom_action.display_type
-            when :button
-              custom_action_button(custom_action, current_action_name)
-            when :modal
-              custom_modal_button(custom_action)
-            when :page
-              link_to custom_action_title(custom_action), "#{@model.ar_model.table_name}/#{custom_action.path}", class: 'secondary-btn ml-2', method: custom_action.verb
-            end
+        return unless check_custom_action_policy_and_display_if?(custom_action, current_action_name)
+
+        case custom_action.display_type
+        when :icon_only
+          custom_action_icon(custom_action, current_action_name)
+        when :button
+          custom_action_button(custom_action, current_action_name)
+        when :modal, :form_modal
+          custom_modal_button(custom_action)
+        when :page, :form_page
+          path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
+          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: custom_action.verb, target: '_blank'
+        end
+      end
+
+      def custom_action_icon(custom_action, current_action_name)
+        button_to cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path"), method: :post, params: {selected_ids: ''} do
+          content_tag(:span) do
+            content_tag(:i, '', class: custom_action.icon_name)
           end
         end
       end
 
       def custom_action_button(custom_action, current_action_name)
-        if current_action_name == "index"
-          button_to custom_action_title(custom_action), @model.ar_model.table_name + '/' + custom_action.path, class: 'secondary-btn ml-2', method: custom_action.verb
+        if current_action_name == 'index'
+          button_to custom_action_title(custom_action),
+                    "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
-          button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'secondary-btn ml-2', method: custom_action.verb
+          button_to custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb do
+            concat(content_tag(:span) do
+              tag.i class: custom_action.icon_name
+            end)
+            concat content_tag(:span, custom_action_title(custom_action))
+          end
         end
       end
 
       def custom_modal_button(custom_action)
-        link_to custom_action_title(custom_action), '', class: 'secondary-btn ml-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal" }
+        link_to '', class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
+          concat(content_tag(:span) do
+            tag.i class: custom_action.icon_name
+          end)
+          concat content_tag(:span, custom_action_title(custom_action))
+        end
+      end
+
+      def bulk_action_items(bulk_items, current_action_name)
+        content_tag :div, class: 'dropdown' do
+          concat(link_to('Bulk Actions', '#', class: 'dropdown-toggle', role: 'button', id: 'dropdownMenuLink', data: { bs_toggle: 'dropdown' }, aria: { expanded: false }))
+
+          concat(
+            content_tag(:ul, class: 'dropdown-menu', aria: { labelledby: 'dropdownMenuLink' }) do
+              bulk_action_dropdown_items(bulk_items, current_action_name)
+            end
+          )
+        end
+      end
+
+      def bulk_action_dropdown_items(bulk_items, current_action_name)
+        model_name = @associated_model&.name.presence || @model.name
+
+        bulk_items.each do |bulk_action|
+          next unless bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          scoped_model = bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          has_scoped_record = if current_action_name == 'index'
+                                scoped_model.present?
+                              else
+                                scoped_model.find_by(id: ar_object.id).present?
+                              end
+
+          next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
+
+          case bulk_action.display_type
+          when :button
+            bulk_action_button(bulk_action)
+          when :modal
+            bulk_action_modal(bulk_action)
+          when :page
+            bulk_action_page(bulk_action)
+          end
+        end
+      end
+
+      def bulk_action_button(bulk_action)
+        model_name = @associated_model.present? ? @associated_model.name : @model.name
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
+          button_to cm_admin.send("cm_#{bulk_action.name}_#{model_name.underscore}_path"), method: :post, params: { selected_ids: '', associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id }, class: 'bulk-action-button dropdown-item' do
+            concat(content_tag(:div, class: 'bulk-action-icon') do
+              concat(content_tag(:i, '', class: bulk_action.icon_name))
+            end)
+            concat(content_tag(:span, custom_action_title(bulk_action)))
+          end
+        end)
+      end
+
+      def bulk_action_modal(bulk_action)
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
+          link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'dropdown-item' do
+            concat(content_tag(:div, class: 'bulk-action-icon') do
+              concat(content_tag(:i, '', class: bulk_action.icon_name))
+            end)
+            concat(content_tag(:span, bulk_action.display_name))
+          end
+        end)
+      end
+
+      def bulk_action_page(bulk_action)
+        concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
+          link_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
+            concat(content_tag(:div, class: 'bulk-action-icon') do
+              concat(content_tag(:i, '', class: bulk_action.icon_name))
+            end)
+            concat(content_tag(:span, bulk_action.display_name))
+          end
+        end)
       end
 
       def custom_action_title(custom_action)
@@ -93,8 +167,34 @@ module CmAdmin
 
       def user_full_name
         return false unless current_user
+
         return current_user.full_name if defined?(current_user.full_name)
+
         current_user.email.split('@').first
+      end
+
+      def nested_section_title(record, nested_form_field)
+        if nested_form_field.header.present?
+          record.send(nested_form_field.header)
+        else
+          nested_form_field.field_name.to_s.titleize
+        end
+      end
+
+      def check_custom_action_policy_and_display_if?(custom_action, current_action_name, current_model = nil)
+        model_name = current_model&.name.presence || @model.name
+        action_name = "#{custom_action.name}?".to_sym
+        policy_object = policy([:cm_admin, model_name.classify.constantize])
+        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
+
+        policy_scope_class = "CmAdmin::#{model_name}Policy#{custom_action.name.classify}Scope".constantize
+        scoped_model = policy_scope_class.new(Current.user, model_name.constantize).resolve.select(:id)
+
+        if current_action_name == 'index'
+          scoped_model.exists?
+        else
+          scoped_model.where(id: @ar_object.id).exists? && custom_action.display_if.call(@ar_object)
+        end
       end
     end
   end

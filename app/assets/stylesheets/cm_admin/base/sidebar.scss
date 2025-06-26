@@ -1,15 +1,34 @@
-@import "../helpers/index.scss";
-
 .cm-sidebar {
   position: fixed;
   top: 0;
   left: 0;
   width: 225px;
   height: 100%;
-  background-color: #252525;
-  // overflow: hidden;
-  z-index: 3;
-
+  background-color: $sidebar-bg-color;
+  z-index: 6;
+  @media screen and (max-width: 991px) {
+    position: absolute;
+    top: 0;
+    left: -212px;
+    bottom: 0;
+    z-index: 10;
+    transition: left cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
+  }
+  &__toggle {
+    position: absolute;
+    top: 23px;
+    right: -18px;
+    width: 31px;
+    height: 31px;
+    color: $white;
+    background-color: $sidebar-bg-color;
+    border-radius: $radius-4;
+    cursor: pointer;
+    @include flex($justify: center, $align: center);
+    @media screen and (min-width: 991px) {
+      display: none;
+    }
+  }
   &__logo-header {
     display: flex;
     align-items: center;
@@ -51,11 +70,25 @@
     overflow-y: auto;
     .menu-item {
       @include font($size: $t4-text, $color: $ink-lightest-clr);
+      @include flex($align: center);
       padding: 8px 24px;
       transition: all 0.2s linear;
       cursor: pointer;
       .menu-icon {
+        @include flex($justify: center, $align: center);
+        height: 16px;
+        width: 16px;
+        color: $disabled-clr;
         margin-right: 8px;
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+      .menu-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .list-arrow {
         font-size: 10px;
@@ -63,25 +96,41 @@
         vertical-align: text-bottom;
       }
       &:hover {
-        color: $white;
-        background: rgba(255, 255, 255, 0.1);
+        background-color: $sidebar-item-hover-color;
       }
-    }
+      &:focus {
+        outline: 2px solid $brand-color;
+      }
 
-    .menu-sub-list {
-      .menu-sub-item {
-        @include font($size: $t4-text, $color: $ink-lightest-clr);
-        padding: 8px 8px 8px 45px;
-        transition: all 0.2s linear;
-        &:hover {
-          color: $white;
-          background: rgba(255, 255, 255, 0.1);
+      .menu-sub-list {
+        .menu-sub-item {
+          @include font($size: $t4-text, $color: $ink-lightest-clr);
+          padding: 8px 8px 8px 45px;
+          transition: all 0.2s linear;
+          &:hover {
+            color: $white;
+            @include white-rgba($opacity: 0.1);
+          }
         }
       }
     }
+
+    .submenu-item {
+      padding: 8px 24px 8px 46px;
+    }
+
     .menu-link {
       color: inherit;
       text-decoration: none;
+    }
+
+    .selected-item {
+      color: $white;
+    }
+
+    .sidebar-dropdown-svg {
+      padding-left: 8px;
+      height: 12px;
     }
   }
 
@@ -172,8 +221,8 @@
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 32px;
-          height: 32px;
+          width: 22px;
+          height: 22px;
           @include font($size: $t3-text, $color: $white, $weight: 600);
           background-color: $brand-color;
           border-radius: $circle;
@@ -198,6 +247,11 @@
       .auth-option {
         padding: 8px 0;
         .auth-link {
+          background: none;
+          border: none;
+          width: 100%;
+          text-align: left;
+          padding: 0;
           display: block;
           @include font($size: $t4-text, $color: $primary-text-clr);
           line-height: 22px;
@@ -211,5 +265,3 @@
     }
   }
 }
-
-

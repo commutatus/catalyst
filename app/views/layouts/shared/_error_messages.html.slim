@@ -1,0 +1,6 @@
+- if alert.present? || notice.present?
+  #error_explanation[data-turbo-cache="false"]
+    - if alert.present?
+      p.alert.alert-danger = alert
+    - if notice.present?
+      p.notice.alert.alert-warning = notice

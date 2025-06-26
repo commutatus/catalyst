@@ -1,5 +1,3 @@
-@import "../helpers/index.scss";
-
 @function size($size) {
   @return map-get($font-size, $size);
 }
@@ -16,16 +14,15 @@
   border-radius: $radius-4;
   z-index: 1;
   &.table-export-popup {
-    top: 40px;
-    right: 30px;
+    top: -5px;
+    right: 50px;
     width: 156px;
     padding: 8px 0;
-    animation: fadeIn .2s ease-in-out;
     .popup-option {
       padding: 8px 16px;
       @include font($size: $t4-text, $color: $primary-text-clr);
       line-height: 22px;
-      transition: all .2s linear;
+      transition: all 0.2s linear;
       cursor: pointer;
       &:hover {
         background-color: $grey-lighter-clr;
@@ -33,6 +30,14 @@
       span {
         margin-right: 8px;
       }
+    }
+    button {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      text-align: left;
     }
   }
 }

@@ -77,9 +77,8 @@ module CmAdmin
 
       def manage_column_footer(form_obj)
         concat(content_tag(:div, class: 'modal-footer') do
-          concat tag.button 'Close', class: 'gray-border-btn', data: {bs_dismiss: 'modal'}
-          # concat tag.button 'Save', class: 'cta-btn'
-          concat form_obj.submit 'Save', class: 'cta-btn', data: {form_class: "cm_#{form_obj.object.class.name.downcase}_form"}
+          concat tag.button 'Close', class: 'btn-secondary', data: {bs_dismiss: 'modal'}
+          concat form_obj.submit 'Save', class: 'btn-cta', data: {form_class: "cm_#{form_obj.object.class.name.downcase}_form"}
         end)
         return
       end

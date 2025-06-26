@@ -1,15 +1,49 @@
 module CmAdmin
   module ApplicationHelper
-
-    def current_webpacker_instance
-      CmAdmin.webpacker
-    end
-
+    include EnvironmentHelper
     # Allow if policy is not defined.
-    def has_valid_policy(model_name, action_name)
-      return true unless policy([:cm_admin, model_name.classify.constantize]).methods.include?(:"#{action_name}?")
-      policy([:cm_admin, model_name.classify.constantize]).send(:"#{action_name}?")
+    def has_valid_policy(ar_object, action_name)
+      if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
+        policy_object = ar_object.parent_record
+        associated_model = ar_object.associated_model
+
+        policy_instance = "CmAdmin::#{associated_model}Policy".constantize.new(:cm_admin, policy_object)
+
+        return true unless policy_instance.methods.include?(:"#{action_name}?")
+
+        policy_instance.send(:"#{action_name}?")
+      else
+        policy_object = ar_object.instance_of?(OpenStruct) ? @model.name.classify.constantize : ar_object
+
+        return true unless policy([:cm_admin, policy_object]).methods.include?(:"#{action_name}?")
+
+        policy([:cm_admin, policy_object]).send(:"#{action_name}?")
+      end
     end
+
+    def cm_recognize_path(path_helper)
+      http_methods = [:get, :post, :patch, :delete, :put, :options]
+      cm_admin_path = cm_admin.send(path_helper)
+      recognized_path = nil
+      http_methods.each do |method|
+        begin
+          recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
+          return recognized_path if recognized_path.present?
+        rescue ActionController::RoutingError
+          next
+        end
+      end
+    end
+
+    def validate_cm_path_policy(path_helper)
+      recognized_path= cm_recognize_path(path_helper)
+
+      model_name = recognized_path[:controller].split('/').last.singularize.classify
+      action_name = action(recognized_path[:action])
+      @policy_model = CmAdmin::Model.find_by(name: model_name)
+      policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
+    end
+
 
     def action(action_name)
       case action_name.to_sym
@@ -33,8 +67,8 @@ module CmAdmin
     end
 
     def error_header
-      content_tag :div, class: 'info-split' do
-        concat content_tag(:div, "Row number", class: 'info-split__lhs')
+      content_tag :div, class: 'card-info' do
+        concat content_tag(:div, "Row number", class: 'card-info__label')
         concat content_tag(:div, "Error")
       end
     end
@@ -48,8 +82,8 @@ module CmAdmin
     end
 
     def format_error_item(row_item)
-      content_tag :div, class: 'info-split' do
-        concat content_tag(:div, row_item[0], class: 'info-split__lhs')
+      content_tag :div, class: 'info-point' do
+        concat content_tag(:div, row_item[0], class: 'card-info__label')
         concat format_error(row_item[2])
       end
     end
@@ -63,10 +97,25 @@ module CmAdmin
       end
     end
 
-    def is_show_action_available(model)
+    def format_history_values(model, key, value)
+      if value.instance_of?(ActiveSupport::TimeWithZone)
+        local_time(value, "%B %d, %Y, %I:%M %p %Z")
+      elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
+        value.to_s.titleize
+      else
+        value.presence || '-'
+      end
+    end
+
+    def is_show_action_available(model, ar_object)
+
       model &&
       model.available_actions.map(&:name).include?('show') &&
-      has_valid_policy(model.name, 'show')
+      has_valid_policy(ar_object, 'show')
+    end
+
+    def actions_filter(model, ar_object, action_type)
+      model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
   end
 end

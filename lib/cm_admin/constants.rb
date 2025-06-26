@@ -34,7 +34,15 @@ module CmAdmin
     },
     custom_action: {
       verb: :post
+    },
+    custom_action_modal: {
+      verb: :get,
+      path: ':id/custom_action_modal/:action_name'
+    },
+    export: {
+      verb: :post,
+      path: 'export_to_file'
     }
-  }
-  REJECTABLE_FIELDS = %w(id created_at updated_at)
+  }.freeze
+  REJECTABLE_FIELDS = %w[id created_at updated_at].freeze
 end

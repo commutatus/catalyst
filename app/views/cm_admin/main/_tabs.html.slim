@@ -1,11 +1,22 @@
-ul.nav.nav-pills
+ul.tabs
+  - navigation_query = params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present? ? "?cm_bc[id]=#{params.dig(:cm_bc, :id)}&cm_bc[model]=#{params.dig(:cm_bc, :model)}&cm_bc[associated]=#{params.dig(:cm_bc, :associated)}" : ""
   - @model.available_tabs.each do |nav_item|
+    - tab_custom_action = CmAdmin::Models::Action.find_by(@model, name: nav_item.custom_action)
     - if nav_item.display_if.call(@ar_object)
       - if nav_item.custom_action.empty? || (nav_item.custom_action.present? && policy([:cm_admin, @model.name.classify.constantize]).send(:"#{nav_item.custom_action}?"))
         li.nav-item
           - nav_item_action_name = nav_item.custom_action.present? ? nav_item.custom_action : 'show'
-          = link_to tab_display_name(nav_item.nav_item_name), cm_admin.send("#{@ar_object.model_name.singular}_#{nav_item_action_name}_path", @ar_object.id), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}"
-  // current_action_name is defined when action trail is added to that model
-  - if defined?(@ar_object.current_action_name)
+          - if via_xhr
+            = link_to cm_admin.send("cm_#{nav_item_action_name}_#{@ar_object.model_name.singular}_path", @ar_object), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}", target: '_blank'
+          - else
+            = link_to cm_admin.send("cm_#{nav_item_action_name}_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}" do
+              span = tab_display_name(nav_item.nav_item_name)
+              - if nav_item.custom_action.present? && nav_item.show_count
+                - association_name = tab_custom_action&.child_records
+                - if association_name.present? && @ar_object.respond_to?(association_name)
+                  - record_count = number_with_delimiter(@ar_object.send(association_name)&.count.to_i)
+                  span class="ms-2 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
+
+  - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
-      = link_to 'History', cm_admin.send("#{@ar_object.model_name.singular}_history_path", @ar_object.id), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+      = link_to 'History', cm_admin.send("cm_history_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ action_name == 'history' ? 'active' : ''}"

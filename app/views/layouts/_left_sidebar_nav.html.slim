@@ -1,6 +1,9 @@
-.cm-sidebar
+.cm-sidebar data-section='sidebar'
+  .cm-sidebar__toggle data-action='toggle-sidebar'
+    i.fa.fa-bars
+    i.fa.fa-times.hidden
   .cm-sidebar__logo-header
-    = image_tag('/assets/logo.png', alt: 'logo image')
+    = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
 
   .cm-sidebar__quick-search
     span
@@ -14,17 +17,17 @@
 
   - if defined?(user_full_name)
     .sidebar__footer
-      .menu-item
+      .menu-item data-behaviour="toggle-profile-popup"
         .profile-name
-          span.profile-avatar J
-          | #{user_full_name}
-      .profile-popup.hidden
+          span.profile-avatar #{user_full_name.first.titleize}
+          | #{user_full_name.titleize}
+      .profile-popup.hidden data-behaviour="profile-popup"
         .profile-info
           .profile-info__left
             p.name-text = user_full_name
             p.email-text = current_user.email
-          .profile-info__right
+          .profile-info__right #{user_full_name.first.titleize}
         .auth-option
-          = link_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo_method: :delete }
+          = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
             | Logout
 = render 'layouts/quick_links'
