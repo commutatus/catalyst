@@ -122,7 +122,8 @@ module CmAdmin
                               target_action: target_action&.name,
                               target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                               ajax_url:,
-                              cm_id: cm_field.field_name
+                              cm_id: cm_field.field_name,
+                              cm_helper_method: cm_field.helper_method&.to_s
                             }
                           }, cm_field.html_attrs
                         )
@@ -141,7 +142,8 @@ module CmAdmin
                          field_type: 'linked-field',
                          target_action: target_action&.name,
                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
-                         cm_id: cm_field.field_name
+                         cm_id: cm_field.field_name,
+                         cm_helper_method: cm_field.helper_method&.to_s
                        }
                      }, cm_field.html_attrs
                    )
@@ -155,7 +157,7 @@ module CmAdmin
                           {
                             class: "field-control #{additional_class} select-2",
                             disabled: cm_field.disabled.call(form_obj.object), multiple: true,
-                            data: { cm_id: cm_field.field_name }
+                            data: { cm_id: cm_field.field_name, cm_helper_method: cm_field.helper_method&.to_s }
                           }, cm_field.html_attrs
                         )
       end
