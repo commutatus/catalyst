@@ -236,7 +236,7 @@ module CmAdmin
                   format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  error_text = @action.error_message.call(@ar_object, error_messages).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
+                  error_text = @action.error_message.call(@ar_object, response_object.errors.full_messages).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
                   format.html { redirect_to request.referrer, alert: error_text }
                 end
               end
