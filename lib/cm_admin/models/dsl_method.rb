@@ -313,7 +313,7 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', group_name: nil, &block)
+                        icon_name: 'fa fa-th-large', group_name: nil, success_message: ->(_){ nil }, error_message: ->(_){ nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -321,7 +321,8 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:, &block
+          model_name: self.name, url_params:, group_name:,
+          success_message:, error_message:, &block
         )
 
         if %i[form_page form_modal].include?(display_type)
