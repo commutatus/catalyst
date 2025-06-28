@@ -32,7 +32,6 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'caxlsx_rails'
   spec.add_runtime_dependency 'cocoon', '~> 1.2.15'
   spec.add_runtime_dependency 'csv', '>= 3.3.0'
-  spec.add_runtime_dependency 'csv-importer', '>= 0.8.2'
   spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
@@ -42,5 +41,6 @@ Gem::Specification.new do |spec|
     spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
     spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
     spec.add_dependency 'importmap-rails'
+    spec.add_runtime_dependency 'csv-importer', '>= 0.8.2'
   end
 end
