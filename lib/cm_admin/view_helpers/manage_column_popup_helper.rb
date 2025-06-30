@@ -48,7 +48,7 @@ module CmAdmin
       end
 
       def manage_column_body_list(column_name, form_obj, managed_column, index, input_name_attr)
-        tag.div class: "column-item #{index == 0 ? 'disabled-item' : ''}" do
+        tag.div class: "column-item #{index == 0 && input_name_attr == 'enabled_columns' ? 'disabled-item' : ''}" do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
             concat manage_column_dragger(column_name.field_name, index)
             concat manage_column_item_name(column_name)
@@ -66,7 +66,7 @@ module CmAdmin
 
       def manage_column_item_name(column_name)
         tag.div class: 'column-name' do
-          tag.p column_name.field_name.to_s.gsub('/', '_').humanize
+          tag.p column_name.header.titleize
         end
       end
 

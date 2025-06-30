@@ -57,7 +57,7 @@ document.getElementById('manage-column-search').addEventListener('input', functi
   const items = wrapper.querySelectorAll('.column-item');
 
   items.forEach(item => {
-    const nameDiv = item.querySelector('.column-item__name');
+    const nameDiv = item.querySelector('.column-name');
     const nameText = nameDiv.textContent.toLowerCase();
 
     if (nameText.includes(searchText) || searchText === '') {

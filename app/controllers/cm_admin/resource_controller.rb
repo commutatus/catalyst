@@ -127,7 +127,11 @@ module CmAdmin
     end
 
     def manage_column
-      managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params[:managed_column][:table_name], associated_table_name: params.dig(:managed_column, :associated_table_name)).first_or_initialize
+      if params.dig(:managed_column, :associated_table_name).present?
+        managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params.dig(:managed_column, :associated_table_name).presence, associated_table_name: params[:managed_column][:table_name]).first_or_initialize
+      else
+        managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params[:managed_column][:table_name]).first_or_initialize
+      end
       managed_column.enabled_columns = params[:managed_column][:enabled_columns] if params.dig(:managed_column, :enabled_columns).present?
       managed_column.hidden_columns = params[:managed_column][:hidden_columns] if params.dig(:managed_column, :hidden_columns).present?
       managed_column.hidden_columns = managed_column.hidden_columns - managed_column.enabled_columns if managed_column.hidden_columns.present? && managed_column.enabled_columns.present?
@@ -144,18 +148,20 @@ module CmAdmin
     def set_user_managed_columns(table_name)
       if @associated_model.present?
         @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name, associated_table_name: @model.ar_model.table_name).first
+        @available_fields = @associated_model.available_fields[:index]
       else
-        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name).first
+        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name, associated_table_name: nil).first
+        @available_fields = @model.available_fields[:index]
       end
       if @managed_column.present? && (@managed_column.enabled_columns.present? || @managed_column.hidden_columns.present?)
         @selected_columns = @managed_column.enabled_columns.map { |column_name|
-          @model.available_fields[:index].select { |field| field.field_name.to_s == column_name }
+          @available_fields.select { |field| field.field_name.to_s == column_name }
         }.flatten
         @hidden_columns = @managed_column.hidden_columns.map { |column_name|
-          @model.available_fields[:index].select { |field| field.field_name.to_s == column_name }
+          @available_fields.select { |field| field.field_name.to_s == column_name }
         }.flatten
       else
-        @selected_columns = @model.available_fields[:index]
+        @selected_columns = @available_fields
         @hidden_columns = []
       end
       Pagy::VARS[:items] = @managed_column&.records_per_page || DEFAULT_PER_PAGE

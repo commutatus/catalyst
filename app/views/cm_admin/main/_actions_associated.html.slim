@@ -10,11 +10,9 @@
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&referrer=#{request.path}"
           button.btn-secondary Add
-    button.secondary-btn.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       span
-        i.fa.fa-columns.bolder
-      span
-        i.fa.fa-angle-down
+        i.fa-solid.fa-sliders-simple
     - if @associated_model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
 

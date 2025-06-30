@@ -11,7 +11,7 @@
           th.check-box-space
             span
               input.cm-checkbox type="checkbox" data-behaviour="bulk-action-select-all"
-        - @model.available_fields[@action.name.to_sym].each do |column|
+        - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
             th = column.header
         th data-field-type='action-cell-th'
@@ -22,7 +22,7 @@
             td.check-box-space
               span
                 input.cm-checkbox type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
-          - @model.available_fields[@action.name.to_sym].each_with_index do |column, index|
+          - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
               td class="text-ellipsis"
                 span class="#{column.field_type.to_s} #{column.cm_css_class} "
