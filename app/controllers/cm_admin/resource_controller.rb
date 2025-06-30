@@ -147,7 +147,7 @@ module CmAdmin
 
     def set_user_index_preferences(table_name)
       if @associated_model.present?
-        @index_preference = IndexPreference.find_by(user_id: Current.user.id, table_name: table_name, associated_table_name: @model.ar_model.table_name)
+        @index_preference = IndexPreference.find_by(user_id: Current.user.id, table_name: @model.ar_model.table_name, associated_table_name: @associated_model.ar_model.table_name)
         @available_fields = @associated_model.available_fields[:index]
       else
         @index_preference = IndexPreference.find_by(user_id: Current.user.id, table_name: table_name, associated_table_name: nil)

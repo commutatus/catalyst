@@ -25,8 +25,8 @@ module CmAdmin
 
       def index_preference_body(klass)
         form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form" } ) do |form_obj|
-          concat form_obj.hidden_field :table_name, value: @model.ar_model.table_name
-          concat form_obj.hidden_field :associated_table_name, value: @associated_model&.ar_model&.table_name
+          concat form_obj.hidden_field :table_name, value: @associated_model.present? ? @associated_model&.ar_model&.table_name : @model.ar_model.table_name
+          concat form_obj.hidden_field :associated_table_name, value: @associated_model.present? ? @model.ar_model.table_name : nil
           concat body_detail(form_obj, klass)
           concat index_preference_footer(form_obj)
         end
