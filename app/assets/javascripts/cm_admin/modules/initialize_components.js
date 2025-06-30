@@ -42,7 +42,7 @@ export function initializeComponents(select2Parent = null) {
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
   });
-  var el = document.getElementsByClassName("selected-columns-list");
+  var el = document.getElementsByClassName("visible-columns-list");
   if (el[0]) {
     Sortable.create(el[0], {
       handle: ".dragger",

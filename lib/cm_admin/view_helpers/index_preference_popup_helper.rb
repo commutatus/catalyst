@@ -73,7 +73,7 @@ module CmAdmin
       def index_preference_item_pointer(column_name, form_obj, index_preference, input_name_attr)
         tag.div class: "column-item__action form-check form-switch #{'pointer' if column_name.field_name != :id}" do
           concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "index_preference[#{input_name_attr}][]" }, column_name.field_name, nil
-          concat form_obj.check_box 'index_preferences', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column_name.field_name, nil
+          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column_name.field_name, nil
         end
       end
 
@@ -97,11 +97,11 @@ module CmAdmin
       end
 
       def selected_columns(form_obj, index_preference)
-        concat (tag.div class: 'selected-columns-wrapper columns-list-wrapper' do
+        concat (tag.div class: 'visible-columns-wrapper columns-list-wrapper' do
           concat (tag.div class: 'list-heading' do
             'Shown'
           end)
-          concat (tag.div class: 'selected-columns-list' do
+          concat (tag.div class: 'visible-columns-list' do
             @selected_columns.each_with_index do |column_name, index|
               concat index_preference_body_list(column_name, form_obj, index_preference, index, 'visible_columns')
             end

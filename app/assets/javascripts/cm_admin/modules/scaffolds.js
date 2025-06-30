@@ -102,7 +102,7 @@ document.addEventListener("turbo:load", function () {
       });
     }
   }
-  var el = document.getElementsByClassName("selected-columns-list");
+  var el = document.getElementsByClassName("visible-columns-list");
   if (el[0]) {
     console.log("Initializing sortable columns list");
     Sortable.create(el[0], {

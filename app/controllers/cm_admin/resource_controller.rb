@@ -130,7 +130,7 @@ module CmAdmin
       if params.dig(:index_preference, :associated_table_name).present?
         index_preference = IndexPreference.where(user_id: Current.user.id, table_name: params.dig(:index_preference, :associated_table_name).presence, associated_table_name: params[:index_preference][:table_name]).first_or_initialize
       else
-        index_preference = IndexPreference.where(user_id: Current.user.id, table_name: params[:index_preference][:table_name]).first_or_initialize
+        index_preference = IndexPreference.where(user_id: Current.user.id, table_name: params[:index_preference][:table_name], associated_table_name: nil).first_or_initialize
       end
       index_preference.visible_columns = params[:index_preference][:visible_columns] if params.dig(:index_preference, :visible_columns).present?
       index_preference.hidden_columns = params[:index_preference][:hidden_columns] if params.dig(:index_preference, :hidden_columns).present?
@@ -138,19 +138,19 @@ module CmAdmin
       index_preference.records_per_page = params[:index_preference][:per_page].to_i if params.dig(:index_preference, :per_page).present?
       respond_to do |format|
         if index_preference.save!
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{index_preference.table_name.singularize}_path"), notice: 'Your setting is successfully saved.' }
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{index_preference.table_name.singularize}_path"), notice: 'Your preferences have been saved!' }
         else
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{index_preference.table_name.singularize}_path"), alert: 'Your setting is not saved.' }
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{index_preference.table_name.singularize}_path"), alert: 'Your preferences is not saved.' }
         end
       end
     end
 
     def set_user_index_preferences(table_name)
       if @associated_model.present?
-        @index_preference = IndexPreference.where(user_id: Current.user.id, table_name: table_name, associated_table_name: @model.ar_model.table_name).first
+        @index_preference = IndexPreference.find_by(user_id: Current.user.id, table_name: table_name, associated_table_name: @model.ar_model.table_name)
         @available_fields = @associated_model.available_fields[:index]
       else
-        @index_preference = IndexPreference.where(user_id: Current.user.id, table_name: table_name, associated_table_name: nil).first
+        @index_preference = IndexPreference.find_by(user_id: Current.user.id, table_name: table_name, associated_table_name: nil)
         @available_fields = @model.available_fields[:index]
       end
       if @index_preference.present? && (@index_preference.visible_columns.present? || @index_preference.hidden_columns.present?)

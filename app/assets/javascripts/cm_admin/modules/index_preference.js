@@ -1,19 +1,24 @@
 $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e) {
   const columnItem = $(this).closest(".column-item");
-  const checkbox = columnItem.find("input[type='checkbox']");
 
   if ($(this).is(":checked")) {
-    console.log("checked");
-    columnItem.appendTo(".selected-columns-list");
-    if (checkbox.attr("name") === "index_preference[hidden_columns][]") {
-      checkbox.attr("name", "index_preference[visible_columns][]");
-    }
+    const visibleselectedColumnsList = $(".visible-columns-list");
+    columnItem.appendTo(visibleselectedColumnsList);
+    visibleselectedColumnsList.find(".column-item input[type='checkbox']").each(function() {
+      const name = $(this).attr("name");
+      if (name === "index_preference[hidden_columns][]") {
+        $(this).attr("name", "index_preference[visible_columns][]");
+      }
+    });
   } else {
-    console.log("unchecked");
-    columnItem.prependTo(".hidden-columns-list");
-    if (checkbox.attr("name") === "index_preference[visible_columns][]") {
-      checkbox.attr("name", "index_preference[hidden_columns][]");
-    }
+    const hiddenColumnsList = $(".hidden-columns-list");
+    columnItem.prependTo(hiddenColumnsList);
+    hiddenColumnsList.find(".column-item input[type='checkbox']").each(function() {
+      const name = $(this).attr("name");
+      if (name === "index_preference[visible_columns][]") {
+        $(this).attr("name", "index_preference[hidden_columns][]");
+      }
+    });
   }
 
   // Toggle visibility of hidden column wrapper
