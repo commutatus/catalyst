@@ -1,26 +1,26 @@
 $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e) {
+  const columnItem = $(this).closest(".column-item");
+  const checkbox = columnItem.find("input[type='checkbox']");
+
   if ($(this).is(":checked")) {
-    const columnItem = $(this).closest(".column-item");
-    const selectedColumnsList = $(".selected-columns-list");
-    columnItem.clone().appendTo(selectedColumnsList);
-    columnItem.remove();
-    selectedColumnsList.find(".column-item input[type='checkbox']").each(function() {
-      const name = $(this).attr("name");
-      if (name === "managed_column[hidden_columns][]") {
-        $(this).attr("name", "managed_column[enabled_columns][]");
-      }
-    });
+    console.log("checked");
+    columnItem.appendTo(".selected-columns-list");
+    if (checkbox.attr("name") === "managed_column[hidden_columns][]") {
+      checkbox.attr("name", "managed_column[enabled_columns][]");
+    }
   } else {
-    const columnItem = $(this).closest(".column-item");
-    const hiddenColumnsList = $(".hidden-columns-list");
-    columnItem.clone().prependTo(hiddenColumnsList);
-    columnItem.remove();
-    hiddenColumnsList.find(".column-item input[type='checkbox']").each(function() {
-      const name = $(this).attr("name");
-      if (name === "managed_column[enabled_columns][]") {
-        $(this).attr("name", "managed_column[hidden_columns][]");
-      }
-    });
+    console.log("unchecked");
+    columnItem.prependTo(".hidden-columns-list");
+    if (checkbox.attr("name") === "managed_column[enabled_columns][]") {
+      checkbox.attr("name", "managed_column[hidden_columns][]");
+    }
+  }
+
+  // Toggle visibility of hidden column wrapper
+  if ($(".hidden-columns-list .column-item").length > 0) {
+    $(".hidden-columns-wrapper").removeClass('hidden');
+  } else {
+    $(".hidden-columns-wrapper").addClass('hidden');
   }
 });
 
@@ -41,6 +41,7 @@ $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
       //get current URL and replace the query parameter for per_page
       const url = new URL(window.location.href);
       url.searchParams.set("page", 1);
+      url.searchParams.set("per_page", perPage);
       window.location.href = url
     },
     error: function (xhr, status, error) {

@@ -29,6 +29,7 @@ module CmAdmin
       def manage_column_body(klass)
         form_for(ManagedColumn.new, url: cm_admin.send("cm_manage_column_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form" } ) do |form_obj|
           concat form_obj.hidden_field :table_name, value: @model.ar_model.table_name
+          concat form_obj.hidden_field :associated_table_name, value: @associated_model&.ar_model&.table_name
           concat body_detail(form_obj, klass)
           concat manage_column_footer(form_obj)
         end
@@ -108,7 +109,7 @@ module CmAdmin
       end
 
       def unselected_columns(form_obj, managed_column)
-        concat (tag.div class: 'hidden-columns-wrapper' do
+        concat (tag.div class: "hidden-columns-wrapper #{@hidden_columns.empty? ? 'hidden' : ''}" do
           concat (tag.div class: 'section-heading' do
             'Hidden'
           end)

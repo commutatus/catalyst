@@ -127,7 +127,7 @@ module CmAdmin
     end
 
     def manage_column
-      managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params[:managed_column][:table_name]).first_or_initialize
+      managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params[:managed_column][:table_name], associated_table_name: params.dig(:managed_column, :associated_table_name)).first_or_initialize
       managed_column.enabled_columns = params[:managed_column][:enabled_columns] if params.dig(:managed_column, :enabled_columns).present?
       managed_column.hidden_columns = params[:managed_column][:hidden_columns] if params.dig(:managed_column, :hidden_columns).present?
       managed_column.hidden_columns = managed_column.hidden_columns - managed_column.enabled_columns if managed_column.hidden_columns.present? && managed_column.enabled_columns.present?
@@ -143,7 +143,7 @@ module CmAdmin
 
     def set_user_managed_columns(table_name)
       if @associated_model.present?
-        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: table_name).first
+        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name, associated_table_name: @model.ar_model.table_name).first
       else
         @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name).first
       end
