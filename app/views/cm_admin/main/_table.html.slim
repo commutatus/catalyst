@@ -7,13 +7,10 @@
           i.fa.fa-table
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
-  button.secondary-btn.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
-    span
-      i.fa.fa-columns.bolder
-    span
-      i.fa.fa-angle-down
-  - if @model.sort_columns.present?
-    = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
+      i.fa-solid.fa-sliders-simple
+    - if @model.sort_columns.present?
+      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - if flash[:bulk_action_success].present?
   .alert.alert-success.me-4 role="success"
@@ -58,9 +55,9 @@
           - if @model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object }
   .pagination-bar
-    .per-page-dropdown
-      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @managed_column&.records_per_page || DEFAULT_PER_PAGE), class: 'form-select', data: { behaviour: 'cm-per-page', table_name: @model.ar_model.table_name }
-    p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
+    .pagination-content
+      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @managed_column&.records_per_page || DEFAULT_PER_PAGE), class: 'per-page-dropdown', data: { behaviour: 'cm-per-page', table_name: @model.ar_model.table_name }
+      p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 
 = export_modal(@model)

@@ -4,8 +4,8 @@ module CmAdmin
       include FormFieldHelper
 
       def manage_column_pop_up(klass)
-        tag.div class: 'modal fade form-modal table-column-modal', id: 'columnActionModal', role: 'dialog' do
-          tag.div class: 'modal-dialog', role: 'document' do
+        tag.div class: 'modal fade form-modal manage-column-modal', id: 'columnActionModal', role: 'dialog' do
+          tag.div class: 'modal-dialog modal-dialog-scrollable', role: 'document' do
             tag.div class: 'modal-content' do
               tag.div do
                 concat manage_column_header
@@ -17,13 +17,10 @@ module CmAdmin
       end
 
       def manage_column_header
-        concat(content_tag(:div, class: 'modal-header') do
-          concat(content_tag(:button, class: 'close', data: {bs_dismiss: 'modal'}) do
-            tag.span 'X'
-          end)
-          concat tag.h5 'Manage columns', class: 'modal-title'
-        end)
-        return
+        tag.div class: 'modal-header' do
+          concat tag.h5 'Manage columns', class: 'modal-title fw-medium'
+          concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
+        end
       end
 
       def manage_column_body(klass)
@@ -36,7 +33,7 @@ module CmAdmin
 
       def body_detail(form_obj, klass)
         tag.div class: 'modal-body' do
-          tag.div class: 'columns-list options-wrapper px-1 pt-2' do
+          tag.div class: 'manage-columns-content options-wrapper' do
             if @associated_model.present?
               managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: @model.ar_model.table_name).first
             else
@@ -50,9 +47,11 @@ module CmAdmin
       end
 
       def manage_column_body_list(column_name, form_obj, managed_column, index, input_name_attr)
-        tag.div class: 'column-item' do
-          concat manage_column_dragger(column_name.field_name, index)
-          concat manage_column_item_name(column_name)
+        tag.div class: "column-item #{index == 0 ? 'disabled-item' : ''}" do
+          concat(content_tag(:div, class: 'column-item__drag-and-name') do
+            concat manage_column_dragger(column_name.field_name, index)
+            concat manage_column_item_name(column_name)
+          end)
           concat manage_column_item_pointer(column_name, form_obj, managed_column, input_name_attr)
         end
       end
@@ -60,12 +59,12 @@ module CmAdmin
       def manage_column_dragger(default_column_name, index)
         return if default_column_name == :id
         tag.div class: "#{index == 0 ? 'fixed' : 'dragger'} dragger-bar" do
-          tag.i class: 'fa fa-bars bolder'
+          tag.i class: 'fa-solid fa-grip-dots-vertical'
         end
       end
 
       def manage_column_item_name(column_name)
-        tag.div class: 'column-item__name' do
+        tag.div class: 'column-name' do
           tag.p column_name.field_name.to_s.gsub('/', '_').humanize
         end
       end
@@ -87,16 +86,18 @@ module CmAdmin
 
       def search_columns(form_obj)
         concat (tag.div class: 'search-input-wrapper' do
-          concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', id: 'manage-column-search'
-          concat (tag.div class: 'search-icon' do
-            tag.i class: 'fa fa-search'
-          end) 
+          concat(content_tag(:div, class: 'input-group input-group-sm') do
+            concat(content_tag(:span, class: 'input-group-text') do
+              tag.i class: 'fa fa-search'
+            end)
+            concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', id: 'manage-column-search'
+          end)
         end)
       end
 
       def selected_columns(form_obj, managed_column)
-        concat (tag.div class: 'selected-columns-wrapper' do
-          concat (tag.div class: 'section-heading' do
+        concat (tag.div class: 'selected-columns-wrapper columns-list-wrapper' do
+          concat (tag.div class: 'list-heading' do
             'Shown'
           end)
           concat (tag.div class: 'selected-columns-list' do
@@ -108,8 +109,8 @@ module CmAdmin
       end
 
       def unselected_columns(form_obj, managed_column)
-        concat (tag.div class: 'hidden-columns-wrapper' do
-          concat (tag.div class: 'section-heading' do
+        concat (tag.div class: 'hidden-columns-wrapper columns-list-wrapper' do
+          concat (tag.div class: 'list-heading' do
             'Hidden'
           end)
           concat (tag.div class: 'hidden-columns-list' do
