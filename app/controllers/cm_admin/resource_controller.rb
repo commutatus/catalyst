@@ -507,9 +507,23 @@ module CmAdmin
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
       @model.additional_permitted_fields.each do |permitted_field|
-        next unless permitted_field.is_a?(Array) && permitted_field["#{nested_table_field.field_name}_attributes".to_sym].present?
-
-        column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
+        if permitted_field.is_a?(Hash)
+          nested_field_key = "#{nested_table_field.field_name}_attributes"
+          if permitted_field.key?(nested_field_key) || permitted_field.key?(nested_field_key.to_sym)
+            attrs = permitted_field[nested_field_key] || permitted_field[nested_field_key.to_sym]
+            if attrs.is_a?(Array)
+              attrs.each do |attr_item|
+                if attr_item.is_a?(Hash)
+                  attr_item.each do |key, value|
+                    column_names << { key => [] } if value.is_a?(Array)
+                  end
+                elsif attr_item.is_a?(Symbol)
+                  column_names << attr_item
+                end
+              end
+            end
+          end
+        end
       end
       Hash[
         "#{association_name}_attributes",
