@@ -27,8 +27,8 @@ module CmAdmin
       end
 
       def manage_column_body(klass)
-        form_for(ManagedColumn.new, url: cm_admin.send("#{@model.name.underscore}_manage_column_path"), method: :post, html: { class: "managed-column-form" } ) do |form_obj|
-          concat form_obj.hidden_field :table_name, value: @model.name.underscore
+        form_for(ManagedColumn.new, url: cm_admin.send("cm_manage_column_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form" } ) do |form_obj|
+          concat form_obj.hidden_field :table_name, value: @model.ar_model.table_name
           concat body_detail(form_obj, klass)
           concat manage_column_footer(form_obj)
         end
@@ -36,26 +36,30 @@ module CmAdmin
 
       def body_detail(form_obj, klass)
         tag.div class: 'modal-body' do
-          tag.div class: 'columns-list' do
-            managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @model.name.underscore).first
-            @ordered_columns.each do |column_name|
-              concat manage_column_body_list(column_name, form_obj, managed_column)
+          tag.div class: 'columns-list options-wrapper px-1 pt-2' do
+            if @associated_model.present?
+              managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: @model.ar_model.table_name).first
+            else
+              managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @model.ar_model.table_name).first
             end
+            search_columns(form_obj)
+            selected_columns(form_obj, managed_column)
+            unselected_columns(form_obj, managed_column)
           end
         end
       end
 
-      def manage_column_body_list(column_name, form_obj, managed_column)
+      def manage_column_body_list(column_name, form_obj, managed_column, index, input_name_attr)
         tag.div class: 'column-item' do
-          concat manage_column_dragger(column_name.field_name)
+          concat manage_column_dragger(column_name.field_name, index)
           concat manage_column_item_name(column_name)
-          concat manage_column_item_pointer(column_name, form_obj, managed_column)
+          concat manage_column_item_pointer(column_name, form_obj, managed_column, input_name_attr)
         end
       end
 
-      def manage_column_dragger(default_column_name)
+      def manage_column_dragger(default_column_name, index)
         return if default_column_name == :id
-        tag.div class: 'dragger' do
+        tag.div class: "#{index == 0 ? 'fixed' : 'dragger'} dragger-bar" do
           tag.i class: 'fa fa-bars bolder'
         end
       end
@@ -66,12 +70,10 @@ module CmAdmin
         end
       end
 
-      def manage_column_item_pointer(column_name, form_obj, managed_column)
-        tag.div class: "column-item__action #{'pointer' if column_name.field_name != :id}" do
-          column_hash = managed_column&.arranged_columns&.dig('column_list')&.select{ |hash| hash['column_name'] == column_name.field_name.to_s }&.first
-          concat form_obj.check_box 'sorted_columns', { class: 'normal-input cm-checkbox hidden', multiple: true, checked: true }, column_name.field_name, nil
-          concat form_obj.check_box 'enabled_columns', { class: 'normal-input cm-checkbox', multiple: true, checked: column_hash&.dig('is_enabled') }, column_name.field_name, nil
-          # tag.i class: "fa #{column_name.field_name == :id ? 'fa-lock' : 'fa-times-circle'} bolder"
+      def manage_column_item_pointer(column_name, form_obj, managed_column, input_name_attr)
+        tag.div class: "column-item__action form-check form-switch #{'pointer' if column_name.field_name != :id}" do
+          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "managed_column[#{input_name_attr}][]" }, column_name.field_name, nil
+          concat form_obj.check_box 'managed_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'enabled_columns'), data: { behaviour: 'manage-column-checkbox' } }, column_name.field_name, nil
         end
       end
 
@@ -81,6 +83,41 @@ module CmAdmin
           concat form_obj.submit 'Save', class: 'btn-cta', data: {form_class: "cm_#{form_obj.object.class.name.downcase}_form"}
         end)
         return
+      end
+
+      def search_columns(form_obj)
+        concat (tag.div class: 'search-input-wrapper' do
+          concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', id: 'manage-column-search'
+          concat (tag.div class: 'search-icon' do
+            tag.i class: 'fa fa-search'
+          end) 
+        end)
+      end
+
+      def selected_columns(form_obj, managed_column)
+        concat (tag.div class: 'selected-columns-wrapper' do
+          concat (tag.div class: 'section-heading' do
+            'Shown'
+          end)
+          concat (tag.div class: 'selected-columns-list' do
+            @selected_columns.each_with_index do |column_name, index|
+              concat manage_column_body_list(column_name, form_obj, managed_column, index, 'enabled_columns')
+            end
+          end)
+        end)
+      end
+
+      def unselected_columns(form_obj, managed_column)
+        concat (tag.div class: 'hidden-columns-wrapper' do
+          concat (tag.div class: 'section-heading' do
+            'Hidden'
+          end)
+          concat (tag.div class: 'hidden-columns-list' do
+            @hidden_columns.each_with_index do |column_name, index|
+              concat manage_column_body_list(column_name, form_obj, managed_column, index, 'hidden_columns')
+            end
+          end)
+        end)
       end
     end
   end

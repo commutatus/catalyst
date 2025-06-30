@@ -58,6 +58,8 @@
           - if @model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object }
   .pagination-bar
+    .per-page-dropdown
+      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @managed_column&.records_per_page || DEFAULT_PER_PAGE), class: 'form-select', data: { behaviour: 'cm-per-page', table_name: @model.ar_model.table_name }
     p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 

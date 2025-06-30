@@ -16,23 +16,12 @@ module CmAdmin
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
+      set_user_managed_columns(@model.ar_model.table_name) if @model.ar_model.table_name.present?
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
-      managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @model.name.underscore).first
-      if managed_column.present? && managed_column.arranged_columns&.dig('column_list')&.map { |column_hash| column_hash['is_enabled'] }.include?(true)
-        @selected_columns = managed_column.arranged_columns.dig('column_list').map { |column_hash|
-          @model.available_fields[:index].select { |field| field.field_name.to_s == column_hash['column_name'] && column_hash['is_enabled']  }
-        }.flatten
-        @ordered_columns = managed_column.arranged_columns.dig('column_list').map { |column_hash|
-          @model.available_fields[:index].select { |field| field.field_name.to_s == column_hash['column_name']}
-        }.flatten
-      else
-        @selected_columns = @model.available_fields[:index]
-        @ordered_columns = @model.available_fields[:index]
-      end
       # resource_identifier
       respond_to do |format|
         if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
@@ -139,25 +128,39 @@ module CmAdmin
 
     def manage_column
       managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: params[:managed_column][:table_name]).first_or_initialize
-      sorted_columns_arr = []
-      params[:managed_column][:sorted_columns].each do |column_name|
-        sorted_columns_arr << {
-          column_name: column_name,
-          is_enabled: params[:managed_column][:enabled_columns]&.include?(column_name)
-        }
-      end
-      managed_column.arranged_columns = {
-        column_list: sorted_columns_arr
-      }
+      managed_column.enabled_columns = params[:managed_column][:enabled_columns] if params.dig(:managed_column, :enabled_columns).present?
+      managed_column.hidden_columns = params[:managed_column][:hidden_columns] if params.dig(:managed_column, :hidden_columns).present?
+      managed_column.hidden_columns = managed_column.hidden_columns - managed_column.enabled_columns if managed_column.hidden_columns.present? && managed_column.enabled_columns.present?
+      managed_column.records_per_page = params[:managed_column][:per_page].to_i if params.dig(:managed_column, :per_page).present?
       respond_to do |format|
         if managed_column.save!
-          format.html { redirect_back fallback_location: cm_admin.send("#{managed_column.table_name}_index_path"), notice: 'Your setting is successfully saved.' }
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{managed_column.table_name.singularize}_path"), notice: 'Your setting is successfully saved.' }
         else
-          format.html { redirect_back fallback_location: cm_admin.send("#{managed_column.table_name}_index_path"), alert: 'Your setting is not saved.' }
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{managed_column.table_name.singularize}_path"), alert: 'Your setting is not saved.' }
         end
       end
     end
-    
+
+    def set_user_managed_columns(table_name)
+      if @associated_model.present?
+        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: table_name).first
+      else
+        @managed_column = ManagedColumn.where(user_id: Current.user.id, table_name: table_name).first
+      end
+      if @managed_column.present? && (@managed_column.enabled_columns.present? || @managed_column.hidden_columns.present?)
+        @selected_columns = @managed_column.enabled_columns.map { |column_name|
+          @model.available_fields[:index].select { |field| field.field_name.to_s == column_name }
+        }.flatten
+        @hidden_columns = @managed_column.hidden_columns.map { |column_name|
+          @model.available_fields[:index].select { |field| field.field_name.to_s == column_name }
+        }.flatten
+      else
+        @selected_columns = @model.available_fields[:index]
+        @hidden_columns = []
+      end
+      Pagy::VARS[:items] = @managed_column&.records_per_page || DEFAULT_PER_PAGE
+    end
+
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
@@ -221,6 +224,7 @@ module CmAdmin
       else
         resource_identifier
       end
+      set_user_managed_columns(@associated_model.ar_model.table_name) if @associated_model.present?
       respond_to do |format|
         if @action.action_type == :custom
           if @action.child_records

@@ -204,7 +204,7 @@
         padding: 8px 24px;
         box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
         &:hover {
-          .dragger {
+          .dragger-bar {
             display: block;
           }
         }
@@ -220,7 +220,7 @@
           padding: 5px 8px;
           @include font($size: $t4-text, $color: $ink-lightest-clr);
         }
-        .dragger {
+        .dragger-bar {
           display: none;
           position: absolute;
           left: 4px;
@@ -232,6 +232,18 @@
           cursor: grab;
           &:hover {
             background: $grey-lighter-clr;
+          }
+        }
+      }
+      .hidden-columns-list {
+        .dragger-bar {
+          display: none;
+        }
+        .column-item {
+          &:hover {
+            .dragger-bar {
+              display: none;
+            }
           }
         }
       }
