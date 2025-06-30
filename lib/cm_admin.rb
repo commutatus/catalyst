@@ -1,4 +1,3 @@
-require 'zeitwerk'
 require 'slim'
 require 'cm_admin/version'
 require 'cm_admin/engine'
