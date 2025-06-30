@@ -1,2 +1,0 @@
-class ManagedColumn < ApplicationRecord
-end

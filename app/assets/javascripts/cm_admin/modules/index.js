@@ -8,4 +8,4 @@ import "cm_admin/modules/filters";
 import "cm_admin/modules/form_validation";
 import "cm_admin/modules/quick_search";
 import "cm_admin/modules/custom_action";
-import "cm_admin/modules/manage_column";
+import "cm_admin/modules/index_preference";

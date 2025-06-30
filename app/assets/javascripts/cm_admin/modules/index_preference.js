@@ -5,14 +5,14 @@ $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e
   if ($(this).is(":checked")) {
     console.log("checked");
     columnItem.appendTo(".selected-columns-list");
-    if (checkbox.attr("name") === "managed_column[hidden_columns][]") {
-      checkbox.attr("name", "managed_column[enabled_columns][]");
+    if (checkbox.attr("name") === "index_preference[hidden_columns][]") {
+      checkbox.attr("name", "index_preference[visible_columns][]");
     }
   } else {
     console.log("unchecked");
     columnItem.prependTo(".hidden-columns-list");
-    if (checkbox.attr("name") === "managed_column[enabled_columns][]") {
-      checkbox.attr("name", "managed_column[hidden_columns][]");
+    if (checkbox.attr("name") === "index_preference[visible_columns][]") {
+      checkbox.attr("name", "index_preference[hidden_columns][]");
     }
   }
 
@@ -28,10 +28,10 @@ $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
   const perPage = $(this).val();
   const table_name = $(this).data("table-name");
   $.ajax({
-    url: "/cm_admin/" + table_name + "/manage_column",
+    url: "/cm_admin/" + table_name + "/index_preference",
     type: "POST",
     data: {
-      managed_column: {
+      index_preference: {
         per_page: perPage,
         table_name: table_name,
         associated_table_name: $(this).data("associated-table-name"),

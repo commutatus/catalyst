@@ -24,7 +24,7 @@ CmAdmin::Engine.routes.draw do
     end
 
     scope model.name.tableize do
-      send(:post, 'manage_column', to: "#{model.name.underscore}#manage_column", as: "cm_manage_column_#{model.name.underscore}")
+      send(:post, 'index_preference', to: "#{model.name.underscore}#index_preference", as: "cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
     end
 
