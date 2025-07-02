@@ -1,10 +1,10 @@
 $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e) {
-  const columnItem = $(this).closest(".column-item");
+  const columnItem = $(this).closest("[data-section='index-preference-item']");
 
   if ($(this).is(":checked")) {
     const visibleselectedColumnsList = $(".visible-columns-list");
     columnItem.appendTo(visibleselectedColumnsList);
-    visibleselectedColumnsList.find(".column-item input[type='checkbox']").each(function() {
+    visibleselectedColumnsList.find("[data-section='index-preference-item'] input[type='checkbox']").each(function() {
       const name = $(this).attr("name");
       if (name === "index_preference[hidden_columns][]") {
         $(this).attr("name", "index_preference[visible_columns][]");
@@ -13,7 +13,7 @@ $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e
   } else {
     const hiddenColumnsList = $(".hidden-columns-list");
     columnItem.prependTo(hiddenColumnsList);
-    hiddenColumnsList.find(".column-item input[type='checkbox']").each(function() {
+    hiddenColumnsList.find("[data-section='index-preference-item'] input[type='checkbox']").each(function() {
       const name = $(this).attr("name");
       if (name === "index_preference[visible_columns][]") {
         $(this).attr("name", "index_preference[hidden_columns][]");
@@ -22,7 +22,7 @@ $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e
   }
 
   // Toggle visibility of hidden column wrapper
-  if ($(".hidden-columns-list .column-item").length > 0) {
+  if ($(".hidden-columns-list [data-section='index-preference-item']").length > 0) {
     $(".hidden-columns-wrapper").removeClass('hidden');
   } else {
     $(".hidden-columns-wrapper").addClass('hidden');
@@ -58,11 +58,11 @@ $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
 document.getElementById('manage-column-search').addEventListener('input', function () {
   console.log("triggered");
   const searchText = this.value.toLowerCase();
-  const wrapper = document.querySelector('.options-wrapper');
-  const items = wrapper.querySelectorAll('.column-item');
+  const wrapper = document.querySelector('[data-section="index-preference-items-wrapper"]');
+  const items = wrapper.querySelectorAll("[data-section='index-preference-item']");
 
   items.forEach(item => {
-    const nameDiv = item.querySelector('.column-name');
+    const nameDiv = item.querySelector("data-section='index-preference-item-name'");
     const nameText = nameDiv.textContent.toLowerCase();
 
     if (nameText.includes(searchText) || searchText === '') {

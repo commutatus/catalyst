@@ -24,7 +24,7 @@ module CmAdmin
       end
 
       def index_preference_body(klass)
-        form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form" } ) do |form_obj|
+        form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form cm_index_preference_form" } ) do |form_obj|
           concat form_obj.hidden_field :table_name, value: @associated_model.present? ? @associated_model&.ar_model&.table_name : @model.ar_model.table_name
           concat form_obj.hidden_field :associated_table_name, value: @associated_model.present? ? @model.ar_model.table_name : nil
           concat body_detail(form_obj, klass)
@@ -34,7 +34,7 @@ module CmAdmin
 
       def body_detail(form_obj, klass)
         tag.div class: 'modal-body' do
-          tag.div class: 'manage-columns-content options-wrapper' do
+          tag.div class: 'manage-columns-content', data: { section: "index-preference-items-wrapper" } do
             if @associated_model.present?
               index_preference = IndexPreference.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: @model.ar_model.table_name).first
             else
@@ -47,13 +47,13 @@ module CmAdmin
         end
       end
 
-      def index_preference_body_list(column_name, form_obj, index_preference, index, input_name_attr)
-        tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}" do
+      def index_preference_body_list(column, form_obj, index_preference, index, input_name_attr)
+        tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}", data: { section: 'index-preference-item' } do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
-            concat index_preference_dragger(column_name.field_name, index)
-            concat index_preference_item_name(column_name)
+            concat index_preference_dragger(column.field_name, index)
+            concat index_preference_item_name(column)
           end)
-          concat index_preference_item_pointer(column_name, form_obj, index_preference, input_name_attr)
+          concat index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
         end
       end
 
@@ -64,23 +64,27 @@ module CmAdmin
         end
       end
 
-      def index_preference_item_name(column_name)
-        tag.div class: 'column-name' do
-          tag.p column_name.header.titleize
+      def index_preference_item_name(column)
+        tag.div class: 'column-name', data: { section: 'index-preference-item-name' } do
+          tag.p column.header.titleize
         end
       end
 
-      def index_preference_item_pointer(column_name, form_obj, index_preference, input_name_attr)
-        tag.div class: "column-item__action form-check form-switch #{'pointer' if column_name.field_name != :id}" do
-          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "index_preference[#{input_name_attr}][]" }, column_name.field_name, nil
-          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column_name.field_name, nil
+      def index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
+        tag.div class: "column-item__action form-check form-switch #{'pointer' if column.field_name != :id}" do
+          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "index_preference[#{input_name_attr}][]" }, column.field_name, nil
+          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
         end
       end
 
       def index_preference_footer(form_obj)
         concat(content_tag(:div, class: 'modal-footer') do
           concat tag.button 'Close', class: 'btn-secondary', data: {bs_dismiss: 'modal'}
-          concat form_obj.submit 'Save', class: 'btn-cta', data: {form_class: "cm_#{form_obj.object.class.name.downcase}_form"}
+          concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_index_preference_form" }
+          concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+            concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
+            concat ' Submitting...'
+          end)
         end)
         return
       end
@@ -102,8 +106,10 @@ module CmAdmin
             'Shown'
           end)
           concat (tag.div class: 'visible-columns-list' do
-            @selected_columns.each_with_index do |column_name, index|
-              concat index_preference_body_list(column_name, form_obj, index_preference, index, 'visible_columns')
+            @selected_columns.each_with_index do |column, index|
+              next unless column.display_if.call(form_obj.object)
+
+              concat index_preference_body_list(column, form_obj, index_preference, index, 'visible_columns')
             end
           end)
         end)
@@ -115,8 +121,10 @@ module CmAdmin
             'Hidden'
           end)
           concat (tag.div class: 'hidden-columns-list' do
-            @hidden_columns.each_with_index do |column_name, index|
-              concat index_preference_body_list(column_name, form_obj, index_preference, index, 'hidden_columns')
+            @hidden_columns.each_with_index do |column, index|
+              next unless column.display_if.call(form_obj.object)
+
+              concat index_preference_body_list(column, form_obj, index_preference, index, 'hidden_columns')
             end
           end)
         end)

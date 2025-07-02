@@ -154,10 +154,24 @@ module CmAdmin
         @available_fields = @model.available_fields[:index]
       end
       if @index_preference.present? && (@index_preference.visible_columns.present? || @index_preference.hidden_columns.present?)
-        @selected_columns = @index_preference.visible_columns.map { |column_name|
+        # Find all field names from available_fields
+        available_field_names = @available_fields.map { |field| field.field_name.to_s }
+
+        # Ensure visible_columns and hidden_columns only contain valid fields
+        visible_columns = @index_preference.visible_columns & available_field_names
+        hidden_columns = @index_preference.hidden_columns & available_field_names
+
+        # Find any new fields not present in either visible or hidden columns
+        new_fields = available_field_names - (visible_columns + hidden_columns)
+
+        # Add new fields to selected_columns by default
+        @selected_columns = visible_columns.map { |column_name|
           @available_fields.select { |field| field.field_name.to_s == column_name }
         }.flatten
-        @hidden_columns = @index_preference.hidden_columns.map { |column_name|
+
+        @selected_columns += @available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
+
+        @hidden_columns = hidden_columns.map { |column_name|
           @available_fields.select { |field| field.field_name.to_s == column_name }
         }.flatten
       else
