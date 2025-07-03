@@ -24,9 +24,10 @@ module CmAdmin
       end
 
       def index_preference_body(klass)
-        form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post, html: { class: "managed-column-form cm_index_preference_form" } ) do |form_obj|
-          concat form_obj.hidden_field :table_name, value: @associated_model.present? ? @associated_model&.ar_model&.table_name : @model.ar_model.table_name
-          concat form_obj.hidden_field :associated_table_name, value: @associated_model.present? ? @model.ar_model.table_name : nil
+        form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post,
+                                      html: { class: "managed-column-form cm_index_preference_form" }) do |form_obj|
+          concat form_obj.hidden_field :ar_model_name, value: @associated_model.present? ? @associated_model&.name : @model.name
+          concat form_obj.hidden_field :associated_ar_model_name, value: @associated_model.present? ? @model.name : nil
           concat body_detail(form_obj, klass)
           concat index_preference_footer(form_obj)
         end
@@ -36,9 +37,10 @@ module CmAdmin
         tag.div class: 'modal-body' do
           tag.div class: 'manage-columns-content', data: { section: "index-preference-items-wrapper" } do
             if @associated_model.present?
-              index_preference = IndexPreference.where(user_id: Current.user.id, table_name: @associated_model.ar_model.table_name, associated_table_name: @model.ar_model.table_name).first
+              index_preference = IndexPreference.where(user_id: Current.user.id, ar_model_name: @associated_model.name, 
+associated_ar_model_name: @model.name).first
             else
-              index_preference = IndexPreference.where(user_id: Current.user.id, table_name: @model.ar_model.table_name).first
+              index_preference = IndexPreference.where(user_id: Current.user.id, ar_model_name: @model.name).first
             end
             search_columns(form_obj)
             selected_columns(form_obj, index_preference)
@@ -48,7 +50,8 @@ module CmAdmin
       end
 
       def index_preference_body_list(column, form_obj, index_preference, index, input_name_attr)
-        tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}", data: { section: 'index-preference-item' } do
+        tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}",
+                                data: { section: 'index-preference-item' } do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
             concat index_preference_dragger(column.field_name, index)
             concat index_preference_item_name(column)
@@ -59,6 +62,7 @@ module CmAdmin
 
       def index_preference_dragger(default_column_name, index)
         return if default_column_name == :id
+
         tag.div class: "#{index == 0 ? 'fixed' : 'dragger'} dragger-bar" do
           tag.i class: 'fa-solid fa-grip-dots-vertical'
         end
@@ -79,23 +83,24 @@ module CmAdmin
 
       def index_preference_footer(form_obj)
         concat(content_tag(:div, class: 'modal-footer') do
-          concat tag.button 'Close', class: 'btn-secondary', data: {bs_dismiss: 'modal'}
+          concat tag.button 'Close', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_index_preference_form" }
           concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
             concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
             concat ' Submitting...'
           end)
         end)
-        return
+        nil
       end
 
       def search_columns(form_obj)
         concat (tag.div class: 'search-input-wrapper' do
-          concat(content_tag(:div, class: 'input-group input-group-sm') do
-            concat(content_tag(:span, class: 'input-group-text') do
+          concat (content_tag(:div, class: 'input-group input-group-sm') do
+            concat (content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', id: 'manage-column-search'
+            concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', 
+id: 'manage-column-search'
           end)
         end)
       end
