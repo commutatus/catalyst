@@ -200,34 +200,67 @@
 .iti__search-input {
   @extend .form-control;
 }
+
 .cm-range-input {
   @extend .form-range;
-
-  &::-webkit-slider-runnable-track,
+  &::-webkit-slider-runnable-track {
+    background: $grey-lighter-clr;
+  }
   &::-moz-range-track {
     background: $grey-lighter-clr;
   }
+  &::-ms-thumb {
+    background: gray;
+  }
 
-  // Vendor prefixes for range thumbs
-  @each $prefix in -webkit, -moz, -ms {
-    &::#{$prefix}-slider-thumb,
-    &::#{$prefix}-thumb {
+  &::-webkit-slider-thumb {
+    background: gray;
+  }
+
+  &::-moz-range-thumb {
+    background: gray;
+  }
+
+  &:active {
+    &::-webkit-slider-thumb {
       background: gray;
-      transition: all 0.2s ease;
-
-      &:hover {
-        box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-      }
-
-      &:active {
-        background: #666;
-        box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
-      }
-
-      &:focus {
-        background: #666;
-        box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-      }
+      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
+    }
+    &::-moz-range-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
+    }
+    &::-ms-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
+    }
+  }
+  &:focus {
+    &::-webkit-slider-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+    }
+    &::-moz-range-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+    }
+    &::-ms-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+    }
+  }
+  &:hover {
+    &::-webkit-slider-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+    }
+    &::-moz-range-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+    }
+    &::-ms-thumb {
+      background: gray;
+      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
     }
   }
 }
