@@ -100,7 +100,7 @@ module CmAdmin
           concat form_obj.range_field cm_field.field_name,
                                    merge_wrapper_options(
                                      {
-                                       class: "form-range #{required_class}",
+                                       class: "cm-range-input #{required_class}",
                                        disabled: cm_field.disabled.call(form_obj.object),
                                        value: value.presence,
                                        data: { cm_id: cm_field.field_name, field_type: 'range' }

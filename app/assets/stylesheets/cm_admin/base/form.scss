@@ -200,3 +200,34 @@
 .iti__search-input {
   @extend .form-control;
 }
+.cm-range-input {
+  @extend .form-range;
+
+  &::-webkit-slider-runnable-track,
+  &::-moz-range-track {
+    background: $grey-lighter-clr;
+  }
+
+  // Vendor prefixes for range thumbs
+  @each $prefix in -webkit, -moz, -ms {
+    &::#{$prefix}-slider-thumb,
+    &::#{$prefix}-thumb {
+      background: gray;
+      transition: all 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+      }
+
+      &:active {
+        background: #666;
+        box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
+      }
+
+      &:focus {
+        background: #666;
+        box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
+      }
+    }
+  }
+}
