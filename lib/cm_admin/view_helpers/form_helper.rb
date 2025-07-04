@@ -197,11 +197,12 @@ module CmAdmin
                            data: { is_drawer_form: @is_drawer_form, controller: 'fields' }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
-            concat form_obj.text_field params[:polymorphic_name] + '_type', class: 'normal-input', hidden: true,
+            concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: 'normal-input', hidden: true,
                                                                             value: params[:associated_class].classify
-            concat form_obj.text_field params[:polymorphic_name] + '_id', class: 'normal-input', hidden: true, value: params[:associated_id]
+            concat form_obj.text_field "#{params[:polymorphic_name]}_id", class: 'normal-input', hidden: true, value: params[:associated_id]
           elsif params[:associated_class] && params[:associated_id]
-            concat form_obj.text_field params[:associated_class] + '_id', class: 'normal-input', hidden: true, value: params[:associated_id]
+            field_name = params[:foreign_key].presence || "#{params[:associated_class]}_id"
+            concat form_obj.text_field field_name, class: 'normal-input', hidden: true, value: params[:associated_id]
           end
 
           concat split_form_into_section(resource, form_obj, entities)

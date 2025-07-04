@@ -166,7 +166,7 @@ module CmAdmin
                               {
                                 class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
+                                value: value.instance_of?(String) ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
                                 autocomplete: 'off',
                                 data: { behaviour: 'date-only', cm_id: cm_field.field_name }
@@ -202,12 +202,13 @@ module CmAdmin
                             )
       end
 
-      def cm_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
+      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_area cm_field.field_name,
                            merge_wrapper_options(
                              {
                                class: "field-control #{additional_class}",
                                placeholder: cm_field.placeholder,
+                               value: value,
                                data: { cm_id: cm_field.field_name }
                              }, cm_field.html_attrs
                            )
