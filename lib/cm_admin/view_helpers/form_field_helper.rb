@@ -94,8 +94,24 @@ module CmAdmin
         end
       end
 
+      def cm_range_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+        content_tag :div, class: 'form-check form-range' do          
+          # Add range input
+          concat form_obj.range_field cm_field.field_name,
+                                   merge_wrapper_options(
+                                     {
+                                       class: "form-range #{required_class}",
+                                       disabled: cm_field.disabled.call(form_obj.object),
+                                       value: value.presence,
+                                       data: { cm_id: cm_field.field_name, field_type: 'range' }
+                                     }, cm_field.html_attrs
+                                   )    
+          concat content_tag(:output, value, class: 'cm-range-value', for: form_obj.id)
+        end
+      end
+
       def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
-        text_field_tag cm_field.html_attrs[:name] || cm_field.field_name,
+  text_field_tag cm_field.html_attrs[:name] || cm_field.field_name,
         value,
                        merge_wrapper_options(
                          {

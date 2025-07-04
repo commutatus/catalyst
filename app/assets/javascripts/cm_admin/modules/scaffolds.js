@@ -230,6 +230,17 @@ $(document).on(
   }
 );
 
+$(document).on("input", '[data-field-type="range"]', function() {
+  var rangeInput = $(this);
+  var rangeOutput = $(this).next('.cm-range-value');
+  
+  rangeOutput.text(rangeInput.val());
+  
+  rangeInput.on("input", function() {
+    rangeOutput.text($(this).val());
+  });
+});
+
 $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
