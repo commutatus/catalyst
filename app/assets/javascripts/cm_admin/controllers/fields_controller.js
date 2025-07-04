@@ -24,14 +24,14 @@ export default class extends Controller {
     });
 
     const hideFields = this.element.querySelectorAll(
-      '[data-action="input->fields#hide"]'
+      '[data-action*="->fields#hide"]'
     );
     hideFields.forEach((field) => {
       this.hide({ target: field });
     });
 
     const showFields = this.element.querySelectorAll(
-      '[data-action="input->fields#show"]'
+      '[data-action*="->fields#show"]'
     );
     showFields.forEach((field) => {
       this.show({ target: field });

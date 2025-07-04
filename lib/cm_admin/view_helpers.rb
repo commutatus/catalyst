@@ -1,6 +1,7 @@
 module CmAdmin
   module ViewHelpers
     Dir[File.expand_path('view_helpers', __dir__) + '/*.rb'].each { |f| require f }
+    require_relative '../../app/helpers/environment_helper'
 
     include ActionDropdownHelper
     include FieldDisplayHelper
@@ -9,6 +10,7 @@ module CmAdmin
     include ManageColumnPopupHelper
     include NavigationHelper
     include PageInfoHelper
+    include EnvironmentHelper
 
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
