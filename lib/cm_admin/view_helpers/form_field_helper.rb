@@ -430,7 +430,7 @@ module CmAdmin
                                          checked: current_value == option_value
                                        }, cm_field.html_attrs
                                      )
-        label_attrs = merge_wrapper_options({ class: 'btn btn-outline-dark btn-sm', for: id }, cm_field.header_html_attrs)
+        label_attrs = merge_wrapper_options({ class: cm_field.header_html_attrs[:class].presence || 'btn btn-outline-dark btn-sm', for: id }, cm_field.header_html_attrs)
         concat content_tag(:label, key, label_attrs)
       end
 
