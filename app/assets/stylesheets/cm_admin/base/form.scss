@@ -204,63 +204,20 @@
 .cm-range-input {
   @extend .form-range;
   &::-webkit-slider-runnable-track {
-    background: $grey-lighter-clr;
+    background: $grey-light-clr;
   }
   &::-moz-range-track {
-    background: $grey-lighter-clr;
+    background: $grey-light-clr;
   }
   &::-ms-thumb {
-    background: gray;
+    background: $ink-light-clr;
   }
 
   &::-webkit-slider-thumb {
-    background: gray;
+    background: $ink-light-clr;
   }
 
   &::-moz-range-thumb {
-    background: gray;
-  }
-
-  &:active {
-    &::-webkit-slider-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
-    }
-    &::-moz-range-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
-    }
-    &::-ms-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(102, 102, 102, 0.4);
-    }
-  }
-  &:focus {
-    &::-webkit-slider-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
-    &::-moz-range-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
-    &::-ms-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
-  }
-  &:hover {
-    &::-webkit-slider-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
-    &::-moz-range-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
-    &::-ms-thumb {
-      background: gray;
-      box-shadow: 0 0 0 5px rgba(128, 128, 128, 0.3);
-    }
+    background: $ink-light-clr;
   }
 }
