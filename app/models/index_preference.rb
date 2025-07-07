@@ -1,2 +1,0 @@
-class IndexPreference < ApplicationRecord
-end

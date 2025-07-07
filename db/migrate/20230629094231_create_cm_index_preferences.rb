@@ -1,9 +1,9 @@
-class CreateIndexPreferences < ActiveRecord::Migration[7.0]
+class CreateCmIndexPreferences < ActiveRecord::Migration[7.0]
   def change
-    create_table :index_preferences do |t|
+    create_table :cm_index_preferences do |t|
       t.integer :user_id, null: false, index: true
-      t.string :ar_model_name, null: false
-      t.string :associated_ar_model_name
+      t.string :ar_model_name, null: false, index: true
+      t.string :associated_ar_model_name, index: true
       t.string :visible_column, array: true, default: []
       t.string :hidden_columns, array: true, default: []
       t.integer :records_per_page, default: 20

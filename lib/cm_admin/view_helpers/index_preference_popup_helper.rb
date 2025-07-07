@@ -3,7 +3,7 @@ module CmAdmin
     module IndexPreferencePopupHelper
       include FormFieldHelper
 
-      def index_preference_pop_up(klass)
+      def cm_index_preference_pop_up(klass)
         tag.div class: 'modal fade form-modal manage-column-modal', id: 'columnActionModal', role: 'dialog' do
           tag.div class: 'modal-dialog modal-dialog-scrollable', role: 'document' do
             tag.div class: 'modal-content' do
@@ -24,7 +24,7 @@ module CmAdmin
       end
 
       def index_preference_body(klass)
-        form_for(IndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post,
+        form_for(CmIndexPreference.new, url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"), method: :post,
                                       html: { class: "managed-column-form cm_index_preference_form" }) do |form_obj|
           concat form_obj.hidden_field :ar_model_name, value: @associated_model.present? ? @associated_model&.name : @model.name
           concat form_obj.hidden_field :associated_ar_model_name, value: @associated_model.present? ? @model.name : nil
@@ -35,12 +35,12 @@ module CmAdmin
 
       def body_detail(form_obj, klass)
         tag.div class: 'modal-body' do
-          tag.div class: 'manage-columns-content', data: { section: "index-preference-items-wrapper" } do
+          tag.div class: 'manage-columns-content', data: { section: "cm-index-preference-items-wrapper" } do
             if @associated_model.present?
-              index_preference = IndexPreference.where(user_id: Current.user.id, ar_model_name: @associated_model.name, 
+              index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: @associated_model.name, 
 associated_ar_model_name: @model.name).first
             else
-              index_preference = IndexPreference.where(user_id: Current.user.id, ar_model_name: @model.name).first
+              index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: @model.name).first
             end
             search_columns(form_obj)
             selected_columns(form_obj, index_preference)
@@ -51,7 +51,7 @@ associated_ar_model_name: @model.name).first
 
       def index_preference_body_list(column, form_obj, index_preference, index, input_name_attr)
         tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}",
-                                data: { section: 'index-preference-item' } do
+                                data: { section: 'cm-index-preference-item' } do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
             concat index_preference_dragger(column.field_name, index)
             concat index_preference_item_name(column)
@@ -69,14 +69,14 @@ associated_ar_model_name: @model.name).first
       end
 
       def index_preference_item_name(column)
-        tag.div class: 'column-name', data: { section: 'index-preference-item-name' } do
+        tag.div class: 'column-name', data: { section: 'cm-index-preference-item-name' } do
           tag.p column.header.titleize
         end
       end
 
       def index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
         tag.div class: "column-item__action form-check form-switch #{'pointer' if column.field_name != :id}" do
-          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "index_preference[#{input_name_attr}][]" }, column.field_name, nil
+          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "cm_index_preference[#{input_name_attr}][]" }, column.field_name, nil
           concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
         end
       end

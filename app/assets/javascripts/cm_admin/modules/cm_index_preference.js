@@ -1,28 +1,28 @@
 $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e) {
-  const columnItem = $(this).closest("[data-section='index-preference-item']");
+  const columnItem = $(this).closest("[data-section='cm-index-preference-item']");
 
   if ($(this).is(":checked")) {
     const visibleselectedColumnsList = $(".visible-columns-list");
     columnItem.appendTo(visibleselectedColumnsList);
-    visibleselectedColumnsList.find("[data-section='index-preference-item'] input[type='checkbox']").each(function() {
+    visibleselectedColumnsList.find("[data-section='cm-index-preference-item'] input[type='checkbox']").each(function() {
       const name = $(this).attr("name");
-      if (name === "index_preference[hidden_columns][]") {
-        $(this).attr("name", "index_preference[visible_columns][]");
+      if (name === "cm_index_preference[hidden_columns][]") {
+        $(this).attr("name", "cm_index_preference[visible_columns][]");
       }
     });
   } else {
     const hiddenColumnsList = $(".hidden-columns-list");
     columnItem.prependTo(hiddenColumnsList);
-    hiddenColumnsList.find("[data-section='index-preference-item'] input[type='checkbox']").each(function() {
+    hiddenColumnsList.find("[data-section='cm-index-preference-item'] input[type='checkbox']").each(function() {
       const name = $(this).attr("name");
-      if (name === "index_preference[visible_columns][]") {
-        $(this).attr("name", "index_preference[hidden_columns][]");
+      if (name === "cm_index_preference[visible_columns][]") {
+        $(this).attr("name", "cm_index_preference[hidden_columns][]");
       }
     });
   }
 
   // Toggle visibility of hidden column wrapper
-  if ($(".hidden-columns-list [data-section='index-preference-item']").length > 0) {
+  if ($(".hidden-columns-list [data-section='cm-index-preference-item']").length > 0) {
     $(".hidden-columns-wrapper").removeClass('hidden');
   } else {
     $(".hidden-columns-wrapper").addClass('hidden');
@@ -31,15 +31,16 @@ $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e
 
 $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
   const perPage = $(this).val();
-  const table_name = $(this).data("table-name");
+  const ar_model_name = $(this).data("ar-model-name");
+  const route_name = $(this).data("route-name")
   $.ajax({
-    url: "/cm_admin/" + table_name + "/index_preference",
+    url: "/cm_admin/" + route_name + "/cm_index_preference",
     type: "POST",
     data: {
-      index_preference: {
+      cm_index_preference: {
         per_page: perPage,
-        table_name: table_name,
-        associated_table_name: $(this).data("associated-table-name"),
+        ar_model_name: ar_model_name,
+        associated_ar_model_name: $(this).data("associated-ar-model-name")
       }
     },
     success: function (data) {
@@ -58,11 +59,11 @@ $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
 document.getElementById('manage-column-search').addEventListener('input', function () {
   console.log("triggered");
   const searchText = this.value.toLowerCase();
-  const wrapper = document.querySelector('[data-section="index-preference-items-wrapper"]');
-  const items = wrapper.querySelectorAll("[data-section='index-preference-item']");
+  const wrapper = document.querySelector('[data-section="cm-index-preference-items-wrapper"]');
+  const items = wrapper.querySelectorAll("[data-section='cm-index-preference-item']");
 
   items.forEach(item => {
-    const nameDiv = item.querySelector("data-section='index-preference-item-name'");
+    const nameDiv = item.querySelector("data-section='cm-index-preference-item-name'");
     const nameText = nameDiv.textContent.toLowerCase();
 
     if (nameText.includes(searchText) || searchText === '') {
