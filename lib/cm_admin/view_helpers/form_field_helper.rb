@@ -50,6 +50,33 @@ module CmAdmin
                             )
       end
 
+      def cm_color_picker_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        form_obj.text_field cm_field.field_name,
+                            merge_wrapper_options(
+                              {
+                                class: "field-control form-control-color #{additional_class}",
+                                disabled: cm_field.disabled.call(form_obj.object),
+                                value:,
+                                placeholder: cm_field.placeholder,
+                                type: 'color',
+                                data: { cm_id: cm_field.field_name }
+                              }, cm_field.html_attrs
+                            )
+      end
+
+      def cm_phone_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+        form_obj.telephone_field cm_field.field_name,
+                                 merge_wrapper_options(
+                                   {
+                                     class: "field-control #{required_class}",
+                                     disabled: cm_field.disabled.call(form_obj.object),
+                                     value:,
+                                     placeholder: cm_field.placeholder,
+                                     data: { cm_id: cm_field.field_name }
+                                   }, cm_field.html_attrs
+                                 )
+      end
+
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         content_tag :div, class: 'form-check form-switch' do
@@ -139,8 +166,9 @@ module CmAdmin
                               {
                                 class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
+                                value: value.instance_of?(String) ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
+                                autocomplete: 'off',
                                 data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
@@ -154,6 +182,7 @@ module CmAdmin
                            disabled: cm_field.disabled.call(form_obj.object),
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
+                           autocomplete: 'off',
                            data: { behaviour: 'date-only', cm_id: cm_field.field_name }
                          }, cm_field.html_attrs
                        )
@@ -167,17 +196,19 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
+                                autocomplete: 'off',
                                 data: { behaviour: 'date-time', cm_id: cm_field.field_name }
                               }, cm_field.html_attrs
                             )
       end
 
-      def cm_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
+      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_area cm_field.field_name,
                            merge_wrapper_options(
                              {
                                class: "field-control #{additional_class}",
                                placeholder: cm_field.placeholder,
+                               value: value,
                                data: { cm_id: cm_field.field_name }
                              }, cm_field.html_attrs
                            )
@@ -397,7 +428,8 @@ module CmAdmin
                                          checked: current_value == option_value
                                        }, cm_field.html_attrs
                                      )
-        concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
+        label_attrs = merge_wrapper_options({ class: cm_field.header_html_attrs[:class].presence || 'btn btn-outline-dark btn-sm', for: id }, cm_field.header_html_attrs)
+        concat content_tag(:label, key, label_attrs)
       end
 
       def merge_wrapper_options(options, html_attrs)

@@ -100,7 +100,7 @@ module CmAdmin
                      end
       respond_to do |format|
         if @ar_object.destroy
-          format.html { redirect_to redirect_url, notice: "#{@model.formatted_name} was deleted" }
+          format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
         else
           format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
         end
@@ -113,7 +113,7 @@ module CmAdmin
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
       respond_to do |format|
-        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), notice: 'Your import is successfully queued.' } if file_import.save!
+        format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), flash: { success: 'Your import is successfully queued.' } if file_import.save! }
       end
     end
 
@@ -139,7 +139,7 @@ module CmAdmin
           redirect_url = URI.parse(request.referrer)
           query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
           redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s, notice: "#{action_name} was successful" }
+          format.html { redirect_to redirect_url.to_s, flash: { success: "#{action_name} was successful" } }
         else
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
@@ -226,7 +226,7 @@ module CmAdmin
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
-                format.html { redirect_to redirect_url, notice: "#{@action.formatted_name} was successful" }
+                format.html { redirect_to redirect_url, flash: { success: "#{@action.formatted_name} was successful" } }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -325,14 +325,14 @@ module CmAdmin
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          notice = if @current_action&.name == 'new'
+          success = if @current_action&.name == 'new'
                      "#{@model&.formatted_name} was created"
                    elsif @current_action&.name == 'edit'
                      "#{@model&.formatted_name} was updated"
                    else
                      "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
                    end
-          format.html { redirect_to redirect_url, allow_other_host: true, notice: }
+          format.html { redirect_to redirect_url, allow_other_host: true, flash: { success: } }
           name = if @ar_object.respond_to?(:formatted_name)
                    @ar_object.formatted_name
                  elsif @ar_object.respond_to?(:name)
@@ -342,7 +342,7 @@ module CmAdmin
                  end
           format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
-          format.html { render '/cm_admin/main/new', notice: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
+          format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
             formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
             render json: { message: formatted_error_response }, status: :unprocessable_entity
@@ -407,17 +407,46 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-      if cm_model.ar_model.column_for_attribute(sort_column).type == nil
-        cm_model.ar_model.columns.select{|x| x.type == :jsonb}.each do |jsonb_column|
-          if cm_model.ar_model.store_accessor(jsonb_column.name.to_sym).include?(sort_column.to_sym)
-            records = records.order(Arel.sql("CAST(#{jsonb_column.name}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
-            return records
-          end
-        end
+      jsonb_column = find_jsonb_column(cm_model, sort_column)
+      if jsonb_column.present?
+        return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
       end
-      records.order("#{sort_column} #{sort_direction} NULLS LAST")
+          
+      reflection = find_sortable_association(cm_model, sort_column)
+      if reflection.present?
+        assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
+        records = records.joins(reflection.name)
+        assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
+        jsonb_column = find_jsonb_column(assoc_cm_model, assoc_column)
+        if jsonb_column.present?
+          return records.order(Arel.sql("CAST(#{reflection.table_name}.#{jsonb_column}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
+        end
+    
+        if reflection.macro == :has_many
+          primary_key = cm_model.ar_model.primary_key
+          records = records.distinct("#{cm_model.ar_model.table_name}.#{primary_key}")
+        end
+    
+        return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+      end
+    
+      records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
     end
-
+    
+    def find_jsonb_column(cm_model, sort_column)
+      return unless cm_model.ar_model.column_for_attribute(sort_column).present?
+    
+      cm_model.ar_model.columns.find do |col|
+        col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(sort_column.to_sym)
+      end&.name
+    end
+    
+    def find_sortable_association(cm_model, sort_column)
+      cm_model.ar_model.reflect_on_all_associations.find do |assoc|
+        assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
+      end
+    end
+    
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
@@ -458,15 +487,19 @@ module CmAdmin
     end
 
     def generate_nested_params(nested_table_field)
-      if nested_table_field.parent_field
-        ar_model = nested_table_field.parent_field.to_s.classify.constantize
-        table_name = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
-      else
-        table_name = @model.ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s].name
-      end
+      ar_model = if nested_table_field.parent_field
+                   nested_table_field.parent_field.to_s.classify.constantize
+                 else
+                   @model.ar_model
+                 end
+      reflection = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s]
+      table_name = reflection&.class_name&.constantize&.table_name
+      association_name = reflection&.name
+
       column_names = table_name.to_s.classify.constantize.column_names
       column_names = column_names.map { |column_name| column_name.gsub('_cents', '') }
       column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
+
       if nested_table_field.associated_fields
         nested_table_field.associated_fields.each do |associated_field|
           column_names << generate_nested_params(associated_field)
@@ -479,7 +512,7 @@ module CmAdmin
         column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
       end
       Hash[
-        "#{table_name}_attributes",
+        "#{association_name}_attributes",
         column_names
       ]
     end

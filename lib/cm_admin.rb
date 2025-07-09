@@ -19,7 +19,7 @@ ActiveSupport.on_load(:active_record) do
 
       def self.db_task_running?
         defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') }
+          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') && task != 'db:seed' }
       end
 
       def self.assets_task_running?
@@ -63,10 +63,8 @@ module CmAdmin
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
     end
 
-    def send_email(to:, subject:, body: nil, partial_file_path: nil, partial_locals: {}, button_text: nil,
-                   button_link: nil, attachments: [])
-      SendCmAdminEmailJob.perform_later(to, subject, body, partial_file_path, partial_locals, button_text, button_link,
-                                        attachments)
+    def send_email(to:, subject:, body: nil, from: nil, from_name: nil, template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil, button_link: nil, attachments: [])
+      SendCmAdminEmailJob.perform_later(to:, subject:, body:, from:, from_name:, template:, partial_file_path:, partial_locals:, button_text:, button_link:, attachments:)
     end
   end
 end

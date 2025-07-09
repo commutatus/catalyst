@@ -103,8 +103,8 @@ module CmAdmin
       @actions_set = true
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:)
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil)
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:)
     end
 
     def visible_on_sidebar(visible_option)

@@ -12,10 +12,13 @@ module Auth
     end
 
     def create_otp_request(status = :cancelled)
-      otp_requests.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
-      otp_requests.active.update_all(status:, expired_at: DateTime.now)
       otp = rand(100_000..999_999)
-      otp_requests.create!(otp:, status: :created)
+      otp_request = otp_requests.new(otp:, status: :created)
+      if otp_request.save
+        otp_requests.where.not(id: otp_request.id).timed_out.update_all(status: :time_out, expired_at: DateTime.now)
+        otp_requests.where.not(id: otp_request.id).active.update_all(status:, expired_at: DateTime.now)
+      end
+      otp_request
     end
 
     def verify_otp(otp)

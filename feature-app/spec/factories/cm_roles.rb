@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :cm_role do
-    name { 'Admin' }
+    name { Faker::Name.name }
 
     after(:create) do |cm_role|
       models = %w[User CmRole].freeze

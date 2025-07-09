@@ -5,14 +5,12 @@ class User < ApplicationRecord
   include Auth::User
   include CmAdmin::User
 
-  attr_accessor :skip_password_validation
-
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_validation :skip_password, on: :create
+  before_save :assign_random_password, if: lambda { encrypted_password.blank? && password.blank? }
 
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy
@@ -28,15 +26,21 @@ class User < ApplicationRecord
     User::InviteToPortalJob.perform_later(id)
   end
 
-  protected
-
-  def skip_password
-    self.skip_password_validation = true
+  def remember_me
+    true
   end
 
-  def password_required?
-    return false if skip_password_validation
+  protected
 
-    super
+  def password_required?
+    return false if CmAdmin.config.auth_method == :otp
+
+    true
+  end
+
+  def assign_random_password
+    generated_password = Devise.friendly_token.first(12)
+    self.password = generated_password
+    self.password_confirmation = generated_password
   end
 end

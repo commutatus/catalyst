@@ -1,8 +1,11 @@
 class CmAdminMailer < ApplicationMailer
-  def cm_admin_mail(to, subject, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
+  def cm_admin_mail(from, from_name, to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
+    @from_email = from
+    @from_name = from_name
     @body = body
     @partial_file_path = partial_file_path
     @partial_locals = partial_locals
+    @template = template
     @button_text = button_text
     @button_link = button_link
 
@@ -15,6 +18,9 @@ class CmAdminMailer < ApplicationMailer
                                            end
     end
 
-    mail(to:, subject:)
+    options = { to:, subject: }
+    options[:from] = "#{env_prefix}#{@from_name}<#{@from_email}>" if @from_email.present?
+
+    mail(options)
   end
 end

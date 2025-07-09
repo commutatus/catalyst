@@ -1,7 +1,7 @@
 module CmAdmin
   module Models
     class Importer
-      attr_accessor :class_name, :importer_type, :sample_file_path, :route_type
+      attr_accessor :class_name, :importer_type, :sample_file_path, :route_type, :display_if
 
       VALID_IMPORTER_TYPES = %i[csv_importer custom_importer]
 
@@ -15,6 +15,7 @@ module CmAdmin
         @importer_type = importer_type
         @sample_file_path = sample_file_path
         @route_type = route_type
+        @display_if = display_if || ->(arg) { true }
       end
     end
   end

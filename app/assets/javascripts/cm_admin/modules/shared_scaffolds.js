@@ -57,6 +57,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       $("#cm-drawer .select-2").select2({
         theme: "bootstrap-5",
         dropdownParent: "#cm-drawer",
+        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple"),
       });
 
       handleDrawerFormSubmission(drawerForm);
@@ -163,7 +164,9 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
       apply_response_to_field(data);
     },
     error: function (jqxhr, textStatus, errorThrown) {
-      alert("Something went wrong. Please try again later.\n" + errorThrown);
+      console.log(
+        "Something went wrong. Please try again later." + errorThrown
+      );
     },
   });
 });
@@ -244,17 +247,16 @@ var replaceAccordionTitle = function (element) {
 $(document).on("turbo:load", function () {
   $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
     const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
-    if (form.length) {
-      form.submit();
-    }
+      if (form.length) {
+        form.submit();
+      }
   });
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
 const updateSerialNumbers = (wrapper) => {
   const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
-  console.log("serialNoInputs", serialNoInputs);
-    serialNoInputs.each((index, input) => {
+  serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });
 };

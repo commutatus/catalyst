@@ -15,6 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
+import intlTelInput from "intl-tel-input";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -61,9 +62,13 @@ document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
   });
-  $(".select-2").select2({
-    theme: "bootstrap-5",
+  $(".select-2").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      closeOnSelect: !$(this).prop("multiple")
+    });
   });
+  
   LocalTime.start();
 
   setup_select_2_ajax();
@@ -277,6 +282,7 @@ function setup_select_2_ajax() {
   $(".select-2-ajax").each(function (index, element) {
     $(element).select2({
       theme: "bootstrap-5",
+      closeOnSelect: !$(element).prop("multiple"),
       ajax: {
         url: $(element)[0]["dataset"].ajaxUrl,
         dataType: "json",
@@ -326,4 +332,28 @@ document.addEventListener("turbo:load", () => {
       }),
     });
   });
+});
+
+document.addEventListener("turbo:load", () => {
+  const telInputs = document.querySelectorAll("[type=tel]");
+  if (!telInputs) return;
+  telInputs.forEach((input) => {
+  intlTelInput(input, {
+    formatAsYouType: false,
+    formatOnDisplay: false,
+    strictMode: true,
+    validationNumberTypes: $(input).data("validation-number-types") || ["MOBILE"],
+    geoIpLookup: callback => {
+      fetch("https://ipapi.co/json")
+        .then(res => res.json())
+        .then(data => callback(data.country_code))
+        .catch(() => callback("us"));
+    },
+    loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+    initialCountry: $(input).data("initial-country") || "auto",
+    separateDialCode: $(input).data("separate-dial-code") || false,
+    onlyCountries: $(input).data("only-countries") || [],
+    excludeCountries: $(input).data("exclude-countries") || [],
+  });
+})
 });

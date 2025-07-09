@@ -1,6 +1,7 @@
 module CmAdmin
   module ViewHelpers
     Dir[File.expand_path('view_helpers', __dir__) + '/*.rb'].each { |f| require f }
+    require_relative '../../app/helpers/environment_helper'
 
     include ActionDropdownHelper
     include FieldDisplayHelper
@@ -9,6 +10,7 @@ module CmAdmin
     include ManageColumnPopupHelper
     include NavigationHelper
     include PageInfoHelper
+    include EnvironmentHelper
 
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
@@ -103,8 +105,9 @@ module CmAdmin
     end
 
     def toast_message(message, toast_type)
+      toast_color = { 'success' => 'text-white bg-success', 'alert' => 'text-white bg-danger' }.fetch(toast_type, '')
       tag.div class: 'cm-toast-container' do
-        tag.div class: "toast #{toast_type == 'alert' ? 'text-white bg-danger' : ''}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
+        tag.div class: "toast #{toast_color}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
           tag.div class: 'd-flex' do
             concat tag.div message.html_safe, class: 'toast-body'
             concat tag.button '', type: 'button', class: "btn-close me-2 m-auto #{toast_type == 'alert' ? 'btn-close-white' : ''}", data: { 'bs-dismiss': 'toast' }, 'aria-label': 'Close'
@@ -114,16 +117,11 @@ module CmAdmin
     end
 
     def project_name_with_env
-      return CmAdmin.config.project_name if Rails.env.production?
+      "#{env_prefix}#{CmAdmin.config.project_name}"
+    end
 
-      env = if Rails.env.development?
-              'DEV'
-            elsif Rails.env.staging?
-              'STG'
-            else
-              Rails.env
-            end
-      "[#{env}] #{CmAdmin.config.project_name}"
+    def title_name_with_env
+      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
     end
   end
 end
