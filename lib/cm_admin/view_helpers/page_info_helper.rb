@@ -7,7 +7,7 @@ module CmAdmin
 
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title || show_action.page_title
+        title = @model.current_action.page_title.presence || show_action.page_title
         if title.present? && @ar_object.present?
           title = (title.class == Symbol) ? @ar_object.send(title) : title
         else
