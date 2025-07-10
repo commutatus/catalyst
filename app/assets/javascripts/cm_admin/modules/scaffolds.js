@@ -109,6 +109,7 @@ document.addEventListener("turbo:load", function () {
       handle: ".dragger",
       animation: 150,
       filter: '.fixed',
+      ghostClass: 'ghost-class',
       onMove: function (evt) {
         // Prevent placing anything above the fixed item
         const dragged = evt.dragged;

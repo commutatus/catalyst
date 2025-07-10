@@ -18,7 +18,7 @@ module CmAdmin
 
       def index_preference_header
         tag.div class: 'modal-header' do
-          concat tag.h5 'Manage columns', class: 'modal-title fw-medium'
+          concat tag.h5 'Manage Columns', class: 'modal-title fw-medium'
           concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
         end
       end
@@ -53,16 +53,14 @@ associated_ar_model_name: @model.name).first
         tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}",
                                 data: { section: 'cm-index-preference-item' } do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
-            concat index_preference_dragger(column.field_name, index)
+            concat index_preference_dragger(index)
             concat index_preference_item_name(column)
           end)
           concat index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
         end
       end
 
-      def index_preference_dragger(default_column_name, index)
-        return if default_column_name == :id
-
+      def index_preference_dragger(index)
         tag.div class: "#{index == 0 ? 'fixed' : 'dragger'} dragger-bar" do
           tag.i class: 'fa-solid fa-grip-dots-vertical'
         end
@@ -70,14 +68,14 @@ associated_ar_model_name: @model.name).first
 
       def index_preference_item_name(column)
         tag.div class: 'column-name', data: { section: 'cm-index-preference-item-name' } do
-          tag.p column.header.titleize
+          tag.p column.header
         end
       end
 
       def index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
-        tag.div class: "column-item__action form-check form-switch #{'pointer' if column.field_name != :id}" do
+        tag.div class: "column-item__action form-check form-switch" do
           concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "cm_index_preference[#{input_name_attr}][]" }, column.field_name, nil
-          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
+          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input #{'pointer' if column.field_name != :id}", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
         end
       end
 
