@@ -6,7 +6,7 @@ class CreateFileImport < ActiveRecord::Migration[8.0]
       t.references :added_by, polymorphic: true, null: false
       t.jsonb :error_report
       t.datetime :completed_at
-      t.integer :status
+      t.integer :status, default: 3, null: false
 
       t.timestamps
     end
