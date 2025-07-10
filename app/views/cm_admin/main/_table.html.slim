@@ -7,8 +7,10 @@
           i.fa.fa-table
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
-  - if @model.sort_columns.present?
-    = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
+      i.fa-solid.fa-sliders-simple
+    - if @model.sort_columns.present?
+      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
 - if flash[:bulk_action_success].present?
   .alert.alert-success.me-4 role="success"
@@ -28,7 +30,7 @@
         - if bulk_actions.present?
           th.check-box-space
             input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
-        - @model.available_fields[:index].each do |column|
+        - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
             th data-field-type="#{column.field_type}" = column.header
         th data-field-type='action-cell-th'
@@ -38,7 +40,7 @@
           - if bulk_actions.present?
             td.check-box-space
               input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
-          - @model.available_fields[:index].each_with_index do |column, index|
+          - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
               td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
                 - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
@@ -53,8 +55,9 @@
           - if @model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object }
   .pagination-bar
-    p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
+    .pagination-content
+      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE), class: 'per-page-dropdown', data: { behaviour: 'cm-per-page', ar_model_name: @model.name, route_name: @model.name.underscore.pluralize }
+      p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 
 = export_modal(@model)
-= manage_column_pop_up(@model)

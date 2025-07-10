@@ -16,11 +16,13 @@ module CmAdmin
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
+      assign_user_cm_index_preferences(@model.name) if @model.present?
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
+      # resource_identifier
       respond_to do |format|
         if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
           if request.xhr?
@@ -124,6 +126,61 @@ module CmAdmin
       end
     end
 
+    def cm_index_preference
+      if params.dig(:cm_index_preference, :associated_ar_model_name).present?
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name).presence, associated_ar_model_name: params[:cm_index_preference][:ar_model_name]).first_or_initialize
+      else
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params[:cm_index_preference][:ar_model_name], associated_ar_model_name: nil).first_or_initialize
+      end
+      cm_index_preference.visible_columns = params[:cm_index_preference][:visible_columns] if params.dig(:cm_index_preference, :visible_columns).present?
+      cm_index_preference.hidden_columns = params[:cm_index_preference][:hidden_columns] if params.dig(:cm_index_preference, :hidden_columns).present?
+      cm_index_preference.hidden_columns = cm_index_preference.hidden_columns - cm_index_preference.visible_columns if cm_index_preference.hidden_columns.present? && cm_index_preference.visible_columns.present?
+      cm_index_preference.records_per_page = params[:cm_index_preference][:per_page].to_i if params.dig(:cm_index_preference, :per_page).present?
+      respond_to do |format|
+        if cm_index_preference.save!
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), notice: 'Your preferences have been saved!' }
+        else
+          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), alert: 'Your preferences is not saved.' }
+        end
+      end
+    end
+
+    def assign_user_cm_index_preferences(ar_model_name)
+      if @associated_model.present?
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name, associated_ar_model_name: @associated_model.name)
+        @available_fields = @associated_model.available_fields[:index]
+      else
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name, associated_ar_model_name: nil)
+        @available_fields = @model.available_fields[:index]
+      end
+      if @cm_index_preference.present? && (@cm_index_preference.visible_columns.present? || @cm_index_preference.hidden_columns.present?)
+        # Find all field names from available_fields
+        available_field_names = @available_fields.map { |field| field.field_name.to_s }
+
+        # Ensure visible_columns and hidden_columns only contain valid fields
+        visible_columns = @cm_index_preference.visible_columns & available_field_names
+        hidden_columns = @cm_index_preference.hidden_columns & available_field_names
+
+        # Find any new fields not present in either visible or hidden columns
+        new_fields = available_field_names - (visible_columns + hidden_columns)
+
+        # Add new fields to selected_columns by default
+        @selected_columns = visible_columns.map { |column_name|
+          @available_fields.select { |field| field.field_name.to_s == column_name }
+        }.flatten
+
+        @selected_columns += @available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
+
+        @hidden_columns = hidden_columns.map { |column_name|
+          @available_fields.select { |field| field.field_name.to_s == column_name }
+        }.flatten
+      else
+        @selected_columns = @available_fields
+        @hidden_columns = []
+      end
+      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE
+    end
+
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
@@ -187,6 +244,7 @@ module CmAdmin
       else
         resource_identifier
       end
+      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       respond_to do |format|
         if @action.action_type == :custom
           if @action.child_records

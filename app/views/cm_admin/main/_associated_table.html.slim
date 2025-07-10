@@ -11,7 +11,7 @@
           th.check-box-space
             span
               input.cm-checkbox type="checkbox" data-behaviour="bulk-action-select-all"
-        - @model.available_fields[@action.name.to_sym].each do |column|
+        - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
             th = column.header
         th data-field-type='action-cell-th'
@@ -22,7 +22,7 @@
             td.check-box-space
               span
                 input.cm-checkbox type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
-          - @model.available_fields[@action.name.to_sym].each_with_index do |column, index|
+          - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
               td class="text-ellipsis"
                 span class="#{column.field_type.to_s} #{column.cm_css_class} "
@@ -39,6 +39,8 @@
           - if @associated_model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object }
   .pagination-bar
+    .per-page-dropdown
+      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE), class: 'form-select', data: { behaviour: 'cm-per-page', ar_model_name: @associated_model.name, associated_ar_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
     p.count-text.m-0 Showing #{number_with_delimiter(@associated_ar_object.pagy.from.to_i)} to #{number_with_delimiter(@associated_ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@associated_ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
 

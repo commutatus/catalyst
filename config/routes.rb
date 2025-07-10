@@ -24,6 +24,7 @@ CmAdmin::Engine.routes.draw do
     end
 
     scope model.name.tableize do
+      send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
     end
 
@@ -33,7 +34,8 @@ CmAdmin::Engine.routes.draw do
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
         else
-          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}", as: "cm_#{act.name}_#{model.name.underscore}")
+          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
+                                                                  as: "cm_#{act.name}_#{model.name.underscore}")
         end
       end
     end
