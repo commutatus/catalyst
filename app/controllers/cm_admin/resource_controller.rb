@@ -16,7 +16,7 @@ module CmAdmin
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
-      set_user_cm_index_preferences(@model.name) if @model.present?
+      assign_user_cm_index_preferences(@model.name) if @model.present?
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
@@ -145,7 +145,7 @@ module CmAdmin
       end
     end
 
-    def set_user_cm_index_preferences(ar_model_name)
+    def assign_user_cm_index_preferences(ar_model_name)
       if @associated_model.present?
         @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name, associated_ar_model_name: @associated_model.name)
         @available_fields = @associated_model.available_fields[:index]
@@ -244,7 +244,7 @@ module CmAdmin
       else
         resource_identifier
       end
-      set_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
+      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       respond_to do |format|
         if @action.action_type == :custom
           if @action.child_records

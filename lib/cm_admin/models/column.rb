@@ -20,7 +20,7 @@ module CmAdmin
         send("header=", format_header)
         self.height = 50 if field_type == :image && height.nil?
         self.width = 50 if field_type == :image && width.nil?
-        self.display_if = ->(arg) { true } if display_if.nil?
+        self.display_if = ->(_arg) { true } if display_if.nil?
         self.export_method = self.field_name if export_method.nil?
 
         validation_for_association
@@ -28,14 +28,13 @@ module CmAdmin
 
       # returns a string value as a header (either field_name or value present in header attribute)
       def format_header
-        header_value = if header.present?
-                         header.to_s
-                       elsif field_type.to_s == 'association'
-                         association_name.to_s.titleize
-                       else
-                         field_name.to_s.titleize
-                       end
-        header_value
+        if header.present?
+          header.to_s
+        elsif field_type.to_s == 'association'
+          association_name.to_s.titleize
+        else
+          field_name.to_s.titleize
+        end
       end
 
       def set_default_values
