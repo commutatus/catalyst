@@ -116,7 +116,7 @@ module CmAdmin
       file_import.added_by = Current.user
       respond_to do |format|
         if file_import.save! && has_valid_policy(file_import, 'show')
-          format.html { redirect_to cm_admin.send("cm_show_file_import_path", file_import.id), flash: { success: 'Your import is successfully queued.' } }
+          format.html { redirect_to cm_admin.send("cm_show_file_import_path", file_import.id), flash: { success: 'Your import is queued, it will be processed soon!' } }
         else
           format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"), flash: { success: 'Your import is successfully queued.' } }
         end
