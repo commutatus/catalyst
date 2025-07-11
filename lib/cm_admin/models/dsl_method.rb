@@ -357,26 +357,20 @@ module CmAdmin
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:,
           verb:, display_type:, route_type:, partial:, &block
-        )        
-        # Support for form_modal with on_submit functionality
+        )
+        
         if display_type == :form_modal
           @action = bulk_action
-          handle_bulk_form_action(name, redirection_url, route_type, &block)
+          @current_action = @action
+          @current_action.verb = 'get'
+          @available_actions << @action
+          define_singleton_method(:on_submit) do |&code_block|
+            @action.code_block = code_block
+          end
+          yield
         else
           @available_actions << bulk_action
         end
-      end
-
-      def handle_bulk_form_action(name, redirection_url, route_type, &block)
-        @current_action = @action
-        @current_action.verb = 'get'
-        @available_actions << @action
-
-        define_singleton_method(:on_submit) do |&code_block|
-          @action.code_block = code_block
-        end
-
-        yield
       end
 
       # Create a new filter for model
