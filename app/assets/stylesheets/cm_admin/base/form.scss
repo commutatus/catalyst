@@ -65,6 +65,8 @@
 
 .field-label {
   @extend .form-label;
+  font-size: $t4-text;
+  font-weight: 600;
 }
 
 .required-label::after {
@@ -74,6 +76,7 @@
 
 .field-control {
   @extend .form-control;
+  font-size: $t4-text;
 }
 
 //upload attachment style
@@ -199,4 +202,9 @@
 }
 .iti__search-input {
   @extend .form-control;
+}
+
+.cm-switch-label {
+  font-size: $t4-text;
+  font-weight: 600;
 }
