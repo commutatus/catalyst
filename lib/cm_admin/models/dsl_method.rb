@@ -373,8 +373,7 @@ module CmAdmin
         @available_actions << @action
 
         define_singleton_method(:on_submit) do |&code_block|
-          route_type = :collection
-          generate_update_action(name, name, redirection_url, route_type, nil, nil, &code_block)
+          @action.code_block = code_block
         end
 
         yield
