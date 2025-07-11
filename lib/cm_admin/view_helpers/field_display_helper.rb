@@ -19,7 +19,7 @@ module CmAdmin
 
       def show_rows(ar_object, rows, col_size: nil)
         rows.map do |row|
-          content_tag(:div, class: 'row') do
+          content_tag(:div, class: 'row mb-2') do
             row.row_fields.map do |field|
               next unless field.display_if.call(ar_object)
 

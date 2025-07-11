@@ -52,18 +52,17 @@
       }
       .card-info {
         display: grid;
-        grid-template-columns: 120px 1fr;
+        grid-template-columns: 180px 1fr;
         grid-column-gap: 24px;
         margin-bottom: 8px;
         &:nth-last-child(1) {
           margin-bottom: 0;
         }
+        @media screen and (max-width: 991px) {
+          grid-template-columns: 120px 1fr;
+        }
         &__title {
-          @include font(
-            $size: $t4-text,
-            $color: $primary-text-clr,
-            $weight: 600
-          );
+          @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
         }
         &__label {
           @include font($size: $t4-text, $color: $ink-lighter-clr);
