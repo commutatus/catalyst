@@ -357,8 +357,27 @@ module CmAdmin
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:,
           verb:, display_type:, route_type:, partial:, &block
-        )
-        @available_actions << bulk_action
+        )        
+        # Support for form_modal with on_submit functionality
+        if display_type == :form_modal
+          @action = bulk_action
+          handle_bulk_form_action(name, redirection_url, route_type, &block)
+        else
+          @available_actions << bulk_action
+        end
+      end
+
+      def handle_bulk_form_action(name, redirection_url, route_type, &block)
+        @current_action = @action
+        @current_action.verb = 'get'
+        @available_actions << @action
+
+        define_singleton_method(:on_submit) do |&code_block|
+          route_type = :collection
+          generate_update_action(name, name, redirection_url, route_type, nil, nil, &code_block)
+        end
+
+        yield
       end
 
       # Create a new filter for model
@@ -511,14 +530,16 @@ module CmAdmin
           page_description:,
           &block
         )
+
         @available_actions << @update_action
       end
 
       def form
-        raise 'Form block can be used only with custom action' unless @current_action.instance_of?(CmAdmin::Models::CustomAction)
+        raise 'Form block can be used only with custom action or bulk action' unless @current_action.instance_of?(CmAdmin::Models::CustomAction) || @current_action.instance_of?(CmAdmin::Models::BulkAction)
 
-        @available_fields[@current_action.name.to_sym] ||= []
-        yield
+        @available_fields[@current_action.name.to_sym] ||= []        
+        
+        yield        
 
         @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
       end
