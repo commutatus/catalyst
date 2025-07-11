@@ -528,7 +528,7 @@ module CmAdmin
       end
 
       def form
-        unless @current_action.is_a?(CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction)
+        unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
           raise 'Form block can be used only with custom action or bulk action'
         end
         @available_fields[@current_action.name.to_sym] ||= []
