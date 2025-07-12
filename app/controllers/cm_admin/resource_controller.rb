@@ -195,19 +195,12 @@ module CmAdmin
             else
               format.html { render @action.layout }
             end
-          elsif @action.display_type == :page
+          elsif @action.display_type.in?([:page, :form_page])
             @action.parent == 'index' ? @ar_object.data : @ar_object
             # TODO: To set a default value for @action.layout, Since it is used in render above,
             # Need to check and fix it.
-            format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
-          elsif @action.display_type == :form_page
-            @action.parent == 'index' ? @ar_object.data : @ar_object
-            @action.parent_path = if @action.parent == 'index'
-                                    cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
-                                  else
-                                    cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
-                                                  @ar_object.id)
-                                  end
+            child_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: "#{@action.name}_update")
+            child_action.redirect_to ||= lambda{ |_| cm_admin.send("cm_#{@action.parent}_#{@model.name.underscore}_path")}
             format.html { render '/cm_admin/main/new' }
           else
             begin
@@ -228,14 +221,8 @@ module CmAdmin
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
                 format.html { redirect_to redirect_url, flash: { success: "#{@action.formatted_name} was successful" } }
               else
-                parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
-                if parent_action&.display_type == :form_page
-                  @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
-                  format.html { render "/cm_admin/main/new" }
-                else
-                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
-                end
+                error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+                format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
               end
             rescue StandardError => e
               format.html do
