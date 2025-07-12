@@ -1,0 +1,76 @@
+name: Release on PR Merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/bump-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Configure git
+        run: |
+          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+          git config --global user.name "${{ github.actor }}"
+
+      - name: Get version from gem
+        id: version
+        run: |
+          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create and push git tag
+        run: |
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin "v${{ steps.version.outputs.version }}"
+
+      - name: Generate changelog
+        run: |
+          chmod +x .github/scripts/generate_changelog.sh
+          .github/scripts/generate_changelog.sh "v${{ steps.version.outputs.version }}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ steps.version.outputs.version }}"
+          title: "Release v${{ steps.version.outputs.version }}"
+          body_path: CHANGELOG.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build gem
+        run: |
+          gem build cm_admin.gemspec
+          echo "GEM_FILE=$(ls *.gem | tail -n 1)" >> $GITHUB_ENV
+
+      - name: Push gem to server
+        env:
+          CM_GEMS_PASSWORD: ${{ secrets.CM_GEMS_PASSWORD }}
+          CM_GEMS_HOST: ${{ secrets.CM_GEMS_HOST }}
+        run: |
+          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+      - name: Delete bump branch after merge
+        if: startsWith(github.event.pull_request.head.ref, 'release/bump-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
+          echo "Deleting branch: $BRANCH_NAME"
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH_NAME"
