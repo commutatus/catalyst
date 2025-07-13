@@ -1,5 +1,5 @@
 class FileImport < ApplicationRecord
-  include CmAdmin::FileImport
+  # include CmAdmin::FileImport
 
   belongs_to :added_by, polymorphic: true
 

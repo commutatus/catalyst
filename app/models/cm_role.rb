@@ -1,5 +1,5 @@
 class CmRole < ApplicationRecord
-  include CmAdmin::CmRole
+  # include CmAdmin::CmRole
 
   has_many :cm_permissions
 
