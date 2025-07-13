@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class CmCronJob < ApplicationRecord
-  # include CmAdmin::CmCronJob
+  include CmAdmin::CmCronJob
   enum :status, %i[disabled active]
 
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
