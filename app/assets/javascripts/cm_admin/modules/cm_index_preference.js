@@ -56,20 +56,19 @@ $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
   });
 })
 
-document.getElementById('manage-column-search').addEventListener('input', function () {
-  console.log("triggered");
+$('#manage-column-search').on('input', function () {
   const searchText = this.value.toLowerCase();
-  const wrapper = document.querySelector('[data-section="cm-index-preference-items-wrapper"]');
-  const items = wrapper.querySelectorAll("[data-section='cm-index-preference-item']");
+  const wrapper = $('#cm-index-preference-items-wrapper');
+  const items = wrapper.find("[data-section='cm-index-preference-item']");
 
-  items.forEach(item => {
-    const nameDiv = item.querySelector("data-section='cm-index-preference-item-name'");
-    const nameText = nameDiv.textContent.toLowerCase();
+  items.each(function() {
+    const nameDiv = $(this).find("[data-section='cm-index-preference-item-name']");
+    const nameText = nameDiv.text().toLowerCase();
 
     if (nameText.includes(searchText) || searchText === '') {
-      item.style.display = '';  // show
+      $(this).show();
     } else {
-      item.style.display = 'none';  // hide
+      $(this).hide();
     }
   });
 });
