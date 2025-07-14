@@ -189,14 +189,14 @@
     .pagination-content {
       @extend .d-flex, .align-items-center;
       gap: 8px;
-      .per-page-dropdown {
-        @extend .form-select, .form-select-sm;
-      }
       .count-text {
         @include font($size: $t4-text, $color: $ink-secondary-clr);
         line-height: 22px;
         white-space: nowrap;
       }
+    }
+    [data-section="per-page-dropdown"] {
+      border: 1px solid $gray-300 !important;
     }
     .pagination-actions {
       @extend .pagination;

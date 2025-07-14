@@ -29,8 +29,8 @@ $(document).on("click", '[data-behaviour="manage-column-checkbox"]', function (e
   }
 });
 
-$(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
-  const perPage = $(this).val();
+$(document).on("click", '[data-behaviour="cm-per-page"]', function (e) {
+  const perPage = $(this).data('per-page');
   const ar_model_name = $(this).data("ar-model-name");
   const route_name = $(this).data("route-name")
   $.ajax({
@@ -63,7 +63,7 @@ document.getElementById('manage-column-search').addEventListener('input', functi
   const items = wrapper.querySelectorAll("[data-section='cm-index-preference-item']");
 
   items.forEach(item => {
-    const nameDiv = item.querySelector("data-section='cm-index-preference-item-name'");
+    const nameDiv = item.querySelector('[data-section="cm-index-preference-item-name"]');
     const nameText = nameDiv.textContent.toLowerCase();
 
     if (nameText.includes(searchText) || searchText === '') {

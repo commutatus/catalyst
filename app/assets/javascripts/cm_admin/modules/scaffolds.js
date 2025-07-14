@@ -104,11 +104,16 @@ document.addEventListener("turbo:load", function () {
   }
   var el = document.getElementsByClassName("visible-columns-list");
   if (el[0]) {
-    console.log("Initializing sortable columns list");
     Sortable.create(el[0], {
       handle: ".dragger",
       animation: 150,
       filter: '.fixed',
+      onStart: function () {
+        this.el.classList.add("no-hover");
+      },
+      onEnd: function () {
+        this.el.classList.remove("no-hover");
+      },
       ghostClass: 'ghost-class',
       onMove: function (evt) {
         // Prevent placing anything above the fixed item

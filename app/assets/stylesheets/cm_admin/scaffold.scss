@@ -96,5 +96,8 @@
           display: none;
         }
       }
+      .no-hover .dragger-bar {
+        background: none !important;
+      }
     }
   }
