@@ -102,6 +102,30 @@ document.addEventListener("turbo:load", function () {
       });
     }
   }
+  var el = document.getElementsByClassName("visible-columns-list");
+  if (el[0]) {
+    console.log("Initializing sortable columns list");
+    Sortable.create(el[0], {
+      handle: ".dragger",
+      animation: 150,
+      filter: '.fixed',
+      ghostClass: 'ghost-class',
+      onMove: function (evt) {
+        // Prevent placing anything above the fixed item
+        const dragged = evt.dragged;
+        const related = evt.related;
+        const list = evt.from;
+
+        // If the target position is before the first element
+        const isTryingToPlaceBeforeFirst = list.children[0] === related;
+        const isDraggedNotFixed = !dragged.classList.contains('fixed');
+
+        if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
+          return false; // Cancel move
+        }
+      }
+    });
+  }
 });
 
 $(document).on(

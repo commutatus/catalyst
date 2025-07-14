@@ -13,29 +13,28 @@ module CmAdmin
         @field_name = field_name
         set_default_values
         attributes.each do |key, value|
-          self.send("#{key.to_s}=", value)
+          send("#{key}=", value)
         end
 
-        #formatting header (either field_name or value present in header attribute)
-        self.send("header=", format_header)
-        self.height = 50 if self.field_type == :image && self.height.nil?
-        self.width = 50 if self.field_type == :image && self.width.nil?
-        self.display_if = lambda { |arg| return true } if self.display_if.nil?
+        # formatting header (either field_name or value present in header attribute)
+        send("header=", format_header)
+        self.height = 50 if field_type == :image && height.nil?
+        self.width = 50 if field_type == :image && width.nil?
+        self.display_if = ->(_arg) { true } if display_if.nil?
         self.export_method = self.field_name if export_method.nil?
 
         validation_for_association
       end
 
-      #returns a string value as a header (either field_name or value present in header attribute)
+      # returns a string value as a header (either field_name or value present in header attribute)
       def format_header
-        header_value = if self.header.present?
-                         self.header
-                       elsif self.field_type.to_s == 'association'
-                         self.association_name
-                       else
-                         self.field_name
-                       end
-        header_value.to_s.titleize.upcase
+        if header.present?
+          header.to_s
+        elsif field_type.to_s == 'association'
+          association_name.to_s.titleize
+        else
+          field_name.to_s.titleize
+        end
       end
 
       def set_default_values

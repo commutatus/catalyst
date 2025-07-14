@@ -7,7 +7,7 @@ module CmAdmin
     include FieldDisplayHelper
     include FilterHelper
     include FormHelper
-    include ManageColumnPopupHelper
+    include IndexPreferencePopupHelper
     include NavigationHelper
     include PageInfoHelper
     include EnvironmentHelper
