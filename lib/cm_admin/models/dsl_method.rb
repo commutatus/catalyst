@@ -545,7 +545,7 @@ module CmAdmin
         end
         @available_fields[@current_action.name.to_sym] ||= []
         yield
-        
+
         @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
       end
     end
