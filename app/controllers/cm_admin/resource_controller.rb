@@ -508,7 +508,7 @@ module CmAdmin
       column_names += attachment_fields(table_name.to_s.classify.constantize)
       @model.additional_permitted_fields.each do |permitted_field|
         next unless permitted_field.is_a?(Hash)
-        
+
         process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       end
     end
