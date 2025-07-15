@@ -1,12 +1,12 @@
-- custom_action_with_modals = @model.available_actions.select{ |act| act if [:form_modal, :modal].include?(act.display_type) && act.action_type == :custom }
-- bulk_action_with_modals = @model.available_actions.select{ |act| act if [:form_modal, :modal].include?(act.display_type) && act.action_type == :bulk_action }
+- custom_action_with_modals = @model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && act.action_type == :custom }
+- bulk_action_with_modals = @model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && act.action_type == :bulk_action }
 - destroy_action = @ar_object ? available_actions(@model, @ar_object, 'destroy') : nil
 
 div[data-behaviour="custom-action-modal-container"]
 
 - if @associated_model
-  - custom_action_with_modals += @associated_model.available_actions.select{ |act| act if [:form_modal, :modal].include?(act.display_type) }
-  - associated_bulk_action_with_modals = @associated_model.available_actions.select{ |act| act if [:form_modal].include?(act.display_type) && act.action_type == :bulk_action }
+  - custom_action_with_modals += @associated_model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && act.action_type == :custom }
+  - associated_bulk_action_with_modals = @associated_model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && act.action_type == :bulk_action }
   - associated_bulk_action_with_modals.each do |bulk_action|
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: bulk_action, ar_object: @ar_object }
 
@@ -25,7 +25,7 @@ div[data-behaviour="custom-action-modal-container"]
 
 - elsif @current_action&.action_type == :custom && @associated_ar_object&.data.present?
   - @associated_ar_object.data.each do |ar_object|
-    - custom_action_with_modals.select{|custom_action| custom_action.model_name == @current_action.child_records.to_s.classify}.each do |custom_action|
+    - custom_action_with_modals.filter{ |custom_action| custom_action.model_name == @current_action.child_records.to_s.classify }.each do |custom_action|
       = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }
     - if destroy_action
       = render partial: '/layouts/destroy_action_modal', locals: { ar_object: ar_object, from_action: @current_action&.name }
