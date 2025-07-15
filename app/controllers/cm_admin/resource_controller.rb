@@ -290,15 +290,18 @@ module CmAdmin
                                   end
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
-                format.html { redirect_to redirect_url, flash: { success: "#{@action.formatted_name} was successful" } }
+
+                success_text = @action.success_message.call(@ar_object).presence || "#{@action.formatted_name} was successful"
+                format.html { redirect_to redirect_url, flash: { success: success_text } }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
                   @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
                   format.html { render "/cm_admin/main/new" }
                 else
-                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  format.html { redirect_to request.referrer, alert: "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>" }
+                  error_messages = response_object.errors.map { |error_message| "<li>#{error_message.full_messages.join(', ')}</li>" }.join
+                  error_text = @action.error_message.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
+                  format.html { redirect_to request.referrer, alert: error_text }
                 end
               end
             rescue StandardError => e
