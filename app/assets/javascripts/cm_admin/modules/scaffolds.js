@@ -112,7 +112,9 @@ document.addEventListener("turbo:load", function () {
         this.el.classList.add("no-hover");
       },
       onEnd: function () {
-        this.el.classList.remove("no-hover");
+        setTimeout(() => {
+          this.el.classList.remove("no-hover");
+        }, 100);
       },
       ghostClass: 'ghost-class',
       onMove: function (evt) {

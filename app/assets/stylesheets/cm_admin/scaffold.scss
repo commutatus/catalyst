@@ -98,6 +98,7 @@
       }
       .no-hover .dragger-bar {
         background: none !important;
+        pointer-events: none !important;
       }
     }
   }
