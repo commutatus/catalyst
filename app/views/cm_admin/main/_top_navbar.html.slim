@@ -99,7 +99,7 @@
           - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
           - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
             li
-              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item' do
+              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
                 i.fa.fa-edit.me-2
                 | Edit
           - destroy_action = available_actions(@model, @ar_object, 'destroy')

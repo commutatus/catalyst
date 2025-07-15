@@ -2,7 +2,7 @@
   == render partial: 'cm_admin/main/actions_associated', locals: { cm_model: @model }
   - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
   - if bulk_actions.present?
-    .table-top.hidden data-section="cm-bulk-action"
+    .bulk-action-bar.hidden data-section="cm-bulk-action"
       - bulk_actions.each do |action|
         = custom_action_items(action, 'index')
   .card-grid
