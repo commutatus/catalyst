@@ -56,7 +56,11 @@ module CmAdmin
       def custom_action_icon(custom_action, current_action_name)
         button_to cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path"), method: :post, params: {selected_ids: ''} do
           content_tag(:span) do
-            content_tag(:i, '', class: custom_action.icon_name)
+            if custom_action.icon_style.present?
+              content_tag(:i, '', class: custom_action.icon_name, style: custom_action.icon_style)
+            else
+              content_tag(:i, '', class: custom_action.icon_name)
+            end
           end
         end
       end
@@ -68,7 +72,11 @@ module CmAdmin
         elsif current_action_name == "show"
           button_to custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb do
             concat(content_tag(:span) do
-              tag.i class: custom_action.icon_name
+              if custom_action.icon_style.present?
+                tag.i class: custom_action.icon_name, style: custom_action.icon_style
+              else
+                tag.i class: custom_action.icon_name
+              end
             end)
             concat content_tag(:span, custom_action_title(custom_action))
           end
@@ -78,7 +86,11 @@ module CmAdmin
       def custom_modal_button(custom_action)
         link_to '', class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
           concat(content_tag(:span) do
-            tag.i class: custom_action.icon_name
+            if custom_action.icon_style.present?
+              tag.i class: custom_action.icon_name, style: custom_action.icon_style
+            else
+              tag.i class: custom_action.icon_name
+            end
           end)
           concat content_tag(:span, custom_action_title(custom_action))
         end

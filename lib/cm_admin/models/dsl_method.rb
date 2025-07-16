@@ -313,14 +313,14 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
+                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
-          icon_name:, modal_configuration:,
+          icon_name:, icon_style: , modal_configuration:,
           model_name: self.name, url_params:, group_name:,
           success_message:, error_message:, &block
         )
