@@ -18,7 +18,7 @@ module CmAdmin
       }.with_indifferent_access
       @auth_method = :otp
       @display_date_format = 'M d, Y'
-      @display_datetime_format = 'M d, Y H:i'
+      @display_datetime_format = 'M d, Y, H:i K'
     end
 
     def auth_method=(method)
