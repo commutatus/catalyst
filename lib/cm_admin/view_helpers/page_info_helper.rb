@@ -140,7 +140,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           button_to cm_admin.send("cm_#{bulk_action.name}_#{model_name.underscore}_path"), method: :post, params: { selected_ids: '', associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id }, class: 'bulk-action-button dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, custom_action_title(bulk_action)))
           end
@@ -151,7 +155,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, bulk_action.display_name))
           end
@@ -162,7 +170,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, bulk_action.display_name))
           end
