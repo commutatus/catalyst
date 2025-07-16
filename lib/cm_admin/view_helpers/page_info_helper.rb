@@ -85,7 +85,7 @@ module CmAdmin
       end
 
       def bulk_action_items(bulk_items, current_action_name)
-        content_tag :div, class: 'dropdown' do
+        content_tag :div, class: 'bulk-action-dropdown' do
           concat(link_to('Bulk Actions', '#', class: 'dropdown-toggle', role: 'button', id: 'dropdownMenuLink', data: { bs_toggle: 'dropdown' }, aria: { expanded: false }))
 
           concat(
