@@ -1,0 +1,83 @@
+.d-flex.align-items-center.mb-4
+  = image_tag Rails.configuration.x.project_settings.logo_url, alt: 'CmAdmin Logo', height: 60, class: 'me-3'
+  h1.mb-0 CM Admin — Rails Info
+
+.mb-4
+  h2 All Information
+  .table-responsive.all-info-container style="height: 100vh; max-height: 100%; overflow-y: auto;"
+    table.table.table-bordered.table-striped.table-sm
+      thead.table-dark.sticky-top style="position: sticky; top: 0; z-index: 1;"
+        tr
+          th Key
+          th Value
+      tbody
+        tr.table-primary
+          td.fw-bold colspan="3" Ruby & Rails Info
+        tr
+          td Ruby Version
+          td= @ruby_version
+        tr
+          td Rails Version
+          td= @rails_version
+        tr
+          td Environment
+          td= @environment
+        tr
+          td Rack Version
+          td= @rack_version
+        tr
+          td Server Software
+          td= @server_software
+
+        tr.table-primary
+          td.fw-bold colspan="3" Client Info
+        tr
+          td IP Address
+          td= @ip_address
+        tr
+          td Browser
+          td.text-break
+            div style="overflow-wrap: break-word;"= @browser_details[:name]
+        tr
+          td Browser Version
+          td.text-break
+            div style="overflow-wrap: break-word;"= @browser_details[:version]
+        tr
+          td Browser Platform
+          td.text-break
+            div style="overflow-wrap: break-word;"= @browser_details[:platform]
+        tr
+          td Browser User Agent
+          td.text-break
+            div style="overflow-wrap: break-word;"= @browser_details[:user_agent]
+
+        tr.table-primary
+          td.fw-bold colspan="3" CmAdmin Gem Info
+        - @cm_admin_gem.each do |k, v|
+          tr
+            td= k.to_s.humanize
+            td= v
+
+        tr.table-primary
+          td.fw-bold colspan="3" Current User Information
+        - if @current_user.present?
+          - @current_user.to_h.sort.to_h.each do |k, v|
+            tr
+              td= k.humanize
+              td.text-break
+                div style="overflow-wrap: break-word;"= v
+        - else
+          tr
+            td colspan="3" No user is currently logged in
+
+        tr.table-primary
+          td.fw-bold colspan="3" Session Data
+        - if @session_data.present?
+          - @session_data.each do |k, v|
+            tr
+              td= k
+              td.text-break
+                div style="overflow-wrap: break-word;"= v
+        - else
+          tr
+            td colspan="3" No session data available
