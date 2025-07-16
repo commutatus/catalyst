@@ -137,6 +137,56 @@ $(document).on(
   }
 );
 
+$(document).on(
+  "click",
+  '[data-section="clone-row-item"]',
+  function (e) {
+    e.stopPropagation();
+    const tr = $(this).closest('.nested-fields')
+    const table_name = $(this).data('table-name');
+    tr.find('select.select2-hidden-accessible').each(function () {
+      if ($(this).data('select2')) {
+        $(this).select2('destroy');
+      }
+    });
+    const cloned_tr = tr.clone();
+    const newId = new Date().getTime();
+    const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`);
+    const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`);
+
+    cloned_tr.find('input, select, textarea').each(function () {
+      const $el = $(this);
+
+      // Replace name
+      const name = $el.attr('name');
+      if (name && nameRegex.test(name)) {
+        const newName = name.replace(nameRegex, `[$1][${newId}]`).replace('[[', '[').replace(']]', ']');
+        $el.attr('name', newName);
+      }
+
+      // Replace id
+      const id = $el.attr('id');
+      if (id && idRegex.test(id)) {
+        const newIdAttr = id.replace(idRegex, `${table_name}_${newId}`);
+        $el.attr('id', newIdAttr);
+      }
+    });
+    if ($(this).data('display-type') === 'table') {
+      $(this).closest('[data-section="nested-form-body"]').append(cloned_tr);
+    }
+    else {
+      $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_tr);
+    }
+    // Re-initialize Select2
+    $(this).closest('[data-section="nested-form-body"]').find('.select-2').each(function () {
+      $(this).select2({
+        theme: "bootstrap-5",
+        closeOnSelect: !$(this).prop("multiple")
+      });
+    });
+  }
+);
+
 $(document).on("click", function (e) {
   var popup = $('[data-behaviour="profile-popup"]');
   if (!popup.is(e.target) && popup.has(e.target).length === 0) {
