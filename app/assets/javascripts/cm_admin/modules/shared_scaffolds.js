@@ -1,6 +1,12 @@
 // This file is shared between rails 6 and 7 version
 import { initializeComponents } from "cm_admin/modules/initialize_components";
 
+$.ajaxSetup({
+  headers: {
+    'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
+  }
+});
+
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
