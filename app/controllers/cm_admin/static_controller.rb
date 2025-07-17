@@ -42,8 +42,8 @@ module CmAdmin
       })
       @cm_admin_gem     =
         { name: 'cm-admin', version: CmAdmin::VERSION }
-      @request_headers  = request.headers.env.select { |k, _| k.start_with?('HTTP_') || k == 'CONTENT_TYPE' || k == 'CONTENT_LENGTH' }
-      @current_user     = current_user&.attributes&.reject { |k, _| k == 'encrypted_password' }
+      @session_data     = session.to_h
+      @current_user     = current_user&.attributes.select { |k, _| k.in?(['id', 'email', 'first_name', 'last_name', 'cm_role_id'])}
     end
 
     def index
