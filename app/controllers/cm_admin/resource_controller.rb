@@ -574,14 +574,10 @@ module CmAdmin
       end
       column_names += attachment_fields(table_name.to_s.classify.constantize)
       @model.additional_permitted_fields.each do |permitted_field|
-        next unless permitted_field.is_a?(Array) && permitted_field["#{nested_table_field.field_name}_attributes".to_sym].present?
+        next unless permitted_field.is_a?(Hash)
 
-        column_names += permitted_field["#{nested_table_field.field_name}_attributes".to_sym]
+        process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       end
-      Hash[
-        "#{association_name}_attributes",
-        column_names
-      ]
     end
 
     def resource_params(params)
@@ -623,6 +619,27 @@ module CmAdmin
           Hash[reflection.name.to_s.gsub('_attachments', ''), []]
         end
       end.compact
+    end
+    def process_nested_field_attributes(permitted_field, nested_table_field, column_names)
+      nested_field_key = "#{nested_table_field.field_name}_attributes"
+      
+      return unless permitted_field.with_indifferent_access.key?(nested_field_key)
+      
+      attrs = permitted_field.with_indifferent_access[nested_field_key]
+      process_attribute_array(attrs, column_names) if attrs.is_a?(Array)
+    end
+
+    def process_attribute_array(attrs, column_names)
+      attrs.each do |attr_item|
+        case attr_item
+        when Hash
+          attr_item.with_indifferent_access.each do |key, value|
+            column_names << { key => [] } if value.is_a?(Array)
+          end
+        when Symbol
+          column_names << attr_item
+        end
+      end
     end
   end
 end
