@@ -65,6 +65,8 @@
 
 .field-label {
   @extend .form-label;
+  font-size: $t4-text;
+  font-weight: 600;
 }
 
 .required-label::after {
@@ -74,6 +76,7 @@
 
 .field-control {
   @extend .form-control;
+  font-size: $t4-text;
 }
 
 //upload attachment style
@@ -163,40 +166,58 @@
 }
 
 // Bulk Actions Dropdown
-.bulk-action-item {
-  form {
-    width: 100%;
+.bulk-action-dropdown {
+  @extend .dropdown;
+  .dropdown-toggle {
+    font-size: $t4-text;
+    &::after {
+      vertical-align: middle;
+    }
   }
-
-  .bulk-action-icon {
-    width: 20px;
-    height: 20px;
-
-    svg {
+  .bulk-action-item {
+    form {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
     }
-  }
 
-  .bulk-action-button {
-    @extend .d-flex, .align-items-center, .gap-2;
+    .bulk-action-icon {
+      width: 16px;
+      height: 16px;
+      font-size: $t4-text;
+      margin-bottom: 2px;
 
-    &:hover {
-      text-decoration: none;
+      svg {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
     }
-  }
 
-  a {
-    display: flex;
-    gap: 8px;
-    align-items: center;
+    .bulk-action-button {
+      @extend .d-flex, .align-items-center, .gap-2;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    a {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: $t4-text;
+    }
   }
 }
+
 // This is a style override for the intl-tel-input library
 .iti {
   width: 100% !important;
 }
 .iti__search-input {
   @extend .form-control;
+}
+
+.cm-switch-label {
+  font-size: $t4-text;
+  font-weight: 600;
 }

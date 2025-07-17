@@ -1,7 +1,7 @@
 == render partial: 'cm_admin/main/actions_associated'
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 - if bulk_actions.present?
-  .table-top.hidden data-section="cm-bulk-action"
+  .bulk-action-bar.hidden data-section="cm-bulk-action"
     = bulk_action_items(bulk_actions, 'index')
 .table-wrapper
   table.index-table data-bulk-actions=(bulk_actions.present? && "present")
@@ -10,7 +10,7 @@
         - if bulk_actions.present?
           th.check-box-space
             span
-              input.cm-checkbox type="checkbox" data-behaviour="bulk-action-select-all"
+              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
         - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
             th = column.header
@@ -21,7 +21,7 @@
           - if bulk_actions.present?
             td.check-box-space
               span
-                input.cm-checkbox type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
           - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
               td class="text-ellipsis"

@@ -16,20 +16,20 @@
             - else
               - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
             = link_to path do
-              .popup-option
+              .popup-option.text-primary
                 span
                   i.fa.fa-edit
                 | Edit
           - if destroy_action.present?
             - if @associated_model
               = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
-                .popup-option
+                .popup-option.text-danger
                   span
                     i.fa.fa-trash
                   | Delete
             - else
               div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
-                .popup-option
+                .popup-option.text-danger
                   span
                     i.fa.fa-trash
                   | Delete

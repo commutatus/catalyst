@@ -15,10 +15,9 @@ module CmAdmin
         route 'mount CmAdmin::Engine => "/admin"'
         generate 'migration',
                  'CreateFileImport associated_model_name:string associated_model_id:integer added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
-        generate 'migration',
-                 'CreateFileExport associated_model_name:string exported_by:references{polymorphic} expires_at:datetime status:integer params:jsonb'
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         copy_file "migration/create_cm_index_preferences.rb", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
+        copy_file 'migrations/migrate_file_exports.rb', "db/migrate/#{timestamp}_create_file_exports.rb"
         rake 'db:migrate'
       end
     end
