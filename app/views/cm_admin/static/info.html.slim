@@ -31,6 +31,30 @@
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Server Software
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @server_software
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Hostname
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:hostname]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" OS
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:os]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" OS Version
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:os_version]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Architecture
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:architecture]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Cores
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:cpu_cores]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Name
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:cpu_name]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" User
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:user]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Current Time
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:current_time]
 
         tr style="background-color: #d9eaff; font-weight: bold;"
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Client Info

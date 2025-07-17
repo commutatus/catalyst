@@ -12,6 +12,16 @@ module CmAdmin
       @environment      = Rails.env
       @rack_version     = Rack.release
       @server_software  = request.env['SERVER_SOFTWARE'] || 'Unknown'
+      @system_info = {
+        hostname: `hostname`.strip,
+        os: `uname -s`.strip,
+        os_version: `uname -r`.strip,
+        architecture: `uname -m`.strip,
+        cpu_cores: Etc.nprocessors,
+        cpu_name: `uname -p`.strip,
+        user: Etc.getlogin,
+        current_time: Time.now.utc
+      }
       @ip_address       = request.remote_ip
       @browser_details = OpenStruct.new({
         name: case ua
