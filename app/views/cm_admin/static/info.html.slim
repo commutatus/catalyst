@@ -1,95 +1,122 @@
-.d-flex.justify-content-between.align-items-center.mb-4
-  .d-flex.align-items-center
-    h1.mb-0 Cm-Admin
-    span.ms-3
-      = CmAdmin::VERSION
-    span.ms-3
-      = image_tag Rails.configuration.x.project_settings.logo_url, alt: 'CmAdmin Logo', height: 60, class: 'me-3'
-  button.btn.btn-outline-secondary onclick="window.print();" title="Print System Information"
-    i.fas.fa-print
+.container-fluid
+  .d-flex.justify-content-between.align-items-center.mb-4
+    .d-flex.align-items-center
+      h1.page-title System Information
+      span.badge.bg-info.text-white.ms-2
+        = CmAdmin::VERSION
 
-.mb-4
-  h2 All Information
-  .table-responsive.all-info-container style="height: 100vh; max-height: 100%; overflow-y: auto; border: 1px solid #ddd;"
-    table.table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;"
-      tbody
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Application Info
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Ruby Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:ruby]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Rails Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:rails]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Environment
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:environment]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Rack Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:rack]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CM Admin Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:cm_admin][:version]
-          
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Server Info
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Server Software
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:software]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Hostname
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:hostname]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Operating System
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:os]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" OS Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:os_version]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" IP Address
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:ip_address]
+    button.btn.btn-sm.btn-outline-primary onclick="window.print();" title="Print System Information"
+      i.fas.fa-print.me-1
+      | Print
 
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" System Info
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Architecture
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:architecture]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Cores
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:cpu_cores]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" System User
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:user]
+  .row
+    .col-md-6.col-lg-4.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-primary.text-white
+          h5.card-title.mb-0 Application Info
+        .card-body.p-0
+          table.table.table-sm.table-hover.mb-0
+            tbody
+              tr
+                td.fw-bold Ruby Version
+                td= @system_info[:app][:ruby]
+              tr
+                td.fw-bold Rails Version
+                td= @system_info[:app][:rails]
+              tr
+                td.fw-bold Environment
+                td= @system_info[:app][:environment]
+              tr
+                td.fw-bold Rack Version
+                td= @system_info[:app][:rack]
+              tr
+                td.fw-bold CM Admin Version
+                td= @system_info[:app][:cm_admin][:version]
 
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Browser Info
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:name]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:version]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser Platform
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:platform]
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Current User Information
-        - if @current_user.present?
-          - @current_user.each do |k, v|
-            tr
-              td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= k.humanize
-              td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= v
-        - else
-          tr
-            td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" No user is currently logged in
+    .col-md-6.col-lg-4.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-success.text-white
+          h5.card-title.mb-0 Server Info
+        .card-body.p-0
+          table.table.table-sm.table-hover.mb-0
+            tbody
+              tr
+                td.fw-bold Server Software
+                td= @system_info[:server][:software]
+              tr
+                td.fw-bold Hostname
+                td= @system_info[:server][:hostname]
+              tr
+                td.fw-bold Operating System
+                td= @system_info[:server][:os]
+              tr
+                td.fw-bold OS Version
+                td= @system_info[:server][:os_version]
+              tr
+                td.fw-bold IP Address
+                td= @system_info[:server][:ip_address]
+    
+    .col-md-6.col-lg-4.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-info.text-white
+          h5.card-title.mb-0 System Info
+        .card-body.p-0
+          table.table.table-sm.table-hover.mb-0
+            tbody
+              tr
+                td.fw-bold Architecture
+                td= @system_info[:system][:architecture]
+              tr
+                td.fw-bold CPU Cores
+                td= @system_info[:system][:cpu_cores]
+              tr
+                td.fw-bold System User
+                td= @system_info[:system][:user]
 
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Session Data
-        - if @session_data.present?
-          - @session_data.each do |k, v|
-            tr
-              td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= k
-              td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= v
-        - else
-          tr
-            td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" No session data available
+    .col-md-6.col-lg-4.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-warning.text-dark
+          h5.card-title.mb-0 Browser Info
+        .card-body.p-0
+          table.table.table-sm.table-hover.mb-0
+            tbody
+              tr
+                td.fw-bold Browser
+                td.text-break= @browser_details[:name]
+              tr
+                td.fw-bold Browser Version
+                td.text-break= @browser_details[:version]
+              tr
+                td.fw-bold Browser Platform
+                td.text-break= @browser_details[:platform]
+
+    .col-md-6.col-lg-4.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-secondary.text-white
+          h5.card-title.mb-0 Current User Information
+        .card-body.p-0
+          - if @current_user.present?
+            table.table.table-sm.table-hover.mb-0
+              tbody
+                - @current_user.each do |k, v|
+                  tr
+                    td.fw-bold= k.humanize
+                    td.text-break= v
+          - else
+            .p-3.text-center.text-muted No user is currently logged in
+
+    .col-md-6.col-lg-8.mb-4
+      .card.h-100.shadow-sm
+        .card-header.bg-dark.text-white
+          h5.card-title.mb-0 Session Data
+        .card-body.p-0
+          - if @session_data.present?
+            .table-responsive
+              table.table.table-sm.table-hover.mb-0
+                tbody
+                  - @session_data.each do |k, v|
+                    tr
+                      td.fw-bold= k
+                      td.text-break= v
+          - else
+            .p-3.text-center.text-muted No session data available

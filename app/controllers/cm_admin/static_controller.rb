@@ -2,7 +2,8 @@ module CmAdmin
   class StaticController < ::ActionController::Base
     include CmAdmin::ApplicationHelper
     
-    layout 'static'
+    layout 'static', except: [:info]
+    layout 'application', only: [:info]
     
     REQUIRED_KEYS = ['id', 'email', 'first_name', 'last_name', 'cm_role_id'].freeze
 
