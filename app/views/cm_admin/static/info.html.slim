@@ -1,9 +1,12 @@
-.d-flex.align-items-center.mb-4
-  h1.mb-0 Cm-Admin
-  span.ms-3
-    = CmAdmin::VERSION
-  span.ms-3
-    = image_tag Rails.configuration.x.project_settings.logo_url, alt: 'CmAdmin Logo', height: 60, class: 'me-3'
+.d-flex.justify-content-between.align-items-center.mb-4
+  .d-flex.align-items-center
+    h1.mb-0 Cm-Admin
+    span.ms-3
+      = CmAdmin::VERSION
+    span.ms-3
+      = image_tag Rails.configuration.x.project_settings.logo_url, alt: 'CmAdmin Logo', height: 60, class: 'me-3'
+  button.btn.btn-outline-secondary onclick="window.print();" title="Print System Information"
+    i.fas.fa-print
 
 .mb-4
   h2 All Information
@@ -26,7 +29,7 @@
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:rack]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CM Admin Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= "#{@system_info[:app][:cm_admin][:name]} #{@system_info[:app][:cm_admin][:version]}"
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:cm_admin][:version]
           
         tr style="background-color: #d9eaff; font-weight: bold;"
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Server Info
@@ -72,7 +75,7 @@
         tr style="background-color: #d9eaff; font-weight: bold;"
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Current User Information
         - if @current_user.present?
-          - @current_user.to_h.sort.to_h.each do |k, v|
+          - @current_user.each do |k, v|
             tr
               td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= k.humanize
               td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= v
