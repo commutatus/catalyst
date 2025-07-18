@@ -108,6 +108,14 @@ document.addEventListener("turbo:load", function () {
       handle: ".dragger",
       animation: 150,
       filter: '.fixed',
+      onStart: function () {
+        this.el.classList.add("no-hover");
+      },
+      onEnd: function () {
+        setTimeout(() => {
+          this.el.classList.remove("no-hover");
+        }, 100);
+      },
       ghostClass: 'ghost-class',
       onMove: function (evt) {
         // Prevent placing anything above the fixed item
