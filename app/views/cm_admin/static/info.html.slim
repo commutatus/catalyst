@@ -9,58 +9,57 @@
   h2 All Information
   .table-responsive.all-info-container style="height: 100vh; max-height: 100%; overflow-y: auto; border: 1px solid #ddd;"
     table.table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;"
-      thead.table-dark style="background-color: #333; color: #fff; position: sticky; top: 0; z-index: 1;"
-        tr
-          th style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Key
-          th style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Value
       tbody
         tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Ruby & Rails Info
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Application Info
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Ruby Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @ruby_version
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:ruby]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Rails Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @rails_version
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:rails]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Environment
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @environment
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:environment]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Rack Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @rack_version
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:app][:rack]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CM Admin Version
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= "#{@system_info[:app][:cm_admin][:name]} #{@system_info[:app][:cm_admin][:version]}"
+          
+        tr style="background-color: #d9eaff; font-weight: bold;"
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Server Info
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Server Software
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @server_software
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:software]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Hostname
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:hostname]
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:hostname]
         tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" OS
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:os]
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Operating System
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:os]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" OS Version
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:os_version]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Architecture
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:architecture]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Cores
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:cpu_cores]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Name
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:cpu_name]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" User
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:user]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Current Time
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:current_time]
-
-        tr style="background-color: #d9eaff; font-weight: bold;"
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Client Info
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:os_version]
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" IP Address
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @ip_address
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:server][:ip_address]
+
+        tr style="background-color: #d9eaff; font-weight: bold;"
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" System Info
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Architecture
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:architecture]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" CPU Cores
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:cpu_cores]
+        tr
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" System User
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;"= @system_info[:system][:user]
+
+        tr style="background-color: #d9eaff; font-weight: bold;"
+          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Browser Info
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:name]
@@ -70,9 +69,6 @@
         tr
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser Platform
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:platform]
-        tr
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" Browser User Agent
-          td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd; word-break: break-word;"= @browser_details[:user_agent]
         tr style="background-color: #d9eaff; font-weight: bold;"
           td style="padding: 0.35rem 0.75rem; border: 1px solid #ddd;" colspan="2" Current User Information
         - if @current_user.present?

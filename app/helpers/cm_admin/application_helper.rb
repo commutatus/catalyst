@@ -117,5 +117,58 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
+
+    def system_info
+      {
+        app: {
+          ruby: RUBY_VERSION,
+          rails: Rails.version,
+          environment: Rails.env,
+          rack: Rack.release,
+          cm_admin: { name: 'cm-admin', version: CmAdmin::VERSION }
+        },
+        server: {
+          software: request.env['SERVER_SOFTWARE'] || 'Unknown',
+          hostname: `hostname`.strip,
+          os: `uname -s`.strip,
+          os_version: `uname -r`.strip,
+          ip_address: request.remote_ip
+        },
+        system: {
+          architecture: `uname -m`.strip,
+          cpu_cores: Etc.nprocessors,
+          user: Etc.getlogin
+        }
+      }
+    end
+    
+    def browser_info
+      ua = request.user_agent
+
+      browser_name = 
+        if ua =~ /Edge/ then 'Edge'
+        elsif ua =~ /Chrome/ then 'Chrome'
+        elsif ua =~ /Firefox/ then 'Firefox'
+        elsif ua =~ /Safari/ then 'Safari'
+        elsif ua =~ /MSIE|Trident/ then 'Internet Explorer'
+        else 'Unknown'
+        end
+
+      browser_version = 
+        ua[/#{browser_name == 'Internet Explorer' ? 'MSIE ([\\d.]+)|rv:([\\d.]+)' : 
+                browser_name == 'Safari' ? 'Version/([\\d.]+)' : 
+                "#{browser_name}/([\\d.]+)"}/, 1] || 'Unknown'
+
+      platform = %w[Windows Macintosh Linux Android iPhone iPad].find { |p| ua =~ /#{p}/i } || 'Unknown'
+      platform = 'iOS' if %w[iPhone iPad].include?(platform)
+      platform = 'Mac' if platform == 'Macintosh'
+
+      
+      {
+        name: browser_name,
+        version: browser_version,
+        platform: platform
+      }
+    end
   end
 end
