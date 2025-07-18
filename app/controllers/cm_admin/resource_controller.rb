@@ -578,6 +578,10 @@ module CmAdmin
 
         process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       end
+      Hash[
+        "#{association_name}_attributes",
+        column_names
+      ]
     end
 
     def resource_params(params)
