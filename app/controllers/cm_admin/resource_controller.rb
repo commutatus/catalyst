@@ -292,6 +292,12 @@ module CmAdmin
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
 
                 success_text = @action.success_message.call(@ar_object).presence || "#{@action.formatted_name} was successful"
+                format.turbo_stream do
+                  render turbo_stream: [
+                    turbo_stream.replace("modal-errors", partial: 'cm_admin/main/modal_success', locals: { message: success_text }),
+                    turbo_stream.append("body", partial: 'cm_admin/main/redirect_script', locals: { redirect_url: redirect_url })
+                  ]
+                end
                 format.html { redirect_to redirect_url, flash: { success: success_text } }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
@@ -301,6 +307,9 @@ module CmAdmin
                 else
                   error_messages = response_object.errors.map { |error_message| "<li>#{error_message.full_messages.join(', ')}</li>" }.join
                   error_text = @action.error_message.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
+                  format.turbo_stream do
+                    render turbo_stream: turbo_stream.replace("modal-errors", partial: 'cm_admin/main/modal_errors', locals: { errors: response_object.errors })
+                  end
                   format.html { redirect_to request.referrer, alert: error_text }
                 end
               end

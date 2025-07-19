@@ -1,5 +1,6 @@
 .modal-body data-section="cm-custom-action"
   .custom-modal-body
+    #modal-errors
     .modal-info
       - if custom_action.display_type == :form_modal
         - @model.current_action = CmAdmin::Models::CustomAction.find_by(@model, { name: custom_action.name })
@@ -13,10 +14,10 @@
           - url = cm_admin.send("cm_#{parent_action}_#{@model.ar_model.model_name.singular}_path", @ar_object.id)
           - method = @has_post_custom_action ? :post : :patch
 
-        = simple_form_for(@ar_object, url: url, method: method.to_s) do |f|
+        = form_with(model: @ar_object, url: url, method: method.to_s, data: { turbo: true }) do |f|
           = split_form_into_section(@ar_object, f, @model.available_fields[custom_action.name.to_sym]).html_safe
       - else
         = custom_action.modal_configuration[:description]
-        = simple_form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
+        = form_with(model: ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb, data: { turbo: true }) do |f|
 .modal-footer
   = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn btn-primary"), data: { behavior: "custom_form_submit" }

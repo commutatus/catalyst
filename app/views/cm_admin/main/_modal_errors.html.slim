@@ -1,0 +1,8 @@
+.alert.alert-danger.mb-3 role="alert"
+  h4.alert-heading Error
+  - if errors.present?
+    ul.mb-0
+      - errors.full_messages.each do |message|
+        li = message
+  - else
+    p Something went wrong. Please try again.
