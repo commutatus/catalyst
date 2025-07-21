@@ -37,8 +37,8 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   .done(function(response) {
     exportTitle.html("Export Queued");
     exportProcessing.html(`
-      <p>You'll receive the exported file in the File Exports tab and your email shortly.</p>
-      <p><a href="${response.file_export_url}">View the File Export record</a></p>
+      <p>You'll receive the exported file in the File Exports tab and your email shortly.
+      <a href="${response.file_export_url}">View the File Export record</a></p>
     `).removeClass("hidden");
   })
   .fail(function() {
