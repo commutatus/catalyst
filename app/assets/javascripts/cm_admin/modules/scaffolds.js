@@ -142,26 +142,36 @@ $(document).on(
   '[data-section="clone-row-item"]',
   function (e) {
     e.stopPropagation();
-    const tr = $(this).closest('.nested-fields')
+    const element = $(this).closest('.nested-fields')
     const table_name = $(this).data('table-name');
-    tr.find('select.select2-hidden-accessible').each(function () {
+    const nested_warapper = $(this).closest('.nested-field-wrapper');
+    element.find('select.select2-hidden-accessible').each(function () {
       if ($(this).data('select2')) {
         $(this).select2('destroy');
       }
     });
-    const cloned_tr = tr.clone();
+    const cloned_el = element.clone();
     const newId = new Date().getTime();
-    const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`);
-    const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`);
+    const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`, 'g');
+    const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`, 'g');
 
-    cloned_tr.find('input, select, textarea').each(function () {
+    nested_warapper.find('[data-association-insertion-template]').each(function () {
+      const template = $(this).data('association-insertion-template');
+      let newTemplate = template.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
+      newTemplate = newTemplate.replace(idRegex, `${table_name}_attributes_${newId}`);
+      $(this).attr('data-association-insertion-template', newTemplate);
+    });
+    cloned_el.find('input, select, textarea').each(function () {
       const $el = $(this);
 
       // Replace name
       const name = $el.attr('name');
       if (name && nameRegex.test(name)) {
-        const newName = name.replace(nameRegex, `[$1][${newId}]`).replace('[[', '[').replace(']]', ']');
+        const newName = name.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
         $el.attr('name', newName);
+        if ($el.is('input[type="hidden"]')) {
+          $el.val('');
+        }
       }
 
       // Replace id
@@ -172,10 +182,10 @@ $(document).on(
       }
     });
     if ($(this).data('display-type') === 'table') {
-      $(this).closest('[data-section="nested-form-body"]').append(cloned_tr);
+      $(this).closest('[data-section="nested-form-body"]').append(cloned_el);
     }
     else {
-      $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_tr);
+      $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_el);
     }
     // Re-initialize Select2
     $(this).closest('[data-section="nested-form-body"]').find('.select-2').each(function () {
