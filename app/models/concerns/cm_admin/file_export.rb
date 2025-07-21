@@ -1,10 +1,10 @@
 module CmAdmin
   module FileExport
     extend ActiveSupport::Concern
+    STATUS_TAG_COLOR = { queued: 'active-one', in_progress: 'active-two', success: 'completed', failed: 'danger' }.freeze
     included do
       cm_admin do
         actions only: %i[index show history]
-        STATUS_TAG_COLOR = { queued: 'active-one', in_progress: 'active-two', success: 'completed', failed: 'danger' }.freeze
         set_icon 'fa fa-file-export'
         sortable_columns [
           { column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }
@@ -19,7 +19,7 @@ module CmAdmin
           filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
 
           filter :associated_model_name, :single_select,
-                 collection: ::CmAdmin.config.cm_admin_models.map{ |model| [model.name.titleize, model.name] },
+                 collection: ::CmAdmin.config.cm_admin_models.map { |model| [model.name.titleize, model.name] },
                  placeholder: 'Table Name', display_name: 'Table Name'
           filter :status, :single_select,
                  collection: [['Queued', 'queued'], ['In Progress', 'in_progress'], ['Success', 'success'], ['Failed', 'failed']],

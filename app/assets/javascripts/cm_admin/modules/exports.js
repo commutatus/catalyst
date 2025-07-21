@@ -30,25 +30,21 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   
   $.ajax({
     url: exportForm.attr('action'),
-    type: exportForm.attr('method') || 'POST',
+    type: 'POST',
     data: exportForm.serialize(),
-    dataType: 'json',
-    success: function(response) {
-      if (response && response.success) {
-        exportTitle.html("Export Queued");
-        const successMessage = `
-          <p>You’ll receive the exported file shortly via email and in the File Exports tab.
-          <a href="${response.file_export_url}">View the File Export record.</a></p>
-        `;
-        exportProcessing.html(successMessage);
-      }
-    },
-    error: function(xhr, status, error) {
-      exportTitle.html("Export Failed");
-      exportProcessing.html(`
-        <p>There was an error processing your export. Please try again.</p>
-      `);
-    }
+    dataType: 'json'
+  })
+  .done(function(response) {
+    exportTitle.html("Export Queued");
+    exportProcessing.html(`
+      <p>You'll receive the exported file in the File Exports tab and your email shortly.</p>
+      <p><a href="${response.file_export_url}">View the File Export record</a></p>
+    `).removeClass("hidden");
+  })
+  .fail(function() {
+    exportTitle.html("Export Failed");
+    exportProcessing.html(`<p>There was an error processing your export. Please try again.</p>`)
+    .removeClass("hidden");
   });
 
   exportFormBody.addClass("hidden");
