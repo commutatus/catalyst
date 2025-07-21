@@ -9,14 +9,25 @@ module CmAdmin
     before_action :set_current_user_permission
 
     def send_export_email
-      export_params = params.permit(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
-                                    :action_name, :filters, columns: []).to_h
-      associated_model_name = params[:associated_class_name].presence || params[:class_name]
-      expires_at = DateTime.now + 1.day
-      file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params)
-      render json: { success: true, file_export_url: cm_admin.cm_show_file_export_path(file_export) }
-    rescue StandardError => e
-      render json: { success: false, error: e.message }, status: :unprocessable_entity
+      begin
+        export_params = params.permit(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
+                                      :action_name, :filters, columns: []).to_h
+        associated_model_name = params[:associated_class_name].presence || params[:class_name]
+        expires_at = DateTime.now + 1.day
+        file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params)
+        alert = CmAdmin::Models::Alert.new(
+          header: 'Export Queued',
+          body: "You'll receive the exported file in the File Exports tab and your email shortly. <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record</a>",
+        )
+        flash[:custom_action_success] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: 'fa fa-check-circle', alert_wrapper: true })
+      rescue StandardError => e
+        alert = CmAdmin::Models::Alert.new(
+          header: 'Export Failed',
+          body: e.message,
+        )
+        flash[:custom_action_error] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: 'fa fa-exclamation-circle', alert_wrapper: true })
+      end
+      redirect_to request.referrer || cm_admin.cm_index_file_export_path
     end
 
     private

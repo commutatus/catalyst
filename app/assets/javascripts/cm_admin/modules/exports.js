@@ -19,39 +19,7 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 });
 
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
-  e.preventDefault();
-  
-  const exportForm = $('[data-behaviour="export-form-submit"]');
-  const exportFormBody = $("[data-behaviour='export-form-container']");
-  const exportProcessing = $("[data-behaviour='export-processing']");
-  const exportTitle = $("[data-behaviour='export-modal-title']");
-  const exportFooter = $("[data-behaviour='export-modal-footer']");
-  const exportContent = $("[data-behaviour='export-modal-content']");
-  
-  $.ajax({
-    url: exportForm.attr('action'),
-    type: 'POST',
-    data: exportForm.serialize(),
-    dataType: 'json'
-  })
-  .done(function(response) {
-    exportTitle.html("Export Queued");
-    exportProcessing.html(`
-      <p>You'll receive the exported file in the File Exports tab and your email shortly.
-      <a href="${response.file_export_url}">View the File Export record</a></p>
-    `).removeClass("hidden");
-  })
-  .fail(function() {
-    exportTitle.html("Export Failed");
-    exportProcessing.html(`<p>There was an error processing your export. Please try again.</p>`)
-    .removeClass("hidden");
-  });
-
-  exportFormBody.addClass("hidden");
-  exportFooter.addClass("hidden");
-  exportProcessing.removeClass("hidden");
-  exportContent.removeClass("export-modal-content");
-  exportContent.addClass("modal-content");
+  $('[data-behaviour="export-form-submit"]').submit();
 });
 
 document.addEventListener("turbo:load", function () {
