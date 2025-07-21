@@ -19,18 +19,43 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 });
 
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
-  $('[data-behaviour="export-form-submit"]').submit();
+  e.preventDefault();
+  
+  const exportForm = $('[data-behaviour="export-form-submit"]');
   const exportFormBody = $("[data-behaviour='export-form-container']");
   const exportProcessing = $("[data-behaviour='export-processing']");
   const exportTitle = $("[data-behaviour='export-modal-title']");
   const exportFooter = $("[data-behaviour='export-modal-footer']");
   const exportContent = $("[data-behaviour='export-modal-content']");
-  exportTitle.html("Export Processing");
+  
   exportFormBody.addClass("hidden");
   exportFooter.addClass("hidden");
   exportProcessing.removeClass("hidden");
   exportContent.removeClass("export-modal-content");
   exportContent.addClass("modal-content");
+  
+  $.ajax({
+    url: exportForm.attr('action'),
+    type: exportForm.attr('method') || 'POST',
+    data: exportForm.serialize(),
+    dataType: 'json',
+    success: function(response) {
+      if (response && response.success) {
+        exportTitle.html("Export Queued");
+        const successMessage = `
+          <p>You’ll receive the exported file shortly via email and in the File Exports tab.
+          <a href="${response.file_export_url}">View the File Export record.</a></p>
+        `;
+        exportProcessing.html(successMessage);
+      }
+    },
+    error: function(xhr, status, error) {
+      exportTitle.html("Export Failed");
+      exportProcessing.html(`
+        <p>There was an error processing your export. Please try again.</p>
+      `);
+    }
+  });
 });
 
 document.addEventListener("turbo:load", function () {
