@@ -23,7 +23,7 @@ module CmAdmin
       rescue StandardError => e
         alert = CmAdmin::Models::Alert.new(
           header: 'Export Failed',
-          body: e.message,
+          body: 'There was an error creating your export request. Please try again.'
         )
         flash[:custom_action_error] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: 'fa fa-exclamation-circle', alert_wrapper: true })
       end
