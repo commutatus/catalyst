@@ -171,7 +171,7 @@ module CmAdmin
         end
         links << { text: title_text, path: show_path }
       rescue StandardError => e
-        Airbrake.notify(e, context: { params: params, model: model.name })
+        Airbrake.notify(e)
         links = [
           { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") },
           { text: params[:id].to_s.titleize.to_s, path: show_path }
