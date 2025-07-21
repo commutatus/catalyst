@@ -28,12 +28,6 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   const exportFooter = $("[data-behaviour='export-modal-footer']");
   const exportContent = $("[data-behaviour='export-modal-content']");
   
-  exportFormBody.addClass("hidden");
-  exportFooter.addClass("hidden");
-  exportProcessing.removeClass("hidden");
-  exportContent.removeClass("export-modal-content");
-  exportContent.addClass("modal-content");
-  
   $.ajax({
     url: exportForm.attr('action'),
     type: exportForm.attr('method') || 'POST',
@@ -56,6 +50,12 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
       `);
     }
   });
+
+  exportFormBody.addClass("hidden");
+  exportFooter.addClass("hidden");
+  exportProcessing.removeClass("hidden");
+  exportContent.removeClass("export-modal-content");
+  exportContent.addClass("modal-content");
 });
 
 document.addEventListener("turbo:load", function () {
