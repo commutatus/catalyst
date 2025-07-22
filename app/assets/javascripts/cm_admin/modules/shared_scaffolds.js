@@ -251,6 +251,13 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
+  $('[data-section="cm-custom-action"]').find(".select-2").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      dropdownParent: $(this).parent(),
+      closeOnSelect: !$(this).prop("multiple"),
+    });
+  });
   $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
     const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
       if (form.length) {
