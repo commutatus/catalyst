@@ -51,12 +51,12 @@ module Exportable
 
   def download_link_for_attachment(record)
     return unless record.export_file.attached?
-
+  
     link_to(record.export_file.url, download: true) do
       safe_join([
-        'Download ',
-        content_tag(:i, nil, class: 'fa-solid fa-arrow-down-to-line')
-      ])
+                  'Download ',
+                  content_tag(:i, nil, class: 'fa-solid fa-arrow-down-to-line')
+                ])
     end
   end
 
