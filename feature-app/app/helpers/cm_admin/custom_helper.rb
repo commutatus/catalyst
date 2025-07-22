@@ -1,7 +1,7 @@
 module CmAdmin
   module CustomHelper
     def select_options_for_cm_role(_ = nil, _ = nil)
-      ::CmRole.pluck(:name, :id)
+      ::CmRole.general.pluck(:name, :id)
     end
 
     def select_options_for_user(_ = nil, _ = nil)

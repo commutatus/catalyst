@@ -5,6 +5,8 @@ class CmRole < ApplicationRecord
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
+  
+  enum :access_level, [:root, :general]
 
   has_paper_trail
 
