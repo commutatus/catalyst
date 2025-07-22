@@ -48,6 +48,17 @@ module Exportable
   def exportable_columns(klass, action_name: :index)
     klass.available_fields[action_name].select(&:exportable)
   end
+  
+  def download_link_for_attachment(record)
+    return unless record.export_file.attached?
+    
+    link_to record.export_file.url, download: true do
+      safe_join([
+        'Download ',
+        content_tag(:i, '', class: 'fa-solid fa-arrow-down-to-line')
+      ])
+    end
+  end
 
   class_methods do
     def email_html_body(model, expires_at)

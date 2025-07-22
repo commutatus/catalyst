@@ -23,14 +23,7 @@ class FileExport < ApplicationRecord
   end
 
   def export_file_link
-    return unless export_file.attached?
-
-    link_to export_file.url, download: true do
-      safe_join([
-                  "Download ",
-                  content_tag(:i, '', class: 'fa-solid fa-arrow-down-to-line')
-                ])
-    end
+    download_link_for_attachment(self)
   end
 
   private
