@@ -3,9 +3,7 @@ module CmAdmin
     include Pundit::Authorization
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
-
     helper CmAdmin::ViewHelpers
-    
     helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
@@ -184,7 +182,7 @@ module CmAdmin
         @selected_columns = @available_fields
         @hidden_columns = []
       end
-      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE
+      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || ::DEFAULT_PER_PAGE
     end
 
     def cm_bulk_action(params)
