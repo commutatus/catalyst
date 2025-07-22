@@ -17,15 +17,15 @@ module CmAdmin
         file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params)
         alert = CmAdmin::Models::Alert.new(
           header: 'Export Queued',
-          body: "You'll receive the exported file in the File Exports tab and your email shortly. <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record.</a>",
+          body: "You'll receive the exported file in the File Exports tab and your email shortly. <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record.</a>"
         )
-        flash[:custom_action_success] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: 'fa fa-check-circle', alert_wrapper: true })
-      rescue StandardError => e
+        flash[:custom_action_success] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert:, icon_class: 'fa fa-check-circle', alert_wrapper: true })
+      rescue
         alert = CmAdmin::Models::Alert.new(
           header: 'Export Failed',
           body: 'There was an error creating your export request. Please try again.'
         )
-        flash[:custom_action_error] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: 'fa-solid fa-circle-xmark', alert_wrapper: true })
+        flash[:custom_action_error] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert:, icon_class: 'fa-solid fa-circle-xmark', alert_wrapper: true })
       end
       redirect_to request.referrer || cm_admin.cm_index_file_export_path
     end
