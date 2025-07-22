@@ -22,7 +22,7 @@ module CmAdmin
         )
         flash[:custom_action_success] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert:, icon_class: 'fa fa-check-circle', alert_wrapper: true })
       rescue StandardError => e
-        Airbrake.notify(e, { context: { params: params } })
+        Airbrake.notify(e, { context: { params: } })
         alert = CmAdmin::Models::Alert.new(
           header: 'Export Failed',
           body: 'There was an error creating your export request. Please try again.'
