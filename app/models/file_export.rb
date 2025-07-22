@@ -15,7 +15,9 @@ class FileExport < ApplicationRecord
   scope :only_current_user, -> { where(exported_by_id: ::Current.user&.id) }
 
   def exported_by_name
-    exported_by&.respond_to?(:full_name) ? exported_by&.full_name : exported_by&.first_name
+    return unless exported_by
+
+    exported_by.respond_to?(:full_name) ? exported_by.full_name : exported_by.first_name
   end
 
   def table_name
