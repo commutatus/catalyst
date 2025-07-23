@@ -10,7 +10,7 @@
   }
   &__actions {
     .custom-action-list {
-      @include flex($wrap: wrap);
+      @include flex($wrap: wrap, $justify: end);
       row-gap: 8px;
       @media screen and (max-width: 991px) {
         display: none !important;
@@ -25,12 +25,18 @@
       @media screen and (max-width: 991px) {
         display: block;
       }
+      li {
+        font-size: $t4-text;
+      }
       li > [class^="btn"],
       li > form > [class^="btn"] {
         @extend .dropdown-item;
         @include font($size: $t4-text);
         justify-content: flex-start !important;
         margin: 0 !important;
+        span:nth-child(1) {
+          width: 16px;
+        }
       }
     }
   }

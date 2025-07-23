@@ -122,7 +122,8 @@ module CmAdmin
                               target_action: target_action&.name,
                               target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                               ajax_url:,
-                              cm_id: cm_field.field_name
+                              cm_id: cm_field.field_name,
+                              cm_helper_method: cm_field.helper_method&.to_s
                             }
                           }, cm_field.html_attrs
                         )
@@ -141,7 +142,8 @@ module CmAdmin
                          field_type: 'linked-field',
                          target_action: target_action&.name,
                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
-                         cm_id: cm_field.field_name
+                         cm_id: cm_field.field_name,
+                         cm_helper_method: cm_field.helper_method&.to_s
                        }
                      }, cm_field.html_attrs
                    )
@@ -155,7 +157,7 @@ module CmAdmin
                           {
                             class: "field-control #{additional_class} select-2",
                             disabled: cm_field.disabled.call(form_obj.object), multiple: true,
-                            data: { cm_id: cm_field.field_name }
+                            data: { cm_id: cm_field.field_name, cm_helper_method: cm_field.helper_method&.to_s }
                           }, cm_field.html_attrs
                         )
       end
@@ -166,7 +168,7 @@ module CmAdmin
                               {
                                 class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value: value.class == String ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
+                                value: value.instance_of?(String) ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
                                 autocomplete: 'off',
                                 data: { behaviour: 'date-only', cm_id: cm_field.field_name }
@@ -202,12 +204,13 @@ module CmAdmin
                             )
       end
 
-      def cm_text_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
+      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         form_obj.text_area cm_field.field_name,
                            merge_wrapper_options(
                              {
                                class: "field-control #{additional_class}",
                                placeholder: cm_field.placeholder,
+                               value: value,
                                data: { cm_id: cm_field.field_name }
                              }, cm_field.html_attrs
                            )
@@ -428,7 +431,8 @@ module CmAdmin
                                          checked: current_value == option_value
                                        }, cm_field.html_attrs
                                      )
-        concat content_tag(:label, key, class: 'btn btn-outline-dark btn-sm', for: id)
+        label_attrs = merge_wrapper_options({ class: cm_field.header_html_attrs[:class].presence || 'btn btn-outline-dark btn-sm', for: id }, cm_field.header_html_attrs)
+        concat content_tag(:label, key, label_attrs)
       end
 
       def merge_wrapper_options(options, html_attrs)

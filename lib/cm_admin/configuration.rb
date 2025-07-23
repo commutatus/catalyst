@@ -17,8 +17,8 @@ module CmAdmin
         footer_content: nil
       }.with_indifferent_access
       @auth_method = :otp
-      @display_date_format = 'd-m-Y'
-      @display_datetime_format = 'd-m-Y H:i'
+      @display_date_format = 'M d, Y'
+      @display_datetime_format = 'M d, Y, H:i K'
     end
 
     def auth_method=(method)

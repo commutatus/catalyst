@@ -3,14 +3,13 @@ class FileImport < ApplicationRecord
 
   belongs_to :added_by, polymorphic: true
 
-  enum :status, { in_progress: 0, success: 1, failed: 2 }
+  enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3 }
 
   has_one_attached :import_file
 
   after_create_commit :process_uploaded_file
 
   store_accessor :error_report, :invalid_row_items
-
 
   def process_uploaded_file
     FileImportProcessorJob.perform_later(self)
@@ -23,5 +22,4 @@ class FileImport < ApplicationRecord
   def added_by_name
     added_by.first_name
   end
-
 end

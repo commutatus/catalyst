@@ -1,6 +1,12 @@
 // This file is shared between rails 6 and 7 version
 import { initializeComponents } from "cm_admin/modules/initialize_components";
 
+$.ajaxSetup({
+  headers: {
+    'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
+  }
+});
+
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
@@ -164,7 +170,9 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
       apply_response_to_field(data);
     },
     error: function (jqxhr, textStatus, errorThrown) {
-      alert("Something went wrong. Please try again later.\n" + errorThrown);
+      console.log(
+        "Something went wrong. Please try again later." + errorThrown
+      );
     },
   });
 });
@@ -245,16 +253,16 @@ var replaceAccordionTitle = function (element) {
 $(document).on("turbo:load", function () {
   $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
     const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
-    if (form.length) {
-      form.submit();
-    }
+      if (form.length) {
+        form.submit();
+      }
   });
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
 const updateSerialNumbers = (wrapper) => {
   const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
-    serialNoInputs.each((index, input) => {
+  serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });
 };

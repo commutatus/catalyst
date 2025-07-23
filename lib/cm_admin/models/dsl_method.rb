@@ -313,7 +313,7 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', group_name: nil, &block)
+                        icon_name: 'fa fa-th-large', group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -321,11 +321,12 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:, &block
+          model_name: self.name, url_params:, group_name:,
+          success_message:, error_message:, &block
         )
 
         if %i[form_page form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
         else
           @available_actions << @action
         end
@@ -484,19 +485,19 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description)
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message)
         @current_action = @action
         @current_action.verb = 'get'
         @available_actions << @action
 
         define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
+          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &code_block)
         end
 
         yield
       end
 
-      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -505,6 +506,8 @@ module CmAdmin
           redirect_to:,
           route_type:,
           verb: :post,
+          success_message:,
+          error_message:,
           action_type: :custom,
           parent: name,
           page_title:,

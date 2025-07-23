@@ -1,12 +1,22 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["cmHidden", "cmVisible"];
+  static targets = ["cmHidden", "cmVisible", "cmFilter"];
+  static values = {
+    url: String,
+    paramPrefix: { type: String, default: "cm_pf" }
+  };
 
   connect() {
-    $("select.select-2").on("select2:select", function () {
+    $("select.select-2, select.select-2-ajax").on("select2:select", function () {
       let event = new Event("change", { bubbles: true });
       this.dispatchEvent(event);
+    });
+    
+    this.cmFilterTargets.forEach(filterField => {
+      if (filterField.value) {
+        this.updateUrlParams(filterField);
+      }
     });
 
     this.cmVisibleTargets.forEach((visibleField) => {
@@ -14,14 +24,14 @@ export default class extends Controller {
     });
 
     const hideFields = this.element.querySelectorAll(
-      '[data-action="input->fields#hide"]'
+      '[data-action*="->fields#hide"]'
     );
     hideFields.forEach((field) => {
       this.hide({ target: field });
     });
 
     const showFields = this.element.querySelectorAll(
-      '[data-action="input->fields#show"]'
+      '[data-action*="->fields#show"]'
     );
     showFields.forEach((field) => {
       this.show({ target: field });
@@ -95,5 +105,146 @@ export default class extends Controller {
   showCmElement(element) {
     const showClass = element.dataset.toggleCmClass || "row";
     element.closest(`.${showClass}`).classList.remove("hidden");
+  }
+  
+  filter(event) {
+    const sourceField = event.target;
+    this.updateUrlParams(sourceField);
+    const dependentFields = this.getDependentFields(sourceField);
+    
+    if (dependentFields.length > 0) {
+      dependentFields.forEach(field => {
+        this.updateDependentField(field, sourceField);
+      });
+    }
+  }
+  
+  getDependentFields(sourceField) {
+    const sourceId = sourceField.dataset.cmId || sourceField.id;
+    
+    return this.cmFilterTargets.filter(target => {
+      const hasDependency = target.dataset.cmDependsOn && 
+                           target.dataset.cmDependsOn.split(' ').includes(sourceId);
+      
+      if (target === sourceField) {
+        return false;
+      }
+      
+      return hasDependency;
+    });
+  }
+  
+  updateUrlParams(field) {
+    const value = field.value;
+    
+    let baseName = field.dataset.cmId || field.id || field.getAttribute('name');    
+    if (baseName && baseName.includes('[')) {
+      const match = baseName.match(/\[(.*?)\]/);
+      if (match && match[1]) {
+        baseName = match[1];
+      } else {
+        baseName = baseName.split('[')[0];
+      }
+    }    
+    const paramName = `${this.paramPrefixValue}[${baseName}]`;
+    
+    const url = new URL(window.location.href);
+    if (value) {
+      url.searchParams.set(paramName, value);
+    } else {
+      url.searchParams.delete(paramName);
+    }
+    
+    window.history.replaceState({}, '', url);
+  }
+  
+  updateDependentField(field, sourceField) {
+    const helperMethod = field.dataset.cmHelperMethod;
+    if (!helperMethod) return;
+    
+    const targetUrl = field.dataset.targetUrl;
+    let url;
+    
+    if (targetUrl) {
+      url = new URL(targetUrl, window.location.origin);
+    } else {
+      url = new URL( window.cmAdminConfig.mountPath + '/requests/options', window.location.origin);
+    }
+    
+    const currentParams = new URLSearchParams(window.location.search);
+    for (const [key, value] of currentParams.entries()) {
+      url.searchParams.set(key, value);
+    }
+    
+    const sourceId = sourceField.dataset.cmId || sourceField.id;
+    const sourceValue = sourceField.value;
+    if (sourceId && sourceValue) {
+      url.searchParams.set('parent_field', sourceId);
+      url.searchParams.set('parent_value', sourceValue);
+    }
+    
+    fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'X-CM-Helper-Method': helperMethod
+      }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+      }
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        return response.json();
+      } else {
+        console.warn(`Response is not JSON: ${contentType}`);
+        throw new Error('Invalid response format - expected JSON');
+      }
+    })
+    .then(data => {
+      this.populateOptions(field, data);
+    })
+    .catch(error => {
+      console.error(`Error updating ${field.id}:`, error);
+      field.innerHTML = '';
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = 'Error loading options';
+      field.appendChild(placeholderOption);
+    });
+  }
+  
+  populateOptions(field, options) {
+    const placeholderOption = field.querySelector('option[value=""]');
+    field.innerHTML = '';
+    
+    if (placeholderOption) {
+      field.appendChild(placeholderOption);
+    }
+    
+    if (Array.isArray(options)) {
+      options.forEach(option => {
+        let text, value;
+        
+        if (Array.isArray(option)) {
+          [text, value] = option;
+        } else if (typeof option === 'object' && option !== null) {
+          text = option.text || option.name || option.label;
+          value = option.value || option.id;
+        } else {
+          text = option;
+          value = option;
+        }
+        
+        const optionElement = document.createElement('option');
+        optionElement.value = value;
+        optionElement.textContent = text;
+        field.appendChild(optionElement);
+      });
+    } else {
+      console.error(`Options for ${field.id} is not an array:`, options);
+    }    
+    $(field).trigger('change');
   }
 }
