@@ -64,7 +64,7 @@ module CmAdmin
       app.config.assets.precompile += %w[cm_admin_manifest]
     end
 
-    initializer "my_gem.load_translations" do
+    initializer "cm_admin.load_translations" do
       config.to_prepare do
         StaticTranslationStore.load!
       end
