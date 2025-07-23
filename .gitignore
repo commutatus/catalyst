@@ -13,3 +13,4 @@ public/cm-admin-packs/
 .rubocop-*
 **/.DS_Store
 .idea
+.vscode
