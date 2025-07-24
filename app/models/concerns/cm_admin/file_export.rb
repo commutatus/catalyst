@@ -13,7 +13,7 @@ module CmAdmin
           page_title 'File Exports'
           page_description 'Manage all File Exports here'
           set_policy_scopes [
-            { display_name: 'Self Access', scope_name: :only_current_user }
+            { display_name: 'Only Mine', scope_name: :only_current_user }
           ]
 
           filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
