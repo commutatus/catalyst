@@ -334,7 +334,7 @@ module CmAdmin
               @action.code_block = code_block
             else
               @action.verb = :get
-              generate_update_action(name, path, redirect_to, route_type, success_message, error_message, &code_block)
+              generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &code_block)
             end
           end
 
@@ -497,7 +497,7 @@ module CmAdmin
 
       private
 
-      def generate_update_action(name, path, redirect_to, route_type, success_message, error_message, &block)
+      def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -505,7 +505,7 @@ module CmAdmin
           path:,
           redirect_to:,
           route_type:,
-          verb: :post,
+          verb: verb.presence || :post,
           success_message:,
           error_message:,
           action_type: :custom,
