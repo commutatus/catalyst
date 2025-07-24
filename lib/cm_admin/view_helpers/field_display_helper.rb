@@ -3,7 +3,7 @@ module CmAdmin
     module FieldDisplayHelper
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
-        danger: 'fa fa-triangle-exclamation',
+        danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
 

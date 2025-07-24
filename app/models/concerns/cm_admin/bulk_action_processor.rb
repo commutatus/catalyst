@@ -19,14 +19,18 @@ module CmAdmin
           @current_action.code_block.call(id)
           @error_message = nil
         rescue NoMethodError, NameError => e
-          @error_message = "#{e.message.slice(0..(e.message.index(' for')))} at #{ar_object.send(column_name)}"
+          @error_message = e.message
+          @formatted_error_message = "#{e.message.slice(0..(e.message.index(' for')))} at #{ar_object.send(column_name)}"
         rescue ActiveRecord::RecordInvalid => e
-          @error_message = "#{e.message} at #{ar_object.send(column_name)}"
+          @error_message = e.message
+          @formatted_error_message = "#{e.message} at #{ar_object.send(column_name)}"
         rescue StandardError => e
-          @error_message = "#{ar_object.send(column_name)} - #{e.message}"
+          @error_message = e.message
+          @formatted_error_message = "#{ar_object.send(column_name)} - #{e.message}"
         end
         if @error_message
-          @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), error_message: @error_message, failed_id: ar_object.id })
+          @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), formatted_error_message: @formatted_error_message,
+                                               error_message: @error_message, failed_id: ar_object.id })
         end
         @success_records << OpenStruct.new({ row_identifier: ar_object.send(column_name) }) unless @error_message
       end
