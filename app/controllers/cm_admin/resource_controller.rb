@@ -196,7 +196,7 @@ module CmAdmin
       respond_to do |format|
         action_name = @action.display_name || @action.name.humanize
         if @bulk_action_processor.invalid_records.empty?
-          flash[:bulk_action_success] = "#{action_name} was successful"
+          flash[:custom_action_success] = "#{action_name} was successful"
           redirect_url = URI.parse(request.referrer)
           query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
           redirect_url.query = URI.encode_www_form(query_params)
@@ -205,9 +205,9 @@ module CmAdmin
           error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
 
           if @action.execution_mode.to_sym == :individual
-            flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
+            flash[:custom_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
             flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"
-            flash[:bulk_action_error] = "<div>
+            flash[:custom_action_error] = "<div>
               <div>
                 <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
                 <ul>#{error_messages}</ul>
