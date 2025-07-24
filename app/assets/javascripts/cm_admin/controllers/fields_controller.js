@@ -8,7 +8,7 @@ export default class extends Controller {
   };
 
   connect() {
-    $("select.select-2").on("select2:select", function () {
+    $("select.select-2, select.select-2-ajax").on("select2:select", function () {
       let event = new Event("change", { bubbles: true });
       this.dispatchEvent(event);
     });
@@ -190,16 +190,7 @@ export default class extends Controller {
     if (targetUrl) {
       url = new URL(targetUrl, window.location.origin);
     } else {
-      const currentPath = window.location.pathname;
-      const apiPath = currentPath.endsWith('/new') ?
-        currentPath.replace(/\/new$/, '') : // Remove '/new' if present
-        currentPath;
-        
-      url = new URL(apiPath, window.location.origin);
-      
-      if (!url.pathname.endsWith('/options')) {
-        url.pathname += '/options';
-      }
+      url = new URL( window.cmAdminConfig.mountPath + '/requests/options', window.location.origin);
     }
     
     const currentParams = new URLSearchParams(window.location.search);

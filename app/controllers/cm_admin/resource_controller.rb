@@ -3,9 +3,7 @@ module CmAdmin
     include Pundit::Authorization
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
-
     helper CmAdmin::ViewHelpers
-    
     helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
@@ -184,7 +182,7 @@ module CmAdmin
         @selected_columns = @available_fields
         @hidden_columns = []
       end
-      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE
+      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || ::DEFAULT_PER_PAGE
     end
 
     def cm_bulk_action(params)
@@ -299,7 +297,7 @@ module CmAdmin
                   @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
                   format.html { render "/cm_admin/main/new" }
                 else
-                  error_messages = response_object.errors.map { |error_message| "<li>#{error_message.full_messages.join(', ')}</li>" }.join
+                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
                   error_text = @action.error_message&.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
                   format.html { redirect_to request.referrer, alert: error_text }
                 end
@@ -578,6 +576,10 @@ module CmAdmin
 
         process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       end
+      Hash[
+        "#{association_name}_attributes",
+        column_names
+      ]
     end
 
     def resource_params(params)
