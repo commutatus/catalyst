@@ -326,7 +326,19 @@ module CmAdmin
         )
 
         if %i[form_page form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+          @current_action = @action
+          @available_actions << @action
+
+          define_singleton_method(:on_submit) do |&code_block|
+            if display_type == :form_modal
+              @action.code_block = code_block
+            else
+              @action.verb = :get
+              generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
+            end
+          end
+
+          yield
         else
           @available_actions << @action
         end
@@ -485,31 +497,17 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description)
-        @current_action = @action
-        @current_action.verb = 'get'
-        @available_actions << @action
-
-        define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
-        end
-
-        yield
-      end
-
       def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
           name: "#{name}_update",
-          path:,
+          path: "#{path}",
           redirect_to:,
           route_type:,
           verb: :post,
           action_type: :custom,
           parent: name,
-          page_title:,
-          page_description:,
           &block
         )
         @available_actions << @update_action
