@@ -117,5 +117,13 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
+
+    def render_alert_flash(header:, body:, icon:)
+      alert = CmAdmin::Models::Alert.new(header:, body:)
+      render_to_string(
+        partial: 'cm_admin/main/alert_banner',
+        locals: { alert:, icon_class: icon, alert_wrapper: true }
+      )
+    end
   end
 end

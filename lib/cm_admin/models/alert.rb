@@ -14,7 +14,7 @@ module CmAdmin
         self.header = nil
         self.body = nil
         self.type = :info
-        self.icon_name = 'fa fa-info-circle'
+        self.icon_name = nil
         self.partial = nil
         self.display_if = ->(_args) { true }
         self.html_attrs = {}

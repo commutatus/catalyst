@@ -20,17 +20,6 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   $('[data-behaviour="export-form-submit"]').submit();
-  const exportFormBody = $("[data-behaviour='export-form-container']");
-  const exportProcessing = $("[data-behaviour='export-processing']");
-  const exportTitle = $("[data-behaviour='export-modal-title']");
-  const exportFooter = $("[data-behaviour='export-modal-footer']");
-  const exportContent = $("[data-behaviour='export-modal-content']");
-  exportTitle.html("Export Processing");
-  exportFormBody.addClass("hidden");
-  exportFooter.addClass("hidden");
-  exportProcessing.removeClass("hidden");
-  exportContent.removeClass("export-modal-content");
-  exportContent.addClass("modal-content");
 });
 
 document.addEventListener("turbo:load", function () {

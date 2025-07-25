@@ -188,45 +188,39 @@ module CmAdmin
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
-      if @action.execution_mode.to_sym == :bulk
-        @bulk_action_processor.perform_bulk_action
-      else
-        @bulk_action_processor.perform_individual_action
-      end
-      respond_to do |format|
-        action_name = @action.display_name || @action.name.humanize
-        if @bulk_action_processor.invalid_records.empty?
-          flash[:bulk_action_success] = "#{action_name} was successful"
-          redirect_url = URI.parse(request.referrer)
-          query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
-          redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s, flash: { success: "#{action_name} was successful" } }
-        else
-          error_messages = @bulk_action_processor.invalid_records.map{|record| "<li>#{record.error_message}</li>"}.join
+      execution_mode = @action.execution_mode.to_sym
+      action_name = @action.display_name || @action.name.humanize
+      execution_mode == :bulk ? @bulk_action_processor.perform_bulk_action : @bulk_action_processor.perform_individual_action
 
-          if @action.execution_mode.to_sym == :individual
-            flash[:bulk_action_success] = "#{@bulk_action_processor.success_records.size} rows were successful for #{action_name}" if @bulk_action_processor.success_records.present?
-            flash[:alert] = "<b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b>"
-            flash[:bulk_action_error] = "<div>
-              <div>
-                <div><b>#{@bulk_action_processor.invalid_records.size} rows were unsuccessful for #{action_name}</b></div>
-                <ul>#{error_messages}</ul>
-              </div>
-            </div>"
-          else
-            flash[:alert] = "<b>#{action_name} was unsuccessful</b>"
-            flash[:bulk_action_error] = "<div>
-              <div><b>#{action_name} encountered the following errors:</b></div>
-              <ul>#{error_messages}</ul>
-            </div>"
-          end
-          failed_ids = @bulk_action_processor.invalid_records.map(&:failed_id).join(',')
-          redirect_url = URI.parse(request.referrer)
-          query_params = URI.decode_www_form(redirect_url.query || '').reject { |param| param.first == 'selected_ids' }
+      successful = @bulk_action_processor.success_records
+      failed = @bulk_action_processor.invalid_records
+      redirect_url = URI.parse(request.referrer)
+      query_params = URI.decode_www_form(redirect_url.query || '').reject { |k, _| k == 'selected_ids' }
+
+      respond_to do |format|
+        if successful.present?
+          default_success_message = "#{successful.size} rows were successful for #{action_name}"
+          flash[:custom_action_success] = render_alert_flash(
+            header: "#{action_name} was successful",
+            body: @action.success_message.call(successful).presence || default_success_message,
+            icon: 'fa fa-check-circle'
+          )
+        end
+        if failed.present?
+          failed_errors = failed.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
+          default_error_message = "<div><b>#{failed.size} rows were unsuccessful for #{action_name}</b></div><ul>#{failed_errors}</ul>"
+          flash[:custom_action_error] = render_alert_flash(
+            header: "#{action_name} was unsuccessful",
+            body: @action.error_message.call(failed).presence || default_error_message,
+            icon: 'fa-solid fa-circle-xmark'
+          )
+          failed_ids = failed.map(&:failed_id).join(',')
           query_params << ['selected_ids', failed_ids]
           redirect_url.query = URI.encode_www_form(query_params)
           format.html { redirect_to redirect_url.to_s }
         end
+        redirect_url.query = URI.encode_www_form(query_params)
+        format.html { redirect_to redirect_url.to_s }
       end
     end
 
