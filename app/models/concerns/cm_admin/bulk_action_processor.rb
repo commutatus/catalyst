@@ -47,11 +47,12 @@ module CmAdmin
         @current_action.code_block.call(@params[:selected_ids].split(','))
         @error_message = nil
       rescue StandardError => e
+        @formatted_error_message = e.message
         @error_message = e.message
       end
       if @error_message
-        @invalid_records << OpenStruct.new({ row_identifier: ar_object.map(&column_name), error_message: @error_message,
-                                             failed_id: @params[:selected_ids].split(',') })
+        @invalid_records << OpenStruct.new({ row_identifier: ar_object.map(&column_name), formatted_error_message: @formatted_error_message,
+                                             error_message: @error_message, failed_id: @params[:selected_ids].split(',') })
       end
       self
     end
