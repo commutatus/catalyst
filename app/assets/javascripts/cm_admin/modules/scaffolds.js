@@ -15,6 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
+import intlTelInput from "intl-tel-input";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -25,18 +26,49 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
-  flatpickr("[data-behaviour='date-only']", {
-    dateFormat: "d-m-Y",
+  document.querySelectorAll("[data-behaviour='date-only']").forEach(function(el) {
+    flatpickr(el, {
+      altInput: true,
+      altInputClass: "field-control",
+      dateFormat: 'd-m-Y',
+      altFormat: window.cmAdminConfig.displayDateFormat,
+      allowInput: !el.hasAttribute("readonly"),
+      onOpen: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', true);
+      },
+      onClose: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', false);
+        $(instance.altInput).trigger("blur");
+      }
+    });
   });
-  flatpickr("[data-behaviour='date-time']", {
-    enableTime: true,
+  document.querySelectorAll("[data-behaviour='date-time']").forEach(function(el) {
+    flatpickr(el, {
+      enableTime: true,
+      altInput: true,
+      altInputClass: "field-control",
+      dateFormat: 'd-m-Y H:i',
+      altFormat: window.cmAdminConfig.displayDateTimeFormat,
+      allowInput: !el.hasAttribute("readonly"),
+      onOpen: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', true);
+      },
+      onClose: function (selectedDates, dateStr, instance) {
+        $(instance.altInput).prop('readonly', false);
+        $(instance.altInput).trigger("blur");
+      }
+    });
   });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
   });
-  $(".select-2").select2({
-    theme: "bootstrap-5",
+  $(".select-2").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      closeOnSelect: !$(this).prop("multiple")
+    });
   });
+  
   LocalTime.start();
 
   setup_select_2_ajax();
@@ -64,10 +96,42 @@ document.addEventListener("turbo:load", function () {
               $(el)
                 .find(".hidden-position")
                 .val(index + 1);
+              $(el).find("[data-cm-id='cm_serial_no']").val(index + 1);
             });
         },
       });
     }
+  }
+  var el = document.getElementsByClassName("visible-columns-list");
+  if (el[0]) {
+    Sortable.create(el[0], {
+      handle: ".dragger",
+      animation: 150,
+      filter: '.fixed',
+      onStart: function () {
+        this.el.classList.add("no-hover");
+      },
+      onEnd: function () {
+        setTimeout(() => {
+          this.el.classList.remove("no-hover");
+        }, 100);
+      },
+      ghostClass: 'ghost-class',
+      onMove: function (evt) {
+        // Prevent placing anything above the fixed item
+        const dragged = evt.dragged;
+        const related = evt.related;
+        const list = evt.from;
+
+        // If the target position is before the first element
+        const isTryingToPlaceBeforeFirst = list.children[0] === related;
+        const isDraggedNotFixed = !dragged.classList.contains('fixed');
+
+        if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
+          return false; // Cancel move
+        }
+      }
+    });
   }
 });
 
@@ -77,6 +141,66 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
+  }
+);
+
+$(document).on(
+  "click",
+  '[data-section="clone-row-item"]',
+  function (e) {
+    e.stopPropagation();
+    const element = $(this).closest('.nested-fields')
+    const table_name = $(this).data('table-name');
+    const nested_warapper = $(this).closest('.nested-field-wrapper');
+    element.find('select.select2-hidden-accessible').each(function () {
+      if ($(this).data('select2')) {
+        $(this).select2('destroy');
+      }
+    });
+    const cloned_el = element.clone();
+    const newId = new Date().getTime();
+    const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`, 'g');
+    const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`, 'g');
+
+    nested_warapper.find('[data-association-insertion-template]').each(function () {
+      const template = $(this).data('association-insertion-template');
+      let newTemplate = template.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
+      newTemplate = newTemplate.replace(idRegex, `${table_name}_attributes_${newId}`);
+      $(this).attr('data-association-insertion-template', newTemplate);
+    });
+    cloned_el.find('input, select, textarea').each(function () {
+      const $el = $(this);
+
+      // Replace name
+      const name = $el.attr('name');
+      if (name && nameRegex.test(name)) {
+        const newName = name.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
+        $el.attr('name', newName);
+        if ($el.is('input[type="hidden"]')) {
+          $el.val('');
+        }
+      }
+
+      // Replace id
+      const id = $el.attr('id');
+      if (id && idRegex.test(id)) {
+        const newIdAttr = id.replace(idRegex, `${table_name}_${newId}`);
+        $el.attr('id', newIdAttr);
+      }
+    });
+    if ($(this).data('display-type') === 'table') {
+      $(this).closest('[data-section="nested-form-body"]').append(cloned_el);
+    }
+    else {
+      $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_el);
+    }
+    // Re-initialize Select2
+    $(this).closest('[data-section="nested-form-body"]').find('.select-2').each(function () {
+      $(this).select2({
+        theme: "bootstrap-5",
+        closeOnSelect: !$(this).prop("multiple")
+      });
+    });
   }
 );
 
@@ -99,7 +223,8 @@ $(document).on(
     $(this)
       .closest('[data-field-type="single_file_upload"]')
       .find("input")
-      .removeClass("hidden");
+      .removeClass("hidden")
+      .val("");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
         ar_id +
@@ -248,6 +373,7 @@ function setup_select_2_ajax() {
   $(".select-2-ajax").each(function (index, element) {
     $(element).select2({
       theme: "bootstrap-5",
+      closeOnSelect: !$(element).prop("multiple"),
       ajax: {
         url: $(element)[0]["dataset"].ajaxUrl,
         dataType: "json",
@@ -297,4 +423,28 @@ document.addEventListener("turbo:load", () => {
       }),
     });
   });
+});
+
+document.addEventListener("turbo:load", () => {
+  const telInputs = document.querySelectorAll("[type=tel]");
+  if (!telInputs) return;
+  telInputs.forEach((input) => {
+  intlTelInput(input, {
+    formatAsYouType: false,
+    formatOnDisplay: false,
+    strictMode: true,
+    validationNumberTypes: $(input).data("validation-number-types") || ["MOBILE"],
+    geoIpLookup: callback => {
+      fetch("https://ipapi.co/json")
+        .then(res => res.json())
+        .then(data => callback(data.country_code))
+        .catch(() => callback("us"));
+    },
+    loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+    initialCountry: $(input).data("initial-country") || "auto",
+    separateDialCode: $(input).data("separate-dial-code") || false,
+    onlyCountries: $(input).data("only-countries") || [],
+    excludeCountries: $(input).data("exclude-countries") || [],
+  });
+})
 });

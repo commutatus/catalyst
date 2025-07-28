@@ -7,8 +7,8 @@ module CmAdmin
 
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title || show_action.page_title
-        if title
+        title = @model.current_action.page_title.presence || show_action.page_title
+        if title.present? && @ar_object.present?
           title = (title.class == Symbol) ? @ar_object.send(title) : title
         else
           title = "#{@model.name}"
@@ -38,20 +38,8 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        action_name = "#{custom_action.name}?".to_sym
-        policy_object = policy([:cm_admin, @model.name.classify.constantize])
-        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
-      
-        policy_scope_class = "CmAdmin::#{@model.name}Policy#{custom_action.name.classify}Scope".constantize
-        scoped_model = policy_scope_class.new(Current.user, @model.name.constantize).resolve.select(:id)
-      
-        has_scoped_record = if current_action_name == 'index'
-                              scoped_model.exists?
-                            else
-                              scoped_model.where(id: @ar_object.id).exists?
-                            end
-        return unless custom_action.display_if.call(@ar_object) && has_scoped_record
-      
+        return unless check_custom_action_policy_and_display_if?(custom_action, current_action_name)
+
         case custom_action.display_type
         when :icon_only
           custom_action_icon(custom_action, current_action_name)
@@ -78,7 +66,12 @@ module CmAdmin
           button_to custom_action_title(custom_action),
                     "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: 'btn-secondary ms-2', method: custom_action.verb
         elsif current_action_name == "show"
-          button_to custom_action_title(custom_action), custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb
+          button_to custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb do
+            concat(content_tag(:span) do
+              tag.i class: custom_action.icon_name
+            end)
+            concat content_tag(:span, custom_action_title(custom_action))
+          end
         end
       end
 
@@ -92,7 +85,7 @@ module CmAdmin
       end
 
       def bulk_action_items(bulk_items, current_action_name)
-        content_tag :div, class: 'dropdown' do
+        content_tag :div, class: 'bulk-action-dropdown' do
           concat(link_to('Bulk Actions', '#', class: 'dropdown-toggle', role: 'button', id: 'dropdownMenuLink', data: { bs_toggle: 'dropdown' }, aria: { expanded: false }))
 
           concat(
@@ -141,7 +134,7 @@ module CmAdmin
           end
         end)
       end
-      
+
       def bulk_action_modal(bulk_action)
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'dropdown-item' do
@@ -152,7 +145,7 @@ module CmAdmin
           end
         end)
       end
-      
+
       def bulk_action_page(bulk_action)
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
@@ -185,6 +178,22 @@ module CmAdmin
           record.send(nested_form_field.header)
         else
           nested_form_field.field_name.to_s.titleize
+        end
+      end
+
+      def check_custom_action_policy_and_display_if?(custom_action, current_action_name, current_model = nil)
+        model_name = current_model&.name.presence || @model.name
+        action_name = "#{custom_action.name}?".to_sym
+        policy_object = policy([:cm_admin, model_name.classify.constantize])
+        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
+
+        policy_scope_class = "CmAdmin::#{model_name}Policy#{custom_action.name.classify}Scope".constantize
+        scoped_model = policy_scope_class.new(Current.user, model_name.constantize).resolve.select(:id)
+
+        if current_action_name == 'index'
+          scoped_model.exists?
+        else
+          scoped_model.where(id: @ar_object.id).exists? && custom_action.display_if.call(@ar_object)
         end
       end
     end

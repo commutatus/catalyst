@@ -1,0 +1,409 @@
+name,constant_type,parent_name,short_code,description
+
+Afghanistan,country,,AF
+Albania,country,,AL
+Algeria,country,,DZ
+Andorra,country,,AD
+Angola,country,,AO
+Antigua and Barbuda,country,,AG
+Argentina,country,,AR
+Armenia,country,,AM
+Australia,country,,AU
+Austria,country,,AT
+Azerbaijan,country,,AZ
+Bahamas,country,,BS
+Bahrain,country,,BH
+Bangladesh,country,,BD
+Barbados,country,,BB
+Belarus,country,,BY
+Belgium,country,,BE
+Belize,country,,BZ
+Benin,country,,BJ
+Bhutan,country,,BT
+Bolivia,country,,BO
+Bosnia and Herzegovina,country,,BA
+Botswana,country,,BW
+Brazil,country,,BR
+Brunei,country,,BN
+Bulgaria,country,,BG
+Burkina Faso,country,,BF
+Burundi,country,,BI
+Côte d'Ivoire,country,,CI
+Cabo Verde,country,,CV
+Cambodia,country,,KH
+Cameroon,country,,CM
+Canada,country,,CA
+Central African Republic,country,,CF
+Chad,country,,TD
+Chile,country,,CL
+China,country,,CN
+Colombia,country,,CO
+Comoros,country,,KM
+Congo (Congo-Brazzaville),country,,CG
+Costa Rica,country,,CR
+Croatia,country,,HR
+Cuba,country,,CU
+Cyprus,country,,CY
+Czechia (Czech Republic),country,,CZ
+Democratic Republic of the Congo,country,,CD
+Denmark,country,,DK
+Djibouti,country,,DJ
+Dominica,country,,DM
+Dominican Republic,country,,DO
+Ecuador,country,,EC
+Egypt,country,,EG
+El Salvador,country,,SV
+Equatorial Guinea,country,,GQ
+Eritrea,country,,ER
+Estonia,country,,EE
+Eswatini,country,,SZ
+Ethiopia,country,,ET
+Fiji,country,,FJ
+Finland,country,,FI
+France,country,,FR
+Gabon,country,,GA
+Gambia,country,,GM
+Georgia,country,,GE
+Germany,country,,DE
+Ghana,country,,GH
+Greece,country,,GR
+Grenada,country,,GD
+Guatemala,country,,GT
+Guinea,country,,GN
+Guinea-Bissau,country,,GW
+Guyana,country,,GY
+Haiti,country,,HT
+Holy See,country,,VA
+Honduras,country,,HN
+Hungary,country,,HU
+Iceland,country,,IS
+India,country,,IN
+Indonesia,country,,ID
+Iran,country,,IR
+Iraq,country,,IQ
+Ireland,country,,IE
+Israel,country,,IL
+Italy,country,,IT
+Jamaica,country,,JM
+Japan,country,,JP
+Jordan,country,,JO
+Kazakhstan,country,,KZ
+Kenya,country,,KE
+Kiribati,country,,KI
+Kuwait,country,,KW
+Kyrgyzstan,country,,KG
+Laos,country,,LA
+Latvia,country,,LV
+Lebanon,country,,LB
+Lesotho,country,,LS
+Liberia,country,,LR
+Libya,country,,LY
+Liechtenstein,country,,LI
+Lithuania,country,,LT
+Luxembourg,country,,LU
+Madagascar,country,,MG
+Malawi,country,,MW
+Malaysia,country,,MY
+Maldives,country,,MV
+Mali,country,,ML
+Malta,country,,MT
+Marshall Islands,country,,MH
+Mauritania,country,,MR
+Mauritius,country,,MU
+Mexico,country,,MX
+Micronesia,country,,FM
+Moldova,country,,MD
+Monaco,country,,MC
+Mongolia,country,,MN
+Montenegro,country,,ME
+Morocco,country,,MA
+Mozambique,country,,MZ
+Myanmar (formerly Burma),country,,MM
+Namibia,country,,NA
+Nauru,country,,NR
+Nepal,country,,NP
+Netherlands,country,,NL
+New Zealand,country,,NZ
+Nicaragua,country,,NI
+Niger,country,,NE
+Nigeria,country,,NG
+North Korea,country,,KP
+North Macedonia,country,,MK
+Norway,country,,NO
+Oman,country,,OM
+Pakistan,country,,PK
+Palau,country,,PW
+Palestine State,country,,PS
+Panama,country,,PA
+Papua New Guinea,country,,PG
+Paraguay,country,,PY
+Peru,country,,PE
+Philippines,country,,PH
+Poland,country,,PL
+Portugal,country,,PT
+Qatar,country,,QA
+Romania,country,,RO
+Russia,country,,RU
+Rwanda,country,,RW
+Saint Kitts and Nevis,country,,KN
+Saint Lucia,country,,LC
+Saint Vincent and the Grenadines,country,,VC
+Samoa,country,,WS
+San Marino,country,,SM
+Sao Tome and Principe,country,,ST
+Saudi Arabia,country,,SA
+Senegal,country,,SN
+Serbia,country,,RS
+Seychelles,country,,SC
+Sierra Leone,country,,SL
+Singapore,country,,SG
+Slovakia,country,,SK
+Slovenia,country,,SI
+Solomon Islands,country,,SB
+Somalia,country,,SO
+South Africa,country,,ZA
+South Korea,country,,KR
+South Sudan,country,,SS
+Spain,country,,ES
+Sri Lanka,country,,LK
+Sudan,country,,SD
+Suriname,country,,SR
+Sweden,country,,SE
+Switzerland,country,,CH
+Syria,country,,SY
+Tajikistan,country,,TJ
+Tanzania,country,,TZ
+Thailand,country,,TH
+Timor-Leste,country,,TL
+Togo,country,,TG
+Tonga,country,,TO
+Trinidad and Tobago,country,,TT
+Tunisia,country,,TN
+Turkey,country,,TR
+Turkmenistan,country,,TM
+Tuvalu,country,,TV
+Uganda,country,,UG
+Ukraine,country,,UA
+United Arab Emirates,country,,AE
+United Kingdom,country,,GB
+United States of America,country,,US
+Uruguay,country,,UY
+Uzbekistan,country,,UZ
+Vanuatu,country,,VU
+Venezuela,country,,VE
+Vietnam,country,,VN
+Yemen,country,,YE
+Zambia,country,,ZM
+Zimbabwe,country,,ZW
+
+Afghani,currency,,AFN
+Lek,currency,,ALL
+Algerian Dinar,currency,,DZD
+US Dollar,currency,,USD
+Euro,currency,,EUR
+Kwanza,currency,,AOA
+East Caribbean Dollar,currency,,XCD
+Argentine Peso,currency,,ARS
+Armenian Dram,currency,,AMD
+Aruban Florin,currency,,AWG
+Australian Dollar,currency,,AUD
+Azerbaijanian Manat,currency,,AZN
+Bahamian Dollar,currency,,BSD
+Bahraini Dinar,currency,,BHD
+Taka,currency,,BDT
+Barbados Dollar,currency,,BBD
+Belarussian Ruble,currency,,BYN
+Belize Dollar,currency,,BZD
+CFA Franc BCEAO,currency,,XOF
+Bermudian Dollar,currency,,BMD
+Ngultrum,currency,,BTN
+Indian Rupee,currency,,INR
+Boliviano,currency,,BOB
+Mvdol,currency,,BOV
+Convertible Mark,currency,,BAM
+Pula,currency,,BWP
+Norwegian Krone,currency,,NOK
+Brazilian Real,currency,,BRL
+Brunei Dollar,currency,,BND
+Bulgarian Lev,currency,,BGN
+Burundi Franc,currency,,BIF
+Cabo Verde Escudo,currency,,CVE
+Riel,currency,,KHR
+CFA Franc BEAC,currency,,XAF
+Canadian Dollar,currency,,CAD
+Cayman Islands Dollar,currency,,KYD
+Unidad de Fomento,currency,,CLF
+Chilean Peso,currency,,CLP
+Yuan Renminbi,currency,,CNY
+Colombian Peso,currency,,COP
+Unidad de Valor Real,currency,,COU
+Comoro Franc,currency,,KMF
+Congolese Franc,currency,,CDF
+New Zealand Dollar,currency,,NZD
+Costa Rican Colon,currency,,CRC
+Peso Convertible,currency,,CUC
+Cuban Peso,currency,,CUP
+Netherlands Antillean Guilder,currency,,ANG
+Czech Koruna,currency,,CZK
+Danish Krone,currency,,DKK
+Djibouti Franc,currency,,DJF
+Dominican Peso,currency,,DOP
+Egyptian Pound,currency,,EGP
+El Salvador Colon,currency,,SVC
+Nakfa,currency,,ERN
+Ethiopian Birr,currency,,ETB
+Falkland Islands Pound,currency,,FKP
+Fiji Dollar,currency,,FJD
+CFP Franc,currency,,XPF
+Dalasi,currency,,GMD
+Lari,currency,,GEL
+Ghana Cedi,currency,,GHS
+Gibraltar Pound,currency,,GIP
+Quetzal,currency,,GTQ
+Pound Sterling,currency,,GBP
+Guinea Franc,currency,,GNF
+Guyana Dollar,currency,,GYD
+Gourde,currency,,HTG
+Lempira,currency,,HNL
+Hong Kong Dollar,currency,,HKD
+Forint,currency,,HUF
+Iceland Krona,currency,,ISK
+Rupiah,currency,,IDR
+SDR (Special Drawing Right),currency,,XDR
+Iranian Rial,currency,,IRR
+Iraqi Dinar,currency,,IQD
+New Israeli Sheqel,currency,,ILS
+Jamaican Dollar,currency,,JMD
+Yen,currency,,JPY
+Jordanian Dinar,currency,,JOD
+Tenge,currency,,KZT
+Kenyan Shilling,currency,,KES
+North Korean Won,currency,,KPW
+Won,currency,,KRW
+Kuwaiti Dinar,currency,,KWD
+Som,currency,,KGS
+Kip,currency,,LAK
+Lebanese Pound,currency,,LBP
+Loti,currency,,LSL
+Rand,currency,,ZAR
+Liberian Dollar,currency,,LRD
+Libyan Dinar,currency,,LYD
+Swiss Franc,currency,,CHF
+Pataca,currency,,MOP
+Malagasy Ariary,currency,,MGA
+Kwacha,currency,,MWK
+Malaysian Ringgit,currency,,MYR
+Rufiyaa,currency,,MVR
+Ouguiya,currency,,MRU
+Mauritius Rupee,currency,,MUR
+ADB Unit of Account,currency,,XUA
+Mexican Peso,currency,,MXN
+Mexican Unidad de Inversion (UDI),currency,,MXV
+Moldovan Leu,currency,,MDL
+Tugrik,currency,,MNT
+Moroccan Dirham,currency,,MAD
+Mozambique Metical,currency,,MZN
+Kyat,currency,,MMK
+Namibia Dollar,currency,,NAD
+Nepalese Rupee,currency,,NPR
+Cordoba Oro,currency,,NIO
+Naira,currency,,NGN
+Rial Omani,currency,,OMR
+Pakistan Rupee,currency,,PKR
+Balboa,currency,,PAB
+Kina,currency,,PGK
+Guarani,currency,,PYG
+Nuevo Sol,currency,,PEN
+Philippine Peso,currency,,PHP
+Zloty,currency,,PLN
+Qatari Rial,currency,,QAR
+Denar,currency,,MKD
+Romanian Leu,currency,,RON
+Russian Ruble,currency,,RUB
+Rwanda Franc,currency,,RWF
+Saint Helena Pound,currency,,SHP
+Tala,currency,,WST
+Dobra,currency,,STN
+Saudi Riyal,currency,,SAR
+Serbian Dinar,currency,,RSD
+Seychelles Rupee,currency,,SCR
+Leone,currency,,SLE
+Singapore Dollar,currency,,SGD
+Sucre,currency,,XSU
+Solomon Islands Dollar,currency,,SBD
+Somali Shilling,currency,,SOS
+South Sudanese Pound,currency,,SSP
+Sri Lanka Rupee,currency,,LKR
+Sudanese Pound,currency,,SDG
+Surinam Dollar,currency,,SRD
+Lilangeni,currency,,SZL
+Swedish Krona,currency,,SEK
+WIR Euro,currency,,CHE
+WIR Franc,currency,,CHW
+Syrian Pound,currency,,SYP
+New Taiwan Dollar,currency,,TWD
+Somoni,currency,,TJS
+Tanzanian Shilling,currency,,TZS
+Baht,currency,,THB
+Pa’anga,currency,,TOP
+Trinidad and Tobago Dollar,currency,,TTD
+Tunisian Dinar,currency,,TND
+Turkish Lira,currency,,TRY
+Turkmenistan New Manat,currency,,TMT
+Uganda Shilling,currency,,UGX
+Hryvnia,currency,,UAH
+UAE Dirham,currency,,AED
+Uruguay Peso en Unidades Indexadas,currency,,UYI
+Peso Uruguayo,currency,,UYU
+Uzbekistan Sum,currency,,UZS
+Vatu,currency,,VUV
+Bolivar,currency,,VEF
+Bolivar,currency,,VED
+Dong,currency,,VND
+Yemeni Rial,currency,,YER
+Zambian Kwacha,currency,,ZMW
+Zimbabwe Dollar,currency,,ZWL
+
+Tag1,tag,,
+Tag2,tag,,
+Tag3,tag,,
+Tag4,tag,,
+Tag5,tag,,
+Tag6,tag,,
+Tag7,tag,,
+Tag8,tag,,
+Tag9,tag,,
+Tag10,tag,,
+Tag11,tag,,
+Tag12,tag,,
+Tag13,tag,,
+Tag14,tag,,
+Tag15,tag,,
+Tag16,tag,,
+Tag17,tag,,
+Tag18,tag,,
+Tag19,tag,,
+Tag20,tag,,
+Tag21,tag,,
+
+Category1,category,,
+Category2,category,,
+Category3,category,,
+Category4,category,,
+Category5,category,,
+Category6,category,,
+Category7,category,,
+Category8,category,,
+Category9,category,,
+Category10,category,,
+Category11,category,,
+Category12,category,,
+Category13,category,,
+Category14,category,,
+Category15,category,,
+Category16,category,,
+Category17,category,,
+Category18,category,,
+Category19,category,,
+Category20,category,,
+Category21,category,,

@@ -2,6 +2,7 @@ class GenerateExportFileJob < ApplicationJob
   queue_as :default
 
   def perform(file_export)
+    file_export.in_progress!
     Current.user = file_export.exported_by
     CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
     set_current_for_development
@@ -14,8 +15,8 @@ class GenerateExportFileJob < ApplicationJob
     expires_at = file_export.expires_at.utc
     html_body = ::FileExport.email_html_body(model, expires_at)
     subject = "#{model} Export is ready for download"
-    SendCmAdminEmailJob.perform_later(file_export.exported_by.email, subject, html_body, nil, {}, 'Download Excel',
-                                      link, [])
+    SendCmAdminEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
+                                      button_text: 'Download Excel', button_link: link)
 
     file_export.success!
   rescue StandardError => e

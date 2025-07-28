@@ -1,0 +1,2 @@
+class ConstantMap < ApplicationRecord
+end

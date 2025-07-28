@@ -1,5 +1,6 @@
 module CmAdmin
   module ApplicationHelper
+    include EnvironmentHelper
     # Allow if policy is not defined.
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
@@ -93,6 +94,16 @@ module CmAdmin
           message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
           concat content_tag(:div, error[0].titleize + '-' + message)
         end
+      end
+    end
+
+    def format_history_values(model, key, value)
+      if value.instance_of?(ActiveSupport::TimeWithZone)
+        local_time(value, "%B %d, %Y, %I:%M %p %Z")
+      elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
+        value.to_s.titleize
+      else
+        value.presence || '-'
       end
     end
 

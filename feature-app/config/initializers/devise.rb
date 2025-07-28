@@ -170,7 +170,7 @@ Devise.setup do |config|
   config.expire_all_remember_me_on_sign_out = true
 
   # If true, extends the user's remember period when remembered via cookie.
-  # config.extend_remember_period = false
+  config.extend_remember_period = true
 
   # Options to be passed to the created cookie. For instance, you can set
   # secure: true in order to force SSL only cookies.
@@ -309,10 +309,10 @@ Devise.setup do |config|
   # changed. Defaults to true, so a user is signed in automatically after changing a password.
   # config.sign_in_after_change_password = true
 
-  Devise.add_module(:passwordless_authenticatable, {
+  Devise.add_module(:cm_admin_authenticatable, {
                       strategy: true,
                       controller: :sessions,
-                      model: 'devise/models/passwordless_authenticatable',
+                      model: 'devise/models/cm_admin_authenticatable',
                       route: :session
                     })
 end

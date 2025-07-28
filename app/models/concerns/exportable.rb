@@ -3,7 +3,6 @@ module Exportable
   include ActionView::Helpers::DateHelper
   include ActionView::Helpers::SanitizeHelper
   include CmAdmin::ViewHelpers
-  
 
   def attach_export_file
     file_path = generate_excel
@@ -50,6 +49,17 @@ module Exportable
     klass.available_fields[action_name].select(&:exportable)
   end
 
+  def download_link_for_attachment(record)
+    return unless record.export_file.attached?
+
+    link_to(record.export_file.url, download: true) do
+      safe_join([
+                  'Download ',
+                  content_tag(:i, nil, class: 'fa-solid fa-arrow-down-to-line')
+                ])
+    end
+  end
+
   class_methods do
     def email_html_body(model, expires_at)
       <<~HTML
@@ -58,7 +68,7 @@ module Exportable
         </p>
         <div style="margin-bottom: 40px;">
           <p>
-            The download link will expire at <strong>#{expires_at.strftime("%H:%M:%S")} UTC</strong> on <strong>#{expires_at.strftime("%d %B %Y")}.</strong>
+            The download link will expire at <strong>#{expires_at.strftime('%H:%M:%S')} UTC</strong> on <strong>#{expires_at.strftime('%B %d, %Y')}.</strong>
           </p>
           <p>
             Make sure to save the file before the link expires.
@@ -92,7 +102,7 @@ module Exportable
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
                                          when :datetime || :date
-                                          strip_tags(show_field_value(record, column))
+                                           strip_tags(show_field_value(record, column, for_export: true))
                                          else
                                            record.send(column.export_method).to_s
                                          end

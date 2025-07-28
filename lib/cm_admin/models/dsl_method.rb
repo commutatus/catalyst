@@ -148,22 +148,24 @@ module CmAdmin
       # @param partial [String] the partial path of tab
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param view_type [Symbol] view type of page +:table+ or +:card+
+      # @param show_count [Boolean] show count of records in tab, default is true
       #
       # @example Creating a tab
-      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index' do
+      #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
-      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, view_type: nil, &block)
+      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
+                                       display_if: nil, show_count: true, view_type: nil, &block)
         if custom_action.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
         else
           action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, show_count, &block)
         end
         yield if block
       end
@@ -274,6 +276,7 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
+      # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @example Creating a custom action with modal
       #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
@@ -281,7 +284,7 @@ module CmAdmin
       #     post
       #   end
       # @example Creating a custom action with button
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :button, display_if: lambda(&:draft?) do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :button, display_if: lambda(&:draft?), group_name: 'my action' do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
@@ -307,9 +310,10 @@ module CmAdmin
       # Note: The form block is mandatory for form modal and form page.
       # Params fields will always be under the parent class, for example: params[:customer][:age_group_id]
 
-      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil, layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil, modal_configuration: {}, url_params: {}, display_if: lambda { |_arg|
-        true
-      }, route_type: nil, icon_name: 'fa fa-th-large', &block)
+      def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
+                        layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
+                        modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
+                        icon_name: 'fa fa-th-large', group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -317,11 +321,12 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, modal_configuration:,
-          model_name: self.name, url_params:, &block
+          model_name: self.name, url_params:, group_name:,
+          success_message:, error_message:, &block
         )
 
         if %i[form_page form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
         else
           @available_actions << @action
         end
@@ -345,9 +350,9 @@ module CmAdmin
       #     posts.each(&:approved!)
       #     posts
       #   end
-      def bulk_action(name: nil, display_name: nil, display_if: lambda { |_arg|
-        true
-      }, redirection_url: nil, icon_name: nil, verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, execution_mode: :individual, &block)
+      def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
+                      verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil,
+                      execution_mode: :individual, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
@@ -432,8 +437,8 @@ module CmAdmin
       #
       # @see file:docs/AddingAlert.md For more information on how to add alerts to your model.
       #
-      def alert_box(header: nil, body: nil, type: nil, partial: nil, display_if: nil, html_attrs: {})
-        @section_fields << CmAdmin::Models::Alert.new(header, body, type, partial:, display_if:, html_attrs:)
+      def alert_box(header: nil, body: nil, type: nil, icon_name: nil, partial: nil, display_if: nil, html_attrs: {})
+        @section_fields << CmAdmin::Models::Alert.new(header:, body:, type:, icon_name:, partial:, display_if:, html_attrs:)
       end
 
       # Configure sortable columns for model
@@ -480,19 +485,19 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description)
+      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message)
         @current_action = @action
         @current_action.verb = 'get'
         @available_actions << @action
 
         define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &code_block)
+          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &code_block)
         end
 
         yield
       end
 
-      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, &block)
+      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -501,6 +506,8 @@ module CmAdmin
           redirect_to:,
           route_type:,
           verb: :post,
+          success_message:,
+          error_message:,
           action_type: :custom,
           parent: name,
           page_title:,

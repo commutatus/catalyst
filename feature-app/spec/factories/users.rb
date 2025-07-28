@@ -5,4 +5,8 @@ FactoryBot.define do
     email { Faker::Internet.email }
     cm_role
   end
+
+  factory :admin_user, parent: :user do
+    cm_role { ::CmRole.find_by(name: 'Admin') }
+  end
 end

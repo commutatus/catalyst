@@ -1,7 +1,10 @@
 .quick-search-modal {
   .modal-dialog {
     max-width: 526px;
-    height: auto;
+    @media (max-width: 991px) {
+      max-width: 80%;
+      margin: 0 auto;
+    }
     .modal-content {
       .modal-body {
         padding: 24px 24px 0;
