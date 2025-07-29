@@ -332,6 +332,10 @@ module CmAdmin
         end
       end
 
+      # Extracts symbols from the input string.
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
+      # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
       def extract_symbols(input)
         input.scan(/\w+/).map(&:to_sym).drop(1) # Drop the first symbol which is usually the model name
       end
