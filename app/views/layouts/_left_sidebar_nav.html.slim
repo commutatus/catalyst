@@ -3,7 +3,8 @@
     i.fa.fa-bars
     i.fa.fa-times.hidden
   .cm-sidebar__logo-header
-    = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
+    = link_to root_path do
+      = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
 
   .cm-sidebar__quick-search
     span

@@ -50,7 +50,7 @@ module CmAdmin
             end
 
             custom_action name: 'execute_job', display_name: 'Execute Job', route_type: 'member', verb: 'patch',
-                          icon_name: 'fa-solid fa-ban',
+                          icon_name: 'fa-solid fa-person-running',
                           path: ':id/execute_job', display_type: :button, display_if: lambda(&:active?) do
               @job = ::CmCronJob.find(params[:id])
               @job&.execute_job
