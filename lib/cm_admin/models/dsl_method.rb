@@ -352,12 +352,11 @@ module CmAdmin
       #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
                       verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil,
-                      execution_mode: :individual, &block)
+                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
-          execution_mode:,
-          verb:, display_type:, route_type:, partial:, &block
+          execution_mode:, verb:, display_type:, route_type:, partial:, success_message:, error_message:, &block
         )
         @available_actions << bulk_action
       end
