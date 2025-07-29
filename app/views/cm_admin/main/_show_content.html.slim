@@ -5,6 +5,9 @@
 .show-page__inner
   - unless @alerts.empty?
     == create_alerts(@alerts,@ar_object)
+  
+  / Render dashboard blocks if the helper is available
+  == show_action_dashboards
   - if @action.partial
     == render @action.partial
   - else

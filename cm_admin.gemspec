@@ -40,5 +40,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
   spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
+  spec.add_runtime_dependency 'chartkick', '>= 5.2.0'
+  spec.add_runtime_dependency 'groupdate', '>= 5.1.0'
   spec.add_dependency 'importmap-rails'
 end

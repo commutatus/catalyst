@@ -1,7 +1,15 @@
 module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
-    # Allow if policy is not defined.
+    # Include dashboard helpers
+    include CmAdmin::ViewHelpers::DashboardHelper if defined?(CmAdmin::ViewHelpers::DashboardHelper)
+    # Include DashboardDisplayHelper directly since it's now a module
+    include CmAdmin::ViewHelpers::DashboardDisplayHelper if defined?(CmAdmin::ViewHelpers::DashboardDisplayHelper)
+
+    def self.included(base)
+      # No longer needed to add as a helper since it's directly included as a module
+    end
+
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
         policy_object = ar_object.parent_record

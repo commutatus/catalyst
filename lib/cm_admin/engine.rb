@@ -3,9 +3,19 @@ require 'importmap-rails'
 require 'cm_admin/version_manager'
 require 'sidekiq'
 require 'sidekiq-cron'
+require 'chartkick'
+require 'groupdate'
+
+# Load all dashboard-related files in the correct order
+require 'cm_admin/models/widget'
+require 'cm_admin/models/dashboard'
+require 'cm_admin/dsl/dashboard_methods'
+require 'cm_admin/view_helpers/dashboard_helper'
+require 'cm_admin/view_helpers/dashboard_display_helper'
+require 'cm_admin/dashboard'
 
 module CmAdmin
-  class Engine < Rails::Engine
+  class Engine < ::Rails::Engine
     isolate_namespace CmAdmin
 
     initializer 'RailsAdmin precompile hook', group: :all do |app|
@@ -14,12 +24,36 @@ module CmAdmin
         cm_admin/cm_session.css
         cm_admin/custom.js
         cm_admin/custom.css
+        chartkick.js
       ]
     end
 
     initializer 'field_error_proc' do |_app|
       ActionView::Base.field_error_proc = proc do |html_tag, _instance|
         html_tag.html_safe
+      end
+    end
+
+    initializer "cm_admin.helpers", after: :load_config_initializers do |app|
+      # Dashboard related files
+      require 'cm_admin/view_helpers/dashboard_helper'
+      require 'cm_admin/view_helpers/dashboard_display_helper'
+      
+      # Register helpers to make them available in views and controllers
+      app.config.to_prepare do
+        ActionController::Base.helper CmAdmin::ViewHelpers::DashboardHelper
+        ActionController::Base.helper CmAdmin::ViewHelpers::DashboardDisplayHelper
+      end
+      
+      # Include the helpers in ActionController and ActionView
+      ActiveSupport.on_load(:action_controller) do
+        include CmAdmin::Dashboard if defined?(CmAdmin::Dashboard)
+        include CmAdmin::ViewHelpers::DashboardHelper if defined?(CmAdmin::ViewHelpers::DashboardHelper)
+      end
+      
+      ActiveSupport.on_load(:action_view) do
+        include CmAdmin::ViewHelpers::DashboardHelper if defined?(CmAdmin::ViewHelpers::DashboardHelper)
+        include CmAdmin::ViewHelpers::DashboardDisplayHelper if defined?(CmAdmin::ViewHelpers::DashboardDisplayHelper)
       end
     end
 

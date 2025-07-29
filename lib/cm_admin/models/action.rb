@@ -11,7 +11,7 @@ module CmAdmin
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
 
-      def initialize(attributes = {}, &block)
+      def initialize(attributes = {})
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
           case attributes[:layout_type]
           when 'cm_association_index'
@@ -25,7 +25,6 @@ module CmAdmin
         attributes.each do |key, value|
           send("#{key}=", value)
         end
-        send('code_block=', block) if block_given?
       end
 
       def set_default_values
@@ -39,7 +38,6 @@ module CmAdmin
         self.icon_name = 'fa fa-th-large'
         self.verb = :get
         self.route_type = nil
-        self.display_type = nil
         self.view_type = :table
         self.eager_load_associations = []
         self.kanban_attr = {}

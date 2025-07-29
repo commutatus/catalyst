@@ -278,7 +278,7 @@ module CmAdmin
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @example Creating a custom action with modal
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
@@ -481,6 +481,35 @@ module CmAdmin
       #
       def eager_load_associations(associations = [])
         @current_action.eager_load_associations = associations if @current_action
+      end
+
+      # Allow dashboard integration within the CmAdmin DSL
+      def cm_dashboard(&block)
+        return unless block_given?
+        
+        # Store the dashboard block for later rendering
+        if @current_action && @current_action.respond_to?(:add_dashboard_block)
+          @current_action.add_dashboard_block(block)
+        else
+          # Fallback if we can't store the block for some reason
+          instance_eval(&block)
+        end
+      end
+
+      # Make dashboard method available in DSL context
+      def dashboard(name, options = {}, &block)
+        dashboard = CmAdmin::Models::Dashboard.new(name, options)
+        dashboard.instance_eval(&block) if block_given?
+        
+        # Register the dashboard if requested
+        CmAdmin.register_dashboard(dashboard) if options[:register]
+        
+        # Render the dashboard if auto_render option is set
+        if options[:auto_render] && respond_to?(:render_dashboard)
+          render_dashboard(dashboard)
+        end
+        
+        dashboard
       end
 
       private

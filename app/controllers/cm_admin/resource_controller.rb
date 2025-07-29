@@ -49,6 +49,13 @@ module CmAdmin
       scoped_model = "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @alerts = @model.alerts
+      
+      # Process any dashboard blocks that might be included in tabs
+      # This makes dashboard data available to the view without breaking MVC
+      if defined?(CmAdmin::Models::Dashboard)
+        @dashboards = @current_action.dashboard_blocks if @current_action.respond_to?(:dashboard_blocks)
+      end
+      
       resource_identifier
       respond_to do |format|
         if request.xhr?
@@ -98,7 +105,7 @@ module CmAdmin
       redirect_url = if params[:from_action] == 'show'
                        cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      else
-                       request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
+                       request.referrer || cm_admin.send("cm_index_#{model.name.underscore}_path")
                      end
       respond_to do |format|
         if @ar_object.destroy
@@ -557,7 +564,7 @@ module CmAdmin
                  else
                    @model.ar_model
                  end
-      reflection = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s]
+      reflection = ar_model.reflect_on_all_associations.with_indifferent_access[nested_table_field.field_name.to_s]
       table_name = reflection&.class_name&.constantize&.table_name
       association_name = reflection&.name
 
