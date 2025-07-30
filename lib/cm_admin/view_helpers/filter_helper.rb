@@ -137,6 +137,8 @@ module CmAdmin
                          else
                            []
                          end
+        select_options.unshift(['(Empty)', 'cm_empty'])
+        select_options.uniq!
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           selected_value_text = if value && select_options[0].class == Array
                                   select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
@@ -181,6 +183,8 @@ module CmAdmin
                          else
                            []
                          end
+        select_options.unshift(['(Empty)', 'cm_empty'])
+        select_options.uniq!
         if value && select_options[0].class == Array
           value_mapped_text = []
           select_options.each do |array|
