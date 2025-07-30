@@ -27,9 +27,10 @@
             p.name-text
               b = user_full_name
             p.email-text = current_user.email
-            p.role-text
-              i.fa-regular.fa-id-badge
-              = current_user.cm_role.name if current_user.cm_role
+            - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
+              p.role-text
+                i.fa-regular.fa-id-badge
+                = current_user.cm_role&.name
           .profile-info__right #{user_full_name.first.titleize}
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
