@@ -172,13 +172,23 @@ module CmAdmin
         links << { text: title_text, path: show_path }
       rescue StandardError => e
         Airbrake.notify(e)
-        links = [
-          { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") },
-          { text: params[:id].to_s.titleize.to_s, path: show_path }
-        ]
+        links = []
+        links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") }
+        links << { text: params[:id].to_s, path: show_path } if show_path.present?
+        links << { text: params[:action].to_s.titleize, path: cm_admin.send("cm_#{params[:action]}_#{model_name}_path", params[:id]) } if params[:action].present?
       end
 
       links
+    end
+
+    def group_and_aggregate(records, group_field:, count_key: :users)
+      records.group_by { |r| r.public_send(group_field) }
+             .map do |val, items|
+               {
+                 group_field.to_sym => val.to_s,
+                 count_key.to_sym => items.size
+               }
+             end
     end
 
     def render_alert_flash(header:, body:, icon:)

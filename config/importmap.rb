@@ -13,6 +13,8 @@ pin "local-time", to: 'https://ga.jspm.io/npm:local-time@3.0.2/app/assets/javasc
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 pin "intl-tel-input", to: "https://ga.jspm.io/npm:intl-tel-input@25.3.1/build/js/intlTelInput.js"
+pin "datatables.net", to: "https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"
+pin "datatables.net-bs5", to: "https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"
 
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'
