@@ -38,7 +38,7 @@ module CmAdmin
         table_name = resource.model_name.collection
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
-        set_form_for_fields(resource, columns, url, method)
+        set_form_with_sections(resource, columns, url, method)
       end
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
