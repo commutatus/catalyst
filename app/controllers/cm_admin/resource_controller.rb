@@ -152,7 +152,7 @@ module CmAdmin
     def assign_user_cm_index_preferences(ar_model_name)
       if @associated_model.present?
         @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name, associated_ar_model_name: @associated_model.name)
-        @available_fields = @associated_model.available_fields[:index]
+        @available_fields = @model.available_fields[@action.name.to_sym]
       else
         @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name, associated_ar_model_name: nil)
         @available_fields = @model.available_fields[:index]

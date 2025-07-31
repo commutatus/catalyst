@@ -118,6 +118,10 @@
     box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
     border-radius: $radius-4;
     animation: fadeIn 0.2s linear;
+    @media screen and (max-width: 768px) {
+      left: 4px;
+      bottom: 52px;
+    }
     .profile-info {
       display: grid;
       grid-template-columns: 1fr 32px;
@@ -125,6 +129,7 @@
       padding: 8px 16px;
       box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       &__left {
+        word-break: break-all;
         .name-text {
           @include font($size: $t4-text);
           line-height: 22px;
@@ -134,7 +139,12 @@
           @include font($size: $t4-text, $color: $ink-lightest-clr);
           line-height: 22px;
           margin: 0;
-          width: 200px;
+        }
+        .role-text {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: $t4-text;
         }
       }
       &__right {
@@ -174,7 +184,9 @@
         width: 100%;
         text-align: left;
         padding: 0;
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         @include font($size: $t4-text);
         line-height: 22px;
         padding: 4px 16px;
