@@ -12,20 +12,23 @@
                 - if field.label
                   = field.label || field.field_name.to_s.titleize
         tbody
-          - associated_records.each do |record|
+          - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
+            - associated_records.each do |record|
+              tr
+              - nested_field.fields.each do |field|
+                td data-field-type="#{field.field_type}" *field.header_html_attrs
+                  = show_field_value(record, field) 
+          - elsif associated_records.present?
+            - record = associated_records
             tr
               - nested_field.fields.each do |field|
                 td data-field-type="#{field.field_type}" *field.header_html_attrs
-                  = show_field_value(record, field)  
+                  = show_field_value(record, field) 
+             
 - else
-  - associated_records.each do |record|
-    .card.mb-3  data-table-name="#{nested_field.field_name}"
-      .card-body
-        .card-info
-          .card-info__title = nested_section_title(record, nested_field)
-        - nested_field.fields.each do |field|
-          = show_field(record, field)  
-
-        - if nested_field.associated_fields.present?
-          - nested_field.associated_fields.each do |associated_nested_field|
-            = render partial: 'cm_admin/main/nested_table_section', locals: { nested_field: associated_nested_field, ar_object: record }
+  - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
+    - associated_records.each do |record|
+      = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+  - elsif associated_records.present?
+    - record = associated_records
+    = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
