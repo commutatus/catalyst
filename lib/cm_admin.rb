@@ -36,10 +36,6 @@ module CmAdmin
 
   class Error < StandardError; end
 
-  mattr_accessor :layout
-  mattr_accessor :included_models, :cm_admin_models
-  @@included_models ||= []
-  @@cm_admin_models ||= []
 
   class << self
     def configure
@@ -47,8 +43,6 @@ module CmAdmin
       @config ||= Configuration.new
       yield(@config)
     end
-
-    def layout; end
 
     def config
       @config ||= Configuration.new
