@@ -321,8 +321,8 @@ module CmAdmin
       ### HELPER METHOD ###
 
       def field_value_generator(form_obj, cm_field)
-        if params.dig(:cm_pf, cm_field.field_name).present?
-          params.dig(:cm_pf, cm_field.field_name)
+        if params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name)).present?
+          params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name))
         elsif cm_field.default_value.present?
           fetch_default_value(form_obj, cm_field)
         elsif cm_field.input_type.to_s.include?('custom')
@@ -330,6 +330,14 @@ module CmAdmin
         else
           form_obj.object.send(cm_field.field_name)
         end
+      end
+
+      # Extracts symbols from the input string.
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
+      # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
+      def extract_symbols(input)
+        input.scan(/\w+/).map(&:to_sym).drop(1) # Drop the first symbol which is usually the model name
       end
 
       def fetch_default_value(form_obj, cm_field)
