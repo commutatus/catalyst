@@ -1,3 +1,3 @@
 module CmAdmin
-  VERSION = '5.4.22'
+  VERSION = '5.4.23'
 end
