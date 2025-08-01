@@ -6,7 +6,7 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
-                    :display_name, :active_by_default
+                    :display_name, :active_by_default, :allow_empty_option
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
 
@@ -54,6 +54,7 @@ module CmAdmin
                       end
         self.placeholder = placeholder
         self.display_name = humanized_field_value(db_column_name).titleize
+        self.allow_empty_option = true
       end
 
       # Methods to filter the records based on the filter type.
