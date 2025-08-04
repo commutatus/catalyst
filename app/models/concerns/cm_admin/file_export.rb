@@ -30,7 +30,7 @@ module CmAdmin
                  placeholder: 'Exported By', display_name: 'Exported By'
 
           column :id
-          column :associated_model_name, header: 'Table Name', field_type: :custom, helper_method: :link_to_associated_model
+          column :table_name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :export_file_link, header: 'Exported File'
           column :created_at, header: 'Exported At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
@@ -41,7 +41,7 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'Export Details' do
               field :id
-              field :associated_model_name, header: 'Table Name', field_type: :custom, helper_method: :link_to_associated_model
+              field :table_name
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :export_type, field_type: :enum
               field :export_file_link, label: 'Exported File'
