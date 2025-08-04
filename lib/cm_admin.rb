@@ -43,10 +43,10 @@ module CmAdmin
   @@cm_admin_models ||= []
 
   class << self
-    def configure
+    def configure(&block)
       # instance_eval(&block)
       @config ||= Configuration.new
-      yield(@config)
+      @confg.instance_eval(&block)
     end
 
     def layout; end
