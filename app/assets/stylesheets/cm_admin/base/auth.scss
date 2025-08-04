@@ -130,15 +130,15 @@
       box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       &__left {
         word-break: break-all;
+        p  {
+          margin: 0;
+          line-height: 22px;
+        }
         .name-text {
           @include font($size: $t4-text);
-          line-height: 22px;
-          margin: 0;
         }
         .email-text {
           @include font($size: $t4-text, $color: $ink-lightest-clr);
-          line-height: 22px;
-          margin: 0;
         }
         .role-text {
           display: flex;
@@ -177,19 +177,17 @@
       }
     }
     .auth-option {
-      padding: 8px 0;
       .auth-link {
         background: none;
         border: none;
         width: 100%;
         text-align: left;
-        padding: 0;
         display: flex;
         align-items: center;
         gap: 8px;
         @include font($size: $t4-text);
         line-height: 22px;
-        padding: 4px 16px;
+        padding: 8px 16px;
         @include transition-linear();
         &:hover {
           background-color: $grey-lighter-clr;
