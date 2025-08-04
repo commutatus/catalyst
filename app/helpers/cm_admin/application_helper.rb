@@ -188,5 +188,15 @@ module CmAdmin
         locals: { alert:, icon_class: icon, alert_wrapper: true }
       )
     end
+
+    def link_to_associated_model(record, _field_name)
+      if record.respond_to?(:associated_model_id) && record.associated_model_id.blank?
+        content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+          record.associated_model_name.titleize
+        end
+      else
+        record.associated_model_name.titleize 
+      end
+    end
   end
 end
