@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_migration
         generate 'migration',
-                 'AddModelIdToFileExport associated_model_id:integer action_name:string'
+                 'AddModelIdToFileExport associated_model_id:integer action_name:string url:string'
         rake 'db:migrate'
       end
     end
