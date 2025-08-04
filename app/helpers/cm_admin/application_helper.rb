@@ -188,5 +188,6 @@ module CmAdmin
         locals: { alert:, icon_class: icon, alert_wrapper: true }
       )
     end
+
   end
 end

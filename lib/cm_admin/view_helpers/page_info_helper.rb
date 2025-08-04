@@ -115,7 +115,7 @@ module CmAdmin
           case bulk_action.display_type
           when :button
             bulk_action_button(bulk_action)
-          when :modal
+          when :modal, :form_modal
             bulk_action_modal(bulk_action)
           when :page
             bulk_action_page(bulk_action)
