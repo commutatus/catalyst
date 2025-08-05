@@ -57,6 +57,11 @@ $subdued-text-clr: #d9dee3;
 $white: #ffffff;
 $black: #000000;
 
+/* scrollbar color */
+$scrollbar-track-clr: #f1f1f1;
+$scrollbar-thumb-clr: #c1c1c1;
+$scrollbar-thumb-hover-clr: #a8a8a8;
+
 // Gradient Colors
 $gradient-one: linear-gradient(270deg, $grey-lighter-clr 81.75%, rgba(243, 244, 246, 0) 100%);
 $cta-hover-gradient: linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;

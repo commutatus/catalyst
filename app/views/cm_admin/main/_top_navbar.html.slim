@@ -46,6 +46,9 @@
 
           .custom-action-dropdown.show-custom-action-dropdown
             button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+              / TODO: Make this icon dynamic and we can pass project specific icon
+              / span 
+              /   i.fa.fa-bars.bolder
               span #{group_name}
             ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
