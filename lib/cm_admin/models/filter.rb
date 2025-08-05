@@ -54,7 +54,6 @@ module CmAdmin
                       end
         self.placeholder = placeholder
         self.display_name = humanized_field_value(db_column_name).titleize
-        self.allow_empty_option = true
       end
 
       # Methods to filter the records based on the filter type.

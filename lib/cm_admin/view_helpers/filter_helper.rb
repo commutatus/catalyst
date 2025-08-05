@@ -128,9 +128,13 @@ module CmAdmin
       end
 
       def empty_option_allowed?(filter)
-        return false if filter.filter_with.present?
-
-        filter.allow_empty_option
+        if filter.allow_empty_option.present?
+          filter.allow_empty_option
+        elsif filter.filter_with.present?
+          false
+        else
+          true
+        end
       end
 
       def add_single_select_filter(filter)
