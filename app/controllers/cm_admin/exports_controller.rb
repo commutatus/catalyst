@@ -6,6 +6,7 @@ require 'cm_admin/view_helpers'
 
 module CmAdmin
   class ExportsController < ApplicationController
+    include ApplicationHelper
     before_action :set_current_user_permission
 
     def send_export_email
