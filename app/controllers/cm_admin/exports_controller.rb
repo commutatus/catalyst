@@ -16,7 +16,7 @@ module CmAdmin
         associated_model_name = params[:associated_class_name].presence || params[:class_name]
         expires_at = DateTime.now + 1.day
         file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params,
-                                            action_name: 'export', url: params[:url])
+                                           action_name: 'export', url: params[:url])
         flash[:custom_action_success] = render_alert_flash(
           header: 'Export Queued',
           body: "You'll receive the exported file in the File Exports tab and your email shortly.
