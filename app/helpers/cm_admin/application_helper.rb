@@ -117,5 +117,93 @@ module CmAdmin
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
+
+    def cm_breadcrumb(model, params, ar_object)
+      links = []
+      begin
+        model_name   = model.name.underscore
+        model_plural = model.model_name.titleize.pluralize
+        model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
+
+        show_path = if model.current_action.action_type == :custom && model.current_action.layout_type != 'cm_association_index'
+                      model.current_action.path
+                    else
+                      cm_admin.send("cm_show_#{model_name}_path", params[:id])
+                    end
+
+        if params[:cm_bc].present? && %i[model id associated].all? { |k| params[:cm_bc][k].present? }
+          bc_model     = params.dig(:cm_bc, :model)
+          bc_id        = params.dig(:cm_bc, :id)
+          bc_assoc     = params.dig(:cm_bc, :associated)
+          bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
+          bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
+          bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
+          bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
+
+          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path") }
+
+          bc_title = bc_id.to_s.titleize
+          if bc_obj && bc_show_key.is_a?(Symbol)
+            bc_title = begin
+              bc_obj.send(bc_show_key)
+            rescue StandardError
+              bc_id.to_s
+            end
+          end
+          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id) }
+
+          unless bc_assoc.pluralize == model_name.pluralize
+            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id) }
+          end
+
+          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
+        else
+          links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") }
+        end
+
+        title_text = params[:id].to_s.titleize
+        if ar_object.present? && model_key.is_a?(Symbol)
+          title_text = begin
+            ar_object.send(model_key)
+          rescue StandardError
+            params[:id].to_s.titleize
+          end
+        end
+        links << { text: title_text, path: show_path }
+      rescue StandardError => e
+        Airbrake.notify(e)
+        links = [
+          { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") },
+          { text: params[:id].to_s.titleize.to_s, path: show_path }
+        ]
+      end
+
+      links
+    end
+
+    def render_alert_flash(header:, body:, icon:)
+      alert = CmAdmin::Models::Alert.new(header:, body:)
+      render_to_string(
+        partial: 'cm_admin/main/alert_banner',
+        locals: { alert:, icon_class: icon, alert_wrapper: true }
+      )
+    end
+
+    def link_to_associated_model(record, _field_name)
+      if record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+        content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+          record.associated_model_id.to_s
+        end
+      end
+    end
+
+    def link_to_exported_url(record, _field_name)
+      content_tag(:a, href: record.url, target: '_blank') do
+        content_tag(:span) do
+          content_tag(:span, 'Link ') +
+            content_tag(:i, '', class: 'fa-solid fa-arrow-up-right-from-square')
+        end
+      end.html_safe
+    end
   end
 end

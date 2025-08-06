@@ -2,6 +2,9 @@
 
 .status-tag {
   @extend .badge;
+  --bs-badge-padding-x: 8px;
+  --bs-badge-padding-y: 4px;
+  --bs-badge-font-size: 12px;
   &.active {
     background: var(--blue-100, #e7f1ff);
     color: var(--blue-700, #084298);

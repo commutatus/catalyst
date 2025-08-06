@@ -3,7 +3,8 @@
     i.fa.fa-bars
     i.fa.fa-times.hidden
   .cm-sidebar__logo-header
-    = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
+    = link_to root_path do
+      = image_tag(Rails.configuration.x.project_settings.logo_url || '/assets/logo.png', alt: 'logo image')
 
   .cm-sidebar__quick-search
     span
@@ -24,10 +25,16 @@
       .profile-popup.hidden data-behaviour="profile-popup"
         .profile-info
           .profile-info__left
-            p.name-text = user_full_name
+            p.name-text
+              b = user_full_name
             p.email-text = current_user.email
+            - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
+              p.role-text
+                i.fa-regular.fa-id-badge
+                = current_user.cm_role&.name
           .profile-info__right #{user_full_name.first.titleize}
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
+            i.fa-solid.fa-arrow-left-from-bracket
             | Logout
 = render 'layouts/quick_links'
