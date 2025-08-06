@@ -16,7 +16,7 @@ module CmAdmin
             { display_name: 'Only Mine', scope_name: :only_current_user }
           ]
 
-          filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
+          filter %i[id associated_model_name action_name], :search, placeholder: 'ID, Table Name'
 
           filter :associated_model_name, :single_select,
                  collection: ::CmAdmin.config.cm_admin_models.map { |model| [model.name.titleize, model.name] },
@@ -30,7 +30,9 @@ module CmAdmin
                  placeholder: 'Exported By', display_name: 'Exported By'
 
           column :id
-          column :table_name
+          column :associated_model_name, header: 'Table Name', field_type: :enum
+          column :associated_model_id, header: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
+          column :action_name, header: 'Action', field_type: :enum
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :export_file_link, header: 'Exported File'
           column :created_at, header: 'Exported At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
@@ -40,10 +42,12 @@ module CmAdmin
         cm_show page_title: :id do
           tab :profile, '' do
             cm_show_section 'Export Details' do
-              field :id
-              field :table_name
+              field :id, label: 'ID'
+              field :associated_model_name, label: 'Table Name', field_type: :enum
+              field :associated_model_id, label: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
+              field :action_name, label: 'Action', field_type: :enum
+              field :url, field_type: :custom, helper_method: :link_to_exported_url, label: 'Export URL'
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
-              field :export_type, field_type: :enum
               field :export_file_link, label: 'Exported File'
               field :exported_by_name, label: 'Exported By'
             end

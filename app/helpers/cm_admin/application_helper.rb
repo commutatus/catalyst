@@ -189,5 +189,21 @@ module CmAdmin
       )
     end
 
+    def link_to_associated_model(record, _field_name)
+      if record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+        content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+          record.associated_model_id.to_s
+        end
+      end
+    end
+
+    def link_to_exported_url(record, _field_name)
+      content_tag(:a, href: record.url, target: '_blank') do
+        content_tag(:span) do
+          content_tag(:span, 'Link ') +
+            content_tag(:i, '', class: 'fa-solid fa-arrow-up-right-from-square')
+        end
+      end.html_safe
+    end
   end
 end
