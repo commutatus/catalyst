@@ -43,17 +43,11 @@
                 = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
                   .popup-option
                     span
-                      - if custom_action.icon_style.present?
-                        i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
-                      - else
-                        i class="#{custom_action.icon_name}"
+                      i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
                     = custom_action_title(custom_action)
               - when :modal, :form_modal
                 div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id.to_s}"}
                   .popup-option
                     span
-                      - if custom_action.icon_style.present?
-                        i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
-                      - else
-                        i class="#{custom_action.icon_name}"
+                      i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
                     = custom_action_title(custom_action)
