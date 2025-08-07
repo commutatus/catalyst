@@ -5,6 +5,9 @@ module CmAdmin::FileImport
       STATUS_TAG_COLOR = { in_progress: 'active-two', success: 'completed', failed: 'danger' }
       actions only: %i[index show history]
       set_icon 'fa fa-file-upload'
+      set_policy_scopes [
+        { display_name: 'User Only', scope_name: :only_current_user }
+      ]
       cm_index do
         page_title 'File Import'
         page_description 'Manage all file import progress here'

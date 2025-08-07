@@ -30,8 +30,8 @@ $(document).on("turbo:load", function() {
     }
   });
   
-  $(document).on("change", '[data-behaviour="cm-per-page"]', function (e) {
-    const perPage = $(this).val();
+  $(document).on("click", '[data-behaviour="cm-per-page"]', function (e) {
+    const per_page = $(this).data('per-page');
     const ar_model_name = $(this).data("ar-model-name");
     const route_name = $(this).data("route-name")
     $.ajax({
@@ -39,7 +39,7 @@ $(document).on("turbo:load", function() {
       type: "POST",
       data: {
         cm_index_preference: {
-          per_page: perPage,
+          per_page: per_page,
           ar_model_name: ar_model_name,
           associated_ar_model_name: $(this).data("associated-ar-model-name")
         }
@@ -48,7 +48,7 @@ $(document).on("turbo:load", function() {
         //get current URL and replace the query parameter for per_page
         const url = new URL(window.location.href);
         url.searchParams.set("page", 1);
-        url.searchParams.set("per_page", perPage);
+        url.searchParams.set("per_page", per_page);
         window.location.href = url
       },
       error: function (xhr, status, error) {

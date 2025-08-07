@@ -241,3 +241,25 @@
     opacity: 1;
   }
 }
+
+//Global scroll bar UI
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: $scrollbar-track-clr;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: $scrollbar-thumb-clr;
+  border-radius: 6px;
+  border: 3px solid $scrollbar-track-clr;
+  cursor: grab;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: $scrollbar-thumb-hover-clr;
+}
