@@ -6,15 +6,15 @@ module CmAdmin
       cm_admin do
         actions only: %i[index show history]
         set_icon 'fa fa-file-export'
+        set_policy_scopes [
+          { display_name: 'User Only', scope_name: :only_current_user }
+        ]
         sortable_columns [
           { column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }
         ]
         cm_index do
           page_title 'File Exports'
           page_description 'Manage all File Exports here'
-          set_policy_scopes [
-            { display_name: 'Only Mine', scope_name: :only_current_user }
-          ]
 
           filter %i[id associated_model_name action_name], :search, placeholder: 'ID, Table Name'
 

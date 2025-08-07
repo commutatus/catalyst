@@ -11,6 +11,8 @@ class FileImport < ApplicationRecord
 
   store_accessor :error_report, :invalid_row_items
 
+  scope :only_current_user, -> { where(added_by_id: Current.user&.id) }
+
   def process_uploaded_file
     FileImportProcessorJob.perform_later(self)
   end
