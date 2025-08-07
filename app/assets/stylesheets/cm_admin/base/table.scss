@@ -240,6 +240,7 @@
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
     width: max-content;
+    font-size: $t4-text;
   }
   [data-behaviour="action-icons"] {
     min-width: 48px;

@@ -11,6 +11,7 @@
   padding: 24px;
   background: $red-lightest-clr;
   border-radius: $radius-4;
+  margin-left: 24px;
   .alert-header {
     @include font($size: $t6-text, $color: $red-regular-clr, $weight: bold);
     line-height: 16px;
@@ -22,8 +23,9 @@
   }
   .alert-body {
     margin-top: 16px;
+    font-size: $t4-text;
     .body-title {
-      @include font($size: $t3-text, $color: $primary-text-clr, $weight: bold);
+      @include font($size: $t4-text, $color: $primary-text-clr, $weight: bold);
       line-height: 24px;
       margin: 0 0 8px;
     }
