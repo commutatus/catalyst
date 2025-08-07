@@ -198,8 +198,8 @@ module CmAdmin
       query_params = URI.decode_www_form(redirect_url.query || '').reject { |k, _| k == 'selected_ids' }
 
       respond_to do |format|
-        if successful.present?
-          default_success_message = "#{successful.size} rows were successful for #{action_name}"
+        if successful.present? || (execution_mode == :bulk && failed.blank?)
+          default_success_message = execution_mode == :bulk ? "Your #{action_name} was processed successfully" : "#{successful.size} rows were processed successfully for #{action_name}"
           flash[:custom_action_success] = render_alert_flash(
             header: "#{action_name} was successful",
             body: @action.success_message.call(successful).presence || default_success_message,

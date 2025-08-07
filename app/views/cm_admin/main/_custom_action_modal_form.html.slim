@@ -6,7 +6,7 @@
           - url = cm_admin.send("cm_#{custom_action.name}_#{@bulk_model.ar_model.model_name.singular}_path")
 
           .div data-section="cm-bulk-action"
-            = simple_form_for(@bulk_model.ar_model.new, url: url, method: :get, html: { class: 'bulk-action-form' }) do |f|
+            = simple_form_for(@bulk_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form' }) do |f|
               = split_form_into_section(@bulk_model.ar_model.new, f, @bulk_model.available_fields[custom_action.name.to_sym]).html_safe
       - else
         - if custom_action.display_type == :form_modal

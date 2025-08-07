@@ -374,7 +374,7 @@ module CmAdmin
         if display_type == :form_modal
           @action = bulk_action
           @current_action = @action
-          @current_action.verb = 'get'
+          @current_action.verb = :post
           @available_actions << @action
           define_singleton_method(:on_submit) do |&code_block|
             @action.code_block = code_block
