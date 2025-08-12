@@ -69,6 +69,7 @@
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
+          word-break: break-word;
           .color-shade-box {
             width: 48px;
             height: 38px;

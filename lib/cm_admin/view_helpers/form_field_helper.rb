@@ -21,7 +21,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
-                                data: { behaviour: 'integer-only', cm_id: cm_field.field_name }
+                                data: { behaviour: 'integer-only', cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                               }, cm_field.html_attrs
                             )
       end
@@ -33,7 +33,7 @@ module CmAdmin
                                                     disabled: cm_field.disabled.call(form_obj.object),
                                                     value:,
                                                     placeholder: cm_field.placeholder,
-                                                    data: { behaviour: 'decimal-only', cm_id: cm_field.field_name }
+                                                    data: { behaviour: 'decimal-only', cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                                   }, cm_field.html_attrs)
       end
 
@@ -45,7 +45,7 @@ module CmAdmin
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
-                                data: { cm_id: cm_field.field_name }
+                                data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                               }, cm_field.html_attrs
                             )
       end
@@ -59,7 +59,7 @@ module CmAdmin
                                 value:,
                                 placeholder: cm_field.placeholder,
                                 type: 'color',
-                                data: { cm_id: cm_field.field_name }
+                                data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                               }, cm_field.html_attrs
                             )
       end
@@ -72,7 +72,7 @@ module CmAdmin
                                      disabled: cm_field.disabled.call(form_obj.object),
                                      value:,
                                      placeholder: cm_field.placeholder,
-                                     data: { cm_id: cm_field.field_name }
+                                     data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                    }, cm_field.html_attrs
                                  )
       end
@@ -86,7 +86,7 @@ module CmAdmin
                                         class: "field-control form-check-input #{additional_class}",
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         role: 'switch',
-                                        data: { cm_id: cm_field.field_name },
+                                        data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                         checked: value.presence
                                       }, cm_field.html_attrs
                                     )
@@ -103,7 +103,7 @@ module CmAdmin
                            class: "field-control #{additional_class}",
                            disabled: cm_field.disabled.call(form_obj.object),
                            placeholder: cm_field.placeholder,
-                           data: { cm_id: cm_field.field_name }
+                           data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                          }, cm_field.html_attrs
                        )
       end
@@ -123,6 +123,7 @@ module CmAdmin
                               target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                               ajax_url:,
                               cm_id: cm_field.field_name,
+                              cm_required: cm_field.is_required,
                               cm_helper_method: cm_field.helper_method&.to_s
                             }
                           }, cm_field.html_attrs
@@ -143,6 +144,7 @@ module CmAdmin
                          target_action: target_action&.name,
                          target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
                          cm_id: cm_field.field_name,
+                         cm_required: cm_field.is_required,
                          cm_helper_method: cm_field.helper_method&.to_s
                        }
                      }, cm_field.html_attrs
@@ -157,7 +159,7 @@ module CmAdmin
                           {
                             class: "field-control #{additional_class} select-2",
                             disabled: cm_field.disabled.call(form_obj.object), multiple: true,
-                            data: { cm_id: cm_field.field_name, cm_helper_method: cm_field.helper_method&.to_s }
+                            data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required, cm_helper_method: cm_field.helper_method&.to_s }
                           }, cm_field.html_attrs
                         )
       end
@@ -171,7 +173,7 @@ module CmAdmin
                                 value: value.instance_of?(String) ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
                                 autocomplete: 'off',
-                                data: { behaviour: 'date-only', cm_id: cm_field.field_name }
+                                data: { behaviour: 'date-only', cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                               }, cm_field.html_attrs
                             )
       end
@@ -185,7 +187,7 @@ module CmAdmin
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
                            autocomplete: 'off',
-                           data: { behaviour: 'date-only', cm_id: cm_field.field_name }
+                           data: { behaviour: 'date-only', cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                          }, cm_field.html_attrs
                        )
       end
@@ -199,7 +201,7 @@ module CmAdmin
                                 value:,
                                 placeholder: cm_field.placeholder,
                                 autocomplete: 'off',
-                                data: { behaviour: 'date-time', cm_id: cm_field.field_name }
+                                data: { behaviour: 'date-time', cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                               }, cm_field.html_attrs
                             )
       end
@@ -211,7 +213,7 @@ module CmAdmin
                                class: "field-control #{additional_class}",
                                placeholder: cm_field.placeholder,
                                value: value,
-                               data: { cm_id: cm_field.field_name }
+                               data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                              }, cm_field.html_attrs
                            )
       end
@@ -222,7 +224,7 @@ module CmAdmin
                                   {
                                     class: "field-control #{additional_class}",
                                     placeholder: cm_field.placeholder,
-                                    data: { cm_id: cm_field.field_name },
+                                    data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                     value:
                                   }, cm_field.html_attrs
                                 )
@@ -236,7 +238,7 @@ module CmAdmin
                                        {
                                          class: "field-control #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
                                          disabled: cm_field.disabled.call(form_obj.object),
-                                         data: { cm_id: cm_field.field_name }
+                                         data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                        }, cm_field.html_attrs
                                      )
         end
@@ -250,7 +252,7 @@ module CmAdmin
                                        {
                                          multiple: true, class: "field-control #{additional_class}}",
                                          disabled: cm_field.disabled.call(form_obj.object),
-                                         data: { cm_id: cm_field.field_name }
+                                         data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                        }, cm_field.html_attrs
                                      )
         end
@@ -268,7 +270,8 @@ module CmAdmin
                                           field_name: cm_field.field_name,
                                           target_action: target_action&.name,
                                           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : '',
-                                          cm_id: cm_field.field_name
+                                          cm_id: cm_field.field_name,
+                                          cm_required: cm_field.is_required
                                         },
                                         checked: value.presence
                                       }, cm_field.html_attrs
@@ -313,7 +316,7 @@ module CmAdmin
                                 {
                                   value:,
                                   name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]",
-                                  data: { cm_id: cm_field.field_name }
+                                  data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                 }, cm_field.html_attrs
                               )
       end
@@ -321,8 +324,8 @@ module CmAdmin
       ### HELPER METHOD ###
 
       def field_value_generator(form_obj, cm_field)
-        if params.dig(:cm_pf, cm_field.field_name).present?
-          params.dig(:cm_pf, cm_field.field_name)
+        if params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name)).present?
+          params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name))
         elsif cm_field.default_value.present?
           fetch_default_value(form_obj, cm_field)
         elsif cm_field.input_type.to_s.include?('custom')
@@ -330,6 +333,14 @@ module CmAdmin
         else
           form_obj.object.send(cm_field.field_name)
         end
+      end
+
+      # Extracts symbols from the input string.
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
+      # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
+      def extract_symbols(input)
+        input.scan(/\w+/).map(&:to_sym).drop(1) # Drop the first symbol which is usually the model name
       end
 
       def fetch_default_value(form_obj, cm_field)
@@ -398,7 +409,7 @@ module CmAdmin
                                  {
                                    class: "form-check-input #{additional_class}",
                                    disabled: cm_field.disabled.call(form_obj.object),
-                                   data: { cm_id: cm_field.field_name }
+                                   data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                  }, cm_field.html_attrs
                                )
           concat content_tag(:div, key, class: 'cm-checkbox-label')
@@ -411,7 +422,7 @@ module CmAdmin
                                        merge_wrapper_options(
                                          {
                                            class: 'form-check-input',
-                                           data: { cm_id: cm_field.field_name },
+                                           data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                            checked: current_value == option_value
                                           }, cm_field.html_attrs
                                        )
@@ -426,7 +437,7 @@ module CmAdmin
                                        {
                                          id:,
                                          class: 'btn-check',
-                                         data: { cm_id: cm_field.field_name },
+                                         data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                          checked: current_value == option_value
                                        }, cm_field.html_attrs
                                      )

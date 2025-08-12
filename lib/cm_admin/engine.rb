@@ -1,6 +1,5 @@
 require 'rails'
 require 'importmap-rails'
-require 'cm_admin/version_manager'
 require 'sidekiq'
 require 'sidekiq-cron'
 

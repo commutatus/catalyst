@@ -276,6 +276,7 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
+      # @param icon_style [String] the icon style of action, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @example Creating a custom action with modal
       #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
@@ -313,14 +314,14 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
+                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
           layout_type:, partial:, path:,
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
-          icon_name:, modal_configuration:,
+          icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, group_name:,
           success_message:, error_message:, &block
         )
@@ -339,7 +340,7 @@ module CmAdmin
       # @param redirection_url [String] the redirection url of action
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param verb [String] the verb of action, +get+, +post+, +put+, +patch+ or +delete+
-      # @param display_type [Symbol] the display type of action, +:page+, +:modal+, +:button+, +:icon_only+[deprecated]
+      # @param display_type [Symbol] the display type of action, +:page+, +:modal+, +:form_modal+, +:button+, +:icon_only+[deprecated]
       # @param modal_configuration [Hash] the configuration of modal
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
@@ -350,16 +351,40 @@ module CmAdmin
       #     posts.each(&:approved!)
       #     posts
       #   end
+      # @example Creating a bulk action with form modal
+      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :form_modal, modal_configuration: { title: 'Approve Post', confirmation_text: 'Approve' }, execution_mode: :individual do
+      #    form do
+      #      cm_section 'Comment' do
+      #        form_field :comment
+      #      end
+      #    end
+      #    on_submit do |id|
+      #      post = ::Post.find(id)
+      #      post.approved!
+      #      post
+      #    end
+      #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
-                      verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil,
-                      execution_mode: :individual, &block)
+                      verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil,
+                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
-          execution_mode:,
-          verb:, display_type:, route_type:, partial:, &block
+          execution_mode:, verb:, display_type:, route_type:, partial:,
+          icon_style:, success_message:, error_message:, &block
         )
-        @available_actions << bulk_action
+        if display_type == :form_modal
+          @action = bulk_action
+          @current_action = @action
+          @current_action.verb = 'get'
+          @available_actions << @action
+          define_singleton_method(:on_submit) do |&code_block|
+            @action.code_block = code_block
+          end
+          yield
+        else
+          @available_actions << bulk_action
+        end
       end
 
       # Create a new filter for model
@@ -514,12 +539,14 @@ module CmAdmin
           page_description:,
           &block
         )
+
         @available_actions << @update_action
       end
 
       def form
-        raise 'Form block can be used only with custom action' unless @current_action.instance_of?(CmAdmin::Models::CustomAction)
-
+        unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
+          raise 'Form block can be used only with custom action or bulk action'
+        end
         @available_fields[@current_action.name.to_sym] ||= []
         yield
 

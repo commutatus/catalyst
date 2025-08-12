@@ -92,8 +92,10 @@ export default class extends Controller {
   handleElementToggle(element, showElement) {
     if (showElement) {
       this.showCmElement(element);
+      this.updateRequiredStatus(element, true);
     } else {
       this.hideCmElement(element);
+      this.updateRequiredStatus(element, false);
     }
   }
 
@@ -105,6 +107,26 @@ export default class extends Controller {
   showCmElement(element) {
     const showClass = element.dataset.toggleCmClass || "row";
     element.closest(`.${showClass}`).classList.remove("hidden");
+  }
+
+  updateRequiredStatus(element, isVisible) {
+    const input = element.querySelector('input, select, textarea') || element;
+    const shouldBeRequired = isVisible && input.dataset.cmRequired === 'true';
+    const row = element.closest('.row');
+    const label = row ? row.querySelector('label') : null;
+    if (shouldBeRequired) {
+      input.setAttribute('required', 'required');
+      input.classList.add('required');
+      if (label) {
+        label.classList.add('required-label');
+      }
+    } else {
+      input.removeAttribute('required');
+      input.classList.remove('required');
+      if (label) {
+        label.classList.remove('required-label');
+      }
+    }
   }
   
   filter(event) {

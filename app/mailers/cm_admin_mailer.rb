@@ -1,4 +1,6 @@
 class CmAdminMailer < ApplicationMailer
+  include EnvironmentHelper
+
   def cm_admin_mail(from, from_name, to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
     @from_email = from
     @from_name = from_name

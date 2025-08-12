@@ -3,7 +3,8 @@ module CmAdmin
     VALID_AUTH_METHODS = %i[otp password].freeze
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar,
-                  :email_template_settings, :auth_method, :display_date_format, :display_datetime_format
+                  :email_template_settings, :auth_method, :display_date_format, :display_datetime_format,
+                  :display_role_on_sidebar
 
     def initialize
       @layout = 'admin'
@@ -12,6 +13,7 @@ module CmAdmin
       @enable_tracking = false
       @project_name = ''
       @sidebar = []
+      @display_role_on_sidebar = true
       @email_template_settings = {
         show_copyright: true,
         footer_content: nil
