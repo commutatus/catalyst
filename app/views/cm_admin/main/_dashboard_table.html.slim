@@ -1,19 +1,22 @@
-.table-wrapper.dashboard-table-wrapper
-  table.index-table
-    thead
-      tr
-        - available_fields.each do |column|
-          - if column.display_if.call(Current.user) && column.viewable
-            th data-field-type="#{column.field_type}" = column.header
-        th data-field-type='action-cell-th'
-    tbody
-      - table_data.data.each do |ar_object|
-        tr.body-row
-          - available_fields.each_with_index do |column, index|
+.dashboard-table-container
+  h5.card-title.mb-4.bold
+    = table.display_name
+  .table-wrapper.dashboard-table-wrapper
+    table.index-table
+      thead
+        tr
+          - table.available_fields.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
-              td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
-                - if index == 0 && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                  - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                  = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                - else
-                  = show_field_value(ar_object, column)
+              th data-field-type="#{column.field_type}" = column.header
+          th data-field-type='action-cell-th'
+      tbody
+        - ar_object.data.each do |ar_object|
+          tr.body-row
+            - table.available_fields.each_with_index do |column, index|
+              - if column.display_if.call(Current.user) && column.viewable
+                td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
+                  - if index == 0 && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                    - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                    = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                  - else
+                    = show_field_value(ar_object, column)

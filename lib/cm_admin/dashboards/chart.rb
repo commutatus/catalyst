@@ -20,7 +20,7 @@ module CmAdmin
 
         <<~HTML
           <div class="chart">
-            <h3 class="chart-title">#{@label}</h3>
+            <h5 class="chart-title card-title mb-4 bold">#{@label}</h5>
             <div class="chart-content">
               #{Vega.render(spec)}
             </div>
@@ -39,7 +39,7 @@ module CmAdmin
 
       def set_default_values
         self.display_if = ->(_arg) { true }
-        self.col_size = 6
+        self.col_size = 12
         self.colors = nil
         self.label = @chart_name.to_s.titleize
         self.chart_options = {}
