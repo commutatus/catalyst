@@ -260,12 +260,8 @@ module CmAdmin
         end
       end
 
-      def group(group_name, icon_name: nil, icon_style: nil, &block)
-        @current_group = {
-          name: group_name,
-          icon_name: icon_name,
-          icon_style: icon_style
-        }
+      def group(group_name, icon_name: 'fa fa-list', icon_style: nil, &block)
+        @current_group = { name: group_name, icon_name: icon_name, icon_style: icon_style }
         yield
         @current_group = nil
       end
