@@ -199,7 +199,7 @@ module CmAdmin
 
       respond_to do |format|
         if successful.present? || (execution_mode == :bulk && failed.blank?)
-          default_success_message = execution_mode == :bulk ? "Your #{action_name} was processed successfully" : "#{successful.size} rows were processed successfully for #{action_name}"
+          default_success_message = execution_mode == :bulk ? "Your #{action_name} was processed successfully" : "#{successful.size} rows were processed successfully"
           flash[:custom_action_success] = render_alert_flash(
             header: "#{action_name} was successful",
             body: @action.success_message.call(successful).presence || default_success_message,
@@ -208,7 +208,7 @@ module CmAdmin
         end
         if failed.present?
           failed_errors = failed.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
-          default_error_message = "<div><b>#{failed.size} rows were unsuccessful for #{action_name}</b></div><ul>#{failed_errors}</ul>"
+          default_error_message = "<div><b>#{failed.size} rows were unsuccessful</b></div><ul>#{failed_errors}</ul>"
           flash[:custom_action_error] = render_alert_flash(
             header: "#{action_name} was unsuccessful",
             body: @action.error_message.call(failed).presence || default_error_message,
