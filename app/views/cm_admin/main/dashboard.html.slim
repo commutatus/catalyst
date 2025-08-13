@@ -1,1 +1,9 @@
-| This is the dashboard page
+.cm-dashboard
+  .show-page
+    .show-page__header.page-top-bar
+      == render 'cm_admin/main/top_navbar'
+
+    .show-page__inner
+      .cm-index-page__table-container
+          == render 'cm_admin/main/widget', available_fields: @model.available_fields[@action.name.to_sym]
+  

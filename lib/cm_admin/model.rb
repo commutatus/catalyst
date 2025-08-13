@@ -15,6 +15,9 @@ require_relative 'models/row'
 require_relative 'models/tab'
 require_relative 'models/dsl_method'
 require_relative 'models/alert'
+require_relative 'models/widget'
+require_relative 'models/box'
+require_relative 'models/dashboard'
 require 'pagy'
 require 'axlsx'
 require 'cocoon'
@@ -46,7 +49,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [] }
+      @available_fields ||= {dashboard: [], index: [], show: [], edit: [], new: [] }
       @params = nil
       @override_policy = false
       @filters ||= []

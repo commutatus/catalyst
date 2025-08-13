@@ -1,0 +1,23 @@
+  - available_fields.each do |widget|
+          - if widget.filters.present?
+            .row.mb-4
+              .col-12
+                .card.shadow-sm
+                  .card-body
+                    = render 'cm_admin/main/filters', filters: widget.filters
+          - if widget.boxes.present?
+              - widget.boxes.each do |box|
+                .box
+                  h3.box-title = box.name
+                  .box-elements
+                    - if box.elements.present?
+                      .row.mb-4
+                        - box.elements.each do |element|
+                          - col_size = element.col_size.presence || 12
+                          div class="col-md-#{col_size}"
+                            .card.shadow-sm
+                              .card-body.text-center
+                                - if element.is_a?(CmAdmin::Dashboards::Table)
+                                  == render element.render(@ar_object)
+                                - else
+                                  == element.render(@ar_object.data)

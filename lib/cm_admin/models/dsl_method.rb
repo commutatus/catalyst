@@ -278,7 +278,7 @@ module CmAdmin
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @example Creating a custom action with modal
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
@@ -330,6 +330,23 @@ module CmAdmin
         else
           @available_actions << @action
         end
+      end
+
+      def cm_dashboard(name:, page_title:, display_name: nil, page_description: nil, partial: nil, icon_name: nil, display_if: ->(_arg) { true }, &block)
+        dashboard = CmAdmin::Models::Dashboard.new(
+          name:, display_name:, display_if:, page_title:, page_description:, partial:, icon_name:, &block
+        )
+        @action = dashboard
+        @current_action = @action
+        @current_action.verb = :get
+        @current_action.route_type = :collection
+        @available_actions << @action
+        yield
+      end
+
+      def cm_widget(widget_name, display_if: nil, col_size: 12, html_attrs: {}, partial: nil, &block)
+        @available_fields[@current_action.name.to_sym] ||= []
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Widget.new(widget_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # Create a new bulk action for model

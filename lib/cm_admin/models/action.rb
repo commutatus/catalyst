@@ -58,6 +58,8 @@ module CmAdmin
           'cm_custom_method'
         elsif action_type == :bulk_action
           'cm_bulk_action'
+        elsif action_type == :dashboard
+          'cm_dashboard'
         elsif parent
           "cm_#{parent}"
         else

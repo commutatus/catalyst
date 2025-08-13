@@ -62,5 +62,13 @@ module CmAdmin
     initializer 'cm_admin.assets' do |app|
       app.config.assets.precompile += %w[cm_admin_manifest]
     end
+
+    initializer "cm_admin.append_assets_path" do |app|
+      app.config.assets.paths << root.join("app/assets/javascripts")
+    end
+
+    initializer "cm_admin.cache" do |app|
+      app.config.cm_admin_cache_store = :memory_store
+    end
   end
 end

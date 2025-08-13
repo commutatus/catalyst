@@ -9,6 +9,21 @@ module CmAdmin
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
 
+    def cm_dashboard(params)
+      records = "CmAdmin::#{@model.name}Policy#{@action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+      @current_action = @action
+      records = apply_scopes(records)
+      records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
+      @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
+      respond_to do |format|
+        if request.xhr?
+          format.html { render partial: '/cm_admin/main/widget', locals: { available_fields: @model.available_fields[@action.name.to_sym] } }
+        else
+          format.html { render @action.partial.presence || "/cm_admin/main/dashboard", layout: @action.layout || 'cm_admin' }
+        end
+      end
+    end
+
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       # Based on the params the filter and pagination object to be set
@@ -551,7 +566,7 @@ module CmAdmin
                  else
                    @model.ar_model
                  end
-      reflection = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s]
+      reflection = ar_model.reflect_on_all_associations.with_indifferent_access[nested_table_field.field_name.to_s]
       table_name = reflection&.class_name&.constantize&.table_name
       association_name = reflection&.name
 

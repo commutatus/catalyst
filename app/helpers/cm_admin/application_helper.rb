@@ -205,5 +205,9 @@ module CmAdmin
         end
       end.html_safe
     end
+
+    def policy_scope_options(model)
+      model.policy_scopes.map { |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
+    end
   end
 end

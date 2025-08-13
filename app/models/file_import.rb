@@ -3,7 +3,7 @@ class FileImport < ApplicationRecord
 
   belongs_to :added_by, polymorphic: true
 
-  enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3 }
+  enum :status, %i[in_progress success partial_success failed queued]
 
   has_one_attached :import_file
 

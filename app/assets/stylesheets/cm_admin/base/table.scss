@@ -1,4 +1,4 @@
-.cm-index-page {
+.cm-index-page, .cm-dashboard {
   overflow: auto;
   @media screen and (max-width: 991px) {
     overflow-y: auto;
@@ -301,4 +301,8 @@
       background: $grey-lighter-clr;
     }
   }
+}
+
+.dashboard-table-wrapper {
+  min-width: auto !important;
 }
