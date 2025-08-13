@@ -42,9 +42,7 @@ module CmAdmin
       end
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
-        # columns = resource.class.columns.select { |i| available_fields.map(&:field_name).include?(i.name.to_sym) }
         table_name = resource.model_name.collection
-        # columns.reject! { |i| REJECTABLE.include?(i.name) }
         if action.display_type == :form_page
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
@@ -56,10 +54,10 @@ module CmAdmin
 
       def split_form_into_section(resource, form_obj, entities)
         content_tag :div, class: 'form-section-container' do
-          entities.each do |entity|
-            if entity.class == CmAdmin::Models::Row
+          entities&.each do |entity|
+            if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
-            elsif entity.class == CmAdmin::Models::Section
+            elsif entity.instance_of?(CmAdmin::Models::Section)
               next unless entity.display_if.call(form_obj.object)
 
               concat(content_tag(:div, class: 'row', **entity.html_attrs) do

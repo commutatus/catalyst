@@ -6,6 +6,7 @@ require 'cm_admin/view_helpers'
 
 module CmAdmin
   class ExportsController < ApplicationController
+    include ApplicationHelper
     before_action :set_current_user_permission
 
     def send_export_email
@@ -14,20 +15,21 @@ module CmAdmin
                                       :action_name, :filters, columns: []).to_h
         associated_model_name = params[:associated_class_name].presence || params[:class_name]
         expires_at = DateTime.now + 1.day
-        file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params)
-        alert = CmAdmin::Models::Alert.new(
+        file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params,
+                                           action_name: 'export', url: params[:url])
+        flash[:custom_action_success] = render_alert_flash(
           header: 'Export Queued',
           body: "You'll receive the exported file in the File Exports tab and your email shortly.
-          <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record.</a>"
+          <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record.</a>",
+          icon: 'fa fa-check-circle'
         )
-        flash[:custom_action_success] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert:, icon_class: 'fa fa-check-circle', alert_wrapper: true })
       rescue StandardError => e
         Airbrake.notify(e, { context: { params: } })
-        alert = CmAdmin::Models::Alert.new(
+        flash[:custom_action_error] = render_alert_flash(
           header: 'Export Failed',
-          body: 'There was an error creating your export request. Please try again.'
+          body: 'There was an error creating your export request. Please try again.',
+          icon: 'fa-solid fa-circle-xmark'
         )
-        flash[:custom_action_error] = render_to_string(partial: 'cm_admin/main/alert_banner', locals: { alert:, icon_class: 'fa-solid fa-circle-xmark', alert_wrapper: true })
       end
       redirect_to request.referrer || cm_admin.cm_index_file_export_path
     end

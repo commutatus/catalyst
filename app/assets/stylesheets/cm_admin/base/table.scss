@@ -222,7 +222,7 @@
 
 //Nested show table styles
 .nested-table-wrapper {
-  overflow-y: scroll;
+  overflow-y: auto;
   .nested-table {
     @extend .table, .table-light, .table-hover, .table-bordered;
     width: max-content;
@@ -236,10 +236,11 @@
 
 //Nested form table styles
 .nested-form-table-wrapper {
-  overflow-y: scroll;
+  overflow-y: auto;
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
     width: max-content;
+    font-size: $t4-text;
   }
   [data-behaviour="action-icons"] {
     min-width: 48px;

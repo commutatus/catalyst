@@ -61,6 +61,7 @@ module CmAdmin
             concat hidden_field_tag 'child_records', @current_action.child_records
             concat hidden_field_tag 'action_name', @current_action.name
             concat hidden_field_tag 'filters', params[:filters].to_json
+            concat hidden_field_tag 'url', request.url
             concat checkbox_row(klass, action_name)
           end)
         end
