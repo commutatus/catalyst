@@ -14,7 +14,7 @@ module CmAdmin
       @current_action = @action
       records = apply_scopes(records)
       records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-      @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
+      @ar_object = filter_by(params, records, filter_params: @model.filter_params(params), per_page: 100)
       respond_to do |format|
         if request.xhr?
           format.html { render partial: '/cm_admin/main/widget', locals: { available_fields: @model.available_fields[@action.name.to_sym] } }
@@ -458,7 +458,7 @@ module CmAdmin
       records
     end
 
-    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {})
+    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {}, per_page: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
@@ -472,7 +472,7 @@ module CmAdmin
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
-      pagy, records = pagy(final_data)
+      pagy, records = pagy(final_data, items: per_page)
       filtered_result.data = records
       filtered_result.pagy = pagy
       filtered_result.parent_record = parent_record
