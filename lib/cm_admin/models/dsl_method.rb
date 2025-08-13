@@ -260,8 +260,18 @@ module CmAdmin
         end
       end
 
-      def group(group_name, icon_name: 'fa fa-list', icon_style: nil)
-        @current_group = { name: group_name, icon_name: icon_name, icon_style: icon_style }
+      # Create a new group for actions
+      # @param name [String] the name of group
+      # @param icon_name [String] the icon name of group, follow font-awesome icon name
+      # @param icon_style [String] the icon style of group, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
+      # @example Creating a group
+      #  group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
+      #    custom_action 'Edit', verb: 'get', display_type: :button, icon_name: 'fa fa-edit', icon_style: 'color: #000000' do
+      #      @posts = Post.all
+      #    end
+      #  end
+      def group(name, icon_name: 'fa fa-list', icon_style: nil)
+        @current_group = { name:, icon_name:, icon_style: }
         yield
         @current_group = nil
       end
