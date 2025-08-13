@@ -12,8 +12,8 @@ module CmAdmin
       end
 
       def set_default_values
-        self.icon_name ||= 'fa fa-folder'
-        self.icon_style ||= ''
+        self.icon_name = 'fa fa-folder'
+        self.icon_style = nil
       end
     end
   end
