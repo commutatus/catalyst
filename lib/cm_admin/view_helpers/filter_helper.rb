@@ -140,12 +140,13 @@ module CmAdmin
       def add_single_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
+        scope = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve       
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
                            filter.collection
                          else
-                           []
+                          scope.joins(filter.association_model.to_sym).pluck(filter.association_name).uniq
                          end
         if empty_option_allowed?(filter)
           select_options.unshift(['(Empty)', 'cm_empty'])
@@ -188,12 +189,13 @@ module CmAdmin
       def add_multi_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
+        scope = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
                            filter.collection
                          else
-                           []
+                          scope.joins(filter.association_model.to_sym).pluck("#{filter.association_model.to_s}.#{filter.association_name.to_s}").uniq
                          end
         if empty_option_allowed?(filter)
           select_options.unshift(['(Empty)', 'cm_empty'])
