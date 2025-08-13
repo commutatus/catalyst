@@ -260,6 +260,16 @@ module CmAdmin
         end
       end
 
+      def group(group_name, icon_name: nil, icon_style: nil, &block)
+        @current_group = {
+          name: group_name,
+          icon_name: icon_name,
+          icon_style: icon_style
+        }
+        yield
+        @current_group = nil
+      end
+
       # Create a new custom action for model
       # @param name [String] the name of action
       # @param page_title [String] the title of page
@@ -325,6 +335,12 @@ module CmAdmin
           model_name: self.name, url_params:, group_name:,
           success_message:, error_message:, &block
         )
+
+        if @current_group
+          @action.group_name = @current_group[:name]
+          @action.group_icon_name = @current_group[:icon_name]
+          @action.group_icon_style = @current_group[:icon_style]
+        end
 
         if %i[form_page form_modal].include?(display_type)
           handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
