@@ -6,6 +6,7 @@ gem 'pundit'
 gem 'rake', '~> 12.0'
 gem 'rspec', '~> 3.0'
 gem 'slim'
+gem "paper_trail-hashdiff", "~> 0.1.3"
 
 group :development do
   gem 'rubocop', require: false
