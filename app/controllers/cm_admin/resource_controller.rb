@@ -233,7 +233,13 @@ module CmAdmin
     end
 
     def cm_custom_method(params)
-      records = "CmAdmin::#{@model.name}Policy#{@action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = if @action.tab_action?
+                  "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
+                else
+                  "CmAdmin::#{@model.name}Policy#{@action.name.classify}Scope".constantize
+                                                                              .new(Current.user, @model.name.constantize)
+                                                                              .resolve
+                end
       @current_action = @action
       if @action.parent == 'index'
         records = apply_scopes(records)
@@ -355,7 +361,7 @@ module CmAdmin
     end
 
     def resource_identifier
-      @ar_object, @associated_model, @associated_ar_object = custom_controller_action(action_name, params.permit!) if !@ar_object.present? && params[:id].present?
+      @ar_object, @associated_model, @associated_ar_object = load_custom_action_records(action_name, params.permit!) if !@ar_object.present? && params[:id].present?
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       aar_model = request.url.split('/')[-2].classify.constantize if params[:aar_id]
       @associated_ar_object = fetch_ar_object(aar_model, params[:aar_id]) if params[:aar_id]
@@ -410,23 +416,33 @@ module CmAdmin
       end
     end
 
-    def custom_controller_action(action_name, params)
+    def load_custom_action_records(action_name, params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: action_name.to_s)
       return unless @current_action
 
-      scoped_model = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, @model.ar_model.name.classify.constantize).resolve
+      scoped_model = if @current_action.tab_action?
+                       "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
+                     else
+                       "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
+                                                                                  .new(Current.user, @model.name.constantize)
+                                                                                  .resolve
+                     end
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       return @ar_object unless @current_action.child_records
 
-      child_records = @ar_object.send(@current_action.child_records)
-      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
-      child_records = apply_scopes(child_records)
       @reflection = @model.ar_model.reflect_on_association(@current_action.child_records)
       @associated_model = if @reflection.klass.column_names.include?('type')
                             CmAdmin::Model.find_by(name: @reflection.plural_name.classify)
                           else
                             CmAdmin::Model.find_by(name: @reflection.klass.name)
                           end
+
+      child_records = @ar_object.send(@current_action.child_records)
+      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      child_records = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
+                                                                                 .new(Current.user, child_records)
+                                                                                 .resolve
+      child_records = apply_scopes(child_records)
 
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))

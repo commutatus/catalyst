@@ -6,8 +6,9 @@ module CmAdmin
       include Actions::Blocks
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-                    :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style, :scopes, :view_type,
-                    :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path
+                    :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
+                    :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
+                    :parent_path, :associated_model_name
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
 
@@ -25,6 +26,7 @@ module CmAdmin
         attributes.each do |key, value|
           send("#{key}=", value)
         end
+        self.associated_model_name = child_records.to_s.classify.presence if associated_model_name.blank?
         send('code_block=', block) if block_given?
       end
 
@@ -68,6 +70,12 @@ module CmAdmin
 
       def formatted_name
         display_name || name.titleize
+      end
+
+      def tab_action?
+        model = CmAdmin::Model.find_by(name: model_name)
+        tab = model&.available_tabs&.find { |tab| tab.custom_action == name }
+        action_type.to_s == 'custom' && layout_type == 'cm_association_index' && tab.present?
       end
 
       class << self
