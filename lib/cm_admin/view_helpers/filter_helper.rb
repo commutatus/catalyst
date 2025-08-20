@@ -147,9 +147,7 @@ module CmAdmin
                          else
                            []
                          end
-        if empty_option_allowed?(filter)
-          return if select_options.frozen?
-
+        if empty_option_allowed?(filter) && !select_options.frozen?
           select_options.unshift(['(Empty)', 'cm_empty'])
           select_options.uniq!
         end
@@ -197,9 +195,7 @@ module CmAdmin
                          else
                            []
                          end
-        if empty_option_allowed?(filter)
-          return if select_options.frozen?
-
+        if empty_option_allowed?(filter) && !select_options.frozen?
           select_options.unshift(['(Empty)', 'cm_empty'])
           select_options.uniq!
         end
