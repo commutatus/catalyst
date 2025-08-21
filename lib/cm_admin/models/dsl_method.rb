@@ -141,7 +141,7 @@ module CmAdmin
       # Create a new tab on show page.
       #
       # @param tab_name [String] or [Symbol] the name of tab
-      # @param custom_action [String] the name of custom action
+      # @param action_name [String] the name of action
       # @param associated_model [String] the name of associated model
       # @param layout_type [String] the layout type of tab, +cm_association_index+, +cm_association_show+
       # @param layout [String] the layout of tab
@@ -154,18 +154,19 @@ module CmAdmin
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
-      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
+      def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
                                        display_if: nil, show_count: true, view_type: nil, &block)
-        if custom_action.to_s == ''
+        action_name = action_name.to_s.gsub(' ', '').underscore
+        if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
         else
-          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
+          action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, show_count, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
         end
         yield if block
       end
