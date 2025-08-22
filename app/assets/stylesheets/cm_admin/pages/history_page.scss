@@ -35,6 +35,11 @@
       @media screen and (max-width: 991px) {
         overflow-x: auto;
       }
+      table {
+        td {
+          word-break: break-word;
+        }
+      }
     }
   }
 }

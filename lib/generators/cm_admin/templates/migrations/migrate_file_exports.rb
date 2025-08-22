@@ -8,6 +8,8 @@ class CreateFileExports < ActiveRecord::Migration[8.0]
       t.integer :status, default: 0
       t.jsonb :params, default: {}
       t.integer :export_type, default: 0
+      t.string :url
+      t.string :action_name
       t.datetime :completed_at
 
       t.timestamps

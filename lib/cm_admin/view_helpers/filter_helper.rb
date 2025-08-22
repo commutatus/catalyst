@@ -127,6 +127,16 @@ module CmAdmin
         nil
       end
 
+      def empty_option_allowed?(filter)
+        if filter.allow_empty_option.present?
+          filter.allow_empty_option
+        elsif filter.filter_with.present?
+          false
+        else
+          true
+        end
+      end
+
       def add_single_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
@@ -137,6 +147,10 @@ module CmAdmin
                          else
                            []
                          end
+        if empty_option_allowed?(filter) && !select_options.frozen?
+          select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.uniq!
+        end
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           selected_value_text = if value && select_options[0].class == Array
                                   select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
@@ -181,6 +195,10 @@ module CmAdmin
                          else
                            []
                          end
+        if empty_option_allowed?(filter) && !select_options.frozen?
+          select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.uniq!
+        end
         if value && select_options[0].class == Array
           value_mapped_text = []
           select_options.each do |array|
