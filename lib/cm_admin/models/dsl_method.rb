@@ -270,7 +270,7 @@ module CmAdmin
       #      @posts = Post.all
       #    end
       #  end
-      def group(name, icon_name: 'fa fa-list', icon_style: nil)
+      def action_group(name, icon_name: 'fa fa-list', icon_style: nil)
         @current_group = { name:, icon_name:, icon_style: }
         yield
         @current_group = nil
