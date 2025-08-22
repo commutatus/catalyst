@@ -33,7 +33,7 @@ CmAdmin::Engine.routes.draw do
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
     end
 
-    model.available_actions.sort_by { |act| act.name }.each do |act|
+    model.available_actions.sort_by(&:name).each do |act|
       scope model.name.tableize do
         # Define route only when action trail related field is present
         if act.name == 'history'

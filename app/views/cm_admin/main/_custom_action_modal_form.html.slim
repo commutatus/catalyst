@@ -7,7 +7,7 @@
           - url = cm_admin.send("cm_#{custom_action.name}_#{@bulk_model.ar_model.model_name.singular}_path")
 
           .div data-section="cm-bulk-action"
-            = form_for(@bulk_model.ar_model.new, url: url, method: :get, html: { class: 'bulk-action-form' }) do |f|
+            = form_for(@bulk_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form' }) do |f|
               = split_form_into_section(@bulk_model.ar_model.new, f, @bulk_model.available_fields[custom_action.name.to_sym]).html_safe
         - elsif custom_action.display_type == :modal
           - @bulk_model = @associated_model || @model
