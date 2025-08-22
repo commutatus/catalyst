@@ -328,7 +328,19 @@ module CmAdmin
         )
 
         if %i[form_page form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
+          @current_action = @action
+          @available_actions << @action
+
+          define_singleton_method(:on_submit) do |&code_block|
+            if display_type == :form_modal
+              @action.code_block = code_block
+            else
+              @action.verb = :get
+              generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &code_block)
+            end
+          end
+
+          yield
         else
           @available_actions << @action
         end
@@ -511,19 +523,7 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message)
-        @current_action = @action
-        @current_action.verb = 'get'
-        @available_actions << @action
-
-        define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &code_block)
-        end
-
-        yield
-      end
-
-      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
+      def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -531,13 +531,11 @@ module CmAdmin
           path:,
           redirect_to:,
           route_type:,
-          verb: :post,
+          verb: verb.presence || :post,
           success_message:,
           error_message:,
           action_type: :custom,
           parent: name,
-          page_title:,
-          page_description:,
           &block
         )
 
