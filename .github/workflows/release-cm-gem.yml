@@ -100,7 +100,7 @@ jobs:
       - name: Get version from gem
         id: version
         run: |
-          VERSION=$(ruby -r './lib/lamby/version.rb' -e 'puts Lamby::VERSION')
+          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build changelog from PRs
@@ -126,7 +126,7 @@ jobs:
             echo "extra=" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create formatted changelog
+      - name: Create Changelog
         id: formatted_changelog
         run: |
           CURRENT_DATE=$(date +%Y-%m-%d)
