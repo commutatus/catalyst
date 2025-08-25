@@ -54,11 +54,11 @@ jobs:
             FILE="CHANGELOG.md"
             if [ ! -f "$FILE" ]; then
               cat > "$FILE" << EOF
-# Changelog
+          # Changelog
 
-## [Unreleased]
+          ## [Unreleased]
 
-EOF
+          EOF
             fi
 
             # Insert under "## [Unreleased]" (after that heading)
