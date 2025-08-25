@@ -1,69 +1,105 @@
-name: Bump Version and Open PR
+name: Bump Gem to CM Gems
 
 on:
   workflow_dispatch:
     inputs:
       bump_type:
-        description: "Version bump type"
-        required: true
-        default: patch
         type: choice
+        description: "Bump Type ( Choosing None will bump build number and keep the same version )"
+        default: "patch"
         options:
           - patch
           - minor
           - major
 
+permissions:
+  contents: read
+
 jobs:
-  bump-version:
+  build:
+    name: Build gem
     runs-on: ubuntu-latest
+
     permissions:
-      contents: write
-      pull-requests: write
+      id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
+      contents: write # IMPORTANT: this permission is required for `rake release` to push the release tag
+
+    steps:
+      # Set up
+      - uses: actions/checkout@v4
+
+      - name: set git config
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          git config --global user.name "$(gh api /users/${GITHUB_ACTOR} | jq .name -r)"
+          git config -l
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          ruby-version: ruby
+
+      - name: Install the gem-release
+        run: gem install gem-release
+
+      - name: Bump the gem
+        run: gem bump --version ${{ github.event.inputs.bump_type }} -p
+
+      - name: Remove lock on bundle
+        run: bundle config set frozen false
+
+      - name: Bundle Install
+        run: bundle install
+
+      - name: Git Add files
+        run: git add Gemfile.lock
+
+      - name: Git Commit
+        run: git commit -m "Add bundle files"
+
+      - name: Push the new version
+        run: git push origin ${{ github.ref_name }}
+
+  release:
+    name: Release gem
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
+      contents: write # IMPORTANT: this permission is required for `rake release` to push the release tag
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: ruby/setup-ruby@v1
+      - name: Git Pull
+        run: git pull
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2'
+          ruby-version: ruby
           bundler-cache: true
 
-      - name: Configure git
-        run: |
-          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
-          git config --global user.name "${{ github.actor }}"
+      - name: Remove lock on bundle
+        run: bundle config set frozen false
 
-      - name: Install gem-release
-        run: gem install gem-release
-
-      - name: Create bump branch
+      - name: Update Rubygems
         run: |
-          BRANCH_NAME="release/bump-v$(date +%Y%m%d%H%M%S)"
-          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
-          git checkout -b $BRANCH_NAME
+          gem install rubygems-update
+          update_rubygems
+          gem update --system
 
-      - name: Bump version
-        id: bump
+      - name: Build gem
         run: |
-          gem bump --version ${{ github.event.inputs.bump_type }} --no-commit
-          NEW_VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
+          gem build cm_admin.gemspec
+          GEM_FILE=$(ls *.gem | tail -n 1)
+          echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
-      - name: Commit bump
-        run: |
-          git add lib/cm_admin/version.rb Gemfile.lock
-          git commit -m "Bump version to ${{ steps.bump.outputs.NEW_VERSION }}"
-          git push origin ${{ env.BRANCH_NAME }}
-
-      - name: Create Pull Request
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_AUTHOR: ${{ github.actor }}
-        run: |
-          gh pr create \
-            --title "Bump version to ${{ steps.bump.outputs.NEW_VERSION }}" \
-            --body "This PR bumps the gem version to ${{ steps.bump.outputs.NEW_VERSION }}.\n\n## Changelog\n\n- Please add changelog notes here." \
-            --base main \
-            --head ${{ env.BRANCH_NAME }} \
-            --assignee ${{ env.PR_AUTHOR }} \
-            --label "version-bump"
+      # - name: Push gem
+      #   env:
+      #     CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
+      #     CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
+      #   run: |
+      #     ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
