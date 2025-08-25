@@ -14,6 +14,16 @@
 ---
 ## [Unreleased]
 
+## v5.4.42 (2025-08-25)
+
+
+### Chore: Release Workflow Changes - TEST  (#919)
+
+* Added bold headings for **version numbers**.
+* Improved spacing and readability in Slack blocks.
+* Updated button labels for better clarity.
+
+
 ### Chore: Release Workflow Changes - TEST  (#919)
 
 * Added bold headings for **version numbers**.
