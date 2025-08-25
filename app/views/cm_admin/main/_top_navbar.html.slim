@@ -2,39 +2,13 @@
   .entity-header__info
     - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@model.current_action.name) || @model.current_action.layout_type.present?
       .breadcrumb
-        - begin
-          - if [:model, :id, :associated].all? { |key| params.dig(:cm_bc, key).present? }
-            - cm_bc_model = params.dig(:cm_bc, :model)
-            - cm_bc_id = params.dig(:cm_bc, :id)
-            - cm_bc_associated = params.dig(:cm_bc, :associated)
-            - cm_bc_model_name = CmAdmin::Model.find_by(name: cm_bc_model.classify)&.model_name&.pluralize
-
-            = link_to "#{cm_bc_model_name} /", cm_admin.send("cm_index_#{cm_bc_model}_path"), class: 'text-reset'
-            = link_to "#{cm_bc_id&.titleize} /", cm_admin.send("cm_show_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
-            = link_to "#{cm_bc_associated&.titleize} /", cm_admin.send("cm_#{cm_bc_associated&.pluralize}_#{cm_bc_model}_path", cm_bc_id), class: 'text-reset'
-            = link_to "#{params[:id]&.titleize}", 
-                      cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id], 
-                                    cm_bc: { model: cm_bc_model, id: cm_bc_id, associated: cm_bc_associated }), class: 'text-reset'
-          - else
-            - model_name = @model.name.underscore
-            - if @model.current_action.action_type == :custom && @model.current_action.layout_type != 'cm_association_index'
-              - show_path = @model.current_action.path
-            - else
-              - show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id])
-            = link_to "#{@model.model_name.titleize.pluralize} /", cm_admin.send("cm_index_#{model_name}_path"), class: 'text-reset'
-            = link_to params[:id]&.to_s.titleize, show_path, class: 'text-reset'
-        - rescue => e
-          - Airbrake.notify(e, { context: { params: params, model: @model.name } })
-          - model_name_plural = @model.model_name.titleize.pluralize
-          - model_show_path = @model.current_action.action_type == :custom ? @model.current_action.path : cm_admin.send("cm_show_#{@model.name.underscore}_path", params[:id])
-          = link_to "#{model_name_plural} /", cm_admin.send("cm_index_#{@model.name.underscore}_path"), class: 'text-reset'
-          = link_to "#{params[:id]&.titleize}", model_show_path, class: 'text-reset'
-
+        - cm_breadcrumb(@model, params, @ar_object).each do |link|
+          = link_to link[:text], link[:path], class: 'text-reset'
     h4 = @action.action_type == :custom && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
       .custom-action-list
-        - if @model.importer && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+        - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
         - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action.any? && has_valid_policy(@ar_object, 'new')
@@ -47,7 +21,7 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
-          - if @model.importer && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+          - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
             li
               = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
           - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
@@ -60,9 +34,9 @@
     
     - elsif @model.current_action.name == 'show'
       .custom-action-list
-        - if @model.importer && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+        - if @model.importer && @model.importer.route_type == :member && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send("cm_import_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
-        - available_member_actions = @model.available_actions.select{ |act| act if act.route_type&.to_sym == :member }
+        - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
@@ -72,6 +46,9 @@
 
           .custom-action-dropdown.show-custom-action-dropdown
             button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+              / TODO: Make this icon dynamic and we can pass project specific icon
+              / span 
+              /   i.fa.fa-bars.bolder
               span #{group_name}
             ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
@@ -99,7 +76,7 @@
           - edit_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
           - if edit_action.any? && has_valid_policy(@ar_object, 'edit')
             li
-              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item' do
+              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
                 i.fa.fa-edit.me-2
                 | Edit
           - destroy_action = available_actions(@model, @ar_object, 'destroy')

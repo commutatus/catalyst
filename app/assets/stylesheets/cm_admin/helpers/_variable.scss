@@ -47,6 +47,7 @@ $ink-regular-clr: #1d2129;
 $ink-light-clr: #3b4352;
 $ink-lighter-clr: #6b7586;
 $ink-lightest-clr: #9ca7ae;
+$ink-secondary-clr: #6c757d;
 
 /* Text Colors */
 $primary-text-clr: #1d2129;
@@ -55,6 +56,11 @@ $subdued-text-clr: #d9dee3;
 /* Common Colors */
 $white: #ffffff;
 $black: #000000;
+
+/* scrollbar color */
+$scrollbar-track-clr: #f1f1f1;
+$scrollbar-thumb-clr: #c1c1c1;
+$scrollbar-thumb-hover-clr: #a8a8a8;
 
 // Gradient Colors
 $gradient-one: linear-gradient(270deg, $grey-lighter-clr 81.75%, rgba(243, 244, 246, 0) 100%);

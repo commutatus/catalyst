@@ -27,6 +27,9 @@
       &.active {
         padding: 8px 16px;
         border-bottom: 1px solid $dropdown-border-clr;
+        max-width: 500px;
+        max-height: 240px;
+        overflow-y: auto;
       }
       .chip {
         @extend .d-inline-flex, .align-items-center;

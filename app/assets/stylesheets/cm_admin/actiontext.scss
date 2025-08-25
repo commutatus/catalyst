@@ -32,4 +32,14 @@
       max-width: 100% !important;
     }
   }
+  
+  pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
+  
+  blockquote {
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+  }
 }

@@ -7,8 +7,8 @@ module CmAdmin
 
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title || show_action.page_title
-        if title
+        title = @model.current_action.page_title.presence || show_action.page_title
+        if title.present? && @ar_object.present?
           title = (title.class == Symbol) ? @ar_object.send(title) : title
         else
           title = "#{@model.name}"
@@ -49,14 +49,18 @@ module CmAdmin
           custom_modal_button(custom_action)
         when :page, :form_page
           path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
-          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: custom_action.verb, target: '_blank'
+          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: :get, target: '_blank'
         end
       end
 
       def custom_action_icon(custom_action, current_action_name)
         button_to cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path"), method: :post, params: {selected_ids: ''} do
           content_tag(:span) do
-            content_tag(:i, '', class: custom_action.icon_name)
+            if custom_action.icon_style.present?
+              content_tag(:i, '', class: custom_action.icon_name, style: custom_action.icon_style)
+            else
+              content_tag(:i, '', class: custom_action.icon_name)
+            end
           end
         end
       end
@@ -68,7 +72,11 @@ module CmAdmin
         elsif current_action_name == "show"
           button_to custom_action.path.gsub(':id', params[:id]), class: 'btn-secondary ms-2', method: custom_action.verb do
             concat(content_tag(:span) do
-              tag.i class: custom_action.icon_name
+              if custom_action.icon_style.present?
+                tag.i class: custom_action.icon_name, style: custom_action.icon_style
+              else
+                tag.i class: custom_action.icon_name
+              end
             end)
             concat content_tag(:span, custom_action_title(custom_action))
           end
@@ -78,14 +86,18 @@ module CmAdmin
       def custom_modal_button(custom_action)
         link_to '', class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
           concat(content_tag(:span) do
-            tag.i class: custom_action.icon_name
+            if custom_action.icon_style.present?
+              tag.i class: custom_action.icon_name, style: custom_action.icon_style
+            else
+              tag.i class: custom_action.icon_name
+            end
           end)
           concat content_tag(:span, custom_action_title(custom_action))
         end
       end
 
       def bulk_action_items(bulk_items, current_action_name)
-        content_tag :div, class: 'dropdown' do
+        content_tag :div, class: 'bulk-action-dropdown' do
           concat(link_to('Bulk Actions', '#', class: 'dropdown-toggle', role: 'button', id: 'dropdownMenuLink', data: { bs_toggle: 'dropdown' }, aria: { expanded: false }))
 
           concat(
@@ -115,7 +127,7 @@ module CmAdmin
           case bulk_action.display_type
           when :button
             bulk_action_button(bulk_action)
-          when :modal
+          when :modal, :form_modal
             bulk_action_modal(bulk_action)
           when :page
             bulk_action_page(bulk_action)
@@ -128,7 +140,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           button_to cm_admin.send("cm_#{bulk_action.name}_#{model_name.underscore}_path"), method: :post, params: { selected_ids: '', associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id }, class: 'bulk-action-button dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, custom_action_title(bulk_action)))
           end
@@ -139,7 +155,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to '#', data: { bs_toggle: 'modal', bs_target: "##{bulk_action.name.classify}Modal-#{@ar_object.id}" }, class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, bulk_action.display_name))
           end
@@ -150,7 +170,11 @@ module CmAdmin
         concat(content_tag(:li, class: 'bulk-action-item', data: { action: bulk_action.name }) do
           link_to cm_admin.send("cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params), class: 'dropdown-item' do
             concat(content_tag(:div, class: 'bulk-action-icon') do
-              concat(content_tag(:i, '', class: bulk_action.icon_name))
+              if bulk_action.icon_style.present?
+                concat(content_tag(:i, '', class: bulk_action.icon_name, style: bulk_action.icon_style))
+              else
+                concat(content_tag(:i, '', class: bulk_action.icon_name))
+              end
             end)
             concat(content_tag(:span, bulk_action.display_name))
           end

@@ -11,12 +11,15 @@
         - foreign_key = association&.foreign_key
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
           button.btn-secondary Add
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
+      span
+        i.fa-solid.fa-sliders-simple
     - if @associated_model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
 
-- if flash[:bulk_action_error].present?
+- if flash[:custom_action_error].present?
   .alert.alert-danger.me-4 role="alert"
-    = flash[:bulk_action_error].html_safe
-- if flash[:bulk_action_success].present?
+    = flash[:custom_action_error].html_safe
+- if flash[:custom_action_success].present?
   .alert.alert-success.me-4 role="alert"
-    = flash[:bulk_action_success].html_safe
+    = flash[:custom_action_success].html_safe

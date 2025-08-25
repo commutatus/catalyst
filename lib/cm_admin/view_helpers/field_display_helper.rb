@@ -3,7 +3,7 @@ module CmAdmin
     module FieldDisplayHelper
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
-        danger: 'fa fa-triangle-exclamation',
+        danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
 
@@ -19,7 +19,7 @@ module CmAdmin
 
       def show_rows(ar_object, rows, col_size: nil)
         rows.map do |row|
-          content_tag(:div, class: 'row') do
+          content_tag(:div, class: 'row mb-2 gap-2') do
             row.row_fields.map do |field|
               next unless field.display_if.call(ar_object)
 
@@ -156,17 +156,20 @@ module CmAdmin
             end
           end
         when :association
-          if field.association_type.to_s == 'polymorphic'
-            association_name = ar_object.send(field.association_name).class.to_s.underscore
-            field_name = find_field_name(field, association_name)
-            link_to ar_object.send(field.association_name).send(field_name), 
-cm_admin.send("cm_show_#{association_name}_path", ar_object.send(field.association_name)), target: '_blank'
-          elsif %w[belongs_to has_one].include? field.association_type.to_s
-            if ar_object.send(field.association_name)
-              link_to ar_object.send(field.association_name).send(field.field_name), 
-cm_admin.send("cm_show_#{field.association_name}_path", ar_object.send(field.association_name)), target: '_blank'
-            end
-          end
+          associated_record = ar_object.send(field.association_name)
+          return unless associated_record.present?
+
+          association_name = associated_record.class.to_s.underscore
+
+          field_name = if field.association_type.to_s == 'polymorphic'
+                         find_field_name(field, association_name)
+                       else
+                         field.field_name
+                       end
+
+          link_to(associated_record.send(field_name),
+                  cm_admin.send("cm_show_#{association_name}_path", associated_record),
+                  target: '_blank')
         end
       end
 

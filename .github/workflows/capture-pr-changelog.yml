@@ -1,0 +1,93 @@
+name: Capture PR Changelog
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  capture-changelog:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+
+      - name: Extract and insert changelog into Unreleased
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_AUTHOR="${{ github.event.pull_request.user.login }}"
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          echo "Processing PR #$PR_NUMBER: $PR_TITLE"
+
+          if echo "$PR_BODY" | grep -q "## Changelog"; then
+            echo "✅ Found ## Changelog section in PR #$PR_NUMBER"
+
+            CHANGELOG_CONTENT=$(echo "$PR_BODY" \
+              | sed -n '/## Changelog/,$p' \
+              | sed '1d' \
+              | sed '/^## /q')
+
+            CHANGELOG_CONTENT=$(echo "$CHANGELOG_CONTENT" | sed '/^[[:space:]]*$/d')
+
+            if [ -z "$CHANGELOG_CONTENT" ]; then
+              echo "⚠️ No content found under ## Changelog in PR #$PR_NUMBER"
+              exit 0
+            fi
+
+            FILE="CHANGELOG.md"
+            if [ ! -f "$FILE" ]; then
+              cat > "$FILE" << EOF
+# Changelog
+
+## [Unreleased]
+
+EOF
+            fi
+
+            # Insert under "## [Unreleased]" (after that heading)
+            awk -v entry="### $PR_TITLE (#$PR_NUMBER)\n\n$CHANGELOG_CONTENT\n\n**Contributed by:** @$PR_AUTHOR\n**Merged:** $(date +%Y-%m-%d)\n\n---\n" '
+              BEGIN { inserted=0 }
+              /^## \[Unreleased\]/ {
+                print
+                print ""
+                print entry
+                inserted=1
+                next
+              }
+              { print }
+              END {
+                if (!inserted) {
+                  print "## [Unreleased]\n"
+                  print entry
+                }
+              }
+            ' "$FILE" > tmp && mv tmp "$FILE"
+
+            git add "$FILE"
+            if git diff --staged --quiet; then
+              echo "⚠️ No changes to commit"
+            else
+              git commit -m "Add changelog for PR #$PR_NUMBER into Unreleased"
+              git push origin main
+              echo "✅ CHANGELOG.md updated and pushed"
+            fi
+          else
+            echo "❌ No ## Changelog section found in PR #$PR_NUMBER"
+          fi

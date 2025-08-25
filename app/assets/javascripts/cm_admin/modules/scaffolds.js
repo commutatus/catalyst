@@ -102,6 +102,37 @@ document.addEventListener("turbo:load", function () {
       });
     }
   }
+  var el = document.getElementsByClassName("visible-columns-list");
+  if (el[0]) {
+    Sortable.create(el[0], {
+      handle: ".dragger",
+      animation: 150,
+      filter: '.fixed',
+      onStart: function () {
+        this.el.classList.add("no-hover");
+      },
+      onEnd: function () {
+        setTimeout(() => {
+          this.el.classList.remove("no-hover");
+        }, 100);
+      },
+      ghostClass: 'ghost-class',
+      onMove: function (evt) {
+        // Prevent placing anything above the fixed item
+        const dragged = evt.dragged;
+        const related = evt.related;
+        const list = evt.from;
+
+        // If the target position is before the first element
+        const isTryingToPlaceBeforeFirst = list.children[0] === related;
+        const isDraggedNotFixed = !dragged.classList.contains('fixed');
+
+        if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
+          return false; // Cancel move
+        }
+      }
+    });
+  }
 });
 
 $(document).on(
@@ -110,6 +141,66 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
+  }
+);
+
+$(document).on(
+  "click",
+  '[data-section="clone-row-item"]',
+  function (e) {
+    e.stopPropagation();
+    const element = $(this).closest('.nested-fields')
+    const table_name = $(this).data('table-name');
+    const nested_warapper = $(this).closest('.nested-field-wrapper');
+    element.find('select.select2-hidden-accessible').each(function () {
+      if ($(this).data('select2')) {
+        $(this).select2('destroy');
+      }
+    });
+    const cloned_el = element.clone();
+    const newId = new Date().getTime();
+    const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`, 'g');
+    const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`, 'g');
+
+    nested_warapper.find('[data-association-insertion-template]').each(function () {
+      const template = $(this).data('association-insertion-template');
+      let newTemplate = template.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
+      newTemplate = newTemplate.replace(idRegex, `${table_name}_attributes_${newId}`);
+      $(this).attr('data-association-insertion-template', newTemplate);
+    });
+    cloned_el.find('input, select, textarea').each(function () {
+      const $el = $(this);
+
+      // Replace name
+      const name = $el.attr('name');
+      if (name && nameRegex.test(name)) {
+        const newName = name.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
+        $el.attr('name', newName);
+        if ($el.is('input[type="hidden"]')) {
+          $el.val('');
+        }
+      }
+
+      // Replace id
+      const id = $el.attr('id');
+      if (id && idRegex.test(id)) {
+        const newIdAttr = id.replace(idRegex, `${table_name}_${newId}`);
+        $el.attr('id', newIdAttr);
+      }
+    });
+    if ($(this).data('display-type') === 'table') {
+      $(this).closest('[data-section="nested-form-body"]').append(cloned_el);
+    }
+    else {
+      $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_el);
+    }
+    // Re-initialize Select2
+    $(this).closest('[data-section="nested-form-body"]').find('.select-2').each(function () {
+      $(this).select2({
+        theme: "bootstrap-5",
+        closeOnSelect: !$(this).prop("multiple")
+      });
+    });
   }
 );
 
