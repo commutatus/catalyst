@@ -8,7 +8,7 @@
 - Improved spacing and readability in Slack blocks.  
 - Updated button labels for better clarity.  
 
-**Contributed by:** @your-username  
+**Contributed by:** @austinjb32
 **Merged:** 2025-08-25  
 
 ---
