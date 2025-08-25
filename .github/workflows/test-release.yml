@@ -1,0 +1,71 @@
+name: Test Release Process
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        type: choice
+        description: "Bump Type for testing"
+        default: "patch"
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+jobs:
+  test-build:
+    name: Test build gem
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          ruby-version: ruby
+
+      - name: Get current version
+        id: version
+        run: |
+          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Current version: $VERSION"
+
+      - name: Test changelog generation
+        run: |
+          # Test the changelog generation without actually creating a release
+          echo "Testing changelog generation..."
+          CURRENT_DATE=$(date +%Y-%m-%d)
+          echo "## Test Release v${{ steps.version.outputs.version }} ($CURRENT_DATE)" > test-changelog.md
+          echo "" >> test-changelog.md
+          echo "This is a test changelog generation." >> test-changelog.md
+          cat test-changelog.md
+
+      - name: Test gem build (no push)
+        run: |
+          echo "Testing gem build process..."
+          gem build cm_admin.gemspec
+          ls -la *.gem
+          echo "✅ Gem built successfully (test mode - not pushed)"
+
+      - name: Test Slack notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            echo "Testing Slack notification..."
+            chmod +x .github/scripts/notify_slack_release.sh
+            .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}-TEST" "${{ github.repository }}" "$SLACK_WEBHOOK_URL"
+            echo "✅ Slack notification sent (marked as TEST release)"
+          else
+            echo "⚠️ SLACK_WEBHOOK_URL not configured, skipping notification test"
+          fi
