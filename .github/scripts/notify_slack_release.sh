@@ -15,7 +15,15 @@ VERSION=$1
 REPOSITORY=$2
 SLACK_WEBHOOK_URL=$3
 CURRENT_DATE=$(date +%Y-%m-%d)
-NOTIFICATION_MESSAGE=$4
+
+# Handle the notification message - properly escape for JSON
+if [ $# -ge 4 ]; then
+  # Use printf to properly escape the message for JSON
+  NOTIFICATION_MESSAGE=$(echo "$4" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+else
+  # Default message if none provided
+  NOTIFICATION_MESSAGE="A new version of $REPO_NAME has been released. Check the release notes for more details."  
+fi
 
 # Extract repo name for display
 REPO_NAME=$(echo "$REPOSITORY" | cut -d'/' -f2)
