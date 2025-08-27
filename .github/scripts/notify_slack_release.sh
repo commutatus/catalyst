@@ -15,6 +15,7 @@ VERSION=$1
 REPOSITORY=$2
 SLACK_WEBHOOK_URL=$3
 CURRENT_DATE=$(date +%Y-%m-%d)
+NOTIFICATION_MESSAGE=$4
 
 # Extract repo name for display
 REPO_NAME=$(echo "$REPOSITORY" | cut -d'/' -f2)
@@ -39,7 +40,7 @@ curl -X POST -H 'Content-type: application/json' --data "{
 			\"type\": \"section\",
 			\"text\": {
 				\"type\": \"mrkdwn\",
-				\"text\": \"*The latest version of $REPO_NAME has just been released!* 🎉\\n\\nThis update includes performance improvements, bug fixes, and new features.\"
+				\"text\": \"$NOTIFICATION_MESSAGE\"
 			}
 		},
 		{

@@ -149,6 +149,10 @@ jobs:
           git commit -m "Update CHANGELOG.md for $VERSION"
           git push origin main
 
+          echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
+          echo "$CONTENT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
@@ -171,4 +175,4 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           chmod +x .github/scripts/notify_slack_release.sh
-          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL"
+          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$NOTIFICATION_MESSAGE"
