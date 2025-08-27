@@ -32,14 +32,13 @@ module CmAdmin
               field :name
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
-              field :price, field_type: :decimal
+              field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
               field :currency_name
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: '%d-%m-%Y'
               field :last_login_at, field_type: :datetime, format: '%d-%m-%Y %H:%M:%S'
               field :description, field_type: :text
-              field :is_active
               field :is_featured
               field :full_name, field_type: :association, association_type: 'belongs_to', association_name: 'user'
               field :content, field_type: :rich_text
@@ -48,6 +47,13 @@ module CmAdmin
               field :preference
               field :form_url, field_type: :link, link_text: 'View Form'
             end
+
+            cm_section 'Active Section', display_if: ->(demo_form) { demo_form.is_active? } do
+              field :is_active
+            end
+          end
+
+          tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? } do
           end
         end
 
@@ -83,7 +89,6 @@ module CmAdmin
             form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
             form_field :birth_date, input_type: :date
             form_field :last_login_at, input_type: :date_time
-            form_field :description, input_type: :text
             form_field :is_active, input_type: :switch
             form_field :is_featured, input_type: :check_box
             form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
@@ -92,6 +97,7 @@ module CmAdmin
             form_field :documents, input_type: :multi_file_upload
             form_field :form_url
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+            form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
           end
         end
       end
