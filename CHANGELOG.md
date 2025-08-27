@@ -1,6 +1,31 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.47 (2025-08-27)
+
+
+### Feat:PRO-11522: Upcasing Env Prefix - TEST (#924)
+
+<!-- Categorize the changes made in this PR -->
+- Updated ENV Prefix to be upcased [TEST]
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-08-27
+
+---
+
+
+### Feat:PRO-11522: Upcasing Env Prefix - TEST (#924)
+
+<!-- Categorize the changes made in this PR -->
+- Updated ENV Prefix to be upcased [TEST]
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-08-27
+
+---
+
+
 ## v5.4.45 (2025-08-27)
 
 
