@@ -174,5 +174,6 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          chmod +x .github/scripts/notify_slack_release.sh
-          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$NOTIFICATION_MESSAGE"
+          chmod +x .github/scripts/notify_slack_release.sh          
+          echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
+          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$(cat /tmp/notification_content.txt)"
