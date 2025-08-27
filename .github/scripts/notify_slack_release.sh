@@ -18,9 +18,25 @@ CURRENT_DATE=$(date +%Y-%m-%d)
 
 # Handle the notification message - properly escape for JSON
 if [ $# -ge 4 ]; then
-  NOTIFICATION_MESSAGE=$(echo "$4" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+  RAW_MESSAGE="$4"
+
+  # Process raw message to Slack-friendly markdown
+  PROCESSED_MESSAGE=$(echo "$RAW_MESSAGE" | \
+    sed 's/^### */*/' | \
+    sed '/<!--.*-->/d' | \
+    sed 's/^- */• /' | \
+    sed 's/\*\*/\*/g' | \
+    sed '/^---$/d' \
+  )
+
+  # Escape backslashes and quotes for JSON, convert newlines to \n
+  NOTIFICATION_MESSAGE=$(echo "$PROCESSED_MESSAGE" | \
+    sed 's/\\/\\\\/g' | \
+    sed 's/"/\\"/g' | \
+    awk '{printf "%s\\n", $0}' | sed 's/\\n$//' \
+  )
 else
-  NOTIFICATION_MESSAGE="A new version of $REPO_NAME has been released. Check the release notes for more details."  
+  NOTIFICATION_MESSAGE="A new version of $REPO_NAME has been released. Check the release notes for more details."
 fi
 
 # Extract repo name for display
