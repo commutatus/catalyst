@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: improve Slack release notification formatting with markdown processing [TEST] (#925)
+
+- improve Slack release notification formatting with markdown processing [TEST]
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-08-27
+
+---
+
+
 ## v5.4.47 (2025-08-27)
 
 
