@@ -85,7 +85,7 @@ jobs:
               echo "⚠️ No changes to commit"
             else
               git commit -m "Add changelog for PR #$PR_NUMBER into Unreleased"
-              git pull --rebase origin main
+              git pull --no-ff origin main
               git push origin main
               echo "✅ CHANGELOG.md updated and pushed"
             fi
