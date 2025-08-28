@@ -1,7 +1,8 @@
 class CmAdminMailer < ApplicationMailer
   include EnvironmentHelper
 
-  def cm_admin_mail(from, from_name, to, subject, template, body, partial_file_path, partial_locals, button_text, button_link, file_attachments)
+  def cm_admin_mail(to:, subject:, body:, from:, from_name:, template:, partial_file_path:, partial_locals:, button_text:, button_link:,
+                    file_attachments:, cc: nil, bcc: nil, reply_to: nil)
     @from_email = from
     @from_name = from_name
     @body = body
@@ -22,6 +23,9 @@ class CmAdminMailer < ApplicationMailer
 
     options = { to:, subject: }
     options[:from] = "#{env_prefix}#{@from_name}<#{@from_email}>" if @from_email.present?
+    options[:cc] = cc if cc.present?
+    options[:bcc] = bcc if bcc.present?
+    options[:reply_to] = reply_to if reply_to.present?
 
     mail(options)
   end
