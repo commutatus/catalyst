@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### docs: improve email docs (#928)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @mikevic
+**Merged:** 2025-08-28
+
+---
+
+
 ## v5.4.48 (2025-08-27)
 
 
