@@ -19,6 +19,18 @@ To user CM Admin email use the `CmAdmin.send_email` method.
 
   - Specify to whom mail should be delivered. Takes array or single emails.
 
+- `cc` (optional)
+
+  - Specify carbon copy recipients. Takes array or single emails.
+
+- `bcc` (optional)
+
+  - Specify blind carbon copy recipients. Takes array or single emails.
+
+- `reply_to` (optional)
+
+  - Specify reply-to email address. Takes only string.
+
 - `subject`
 
   - subject of email. Takes only string
@@ -56,6 +68,19 @@ CmAdmin.send_email(
   subject: "[DMSv2] New Prospect Created!",
   partial_file_path: '/cm_admin/mailers/prospect_admin_notification',
   partial_locals: { user: User.last }
+)
+```
+
+- With CC and BCC recipients:
+
+```ruby
+CmAdmin.send_email(
+  to: 'user@example.com',
+  cc: 'manager@example.com',
+  bcc: ['admin@example.com', 'audit@example.com'],
+  reply_to: 'noreply@example.com',
+  subject: "Project Update",
+  body: '<p>Here is the latest project update.</p>'
 )
 ```
 
