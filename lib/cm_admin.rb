@@ -56,8 +56,72 @@ module CmAdmin
       config.cm_admin_models << CmAdmin::Model.new(entity, &block)
     end
 
-    def send_email(to:, subject:, body: nil, from: nil, from_name: nil, template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil, button_link: nil, attachments: [])
-      SendCmAdminEmailJob.perform_later(to:, subject:, body:, from:, from_name:, template:, partial_file_path:, partial_locals:, button_text:, button_link:, attachments:)
+    # Sends an email using the CmAdmin email system
+    #
+    # @param to [String] The recipient email address (required)
+    # @param cc [String, Array<String>, nil] Carbon copy recipients
+    # @param bcc [String, Array<String>, nil] Blind carbon copy recipients  
+    # @param reply_to [String, nil] Reply-to email address
+    # @param subject [String] The email subject line (required)
+    # @param body [String, nil] The email body content
+    # @param from [String, nil] The sender email address
+    # @param from_name [String, nil] The sender display name
+    # @param template [Symbol] The email template to use (default: :standard)
+    # @param partial_file_path [String, nil] Path to a partial template file
+    # @param partial_locals [Hash] Local variables for the partial template
+    # @param button_text [String, nil] Text for an action button in the email
+    # @param button_link [String, nil] URL for the action button
+    # @param attachments [Array<Hash>] Email attachments with filename and content
+    #
+    # @example Basic email
+    #   CmAdmin.send_email(
+    #     to: "user@example.com",
+    #     subject: "Welcome!",
+    #     body: "Welcome to our service"
+    #   )
+    #
+    # @example Email with CC and BCC
+    #   CmAdmin.send_email(
+    #     to: "user@example.com",
+    #     cc: "manager@example.com",
+    #     bcc: ["admin@example.com", "audit@example.com"],
+    #     subject: "Project Update",
+    #     body: "Here's the latest update"
+    #   )
+    #
+    # @return [void]
+    def send_email(
+      to:,
+      cc: nil,
+      bcc: nil,
+      reply_to: nil,
+      subject:,
+      body: nil,
+      from: nil,
+      from_name: nil,
+      template: :standard,
+      partial_file_path: nil,
+      partial_locals: {},
+      button_text: nil,
+      button_link: nil,
+      attachments: []
+    )
+      SendCmAdminEmailJob.perform_later(
+        to: to,
+        cc: cc,
+        bcc: bcc,
+        reply_to: reply_to,
+        subject: subject,
+        body: body,
+        from: from,
+        from_name: from_name,
+        template: template,
+        partial_file_path: partial_file_path,
+        partial_locals: partial_locals,
+        button_text: button_text,
+        button_link: button_link,
+        attachments: attachments
+      )
     end
   end
 end

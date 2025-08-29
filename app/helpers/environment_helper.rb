@@ -10,7 +10,7 @@ module EnvironmentHelper
     when 'production'
       ''
     else
-      "[#{Rails.env}] "
+      "[#{Rails.env&.upcase}] "
     end
   end
 
