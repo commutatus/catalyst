@@ -156,7 +156,7 @@ module CmAdmin
       #     column :message
       #   end
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-              display_if: nil, show_count: true, view_type: nil, &block)
+              display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')

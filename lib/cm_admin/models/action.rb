@@ -74,7 +74,7 @@ module CmAdmin
 
       def tab_action?
         model = CmAdmin::Model.find_by(name: model_name)
-        tab = model&.available_tabs&.find { |tab| tab.custom_action == name }
+        tab = model&.available_tabs&.find { |tab| tab.action_name == name }
         action_type.to_s == 'custom' && layout_type == 'cm_association_index' && tab.present?
       end
 
