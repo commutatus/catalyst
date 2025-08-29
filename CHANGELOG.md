@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### tests: PRO-7452 - added tests for roles and permissions (#931)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-08-29
+
+---
+
+
 ## v5.4.51 (2025-08-29)
 
 
