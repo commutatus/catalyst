@@ -2,53 +2,57 @@
 
 ## Overview
 
-The CM Admin email feature allows to send emails directly from the CM Admin. This documentation outlines how to use the CM Admin emails, including its configuration and examples.
+The CM Admin email feature allows you to send emails directly from CM Admin. This documentation outlines how to use CM Admin emails, including configuration and examples.
 
 ## Usage
 
-To user CM Admin email use the `CmAdmin.send_email` method.
+To use CM Admin email, use the `CmAdmin.send_email` method.
 
 ### Attributes
 
-- `from` (optional)
+- **`from`** (optional)
+  - Specify from whom the email should be delivered. Takes a string value.
+  - If not specified, uses the default from email from project settings.
 
-  - Specify from whom mail should be delivered. Takes only string.
-  - If not specified, it will use the default from email from the project settings.
+- **`to`** (required)
+  - Specify to whom the email should be delivered. Takes an array or single email address.
 
-- `to`
+- **`cc`** (optional)
+  - Specify carbon copy recipients. Takes an array or single email address.
 
-  - Specify to whom mail should be delivered. Takes array or single emails.
+- **`bcc`** (optional)
+  - Specify blind carbon copy recipients. Takes an array or single email address.
 
-- `subject`
+- **`reply_to`** (optional)
+  - Specify reply-to email address. Takes a string value.
 
-  - subject of email. Takes only string
+- **`subject`** (required)
+  - Subject of the email. Takes a string value.
 
-- `template` (optional)
+- **`template`** (optional)
+  - Template of the email. Takes a symbol value.
+  - Options: `:blank`, `:standard` (default)
 
-  - template of email. Takes only symbol
-  - options: `:blank`, `:standard`(default)
+- **`partial_file_path`** (optional)
+  - Partial file path of the email template. Takes a string value.
 
-- `partial_file_path` (optional)
+- **`partial_locals`** (optional)
+  - Partial locals for the email template. Takes a hash value.
 
-  - partial file path of email. Takes only string
+- **`body`** (optional)
+  - Body of the email. Takes an HTML string or plain text string.
 
-- `partial_locals` (optional)
+- **`button_text`** and **`button_link`** (optional)
+  - If the email template requires a button with a link, use these attributes.
 
-  - partial locals of email. Takes only hash
-
-- `body`
-
-  - body of email. takes html string or normal string.
-
-- `button_text` (optional) and `button_link` (optional)
-  - If email template requires a link with button, use these attributes.
-
-- `attachments` (optional)
-  - If email template requires attachments, use this attribute.
+- **`attachments`** (optional)
+  - If the email requires attachments, use this attribute.
 
 ### Examples
 
 Here are some examples of how to use the `CmAdmin.send_email` method to send emails:
+
+#### Basic Email with Partial Template
 
 ```ruby
 CmAdmin.send_email(
@@ -59,7 +63,20 @@ CmAdmin.send_email(
 )
 ```
 
-- With from email:
+#### With CC and BCC Recipients
+
+```ruby
+CmAdmin.send_email(
+  to: 'user@example.com',
+  cc: 'manager@example.com',
+  bcc: ['admin@example.com', 'audit@example.com'],
+  reply_to: 'noreply@example.com',
+  subject: "Project Update",
+  body: '<p>Here is the latest project update.</p>'
+)
+```
+
+#### With Custom From Email
 
 ```ruby
 CmAdmin.send_email(
@@ -71,7 +88,7 @@ CmAdmin.send_email(
 )
 ```
 
-- With Link Button:
+#### With Link Button
 
 ```ruby
 CmAdmin.send_email(
@@ -84,53 +101,61 @@ CmAdmin.send_email(
 )
 ```
 
-- For sending simple HTML content.
+#### Simple HTML Content
 
 ```ruby
 CmAdmin.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  body: '<p>Simple HTML content to be added here.<p>'
+  body: '<p>Simple HTML content to be added here.</p>'
 )
 ```
 
-Note: button_text and button_link are optional
+> **Note:** `button_text` and `button_link` are optional parameters.
 
-- Sending Email with blank template
+#### Email with Blank Template
 
 ```ruby
 CmAdmin.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
   template: :blank,
-  body: '<p>Simple HTML content to be added here.<p>'
+  body: '<p>Simple HTML content to be added here.</p>'
 )
 ```
 
-- Sending Attachments with email
+#### Email with Attachments
 
 ```ruby
 CmAdmin.send_email(
   to: ['anbu@commutatus.com'],
   subject: "[DMSv2] New Prospect Created!",
-  body: '<p>Simple HTML content to be added here.<p>'
+  body: '<p>Simple HTML content to be added here.</p>',
   attachments: [
     {
-      filename: 'sample.pdf', file_content: '...'
+      filename: 'sample.pdf',
+      file_content: '...'
     },
     {
-      filename: 'sample.pdf', url_path: '...'
+      filename: 'sample.pdf',
+      url_path: '...'
     }
   ]
 )
 ```
 
-NOTE: attachments should be a array of hash, hash should have two keys only:
+## Important Notes
 
-1. filename
-2. file_content or url_path
+### Attachments
 
-NOTE: file_content should be base64 encoded string of file content/blob. We can use
+- Attachments should be an array of hashes
+- Each hash should have exactly two keys:
+  1. `filename` - Name of the file
+  2. `file_content` OR `url_path` - Either base64 encoded content or URL path
 
-1. `Base64.encode64(File.open(file_path).read)` to read the file content from a file path and encode it.
-2. `Base64.encode64(URI.open(file_url).read)` to read the file content from a url and encode it.
+### File Content Encoding
+
+The `file_content` should be a base64 encoded string of the file content/blob. You can use:
+
+1. **From file path:** `Base64.encode64(File.open(file_path).read)`
+2. **From URL:** `Base64.encode64(URI.open(file_url).read)`

@@ -100,6 +100,7 @@ module CmAdmin
                      else
                        request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      end
+      resource_identifier
       respond_to do |format|
         if @ar_object.destroy
           format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
@@ -221,7 +222,7 @@ module CmAdmin
           failed_ids = failed_records.map(&:failed_id).join(',')
           query_params << ['selected_ids', failed_ids]
           redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s } 
+          format.html { redirect_to redirect_url.to_s }
         end
         redirect_url.query = URI.encode_www_form(query_params)
         format.html { redirect_to redirect_url.to_s }
@@ -474,7 +475,7 @@ module CmAdmin
       if jsonb_column.present?
         return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
       end
-          
+
       reflection = find_sortable_association(cm_model, sort_column)
       if reflection.present?
         assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
@@ -484,32 +485,32 @@ module CmAdmin
         if jsonb_column.present?
           return records.order(Arel.sql("CAST(#{reflection.table_name}.#{jsonb_column}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
         end
-    
+
         if reflection.macro == :has_many
           primary_key = cm_model.ar_model.primary_key
           records = records.distinct("#{cm_model.ar_model.table_name}.#{primary_key}")
         end
-    
+
         return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
       end
-    
+
       records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
     end
-    
+
     def find_jsonb_column(cm_model, sort_column)
       return unless cm_model.ar_model.column_for_attribute(sort_column).present?
-    
+
       cm_model.ar_model.columns.find do |col|
         col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(sort_column.to_sym)
       end&.name
     end
-    
+
     def find_sortable_association(cm_model, sort_column)
       cm_model.ar_model.reflect_on_all_associations.find do |assoc|
         assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
       end
     end
-    
+
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
@@ -622,9 +623,9 @@ module CmAdmin
     end
     def process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       nested_field_key = "#{nested_table_field.field_name}_attributes"
-      
+
       return unless permitted_field.with_indifferent_access.key?(nested_field_key)
-      
+
       attrs = permitted_field.with_indifferent_access[nested_field_key]
       process_attribute_array(attrs, column_names) if attrs.is_a?(Array)
     end

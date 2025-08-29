@@ -1,6 +1,52 @@
 # Changelog
 ## [Unreleased]
 
+### tests: PRO-7452 - added tests for roles and permissions (#931)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-08-29
+
+---
+
+
+## v5.4.51 (2025-08-29)
+
+
+### refactor: improve changelog handling with better error handling (#929)
+
+<!-- Categorize the changes made in this PR -->
+- Updated PR Changelog Scripts and Release gem script
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-08-29
+
+---
+
+## v5.4.50 (2025-08-28)
+
+
+### docs: improve email docs (#928)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @mikevic
+**Merged:** 2025-08-28
+
+---
+
+
+### docs: improve email docs (#928)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @mikevic
+**Merged:** 2025-08-28
+
+---
+
+
 ## v5.4.48 (2025-08-27)
 
 
