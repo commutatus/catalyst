@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.51 (2025-08-29)
+
+
 ### refactor: improve changelog handling with better error handling (#929)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-08-29
 
 ---
-
 
 ## v5.4.50 (2025-08-28)
 
