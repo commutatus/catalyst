@@ -1,32 +1,53 @@
-$(document).on("turbo:load", function() {
-  $(document).on('click', "[data-action='kanban-show-more']", function(e) {
-    e.preventDefault();
-    var page = $(this).data('page') + 1
-    var query_string = window.location.search
-    $.ajax('/admin/batch_order_items' + query_string, {
+$(document).on("turbo:load", function () {
+  $(".kanban-container").on("scroll", function () {
+    const fetchedAll = $(this).attr("data-fetched-all-records");
+    if (fetchedAll && fetchedAll == "true") {
+      return;
+    }
+    const scrollTop = $(this).scrollTop();
+    const containerHeight = $(this).height();
+    const scrollHeight = $(this)[0].scrollHeight;
+
+    if (scrollTop + containerHeight >= scrollHeight - 10) {
+      loadMoreKanbanRecords($(this));
+    }
+  });
+
+  function loadMoreKanbanRecords(element) {
+    var query_string = window.location.search;
+
+    var currentPage = element.data("page") || 1;
+    var nextPage = currentPage + 1;
+
+    const modelUrl = element.data("model-url");
+
+    if (!modelUrl) {
+      return;
+    }
+
+    $.ajax(modelUrl + query_string, {
       type: "GET",
       data: {
-        page: page,
-        per_page: $(this).data('per-page'),
-        view_type: 'kanban'
+        page: nextPage,
+        per_page: 20,
+        view_type: "kanban",
       },
       success: function (data) {
         apply_response_to_board(data.table.data);
-        $("[data-action='kanban-show-more']").data('page', page)
+        element.data("page", nextPage);
         if (data.table.paging.next_page == false) {
-          $("[data-action='kanban-show-more']").addClass('disabled')
+          element.attr("data-fetched-all-records", "true");
         }
-        $("[data-action='kanban-show-more']").data('page', page)
       },
       error: function (jqxhr, textStatus, errorThrown) {
         alert("Something went wrong. Please try again later.\n" + errorThrown);
       },
     });
-  })
+  }
 
   function apply_response_to_board(json_data) {
-    $.each(json_data, function(key, value) {
-      $('.' + key + " [data-section='kanban-cards']").append(value)
+    $.each(json_data, function (key, value) {
+      $("." + key + " [data-section='kanban-cards']").append(value);
     });
   }
 });

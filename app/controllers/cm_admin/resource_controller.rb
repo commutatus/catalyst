@@ -495,15 +495,15 @@ module CmAdmin
     
       records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
     end
-    
+
     def find_jsonb_column(cm_model, sort_column)
       return unless cm_model.ar_model.column_for_attribute(sort_column).present?
-    
+
       cm_model.ar_model.columns.find do |col|
         col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(sort_column.to_sym)
       end&.name
     end
-    
+
     def find_sortable_association(cm_model, sort_column)
       cm_model.ar_model.reflect_on_all_associations.find do |assoc|
         assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
