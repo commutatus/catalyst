@@ -114,51 +114,72 @@ jobs:
           FILE="CHANGELOG.md"
 
           if [ ! -f "$FILE" ]; then
-            echo "❌ No CHANGELOG.md found!"
-            exit 1
+            echo "⚠️ No CHANGELOG.md found. Skipping changelog update."
+            echo "skipped=true" >> $GITHUB_OUTPUT
+            exit 0
           fi
 
           # Extract Unreleased content
           CONTENT=$(awk '/^## \[Unreleased\]/{flag=1;next}/^## /{flag=0}flag' "$FILE")
 
           if [ -z "$CONTENT" ]; then
-            echo "❌ No Unreleased content found!"
-            exit 1
+            echo "⚠️ No Unreleased content found. Skipping changelog update."
+            echo "skipped=true" >> $GITHUB_OUTPUT
+            exit 0
           fi
+          
+          # Set local variable to track skipping state
+          SKIPPED="false"
+          echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
 
           # Prepare new changelog section
           NEW_ENTRY="## $VERSION ($DATE)\n\n$CONTENT\n"
 
-          # Rewrite file: replace Unreleased with empty, add new version
+          # Rewrite file: replace Unreleased with empty, add new version, and skip existing content under Unreleased
           awk -v new_entry="$NEW_ENTRY" '
+            BEGIN { unreleased=0 }
             /^## \[Unreleased\]/ {
               print "## [Unreleased]\n"
+              unreleased=1
               print new_entry
               next
             }
-            { print }
+            /^## / {
+              unreleased=0
+              print
+              next
+            }
+            !unreleased {
+              print
+            }
           ' "$FILE" > tmp && mv tmp "$FILE"
 
           echo "notes<<EOF" >> $GITHUB_OUTPUT
           echo "$CONTENT" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git config --global user.name "github-actions[bot]"
-          git add "$FILE"
-          git commit -m "Update CHANGELOG.md for $VERSION"
-          git push origin main
+          if [ "$SKIPPED" != "true" ]; then
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git config --global user.name "github-actions[bot]"
+            git add "$FILE"
+            git commit -m "Update CHANGELOG.md for $VERSION"
+            git push origin main
 
-          echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+            echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
+            echo "$CONTENT" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "Skipped CHANGELOG.md update. No changes committed."
+            echo "NOTIFICATION_MESSAGE=Release v${{ steps.version.outputs.version }}" >> $GITHUB_OUTPUT
+          fi
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: Release v${{ steps.version.outputs.version }}
-          body: ${{ steps.changelog_update.outputs.notes }}
+          body: |
+            ${{ steps.changelog_update.outputs.skipped == 'true' && 'New release version' || steps.changelog_update.outputs.notes }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
@@ -174,6 +195,10 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          chmod +x .github/scripts/notify_slack_release.sh          
-          echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
+          chmod +x .github/scripts/notify_slack_release.sh
+          if [ "${{ steps.changelog_update.outputs.skipped }}" == "true" ]; then
+            echo "New release: v${{ steps.version.outputs.version }}" > /tmp/notification_content.txt
+          else
+            echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
+          fi
           .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$(cat /tmp/notification_content.txt)"
