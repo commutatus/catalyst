@@ -7,6 +7,13 @@
           i.fa.fa-table
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
+    - elsif @current_action.kanban_attr.key?(:column_name).present?
+      .btn-group[role="group" aria-label="Card Toggle"]
+        a.btn.btn-ghost data-behaviour="table-view"
+          i.fa.fa-table
+        a.btn.btn-ghost data-behaviour="kanban-view"
+          i.fa.fa-table-cells
+
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple
     - if @model.sort_columns.present?

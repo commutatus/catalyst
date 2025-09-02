@@ -1,3 +1,14 @@
+.table-top
+  p.table-top__total-count
+  .table-top__column-action
+    .btn-group[role="group" aria-label="Card Toggle"]
+      a.btn.btn-ghost data-behaviour="table-view"
+        i.fa.fa-table
+      a.btn.btn-ghost data-behaviour="kanban-view"
+        i.fa.fa-table-cells
+    - if @model.sort_columns.present?
+      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+
 - if flash[:custom_action_success].present?
   .alert.alert-success.me-4 role="success"
     = flash[:custom_action_success].html_safe
