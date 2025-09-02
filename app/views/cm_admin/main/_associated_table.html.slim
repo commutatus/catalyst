@@ -38,7 +38,7 @@
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
 
           - if @associated_model
-            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object }
+            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
   .pagination-bar
     .pagination-content
       .dropdown.show
