@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: PRO-11583 - upcase url and id in field labels (#934)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-02
+
+---
+
+
 ### tests: PRO-7452 - added tests for roles and permissions (#931)
 
 
