@@ -16,7 +16,7 @@ RSpec.describe 'DisplayIf', type: :system do
     it 'shows elements where display_if is not present (default)' do
       visit "/cm_admin/demo_forms/#{test_form.id}"
 
-      expect(page).to have_content('Id')
+      expect(page).to have_content('ID')
       expect(page).to have_content(test_form.id)
       expect(page).to have_content('Name')
       expect(page).to have_content('Test Form')
