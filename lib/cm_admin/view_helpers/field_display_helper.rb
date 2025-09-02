@@ -61,7 +61,6 @@ module CmAdmin
                           field.field_name.to_s.titleize
                         end
 
-          field_label = field_label.gsub(/\b(id|url)\b/i) { |m| m.upcase }
           p = field_label
         end
       end
