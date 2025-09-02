@@ -10,7 +10,7 @@ FactoryBot.define do
     last_login_at { Faker::Time.between(from: 2.days.ago, to: Time.now) }
     form_url { Faker::Internet.url }
     preference { Faker::Lorem.word }
-    user_id { ::User.all.sample&.id }
+    association :user
     currency_id { ::Constant.currency.all.sample&.id }
 
     trait :published do
