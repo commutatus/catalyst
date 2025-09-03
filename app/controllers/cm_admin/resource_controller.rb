@@ -518,19 +518,30 @@ module CmAdmin
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
-      if db_columns.include?(@current_action.sort_column)
-        @current_action.sort_column
-      else
-        'created_at'
-      end
+      sort_column = if params[:sort_column].present?
+                      params[:sort_column]
+                    else
+                      cm_model.default_sort_column
+                    end
+      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
+      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      # records = records.order("#{sort_column} #{@current_action.sort_direction}")
-      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      final_data_without_sort = records
+      final_data = if sort_column.present?
+                     sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+                   else
+                     records
+                   end
+
       filtered_result.data = {}
       filtered_result.paging = {}
       filtered_result.paging['next_page'] = true
-      group_record_count = final_data.group(params[:kanban_column_name] || @current_action.kanban_attr[:column_name]).count
+
+      group_column = params[:kanban_column_name] || @current_action.kanban_attr[:column_name]
+      group_record_count = final_data_without_sort.group(group_column).count
+
       per_page = params[:per_page] || 20
       page = params[:page] || 1
       max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil

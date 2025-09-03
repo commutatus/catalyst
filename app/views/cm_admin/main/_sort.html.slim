@@ -4,7 +4,7 @@
 .dropdown
   button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside" data-behaviour="sort-button-toggle"
     - if sort_column.present?
-      span
+      span data-behaviour="sort-column-icon"
         - if sort_direction == 'asc'
           i.fa-duotone.fa-solid.fa-arrow-up-short-wide
         - else
