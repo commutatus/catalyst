@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix:Updated fix for unknown successful method, by replacing it with successful_records (#938)
+
+- Fixed Error with Successful method on Bulk Action
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-03
+
+---
+
+
 ### fix: PRO-11583 - upcase url and id in field labels (#934)
 
 
