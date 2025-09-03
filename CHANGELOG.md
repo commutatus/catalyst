@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.52 (2025-09-03)
+
+
 ### fix:Updated fix for unknown successful method, by replacing it with successful_records (#938)
 
 - Fixed Error with Successful method on Bulk Action
@@ -29,7 +32,6 @@
 **Merged:** 2025-08-29
 
 ---
-
 
 ## v5.4.51 (2025-08-29)
 
