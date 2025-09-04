@@ -325,7 +325,7 @@ $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
   function (e) {
-    var form_check = $(this).closest(".form-check");
+    var form_check = $(this).closest(".permission-check");
     var form_field = $(this).closest(".form-field");
     if ($(this).is(":checked")) {
       form_check.find(".cm-select-tag").removeClass("hidden");
@@ -366,6 +366,40 @@ $(document).on(
     }
   }
 );
+
+$(document).on(
+  "change",
+  '[data-behaviour="permission-toggle"]',
+  function (e) {
+    const targetName = this.id.replace('toggle-', '');
+    const formInner = document.querySelector(`[data-target="${targetName}"]`);
+    
+    if (formInner) {
+      if (this.checked) {
+        $(formInner).removeClass('hidden');
+      } else {
+        $(formInner).addClass('hidden');
+      }
+    }
+  }
+);
+
+$(document).on('input', '[data-behaviour="permission-search"]', function () {
+  const searchText = this.value.toLowerCase();
+  const wrapper = $('[data-section="permission-models-wrapper"]');
+  const items = wrapper.find('[data-section="permission-model-item"]');
+
+  items.each(function() {
+    const nameDiv = $(this).find('[data-section="permission-model-name"]');
+    const nameText = nameDiv.text().toLowerCase();
+
+    if (nameText.includes(searchText) || searchText === '') {
+      $(this).show();
+    } else {
+      $(this).hide();
+    }
+  });
+});
 
 window.addEventListener("popstate", (e) => window.location.reload());
 
