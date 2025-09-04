@@ -140,7 +140,6 @@ module CmAdmin
       def add_single_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
-        is_field_enum = @model&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
 
         select_options = get_select_filter_options(filter)
 

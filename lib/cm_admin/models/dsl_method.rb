@@ -414,7 +414,8 @@ module CmAdmin
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
-      def filter(db_column_name, filter_type, options = {})
+      def filter(db_column_name, filter_type = nil, options = {})
+        filter_type = default_filter_type(db_column_name, filter_type)
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
@@ -550,6 +551,12 @@ module CmAdmin
         yield
 
         @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
+      end
+
+      def default_filter_type(db_column_name, filter_type)
+        return :multi_select if filter_type.blank? && ar_model&.defined_enums&.keys&.include?(db_column_name.to_s)
+
+        filter_type
       end
     end
   end
