@@ -152,15 +152,23 @@ $(document).on(
     const element = $(this).closest('.nested-fields')
     const table_name = $(this).data('table-name');
     const nested_warapper = $(this).closest('.nested-field-wrapper');
-    element.find('select.select2-hidden-accessible').each(function () {
-      if ($(this).data('select2')) {
-        $(this).select2('destroy');
+    const selectValues = {};
+    element.find('select.select2-hidden-accessible').each(function (i, el) {
+      const $el = $(el);
+      selectValues[$el.attr("name")] = $el.val(); // store array of values
+      if ($el.data('select2')) {
+        $el.select2('destroy');
       }
     });
-    const cloned_el = element.clone();
+    const cloned_el = element.clone(false, false);
     const newId = new Date().getTime();
     const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`, 'g');
     const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`, 'g');
+    cloned_el.find('span.select2').remove(); // remove select2 containers
+    cloned_el.find('select.select2-hidden-accessible')
+      .removeAttr('data-select2-id')
+      .removeClass('select2-hidden-accessible')
+      .show(); // make sure native select is visible before re-init
 
     nested_warapper.find('[data-association-insertion-template]').each(function () {
       const template = $(this).data('association-insertion-template');
@@ -176,6 +184,9 @@ $(document).on(
       if (name && nameRegex.test(name)) {
         const newName = name.replace(nameRegex, `[$1][${newId}]`).replaceAll('[[', '[').replaceAll(']]', ']');
         $el.attr('name', newName);
+        if ($el.is("select") && selectValues[name]) {
+          $el.val(selectValues[name]); // set the cloned select value
+        }
         if ($el.is('input[type="hidden"]')) {
           $el.val('');
         }
@@ -183,9 +194,11 @@ $(document).on(
 
       // Replace id
       const id = $el.attr('id');
+      const value = $('#'+id).val()
       if (id && idRegex.test(id)) {
-        const newIdAttr = id.replace(idRegex, `${table_name}_${newId}`);
+        const newIdAttr = id.replace(idRegex, `${table_name}_attributes_${newId}`);
         $el.attr('id', newIdAttr);
+        $('#'+newIdAttr).val(value)
       }
     });
     if ($(this).data('display-type') === 'table') {
@@ -194,12 +207,19 @@ $(document).on(
     else {
       $(this).closest('[data-section="nested-form-body"]').find('.links').before( cloned_el);
     }
-    // Re-initialize Select2
-    $(this).closest('[data-section="nested-form-body"]').find('.select-2').each(function () {
-      $(this).select2({
+    // Re-initialize Select2 and restore values
+    const select2Els = cloned_el.add(element).find('.select-2');
+    select2Els.each(function () {
+      const $el = $(this);
+      $el.select2({
         theme: "bootstrap-5",
-        closeOnSelect: !$(this).prop("multiple")
+        closeOnSelect: !$el.prop("multiple")
       });
+
+      // Re-apply the value after select2 init
+      if ($el.val()) {
+        $el.trigger("change");
+      }
     });
   }
 );
