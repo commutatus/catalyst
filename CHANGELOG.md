@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.53 (2025-09-04)
+
+
 ### fix: skip exported_by_id single select, it's hardcoded User which might not be available like AIESEC (#939)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-04
 
 ---
-
 
 ## v5.4.52 (2025-09-03)
 
