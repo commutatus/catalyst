@@ -80,17 +80,19 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
         content_tag :div, class: 'form-check form-switch' do
+          switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
                                       {
                                         class: "field-control form-check-input #{additional_class}",
+                                        id: switch_id,
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         role: 'switch',
                                         data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                         checked: value.presence
                                       }, cm_field.html_attrs
                                     )
-          concat content_tag(:div, cm_field.label, class: 'cm-switch-label')
+          concat content_tag(:label, cm_field.label, class: 'cm-switch-label', for: switch_id)
         end
       end
 
@@ -165,10 +167,12 @@ module CmAdmin
       end
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
                                 class: "field-control #{additional_class}",
+                                id: date_id,
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value: value.instance_of?(String) ? DateTime.parse(value).strftime('%d-%m-%Y') : value&.strftime('%d-%m-%Y'),
                                 placeholder: cm_field.placeholder,
@@ -179,10 +183,12 @@ module CmAdmin
       end
 
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         text_field_tag cm_field.html_attrs[:name] || cm_field.field_name, value&.strftime('%d-%m-%Y'),
                        merge_wrapper_options(
                          {
                            class: "field-control #{additional_class}",
+                           id: date_id,
                            disabled: cm_field.disabled.call(form_obj.object),
                            value: value&.strftime('%d-%m-%Y'),
                            placeholder: cm_field.placeholder,
@@ -193,10 +199,12 @@ module CmAdmin
       end
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
                                 class: "field-control #{additional_class}",
+                                id: datetime_id,
                                 disabled: cm_field.disabled.call(form_obj.object),
                                 value:,
                                 placeholder: cm_field.placeholder,
@@ -261,10 +269,12 @@ module CmAdmin
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _ajax_url)
         content_tag :div, class: 'form-check' do
+          checkbox_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           concat form_obj.check_box cm_field.field_name,
                                     merge_wrapper_options(
                                       {
                                         class: "form-check-input #{additional_class} #{target_action.present? ? 'linked-field-request' : ''}",
+                                        id: checkbox_id,
                                         disabled: cm_field.disabled.call(form_obj.object),
                                         data: {
                                           field_name: cm_field.field_name,
@@ -276,7 +286,7 @@ module CmAdmin
                                         checked: value.presence
                                       }, cm_field.html_attrs
                                     )
-          concat content_tag(:div, cm_field.label, class: 'cm-checkbox-label')
+          concat content_tag(:label, cm_field.label, class: 'cm-checkbox-label', for: checkbox_id)
         end
       end
 
@@ -404,29 +414,33 @@ module CmAdmin
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
         content_tag :div, class: 'form-check' do
+          checkbox_id = "#{@model.name.underscore}_#{cm_field.field_name}_#{val}"
           concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
                                merge_wrapper_options(
                                  {
                                    class: "form-check-input #{additional_class}",
+                                   id: checkbox_id,
                                    disabled: cm_field.disabled.call(form_obj.object),
                                    data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                  }, cm_field.html_attrs
                                )
-          concat content_tag(:div, key, class: 'cm-checkbox-label')
+          concat content_tag(:label, key, class: 'cm-checkbox-label', for: checkbox_id)
         end
       end
 
       def format_radio_option(option_value, key, cm_field, form_obj, current_value)
         content_tag :div, class: 'form-check' do
+          radio_id = "#{form_obj.object_name}_#{cm_field.field_name}_#{option_value}"
           concat form_obj.radio_button cm_field.field_name, option_value,
                                        merge_wrapper_options(
                                          {
+                                           id: radio_id,
                                            class: 'form-check-input',
                                            data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required },
                                            checked: current_value == option_value
                                           }, cm_field.html_attrs
                                        )
-          concat content_tag(:div, key, class: 'form-check-label')
+          concat content_tag(:label, key, class: 'form-check-label', for: radio_id)
         end
       end
 
