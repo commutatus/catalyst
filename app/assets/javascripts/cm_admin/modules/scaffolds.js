@@ -153,7 +153,8 @@ $(document).on(
     const table_name = $(this).data('table-name');
     const nested_warapper = $(this).closest('.nested-field-wrapper');
     const selectValues = {};
-    element.find('select.select2-hidden-accessible').each(function (i, el) {
+    const hiddenSelectInputSelector = 'select.select2-hidden-accessible';
+    element.find(hiddenSelectInputSelector).each(function (i, el) {
       const $el = $(el);
       selectValues[$el.attr("name")] = $el.val(); // store array of values
       if ($el.data('select2')) {
@@ -165,7 +166,7 @@ $(document).on(
     const nameRegex = new RegExp(`(\\[${table_name}_attributes\\])\\[\\d+\\]`, 'g');
     const idRegex   = new RegExp(`(${table_name}_attributes_)(\\d+)`, 'g');
     cloned_el.find('span.select2').remove(); // remove select2 containers
-    cloned_el.find('select.select2-hidden-accessible')
+    cloned_el.find(hiddenSelectInputSelector)
       .removeAttr('data-select2-id')
       .removeClass('select2-hidden-accessible')
       .show(); // make sure native select is visible before re-init
