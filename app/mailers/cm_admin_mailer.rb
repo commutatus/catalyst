@@ -12,7 +12,7 @@ class CmAdminMailer < ApplicationMailer
     @template = template
     @button_text = button_text
     @button_link = button_link
-    @button_background_color = button_background_color.presence || '#6D0094'
+    @button_background_color = button_background_color.presence || '#0D6EFD'
 
     file_attachments.each do |attachment|
       attachment = attachment.with_indifferent_access
