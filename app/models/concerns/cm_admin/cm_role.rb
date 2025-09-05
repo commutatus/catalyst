@@ -20,51 +20,8 @@ module CmAdmin::CmRole
         custom_action name: 'create_role_permission', route_type: 'member', verb: 'post', path: ':id/create_role_permission',
                       display_type: :route do
           @role = CmRole.find(params[:id])
-
-          updates = []
-          params[:role_permission].except(:submit).each do |model_name, action_arr|
-            action_names = action_arr.select { |k, v| k if v.key?('is_checked') }.keys
-            action_names << 'create' if action_names.include?('new')
-            action_names << 'update' if action_names.include?('edit')
-
-            # bulk delete all unchecked permissions.
-            # The callbacks don't get triggered, but that's ok since we explicitly add the appropriate hidden permissions.
-            @role.cm_permissions.where(ar_model_name: model_name).where.not(action_name: action_names).delete_all
-
-            action_arr.each do |action_name, selected_option|
-              if selected_option.has_key?('is_checked')
-                updates << {
-                  action_name: action_name,
-                  ar_model_name: model_name,
-                  cm_role_id: @role.id,
-                  scope_name: selected_option['scope_name']
-                }
-
-                # explicitly add hidden permissions
-                if action_name == 'new'
-                  updates << {
-                    action_name: 'create',
-                    ar_model_name: model_name,
-                    cm_role_id: @role.id,
-                    scope_name: selected_option['scope_name']
-                  }
-                elsif action_name == 'edit'
-                  updates << {
-                    action_name: 'update',
-                    ar_model_name: model_name,
-                    cm_role_id: @role.id,
-                    scope_name: selected_option['scope_name']
-                  }
-                end
-
-              end
-            end
-
-          end
-
-          # bulk update permissions, postgres needs a unique index to use upsert_all
-          CmPermission.upsert_all(updates, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true)
-
+          permission_params = params[:role_permission].except(:submit)
+          @role.update_permissions(permission_params)
           @role
         end
 
@@ -76,7 +33,6 @@ module CmAdmin::CmRole
             field :updated_at, field_type: :date, format: '%d %b, %Y'
           end
         end
-
         tab :permissions, 'permissions', layout_type: 'cm_association_show', partial: '/cm_admin/roles/permissions'
       end
 

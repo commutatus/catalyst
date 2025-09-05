@@ -608,13 +608,12 @@ module CmAdmin
 
     def set_current_user_permission
       cm_role = Current.user.cm_role
-      if cm_role.present?
-        cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: 1.day) do
-          cm_role.cm_permissions
-        end
+      return unless cm_role.present?
 
-        CmCurrent.user_permissions = cm_permissions || []
+      cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: 1.day) do
+        cm_role.cm_permissions
       end
+      CmCurrent.user_permissions = cm_permissions || []
     end
 
     def attachment_fields(model_object)

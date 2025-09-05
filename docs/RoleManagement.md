@@ -23,16 +23,6 @@ This Rake task generates a default migration.
 
 **Note:** Ensure that you have the `paper_trail` gem installed before running the command.
 
-### Adding Unique Index for Bulk Permission Updates
-
-For improved performance with bulk permission updates, add a unique composite index:
-
-```bash
-rails g cm_admin:add_unique_index_to_permissions
-```
-
-This creates a migration that adds a unique index on `(ar_model_name, action_name, cm_role_id)` to enable efficient `upsert_all` operations for permission management.
-
 ### Creating Role Column on User Table
 
 To create a role column in the user table, execute:
