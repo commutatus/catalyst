@@ -61,12 +61,12 @@
           = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
             span
               i.fa.fa-edit
-            | Edit
+            | #{I18n.t('Edit', default: 'Edit')}
         - if destroy_action
           = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
             span
               i.fa-regular.fa-trash-can
-            | Delete
+            | #{I18n.t('Delete', default: 'Delete')}
       
       .custom-action-dropdown
         button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
@@ -78,13 +78,13 @@
             li
               = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
                 i.fa.fa-edit.me-2
-                | Edit
+                | #{I18n.t('Edit', default: 'Edit')}
           - destroy_action = available_actions(@model, @ar_object, 'destroy')
           - if destroy_action
             li
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
-                | Delete
+                | #{I18n.t('Delete', default: 'Delete')}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?

@@ -13,7 +13,7 @@
               input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
         - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
-            th = column.header
+            th = I18n.t(column.header, default: column.header)
         th data-field-type='action-cell-th'
     tbody.cm-table__body
       - @associated_ar_object.data.each do |ar_object|

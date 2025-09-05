@@ -28,7 +28,7 @@ module CmAdmin
                   content_tag(:span, class: 'menu-icon') do
                     concat tag.i class: model.icon_name.to_s
                   end +
-                    model.model_name.titleize.pluralize
+                    I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -39,7 +39,7 @@ module CmAdmin
                       concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
-                        model.model_name.titleize.pluralize
+                        I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
                       end
                   end
                 end
@@ -60,13 +60,14 @@ module CmAdmin
           current_path = get_route(main_item[:path]).present? && request.params.dig(:tab_id) == (recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_") ? 'selected-item' : ''
 
           if navigation_type == 'sidebar'
+            name = main_item[:display_name] || @policy_model&.formatted_name.pluralize
             content_tag(:a, path) do
               content_tag(:div, class: "menu-item #{current_path}") do
                 content_tag(:span, class: 'menu-icon') { tag.i(class: main_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
                 content_tag(:span, 
-                (main_item[:display_name] || @policy_model&.formatted_name.pluralize),
+                I18n.t(name, default: name),
                 { class: 'menu-name', 
-                  title: (main_item[:display_name] || @policy_model&.formatted_name.pluralize) }) + content_tag(:span) +
+                  title: I18n.t(name, default: name) }) + content_tag(:span) +
                   (main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe)
               end +
                 generate_sub_menu(main_item)

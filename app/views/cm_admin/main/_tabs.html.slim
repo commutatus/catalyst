@@ -8,7 +8,7 @@ ul.tabs
           - nav_item_action_name = nav_item.action_name.present? ? nav_item.action_name : 'show'
           - unless via_xhr
             = link_to(cm_admin.send("cm_#{nav_item_action_name}_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
-              span = tab_display_name(nav_item.nav_item_name)
+              span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
               - if nav_item.action_name.present? && nav_item.show_count
                 - association_name = tab_custom_action&.child_records
                 - if association_name.present? && @ar_object.respond_to?(association_name)
