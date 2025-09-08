@@ -60,6 +60,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
+
           p = field_label
         end
       end

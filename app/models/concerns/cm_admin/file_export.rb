@@ -25,9 +25,6 @@ module CmAdmin
                  collection: [['Queued', 'queued'], ['In Progress', 'in_progress'], ['Success', 'success'], ['Failed', 'failed']],
                  placeholder: 'Status'
           filter :created_at, :date, placeholder: 'Exported At', display_name: 'Exported At'
-          filter :exported_by_id, :single_select,
-                 collection: ::User.all.map { |user| [user.full_name, user.id] },
-                 placeholder: 'Exported By', display_name: 'Exported By'
 
           column :id
           column :associated_model_name, header: 'Table Name', field_type: :enum

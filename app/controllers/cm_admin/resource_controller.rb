@@ -203,7 +203,7 @@ module CmAdmin
           default_success_message = if execution_mode == :bulk
                                       "Your #{action_name} was processed successfully"
                                     else
-                                      "#{successful.size} rows were processed successfully"
+                                      "#{successful_records.size} rows were processed successfully"
                                     end
           flash[:custom_action_success] = render_alert_flash(
             header: "#{action_name} was successful",
