@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: add missing require for open-uri in CmAdminMailer (#946)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+
 ## v5.4.53 (2025-09-04)
 
 
