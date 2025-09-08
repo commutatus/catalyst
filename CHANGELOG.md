@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.54 (2025-09-08)
+
+
 ### fix: datetime field format handling and parse string values (#944)
 
 
@@ -19,7 +22,6 @@
 **Merged:** 2025-09-08
 
 ---
-
 
 ## v5.4.53 (2025-09-04)
 
