@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: datetime field format handling and parse string values (#944)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+
 ### fix: add missing require for open-uri in CmAdminMailer (#946)
 
 
