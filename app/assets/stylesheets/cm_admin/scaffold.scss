@@ -1,23 +1,5 @@
 @import "helpers/index.scss";
 
-.nested-field-wrapper {
-  max-width: max-content;
-  @media screen and (max-width: 1024px) {
-    width: 100%;
-    overflow-y: auto;
-  }
-  label {
-    font-size: $t4-text;
-    margin-bottom: 16px;
-  }
-  .nested-fields {
-    margin-bottom: 16px;
-    td {
-      vertical-align: middle;
-    }
-  }
-}
-
 .ink-light-clr {
   color: $ink-lighter-clr;
 }

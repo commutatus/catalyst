@@ -448,3 +448,18 @@ document.addEventListener("turbo:load", () => {
   });
 })
 });
+
+// Nested Table Toggle functionality
+$(document).on("click", '[data-toggle="nested-form-view"]', function (e) {
+  e.preventDefault();
+  const $btn = $(this);
+  const viewType = $btn.data("view");
+  const $container = $btn.closest(".nested-form-container");
+
+  $btn.addClass("active").siblings().removeClass("active");
+  $container.find("[data-view-type]").each(function () {
+    const $element = $(this);
+    const elementViewType = $element.data("view-type");
+    $element.toggleClass("hidden", elementViewType !== viewType);
+  });
+});
