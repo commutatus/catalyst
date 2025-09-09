@@ -1,3 +1,5 @@
+require 'open-uri'
+
 class CmAdminMailer < ApplicationMailer
   include EnvironmentHelper
 
@@ -15,7 +17,7 @@ class CmAdminMailer < ApplicationMailer
     file_attachments.each do |attachment|
       attachment = attachment.with_indifferent_access
       attachments[attachment[:filename]] = if attachment.key?(:url_path)
-                                             URI.open(attachment[:url_path]).read
+                                             URI.parse(attachment[:url_path]).open.read
                                            else
                                              Base64.decode64(attachment[:file_content])
                                            end
