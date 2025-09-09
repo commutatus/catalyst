@@ -27,6 +27,9 @@
       }
       li {
         font-size: $t4-text;
+        a {
+          background-color: transparent !important;
+        }
       }
       li > [class^="btn"],
       li > form > [class^="btn"] {

@@ -396,11 +396,7 @@ $(document).on(
     const formInner = document.querySelector(`[data-target="${targetName}"]`);
     
     if (formInner) {
-      if (this.checked) {
-        $(formInner).removeClass('hidden');
-      } else {
-        $(formInner).addClass('hidden');
-      }
+      $(formInner).toggleClass('hidden');
     }
   }
 );
