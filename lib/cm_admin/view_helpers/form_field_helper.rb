@@ -193,12 +193,17 @@ module CmAdmin
       end
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+        value = if value.present? && value.instance_of?(String)
+                  DateTime.parse(value)
+                else
+                  value
+                end
         form_obj.text_field cm_field.field_name,
                             merge_wrapper_options(
                               {
                                 class: "field-control #{additional_class}",
                                 disabled: cm_field.disabled.call(form_obj.object),
-                                value:,
+                                value: value&.strftime("%d-%m-%Y %H:%M"),
                                 placeholder: cm_field.placeholder,
                                 autocomplete: 'off',
                                 data: { behaviour: 'date-time', cm_id: cm_field.field_name, cm_required: cm_field.is_required }

@@ -26,49 +26,53 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
-  document.querySelectorAll("[data-behaviour='date-only']").forEach(function(el) {
-    flatpickr(el, {
-      altInput: true,
-      altInputClass: "field-control",
-      dateFormat: 'd-m-Y',
-      altFormat: window.cmAdminConfig.displayDateFormat,
-      allowInput: !el.hasAttribute("readonly"),
-      onOpen: function (selectedDates, dateStr, instance) {
-        $(instance.altInput).prop('readonly', true);
-      },
-      onClose: function (selectedDates, dateStr, instance) {
-        $(instance.altInput).prop('readonly', false);
-        $(instance.altInput).trigger("blur");
-      }
+  document
+    .querySelectorAll("[data-behaviour='date-only']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        altInput: true,
+        altInputClass: "field-control",
+        dateFormat: "d-m-Y",
+        altFormat: window.cmAdminConfig.displayDateFormat,
+        allowInput: !el.hasAttribute("readonly"),
+        onOpen: function (selectedDates, dateStr, instance) {
+          $(instance.altInput).prop("readonly", true);
+        },
+        onClose: function (selectedDates, dateStr, instance) {
+          $(instance.altInput).prop("readonly", false);
+          $(instance.altInput).trigger("blur");
+        },
+      });
     });
-  });
-  document.querySelectorAll("[data-behaviour='date-time']").forEach(function(el) {
-    flatpickr(el, {
-      enableTime: true,
-      altInput: true,
-      altInputClass: "field-control",
-      dateFormat: 'd-m-Y H:i',
-      altFormat: window.cmAdminConfig.displayDateTimeFormat,
-      allowInput: !el.hasAttribute("readonly"),
-      onOpen: function (selectedDates, dateStr, instance) {
-        $(instance.altInput).prop('readonly', true);
-      },
-      onClose: function (selectedDates, dateStr, instance) {
-        $(instance.altInput).prop('readonly', false);
-        $(instance.altInput).trigger("blur");
-      }
+  document
+    .querySelectorAll("[data-behaviour='date-time']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        enableTime: true,
+        altInput: true,
+        altInputClass: "field-control",
+        dateFormat: "d-m-Y H:i",
+        altFormat: window.cmAdminConfig.displayDateTimeFormat,
+        allowInput: !el.hasAttribute("readonly"),
+        onOpen: function (selectedDates, dateStr, instance) {
+          $(instance.altInput).prop("readonly", true);
+        },
+        onClose: function (selectedDates, dateStr, instance) {
+          $(instance.altInput).prop("readonly", false);
+          $(instance.altInput).trigger("blur");
+        },
+      });
     });
-  });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range",
   });
   $(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple")
+      closeOnSelect: !$(this).prop("multiple"),
     });
   });
-  
+
   LocalTime.start();
 
   setup_select_2_ajax();
@@ -96,7 +100,9 @@ document.addEventListener("turbo:load", function () {
               $(el)
                 .find(".hidden-position")
                 .val(index + 1);
-              $(el).find("[data-cm-id='cm_serial_no']").val(index + 1);
+              $(el)
+                .find("[data-cm-id='cm_serial_no']")
+                .val(index + 1);
             });
         },
       });
@@ -107,7 +113,7 @@ document.addEventListener("turbo:load", function () {
     Sortable.create(el[0], {
       handle: ".dragger",
       animation: 150,
-      filter: '.fixed',
+      filter: ".fixed",
       onStart: function () {
         this.el.classList.add("no-hover");
       },
@@ -116,7 +122,7 @@ document.addEventListener("turbo:load", function () {
           this.el.classList.remove("no-hover");
         }, 100);
       },
-      ghostClass: 'ghost-class',
+      ghostClass: "ghost-class",
       onMove: function (evt) {
         // Prevent placing anything above the fixed item
         const dragged = evt.dragged;
@@ -125,12 +131,12 @@ document.addEventListener("turbo:load", function () {
 
         // If the target position is before the first element
         const isTryingToPlaceBeforeFirst = list.children[0] === related;
-        const isDraggedNotFixed = !dragged.classList.contains('fixed');
+        const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      }
+      },
     });
   }
 });
@@ -369,22 +375,27 @@ document.addEventListener("turbo:load", () => {
   const telInputs = document.querySelectorAll("[type=tel]");
   if (!telInputs) return;
   telInputs.forEach((input) => {
-  intlTelInput(input, {
-    formatAsYouType: false,
-    formatOnDisplay: false,
-    strictMode: true,
-    validationNumberTypes: $(input).data("validation-number-types") || ["MOBILE"],
-    geoIpLookup: callback => {
-      fetch("https://ipapi.co/json")
-        .then(res => res.json())
-        .then(data => callback(data.country_code))
-        .catch(() => callback("us"));
-    },
-    loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
-    initialCountry: $(input).data("initial-country") || "auto",
-    separateDialCode: $(input).data("separate-dial-code") || false,
-    onlyCountries: $(input).data("only-countries") || [],
-    excludeCountries: $(input).data("exclude-countries") || [],
+    intlTelInput(input, {
+      formatAsYouType: false,
+      formatOnDisplay: false,
+      strictMode: true,
+      validationNumberTypes: $(input).data("validation-number-types") || [
+        "MOBILE",
+      ],
+      geoIpLookup: (callback) => {
+        fetch("https://ipapi.co/json")
+          .then((res) => res.json())
+          .then((data) => callback(data.country_code))
+          .catch(() => callback("us"));
+      },
+      loadUtils: () =>
+        import(
+          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
+        ),
+      initialCountry: $(input).data("initial-country") || "auto",
+      separateDialCode: $(input).data("separate-dial-code") || false,
+      onlyCountries: $(input).data("only-countries") || [],
+      excludeCountries: $(input).data("exclude-countries") || [],
+    });
   });
-})
 });
