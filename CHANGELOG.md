@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.4.55 (2025-09-10)
+
+
 ### Duplicate row Item issue fix. (#940)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-10
 
 ---
-
 
 ## v5.4.54 (2025-09-08)
 
