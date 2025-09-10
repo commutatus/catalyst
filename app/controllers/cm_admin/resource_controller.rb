@@ -22,7 +22,6 @@ module CmAdmin
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
-      # resource_identifier
       respond_to do |format|
         if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
           if request.xhr?
