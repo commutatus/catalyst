@@ -8,11 +8,11 @@
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
     - elsif @current_action.kanban_attr.key?(:column_name).present?
-      .btn-group[role="group" aria-label="Card Toggle"]
-        a.btn.btn-ghost data-behaviour="table-view"
+      .view-modes-group
+        .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
           i.fa.fa-table
-        a.btn.btn-ghost data-behaviour="kanban-view"
-          i.fa.fa-table-cells
+        .btn.btn-ghost data-behaviour="kanban-view" class="#{params[:view_type] == 'kanban' ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == 'kanban' ? 'true' : 'false'}"
+          i.fa.fa-grid
 
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple

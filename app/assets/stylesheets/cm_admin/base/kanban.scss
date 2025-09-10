@@ -8,6 +8,7 @@
   .kanban-list {
     min-width: 240px;
     max-width: 240px;
+    height: fit-content;
     background: var(--grey-lighter, #f3f4f6);
     padding: 8px;
     &__header {
@@ -26,6 +27,15 @@
   }
   .item-card {
     margin-bottom: 8px;
+  }
+}
+
+.view-modes-group {
+  @extend .btn-group;
+  padding: 1px;
+  border: 1px solid var(--bs-border-color);
+  .active-view-mode {
+    background-color: var(--bs-border-color) !important;
   }
 }
 

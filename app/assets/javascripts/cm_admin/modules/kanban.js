@@ -14,10 +14,12 @@ $(document).on("turbo:load", function () {
   });
 
   function loadMoreKanbanRecords(element) {
-    var query_string = window.location.search;
-
-    var currentPage = element.data("page") || 1;
-    var nextPage = currentPage + 1;
+    let query_string = window.location.search;
+    let currentPage = 1;
+    if (element.length) {
+      currentPage = currentPage = element[0].dataset.page;
+    }
+    let nextPage = parseInt(currentPage) + 1;
 
     const modelUrl = element.data("model-url");
 
@@ -34,7 +36,7 @@ $(document).on("turbo:load", function () {
       },
       success: function (data) {
         apply_response_to_board(data.table.data);
-        element.data("page", nextPage);
+        element.attr("data-page", nextPage);
         if (data.table.paging.next_page == false) {
           element.attr("data-fetched-all-records", "true");
         }

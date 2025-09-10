@@ -16,7 +16,8 @@
       | Sort
   .dropdown-menu.sort-menu
     div.sort-menu__top
-      = select_tag 'sort_column', options_for_select([['Select Column', '']] + model.sort_columns.map { |column| [column[:display_name], column[:column], { data: {sort_datatype: column[:sort_datatype]} }] }, selected: sort_column), { class: 'form-select form-select-sm', data: { behaviour: 'sort-column' } }
+      - select_options = options_for_select([['Select Column', '']] + model.sort_columns.map { |column| [column[:display_name], column[:column], { data: { sort_datatype: column[:sort_datatype], display_name: column[:display_name] } }] }, selected: sort_column)
+      = select_tag 'sort_column', select_options, { class: 'form-select form-select-sm', data: { behaviour: 'sort-column' } }
       .div.btn-group role="group"
         input.btn-check type="radio" name="sort_direction" id="asc" value="asc" autocomplete="off" data-behaviour="sort-direction" checked=(sort_direction.blank? ? true : (sort_direction == 'asc' ? true : nil))
         label.btn.btn-outline-dark.btn-sm for="asc" Ascending
