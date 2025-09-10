@@ -12,33 +12,39 @@ module CmAdmin
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       # Based on the params the filter and pagination object to be set
-      authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
+      end
+
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
+
       assign_user_cm_index_preferences(@model.name) if @model.present?
+
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
+
       respond_to do |format|
         if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
           if request.xhr?
             format.json { render json: @ar_object }
           else
-            format.html { render '/cm_admin/main/' + action_name }
+            format.html { render "/cm_admin/main/#{action_name}" }
           end
         elsif params[:view_type] == 'card' || @current_action.view_type == :card
           if request.xhr?
             format.html { render partial: "/cm_admin/#{@model.name.underscore}/card" }
           else
-            format.html { render '/cm_admin/main/' + action_name }
+            format.html { render "/cm_admin/main/#{action_name}" }
           end
         elsif request.xhr?
           format.html { render partial: '/cm_admin/main/table' }
         else
-          format.html { render '/cm_admin/main/' + action_name }
+          format.html { render "/cm_admin/main/#{action_name}" }
         end
       end
     end
@@ -132,32 +138,52 @@ module CmAdmin
 
     def cm_index_preference
       if params.dig(:cm_index_preference, :associated_ar_model_name).present?
-        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name).presence, associated_ar_model_name: params[:cm_index_preference][:ar_model_name]).first_or_initialize
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id,
+                                                      ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name).presence,
+                                                      associated_ar_model_name: params[:cm_index_preference][:ar_model_name]).first_or_initialize
       else
-        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params[:cm_index_preference][:ar_model_name], associated_ar_model_name: nil).first_or_initialize
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id,
+                                                      ar_model_name: params[:cm_index_preference][:ar_model_name],
+                                                      associated_ar_model_name: nil).first_or_initialize
       end
-      cm_index_preference.visible_columns = params[:cm_index_preference][:visible_columns] if params.dig(:cm_index_preference, :visible_columns).present?
-      cm_index_preference.hidden_columns = params[:cm_index_preference][:hidden_columns] if params.dig(:cm_index_preference, :hidden_columns).present?
-      cm_index_preference.hidden_columns = cm_index_preference.hidden_columns - cm_index_preference.visible_columns if cm_index_preference.hidden_columns.present? && cm_index_preference.visible_columns.present?
-      cm_index_preference.records_per_page = params[:cm_index_preference][:per_page].to_i if params.dig(:cm_index_preference, :per_page).present?
+      if params.dig(:cm_index_preference, :visible_columns).present?
+        cm_index_preference.visible_columns = params[:cm_index_preference][:visible_columns]
+      end
+      if params.dig(:cm_index_preference, :hidden_columns).present?
+        cm_index_preference.hidden_columns = params[:cm_index_preference][:hidden_columns]
+      end
+      if cm_index_preference.hidden_columns.present? && cm_index_preference.visible_columns.present?
+        cm_index_preference.hidden_columns = cm_index_preference.hidden_columns - cm_index_preference.visible_columns
+      end
+      if params.dig(:cm_index_preference, :per_page).present?
+        cm_index_preference.records_per_page = params[:cm_index_preference][:per_page].to_i
+      end
       respond_to do |format|
         if cm_index_preference.save!
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), notice: 'Your preferences have been saved!' }
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+                          notice: 'Your preferences have been saved!'
+          end
         else
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), alert: 'Your preferences is not saved.' }
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+                          alert: 'Your preferences is not saved.'
+          end
         end
       end
     end
 
     def assign_user_cm_index_preferences(ar_model_name)
       if @associated_model.present?
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name, associated_ar_model_name: @associated_model.name)
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name,
+                                                         associated_ar_model_name: @associated_model.name)
         @available_fields = @model.available_fields[@action.name.to_sym]
       else
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name, associated_ar_model_name: nil)
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name,
+                                                         associated_ar_model_name: nil)
         @available_fields = @model.available_fields[:index]
       end
-      if @cm_index_preference.present? && (@cm_index_preference.visible_columns.present? || @cm_index_preference.hidden_columns.present?)
+      if @cm_index_preference&.visible_columns.present? || @cm_index_preference&.hidden_columns.present?
         # Find all field names from available_fields
         available_field_names = @available_fields.map { |field| field.field_name.to_s }
 
