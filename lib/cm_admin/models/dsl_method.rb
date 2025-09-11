@@ -243,6 +243,8 @@ module CmAdmin
 
         return if terminate
 
+        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
+
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
@@ -542,10 +544,26 @@ module CmAdmin
         @available_actions << @update_action
       end
 
+      def generate_filter_for_columns(field_name, add_to_filter: true)
+        return unless add_to_filter
+
+        return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
+
+        if ar_model.defined_enums.key?(field_name.to_s)
+          options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }
+          filter(field_name, :multi_select, collection: options)
+        elsif ar_model.columns_hash[field_name.to_s]&.type == :boolean
+          filter(field_name, :single_select, collection: [['Yes', true], ['No', false]])
+        elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
+          filter(field_name, :date)
+        end
+      end
+
       def form
         unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
           raise 'Form block can be used only with custom action or bulk action'
         end
+
         @available_fields[@current_action.name.to_sym] ||= []
         yield
 
