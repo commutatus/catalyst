@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.0 (2025-09-11)
+
+
 ### feat: Permissions page UI improvements. (#941)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-11
 
 ---
-
 
 ## v5.4.55 (2025-09-10)
 
