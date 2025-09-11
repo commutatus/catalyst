@@ -243,7 +243,7 @@ module CmAdmin
 
         return if terminate
 
-        generate_filter_for_columns(field_name, skip_auto_filter: options[:skip_auto_filter])
+        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
 
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
@@ -544,8 +544,8 @@ module CmAdmin
         @available_actions << @update_action
       end
 
-      def generate_filter_for_columns(field_name, skip_auto_filter: false)
-        return if skip_auto_filter
+      def generate_filter_for_columns(field_name, add_to_filter: true)
+        return unless add_to_filter
 
         return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
 
