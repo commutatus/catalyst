@@ -36,7 +36,9 @@
           - grouped_custom_actions = custom_actions.filter{ |act| check_custom_action_policy_and_display_if?(act, 'index', current_model) && act.display_if.call(ar_object) }.group_by(&:group_name)
           - grouped_custom_actions.each do |group_name, actions|
             - if group_name.present?
-              li.dropdown-header #{group_name}
+              li.dropdown-header
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
             - actions.each do |custom_action|
               - case custom_action.display_type
               - when :button

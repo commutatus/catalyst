@@ -141,7 +141,7 @@ module CmAdmin
       # Create a new tab on show page.
       #
       # @param tab_name [String] or [Symbol] the name of tab
-      # @param custom_action [String] the name of custom action
+      # @param action_name [String] the name of action
       # @param associated_model [String] the name of associated model
       # @param layout_type [String] the layout type of tab, +cm_association_index+, +cm_association_show+
       # @param layout [String] the layout of tab
@@ -154,18 +154,19 @@ module CmAdmin
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
-      def tab(tab_name, custom_action, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
+      def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
                                        display_if: nil, show_count: true, view_type: nil, &block)
-        if custom_action.to_s == ''
+        action_name = action_name.to_s.gsub(' ', '').underscore
+        if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
         else
-          action = CmAdmin::Models::Action.new(name: custom_action.to_s, verb: :get, path: ":id/#{custom_action}",
+          action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :custom, display_type: :page, model_name: name, view_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, custom_action, display_if, show_count, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
         end
         yield if block
       end
@@ -242,6 +243,8 @@ module CmAdmin
 
         return if terminate
 
+        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
+
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
@@ -258,6 +261,22 @@ module CmAdmin
         field_names.each do |field_name|
           column field_name
         end
+      end
+
+      # Create a new group for actions
+      # @param name [String] the name of group
+      # @param icon_name [String] the icon name of group, follow font-awesome icon name
+      # @param icon_style [String] the icon style of group, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
+      # @example Creating a group
+      #  group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
+      #    custom_action 'Edit', verb: 'get', display_type: :button, icon_name: 'fa fa-edit', icon_style: 'color: #000000' do
+      #      @posts = Post.all
+      #    end
+      #  end
+      def action_group(name, icon_name: 'fa fa-list', icon_style: nil)
+        @current_group = { name:, icon_name:, icon_style: }
+        yield
+        @current_group = nil
       end
 
       # Create a new custom action for model
@@ -326,8 +345,26 @@ module CmAdmin
           success_message:, error_message:, &block
         )
 
+        if @current_group
+          @action.group_name = @current_group[:name]
+          @action.group_icon_name = @current_group[:icon_name]
+          @action.group_icon_style = @current_group[:icon_style]
+        end
+
         if %i[form_page form_modal].include?(display_type)
-          handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
+          @current_action = @action
+          @available_actions << @action
+
+          define_singleton_method(:on_submit) do |&code_block|
+            if display_type == :form_modal
+              @action.code_block = code_block
+            else
+              @action.verb = :get
+              generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &code_block)
+            end
+          end
+
+          yield
         else
           @available_actions << @action
         end
@@ -376,7 +413,7 @@ module CmAdmin
         if display_type == :form_modal
           @action = bulk_action
           @current_action = @action
-          @current_action.verb = 'get'
+          @current_action.verb = :post
           @available_actions << @action
           define_singleton_method(:on_submit) do |&code_block|
             @action.code_block = code_block
@@ -401,7 +438,8 @@ module CmAdmin
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
-      def filter(db_column_name, filter_type, options = {})
+      def filter(db_column_name, filter_type = nil, options = {})
+        filter_type = default_filter_type(db_column_name, filter_type)
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
@@ -510,19 +548,7 @@ module CmAdmin
 
       private
 
-      def handle_form_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message)
-        @current_action = @action
-        @current_action.verb = 'get'
-        @available_actions << @action
-
-        define_singleton_method(:on_submit) do |&code_block|
-          generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &code_block)
-        end
-
-        yield
-      end
-
-      def generate_update_action(name, path, redirect_to, route_type, page_title, page_description, success_message, error_message, &block)
+      def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &block)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -530,27 +556,47 @@ module CmAdmin
           path:,
           redirect_to:,
           route_type:,
-          verb: :post,
+          verb: verb.presence || :post,
           success_message:,
           error_message:,
           action_type: :custom,
           parent: name,
-          page_title:,
-          page_description:,
           &block
         )
 
         @available_actions << @update_action
       end
 
+      def generate_filter_for_columns(field_name, add_to_filter: true)
+        return unless add_to_filter
+
+        return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
+
+        if ar_model.defined_enums.key?(field_name.to_s)
+          options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }
+          filter(field_name, :multi_select, collection: options)
+        elsif ar_model.columns_hash[field_name.to_s]&.type == :boolean
+          filter(field_name, :single_select, collection: [['Yes', true], ['No', false]])
+        elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
+          filter(field_name, :date)
+        end
+      end
+
       def form
         unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
           raise 'Form block can be used only with custom action or bulk action'
         end
+
         @available_fields[@current_action.name.to_sym] ||= []
         yield
 
         @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
+      end
+
+      def default_filter_type(db_column_name, filter_type)
+        return :multi_select if filter_type.blank? && ar_model&.defined_enums&.keys&.include?(db_column_name.to_s)
+
+        filter_type
       end
     end
   end

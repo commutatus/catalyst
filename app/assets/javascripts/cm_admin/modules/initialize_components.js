@@ -55,8 +55,5 @@ export function initializeComponents(select2Parent = null) {
       dropdownParent: $(this).parent(),
     });
   });
-  var headerElemHeight = $(".page-top-bar").height() + 64;
-  var calculatedHeight = "calc(100vh - " + headerElemHeight + "px" + ")";
-  $(".table-wrapper").css("maxHeight", calculatedHeight);
   LocalTime.start();
 }
