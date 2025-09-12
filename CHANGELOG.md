@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Redirect as link with custom action (#915)
+
+
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-12
+
+---
+
+
 ### feat:PRO-10200:  add icon support for custom action groups (#910)
 
 
