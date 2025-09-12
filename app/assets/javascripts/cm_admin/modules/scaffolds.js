@@ -150,81 +150,6 @@ $(document).on(
   }
 );
 
-$(document).on("click", '[data-section="clone-row-item"]', function (e) {
-  e.stopPropagation();
-  const element = $(this).closest(".nested-fields");
-  const table_name = $(this).data("table-name");
-  const nested_warapper = $(this).closest(".nested-field-wrapper");
-  element.find("select.select2-hidden-accessible").each(function () {
-    if ($(this).data("select2")) {
-      $(this).select2("destroy");
-    }
-  });
-  const cloned_el = element.clone();
-  const newId = new Date().getTime();
-  const nameRegex = new RegExp(
-    `(\\[${table_name}_attributes\\])\\[\\d+\\]`,
-    "g"
-  );
-  const idRegex = new RegExp(`(${table_name}_attributes_)(\\d+)`, "g");
-
-  nested_warapper
-    .find("[data-association-insertion-template]")
-    .each(function () {
-      const template = $(this).data("association-insertion-template");
-      let newTemplate = template
-        .replace(nameRegex, `[$1][${newId}]`)
-        .replaceAll("[[", "[")
-        .replaceAll("]]", "]");
-      newTemplate = newTemplate.replace(
-        idRegex,
-        `${table_name}_attributes_${newId}`
-      );
-      $(this).attr("data-association-insertion-template", newTemplate);
-    });
-  cloned_el.find("input, select, textarea").each(function () {
-    const $el = $(this);
-
-    // Replace name
-    const name = $el.attr("name");
-    if (name && nameRegex.test(name)) {
-      const newName = name
-        .replace(nameRegex, `[$1][${newId}]`)
-        .replaceAll("[[", "[")
-        .replaceAll("]]", "]");
-      $el.attr("name", newName);
-      if ($el.is('input[type="hidden"]')) {
-        $el.val("");
-      }
-    }
-
-    // Replace id
-    const id = $el.attr("id");
-    if (id && idRegex.test(id)) {
-      const newIdAttr = id.replace(idRegex, `${table_name}_${newId}`);
-      $el.attr("id", newIdAttr);
-    }
-  });
-  if ($(this).data("display-type") === "table") {
-    $(this).closest('[data-section="nested-form-body"]').append(cloned_el);
-  } else {
-    $(this)
-      .closest('[data-section="nested-form-body"]')
-      .find(".links")
-      .before(cloned_el);
-  }
-  // Re-initialize Select2
-  $(this)
-    .closest('[data-section="nested-form-body"]')
-    .find(".select-2")
-    .each(function () {
-      $(this).select2({
-        theme: "bootstrap-5",
-        closeOnSelect: !$(this).prop("multiple"),
-      });
-    });
-});
-
 $(document).on("click", function (e) {
   var popup = $('[data-behaviour="profile-popup"]');
   if (!popup.is(e.target) && popup.has(e.target).length === 0) {
@@ -346,7 +271,7 @@ $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
   function (e) {
-    var form_check = $(this).closest(".form-check");
+    var form_check = $(this).closest(".permission-check");
     var form_field = $(this).closest(".form-field");
     if ($(this).is(":checked")) {
       form_check.find(".cm-select-tag").removeClass("hidden");
@@ -387,6 +312,36 @@ $(document).on(
     }
   }
 );
+
+$(document).on(
+  "change",
+  '[data-behaviour="permission-toggle"]',
+  function (e) {
+    const targetName = this.id.replace('toggle-', '');
+    const formInner = document.querySelector(`[data-target="${targetName}"]`);
+    
+    if (formInner) {
+      $(formInner).toggleClass('hidden');
+    }
+  }
+);
+
+$(document).on('input', '[data-behaviour="permission-search"]', function () {
+  const searchText = this.value.toLowerCase();
+  const wrapper = $('[data-section="permission-models-wrapper"]');
+  const items = wrapper.find('[data-section="permission-model-item"]');
+
+  items.each(function() {
+    const nameDiv = $(this).find('[data-section="permission-model-name"]');
+    const nameText = nameDiv.text().toLowerCase();
+
+    if (nameText.includes(searchText) || searchText === '') {
+      $(this).show();
+    } else {
+      $(this).hide();
+    }
+  });
+});
 
 window.addEventListener("popstate", (e) => window.location.reload());
 

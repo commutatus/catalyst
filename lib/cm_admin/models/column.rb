@@ -7,8 +7,8 @@ module CmAdmin
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
-                    :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :kanban_image,
-                    :kanban_footer
+                    :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
+                    :kanban_image, :kanban_footer, 
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -58,6 +58,7 @@ module CmAdmin
         self.field_type = :string
         self.kanban_image = false
         self.kanban_footer = false
+        self.add_to_filter = true
       end
 
       def validate_kanban_columns
