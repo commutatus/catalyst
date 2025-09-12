@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat:PRO-10200:  add icon support for custom action groups (#910)
+
+
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-12
+
+---
+
+
 ### refactor: extract select filter options logic into dedicated method and add enum support (#937)
 
 
