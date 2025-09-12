@@ -58,7 +58,7 @@ module CmAdmin
 
     # Sends an email using the CmAdmin email system
     #
-    # @param to [String] The recipient email address (required)
+    # @param to [String], [Array<String>] The recipient email address (required)
     # @param cc [String, Array<String>, nil] Carbon copy recipients
     # @param bcc [String, Array<String>, nil] Blind carbon copy recipients  
     # @param reply_to [String, nil] Reply-to email address
@@ -72,6 +72,10 @@ module CmAdmin
     # @param button_text [String, nil] Text for an action button in the email
     # @param button_link [String, nil] URL for the action button
     # @param attachments [Array<Hash>] Email attachments with filename and content
+    # @param button_background_color [String, nil] Background color for the action button
+    # @param message_id [String, nil] Custom Message-ID header
+    # @param in_reply_to [String, nil] In-Reply-To header for threading
+    # @param references [String, nil] References header for threading
     #
     # @example Basic email
     #   CmAdmin.send_email(
@@ -92,10 +96,10 @@ module CmAdmin
     # @return [void]
     def send_email(
       to:,
+      subject:,
       cc: nil,
       bcc: nil,
       reply_to: nil,
-      subject:,
       body: nil,
       from: nil,
       from_name: nil,
@@ -104,6 +108,11 @@ module CmAdmin
       partial_locals: {},
       button_text: nil,
       button_link: nil,
+      button_background_color: nil,
+      message_id: nil,
+      in_reply_to: nil,
+      references: nil,
+      delivery_method_options: {},
       attachments: []
     )
       SendCmAdminEmailJob.perform_later(
@@ -120,7 +129,12 @@ module CmAdmin
         partial_locals: partial_locals,
         button_text: button_text,
         button_link: button_link,
-        attachments: attachments
+        attachments: attachments,
+        button_background_color: button_background_color,
+        message_id: message_id,
+        in_reply_to: in_reply_to,
+        references: references,
+        delivery_method_options: delivery_method_options
       )
     end
   end

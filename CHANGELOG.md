@@ -1,6 +1,62 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add auto filter generation for columns with skip option (#935)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-11
+
+---
+
+
+## v5.5.0 (2025-09-11)
+
+
+### feat: Permissions page UI improvements. (#941)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-09-11
+
+---
+
+## v5.4.55 (2025-09-10)
+
+
+### Duplicate row Item issue fix. (#940)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-10
+
+---
+
+## v5.4.54 (2025-09-08)
+
+
+### fix: datetime field format handling and parse string values (#944)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+
+### fix: add missing require for open-uri in CmAdminMailer (#946)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
 ## v5.4.53 (2025-09-04)
 
 

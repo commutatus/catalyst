@@ -7,7 +7,7 @@ module CmAdmin
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
-                    :display_if, :association_name, :association_type, :viewable, :link_text, :export_method
+                    :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -44,6 +44,7 @@ module CmAdmin
         self.viewable = true
         self.tag_class = {}
         self.field_type = :string
+        self.add_to_filter = true
       end
 
       class << self
