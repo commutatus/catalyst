@@ -17,10 +17,11 @@ class CmRole < ApplicationRecord
       end
     end
 
-    created, updated, deleted = [], [], []
+    created = []
+    updated = []
+    deleted = []
     permission_params.each do |model_name, action_arr|
       action_arr.each do |action_name, selected_option|
-
         checked = selected_option.has_key?('is_checked')
         scope_name = selected_option['scope_name']
 
@@ -33,7 +34,6 @@ class CmRole < ApplicationRecord
         elsif saved[model_name][action_name] != scope_name && checked
           updated << { ar_model_name: model_name, action_name:, scope_name: }
         end
-
       end
     end
 
@@ -46,9 +46,9 @@ class CmRole < ApplicationRecord
     end
 
     updated.each do |permission|
-      cm_permissions.where(ar_model_name: permission[:ar_model_name], action_name: permission[:action_name]).update(scope_name: permission[:scope_name])
+      cm_permissions.where(ar_model_name: permission[:ar_model_name],
+                           action_name: permission[:action_name]).update(scope_name: permission[:scope_name])
     end
-
   end
 
   private
