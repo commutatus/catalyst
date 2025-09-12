@@ -57,7 +57,7 @@ module CmAdmin
       end
 
       def controller_action_name
-        if action_type == :custom
+        if %i[custom tab].include?(action_type)
           'cm_custom_method'
         elsif action_type == :bulk_action
           'cm_bulk_action'
@@ -73,9 +73,7 @@ module CmAdmin
       end
 
       def tab_action?
-        model = CmAdmin::Model.find_by(name: model_name)
-        tab = model&.available_tabs&.find { |tab| tab.action_name == name }
-        action_type.to_s == 'custom' && layout_type == 'cm_association_index' && tab.present?
+        action_type.to_s == 'tab'
       end
 
       class << self

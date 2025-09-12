@@ -248,7 +248,7 @@ module CmAdmin
       end
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       respond_to do |format|
-        if @action.action_type == :custom
+        if %i[custom tab].include?(@action.action_type)
           if @action.child_records
             if request.xhr?
               format.html { render partial: '/cm_admin/main/associated_table' }

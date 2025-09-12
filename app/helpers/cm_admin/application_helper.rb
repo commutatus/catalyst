@@ -125,7 +125,7 @@ module CmAdmin
         model_plural = model.model_name.titleize.pluralize
         model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
 
-        show_path = if model.current_action.action_type == :custom && model.current_action.layout_type != 'cm_association_index'
+        show_path = if %i[custom tab].include?(model.current_action.action_type) && model.current_action.layout_type != 'cm_association_index'
                       model.current_action.path
                     else
                       cm_admin.send("cm_show_#{model_name}_path", params[:id])

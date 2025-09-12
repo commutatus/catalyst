@@ -164,7 +164,7 @@ module CmAdmin
         else
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
-                                               action_type: :custom, display_type: :page, model_name: name, view_type:,
+                                               action_type: :tab, display_type: :page, model_name: name, view_type:,
                                                associated_model_name:)
           @available_actions << action
           @current_action = action
