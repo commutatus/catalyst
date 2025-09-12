@@ -2,6 +2,69 @@
 .auth-wrapper {
   @include flex($justify: center, $align: center);
   height: 100dvh;
+
+  //Background Image Layout
+  &.background-image-layout {
+    background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2074&q=80');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1;
+    }
+    
+    .auth-card {
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  //Split Screen Layout
+  &.split-screen-layout {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    @media screen and (max-width: 768px) {
+      grid-template-columns: auto;
+    }
+
+    .auth-image-side {
+      background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2074&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      position: relative;
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1));
+      }
+      
+      @media screen and (max-width: 768px) {
+        display: none;
+      }
+    }
+    
+    .auth-content-side {
+      @include flex($justify: center, $align: center);
+    }
+  }
+
   .auth-card {
     width: 500px;
     margin: 0 auto;
@@ -15,6 +78,7 @@
 
     &__header {
       text-align: center;
+      margin-bottom: 24px;
       .header-logo {
         width: 20%;
         margin-bottom: 16px;
@@ -32,8 +96,15 @@
     }
 
     &__form-body {
+      .success-alert {
+        .notice {
+          @extend .alert-success;
+        }
+      }
+      .alert {
+        margin-bottom: 24px;
+      }
       .form-field-wrapper {
-        margin-top: 50px;
         .field-control {
           @extend .form-control;
         }
@@ -130,7 +201,7 @@
       box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       &__left {
         word-break: break-all;
-        p  {
+        p {
           margin: 0;
           line-height: 22px;
         }

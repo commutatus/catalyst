@@ -27,7 +27,7 @@ module Users
         flash[:success] = 'Success'
         redirect_to session[:user_return_to].presence || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
-        flash[:alert] = 'Invalid OTP'
+        flash[:alert] = 'The OTP seems invalid. Please try again or request a new OTP.'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
       end
     end

@@ -429,3 +429,13 @@ document.addEventListener("turbo:load", () => {
     });
   });
 });
+
+// Auth Layout Toggle - Change this keyword to switch layouts
+document.addEventListener("turbo:load", () => {
+  const authLayout = "background-image-layout"; // Change to "backgroundlayout" or "splitscreen"
+  const authWrapper = document.getElementById("authWrapper");
+  if (authWrapper) {
+    authWrapper.classList.remove("background-image-layout", "split-screen-layout");
+    authWrapper.classList.add(authLayout);
+  }
+});
