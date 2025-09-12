@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.1 (2025-09-12)
+
+
 ### feat: add auto filter generation for columns with skip option (#935)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-11
 
 ---
-
 
 ## v5.5.0 (2025-09-11)
 
