@@ -243,6 +243,8 @@ module CmAdmin
 
         return if terminate
 
+        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
+
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
@@ -414,7 +416,8 @@ module CmAdmin
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
-      def filter(db_column_name, filter_type, options = {})
+      def filter(db_column_name, filter_type = nil, options = {})
+        filter_type = default_filter_type(db_column_name, filter_type)
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
       end
 
@@ -542,14 +545,36 @@ module CmAdmin
         @available_actions << @update_action
       end
 
+      def generate_filter_for_columns(field_name, add_to_filter: true)
+        return unless add_to_filter
+
+        return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
+
+        if ar_model.defined_enums.key?(field_name.to_s)
+          options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }
+          filter(field_name, :multi_select, collection: options)
+        elsif ar_model.columns_hash[field_name.to_s]&.type == :boolean
+          filter(field_name, :single_select, collection: [['Yes', true], ['No', false]])
+        elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
+          filter(field_name, :date)
+        end
+      end
+
       def form
         unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
           raise 'Form block can be used only with custom action or bulk action'
         end
+
         @available_fields[@current_action.name.to_sym] ||= []
         yield
 
         @current_action = CmAdmin::Models::Action.find_by(self, name: @current_action.parent)
+      end
+
+      def default_filter_type(db_column_name, filter_type)
+        return :multi_select if filter_type.blank? && ar_model&.defined_enums&.keys&.include?(db_column_name.to_s)
+
+        filter_type
       end
     end
   end

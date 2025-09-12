@@ -140,19 +140,11 @@ module CmAdmin
       def add_single_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
-        select_options = if filter.helper_method
-                           send(filter.helper_method)
-                         elsif filter.collection
-                           filter.collection
-                         else
-                           []
-                         end
-        if empty_option_allowed?(filter) && !select_options.frozen?
-          select_options.unshift(['(Empty)', 'cm_empty'])
-          select_options.uniq!
-        end
+
+        select_options = get_select_filter_options(filter)
+
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          selected_value_text = if value && select_options[0].class == Array
+          selected_value_text = if value && select_options[0].instance_of?(Array)
                                   select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
                                 else
                                   value
@@ -188,18 +180,9 @@ module CmAdmin
       def add_multi_select_filter(filter)
         value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
         is_active = value || filter.active_by_default
-        select_options = if filter.helper_method
-                           send(filter.helper_method)
-                         elsif filter.collection
-                           filter.collection
-                         else
-                           []
-                         end
-        if empty_option_allowed?(filter) && !select_options.frozen?
-          select_options.unshift(['(Empty)', 'cm_empty'])
-          select_options.uniq!
-        end
-        if value && select_options[0].class == Array
+        select_options = get_select_filter_options(filter)
+
+        if value && select_options[0].instance_of?(Array)
           value_mapped_text = []
           select_options.each do |array|
             value_mapped_text << array[0] if value.include?(array[1].to_s)
@@ -252,6 +235,29 @@ module CmAdmin
           end)
         end)
         nil
+      end
+
+      private
+
+      def get_select_filter_options(filter)
+        is_field_enum = @model&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
+
+        select_options = if filter.helper_method
+                           send(filter.helper_method)
+                         elsif filter.collection
+                           filter.collection
+                         elsif is_field_enum
+                           @model.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+                         else
+                           []
+                         end
+
+        if empty_option_allowed?(filter) && !select_options.frozen?
+          select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.uniq!
+        end
+
+        select_options
       end
     end
   end

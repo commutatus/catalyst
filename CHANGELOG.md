@@ -1,6 +1,99 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: extract select filter options logic into dedicated method and add enum support (#937)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-12
+
+---
+
+
+## v5.5.1 (2025-09-12)
+
+
+### feat: add auto filter generation for columns with skip option (#935)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-11
+
+---
+
+## v5.5.0 (2025-09-11)
+
+
+### feat: Permissions page UI improvements. (#941)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-09-11
+
+---
+
+## v5.4.55 (2025-09-10)
+
+
+### Duplicate row Item issue fix. (#940)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-10
+
+---
+
+## v5.4.54 (2025-09-08)
+
+
+### fix: datetime field format handling and parse string values (#944)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+
+### fix: add missing require for open-uri in CmAdminMailer (#946)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+## v5.4.53 (2025-09-04)
+
+
+### fix: skip exported_by_id single select, it's hardcoded User which might not be available like AIESEC (#939)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-04
+
+---
+
+## v5.4.52 (2025-09-03)
+
+
+### fix:Updated fix for unknown successful method, by replacing it with successful_records (#938)
+
+- Fixed Error with Successful method on Bulk Action
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-03
+
+---
+
+
 ### fix: PRO-11583 - upcase url and id in field labels (#934)
 
 
@@ -19,7 +112,6 @@
 **Merged:** 2025-08-29
 
 ---
-
 
 ## v5.4.51 (2025-08-29)
 
