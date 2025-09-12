@@ -17,38 +17,40 @@ class CmRole < ApplicationRecord
       end
     end
 
-    created = []
-    updated = []
-    deleted = []
+    changes = []
+    deleted = {}
     permission_params.each do |model_name, action_arr|
       action_arr.each do |action_name, selected_option|
-        checked = selected_option.has_key?('is_checked')
+        permission_selected = selected_option.has_key?('is_checked')
         scope_name = selected_option['scope_name']
 
-        next if saved[model_name].nil? && !checked
+        next if saved[model_name].nil? && !permission_selected
 
-        if saved[model_name].nil? || (saved[model_name][action_name].nil? && checked)
-          created << { ar_model_name: model_name, action_name:, scope_name: }
-        elsif saved[model_name][action_name].present? && !checked
-          deleted << { ar_model_name: model_name, action_name: }
-        elsif saved[model_name][action_name] != scope_name && checked
-          updated << { ar_model_name: model_name, action_name:, scope_name: }
+        # new model introduced or previously unselected permission or scope change and the permission is selected
+        if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
+          changes << { cm_role_id: id, ar_model_name: model_name, action_name:, scope_name: }
+          if action_name == 'new'
+            changes << { cm_role_id: id, ar_model_name: model_name, action_name: 'create', scope_name: }
+          elsif action_name == 'edit'
+            changes << { cm_role_id: id, ar_model_name: model_name, action_name: 'update', scope_name: }
+          end
+        elsif saved[model_name][action_name].present? && !permission_selected
+          deleted[model_name] ||= []
+          deleted[model_name] << action_name
+          if action_name == 'new'
+            deleted[model_name] << 'create'
+          elsif action_name == 'edit'
+            deleted[model_name] << 'update'
+          end
         end
       end
     end
 
-    deleted.each do |permission|
-      cm_permissions.where(ar_model_name: permission[:ar_model_name], action_name: permission[:action_name]).destroy_all
+    deleted.each do |model_name, action_arr|
+      cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
 
-    created.each do |permission|
-      cm_permissions.create(ar_model_name: permission[:ar_model_name], action_name: permission[:action_name], scope_name: permission[:scope_name])
-    end
-
-    updated.each do |permission|
-      cm_permissions.where(ar_model_name: permission[:ar_model_name],
-                           action_name: permission[:action_name]).update(scope_name: permission[:scope_name])
-    end
+    CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true)
   end
 
   private
