@@ -7,9 +7,10 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
+                    :partial
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
@@ -20,6 +21,7 @@ module CmAdmin
         @html_attrs = html_attrs || {}
         @display_if = display_if || ->(arg) { true }
         @current_nested_field = nil
+        @current_nested_form_layout = nil
         @nested_sections = []
         @parent_section = nil
         @partial = partial || nil
@@ -39,7 +41,9 @@ module CmAdmin
       end
 
       def form_field(field_name, options = {}, arg = nil)
-        if @current_nested_field
+        if @current_nested_form_layout
+          @current_nested_form_layout.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+        elsif @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
           @section_fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
@@ -59,7 +63,7 @@ module CmAdmin
               disabled: ->(_obj) { true },
               label: 'Sl No.',
               placeholder: 'Sl No.',
-              header_html_attrs: { 'data-cm-header': 'cm_serial_no' },
+              header_html_attrs: { 'data-cm-header': 'cm_serial_no' }
             }
           )
         end
@@ -69,6 +73,12 @@ module CmAdmin
           @nested_table_fields << nested_field
         end
         @current_nested_field = nested_field
+        yield
+      end
+
+      def nested_form_layout(layout_type, &block)
+        @current_nested_form_layout = CmAdmin::Models::NestedFormLayout.new(layout_type, &block)
+        @current_nested_field.nested_form_layouts << @current_nested_form_layout
         yield
       end
 
