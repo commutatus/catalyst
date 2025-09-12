@@ -210,17 +210,17 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
 
       it "shows image when attached" do
         # Attach an image
-        demo_form.image.attach(
-          io: File.open(Rails.root.join("spec", "fixtures", "test_image.jpg")),
-          filename: "test_image.jpg",
-          content_type: "image/jpeg",
-        ) if File.exist?(Rails.root.join("spec", "fixtures", "test_image.jpg"))
+        if File.exist?(Rails.root.join("spec", "fixtures", "test_image.jpg"))
+          demo_form.image.attach(
+            io: File.open(Rails.root.join("spec", "fixtures", "test_image.jpg")),
+            filename: "test_image.jpg",
+            content_type: "image/jpeg"
+          )
+        end
 
         visit "/cm_admin/demo_forms/#{demo_form.id}"
 
-        if demo_form.image.attached?
-          expect(page).to have_css("img")
-        end
+        expect(page).to have_css("img") if demo_form.image.attached?
       end
     end
 
