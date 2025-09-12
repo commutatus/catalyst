@@ -10,6 +10,7 @@ module CmAdmin
                     :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
+      VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
@@ -24,6 +25,10 @@ module CmAdmin
         set_default_values
         attributes.each do |key, value|
           send("#{key}=", value)
+        end
+        unless VALID_DISPLAY_TYPES.include?(display_type.to_sym)
+          raise ArgumentError,
+                "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{display_type} for #{name}"
         end
         send('code_block=', block) if block_given?
       end
@@ -40,7 +45,6 @@ module CmAdmin
         self.icon_style = nil
         self.verb = :get
         self.route_type = nil
-        self.display_type = nil
         self.view_type = :table
         self.eager_load_associations = []
         self.kanban_attr = {}
