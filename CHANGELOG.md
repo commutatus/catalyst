@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: extract select filter options logic into dedicated method and add enum support (#937)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-12
+
+---
+
+
 ## v5.5.1 (2025-09-12)
 
 
