@@ -313,29 +313,25 @@ $(document).on(
   }
 );
 
-$(document).on(
-  "change",
-  '[data-behaviour="permission-toggle"]',
-  function (e) {
-    const targetName = this.id.replace('toggle-', '');
-    const formInner = document.querySelector(`[data-target="${targetName}"]`);
-    
-    if (formInner) {
-      $(formInner).toggleClass('hidden');
-    }
-  }
-);
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+  const targetName = this.id.replace("toggle-", "");
+  const formInner = document.querySelector(`[data-target="${targetName}"]`);
 
-$(document).on('input', '[data-behaviour="permission-search"]', function () {
+  if (formInner) {
+    $(formInner).toggleClass("hidden");
+  }
+});
+
+$(document).on("input", '[data-behaviour="permission-search"]', function () {
   const searchText = this.value.toLowerCase();
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
 
-  items.each(function() {
+  items.each(function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 
-    if (nameText.includes(searchText) || searchText === '') {
+    if (nameText.includes(searchText) || searchText === "") {
       $(this).show();
     } else {
       $(this).hide();
@@ -431,13 +427,18 @@ document.addEventListener("turbo:load", () => {
 });
 
 document.addEventListener("turbo:load", () => {
-  $(document).on("click", "[data-behaviour='kanban-view']", function () {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("view_type");
-    url.searchParams.delete("page");
-    url.searchParams.set("view_type", "kanban");
-    Turbo.visit(url.toString());
-  });
+  $(document).on(
+    "click",
+    "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+    function () {
+      const url = new URL(window.location.href);
+      const view_type = $(this).data("behaviour").split("-")[0];
+      url.searchParams.delete("view_type");
+      if (view_type === "kanban") url.searchParams.delete("page");
+      url.searchParams.set("view_type", view_type);
+      Turbo.visit(url.toString());
+    }
+  );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);

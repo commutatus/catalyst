@@ -9,9 +9,9 @@
     - footer_columns = []
     - @selected_columns.each do |column|
       - if column.display_if.call(Current.user) && column.viewable
-        - if column.kanban_image
+        - if column.card_image
           - image_column = column
-        - elsif column.kanban_footer
+        - elsif column.card_footer
           - footer_columns << column
         - else
           - body_columns << column
@@ -23,7 +23,7 @@
         - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
           h6.card-title
             - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-            = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object, view_type: 'kanban')
+            = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
         - else
           .card-subtitle
             = show_field_value(ar_object, column)

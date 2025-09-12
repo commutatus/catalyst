@@ -34,6 +34,10 @@
     flex: 1;
     padding-left: 24px;
     overflow: auto;
+    &.index-page {
+      max-width: fit-content;
+    }
+    z-index: 0;
   }
 
   .table-top {
@@ -44,10 +48,17 @@
     padding: 21px 24px 21px 0;
     background-color: transparent;
     flex-shrink: 0;
+    &.frame {
+      justify-content: flex-end;
+    }
     &__total-count {
       @include font($size: $t4-text, $color: $ink-lighter-clr);
       line-height: 22px;
       margin: 0;
+      &.index-page {
+        position: absolute;
+        margin-top: -40px;
+      }
     }
     &__column-action {
       display: inline-flex;
@@ -67,6 +78,7 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    max-height: calc(100dvh - 270px);
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
@@ -78,8 +90,8 @@
       thead {
         position: sticky;
         top: 0;
-        z-index: 4;
         background-color: $white;
+        z-index: 1;
         th {
           text-transform: uppercase;
           font-size: 12px;
@@ -89,7 +101,6 @@
         th:nth-child(1) {
           position: sticky;
           left: 0;
-          z-index: 2;
           background-color: $white;
         }
       }
@@ -118,7 +129,6 @@
         td:nth-child(1) {
           position: sticky;
           left: 0;
-          z-index: 2;
           background-color: $white;
         }
       }
@@ -149,13 +159,11 @@
         th:nth-child(1) {
           position: sticky;
           left: 0;
-          z-index: 2;
           background-color: $white;
         }
         th:nth-child(2) {
           position: sticky;
           left: 32px;
-          z-index: 2;
           background-color: $white;
         }
       }
@@ -163,13 +171,11 @@
         td:nth-child(1) {
           position: sticky;
           left: 0;
-          z-index: 2;
           background-color: $white;
         }
         td:nth-child(2) {
           position: sticky;
           left: 32px;
-          z-index: 2;
           background-color: $white;
         }
       }
@@ -190,7 +196,6 @@
     left: 0;
     border: 1px solid $grey-lighter-clr;
     box-shadow: 0px 1px 0px 0px rgba(148, 151, 155, 0.3) inset;
-    z-index: 2;
     @media screen and (max-width: 991px) {
       flex-direction: column;
       gap: 8px;

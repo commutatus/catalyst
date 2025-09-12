@@ -22,7 +22,7 @@
                   i.fa.fa-edit
                 | Edit
             - else
-              = link_to path do
+              = link_to path, data: { turbo_frame: "_top" } do
                 .popup-option.text-primary
                   span
                     i.fa.fa-edit

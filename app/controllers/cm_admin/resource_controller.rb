@@ -23,29 +23,32 @@ module CmAdmin
 
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
-      @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
-                     kanban_filter_by(params, records, @model.filter_params(params))
+      @ar_object = if params[:view_type] == 'kanban'
+                     kanban_filter_by(params, records, @model.filter_params(params), is_turbo_stream: request.format.turbo_stream?)
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
 
       respond_to do |format|
-        if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
-          if request.xhr?
-            format.json { render json: @ar_object }
+        if params[:view_type] == 'kanban'
+          if turbo_frame_request?
+            format.html { render partial: '/cm_admin/main/kanban' }
+          else
+            format.turbo_stream { render "/cm_admin/main/#{action_name}" }
+            format.html { render "/cm_admin/main/#{action_name}" }
+          end
+        elsif params[:view_type] == 'card'
+          if turbo_frame_request?
+            format.html { render partial: '/cm_admin/main/card' }
           else
             format.html { render "/cm_admin/main/#{action_name}" }
           end
-        elsif params[:view_type] == 'card' || @current_action.view_type == :card
-          if request.xhr?
-            format.html { render partial: "/cm_admin/#{@model.name.underscore}/card" }
-          else
-            format.html { render "/cm_admin/main/#{action_name}" }
-          end
-        elsif request.xhr?
-          format.html { render partial: '/cm_admin/main/table' }
         else
-          format.html { render "/cm_admin/main/#{action_name}" }
+          if turbo_frame_request?
+            format.html { render partial: '/cm_admin/main/table' }
+          else
+            format.html { render "/cm_admin/main/#{action_name}" }
+          end
         end
       end
     end
@@ -547,7 +550,7 @@ module CmAdmin
       end
     end
 
-    def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
+    def kanban_filter_by(params, records, filter_params = {}, _sort_params = {}, is_turbo_stream: false)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       sort_column = if params[:sort_column].present?
@@ -592,7 +595,12 @@ module CmAdmin
         next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
         _, records = pagy(final_data.send(column), items: per_page.to_i)
-        filtered_result.data[column] = render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records, column_name: column }
+        filtered_result.data[column] = if is_turbo_stream
+                                         records
+                                       else
+                                         render_to_string partial: 'cm_admin/main/kanban_card', locals: { ar_collection: records,
+                                                                                                          column_name: column }
+                                       end
       end
       filtered_result
     end
