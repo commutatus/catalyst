@@ -36,7 +36,6 @@ module CmAdmin
 
   class Error < StandardError; end
 
-
   class << self
     def configure
       # instance_eval(&block)
