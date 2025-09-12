@@ -46,10 +46,9 @@
 
           .custom-action-dropdown.show-custom-action-dropdown
             button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-              / TODO: Make this icon dynamic and we can pass project specific icon
-              / span 
-              /   i.fa.fa-bars.bolder
-              span #{group_name}
+              li.dropdown-header 
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
             ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
                 li
@@ -88,7 +87,9 @@
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
-              li.dropdown-header #{group_name}
+              li.dropdown-header 
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
             - actions.each do |action|
               li
                 = custom_action_items(action, 'show')

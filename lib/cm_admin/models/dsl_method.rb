@@ -263,6 +263,22 @@ module CmAdmin
         end
       end
 
+      # Create a new group for actions
+      # @param name [String] the name of group
+      # @param icon_name [String] the icon name of group, follow font-awesome icon name
+      # @param icon_style [String] the icon style of group, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
+      # @example Creating a group
+      #  group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
+      #    custom_action 'Edit', verb: 'get', display_type: :button, icon_name: 'fa fa-edit', icon_style: 'color: #000000' do
+      #      @posts = Post.all
+      #    end
+      #  end
+      def action_group(name, icon_name: 'fa fa-list', icon_style: nil)
+        @current_group = { name:, icon_name:, icon_style: }
+        yield
+        @current_group = nil
+      end
+
       # Create a new custom action for model
       # @param name [String] the name of action
       # @param page_title [String] the title of page
@@ -328,6 +344,12 @@ module CmAdmin
           model_name: self.name, url_params:, group_name:,
           success_message:, error_message:, &block
         )
+
+        if @current_group
+          @action.group_name = @current_group[:name]
+          @action.group_icon_name = @current_group[:icon_name]
+          @action.group_icon_style = @current_group[:icon_style]
+        end
 
         if %i[form_page form_modal].include?(display_type)
           @current_action = @action
