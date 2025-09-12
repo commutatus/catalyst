@@ -44,7 +44,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       find("label[for='user_id_#{user.id}']").click
 
-      find("trix-editor[id='demo_form_content']").click.set("Your rich text content here")
+      find("trix-editor[id='demo_form_content']", visible: false).click.set("Your rich text content here")
 
       attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg')
       attach_file 'demo_form_documents', [
