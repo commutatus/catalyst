@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: gemfile lock (#952)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### fix: add fetch-depth: 0 to checkout action for complete git history (#951)
 
 
