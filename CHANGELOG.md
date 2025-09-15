@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### ci: remove rebase flag from git pull in gem release workflow (#955)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ## v5.5.3 (2025-09-15)
 
 
