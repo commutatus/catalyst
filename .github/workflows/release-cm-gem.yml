@@ -63,6 +63,12 @@ jobs:
       - name: Git Commit
         run: git commit -m "Add bundle files"
 
+      - name: Pull latest changes
+        run: |
+          git fetch origin main
+          git checkout main
+          git pull --rebase origin main
+
       - name: Push the new version
         run: git push origin ${{ github.ref_name }}
 
