@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: pipeline issue (#953)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### fix: gemfile lock (#952)
 
 
