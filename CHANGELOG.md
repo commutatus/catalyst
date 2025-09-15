@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: use correct model name for custom action path generation in modal form (#950)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### Redirect as link with custom action (#915)
 
 
