@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: reorder git operations to pull latest changes before bumping gem… (#954)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### fix: pipeline issue (#953)
 
 
