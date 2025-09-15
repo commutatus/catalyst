@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### tests: PRO-7449 - add test for form_field and show page (#945)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-15
+
+---
+
+
 ### ci: remove rebase flag from git pull in gem release workflow (#955)
 
 <!-- Categorize the changes made in this PR -->
