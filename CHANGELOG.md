@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: add fetch-depth: 0 to checkout action for complete git history (#951)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### fix: use correct model name for custom action path generation in modal form (#950)
 
 
