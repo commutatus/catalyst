@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.3 (2025-09-15)
+
+
 ### fix: reorder git operations to pull latest changes before bumping gem… (#954)
 
 <!-- Categorize the changes made in this PR -->
@@ -79,7 +82,6 @@
 **Merged:** 2025-09-12
 
 ---
-
 
 ## v5.5.1 (2025-09-12)
 
