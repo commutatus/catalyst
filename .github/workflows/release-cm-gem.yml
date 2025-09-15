@@ -52,7 +52,7 @@ jobs:
         run: |
           git fetch origin main
           git checkout main
-          git pull --rebase origin main
+          git pull origin main
 
       - name: Bump the gem
         run: gem bump --version ${{ github.event.inputs.bump_type }} -p
