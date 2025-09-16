@@ -3,8 +3,8 @@ import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
-    'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
-  }
+    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+  },
 });
 
 $(document).on(
@@ -113,20 +113,22 @@ function handleDrawerFormSubmission(drawerForm) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
-        const fromFieldId = $('[data-behavior="cm-drawer"]').attr(
+        const fromFieldId = $("[data-behavior='cm-drawer'").attr(
           "data-from-field-id"
         );
-        const fromField = $(`#${fromFieldId}`);
-        toastMessage(response?.message);
+        toastMessage(response?.message || "Form was successfully submitted");
         const bsToast = $('[data-behaviour="drawer-toast"]')[0];
         if (bsToast) {
           const toast = new bootstrap.Toast(bsToast);
           toast.show();
         }
-        fromField.append(
-          `<option value="${response?.data?.id}">${response?.data?.name}</option>`
-        );
-        fromField.val(response?.data?.id).change();
+        if (fromFieldId) {
+          const fromField = $(`#${fromFieldId}`);
+          fromField.append(
+            `<option value="${response?.data?.id}">${response?.data?.name}</option>`
+          );
+          fromField.val(response?.data?.id).change();
+        }
       },
       error: function (error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
@@ -251,19 +253,28 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"]').find(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      dropdownParent: $(this).parent(),
-      closeOnSelect: !$(this).prop("multiple"),
+  $('[data-section="cm-custom-action"]')
+    .find(".select-2")
+    .each(function () {
+      $(this).select2({
+        theme: "bootstrap-5",
+        dropdownParent: $(this).parent(),
+        closeOnSelect: !$(this).prop("multiple"),
+      });
     });
-  });
-  $(document).on("click", 'button[data-behavior="custom_form_submit"]', function () {
-    const form = $(this).parent().siblings('.modal-body[data-section="cm-custom-action"]').find('form')
+  $(document).on(
+    "click",
+    'button[data-behavior="custom_form_submit"]',
+    function () {
+      const form = $(this)
+        .parent()
+        .siblings('.modal-body[data-section="cm-custom-action"]')
+        .find("form");
       if (form.length) {
         form.submit();
       }
-  });
+    }
+  );
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 

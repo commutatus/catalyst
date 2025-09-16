@@ -140,7 +140,7 @@ module CmAdmin
           bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
           bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
-          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path") }
+          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
 
           bc_title = bc_id.to_s.titleize
           if bc_obj && bc_show_key.is_a?(Symbol)
@@ -150,15 +150,15 @@ module CmAdmin
               bc_id.to_s
             end
           end
-          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id) }
+          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
 
           unless bc_assoc.pluralize == model_name.pluralize
-            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id) }
+            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
           end
 
           show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
         else
-          links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") }
+          links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type]) }
         end
 
         title_text = params[:id].to_s.titleize

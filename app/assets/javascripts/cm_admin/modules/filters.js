@@ -116,6 +116,9 @@ var getFilteredData = function (
       }
     },
     success: function (data) {
+      if ($("#view_type").val() == "kanban") {
+        delete queryString["page"];
+      }
       var queryParam = jQuery.param(queryString);
       window.history.pushState("", "", url + "?" + queryParam);
       if ($("#view_type").val() == "kanban") {
@@ -126,6 +129,63 @@ var getFilteredData = function (
         $.each(data.table.column_count, function (key, value) {
           $("." + key + " .counter").html(value);
         });
+        $(".kanban-container").attr("data-fetched-all-records", false);
+        $(".kanban-container").attr("data-page", 1);
+
+        var params = getParamsAsObject(window.location.search);
+        var sortColumn = params.sort_column;
+        var sortDirection = params.sort_direction;
+        var sortButton = $('[data-behaviour="sort-button-toggle"]');
+        var iconSpan = sortButton.find('[data-behaviour="sort-column-icon"]');
+        var select = $('[data-behaviour="sort-column"]');
+        var displayName = "Sort";
+
+        if (sortColumn && select.length) {
+          var selectedOption = select.find(
+            'option[value="' + sortColumn + '"]'
+          );
+          displayName = selectedOption.data("displayName") || displayName;
+        }
+
+        if (sortButton.length) {
+          if (sortColumn) {
+            if (iconSpan.length) {
+              const iconClassMap = {
+                asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
+                desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
+                none: "fa-solid fa-arrow-down-arrow-up",
+              };
+              const removeClasses = Object.values(iconClassMap).join(" ");
+              if (sortDirection === "asc" || sortDirection === "desc") {
+                iconSpan
+                  .find("svg")
+                  .removeClass(removeClasses)
+                  .addClass(iconClassMap[sortDirection]);
+              }
+            }
+            sortButton
+              .contents()
+              .filter(function () {
+                return this.nodeType === 3;
+              })
+              .remove();
+            sortButton.append(document.createTextNode(displayName));
+          } else {
+            if (iconSpan.length) {
+              iconSpan
+                .find("svg")
+                .removeClass(`${iconClassMap["asc"]} ${iconClassMap["desc"]}`)
+                .addClass(conClassMap["none"]);
+            }
+            sortButton
+              .contents()
+              .filter(function () {
+                return this.nodeType === 3;
+              })
+              .remove();
+            sortButton.append(document.createTextNode("Sort"));
+          }
+        }
       } else {
         $(".cm-index-page__table-container").html(data);
       }

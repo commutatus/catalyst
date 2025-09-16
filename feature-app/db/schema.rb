@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -83,6 +83,20 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "cm_index_preferences", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "ar_model_name", null: false
+    t.string "associated_ar_model_name"
+    t.string "visible_columns", default: [], array: true
+    t.string "hidden_columns", default: [], array: true
+    t.integer "records_per_page", default: 20
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ar_model_name"], name: "index_cm_index_preferences_on_ar_model_name"
+    t.index ["associated_ar_model_name"], name: "index_cm_index_preferences_on_associated_ar_model_name"
+    t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_name"
     t.string "action_display_name"
@@ -143,6 +157,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
     t.datetime "updated_at", null: false
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
+  end
+
+  create_table "file_exports", force: :cascade do |t|
+    t.string "associated_model_name"
+    t.string "exported_by_type", null: false
+    t.bigint "exported_by_id", null: false
+    t.datetime "expires_at"
+    t.integer "status", default: 0
+    t.jsonb "params", default: {}
+    t.integer "associated_model_id"
+    t.string "action_name"
+    t.string "url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
   end
 
   create_table "file_imports", force: :cascade do |t|
