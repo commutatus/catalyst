@@ -8,7 +8,7 @@ module CmAdmin
       }.freeze
 
       def show_field(ar_object, field)
-        return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
+        return create_alerts([field], ar_object) if field.is_a?(CmAdmin::Models::Alert)
         return unless field.display_if.call(ar_object)
 
         content_tag(:div, class: 'card-info') do
@@ -34,10 +34,10 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def create_alerts(alerts, ar_object)
-        alerts.map do |alert|
-          create_alert(alert, ar_object)
-        end.join.html_safe
+      def create_alerts(alerts, ar_object, alert_class: nil)
+        content_tag(:div, class: "cm-alert #{alert_class}") do
+          safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
+        end
       end
 
       def create_alert(alert, ar_object)

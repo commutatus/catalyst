@@ -3,6 +3,8 @@
   .form-page__header
     == render 'cm_admin/main/top_navbar'
   .form-page__body
+    - if @alerts.present?
+        == create_alerts(@alerts, @ar_object).html_safe
     - if @ar_object.errors.present?
       .flag-alert.mb-4
         p.alert-header

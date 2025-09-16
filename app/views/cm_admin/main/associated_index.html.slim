@@ -1,7 +1,17 @@
 .cm-index-page.associated-index
   .cm-index-page__table-container
-    - if params[:view_type] == 'card' || @current_action.view_type == :card
-      == render partial: "cm_admin/main/associated_card"
-    - else
-      == render partial: 'cm_admin/main/associated_table'
-= cm_index_preference_pop_up(@model)
+    .cm-index-page__alerts
+    - if @alerts.present?
+      == create_alerts(@alerts, @ar_object, alert_class: 'me-4').html_safe    
+    - if flash[:custom_action_error].present?
+      .alert.alert-danger.me-4 role="alert"
+        = flash[:custom_action_error].html_safe
+    - if flash[:custom_action_success].present?
+      .alert.alert-success.me-4 role="alert"
+        = flash[:custom_action_success].html_safe
+    .cm-index-page__table
+      - if params[:view_type] == 'card' || @current_action.view_type == :card
+        == render partial: "cm_admin/main/associated_card"
+      - else
+        == render partial: 'cm_admin/main/associated_table'
+    = cm_index_preference_pop_up(@model)
