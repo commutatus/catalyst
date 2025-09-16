@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: column issue (#956)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
 ### refactor: update policy scope resolution for custom actions and improve associated model handling (#914)
 
 
