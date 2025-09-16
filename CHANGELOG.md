@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: update policy scope resolution for custom actions and improve associated model handling (#914)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
 ### refactor: enhance kanban view with new features. (#932)
 
 
