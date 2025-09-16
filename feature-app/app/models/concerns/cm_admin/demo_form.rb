@@ -37,7 +37,7 @@ module CmAdmin
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: '%d-%m-%Y'
-              field :last_login_at, field_type: :datetime, format: '%d-%m-%Y %H:%M:%S'
+              field :last_login_at, field_type: :datetime, format: '%d-%m-%Y %H:%M:%S,%Z'
               field :description, field_type: :text
               field :is_featured
               field :full_name, field_type: :association, association_type: 'belongs_to', association_name: 'user'
@@ -76,6 +76,7 @@ module CmAdmin
             form_field :documents, input_type: :multi_file_upload
             form_field :form_url
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
           end
         end
 
@@ -98,6 +99,7 @@ module CmAdmin
             form_field :form_url
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
             form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
+            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
           end
         end
       end

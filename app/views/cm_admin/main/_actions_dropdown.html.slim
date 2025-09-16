@@ -15,11 +15,18 @@
               - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
             - else
               - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
-            = link_to path do
-              .popup-option.text-primary
+            - if is_kanban_view
+              - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
+              .popup-option.text-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
                 span
                   i.fa.fa-edit
                 | Edit
+            - else
+              = link_to path do
+                .popup-option.text-primary
+                  span
+                    i.fa.fa-edit
+                  | Edit
           - if destroy_action.present?
             - if @associated_model
               = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do

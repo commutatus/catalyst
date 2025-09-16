@@ -1,6 +1,111 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.4 (2025-09-16)
+
+
+### fix: column issue (#956)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### refactor: update policy scope resolution for custom actions and improve associated model handling (#914)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### refactor: enhance kanban view with new features. (#932)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### tests: PRO-7449 - add test for form_field and show page (#945)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-15
+
+---
+
+
+### ci: remove rebase flag from git pull in gem release workflow (#955)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+## v5.5.3 (2025-09-15)
+
+
+### fix: reorder git operations to pull latest changes before bumping gem… (#954)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: pipeline issue (#953)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: gemfile lock (#952)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: add fetch-depth: 0 to checkout action for complete git history (#951)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: use correct model name for custom action path generation in modal form (#950)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
 ### Redirect as link with custom action (#915)
 
 
@@ -29,7 +134,6 @@
 **Merged:** 2025-09-12
 
 ---
-
 
 ## v5.5.1 (2025-09-12)
 

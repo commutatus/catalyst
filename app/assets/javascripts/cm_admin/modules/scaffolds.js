@@ -429,3 +429,19 @@ document.addEventListener("turbo:load", () => {
     });
   });
 });
+
+document.addEventListener("turbo:load", () => {
+  $(document).on("click", "[data-behaviour='kanban-view']", function () {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("view_type");
+    url.searchParams.delete("page");
+    url.searchParams.set("view_type", "kanban");
+    Turbo.visit(url.toString());
+  });
+
+  $(document).on("click", "[data-behaviour='table-view']", function () {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("view_type");
+    Turbo.visit(url.toString());
+  });
+});

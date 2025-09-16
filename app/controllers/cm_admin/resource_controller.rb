@@ -13,34 +13,39 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       @alerts = @current_action.alerts
       # Based on the params the filter and pagination object to be set
-      authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
+      end
+
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
+
       assign_user_cm_index_preferences(@model.name) if @model.present?
+
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @model.filter_params(params))
                    else
                      filter_by(params, records, filter_params: @model.filter_params(params))
                    end
-      # resource_identifier
+
       respond_to do |format|
         if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
           if request.xhr?
             format.json { render json: @ar_object }
           else
-            format.html { render '/cm_admin/main/' + action_name }
+            format.html { render "/cm_admin/main/#{action_name}" }
           end
         elsif params[:view_type] == 'card' || @current_action.view_type == :card
           if request.xhr?
             format.html { render partial: "/cm_admin/#{@model.name.underscore}/card" }
           else
-            format.html { render '/cm_admin/main/' + action_name }
+            format.html { render "/cm_admin/main/#{action_name}" }
           end
         elsif request.xhr?
           format.html { render partial: '/cm_admin/main/table' }
         else
-          format.html { render '/cm_admin/main/' + action_name }
+          format.html { render "/cm_admin/main/#{action_name}" }
         end
       end
     end
@@ -136,32 +141,52 @@ module CmAdmin
 
     def cm_index_preference
       if params.dig(:cm_index_preference, :associated_ar_model_name).present?
-        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name).presence, associated_ar_model_name: params[:cm_index_preference][:ar_model_name]).first_or_initialize
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id,
+                                                      ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name).presence,
+                                                      associated_ar_model_name: params[:cm_index_preference][:ar_model_name]).first_or_initialize
       else
-        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id, ar_model_name: params[:cm_index_preference][:ar_model_name], associated_ar_model_name: nil).first_or_initialize
+        cm_index_preference = CmIndexPreference.where(user_id: Current.user.id,
+                                                      ar_model_name: params[:cm_index_preference][:ar_model_name],
+                                                      associated_ar_model_name: nil).first_or_initialize
       end
-      cm_index_preference.visible_columns = params[:cm_index_preference][:visible_columns] if params.dig(:cm_index_preference, :visible_columns).present?
-      cm_index_preference.hidden_columns = params[:cm_index_preference][:hidden_columns] if params.dig(:cm_index_preference, :hidden_columns).present?
-      cm_index_preference.hidden_columns = cm_index_preference.hidden_columns - cm_index_preference.visible_columns if cm_index_preference.hidden_columns.present? && cm_index_preference.visible_columns.present?
-      cm_index_preference.records_per_page = params[:cm_index_preference][:per_page].to_i if params.dig(:cm_index_preference, :per_page).present?
+      if params.dig(:cm_index_preference, :visible_columns).present?
+        cm_index_preference.visible_columns = params[:cm_index_preference][:visible_columns]
+      end
+      if params.dig(:cm_index_preference, :hidden_columns).present?
+        cm_index_preference.hidden_columns = params[:cm_index_preference][:hidden_columns]
+      end
+      if cm_index_preference.hidden_columns.present? && cm_index_preference.visible_columns.present?
+        cm_index_preference.hidden_columns = cm_index_preference.hidden_columns - cm_index_preference.visible_columns
+      end
+      if params.dig(:cm_index_preference, :per_page).present?
+        cm_index_preference.records_per_page = params[:cm_index_preference][:per_page].to_i
+      end
       respond_to do |format|
         if cm_index_preference.save!
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), notice: 'Your preferences have been saved!' }
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+                          notice: 'Your preferences have been saved!'
+          end
         else
-          format.html { redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"), alert: 'Your preferences is not saved.' }
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+                          alert: 'Your preferences is not saved.'
+          end
         end
       end
     end
 
     def assign_user_cm_index_preferences(ar_model_name)
       if @associated_model.present?
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name, associated_ar_model_name: @associated_model.name)
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name,
+                                                         associated_ar_model_name: @associated_model.name)
         @available_fields = @model.available_fields[@action.name.to_sym]
       else
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name, associated_ar_model_name: nil)
+        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name,
+                                                         associated_ar_model_name: nil)
         @available_fields = @model.available_fields[:index]
       end
-      if @cm_index_preference.present? && (@cm_index_preference.visible_columns.present? || @cm_index_preference.hidden_columns.present?)
+      if @cm_index_preference&.visible_columns.present? || @cm_index_preference&.hidden_columns.present?
         # Find all field names from available_fields
         available_field_names = @available_fields.map { |field| field.field_name.to_s }
 
@@ -241,8 +266,8 @@ module CmAdmin
     end
 
     def cm_custom_method(params)
-      records = "CmAdmin::#{@model.name}Policy#{@action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @current_action = @action
+      records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
@@ -253,7 +278,7 @@ module CmAdmin
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       @alerts = @current_action.alerts
       respond_to do |format|
-        if @action.action_type == :custom
+        if %i[custom tab].include?(@action.action_type)
           if @action.child_records
             if request.xhr?
               format.html { render partial: '/cm_admin/main/associated_table' }
@@ -337,12 +362,16 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
-      if params[:action_name] == 'show'
-        @action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        scoped_model = "CmAdmin::#{@model.name}Policy::ShowScope".constantize.new(Current.user, @model.name.constantize).resolve
+      if %w[show edit].include?(params[:action_name])
+        @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
+        scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
         @ar_object = fetch_ar_object(scoped_model, params[:ar_object_id])
         @alerts = @action.alerts
-        render partial: 'layouts/drawer_show'
+        if params[:action_name] == 'show'
+          render partial: 'layouts/drawer_show'
+        else
+          render partial: 'layouts/drawer_form', locals: { drawer_title: @action.page_title }
+        end
       else
         action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
         drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
@@ -364,7 +393,7 @@ module CmAdmin
     end
 
     def resource_identifier
-      @ar_object, @associated_model, @associated_ar_object = custom_controller_action(action_name, params.permit!) if !@ar_object.present? && params[:id].present?
+      @ar_object, @associated_model, @associated_ar_object = load_custom_action_records(action_name, params.permit!) if !@ar_object.present? && params[:id].present?
       authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
       aar_model = request.url.split('/')[-2].classify.constantize if params[:aar_id]
       @associated_ar_object = fetch_ar_object(aar_model, params[:aar_id]) if params[:aar_id]
@@ -419,23 +448,27 @@ module CmAdmin
       end
     end
 
-    def custom_controller_action(action_name, params)
+    def load_custom_action_records(action_name, params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: action_name.to_s)
       return unless @current_action
 
-      scoped_model = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, @model.ar_model.name.classify.constantize).resolve
+      scoped_model = fetch_records_for_show_or_associated_action
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       return @ar_object unless @current_action.child_records
 
-      child_records = @ar_object.send(@current_action.child_records)
-      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
-      child_records = apply_scopes(child_records)
       @reflection = @model.ar_model.reflect_on_association(@current_action.child_records)
       @associated_model = if @reflection.klass.column_names.include?('type')
                             CmAdmin::Model.find_by(name: @reflection.plural_name.classify)
                           else
                             CmAdmin::Model.find_by(name: @reflection.klass.name)
                           end
+
+      child_records = @ar_object.send(@current_action.child_records)
+      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      child_records = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
+                                                                                 .new(Current.user, child_records)
+                                                                                 .resolve
+      child_records = apply_scopes(child_records)
 
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
@@ -518,19 +551,30 @@ module CmAdmin
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
-      if db_columns.include?(@current_action.sort_column)
-        @current_action.sort_column
-      else
-        'created_at'
-      end
+      sort_column = if params[:sort_column].present?
+                      params[:sort_column]
+                    else
+                      cm_model.default_sort_column
+                    end
+      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
+      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      # records = records.order("#{sort_column} #{@current_action.sort_direction}")
-      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      final_data_without_sort = records
+      final_data = if sort_column.present?
+                     sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+                   else
+                     records
+                   end
+
       filtered_result.data = {}
       filtered_result.paging = {}
       filtered_result.paging['next_page'] = true
-      group_record_count = final_data.group(params[:kanban_column_name] || @current_action.kanban_attr[:column_name]).count
+
+      group_column = params[:kanban_column_name] || @current_action.kanban_attr[:column_name]
+      group_record_count = final_data_without_sort.group(group_column).count
+
       per_page = params[:per_page] || 20
       page = params[:page] || 1
       max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
@@ -614,6 +658,16 @@ module CmAdmin
       CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
     end
 
+    def fetch_records_for_show_or_associated_action
+      if @current_action.tab_action?
+        "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
+      else
+        "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
+                                                                   .new(Current.user, @model.name.constantize)
+                                                                   .resolve
+      end
+    end
+
     def attachment_fields(model_object)
       model_object.reflect_on_all_associations.map do |reflection|
         next if reflection.options[:polymorphic]
@@ -625,6 +679,7 @@ module CmAdmin
         end
       end.compact
     end
+
     def process_nested_field_attributes(permitted_field, nested_table_field, column_names)
       nested_field_key = "#{nested_table_field.field_name}_attributes"
 
