@@ -12,7 +12,9 @@ ul.tabs
               - if nav_item.action_name.present? && nav_item.show_count
                 - association_name = tab_custom_action&.child_records
                 - if association_name.present? && @ar_object.respond_to?(association_name)
-                  - record_count = number_with_delimiter(@ar_object.send(association_name)&.count.to_i)
+                  - associated_records = @ar_object.send(association_name)
+                  - associated_records = "CmAdmin::#{@model.name}Policy#{nav_item_action_name.classify}Scope".constantize.new(Current.user, associated_records).resolve
+                  - record_count = number_with_delimiter(associated_records&.count.to_i)
                   span class="ms-2 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
   - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)

@@ -149,13 +149,14 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param view_type [Symbol] view type of page +:table+ or +:card+
       # @param show_count [Boolean] show count of records in tab, default is true
+      # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
       #
       # @example Creating a tab
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-                                       display_if: nil, show_count: true, view_type: nil, &block)
+              display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
@@ -163,7 +164,8 @@ module CmAdmin
         else
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
-                                               action_type: :custom, display_type: :page, model_name: name, view_type:)
+                                               action_type: :tab, display_type: :page, model_name: name, view_type:,
+                                               associated_model_name:)
           @available_actions << action
           @current_action = action
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
@@ -341,7 +343,8 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
+                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil },
+                        error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,

@@ -6,8 +6,9 @@ module CmAdmin
       include Actions::Blocks
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-                    :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style, :scopes, :view_type,
-                    :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path
+                    :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
+                    :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
+                    :parent_path, :associated_model_name
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -26,10 +27,13 @@ module CmAdmin
         attributes.each do |key, value|
           send("#{key}=", value)
         end
+        self.associated_model_name = child_records.to_s.classify.presence if associated_model_name.blank?
+
         unless VALID_DISPLAY_TYPES.include?(display_type.to_sym)
           raise ArgumentError,
                 "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{display_type} for #{name}"
         end
+
         send('code_block=', block) if block_given?
       end
 
@@ -59,7 +63,7 @@ module CmAdmin
       end
 
       def controller_action_name
-        if action_type == :custom
+        if %i[custom tab].include?(action_type)
           'cm_custom_method'
         elsif action_type == :bulk_action
           'cm_bulk_action'
@@ -72,6 +76,10 @@ module CmAdmin
 
       def formatted_name
         display_name || name.titleize
+      end
+
+      def tab_action?
+        action_type.to_s == 'tab'
       end
 
       class << self
