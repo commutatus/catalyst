@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: enhance kanban view with new features. (#932)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
 ### tests: PRO-7449 - add test for form_field and show page (#945)
 
 
