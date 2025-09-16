@@ -153,7 +153,8 @@ module CmAdmin
                 end.join("\n").html_safe
               end
             else
-              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50)
+              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
+                                                                                                                  width: field.width)
             end
           end
         when :association
@@ -177,31 +178,33 @@ module CmAdmin
       def attachment_with_preview(attachment, field, custom_class = nil)
         content_tag :a, href: attachment.url, target: '_blank' do
           if attachment.content_type.include?('image')
-            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height, width: field.width,
-class: "rounded #{custom_class}")
+            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height,
+                                                                                       width: field.width,
+                                                                                       class: "rounded #{custom_class}")
           else
-            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50,
-class: "rounded #{custom_class}")
+            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
+                                                                                                                width: field.width,
+                                                                                                                class: "rounded #{custom_class}")
           end
         end
       end
 
       def show_attachment_value(ar_object, field)
         return unless ar_object.send(field.field_name).attached?
-          if has_one_image_attached?(ar_object, field)
-            content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
-              ar_object.send(field.field_name).filename.to_s
-            end
-          elsif has_many_image_attached?(ar_object, field)
-            ar_object.send(field.field_name).map do |asset|
-              content_tag(:div) do
-                content_tag :a, href: asset.url, target: '_blank' do
-                  asset.filename.to_s
-                end
-              end
-            end.join("\n").html_safe
-          end
 
+        if has_one_image_attached?(ar_object, field)
+          content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
+            ar_object.send(field.field_name).filename.to_s
+          end
+        elsif has_many_image_attached?(ar_object, field)
+          ar_object.send(field.field_name).map do |asset|
+            content_tag(:div) do
+              content_tag :a, href: asset.url, target: '_blank' do
+                asset.filename.to_s
+              end
+            end
+          end.join("\n").html_safe
+        end
       end
 
       def find_field_name(field, association_name)

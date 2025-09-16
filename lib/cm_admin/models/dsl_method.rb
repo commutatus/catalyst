@@ -228,6 +228,14 @@ module CmAdmin
           raise 'Only one column can be locked in a table.'
         end
 
+        if @available_fields[@current_action.name.to_sym].select(&:kanban_image).size.positive? && options[:kanban_image]
+          raise 'Only one column can be kanban image in a card view.'
+        end
+
+        if @available_fields[@current_action.name.to_sym].select(&:kanban_footer).size >= 2 && options[:kanban_footer]
+          raise 'Only two columns can be kanban footer in a card view.'
+        end
+
         duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
         terminate = false
 
