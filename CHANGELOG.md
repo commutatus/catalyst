@@ -1,6 +1,220 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: enhance kanban view with new features. (#932)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### tests: PRO-7449 - add test for form_field and show page (#945)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-15
+
+---
+
+
+### ci: remove rebase flag from git pull in gem release workflow (#955)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+## v5.5.3 (2025-09-15)
+
+
+### fix: reorder git operations to pull latest changes before bumping gem… (#954)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: pipeline issue (#953)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: gemfile lock (#952)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: add fetch-depth: 0 to checkout action for complete git history (#951)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: use correct model name for custom action path generation in modal form (#950)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### Redirect as link with custom action (#915)
+
+
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-12
+
+---
+
+
+### feat:PRO-10200:  add icon support for custom action groups (#910)
+
+
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-12
+
+---
+
+
+### refactor: extract select filter options logic into dedicated method and add enum support (#937)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-12
+
+---
+
+## v5.5.1 (2025-09-12)
+
+
+### feat: add auto filter generation for columns with skip option (#935)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-11
+
+---
+
+## v5.5.0 (2025-09-11)
+
+
+### feat: Permissions page UI improvements. (#941)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-09-11
+
+---
+
+## v5.4.55 (2025-09-10)
+
+
+### Duplicate row Item issue fix. (#940)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-10
+
+---
+
+## v5.4.54 (2025-09-08)
+
+
+### fix: datetime field format handling and parse string values (#944)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+
+### fix: add missing require for open-uri in CmAdminMailer (#946)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-08
+
+---
+
+## v5.4.53 (2025-09-04)
+
+
+### fix: skip exported_by_id single select, it's hardcoded User which might not be available like AIESEC (#939)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-04
+
+---
+
+## v5.4.52 (2025-09-03)
+
+
+### fix:Updated fix for unknown successful method, by replacing it with successful_records (#938)
+
+- Fixed Error with Successful method on Bulk Action
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-03
+
+---
+
+
+### fix: PRO-11583 - upcase url and id in field labels (#934)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-02
+
+---
+
+
+### tests: PRO-7452 - added tests for roles and permissions (#931)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-08-29
+
+---
+
 ## v5.4.51 (2025-08-29)
 
 
