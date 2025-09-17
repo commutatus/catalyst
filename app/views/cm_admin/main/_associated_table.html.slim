@@ -1,5 +1,5 @@
 == render partial: 'cm_admin/main/actions_associated'
-== render partial: 'cm_admin/main/alerts'
+== render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"

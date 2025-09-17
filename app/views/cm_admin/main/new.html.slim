@@ -3,20 +3,5 @@
   .form-page__header
     == render 'cm_admin/main/top_navbar'
   .form-page__body
-    - if @alerts.present?
-      == create_alerts(@alerts, @ar_object, alert_class: 'mx-4').html_safe
-    - if @ar_object.errors.present?
-      .flag-alert.mb-4
-        p.alert-header
-          span
-            i.fa.fa-exclamation-triangle
-          | Attention
-        .alert-body
-          p.body-title 
-            | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
-          p.body-info
-            ul
-              - @ar_object.errors.full_messages.each do |error_message|
-                li = error_message
-
+    == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-4' }
     = generate_form(@ar_object, @model)
