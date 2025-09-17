@@ -13,24 +13,14 @@
               i.fa-regular.fa-file-export.me-1
               | Export
   .cm-index-page__table-container
-    .cm-index-page__alerts
-      - if @alerts.present?
-        == create_alerts(@alerts, @ar_object, alert_class: 'me-4').html_safe
-      - if flash[:custom_action_success].present?
-        .alert.alert-success.me-4 role="success"
-          = flash[:custom_action_success].html_safe
-      - if flash[:custom_action_error].present?
-        .alert.alert-danger.me-4 role="alert"
-          = flash[:custom_action_error].html_safe
-    .cm-index-page__table
-      - if @action.partial
-        == render @action.partial
-      - elsif params[:view_type] == 'kanban' || @current_action.view_type == :kanban
-        == render 'cm_admin/main/kanban'
-      - elsif params[:view_type] == 'card' || @current_action.view_type == :card
-        == render "cm_admin/#{@model.name.underscore}/card"
-      - elsif params[:view_type] == 'table' || @current_action.view_type == :table 
-        == render 'cm_admin/main/table'
+    - if @action.partial
+      == render @action.partial
+    - elsif params[:view_type] == 'kanban' || @current_action.view_type == :kanban
+      == render 'cm_admin/main/kanban'
+    - elsif params[:view_type] == 'card' || @current_action.view_type == :card
+      == render "cm_admin/#{@model.name.underscore}/card"
+    - elsif params[:view_type] == 'table' || @current_action.view_type == :table 
+      == render 'cm_admin/main/table'
 
     = cm_index_preference_pop_up(@model)
 

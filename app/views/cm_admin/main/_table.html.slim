@@ -19,6 +19,7 @@
     - if @model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
+== render partial: 'cm_admin/main/alerts'
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
