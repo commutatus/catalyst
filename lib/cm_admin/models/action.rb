@@ -64,7 +64,7 @@ module CmAdmin
       end
 
       def alert_box(options = {})
-        self.alerts << CmAdmin::Models::Alert.new(options)
+        alerts << CmAdmin::Models::Alert.new(options)
       end
 
       def controller_action_name
