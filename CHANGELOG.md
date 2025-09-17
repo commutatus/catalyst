@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.5 (2025-09-17)
+
+
 ### refactor: improve file export UI and error handling with better status tracking (#957)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-17
 
 ---
-
 
 ## v5.5.4 (2025-09-16)
 
