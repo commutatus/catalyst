@@ -19,7 +19,6 @@ module CmAdmin
           filter :associated_model_name, :single_select,
                  collection: ::CmAdmin.config.cm_admin_models.map { |model| [model.name.titleize, model.name] },
                  placeholder: 'Table Name', display_name: 'Table Name'
-          filter :status, :single_select, collection: ::FileExport.statuses.keys.map { |status| [status.titleize, status] }
           filter :created_at, :date, placeholder: 'Exported At', display_name: 'Exported At'
 
           column :id
