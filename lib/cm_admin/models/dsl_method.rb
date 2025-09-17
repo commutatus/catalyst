@@ -253,7 +253,8 @@ module CmAdmin
 
         return if terminate
 
-        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
+        add_to_filter = options[:add_to_filter].nil? || options[:add_to_filter]
+        generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
 
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end

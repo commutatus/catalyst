@@ -11,6 +11,7 @@ class CreateFileExports < ActiveRecord::Migration[8.0]
       t.string :url
       t.string :action_name
       t.datetime :completed_at
+      t.jsonb :error_report, default: {}
 
       t.timestamps
     end
