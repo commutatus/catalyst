@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.5.6 (2025-09-18)
+
+
 ### Fix: policy scope selection logic in permissions form (#958)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-18
 
 ---
-
 
 ## v5.5.5 (2025-09-17)
 
