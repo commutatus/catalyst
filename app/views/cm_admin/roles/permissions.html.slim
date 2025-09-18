@@ -40,7 +40,7 @@
                         - if action.tab_action?
                           - associated_model = CmAdmin::Model.find_by(name: action.associated_model_name)
                           - child_scopes = associated_model&.policy_scopes&.filter { |policy_hash| policy_hash[:scope_name] != 'all' }&.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
-                          - scopes = scopes.to_a + child_scopes.to_a
+                          - scopes = child_scopes.to_a
                         = select_tag(:policy_scope_name, options_for_select(scopes, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]", class: 'select-2', id: "policy-scope-#{model.name}-#{action.name}"})
       .form-submit-button-container
         = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_cm_permission", turbo_submits_with: 'Submitting...' }
