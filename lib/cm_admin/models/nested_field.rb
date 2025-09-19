@@ -5,7 +5,7 @@ module CmAdmin
 
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
                     :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
-                    :show_serial_numbers, :is_clonable, :nested_form_layouts
+                    :show_serial_numbers, :is_clonable
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -25,7 +25,6 @@ module CmAdmin
         self.is_positionable = ->(arg) { false }
         self.is_clonable = ->(arg) { false }
         self.show_serial_numbers = ->(arg) { false }
-        @nested_form_layouts = []
       end
     end
   end

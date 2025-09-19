@@ -1,13 +1,16 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["cmHidden", "cmVisible", "cmFilter"];
+  static targets = ["cmHidden", "cmVisible", "cmFilter", "store", "cardView", "tableView", "tableBody"];
   static values = {
     url: String,
     paramPrefix: { type: String, default: "cm_pf" }
   };
 
   connect() {
+    console.log("Fields controller connected")
+    console.log("Table target:", this.tableViewTarget)
+    console.log("Card target:", this.cardViewTarget)
     $("select.select-2, select.select-2-ajax").on("select2:select", function () {
       let event = new Event("change", { bubbles: true });
       this.dispatchEvent(event);
@@ -36,6 +39,39 @@ export default class extends Controller {
     showFields.forEach((field) => {
       this.show({ target: field });
     });
+    debugger
+    this.rows = new Map() // key -> {card, table}
+
+    this._afterInsert = (e, insertedItem) => { this.onAfterInsert(insertedItem) }
+    this._beforeRemove = (e, item) => { this.onBeforeRemove(item) }
+
+    // listen with jQuery because cocoon triggers jQuery events
+    $(this.element).on("cocoon:after-insert", this._afterInsert)
+    $(this.element).on("cocoon:before-remove", this._beforeRemove)
+
+    // Wire existing rows rendered by server
+    this.element.querySelectorAll(".nested-fields[data-row-key]").forEach(nf => {
+      const key = nf.dataset.rowKey
+      this._ensureUIRowsFor(key)
+      this._hydrateUIFromCanon(key)
+      this._wireUIInputs(key)
+    })
+
+    // Cocoon lifecycle
+    this.element.addEventListener("cocoon:after-insert", (e) => {
+      debugger
+      const nf = e.detail.insertedItem
+      const key = nf.dataset.rowKey || this._extractKeyFrom(nf)
+      this._ensureUIRowsFor(key)
+      this._hydrateUIFromCanon(key)
+      this._wireUIInputs(key)
+    })
+
+    this.element.addEventListener("cocoon:before-remove", (e) => {
+      const nf = e.detail.item
+      const key = nf.dataset.rowKey || this._extractKeyFrom(nf)
+      this._removeUIRows(key)
+    })
   }
 
   hide(event) {
@@ -101,12 +137,12 @@ export default class extends Controller {
 
   hideCmElement(element) {
     const hideClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${hideClass}`).classList.add("hidden");
+    element.closest(`.${hideClass}`)?.classList?.add("hidden");
   }
 
   showCmElement(element) {
     const showClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${showClass}`).classList.remove("hidden");
+    element.closest(`.${showClass}`)?.classList?.remove("hidden");
   }
 
   updateRequiredStatus(element, isVisible) {
@@ -268,5 +304,93 @@ export default class extends Controller {
       console.error(`Options for ${field.id} is not an array:`, options);
     }    
     $(field).trigger('change');
+  }
+
+  deleteFromUI(e) {
+    const key = e.target.closest("[data-row-key]")?.dataset.rowKey
+    if (!key) return
+    // Find the cocoon remove link inside the canonical block
+    const canon = this._canonFor(key)
+    const removeLink = canon?.querySelector(".remove_fields, [data-association] a.remove")
+    if (removeLink) removeLink.click()
+  }
+
+  // ===== helpers =====
+  _ensureUIRowsFor(key) {
+    debugger
+    if (this.rows.has(key)) return
+    const card = this._clone("#tpl-card-row")
+    const table = this._clone("#tpl-table-row")
+    card.dataset.rowKey = table.dataset.rowKey = key
+    this.cardViewTarget.appendChild(card)
+    this.tableBodyTarget.appendChild(table)
+    this.rows.set(key, { card, table })
+  }
+
+  _removeUIRows(key) {
+    const row = this.rows.get(key)
+    if (!row) return
+    row.card.remove()
+    row.table.remove()
+    this.rows.delete(key)
+  }
+
+  _hydrateUIFromCanon(key) {
+    ;["qty","length","width"].forEach(attr => {
+      const val = this._canonInput(key, attr)?.value || ""
+      this._uiInputs(key, attr).forEach(el => { el.value = val })
+    })
+  }
+
+  _wireUIInputs(key) {
+    ;["qty","length","width"].forEach(attr => {
+      this._uiInputs(key, attr).forEach(el => {
+        el.dataset.mirrorKey = `${key}::${attr}`
+        el.addEventListener("input", (e) => {
+          // write to canonical
+          const canon = this._canonInput(key, attr)
+          if (canon) canon.value = e.target.value
+          // mirror to twin field
+          this._uiInputs(key, attr).forEach(o => { if (o !== e.target) o.value = e.target.value })
+        })
+      })
+    })
+  }
+
+  _uiInputs(key, attr) {
+    return this.element.querySelectorAll(
+      `[data-row-key="${key}"] [data-mirror-key="${key}::${attr}"], ` +
+      `[data-row-key="${key}"] input[data-mirror-key=""][placeholder="${attr}"]`
+    )
+  }
+
+  _canonFor(key) {
+    return this.element.querySelector(`.nested-fields[data-row-key="${key}"]`)
+  }
+
+  _canonInput(key, attr) {
+    return this.element.querySelector(`#canon-${key}-${attr}`)
+  }
+
+  _clone(selector) {
+    const tpl = document.querySelector(selector)
+    return tpl.content.firstElementChild.cloneNode(true)
+  }
+
+  _extractKeyFrom(nf) {
+    // Fallback parser: pull the dynamic index from any input name like order[panels_attributes][TOKEN][attr]
+    const any = nf.querySelector("input[name*='[panels_attributes]']")
+    const m = any?.name.match(/\[panels_attributes]\[([^\]]+)]/)
+    return m ? m[1] : crypto.randomUUID()
+  }
+
+  onAfterInsert(insertedItem) {
+    // insertedItem is the .nested-fields element cocoon added
+    // ...mirror/setup your UI here...
+    debugger
+  }
+
+  onBeforeRemove(item) {
+    // ...tear down UI / mirror...
   }
 }

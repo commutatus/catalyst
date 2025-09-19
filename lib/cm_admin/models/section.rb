@@ -21,7 +21,6 @@ module CmAdmin
         @html_attrs = html_attrs || {}
         @display_if = display_if || ->(arg) { true }
         @current_nested_field = nil
-        @current_nested_form_layout = nil
         @nested_sections = []
         @parent_section = nil
         @partial = partial || nil
@@ -41,9 +40,7 @@ module CmAdmin
       end
 
       def form_field(field_name, options = {}, arg = nil)
-        if @current_nested_form_layout
-          @current_nested_form_layout.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
-        elsif @current_nested_field
+        if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
           @section_fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
@@ -73,12 +70,6 @@ module CmAdmin
           @nested_table_fields << nested_field
         end
         @current_nested_field = nested_field
-        yield
-      end
-
-      def nested_form_layout(layout_type, &block)
-        @current_nested_form_layout = CmAdmin::Models::NestedFormLayout.new(layout_type, &block)
-        @current_nested_field.nested_form_layouts << @current_nested_form_layout
         yield
       end
 

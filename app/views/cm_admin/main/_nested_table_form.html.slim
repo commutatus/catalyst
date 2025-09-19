@@ -1,53 +1,46 @@
 - assoc_name = nested_table_field.field_name
 - table_name = f.object._reflections.with_indifferent_access[assoc_name].name
-- if nested_table_field.nested_form_layouts.present?
-  .nested-form-container
-    .toggle-btns-section
-      .btn-group.toggle-btn-group[role="group" aria-label="Nested Form Toggle"]
-        a.btn.btn-ghost.active data-view="table" data-toggle="nested-form-view"
-          i.fa.fa-table
-        a.btn.btn-ghost data-view="grid" data-toggle="nested-form-view"
-          i.fa.fa-table-cells
-    - nested_table_field.nested_form_layouts.each do |nested_form_layout|
-      - if nested_form_layout.layout_type == :table
-        .nested-field-wrapper data-table-name=assoc_name data-model-name=assoc_name.to_s.classify data-view-type="table"
-          / label.field-label = nested_table_field.label.to_s.titleize
-          - uniq_no = Random.rand(10000)
-          - colspan_count = 1
-          .nested-form-table-wrapper
-            table.nested-form-table
-              thead
-                tr
-                  - if nested_table_field.is_positionable.call(f.object)
-                    - colspan_count +=1
-                  - if nested_table_field.is_deletable.call(f.object)
-                    - colspan_count +=1
-                  - if nested_table_field.is_clonable.call(f.object)
-                    - colspan_count +=1
-                  - nested_form_layout.fields.each_with_index do |field, index|
-                    - if index.zero?
-                      th data-field-type="#{field.input_type}" *field.header_html_attrs data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
-                        = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
-                    - else
-                      th data-field-type="#{field.input_type}" *field.header_html_attrs
-                        = field.label.to_s
-              tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
-                = f.fields_for table_name do |record|
-                  - if record.object.persisted? || @ar_object.errors.present?
-                    = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field, nested_form_layout: nested_form_layout, table_name: table_name }
-          - if f.object._reflections.with_indifferent_access[assoc_name.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(f.object)
-            .nested-table-footer
-              = link_to_add_association "#{nested_table_field.submit_text}", f, table_name, partial: '/cm_admin/main/nested_fields', render_options:  {locals: { assoc_name: assoc_name, nested_table_field: nested_table_field, nested_form_layout: nested_form_layout, table_name: table_name }}, data: { association_insertion_node: ".insert-cocoon-position-#{uniq_no}", association_insertion_method: 'append' }, class: 'btn-primary'
-      - else
-        .nested-field-wrapper.grid-view-wrapper.hidden data-table-name=assoc_name data-model-name=assoc_name.to_s.classify data-view-type="grid"
-          .grid-view
-            = f.fields_for table_name do |record|
-              - if record.object.persisted? || @ar_object.errors.present?
-                = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field, nested_form_layout: nested_form_layout, table_name: table_name }
-          - if f.object._reflections.with_indifferent_access[assoc_name.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(f.object)
-            .nested-table-footer
-              = link_to_add_association "#{nested_table_field.submit_text}", f, table_name, partial: '/cm_admin/main/nested_fields', render_options:  {locals: { assoc_name: assoc_name, nested_table_field: nested_table_field, nested_form_layout: nested_form_layout, table_name: table_name }}, data: { association_insertion_node: ".grid-view", association_insertion_method: 'append' }, class: 'btn-primary'
-    
+- if nested_table_field.display_type == :table_with_grid
+  div data-controller="fields"
+    .hidden
+      template#tpl-card-row
+        .card-row data-row-key=""
+          | Qty:    input type="number" data-mirror-key=""
+          | Length: input type="text"   data-mirror-key=""
+          | Width:  input type="text"   data-mirror-key=""
+          button type="button" data-action="mirrorrows#deleteFromUI" Delete
+
+      template#tpl-table-row
+        tr.table-row data-row-key=""
+          td input type="number" data-mirror-key=""
+          td input type="text"   data-mirror-key=""
+          td input type="text"   data-mirror-key=""
+          td button type="button" data-action="mirrorrows#deleteFromUI" Delete
+    .nested-field-wrapper.grid-view-wrapper data-table-name=assoc_name data-model-name=assoc_name.to_s.classify data-view-type="grid" data-mirrorrows-target="store" id="canon-store"
+      .grid-view
+        = f.fields_for table_name do |record|
+          - if record.object.persisted? || @ar_object.errors.present?
+            = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field, table_name: table_name }
+      - if f.object._reflections.with_indifferent_access[assoc_name.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(f.object)
+        .nested-table-footer
+          = link_to_add_association "#{nested_table_field.submit_text}", f, table_name, partial: '/cm_admin/main/nested_fields', render_options:  {locals: { assoc_name: assoc_name, nested_table_field: nested_table_field, table_name: table_name }}, data: { association_insertion_node: ".grid-view", association_insertion_method: 'append' }, class: 'btn-primary'
+    .mb-3
+      button[type="button" data-action="mirrorrows#toggle"]
+        | Toggle View
+
+    div[data-fields-target="cardView"]
+    div[data-fields-target="tableView" hidden=""]
+      table
+        thead
+          tr
+            th
+              | Qty
+            th
+              | Length
+            th
+              | Width
+            th
+        tbody[data-mirrorrows-target="tableBody"]
 - elsif nested_table_field.display_type == :table
   .nested-field-wrapper data-table-name=assoc_name data-model-name=assoc_name.to_s.classify
     / label.field-label = nested_table_field.label.to_s.titleize
