@@ -52,7 +52,7 @@ module CmAdmin
           link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', target: '_blank'
         when :page, :form_page
           path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
-          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: :get, target: '_blank'
+          link_to I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)), path, class: 'btn-secondary ms-2', method: :get, target: '_blank'
         end
       end
 
@@ -81,7 +81,7 @@ module CmAdmin
                 tag.i class: custom_action.icon_name
               end
             end)
-            concat content_tag(:span, custom_action_title(custom_action))
+            concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
           end
         end
       end
@@ -95,7 +95,7 @@ module CmAdmin
               tag.i class: custom_action.icon_name
             end
           end)
-          concat content_tag(:span, custom_action_title(custom_action))
+          concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
         end
       end
 
@@ -126,7 +126,7 @@ module CmAdmin
                               end
 
           next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
-
+          
           case bulk_action.display_type
           when :button
             bulk_action_button(bulk_action)
@@ -149,7 +149,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, custom_action_title(bulk_action)))
+            concat(content_tag(:span, I18n.t(custom_action_title(bulk_action), default: custom_action_title(bulk_action))))
           end
         end)
       end
@@ -164,7 +164,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, bulk_action.display_name))
+            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
           end
         end)
       end
@@ -179,7 +179,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, bulk_action.display_name))
+            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
           end
         end)
       end

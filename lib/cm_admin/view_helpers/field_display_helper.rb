@@ -60,8 +60,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-
-          p = field_label
+          I18n.t(field_label, default: field_label)
         end
       end
 

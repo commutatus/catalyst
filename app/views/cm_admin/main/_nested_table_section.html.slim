@@ -10,7 +10,8 @@
             - nested_field.fields.each do |field|
               th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
                 - if field.label
-                  = field.label || field.field_name.to_s.titleize
+                  - field_label = field.label || field.field_name.to_s.titleize 
+                  = I18n.t(field_label, default: field_label)
         tbody
           - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
             - associated_records.each do |record|

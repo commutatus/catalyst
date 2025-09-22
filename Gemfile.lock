@@ -6,6 +6,7 @@ PATH
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
+      i18n-active_record (~> 1.4.0)
       importmap-rails
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
@@ -134,6 +135,8 @@ GEM
     htmlentities (4.3.4)
     i18n (1.14.6)
       concurrent-ruby (~> 1.0)
+    i18n-active_record (1.4.0)
+      i18n (>= 0.5.0)
     ice_nine (0.11.2)
     importmap-rails (2.0.3)
       actionpack (>= 6.0.0)

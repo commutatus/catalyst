@@ -89,7 +89,7 @@ module CmAdmin
 
       def create_row_inside_section(resource, form_obj, rows)
         rows.each do |row|
-          concat(content_tag(:div, class: 'row') do
+          concat(content_tag(:div, class: 'row', **row.html_attrs) do
             row.row_fields.each do |field|
               if field.is_a?(CmAdmin::Models::Section)
                 concat set_nested_section_form_fields(resource, form_obj, Array(field))
