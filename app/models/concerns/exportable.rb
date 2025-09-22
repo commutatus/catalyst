@@ -9,7 +9,7 @@ module Exportable
     filename = file_path&.split('/')&.last
     export_file.attach(io: File.open(file_path), filename:)
   rescue StandardError => e
-    failed!
+    mark_failed(e.message)
     raise e
   end
 
@@ -47,17 +47,6 @@ module Exportable
 
   def exportable_columns(klass, action_name: :index)
     klass.available_fields[action_name].select(&:exportable)
-  end
-
-  def download_link_for_attachment(record)
-    return unless record.export_file.attached?
-
-    link_to(record.export_file.url, download: true) do
-      safe_join([
-                  'Download ',
-                  content_tag(:i, nil, class: 'fa-solid fa-arrow-down-to-line')
-                ])
-    end
   end
 
   class_methods do

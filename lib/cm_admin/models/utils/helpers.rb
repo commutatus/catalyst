@@ -10,7 +10,7 @@ module CmAdmin
         end
 
         def default_field_name_transformations(label)
-          label.to_s.gsub(/url/i, 'URL')
+          label.to_s.gsub(/\b(id|url)\b/i, &:upcase)
         end
       end
     end

@@ -29,6 +29,8 @@ jobs:
     steps:
       # Set up
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: set git config
         env:
@@ -45,6 +47,12 @@ jobs:
 
       - name: Install the gem-release
         run: gem install gem-release
+
+      - name: Pull latest changes
+        run: |
+          git fetch origin main
+          git checkout main
+          git pull origin main
 
       - name: Bump the gem
         run: gem bump --version ${{ github.event.inputs.bump_type }} -p
@@ -127,7 +135,7 @@ jobs:
             echo "skipped=true" >> $GITHUB_OUTPUT
             exit 0
           fi
-          
+
           # Set local variable to track skipping state
           SKIPPED="false"
           echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT

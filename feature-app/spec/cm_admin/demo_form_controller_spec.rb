@@ -38,7 +38,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   end
 
   describe 'POST #create' do
-    let(:demo_form_attributes) { FactoryBot.attributes_for(:demo_form) }
+    let(:demo_form_attributes) { FactoryBot.attributes_for(:demo_form, user_id: user.id) }
     let(:request_params) { merge_params(demo_form: demo_form_attributes) }
 
     before do

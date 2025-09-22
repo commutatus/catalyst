@@ -1,10 +1,12 @@
 class FileExport < ApplicationRecord
+  enum :status, %i[queued in_progress success failed]
+  enum :export_type, %i[default_export custom_export]
+
   include CmAdmin::CustomHelper
   include Exportable
   include CmAdmin::FileExport
 
-  enum :status, %i[queued in_progress success failed]
-  enum :export_type, %i[default_export custom_export]
+  store_accessor :error_report, :error_message
 
   has_one_attached :export_file
   belongs_to :exported_by, polymorphic: true
@@ -13,6 +15,8 @@ class FileExport < ApplicationRecord
   after_create :generate_export_file
 
   scope :only_current_user, -> { where(exported_by_id: ::Current.user&.id) }
+
+  delegate :url, to: :export_file, prefix: true, allow_nil: true
 
   def exported_by_name
     return unless exported_by
@@ -24,8 +28,10 @@ class FileExport < ApplicationRecord
     associated_model_name.titleize
   end
 
-  def export_file_link
-    download_link_for_attachment(self)
+  def mark_failed(error_message)
+    self.error_message = error_message
+    self.status = :failed
+    save!
   end
 
   private
