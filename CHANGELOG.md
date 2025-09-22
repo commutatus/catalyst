@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.0 (2025-09-22)
+
+
 ### Translation using I18n active record (#943)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-22
 
 ---
-
 
 ## v5.5.6 (2025-09-18)
 
