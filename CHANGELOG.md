@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Translation using I18n active record (#943)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-22
+
+---
+
+
 ## v5.5.6 (2025-09-18)
 
 
