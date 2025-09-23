@@ -51,8 +51,7 @@ module CmAdmin
           path = custom_action.redirect_to.call(@ar_object)
           link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', target: '_blank'
         when :page, :form_page
-          path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
-          link_to I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)), path, class: 'btn-secondary ms-2', method: :get, target: '_blank'
+          custom_page_button(custom_action)
         end
       end
 
@@ -88,6 +87,20 @@ module CmAdmin
 
       def custom_modal_button(custom_action)
         link_to '', class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
+          concat(content_tag(:span) do
+            if custom_action.icon_style.present?
+              tag.i class: custom_action.icon_name, style: custom_action.icon_style
+            else
+              tag.i class: custom_action.icon_name
+            end
+          end)
+          concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
+        end
+      end
+
+      def custom_page_button(custom_action)
+        path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
+        link_to path, class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
           concat(content_tag(:span) do
             if custom_action.icon_style.present?
               tag.i class: custom_action.icon_name, style: custom_action.icon_style
