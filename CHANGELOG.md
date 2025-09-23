@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.1 (2025-09-23)
+
+
 ### fix: add all permission to associated tab (#959)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-23
 
 ---
-
 
 ## v5.6.0 (2025-09-22)
 
