@@ -30,6 +30,16 @@ class User < ApplicationRecord
     true
   end
 
+  def self.chart_data
+    records = User.group_by_month(:created_at, format: '%B %Y').count
+    {
+      labels: records.keys,
+      datasets: [
+        { label: "Users Created", data: records.values }
+      ]
+    }
+  end
+
   protected
 
   def password_required?

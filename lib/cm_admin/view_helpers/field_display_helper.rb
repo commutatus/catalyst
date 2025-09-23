@@ -9,11 +9,27 @@ module CmAdmin
 
       def show_field(ar_object, field)
         return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
+        return show_widget(ar_object, field) if field.is_a?(CmAdmin::Models::Widget)
         return unless field.display_if.call(ar_object)
 
         content_tag(:div, class: 'card-info') do
           concat show_field_label(ar_object, field) if field.label
           concat value_with_prefix_and_suffix(ar_object, field)
+        end
+      end
+
+      def show_widget(ar_object, widget)
+        case widget.field_type
+        when :metric
+          render_metric(widget.display_if)
+        when :chart
+          render_chart(ar_object, widget.field_name, widget.chart_type, widget.options)
+        when :summary
+          render_summary(widget.display_if)
+        when :change_over_period
+          render_change_over_period(widget.display_if)
+        else
+          content_tag(:div, "Unsupported field type: #{widget.field_type}", class: "alert alert-warning")
         end
       end
 

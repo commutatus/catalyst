@@ -1,11 +1,12 @@
 PATH
   remote: ..
   specs:
-    cm-admin (5.1.5)
+    cm-admin (5.5.6)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
+      groupdate (>= 5.1.0)
       importmap-rails
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
@@ -189,6 +190,8 @@ GEM
       raabro (~> 1.4)
     globalid (1.2.1)
       activesupport (>= 6.1)
+    groupdate (6.7.0)
+      activesupport (>= 7.1)
     htmlentities (4.3.4)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)
@@ -490,6 +493,7 @@ DEPENDENCIES
   devise
   factory_bot_rails
   faker
+  groupdate
   image_processing
   importmap-rails
   jbuilder

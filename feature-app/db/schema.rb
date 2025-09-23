@@ -112,7 +112,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "default_redirect_path", default: "/cm_admin/users"
+    t.string "default_redirect_path", default: "/users"
   end
 
   create_table "constant_maps", force: :cascade do |t|

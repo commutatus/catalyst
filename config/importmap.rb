@@ -17,5 +17,9 @@ pin 'chart.js', to: 'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.js'
 pin '@kurkle/color', to: '@kurkle--color.js'
 pin "intl-tel-input", to: "https://ga.jspm.io/npm:intl-tel-input@25.3.1/build/js/intlTelInput.js"
 
+# External libraries for interactive dashboards
+pin "chartkick", to: "chartkick.js"
+pin "Chart.bundle", to: "Chart.bundle.js"
+
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'

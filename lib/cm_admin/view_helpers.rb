@@ -10,6 +10,7 @@ module CmAdmin
     include IndexPreferencePopupHelper
     include NavigationHelper
     include PageInfoHelper
+    include WidgetHelper
     include EnvironmentHelper
 
     # Included Rails view helper
