@@ -100,7 +100,7 @@ module CmAdmin
 
       def custom_page_button(custom_action)
         path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
-        link_to path, class: 'btn-secondary ms-2', data: { bs_toggle: "modal", bs_target: "##{custom_action.name.classify}Modal-#{@ar_object.id}" } do
+        link_to path, class: 'btn-secondary ms-2', method: :get, target: '_blank' do
           concat(content_tag(:span) do
             if custom_action.icon_style.present?
               tag.i class: custom_action.icon_name, style: custom_action.icon_style
