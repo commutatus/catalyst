@@ -12,11 +12,10 @@
           .form-container[data-section="permission-model-item"]
             .form-title-wrapper
               .title-switch
-                - has_permissions = @ar_object.cm_permissions.where(ar_model_name: model.name).exists?
-                input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions]
+                input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle"]
               p.form-title[data-section="permission-model-name"]
                 = model.model_name.titleize
-            .form-container__inner[data-target="#{model.name}" class="#{has_permissions ? '' : 'hidden'}"]
+            .form-container__inner.hidden[data-target="#{model.name}"]
               .form-field.disabled
                 .permission-check
                   .permission-form__checkbox-wrapper
