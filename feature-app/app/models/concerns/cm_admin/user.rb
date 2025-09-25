@@ -25,7 +25,16 @@ module CmAdmin
         cm_show page_title: :full_name do
           tab :profile, '' do
             cm_section 'Dashboard' do
-              widget :chart_data, field_type: :chart
+              widget :chart_data, field_type: :chart, chart_type: :bar_chart, x_label: 'Month', y_label: 'Count'
+              widget :summary_data, field_type: :summary, title: 'Summary', description: 'Summary of the data'
+            end
+            cm_section 'Metrics', col_size: 'md-6' do
+              row do
+                widget :current_month_count, field_type: :metric, title: 'Current Month Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
+                widget :current_month_count, field_type: :metric, title: 'Current Month Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
+                widget :current_month_count, field_type: :metric, title: 'Current Month Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
+                widget :current_month_count, field_type: :metric, title: 'Current Month Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
+              end
             end
             cm_show_section 'User Details' do
               field :first_name

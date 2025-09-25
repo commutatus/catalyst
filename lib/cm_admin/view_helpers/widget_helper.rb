@@ -3,89 +3,40 @@ module CmAdmin
     module WidgetHelper
       def render_chart(ar_object, field_name, chart_type, options)
         content_tag(:div, class: "cm-chart mb-4") do
-          data_source = evaluate_data_source(ar_object, field_name).to_json        
+          data_source = evaluate_data_source(ar_object, field_name)
+          
+          # Set vintage as default theme if no theme is specified
+          chart_options = { theme: 'roma' }.merge(options || {})
+          
           case chart_type
           when :line, :line_chart
-            concat(line_chart(data_source, options))
+            concat(line_chart(data_source, chart_options))
           when :pie, :pie_chart
-            concat(pie_chart(data_source, options))
+            concat(pie_chart(data_source, chart_options))
           when :scatter, :scatter_chart
-            concat(scatter_chart(data_source, options))
+            concat(scatter_chart(data_source, chart_options))
           when :bar, :bar_chart
-            concat(bar_chart(data_source, options))
+            concat(bar_chart(data_source, chart_options))
           else
             concat(content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning"))
           end
         end
       end
 
-      def line_chart(data_source, options = {})
-        content_tag(:div, class: "cm-line-chart mb-4", data: { controller: "cmchart", 
-        "cmchart-data-value" => data_source,
-        "cmchart-type-value" => "line",
-        "cmchart-options-value" => options }) do
-          concat(content_tag(:canvas, "", data: { cmchart_target: "canvas" }))
+      def render_metric(ar_object, field_name, title, description)
+        value = evaluate_data_source(ar_object, field_name)
+        
+        content_tag(:div, class: "card h-100") do
+          content_tag(:div, class: "card-body text-center") do
+            concat(content_tag(:div, value.to_s, class: "metric-value display-4 fw-bold text-secondary"))
+            concat(content_tag(:div, title, class: "metric-label text-muted")) if title.present?
+            concat(content_tag(:div, description, class: "metric-description small text-muted mt-2")) if description.present?
+          end
         end
       end
 
-      def pie_chart(data_source, options = {})
-        content_tag(:div, class: "cm-pie-chart mb-4", data: { controller: "cmchart", 
-        "data-cmchart-data-value" => data_source,
-        "data-cmchart-type-value" => "pie",
-        "data-cmchart-options-value" => options }) do
-          concat(content_tag(:canvas, "", data: { cmchart_target: "canvas" }))
-        end
-      end
-
-      def scatter_chart(data_source, options = {})
-        options = {
-          responsive: true,
-          plugins: {
-            legend: {
-              position: 'top',
-            },
-            title: {
-              display: true,
-              text: 'Chart.js Scatter Chart'
-            }
-          }
-        }
-        content_tag(:div, class: "cm-scatter-chart mb-4", data: { controller: "cmchart", 
-        "data-cmchart-data-value" => data_source,
-        "data-cmchart-type-value" => "scatter",
-        "data-cmchart-options-value" => options }) do
-          concat(content_tag(:canvas, "", data: { cmchart_target: "canvas" }))
-        end
-      end
-
-      def bar_chart(data_source, options = {})
-        content_tag(:div, class: "cm-bar-chart mb-4", data: { controller: "cmchart", 
-        "data-cmchart-data-value" => data_source,
-        "data-cmchart-type-value" => "bar",
-        "data-cmchart-options-value" => options }) do
-          concat(content_tag(:canvas, "", data: { cmchart_target: "canvas" }))
-        end
-      end
-
-      def render_metric(component)
-        value = evaluate_data_source(component[:value], ar_object: @ar_object)
-        label = component[:title].presence || ""
-
-        content_tag(:div, class: "cm-metric mb-4") do
-          concat(content_tag(:div, class: "metric-value display-4 fw-bold") do
-            concat(value.to_s)
-          end)
-
-          concat(content_tag(:div, label, class: "metric-label text-muted")) if label.present?
-
-          concat(content_tag(:div, component[:description], class: "metric-description small text-muted mt-2")) if component[:description].present?
-        end
-      end
-
-      def render_summary(component)
-        options = component[:options] || {}
-        data = evaluate_data_source(options[:data])
-
+      def render_summary(ar_object, field_name, title, description)
+        data = evaluate_data_source(ar_object, field_name)
         content_tag(:div, class: "cm-summary mb-4") do
           if data.is_a?(ActiveRecord::Base) || data.is_a?(Class) && data < ActiveRecord::Base
             render_model_summary(data)

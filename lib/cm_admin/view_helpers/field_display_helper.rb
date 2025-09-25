@@ -21,13 +21,13 @@ module CmAdmin
       def show_widget(ar_object, widget)
         case widget.field_type
         when :metric
-          render_metric(widget.display_if)
+          render_metric(ar_object, widget.field_name, widget.title, widget.description)
         when :chart
           render_chart(ar_object, widget.field_name, widget.chart_type, widget.options)
         when :summary
-          render_summary(widget.display_if)
+          render_summary(ar_object, widget.field_name, widget.title, widget.description)
         when :change_over_period
-          render_change_over_period(widget.display_if)
+          render_change_over_period(ar_object, widget.field_name)
         else
           content_tag(:div, "Unsupported field type: #{widget.field_type}", class: "alert alert-warning")
         end
@@ -36,16 +36,28 @@ module CmAdmin
       def show_rows(ar_object, rows, col_size: nil)
         rows.map do |row|
           content_tag(:div, class: 'row mb-2 gap-2') do
-            row.row_fields.map do |field|
-              next unless field.display_if.call(ar_object)
+            if row.widgets.any?
+              row.widgets.map do |widget|
+                next unless widget.display_if.call(ar_object)
 
-              content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
-                content_tag(:div, class: 'card-info') do
-                  concat show_field_label(ar_object, field) if field.label
-                  concat value_with_prefix_and_suffix(ar_object, field)
+                content_tag(:div, class: col_size.present? ? "col-#{col_size}" : 'col') do
+                  content_tag(:div, class: 'card-info') do
+                    concat(show_widget(ar_object, widget))
+                  end
                 end
-              end
-            end.compact.join.html_safe
+              end.compact.join.html_safe
+            else
+              row.row_fields.map do |field|
+                next unless field.display_if.call(ar_object)
+
+                content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
+                  content_tag(:div, class: 'card-info') do
+                    concat show_field_label(ar_object, field) if field.label
+                    concat value_with_prefix_and_suffix(ar_object, field)
+                  end
+                end
+              end.compact.join.html_safe
+            end
           end
         end.join.html_safe
       end

@@ -6,11 +6,12 @@ module CmAdmin
       # These list of fields or section are iterated and displayed on new/edit page.
       # A row is like a wrapper on the HTML, which adds a div element 'row' class from bootstrap.
 
-      attr_accessor :sections, :display_if, :row_fields, :html_attrs
+      attr_accessor :sections, :display_if, :row_fields, :widgets, :html_attrs
 
       def initialize(current_action, cm_model, display_if, html_attrs, &block)
         @sections = []
         @row_fields = []
+        @widgets = []
         @display_if = display_if || ->(arg) { true }
         @html_attrs = html_attrs || {}
         @current_action = current_action
@@ -33,6 +34,10 @@ module CmAdmin
         else
           @row_fields << CmAdmin::Models::Field.new(field_name, options)
         end
+      end
+
+      def widget(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::Widget.new(field_name, options, &block)
       end
 
       def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)

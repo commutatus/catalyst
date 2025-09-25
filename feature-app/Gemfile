@@ -51,3 +51,5 @@ gem 'jwt'
 gem 'positioning'
 gem 'slim'
 gem 'groupdate'
+
+gem "rails_charts", "~> 1.0"

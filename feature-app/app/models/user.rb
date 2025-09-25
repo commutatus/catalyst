@@ -31,13 +31,15 @@ class User < ApplicationRecord
   end
 
   def self.chart_data
-    records = User.group_by_month(:created_at, format: '%B %Y').count
-    {
-      labels: records.keys,
-      datasets: [
-        { label: "Users Created", data: records.values }
-      ]
-    }
+    self.group_by_month(:created_at, format: '%B %Y').count
+  end
+
+  def self.current_month_count
+    self.where('created_at >= ?', Time.zone.now.beginning_of_month).count
+  end
+  
+  def self.summary_data
+    self
   end
 
   protected
