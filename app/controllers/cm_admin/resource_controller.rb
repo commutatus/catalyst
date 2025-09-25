@@ -11,6 +11,7 @@ module CmAdmin
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      @alerts = @current_action.alerts
       # Based on the params the filter and pagination object to be set
       if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
         authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
@@ -53,7 +54,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
       scoped_model = "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
-      @alerts = @model.alerts
+      @alerts = @current_action.alerts
       resource_identifier
       respond_to do |format|
         if request.xhr?
@@ -68,6 +69,7 @@ module CmAdmin
     def cm_new(_params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
       @ar_object = @model.ar_model.new
+      @alerts = @current_action.alerts
       resource_identifier
       respond_to do |format|
         format.html { render '/cm_admin/main/' + action_name }
@@ -77,6 +79,7 @@ module CmAdmin
     def cm_edit(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
+      @alerts = @current_action.alerts
       resource_identifier
       respond_to do |format|
         format.html { render '/cm_admin/main/' + action_name }
@@ -273,6 +276,7 @@ module CmAdmin
         resource_identifier
       end
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
+      @alerts = @current_action.alerts
       respond_to do |format|
         if %i[custom tab].include?(@action.action_type)
           if @action.child_records
@@ -362,7 +366,7 @@ module CmAdmin
         @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
         scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
         @ar_object = fetch_ar_object(scoped_model, params[:ar_object_id])
-        @alerts = @model.alerts
+        @alerts = @action.alerts
         if params[:action_name] == 'show'
           render partial: 'layouts/drawer_show'
         else
