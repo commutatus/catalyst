@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: PRO-12040: auto-expand permission sections based on existing role permissions (#962)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+
 ## v5.6.1 (2025-09-23)
 
 
