@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.4 (2025-09-25)
+
+
 ### feat: group collection actions in navbar dropdown with icons on Index (#960)
 
 <!-- Categorize the changes made in this PR -->
@@ -11,7 +14,6 @@
 **Merged:** 2025-09-25
 
 ---
-
 
 ## v5.6.3 (2025-09-25)
 
