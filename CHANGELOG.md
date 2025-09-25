@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+### feat: group collection actions in navbar dropdown with icons on Index (#960)
+
+<!-- Categorize the changes made in this PR -->
+- Added Icons to Page mode of Custom Action Button
+- Added Grouped Dropdown of Action on Index Page
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+
 ## v5.6.3 (2025-09-25)
 
 
