@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat:move alert banner from model to action and banner hierarchy (#949)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+
 ## v5.6.2 (2025-09-25)
 
 
