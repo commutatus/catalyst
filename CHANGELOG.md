@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.5 (2025-09-26)
+
+
 ### fix: sort on has many association (#965)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-09-26
 
 ---
-
 
 ## v5.6.4 (2025-09-25)
 
