@@ -524,8 +524,7 @@ module CmAdmin
         end
 
         if reflection.macro == :has_many
-          primary_key = cm_model.ar_model.primary_key
-          records = records.distinct("#{cm_model.ar_model.table_name}.#{primary_key}")
+          records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{assoc_column}")
         end
 
         return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
