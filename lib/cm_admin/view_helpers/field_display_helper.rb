@@ -8,8 +8,7 @@ module CmAdmin
       }.freeze
 
       def show_field(ar_object, field)
-        return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
-        return show_widget(ar_object, field) if field.is_a?(CmAdmin::Models::Widget)
+        return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
 
         content_tag(:div, class: 'card-info') do
@@ -18,48 +17,55 @@ module CmAdmin
         end
       end
 
-      def show_widget(ar_object, widget)
-        case widget.field_type
-        when :metric
-          render_metric(ar_object, widget.field_name, widget.title, widget.description)
-        when :chart
-          render_chart(ar_object, widget.field_name, widget.chart_type, widget.options)
-        when :summary
-          render_summary(ar_object, widget.field_name, widget.title, widget.description)
-        when :change_over_period
-          render_change_over_period(ar_object, widget.field_name)
-        else
-          content_tag(:div, "Unsupported field type: #{widget.field_type}", class: "alert alert-warning")
+      def show_widget(ar_object, field)
+        return unless field.display_if.call(ar_object)
+
+        if field.is_a?(CmAdmin::Models::Alert)
+          return create_alert(field, ar_object) 
+        elsif field.is_a?(CmAdmin::Models::MetricCard)
+          render_metric(ar_object, field.field_name, field.title, field.description)
+        elsif field.is_a?(CmAdmin::Models::Chart)
+          render_chart(ar_object, field.field_name, field.chart_type, field.options)
         end
       end
 
       def show_rows(ar_object, rows, col_size: nil)
         rows.map do |row|
-          content_tag(:div, class: 'row mb-2 gap-2') do
-            if row.widgets.any?
-              row.widgets.map do |widget|
-                next unless widget.display_if.call(ar_object)
-
-                content_tag(:div, class: col_size.present? ? "col-#{col_size}" : 'col') do
-                  content_tag(:div, class: 'card-info') do
-                    concat(show_widget(ar_object, widget))
-                  end
-                end
-              end.compact.join.html_safe
-            else
-              row.row_fields.map do |field|
-                next unless field.display_if.call(ar_object)
-
-                content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
-                  content_tag(:div, class: 'card-info') do
-                    concat show_field_label(ar_object, field) if field.label
-                    concat value_with_prefix_and_suffix(ar_object, field)
-                  end
-                end
-              end.compact.join.html_safe
-            end
+          if row.widgets.present?
+            show_row_widgets(ar_object, row)
+          else
+            show_row_fields(ar_object, row)
           end
         end.join.html_safe
+      end
+
+      def show_row_fields(ar_object, row)
+        content_tag(:div, class: 'row mb-2 gap-2') do
+          row.row_fields.map do |field|
+            next unless field.display_if.call(ar_object)
+
+            content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
+              content_tag(:div, class: 'card-info') do
+                concat show_field_label(ar_object, field) if field.label
+                concat value_with_prefix_and_suffix(ar_object, field)
+              end
+            end
+          end.compact.join.html_safe
+        end
+      end
+
+      def show_row_widgets(ar_object, row)
+        content_tag(:div, class: 'row mb-2') do
+          row.widgets.map do |widget|
+            next unless widget.display_if.call(ar_object)
+
+            content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
+              content_tag(:div, class: 'card-info') do
+                concat(show_widget(ar_object, widget))
+              end
+            end
+          end.compact.join.html_safe
+        end
       end
 
       def create_alerts(alerts, ar_object)

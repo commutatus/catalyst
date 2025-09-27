@@ -36,8 +36,16 @@ module CmAdmin
         end
       end
 
-      def widget(field_name, options = {}, &block)
-        @widgets << CmAdmin::Models::Widget.new(field_name, options, &block)
+      def alert(options = {})
+        @widgets << CmAdmin::Models::Alert.new(options)
+      end
+
+      def chart(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::Chart.new(field_name, options, &block)
+      end
+
+      def metric_card(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &block)
       end
 
       def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)

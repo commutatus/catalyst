@@ -7,11 +7,12 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
+                    :nested_table_fields, :rows, :widgets, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
         @section_fields = []
         @rows = []
+        @widgets = []
         @nested_table_fields = []
         @col_size = col_size
         @section_name = section_name
@@ -35,11 +36,15 @@ module CmAdmin
       end
 
       def alert_box(options = {})
-        @section_fields << CmAdmin::Models::Alert.new(options)
+        @widgets << CmAdmin::Models::Alert.new(options)
       end
 
-      def widget(field_name, options = {}, &block)
-        @section_fields << CmAdmin::Models::Widget.new(field_name, options, &block)
+      def chart(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::Chart.new(field_name, options, &block)
+      end
+
+      def metric_card(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &block)
       end
 
       def form_field(field_name, options = {}, arg = nil)

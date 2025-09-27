@@ -34,12 +34,12 @@ class User < ApplicationRecord
     self.group_by_month(:created_at, format: '%B %Y').count
   end
 
-  def self.current_month_count
-    self.where('created_at >= ?', Time.zone.now.beginning_of_month).count
+  def self.summary_data_two
+    ModelSummaryService.new(self).summary[:new_this_week]
   end
   
   def self.summary_data
-    self
+    ModelSummaryService.new(self).summary[:new_this_month]
   end
 
   protected

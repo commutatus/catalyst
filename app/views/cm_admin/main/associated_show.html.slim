@@ -5,5 +5,7 @@
       .card-body
         - if section.partial.present?
           = render partial: section.partial, locals: { ar_object: @associated_ar_object }
+        - if section.widgets.present?
+          = show_widgets(@associated_ar_object, section.widgets)
         - section.section_fields.each do |field|
           = show_field(@associated_ar_object, field)

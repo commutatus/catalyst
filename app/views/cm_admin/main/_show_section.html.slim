@@ -6,6 +6,9 @@
         .card-body
           - if section.partial.present?
             = render partial: section.partial, locals: { ar_object: @ar_object }
+          - if section.widgets.present?
+            - section.widgets.each do |widget|
+              = show_widget(@ar_object, widget)
           - if !section.section_fields.empty?
             - section.section_fields.each do |field|
               = show_field(@ar_object, field)
