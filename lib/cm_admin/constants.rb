@@ -42,6 +42,10 @@ module CmAdmin
     export: {
       verb: :post,
       path: 'export_to_file'
+    },
+    table: {
+      verb: :get,
+      path: 'widgets/table/:model/:id'
     }
   }.freeze
   REJECTABLE_FIELDS = %w[id created_at updated_at].freeze

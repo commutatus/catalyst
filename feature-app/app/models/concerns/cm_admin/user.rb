@@ -34,6 +34,21 @@ module CmAdmin
                 metric_card :summary_data, title: 'Current Week Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
               end
             end
+
+            cm_section '' do
+              table 'Recent Activity', associated_model_name: 'User' do
+                column :full_name
+                column :email
+                column :cm_role_name, header: 'Role'
+                column :created_at, field_type: :date
+                column :updated_at, field_type: :date, header: 'Last Updated At'
+
+                filter :created_at, :date, placeholder: 'Search by created at'
+                paginate 10
+                sort :created_at, 'desc'      
+              end
+            end
+
             cm_show_section 'User Details' do
               field :first_name
               field :last_name

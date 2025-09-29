@@ -29,6 +29,17 @@ module CmAdmin
           end
         end
       end
+      def render_table(model_name, table_id, parent_action_name)
+        frame_id = table_id
+              
+        turbo_frame_tag frame_id, src: cm_admin.cm_widget_table_path(model: model_name, id: table_id, frame_id: frame_id, parent_action: parent_action_name) do
+          content_tag :div, class: "d-flex justify-content-center p-4" do
+            content_tag :div, class: "spinner-border text-primary" do
+              content_tag :span, "Loading...", class: "visually-hidden"
+            end
+          end
+        end
+      end
 
       private
 

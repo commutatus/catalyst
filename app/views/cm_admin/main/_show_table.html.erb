@@ -1,0 +1,142 @@
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="card-title"><%= table.table_name %></h5>
+  </div>
+  <div class="card-body">
+    <div data-controller="table" class="widget-table">
+      <% 
+        # Initialize an empty result to avoid errors if fetch_data fails
+        begin
+          result = table.fetch_data(params, Current.user)
+        rescue => e
+          # Log error but prevent the page from crashing
+          Rails.logger.error("Error fetching table data: #{e.message}")
+          result = OpenStruct.new(data: [], pagy: OpenStruct.new(pages: 0))
+        end
+      %>
+      
+      <% if table.filters.present? %>
+        <div class="table-filters mb-3">
+          <%= form_tag request.path, method: :get, data: { action: "submit->table#applyFilters" } do %>
+            <div class="row g-3">
+              <% table.filters.each do |filter| %>
+                <div class="col-md-3">
+                  <% case filter.filter_type %>
+                  <% when :text %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
+                    <%= text_field_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]", 
+                                      params.dig(:filters, filter.filter_type.to_s, filter.db_column_name),
+                                      class: 'form-control',
+                                      placeholder: filter.options[:placeholder],
+                                      data: { action: 'input->table#debouncedFilter', table_target: 'filter' } %>
+                  <% when :date %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
+                    <%= date_field_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]", 
+                                      params.dig(:filters, filter.filter_type.to_s, filter.db_column_name),
+                                      class: 'form-control',
+                                      data: { action: 'change->table#filter', table_target: 'filter' } %>
+                  <% when :single_select %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
+                    <% options = filter.options[:helper_method] ? send(filter.options[:helper_method]) : filter.options[:options] %>
+                    <%= select_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]",
+                                  options_for_select(options, params.dig(:filters, filter.filter_type.to_s, filter.db_column_name)),
+                                  include_blank: filter.options[:placeholder],
+                                  class: 'form-select',
+                                  data: { action: 'change->table#filter', table_target: 'filter' } %>
+                  <% end %>
+                </div>
+              <% end %>
+              
+              <div class="col-md-3 d-flex align-items-end">
+                <%= submit_tag 'Apply Filters', class: 'btn btn-primary me-2' %>
+                <%= link_to 'Reset', '', class: 'btn btn-outline-secondary', data: { action: 'click->table#resetFilters' } %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <% if table.columns.present? %>
+                <% table.columns.each do |column| %>
+                  <% 
+                    field = column.is_a?(Hash) ? column[:field] : column.field_name
+                    label = column.is_a?(Hash) ? column[:label] : column.header
+                    sortable = column.is_a?(Hash) ? column[:sortable] : true
+                  %>
+                  <% if sortable %>
+                    <% 
+                      current_sort = params[:sort_column]
+                      current_direction = params[:sort_direction] || 'asc'
+                      new_direction = current_sort == field.to_s && current_direction == 'asc' ? 'desc' : 'asc'
+                      sort_icon = if current_sort == field.to_s
+                                    current_direction == 'asc' ? 'fa-sort-up' : 'fa-sort-down'
+                                  else
+                                    'fa-sort'
+                                  end
+                    %>
+                    <th class="sortable" data-action="click->table#sort" 
+                        data-table-column-param="<%= field %>"
+                        data-table-direction-param="<%= new_direction %>">
+                      <%= label || field.to_s.humanize %>
+                      <i class="fas <%= sort_icon %> ms-1"></i>
+                    </th>
+                  <% else %>
+                    <th><%= label || field.to_s.humanize %></th>
+                  <% end %>
+                <% end %>
+              <% else %>
+                <th>No columns defined</th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% if result.data.present? %>
+              <% result.data.each do |record| %>
+                <tr>
+                  <% table.columns.each do |column| %>
+                    <% 
+                      field = column.is_a?(Hash) ? column[:field] : column.field_name 
+                      field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
+                    %>
+                    <td>
+                      <% 
+                        begin
+                          value = record.send(field) 
+                          formatted_value = case value
+                                           when Date, Time, DateTime
+                                             l(value, format: :long)
+                                           when TrueClass, FalseClass
+                                             value ? 'Yes' : 'No'
+                                           else
+                                             value.to_s
+                                           end
+                        rescue => e
+                          formatted_value = "Error: #{e.message}"
+                        end
+                      %>
+                      <%= formatted_value %>
+                    </td>
+                  <% end %>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="<%= table.columns&.size || 1 %>" class="text-center">No records found</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      
+      <% if result.pagy&.pages && result.pagy.pages > 1 %>
+        <div class="pagination-container mt-3">
+          <%== pagy_bootstrap_nav(result.pagy) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

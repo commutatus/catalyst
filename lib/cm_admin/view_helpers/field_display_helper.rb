@@ -26,6 +26,8 @@ module CmAdmin
           render_metric(ar_object, field.field_name, field.title, field.description)
         elsif field.is_a?(CmAdmin::Models::Chart)
           render_chart(ar_object, field.field_name, field.chart_type, field.options)
+        elsif field.is_a?(CmAdmin::Models::Table)
+          render_table(field.associated_model_name.underscore.pluralize, field.table_id, field.parent_action_name)
         end
       end
 

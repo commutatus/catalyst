@@ -17,6 +17,7 @@ require_relative 'models/dsl_method'
 require_relative 'models/alert'
 require_relative 'models/chart'
 require_relative 'models/metric_card'
+require_relative 'models/table'
 
 require 'pagy'
 require 'axlsx'
@@ -35,7 +36,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype
+                  :default_sort_datatype, :tables
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
