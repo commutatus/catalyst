@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: CmAdmin Logo Issue Fix  (#961)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-02
+
+---
+
+
 ## v5.6.5 (2025-09-26)
 
 
