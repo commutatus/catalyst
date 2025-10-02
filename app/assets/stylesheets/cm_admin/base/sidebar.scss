@@ -29,17 +29,6 @@
       display: none;
     }
   }
-  &__logo-header {
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    img {
-      width: 32px;
-      height: 32px;
-      object-fit: cover;
-    }
-  }
-
   &__quick-search {
     position: relative;
     padding: 12px;
