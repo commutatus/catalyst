@@ -24,7 +24,7 @@ class AddLocaleToUser < ActiveRecord::Migration[7.2]
 end
 ```
 
-- Add the following line to the `config/initializers/i18n_active_record.rb` file.
+- Add the following line to the `config/initializers/i18n_active_record.rb` file. If file is present replace this content.
 
 ```ruby
 require 'i18n/backend/active_record'
@@ -36,6 +36,14 @@ I18n::Backend::ActiveRecord.configure do |config|
   config.scope = 'cm_admin' # defaults to nil, won't be used
 end
 ```
+
+- Add the following line to the `config/application.rb` file.
+
+```ruby
+config.i18n.available_locales = [:en, :ar]
+config.i18n.default_locale = :en
+```
+
 
 - We can create a translation by going to `/cm_admin/translations`.
 ```ruby
