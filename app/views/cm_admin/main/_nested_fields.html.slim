@@ -1,5 +1,5 @@
 - if nested_table_field.display_type == :table
-  tr.nested-fields data-section='draggable'
+  tr.nested-fields data-section='draggable' data-controller="fields"
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle pointer'
         i class='fa-solid fa-grip-dots-vertical'
