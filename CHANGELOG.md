@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.9 (2025-10-08)
+
+
 ### fix: Delete button was not visible fix (#966)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-08
 
 ---
-
 
 ## v5.6.8 (2025-10-08)
 
