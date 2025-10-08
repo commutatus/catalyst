@@ -50,7 +50,7 @@ class CmRole < ApplicationRecord
       cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
 
-    CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true)
+    CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
   end
 
   private
