@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Delete button was not visible fix (#966)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-08
+
+---
+
+
 ## v5.6.8 (2025-10-08)
 
 
