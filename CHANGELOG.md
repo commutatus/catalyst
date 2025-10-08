@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: update nested section UI (#969)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+
 ## v5.6.6 (2025-10-08)
 
 
