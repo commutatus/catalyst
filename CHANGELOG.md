@@ -1,6 +1,251 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.6 (2025-10-08)
+
+
+### feat: add platform settings with key-value management and admin UI (#963)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+
+### feat: CmAdmin Logo Issue Fix  (#961)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-02
+
+---
+
+## v5.6.5 (2025-09-26)
+
+
+### fix: sort on has many association (#965)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-26
+
+---
+
+## v5.6.4 (2025-09-25)
+
+
+### feat: group collection actions in navbar dropdown with icons on Index (#960)
+
+<!-- Categorize the changes made in this PR -->
+- Added Icons to Page mode of Custom Action Button
+- Added Grouped Dropdown of Action on Index Page
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.3 (2025-09-25)
+
+
+### feat:move alert banner from model to action and banner hierarchy (#949)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.2 (2025-09-25)
+
+
+### fix: PRO-12040: auto-expand permission sections based on existing role permissions (#962)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.1 (2025-09-23)
+
+
+### fix: add all permission to associated tab (#959)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-23
+
+---
+
+## v5.6.0 (2025-09-22)
+
+
+### Translation using I18n active record (#943)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-22
+
+---
+
+## v5.5.6 (2025-09-18)
+
+
+### Fix: policy scope selection logic in permissions form (#958)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-18
+
+---
+
+## v5.5.5 (2025-09-17)
+
+
+### refactor: improve file export UI and error handling with better status tracking (#957)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-17
+
+---
+
+## v5.5.4 (2025-09-16)
+
+
+### fix: column issue (#956)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### refactor: update policy scope resolution for custom actions and improve associated model handling (#914)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### refactor: enhance kanban view with new features. (#932)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-16
+
+---
+
+
+### tests: PRO-7449 - add test for form_field and show page (#945)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-09-15
+
+---
+
+
+### ci: remove rebase flag from git pull in gem release workflow (#955)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+## v5.5.3 (2025-09-15)
+
+
+### fix: reorder git operations to pull latest changes before bumping gem… (#954)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: pipeline issue (#953)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: gemfile lock (#952)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: add fetch-depth: 0 to checkout action for complete git history (#951)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### fix: use correct model name for custom action path generation in modal form (#950)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-15
+
+---
+
+
+### Redirect as link with custom action (#915)
+
+
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-12
+
+---
+
+
+### feat:PRO-10200:  add icon support for custom action groups (#910)
+
+
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-12
+
+---
+
+
 ### refactor: extract select filter options logic into dedicated method and add enum support (#937)
 
 
@@ -9,7 +254,6 @@
 **Merged:** 2025-09-12
 
 ---
-
 
 ## v5.5.1 (2025-09-12)
 

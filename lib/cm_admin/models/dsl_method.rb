@@ -149,13 +149,14 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @param view_type [Symbol] view type of page +:table+ or +:card+
       # @param show_count [Boolean] show count of records in tab, default is true
+      # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
       #
       # @example Creating a tab
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-                                       display_if: nil, show_count: true, view_type: nil, &block)
+              display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
@@ -163,7 +164,8 @@ module CmAdmin
         else
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
-                                               action_type: :custom, display_type: :page, model_name: name, view_type:)
+                                               action_type: :tab, display_type: :page, model_name: name, view_type:,
+                                               associated_model_name:)
           @available_actions << action
           @current_action = action
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
@@ -228,6 +230,14 @@ module CmAdmin
           raise 'Only one column can be locked in a table.'
         end
 
+        if @available_fields[@current_action.name.to_sym].select(&:kanban_image).size.positive? && options[:kanban_image]
+          raise 'Only one column can be kanban image in a card view.'
+        end
+
+        if @available_fields[@current_action.name.to_sym].select(&:kanban_footer).size >= 2 && options[:kanban_footer]
+          raise 'Only two columns can be kanban footer in a card view.'
+        end
+
         duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
         terminate = false
 
@@ -243,7 +253,8 @@ module CmAdmin
 
         return if terminate
 
-        generate_filter_for_columns(field_name, add_to_filter: options[:add_to_filter])
+        add_to_filter = options[:add_to_filter].nil? || options[:add_to_filter]
+        generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
 
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
@@ -261,6 +272,22 @@ module CmAdmin
         field_names.each do |field_name|
           column field_name
         end
+      end
+
+      # Create a new group for actions
+      # @param name [String] the name of group
+      # @param icon_name [String] the icon name of group, follow font-awesome icon name
+      # @param icon_style [String] the icon style of group, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
+      # @example Creating a group
+      #  group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
+      #    custom_action 'Edit', verb: 'get', display_type: :button, icon_name: 'fa fa-edit', icon_style: 'color: #000000' do
+      #      @posts = Post.all
+      #    end
+      #  end
+      def action_group(name, icon_name: 'fa fa-list', icon_style: nil)
+        @current_group = { name:, icon_name:, icon_style: }
+        yield
+        @current_group = nil
       end
 
       # Create a new custom action for model
@@ -317,7 +344,8 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil }, error_message: ->(_, _) { nil }, &block)
+                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil },
+                        error_message: ->(_, _) { nil }, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -328,6 +356,12 @@ module CmAdmin
           model_name: self.name, url_params:, group_name:,
           success_message:, error_message:, &block
         )
+
+        if @current_group
+          @action.group_name = @current_group[:name]
+          @action.group_icon_name = @current_group[:icon_name]
+          @action.group_icon_style = @current_group[:icon_style]
+        end
 
         if %i[form_page form_modal].include?(display_type)
           @current_action = @action
@@ -478,8 +512,8 @@ module CmAdmin
       #
       # @see file:docs/AddingAlert.md For more information on how to add alerts to your model.
       #
-      def alert_box(header: nil, body: nil, type: nil, icon_name: nil, partial: nil, display_if: nil, html_attrs: {})
-        @section_fields << CmAdmin::Models::Alert.new(header:, body:, type:, icon_name:, partial:, display_if:, html_attrs:)
+      def alert_box(header: nil, body: nil, type: nil, icon_name: nil, partial: nil, display_if: ->(_arg) { true }, html_attrs: {})
+        @current_action.alerts << CmAdmin::Models::Alert.new(header:, body:, type:, icon_name:, partial:, display_if:, html_attrs:)
       end
 
       # Configure sortable columns for model
