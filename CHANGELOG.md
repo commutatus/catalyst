@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.8 (2025-10-08)
+
+
 ### fix: fix platform intializer (#970)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-08
 
 ---
-
 
 ## v5.6.7 (2025-10-08)
 
