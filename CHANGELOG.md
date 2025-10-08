@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add platform settings with key-value management and admin UI (#963)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+
 ### feat: CmAdmin Logo Issue Fix  (#961)
 
 <!-- Categorize the changes made in this PR -->
