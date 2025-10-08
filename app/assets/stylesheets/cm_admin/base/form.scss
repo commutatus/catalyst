@@ -21,12 +21,15 @@
     .nested-form-title {
       color: $nested-form-section-color;
       margin-bottom: 16px;
+      font-size: $t6-text;
+      font-weight: 600;
     }
     &__inner {
       @extend .card, .p-4;
       background-color: var(--bs-gray-100);
       &.nested_section {
         padding: 1rem !important;
+        background-color: #f2f3f5;
       }
       @media screen and (max-width: 991px) {
         .row > [class^="col"] {
