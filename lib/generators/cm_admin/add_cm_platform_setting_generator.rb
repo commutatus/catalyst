@@ -5,7 +5,7 @@ module CmAdmin
     class AddCmPlatformSettingGenerator < Rails::Generators::Base
       source_root File.expand_path('templates', __dir__)
 
-      def add_platform_settings
+      def add_scheduler
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         copy_file "migrations/create_cm_platform_settings.rb", "db/migrate/#{timestamp}_create_cm_platform_settings.rb"
 
