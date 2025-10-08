@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: fix platform intializer (#970)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+
 ## v5.6.7 (2025-10-08)
 
 
