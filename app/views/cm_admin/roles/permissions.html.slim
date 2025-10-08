@@ -7,12 +7,13 @@
           i.fa-solid.fa-magnifying-glass.search-icon
         input#permission-search.form-control[type="text" placeholder="Search permissions" data-behaviour="permission-search"]
     .form-section-container[data-section="permission-models-wrapper"]
+      - all_permissions = @ar_object.cm_permissions.all.group_by(&:ar_model_name)
       - cm_models.each do |model|
         - next if model.override_policy == true
         .form-container[data-section="permission-model-item"]
           .form-title-wrapper
             .title-switch
-              - has_permissions = @ar_object.cm_permissions.where(ar_model_name: model.name).exists?
+              - has_permissions = all_permissions[model.name].present?
               input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions]
             p.form-title[data-section="permission-model-name"]
               = model.model_name.titleize
@@ -20,7 +21,7 @@
             .form-field.disabled
               .permission-check
                 .permission-form__checkbox-wrapper
-                  - saved_permission = @ar_object.cm_permissions.where(ar_model_name: model.name)
+                  - saved_permission = all_permissions[model.name] || []
                   - available_actions = model.available_actions.reject {|x| ['custom_action_modal', 'custom_action', 'create', 'update'].include?(x.name)}
                   - is_checked = (saved_permission.count >= available_actions.count)
                   input.form-check-input[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked]
@@ -28,7 +29,7 @@
                     span.action-name
                       | All
               - model.available_actions.each do |action|
-                - permission = @ar_object.cm_permissions.where(ar_model_name: model.name, action_name: action.name).first
+                - permission = (all_permissions[model.name] || []).find { |p| p.action_name == action.name }
                 - unless ['custom_action_modal', 'custom_action', 'create', 'update'].include?(action.name)
                   .permission-check
                     .permission-form__checkbox-wrapper
