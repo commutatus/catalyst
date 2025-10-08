@@ -275,7 +275,6 @@ module CmAdmin
       else
         resource_identifier
       end
-      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       @alerts = @current_action.alerts
       respond_to do |format|
         if %i[custom tab].include?(@action.action_type)
@@ -469,6 +468,7 @@ module CmAdmin
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
       child_records = apply_scopes(child_records)
+      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
