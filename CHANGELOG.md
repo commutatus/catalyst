@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.6 (2025-10-08)
+
+
 ### feat: add platform settings with key-value management and admin UI (#963)
 
 
@@ -19,7 +22,6 @@
 **Merged:** 2025-10-02
 
 ---
-
 
 ## v5.6.5 (2025-09-26)
 
