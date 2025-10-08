@@ -29,7 +29,7 @@
       background-color: var(--bs-gray-100);
       &.nested_section {
         padding: 1rem !important;
-        background-color: #f2f3f5;
+        background-color: $nested-section-color;
       }
       @media screen and (max-width: 991px) {
         .row > [class^="col"] {
