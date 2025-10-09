@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.10 (2025-10-09)
+
+
 ### fix: PRO-12273 - dependent dropdown for nested fields (#968)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-08
 
 ---
-
 
 ## v5.6.9 (2025-10-08)
 
