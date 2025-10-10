@@ -55,7 +55,6 @@ module CmAdmin
       @sort_columns ||= []
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -137,10 +136,6 @@ module CmAdmin
 
     def formatted_name
       @display_name != @name ? @display_name : @name.titleize
-    end
-
-    def alert_box(options = {})
-      @alerts << CmAdmin::Models::Alert.new(options)
     end
 
     def model_name

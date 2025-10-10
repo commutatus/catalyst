@@ -23,6 +23,7 @@
   .card-subtitle {
     @extend .d-flex, .justify-content-between, .text-secondary, .fw-medium;
     font-size: $t4-text;
+    margin-top: 8px;
     .item-id {
       margin: 0;
       span {
@@ -36,6 +37,10 @@
     .item-price {
       font-size: $t4-text;
       margin: 0;
+    }
+    .card-footer-text {
+      @extend .card-subtitle;
+      margin-top: 0;
     }
   }
 }

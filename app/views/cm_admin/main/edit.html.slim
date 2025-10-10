@@ -3,18 +3,6 @@
   .form-page__header
     == render 'cm_admin/main/top_navbar'
   .form-page__body
-    - if @ar_object.errors.present?
-      .flag-alert.mb-4
-        p.alert-header
-          span
-            i.fa.fa-exclamation-triangle
-          | Attention
-        .alert-body
-          p.body-title 
-            | Error heading
-          p.body-info 
-            ul
-              - @ar_object.errors.full_messages.each do |error_message|
-                li = error_message
+    == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-4' }
     .form-container
       = generate_form(@ar_object, @model)

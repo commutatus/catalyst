@@ -6,8 +6,8 @@ module CmAdmin
       source_root File.expand_path('templates', __dir__)
 
       def add_migration
-        generate 'migration',
-                 'AddModelIdToFileExport associated_model_id:integer action_name:string url:string'
+        timestamp = Time.now.strftime('%Y%m%d%H%M%S')
+        copy_file "migrations/improve_file_export.rb", "db/migrate/#{timestamp}_improve_file_export.rb"
         rake 'db:migrate'
       end
     end

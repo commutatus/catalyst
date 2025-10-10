@@ -4,7 +4,7 @@
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'text-reset'
-    h4 = @action.action_type == :custom && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
+    h4 = %i[custom tab].include?(@action.action_type) && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
       .custom-action-list
@@ -13,8 +13,23 @@
         - new_action = @model.available_actions.select{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action.any? && has_valid_policy(@ar_object, 'new')
           = link_to 'Add', cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
-        - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
-          = custom_action_items(custom_action, 'index')
+        - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
+        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? }
+        - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && check_custom_action_policy_and_display_if?(act, 'index') }.group_by(&:group_name)
+        - non_group_index_actions.each do |action|
+          = custom_action_items(action, 'index')
+        - grouped_index_actions.each do |group_name, actions|
+          - next if actions.blank?
+
+          .custom-action-dropdown.show-custom-action-dropdown
+            button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
+              li.dropdown-header 
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
+            ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              - actions.each do |action|
+                li
+                  = custom_action_items(action, 'index')
     
       .custom-action-dropdown
         button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
@@ -46,10 +61,9 @@
 
           .custom-action-dropdown.show-custom-action-dropdown
             button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-              / TODO: Make this icon dynamic and we can pass project specific icon
-              / span 
-              /   i.fa.fa-bars.bolder
-              span #{group_name}
+              li.dropdown-header 
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
             ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
                 li
@@ -61,12 +75,12 @@
           = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
             span
               i.fa.fa-edit
-            | Edit
+            | #{I18n.t('Edit', default: 'Edit')}
         - if destroy_action
           = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
             span
               i.fa-regular.fa-trash-can
-            | Delete
+            | #{I18n.t('Delete', default: 'Delete')}
       
       .custom-action-dropdown
         button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
@@ -78,17 +92,19 @@
             li
               = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
                 i.fa.fa-edit.me-2
-                | Edit
+                | #{I18n.t('Edit', default: 'Edit')}
           - destroy_action = available_actions(@model, @ar_object, 'destroy')
           - if destroy_action
             li
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
-                | Delete
+                | #{I18n.t('Delete', default: 'Delete')}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && check_custom_action_policy_and_display_if?(act, 'show') }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
-              li.dropdown-header #{group_name}
+              li.dropdown-header 
+                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+                | #{group_name}
             - actions.each do |action|
               li
                 = custom_action_items(action, 'show')

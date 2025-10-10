@@ -20,7 +20,7 @@ class GenerateExportFileJob < ApplicationJob
 
     file_export.success!
   rescue StandardError => e
-    file_export&.failed!
+    file_export&.mark_failed(e.message)
     raise e
   end
 

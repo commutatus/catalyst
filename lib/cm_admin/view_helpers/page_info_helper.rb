@@ -47,9 +47,11 @@ module CmAdmin
           custom_action_button(custom_action, current_action_name)
         when :modal, :form_modal
           custom_modal_button(custom_action)
+        when :link
+          path = custom_action.redirect_to.call(@ar_object)
+          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', target: '_blank'
         when :page, :form_page
-          path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
-          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', method: :get, target: '_blank'
+          custom_page_button(custom_action)
         end
       end
 
@@ -78,7 +80,7 @@ module CmAdmin
                 tag.i class: custom_action.icon_name
               end
             end)
-            concat content_tag(:span, custom_action_title(custom_action))
+            concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
           end
         end
       end
@@ -92,7 +94,21 @@ module CmAdmin
               tag.i class: custom_action.icon_name
             end
           end)
-          concat content_tag(:span, custom_action_title(custom_action))
+          concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
+        end
+      end
+
+      def custom_page_button(custom_action)
+        path = cm_admin.send("cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
+        link_to path, class: 'btn-secondary ms-2', method: :get, target: '_blank' do
+          concat(content_tag(:span) do
+            if custom_action.icon_style.present?
+              tag.i class: custom_action.icon_name, style: custom_action.icon_style
+            else
+              tag.i class: custom_action.icon_name
+            end
+          end)
+          concat content_tag(:span, I18n.t(custom_action_title(custom_action), default: custom_action_title(custom_action)))
         end
       end
 
@@ -123,7 +139,7 @@ module CmAdmin
                               end
 
           next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
-
+          
           case bulk_action.display_type
           when :button
             bulk_action_button(bulk_action)
@@ -146,7 +162,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, custom_action_title(bulk_action)))
+            concat(content_tag(:span, I18n.t(custom_action_title(bulk_action), default: custom_action_title(bulk_action))))
           end
         end)
       end
@@ -161,7 +177,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, bulk_action.display_name))
+            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
           end
         end)
       end
@@ -176,7 +192,7 @@ module CmAdmin
                 concat(content_tag(:i, '', class: bulk_action.icon_name))
               end
             end)
-            concat(content_tag(:span, bulk_action.display_name))
+            concat(content_tag(:span, I18n.t(bulk_action.display_name, default: bulk_action.display_name)))
           end
         end)
       end

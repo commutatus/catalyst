@@ -1,4 +1,5 @@
 == render partial: 'cm_admin/main/actions_associated'
+== render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
@@ -13,7 +14,7 @@
               input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
         - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
-            th = column.header
+            th = I18n.t(column.header, default: column.header)
         th data-field-type='action-cell-th'
     tbody.cm-table__body
       - @associated_ar_object.data.each do |ar_object|
@@ -30,6 +31,7 @@
                     - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                     - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
                     - path += "&cm_bc[associated]=#{@action.name.to_s}"
+                    - path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
                     a href=path = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)
@@ -37,7 +39,7 @@
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
 
           - if @associated_model
-            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object }
+            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
   .pagination-bar
     .pagination-content
       .dropdown.show

@@ -16,10 +16,3 @@
         i.fa-solid.fa-sliders-simple
     - if @associated_model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
-
-- if flash[:custom_action_error].present?
-  .alert.alert-danger.me-4 role="alert"
-    = flash[:custom_action_error].html_safe
-- if flash[:custom_action_success].present?
-  .alert.alert-success.me-4 role="alert"
-    = flash[:custom_action_success].html_safe

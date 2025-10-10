@@ -8,10 +8,7 @@ export default class extends Controller {
   };
 
   connect() {
-    console.log("Fields controller connected")
-    console.log("Table target:", this.tableViewTarget)
-    console.log("Card target:", this.cardViewTarget)
-    $("select.select-2, select.select-2-ajax").on("select2:select", function () {
+    $("select.select-2, select.select-2-ajax").off("select2:select.cm").on("select2:select.cm", function () {
       let event = new Event("change", { bubbles: true });
       this.dispatchEvent(event);
     });

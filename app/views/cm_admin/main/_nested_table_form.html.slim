@@ -62,7 +62,7 @@
                   = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
-                  = field.label.to_s
+                  = I18n.t(field.label.to_s, default: field.label.to_s)
         tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
