@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["cmHidden", "cmVisible", "cmFilter", "store", "cardView", "tableView", "tableBody"];
+  static targets = ["cmHidden", "cmVisible", "cmFilter", "store", "cardView", "tableView", "tableBody", "cardViewToggle", "tableViewToggle", "canonicalStore", "cardContainer", "tableContainer", "addButton", "deleteButton"];
   static values = {
     url: String,
-    paramPrefix: { type: String, default: "cm_pf" }
+    paramPrefix: { type: String, default: "cm_pf" },
+    currentView: { type: String, default: "card" }
   };
 
   connect() {
@@ -46,28 +47,56 @@ export default class extends Controller {
     $(this.element).on("cocoon:after-insert", this._afterInsert)
     $(this.element).on("cocoon:before-remove", this._beforeRemove)
 
-    // Wire existing rows rendered by server
-    this.element.querySelectorAll(".nested-fields[data-row-key]").forEach(nf => {
-      const key = nf.dataset.rowKey
-      this._ensureUIRowsFor(key)
-      this._hydrateUIFromCanon(key)
-      this._wireUIInputs(key)
-    })
+    // Wire existing rows rendered by server for table_with_grid
+    if (this.hasCanonicalStoreTarget) {
+      // For table_with_grid, the views are already rendered by the server
+      // We just need to set up synchronization between them
+      this._initializeExistingRecords()
+    } else {
+      // Original logic for non-table_with_grid
+      this.element.querySelectorAll(".nested-fields[data-row-key]").forEach(nf => {
+        const key = nf.dataset.rowKey
+        this._ensureUIRowsFor(key)
+        this._hydrateUIFromCanon(key)
+        this._wireUIInputs(key)
+      })
+    }
 
-    // Cocoon lifecycle
+    // Cocoon lifecycle for table_with_grid
     this.element.addEventListener("cocoon:after-insert", (e) => {
-      debugger
-      const nf = e.detail.insertedItem
-      const key = nf.dataset.rowKey || this._extractKeyFrom(nf)
-      this._ensureUIRowsFor(key)
-      this._hydrateUIFromCanon(key)
-      this._wireUIInputs(key)
+      const insertedItem = e.detail.insertedItem
+      if (this.hasCanonicalStoreTarget && insertedItem.closest('[data-fields-target="canonicalStore"]')) {
+        // This is a new record added to canonical store
+        setTimeout(() => {
+          this._handleNewRecord(insertedItem)
+        }, 50)
+      }
     })
 
     this.element.addEventListener("cocoon:before-remove", (e) => {
-      const nf = e.detail.item
-      const key = nf.dataset.rowKey || this._extractKeyFrom(nf)
-      this._removeUIRows(key)
+      const itemToRemove = e.detail.item
+      if (this.hasCanonicalStoreTarget) {
+        this._handleRemoveRecord(itemToRemove)
+      }
+    })
+
+    // Handle delete buttons in view records - delegate to canonical
+    this.element.addEventListener('click', (e) => {
+      const deleteButton = e.target.closest('[data-fields-target="deleteButton"]')
+      if (deleteButton) {
+        e.preventDefault()
+        const viewRecord = deleteButton.closest('.nested-fields')
+        const recordIndex = this._getRecordIndex(viewRecord)
+        
+        // Find corresponding canonical record and trigger its delete
+        const canonicalRecords = this.canonicalStoreTarget.querySelectorAll('.nested-fields')
+        if (canonicalRecords[recordIndex]) {
+          const canonicalDeleteBtn = canonicalRecords[recordIndex].querySelector('.remove_fields')
+          if (canonicalDeleteBtn) {
+            canonicalDeleteBtn.click()
+          }
+        }
+      }
     })
   }
 
@@ -388,6 +417,294 @@ export default class extends Controller {
   }
 
   onBeforeRemove(item) {
-    // ...tear down UI / mirror...
+    // console.log("onBeforeRemove", item)
+  }
+
+  // View switching methods for table_with_grid
+  switchToCardView() {
+    if (this.currentViewValue === "card") return
+    
+    this.currentViewValue = "card"
+    this._updateViewToggleButtons()
+    this._showCardView()
+    this._hideTableView()
+  }
+
+  switchToTableView() {
+    if (this.currentViewValue === "table") return
+    
+    this.currentViewValue = "table"
+    this._updateViewToggleButtons()
+    this._showTableView()
+    this._hideCardView()
+  }
+
+  _updateViewToggleButtons() {
+    if (this.hasCardViewToggleTarget && this.hasTableViewToggleTarget) {
+      this.cardViewToggleTarget.classList.toggle("active", this.currentViewValue === "card")
+      this.tableViewToggleTarget.classList.toggle("active", this.currentViewValue === "table")
+    }
+  }
+
+  _showCardView() {
+    if (this.hasCardViewTarget) {
+      this.cardViewTarget.classList.remove("d-none")
+    }
+  }
+
+  _hideCardView() {
+    if (this.hasCardViewTarget) {
+      this.cardViewTarget.classList.add("d-none")
+    }
+  }
+
+  _showTableView() {
+    if (this.hasTableViewTarget) {
+      this.tableViewTarget.classList.remove("d-none")
+    }
+  }
+
+  _hideTableView() {
+    if (this.hasTableViewTarget) {
+      this.tableViewTarget.classList.add("d-none")
+    }
+  }
+
+  _handleNewRecord(canonicalRecord) {
+    // When a new record is added to canonical store, create corresponding view records
+    const formData = this._extractFormData(canonicalRecord)
+    const recordIndex = Array.from(this.canonicalStoreTarget.children).indexOf(canonicalRecord)
+    
+    // Create card view record by making an AJAX request to render the partial
+    this._createViewRecord('card', formData, recordIndex)
+    
+    // Create table view record
+    this._createViewRecord('table', formData, recordIndex)
+    
+    // Set up data synchronization
+    this._setupRecordSync(recordIndex)
+  }
+
+  _handleRemoveRecord(itemToRemove) {
+    // Find the index of the record being removed
+    let recordIndex = -1
+    
+    if (itemToRemove.closest('[data-fields-target="canonicalStore"]')) {
+      // Removing from canonical store
+      const canonicalRecords = Array.from(this.canonicalStoreTarget.children)
+      recordIndex = canonicalRecords.indexOf(itemToRemove)
+    } else {
+      // Removing from a view - find corresponding canonical record
+      recordIndex = this._getRecordIndex(itemToRemove)
+    }
+    
+    if (recordIndex >= 0) {
+      // Remove corresponding records from both views
+      const cardRecords = this.cardContainerTarget?.children
+      const tableRecords = this.tableContainerTarget?.children
+      
+      if (cardRecords && cardRecords[recordIndex]) {
+        cardRecords[recordIndex].remove()
+      }
+      
+      if (tableRecords && tableRecords[recordIndex]) {
+        tableRecords[recordIndex].remove()
+      }
+    }
+  }
+
+  _extractFormData(record) {
+    const inputs = record.querySelectorAll('input, select, textarea')
+    const data = {}
+    
+    inputs.forEach(input => {
+      if (input.name) {
+        data[input.name] = input.value || ''
+      }
+    })
+    
+    return data
+  }
+
+  _getRecordId(record) {
+    // Try to get a unique identifier for the record
+    const idInput = record.querySelector('input[name*="[id]"]')
+    if (idInput && idInput.value) {
+      return idInput.value
+    }
+    
+    // Check for data-record-id attribute
+    if (record.dataset.recordId) {
+      return record.dataset.recordId
+    }
+    
+    // Fallback to using the record's position in the DOM
+    const allRecords = Array.from(this.canonicalStoreTarget?.children || [])
+    return allRecords.indexOf(record)
+  }
+
+  _generateRecordId() {
+    return 'record_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+  }
+
+  _createViewRecord(viewType, formData, recordIndex) {
+    // Create a simple placeholder record for the view
+    // In a real implementation, you might want to make an AJAX call to render the proper partial
+    
+    if (viewType === 'card' && this.hasCardContainerTarget) {
+      const cardRecord = this._createSimpleCardRecord(formData, recordIndex)
+      this.cardContainerTarget.appendChild(cardRecord)
+    } else if (viewType === 'table' && this.hasTableContainerTarget) {
+      const tableRecord = this._createSimpleTableRecord(formData, recordIndex)
+      this.tableContainerTarget.appendChild(tableRecord)
+    }
+  }
+
+  _createSimpleCardRecord(formData, recordIndex) {
+    const cardDiv = document.createElement('div')
+    cardDiv.className = 'form-card nested-fields card-view-item'
+    cardDiv.dataset.recordIndex = recordIndex
+    
+    cardDiv.innerHTML = `
+      <div class="card-body">
+        <div class="card-item">
+          <div class="card-title-wrapper">
+            <h6 class="card-title">New Record ${recordIndex + 1}</h6>
+            <div class="card-actions">
+              <div class="card-delete">
+                <button type="button" class="fa-regular fa-trash-can btn-ghost" data-fields-target="deleteButton"></button>
+              </div>
+            </div>
+          </div>
+          <div class="card-fields">
+            ${this._createFormFields(formData, recordIndex)}
+          </div>
+        </div>
+      </div>
+    `
+    
+    return cardDiv
+  }
+
+  _createSimpleTableRecord(formData, recordIndex) {
+    const tr = document.createElement('tr')
+    tr.className = 'nested-fields table-view-item'
+    tr.dataset.recordIndex = recordIndex
+    
+    // Create table cells for each field
+    Object.keys(formData).forEach(fieldName => {
+      const td = document.createElement('td')
+      td.innerHTML = `<input type="text" name="${fieldName}" value="${formData[fieldName] || ''}" class="form-control">`
+      tr.appendChild(td)
+    })
+    
+    // Add action cell
+    const actionTd = document.createElement('td')
+    actionTd.className = 'item-delete-cell'
+    actionTd.innerHTML = `
+      <div class="d-flex gap-2">
+        <button type="button" class="fa-regular fa-trash-can btn-ghost" data-fields-target="deleteButton"></button>
+      </div>
+    `
+    tr.appendChild(actionTd)
+    
+    return tr
+  }
+
+  _createFormFields(formData, recordIndex) {
+    return Object.entries(formData).map(([fieldName, value]) => `
+      <div class="form-field">
+        <div class="field-label-wrapper">
+          <label class="field-label">${fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</label>
+        </div>
+        <div class="field-input-wrapper">
+          <input type="text" name="${fieldName}" value="${value || ''}" class="form-control">
+        </div>
+      </div>
+    `).join('')
+  }
+
+  _setupRecordSync(recordIndex) {
+    // Set up data synchronization between canonical store and view records
+    const canonicalRecord = this.canonicalStoreTarget?.children[recordIndex]
+    const cardRecord = this.cardContainerTarget?.children[recordIndex]
+    const tableRecord = this.tableContainerTarget?.children[recordIndex]
+    
+    if (canonicalRecord) {
+      const canonicalInputs = canonicalRecord.querySelectorAll('input, select, textarea')
+      
+      canonicalInputs.forEach(input => {
+        input.addEventListener('input', (e) => {
+          this._syncToViews(e.target, recordIndex)
+        })
+        input.addEventListener('change', (e) => {
+          this._syncToViews(e.target, recordIndex)
+        })
+      })
+    }
+    
+    // Set up reverse sync from views to canonical
+    [cardRecord, tableRecord].forEach(viewRecord => {
+      if (viewRecord) {
+        const viewInputs = viewRecord.querySelectorAll('input, select, textarea')
+        viewInputs.forEach(input => {
+          input.addEventListener('input', (e) => {
+            this._syncToCanonical(e.target, recordIndex)
+          })
+          input.addEventListener('change', (e) => {
+            this._syncToCanonical(e.target, recordIndex)
+          })
+        })
+      }
+    })
+  }
+
+  _syncToViews(sourceInput, recordIndex) {
+    const fieldName = sourceInput.name
+    const value = sourceInput.value
+    
+    // Update corresponding inputs in both views
+    const cardRecord = this.cardContainerTarget?.children[recordIndex]
+    const tableRecord = this.tableContainerTarget?.children[recordIndex]
+    
+    [cardRecord, tableRecord].forEach(viewRecord => {
+      if (viewRecord) {
+        const targetInput = viewRecord.querySelector(`[name="${fieldName}"]`)
+        if (targetInput && targetInput !== sourceInput) {
+          targetInput.value = value
+        }
+      }
+    })
+  }
+
+  _syncToCanonical(sourceInput, recordIndex) {
+    const canonicalRecord = this.canonicalStoreTarget?.children[recordIndex]
+    if (canonicalRecord) {
+      const canonicalInput = canonicalRecord.querySelector(`[name="${sourceInput.name}"]`)
+      if (canonicalInput && canonicalInput !== sourceInput) {
+        canonicalInput.value = sourceInput.value
+        canonicalInput.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+    }
+  }
+
+  _initializeExistingRecords() {
+    // Set up synchronization for existing records that were rendered by the server
+    const canonicalRecords = this.canonicalStoreTarget?.children || []
+    
+    for (let i = 0; i < canonicalRecords.length; i++) {
+      this._setupRecordSync(i)
+    }
+  }
+
+  _getRecordIndex(record) {
+    // Get the index of a record within its container
+    if (record.dataset.recordIndex) {
+      return parseInt(record.dataset.recordIndex)
+    }
+    
+    // Find by position in parent
+    const parent = record.parentElement
+    return Array.from(parent.children).indexOf(record)
   }
 }

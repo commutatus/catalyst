@@ -1,4 +1,69 @@
-- if nested_table_field.display_type == :table
+- view_type = local_assigns[:view_type] || (nested_table_field.display_type == :table ? 'table' : 'card')
+
+- if nested_table_field.display_type == :table_with_grid
+  - case view_type
+  - when 'canonical'
+    / Hidden canonical form fields for data storage
+    .nested-fields.canonical-fields data-section='draggable' data-controller="fields" style="display: none;"
+      - nested_table_field.fields.each do |field|
+        = input_field_for_column(f, field)
+      - if nested_table_field.is_positionable.call(f.object)
+        = f.hidden_field :position, class: 'hidden-position'
+      - if nested_table_field.is_deletable.call(f.object)
+        = link_to_remove_association "", f, class: 'remove_fields d-none'
+  - when 'card', 'both'
+    / Card view rendering
+    .form-card.nested-fields.card-view-item data-section='draggable' data-controller="fields"
+      .card-body
+        .card-item data-card-name=assoc_name
+          .card-title-wrapper
+            h6.card-title
+              - first_field = nested_table_field.fields.first
+              - title_value = f.object.try(first_field.field_name) || "New #{assoc_name.to_s.humanize}"
+              = title_value
+            .card-actions
+              - if nested_table_field.is_deletable.call(f.object)
+                .card-delete
+                  = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost', data: { 'fields-target': 'deleteButton' }
+              - if nested_table_field.is_positionable.call(f.object)
+                .drag-handle.pointer
+                  i class='fa-solid fa-grip-dots-vertical'
+                  = f.hidden_field :position, class: 'hidden-position'
+              - if nested_table_field.is_clonable.call(f.object)
+                .card-clone data-section='clone-row-item' data-display-type='card' data-table-name="#{table_name}"
+                  i class='fa-solid fa-copy'
+          .card-fields
+            - nested_table_field.fields.each do |field|
+              .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
+                - if field.label && field.input_type != :hidden
+                  .field-label-wrapper
+                    - field_label = field.label || field.field_name.to_s.titleize 
+                    label.field-label = I18n.t(field_label, default: field_label)
+                .field-input-wrapper
+                  = input_field_for_column(f, field)
+                  = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+        - if nested_table_field.associated_fields.present?
+          - nested_table_field.associated_fields.each do |associated_nested_field|
+            = render partial: '/cm_admin/main/nested_table_form', locals: { f: f, nested_table_field: associated_nested_field }
+  - when 'table'
+    / Table view rendering
+    tr.nested-fields.table-view-item data-section='draggable' data-controller="fields"
+      - nested_table_field.fields.each do |field|
+        td data-field-type="#{field.input_type}" *field.header_html_attrs class=(field.field_name == 'cm_serial_no' ? 'col-sm-1' : '')
+          = input_field_for_column(f, field)
+      - if nested_table_field.is_deletable.call(f.object)
+        td.item-delete-cell data-behaviour='action-icons'
+          .d-flex.gap-2
+            - if nested_table_field.is_positionable.call(f.object)
+              .drag-handle.pointer
+                i class='fa-solid fa-grip-dots-vertical'
+                = f.hidden_field :position, class: 'hidden-position'
+            - if nested_table_field.is_clonable.call(f.object)
+              .clone-action data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
+                i class='fa-solid fa-copy pointer'
+            = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost', data: { 'fields-target': 'deleteButton' }
+
+- elsif nested_table_field.display_type == :table
   tr.nested-fields data-section='draggable' data-controller="fields"
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle pointer'
