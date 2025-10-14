@@ -14,6 +14,8 @@ ul.tabs
                 - if association_name.present? && @ar_object.respond_to?(association_name)
                   - associated_records = @ar_object.send(association_name)
                   - associated_records = "CmAdmin::#{@model.name}Policy#{nav_item_action_name.classify}Scope".constantize.new(Current.user, associated_records).resolve
+                  - tab_custom_action.scopes.each do |scope|
+                    - associated_records = associated_records.send(scope)
                   - record_count = number_with_delimiter(associated_records&.count.to_i)
                   span class="ms-2 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
