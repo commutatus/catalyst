@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.12 (2025-10-15)
+
+
 ### feat: add dsl attribute for disabling add on nested index (#973)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-15
 
 ---
-
 
 ## v5.6.10 (2025-10-09)
 
