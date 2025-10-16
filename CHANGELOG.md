@@ -1,6 +1,45 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.12 (2025-10-15)
+
+
+### feat: add dsl attribute for disabling add on nested index (#973)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-15
+
+---
+
+## v5.6.10 (2025-10-09)
+
+
+### fix: PRO-12273 - dependent dropdown for nested fields (#968)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.9 (2025-10-08)
+
+
+### fix: Delete button was not visible fix (#966)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.8 (2025-10-08)
+
+
 ### fix: fix platform intializer (#970)
 
 
@@ -9,7 +48,6 @@
 **Merged:** 2025-10-08
 
 ---
-
 
 ## v5.6.7 (2025-10-08)
 

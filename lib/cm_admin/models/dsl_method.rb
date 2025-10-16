@@ -156,7 +156,8 @@ module CmAdmin
       #     column :message
       #   end
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
-              display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, &block)
+              display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
+              allow_create_action: -> { true }, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
@@ -165,7 +166,7 @@ module CmAdmin
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :tab, display_type: :page, model_name: name, view_type:,
-                                               associated_model_name:)
+                                               associated_model_name:, allow_create_action:)
           @available_actions << action
           @current_action = action
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
