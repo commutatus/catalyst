@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_20_113352) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -108,6 +108,24 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
     t.index ["cm_role_id"], name: "index_cm_permissions_on_cm_role_id"
   end
 
+  create_table "cm_platform_settings", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.bigint "category_id"
+    t.text "description"
+    t.text "value"
+    t.string "created_by_type"
+    t.bigint "created_by_id"
+    t.string "updated_by_type"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_cm_platform_settings_on_category_id"
+    t.index ["created_by_type", "created_by_id"], name: "index_cm_platform_settings_on_created_by"
+    t.index ["slug"], name: "index_cm_platform_settings_on_slug"
+    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_platform_settings_on_updated_by"
+  end
+
   create_table "cm_roles", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -171,6 +189,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
     t.string "url"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "export_type"
     t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
   end
 
@@ -195,6 +214,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
+  end
+
+  create_table "translations", force: :cascade do |t|
+    t.string "scope"
+    t.string "locale"
+    t.string "key"
+    t.text "value"
+    t.text "interpolations"
+    t.boolean "is_proc", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", force: :cascade do |t|
@@ -229,6 +259,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_083707) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
+  add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
