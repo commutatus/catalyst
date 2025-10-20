@@ -1,7 +1,8 @@
 /.bundle/
 /.yardoc
 /_yardoc/
-/coverage/
+/coverage/*
+!/coverage/.last_run.json
 /doc/
 /pkg/
 /spec/reports/

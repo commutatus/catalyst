@@ -40,7 +40,3 @@
 
 /node_modules
 .idea
-
-# Ignore SimpleCov coverage reports but keep .last_run.json to track coverage changes
-/coverage/*
-!/coverage/.last_run.json
