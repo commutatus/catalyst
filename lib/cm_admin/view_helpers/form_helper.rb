@@ -215,16 +215,16 @@ module CmAdmin
                                           data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
                 content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
               end)
-              concat(content_tag(:ul, class: 'dropdown-menu') do
+              concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
                 if form_obj.object.persisted?
                   concat(content_tag(:li) do
-                    concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent',
+                    concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
                                                                   data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
                   end)
                 end
                 if form_obj.object.new_record?
                   concat(content_tag(:li) do
-                    concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent',
+                    concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
                                                                      data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
                   end)
                 end

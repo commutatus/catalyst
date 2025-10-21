@@ -110,4 +110,7 @@
 .toast-link {
   color: $white !important;
   text-decoration: underline !important;
+  &:hover {
+    text-decoration: underline !important;
+  }
 }
