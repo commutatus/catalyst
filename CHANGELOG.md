@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.13 (2025-10-21)
+
+
 ### Button group added to form submit button. (#974)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-21
 
 ---
-
 
 ## v5.6.12 (2025-10-15)
 
