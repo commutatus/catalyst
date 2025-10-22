@@ -58,7 +58,7 @@ module CmAdmin
           additional_attributes = {
             id: switch_id,
             role: "switch",
-            checked: value.presence,
+            checked: value.presence
           }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
@@ -72,7 +72,7 @@ module CmAdmin
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
-        text_field_tag cm_field.html_attrs[:name] || cm_field.field_name, value, options
+        text_field_tag field_name, value, options
       end
 
       def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
@@ -135,7 +135,7 @@ module CmAdmin
         data_attributes = { behaviour: "date-only" }
         additional_attributes = {
           id: date_id,
-          autocomplete: "off",
+          autocomplete: "off"
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
@@ -152,12 +152,12 @@ module CmAdmin
         data_attributes = { behaviour: "date-only" }
         additional_attributes = {
           id: date_id,
-          autocomplete: "off",
+          autocomplete: "off"
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
-        text_field_tag cm_field.html_attrs[:name] || cm_field.field_name, formatted_value, options
+        text_field_tag field_name, formatted_value, options
       end
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
@@ -172,7 +172,7 @@ module CmAdmin
         classes = "field-control #{additional_class}"
         additional_attributes = {
           id: datetime_id,
-          autocomplete: "off",
+          autocomplete: "off"
         }
         data_attributes = { behaviour: "date-time" }
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
@@ -272,7 +272,7 @@ module CmAdmin
 
       def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
         additional_attributes = {
-          name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]",
+          name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]"
         }
         options = build_field_attributes(form_obj, cm_field, "", additional_attributes, {}, value:, add_placeholder: false)
 
@@ -295,19 +295,16 @@ module CmAdmin
         }.merge(extra_attributes)
       end
 
-      def build_field_attributes(form_obj, cm_field, classes, additional_attributes = {}, data_attributes = {}, value: :__cm_none__, add_placeholder: true)
+      def build_field_attributes(form_obj, cm_field, classes, additional_attributes = {}, data_attributes = {}, value: :__cm_none__,
+                                 add_placeholder: true)
         options = {
           class: classes,
           disabled: cm_field.disabled.call(form_obj.object)
         }
 
-        if add_placeholder
-          options[:placeholder] = cm_field.placeholder
-        end
+        options[:placeholder] = cm_field.placeholder if add_placeholder
 
-        unless value == :__cm_none__
-          options[:value] = value
-        end
+        options[:value] = value unless value == :__cm_none__
 
         options = options.merge(additional_attributes)
         options[:data] = build_field_data_attributes(cm_field, data_attributes)
