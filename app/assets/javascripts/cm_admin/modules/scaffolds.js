@@ -7,8 +7,8 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
@@ -41,7 +41,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
@@ -60,16 +60,16 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
   $(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple"),
+      closeOnSelect: !$(this).prop("multiple")
     });
   });
 
@@ -104,7 +104,7 @@ document.addEventListener("turbo:load", function () {
                 .find("[data-cm-id='cm_serial_no']")
                 .val(index + 1);
             });
-        },
+        }
       });
     }
   }
@@ -136,7 +136,7 @@ document.addEventListener("turbo:load", function () {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      },
+      }
     });
   }
 });
@@ -351,11 +351,11 @@ function setup_select_2_ajax() {
         dataType: "json",
         processResults: (data, params) => {
           return {
-            results: data.results,
+            results: data.results
           };
-        },
+        }
       },
-      minimumInputLength: 0,
+      minimumInputLength: 0
     });
   });
 }
@@ -391,8 +391,8 @@ document.addEventListener("turbo:load", () => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
+        strategy: "fixed"
+      })
     });
   });
 });
@@ -406,7 +406,7 @@ document.addEventListener("turbo:load", () => {
       formatOnDisplay: false,
       strictMode: true,
       validationNumberTypes: $(input).data("validation-number-types") || [
-        "MOBILE",
+        "MOBILE"
       ],
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
@@ -421,7 +421,7 @@ document.addEventListener("turbo:load", () => {
       initialCountry: $(input).data("initial-country") || "auto",
       separateDialCode: $(input).data("separate-dial-code") || false,
       onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || [],
+      excludeCountries: $(input).data("exclude-countries") || []
     });
   });
 });
@@ -436,13 +436,13 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.delete("view_type");
       if (view_type === "kanban") url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
-      Turbo.visit(url.toString());
+      window.location.replace(url.toString());
     }
   );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
-    Turbo.visit(url.toString());
+    window.location.replace(url.toString());
   });
 });
