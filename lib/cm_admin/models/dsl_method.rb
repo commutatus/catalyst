@@ -221,6 +221,7 @@ module CmAdmin
       # @params custom_link [String] the custom link for field
       # @params tag_class [Hash] the tag class for field, example: { approved: 'completed', draft: 'active-two', rejected: 'danger' }, this will add css class to tag
       # @params display_if [Proc] A lambda that takes the current object and return true or false
+      # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
       #  column('name', field_type: :string)
       def column(field_name, options = {})
