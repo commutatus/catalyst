@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: PRO-10406 - added no_wrap argument to columns (#977)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-23
+
+---
+
+
 ## v5.6.14 (2025-10-23)
 
 
