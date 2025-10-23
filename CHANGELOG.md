@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.14 (2025-10-23)
+
+
 ### refactor: Implement conditional display logic for sort columns and filters (#979)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-10-23
 
 ---
-
 
 ## v5.6.13 (2025-10-21)
 
