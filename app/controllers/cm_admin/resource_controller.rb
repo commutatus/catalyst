@@ -421,12 +421,18 @@ module CmAdmin
                            @current_action.redirect_to.call(@ar_object)
                          elsif params['referrer']
                            params['referrer']
+                         elsif params['commit_action'] == 'save_and_continue'
+                           cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object)
+                         elsif params['commit_action'] == 'submit_and_add_another'
+                           cm_admin.send("cm_new_#{@model.name.underscore}_path")
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          success = if @current_action&.name == 'new'
-                     "#{@model&.formatted_name} was created"
+          success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
+                     "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)}' target='_blank'>View now.</a>".html_safe
+                    elsif @current_action&.name == 'new'
+                      "#{@model&.formatted_name} was created."
                    elsif @current_action&.name == 'edit'
                      "#{@model&.formatted_name} was updated"
                    else
