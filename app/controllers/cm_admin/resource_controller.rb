@@ -553,7 +553,6 @@ module CmAdmin
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      # Use effective_sort_column to handle display_if logic
       context_object = @ar_object || cm_model.ar_model.new
       sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
