@@ -529,9 +529,17 @@ module CmAdmin
       #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
       #                     {column: 'updated_at', display_name: 'Last Updated At'},
       #                     {column: 'verified_at', display_name: 'Verified At', sort_datatype: 'TIMESTAMP'}])
+      #
+      # @example Sortable Columns with display_if condition
+      #   sortable_columns([{column: 'id', display_name: 'ID'},
+      #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
       def sortable_columns(columns)
-        @sort_columns = columns
-        default_column = columns.filter do |column|
+        @sort_columns = columns.map do |column|
+          column[:display_if] ||= ->(_arg) { true }
+          column
+        end
+        
+        default_column = @sort_columns.filter do |column|
           column.key?(:default) || column.key?(:default_direction)
         end
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
