@@ -5,7 +5,6 @@ module CmAdmin
         visible_filters = filters.select { |f| f.display_if.call(@ar_object) }
         search_filter = visible_filters.find { |x| x.filter_type.eql?(:search) }
         other_filters = visible_filters.reject { |x| x.filter_type.eql?(:search) }
-        
         concat(content_tag(:div, class: 'cm-filters-v2') do
           concat(content_tag(:div, class: 'cm-filters-v2__inner') do
             concat add_search_filter(search_filter) if search_filter

@@ -131,15 +131,12 @@ module CmAdmin
 
     def effective_sort_column(ar_object, requested_column = nil)
       visible_columns = @sort_columns.select { |c| c[:display_if].call(ar_object) }
-      
       if requested_column.present?
         requested_hash = visible_columns.find { |c| c[:column] == requested_column }
         return requested_column if requested_hash
       end
-      
       default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
       return @default_sort_column if default_hash
-      
       visible_columns.first&.dig(:column)
     end
 
