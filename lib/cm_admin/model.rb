@@ -124,7 +124,9 @@ module CmAdmin
 
     def default_sort_columns
         %i[created_at updated_at].each do |column|
-          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } } if @ar_model.column_names.include?(column.to_s)
+          if @ar_model.column_names.include?(column.to_s)
+            @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
+          end
         end
         @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
     end
