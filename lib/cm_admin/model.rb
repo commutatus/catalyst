@@ -139,6 +139,7 @@ module CmAdmin
       end
       default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
       return @default_sort_column if default_hash
+
       visible_columns.first&.dig(:column)
     end
 
