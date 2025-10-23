@@ -34,10 +34,11 @@ class FileImportProcessorJob < ApplicationJob
     importer.run!
     invalid_items_array = importer.invalid_rows.map { |row| [row.line_number, row.identifier, row.errors] }
     if importer.respond_to?(:import_status)
-      file_import.update(status: importer.import_status, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
+      status = importer.import_status
     else
       status = importer.invalid_rows.empty? ? :success : :failed
-      file_import.update(status: status, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
     end
+
+    file_import.update(status: status, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
   end
 end
