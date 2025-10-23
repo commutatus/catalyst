@@ -111,23 +111,25 @@ module CmAdmin
                        )
       end
 
-      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
-        class_name = ajax_url.present? ? "select-2-ajax" : "select-2"
-        form_obj.select cm_field.field_name, options_for_select(select_collection_value(form_obj.object, cm_field), value),
+      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, fetch_url)
+        class_name = fetch_url.present? ? "tom-select-fetch" : "tom-select"
+        form_obj.select cm_field.field_name,
+                        options_for_select(select_collection_value(form_obj.object, cm_field), value),
                         { include_blank: cm_field.placeholder },
                         merge_wrapper_options(
                           {
                             class: "field-control #{additional_class} #{class_name}",
-                            disabled: cm_field.disabled.call(form_obj.object),
+                            placeholder: cm_field.placeholder,
                             data: {
                               field_name: cm_field.field_name,
                               field_type: "linked-field",
                               target_action: target_action&.name,
                               target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
-                              ajax_url:,
+                              select_fetch_url_value: fetch_url,
                               cm_id: cm_field.field_name,
                               cm_required: cm_field.is_required,
-                              cm_helper_method: cm_field.helper_method&.to_s
+                              cm_helper_method: cm_field.helper_method&.to_s,
+                              controller: "select"
                             }
                           }, cm_field.html_attrs
                         )
@@ -139,7 +141,7 @@ module CmAdmin
                    { include_blank: cm_field.placeholder },
                    merge_wrapper_options(
                      {
-                       class: "field-control #{additional_class} select-2",
+                       class: "field-control #{additional_class} tom-select",
                        disabled: cm_field.disabled.call(form_obj.object),
                        data: {
                          field_name: cm_field.field_name,
@@ -154,15 +156,22 @@ module CmAdmin
                    )
       end
 
-      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, ajax_url)
         form_obj.select cm_field.field_name,
                         options_for_select(select_collection_value(form_obj.object, cm_field), value),
                         {},
                         merge_wrapper_options(
                           {
-                            class: "field-control #{additional_class} select-2",
+                            class: "field-control #{additional_class} tom-select",
+                            placeholder: cm_field.placeholder,
                             disabled: cm_field.disabled.call(form_obj.object), multiple: true,
-                            data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required, cm_helper_method: cm_field.helper_method&.to_s }
+                            data: {
+                              cm_id: cm_field.field_name,
+                              select_fetch_url_value: ajax_url,
+                              cm_required: cm_field.is_required,
+                              cm_helper_method: cm_field.helper_method&.to_s,
+                              controller: "select"
+                            }
                           }, cm_field.html_attrs
                         )
       end

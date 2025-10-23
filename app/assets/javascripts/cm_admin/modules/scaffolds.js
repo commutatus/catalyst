@@ -1,5 +1,5 @@
 import jQuery from "jquery";
-window.jQuery = jQuery; // <- "select2" will check this
+window.jQuery = jQuery;
 window.$ = jQuery;
 
 // This is a hack to fix 'process is not defined'
@@ -7,8 +7,8 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
@@ -18,12 +18,26 @@ import "flatpickr";
 import intlTelInput from "intl-tel-input";
 import "trix";
 import "@rails/actiontext";
-import Select2 from "select2";
 import LocalTime from "local-time";
-Select2();
 
-// import '@nathanvda/cocoon'
 import "daterangepicker";
+
+export function enableTomSelect(element, extraSettings) {
+  if (!element || element.value === undefined) return;
+
+  let settings = {
+    plugins: ["dropdown_input"]
+  };
+  if (element.multiple) {
+    settings["plugins"].push("remove_button");
+  } else {
+    settings["allowEmptyOption"] = true;
+  }
+  if (extraSettings) settings = { ...settings, ...extraSettings };
+  if (!element.tomselect) {
+    new TomSelect(element, settings);
+  }
+}
 
 document.addEventListener("turbo:load", function () {
   document
@@ -41,7 +55,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
@@ -60,22 +74,47 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
-  $(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple"),
-    });
+  document.querySelectorAll(".tom-select").forEach((selectElement) => {
+    enableTomSelect(selectElement);
   });
 
   LocalTime.start();
 
-  setup_select_2_ajax();
+  document
+    .querySelectorAll(".tom-select-fetch:not([data-controller])")
+    .forEach(function (element) {
+      if (!element.tomselect) {
+        // If Stimulus controller is not attached, initialize with basic fetch config
+        enableTomSelect(element, {
+          valueField: "id",
+          labelField: "title",
+          searchField: "title",
+          load: function (query, callback) {
+            if (element.dataset.fetchUrl) {
+              fetch(
+                `${element.dataset.fetchUrl}?query=${encodeURIComponent(query)}`
+              )
+                .then((response) => response.json())
+                .then((data) => callback(data))
+                .catch((error) => {
+                  console.error(
+                    "Error fetching select data for ",
+                    element,
+                    error
+                  );
+                  callback();
+                });
+            }
+          }
+        });
+      }
+    });
 
   const bsToast = $('[data-behaviour="toast"]')[0];
   if (bsToast) {
@@ -104,7 +143,7 @@ document.addEventListener("turbo:load", function () {
                 .find("[data-cm-id='cm_serial_no']")
                 .val(index + 1);
             });
-        },
+        }
       });
     }
   }
@@ -136,7 +175,7 @@ document.addEventListener("turbo:load", function () {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      },
+      }
     });
   }
 });
@@ -313,29 +352,25 @@ $(document).on(
   }
 );
 
-$(document).on(
-  "change",
-  '[data-behaviour="permission-toggle"]',
-  function (e) {
-    const targetName = this.id.replace('toggle-', '');
-    const formInner = document.querySelector(`[data-target="${targetName}"]`);
-    
-    if (formInner) {
-      $(formInner).toggleClass('hidden');
-    }
-  }
-);
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+  const targetName = this.id.replace("toggle-", "");
+  const formInner = document.querySelector(`[data-target="${targetName}"]`);
 
-$(document).on('input', '[data-behaviour="permission-search"]', function () {
+  if (formInner) {
+    $(formInner).toggleClass("hidden");
+  }
+});
+
+$(document).on("input", '[data-behaviour="permission-search"]', function () {
   const searchText = this.value.toLowerCase();
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
 
-  items.each(function() {
+  items.each(function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 
-    if (nameText.includes(searchText) || searchText === '') {
+    if (nameText.includes(searchText) || searchText === "") {
       $(this).show();
     } else {
       $(this).hide();
@@ -344,25 +379,6 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
 });
 
 window.addEventListener("popstate", (e) => window.location.reload());
-
-function setup_select_2_ajax() {
-  $(".select-2-ajax").each(function (index, element) {
-    $(element).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(element).prop("multiple"),
-      ajax: {
-        url: $(element)[0]["dataset"].ajaxUrl,
-        dataType: "json",
-        processResults: (data, params) => {
-          return {
-            results: data.results,
-          };
-        },
-      },
-      minimumInputLength: 0,
-    });
-  });
-}
 
 // sidebar_toggle
 document.addEventListener("turbo:load", function () {
@@ -395,8 +411,8 @@ document.addEventListener("turbo:load", () => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
+        strategy: "fixed"
+      })
     });
   });
 });
@@ -410,7 +426,7 @@ document.addEventListener("turbo:load", () => {
       formatOnDisplay: false,
       strictMode: true,
       validationNumberTypes: $(input).data("validation-number-types") || [
-        "MOBILE",
+        "MOBILE"
       ],
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
@@ -425,7 +441,7 @@ document.addEventListener("turbo:load", () => {
       initialCountry: $(input).data("initial-country") || "auto",
       separateDialCode: $(input).data("separate-dial-code") || false,
       onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || [],
+      excludeCountries: $(input).data("exclude-countries") || []
     });
   });
 });

@@ -26,7 +26,7 @@ export function handleFetchModalClick() {
       },
       error: function (error) {
         console.error("Error:", error);
-      },
+      }
     });
   });
 }

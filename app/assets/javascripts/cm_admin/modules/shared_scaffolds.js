@@ -3,8 +3,8 @@ import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-  },
+    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+  }
 });
 
 $(document).on(
@@ -60,31 +60,12 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
-      $("#cm-drawer .select-2").select2({
-        theme: "bootstrap-5",
-        dropdownParent: "#cm-drawer",
-        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple"),
-      });
-
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
       console.log("Error:", error);
-    },
-  });
-});
-
-// Select2 search input focus on open
-$(document).on("select2:open", function () {
-  // Find the search input inside the Select2 dropdown and focus it
-  setTimeout(() => {
-    const searchInput = document.querySelector(
-      ".select2-container--open .select2-search__field"
-    );
-    if (searchInput) {
-      searchInput.focus();
     }
-  }, 100);
+  });
 });
 
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
@@ -101,8 +82,8 @@ function handleDrawerFormSubmission(drawerForm) {
     url = `${url}.json`;
     $.ajaxSetup({
       headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-      },
+        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+      }
     });
     const isMultipart = $(this).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
@@ -133,7 +114,7 @@ function handleDrawerFormSubmission(drawerForm) {
       error: function (error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      },
+      }
     };
     if (isMultipart) {
       ajaxOptions["data"] = new FormData($(this)[0]);
@@ -175,7 +156,7 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
       console.log(
         "Something went wrong. Please try again later." + errorThrown
       );
-    },
+    }
   });
 });
 
@@ -248,20 +229,10 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
-  initializeComponents(dropdownParent);
+  initializeComponents();
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"]')
-    .find(".select-2")
-    .each(function () {
-      $(this).select2({
-        theme: "bootstrap-5",
-        dropdownParent: $(this).parent(),
-        closeOnSelect: !$(this).prop("multiple"),
-      });
-    });
   $(document).on(
     "click",
     'button[data-behavior="custom_form_submit"]',
