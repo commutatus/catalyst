@@ -538,7 +538,6 @@ module CmAdmin
           column[:display_if] ||= ->(_arg) { true }
           column
         end
-        
         default_column = @sort_columns.filter do |column|
           column.key?(:default) || column.key?(:default_direction)
         end
@@ -549,9 +548,7 @@ module CmAdmin
           @default_sort_direction = 'asc'
           return
         end
-
         default_column = default_column.first
-
         @default_sort_column = default_column[:column]
         @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
