@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: Implement conditional display logic for sort columns and filters (#979)
+
+<!-- Categorize the changes made in this PR -->
+ - Added Display if for Filter and Sort
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-23
+
+---
+
+
 ## v5.6.13 (2025-10-21)
 
 
