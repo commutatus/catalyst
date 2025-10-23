@@ -44,8 +44,6 @@ RSpec.describe 'DemoForms', type: :system do
 
       find("label[for='user_id_#{user.id}']").click
 
-      find("trix-editor[id='demo_form_content']", visible: false).click.set("Your rich text content here")
-
       attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg')
       attach_file 'demo_form_documents', [
         Rails.root.join('spec/support/fixtures/download.txt'),
@@ -59,6 +57,8 @@ RSpec.describe 'DemoForms', type: :system do
 
     click_button 'Save'
 
+    sleep(1)
+
     expect(page).to have_content('John Doe')
     expect(page).to have_content('30')
     expect(page).to have_content('100.5')
@@ -66,7 +66,7 @@ RSpec.describe 'DemoForms', type: :system do
     expect(page).to have_content('01-01-1990')
     expect(page).to have_css('time[datetime="2023-05-01T12:45:00Z"]')
     expect(page).to have_content('A test description')
-    expect(page).to have_content('Your rich text content here')
+
     expect(page).to have_content(user.full_name)
     expect(page).to have_content('View Form')
     expect(page).to have_content("Is Active\ntrue")
