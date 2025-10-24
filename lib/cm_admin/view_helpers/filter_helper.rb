@@ -44,7 +44,7 @@ module CmAdmin
       end
 
       def clear_filters
-        has_filters = @applied_filter_params.present? || params.dig(:filters).present?
+        has_filters = @applied_filter_params.present? || params[:filters].present?
         concat(content_tag(:div, class: "clear-btn #{has_filters ? '' : 'hidden'}") do
           tag.span 'Clear all'
         end)
@@ -91,7 +91,7 @@ module CmAdmin
             concat(content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'string', class: 'form-control', value: "#{filter_param_value(:search)}", placeholder: "#{filter.placeholder}", data: { behaviour: 'input-search' }
+            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s, placeholder: filter.placeholder.to_s, data: { behaviour: 'input-search' }
           end)
         end
       end

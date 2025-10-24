@@ -24,11 +24,9 @@ module CmAdmin
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
       @applied_filter_params = @model.filter_params(params)
-      
       if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
-        redirect_to request.path + "?" + { filters: @applied_filter_params }.to_query and return
+        redirect_to "#{request.path}?#{ { filters: @applied_filter_params }.to_query }" and return
       end
-      
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
                      kanban_filter_by(params, records, @applied_filter_params)
                    else
@@ -278,11 +276,9 @@ module CmAdmin
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
         @applied_filter_params = @model.filter_params(params)
-        
         if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
-          redirect_to request.path + "?" + { filters: @applied_filter_params }.to_query and return
+          redirect_to "#{request.path}?#{ { filters: @applied_filter_params }.to_query }" and return
         end
-        
         @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
       else
         resource_identifier
