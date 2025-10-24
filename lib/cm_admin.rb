@@ -59,7 +59,7 @@ module CmAdmin
     #
     # @param to [String], [Array<String>] The recipient email address (required)
     # @param cc [String, Array<String>, nil] Carbon copy recipients
-    # @param bcc [String, Array<String>, nil] Blind carbon copy recipients  
+    # @param bcc [String, Array<String>, nil] Blind carbon copy recipients
     # @param reply_to [String, nil] Reply-to email address
     # @param subject [String] The email subject line (required)
     # @param body [String, nil] The email body content
