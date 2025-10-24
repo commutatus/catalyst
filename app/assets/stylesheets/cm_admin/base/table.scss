@@ -67,8 +67,10 @@
   }
 
   .bulk-action-bar {
-    padding-bottom: 16px;
-    flex-shrink: 0;
+    position: absolute;
+    margin-top: -40px;
+    margin-left: 115px;
+    font-size: $t4-text;
   }
 
   // Table UI v2
