@@ -31,13 +31,9 @@ module CmAdmin
         Dir.glob(File.join(migrations_path, '*.rb')).each do |file|
           content = File.read(file)
 
-          # Extract table names from create_table calls
-          content.scan(/create_table\s+:(\w+)/) do |match|
-            tables << match[0]
-          end
-
-          # Also check for add_column calls (for existing tables)
-          content.scan(/add_column\s+:(\w+)/) do |match|
+          # Extract table names from any migration method
+          # Matches: create_*, drop_*, add_*, remove_*, change_*, rename_* followed by :table_name
+          content.scan(/(?:create|drop|add|remove|change|rename)_\w+\s+:(\w+)/) do |match|
             tables << match[0]
           end
         end
