@@ -52,6 +52,13 @@
       @include font($size: $t4-text, $color: $ink-lightest-clr);
     }
   }
+  &__logo {
+    img {
+      width: 100%;
+      height: 50px;
+      object-fit: contain;
+    }
+  }
 
   &__menu-wrapper {
     height: calc(100vh - 180px);
