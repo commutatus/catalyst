@@ -23,10 +23,18 @@ module CmAdmin
 
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
+      # Get applied filter params including defaults
+      @applied_filter_params = @model.filter_params(params)
+      
+      # Redirect to include default filters in URL so JavaScript can read them
+      if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
+        redirect_to request.path + "?" + { filters: @applied_filter_params }.to_query and return
+      end
+      
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
-                     kanban_filter_by(params, records, @model.filter_params(params))
+                     kanban_filter_by(params, records, @applied_filter_params)
                    else
-                     filter_by(params, records, filter_params: @model.filter_params(params))
+                     filter_by(params, records, filter_params: @applied_filter_params)
                    end
 
       respond_to do |format|
@@ -271,7 +279,14 @@ module CmAdmin
       if @action.parent == 'index'
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-        @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
+        @applied_filter_params = @model.filter_params(params)
+        
+        # Redirect to include default filters in URL so JavaScript can read them
+        if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
+          redirect_to request.path + "?" + { filters: @applied_filter_params }.to_query and return
+        end
+        
+        @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
       else
         resource_identifier
       end
@@ -476,8 +491,9 @@ module CmAdmin
                                                                                  .resolve
       child_records = apply_scopes(child_records)
 
+      @applied_filter_params = @associated_model.filter_params(params)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-                                filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
+                                filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
                               else
                                 child_records
                               end
