@@ -3,13 +3,13 @@ class FileImport < ApplicationRecord
 
   belongs_to :added_by, polymorphic: true
 
-  enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3 }
+  enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3, partial_success: 4 }
 
   has_one_attached :import_file
 
   after_create_commit :process_uploaded_file
 
-  store_accessor :error_report, :invalid_row_items
+  store_accessor :error_report, :invalid_row_items, :import_status
 
   scope :only_current_user, -> { where(added_by_id: Current.user&.id) }
 
