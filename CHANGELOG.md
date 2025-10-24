@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Logo on sign in and sidebar fixes (#983)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-24
+
+---
+
+
 ### feat: PRO-10406 - added no_wrap argument to columns (#977)
 
 
