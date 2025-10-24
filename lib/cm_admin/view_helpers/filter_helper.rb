@@ -265,15 +265,12 @@ module CmAdmin
       def filter_param_value(filter_type, column_name = nil)
         if defined?(@applied_filter_params) && @applied_filter_params.present?
           value = if column_name
-                    @applied_filter_params.dig(filter_type.to_s, column_name.to_s) || 
-                    @applied_filter_params.dig(filter_type.to_sym, column_name.to_sym)
+                    @applied_filter_params[filter_type.to_s][column_name.to_s] || @applied_filter_params[filter_type.to_sym][column_name.to_sym]
                   else
-                    @applied_filter_params.dig(filter_type.to_s) || 
-                    @applied_filter_params.dig(filter_type.to_sym)
+                    @applied_filter_params[filter_type.to_s] || @applied_filter_params[filter_type.to_sym]
                   end
           return value unless value.nil?
         end
-        
         if column_name
           params.dig(:filters, filter_type, :"#{column_name}") || params.dig(:filters, filter_type.to_s, column_name.to_s)
         else

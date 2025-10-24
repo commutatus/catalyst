@@ -167,26 +167,18 @@ module CmAdmin
       single_select_columns = filters.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
       multi_select_columns = filters.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
 
-      permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns, multi_select: multi_select_columns) if params[:filters]
-      
-      # Convert to hash for consistent handling
-      permitted_params = permitted_params&.to_h&.with_indifferent_access
-      
-      # Apply default values if no filter params provided
+      permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns, multi_select: multi_select_columns) if params[:filters]      
+      permitted_params = permitted_params&.to_h&.with_indifferent_access      
       permitted_params = apply_default_filters(permitted_params)
-      
       permitted_params
     end
 
-    # Get default filter values from filters with default_value set
     def default_filters
       default_filter_params = {}
-      
       filters.each do |filter|
         next unless filter.default_value.present?
         
         value = filter.default_value.call
-        
         case filter.filter_type
         when :search
           default_filter_params['search'] = value
@@ -201,20 +193,16 @@ module CmAdmin
           default_filter_params['multi_select'][filter.db_column_name.to_s] = value
         end
       end
-      
       default_filter_params.with_indifferent_access
     end
 
     private
 
-    # Apply default filter values if no filter params are provided
     def apply_default_filters(permitted_params)
       defaults = default_filters
       return defaults if permitted_params.blank?
       
       result = permitted_params.dup
-      
-      # Merge defaults for each filter type, only if not already present
       defaults.each do |filter_type, values|
         if filter_type == 'search'
           result['search'] ||= values
@@ -225,7 +213,6 @@ module CmAdmin
           end
         end
       end
-      
       result
     end
 
