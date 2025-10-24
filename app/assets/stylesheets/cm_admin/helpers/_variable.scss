@@ -5,6 +5,7 @@ $brand-color: #6554e0;
 $brand-hover-color: #e6e4fa;
 $sidebar-bg-color: #252525;
 $sidebar-item-hover-color: #ffffff1a;
+$nested-section-color: #f2f3f5;
 
 /* Semantic Color */
 $informative-clr: #2f80ed;
@@ -63,8 +64,17 @@ $scrollbar-thumb-clr: #c1c1c1;
 $scrollbar-thumb-hover-clr: #a8a8a8;
 
 // Gradient Colors
-$gradient-one: linear-gradient(270deg, $grey-lighter-clr 81.75%, rgba(243, 244, 246, 0) 100%);
-$cta-hover-gradient: linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;
+$gradient-one: linear-gradient(
+  270deg,
+  $grey-lighter-clr 81.75%,
+  rgba(243, 244, 246, 0) 100%
+);
+$cta-hover-gradient: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.24),
+    rgba(0, 0, 0, 0.24)
+  ),
+  $brand-color;
 
 /* Typography */
 $primary-font: "Open Sans", sans-serif;

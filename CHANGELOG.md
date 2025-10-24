@@ -1,6 +1,101 @@
 # Changelog
 ## [Unreleased]
 
+### feat: PRO-10406 - added no_wrap argument to columns (#977)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-23
+
+---
+
+
+## v5.6.14 (2025-10-23)
+
+
+### refactor: Implement conditional display logic for sort columns and filters (#979)
+
+<!-- Categorize the changes made in this PR -->
+ - Added Display if for Filter and Sort
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-23
+
+---
+
+## v5.6.13 (2025-10-21)
+
+
+### Button group added to form submit button. (#974)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-21
+
+---
+
+## v5.6.12 (2025-10-15)
+
+
+### feat: add dsl attribute for disabling add on nested index (#973)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-15
+
+---
+
+## v5.6.10 (2025-10-09)
+
+
+### fix: PRO-12273 - dependent dropdown for nested fields (#968)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.9 (2025-10-08)
+
+
+### fix: Delete button was not visible fix (#966)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.8 (2025-10-08)
+
+
+### fix: fix platform intializer (#970)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.7 (2025-10-08)
+
+
+### refactor: update nested section UI (#969)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
 ## v5.6.6 (2025-10-08)
 
 
