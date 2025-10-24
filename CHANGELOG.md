@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.15 (2025-10-24)
+
+
 ### Logo on sign in and sidebar fixes (#983)
 
 <!-- Categorize the changes made in this PR -->
@@ -19,7 +22,6 @@
 **Merged:** 2025-10-23
 
 ---
-
 
 ## v5.6.14 (2025-10-23)
 
