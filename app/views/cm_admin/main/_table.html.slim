@@ -1,12 +1,12 @@
 = turbo_frame_tag 'index_records'
-  p.table-top__total-count.index-page = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
-
   == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 
-  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
-  - if bulk_actions.present?
-    .bulk-action-bar.hidden data-section="cm-bulk-action"
-      = bulk_action_items(bulk_actions, 'index')
+  .table-top__action-bar
+    p.table-top__total-count.index-page = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
+    - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+    - if bulk_actions.present?
+      .bulk-action-bar.hidden data-section="cm-bulk-action"
+        = bulk_action_items(bulk_actions, 'index')
   .table-wrapper
     table.index-table data-bulk-actions=(bulk_actions.present? && "present")
       thead
@@ -26,7 +26,7 @@
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
             - @selected_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
-                td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
+                td data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                   - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
                     - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                     = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }

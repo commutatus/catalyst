@@ -221,6 +221,7 @@ module CmAdmin
       # @params custom_link [String] the custom link for field
       # @params tag_class [Hash] the tag class for field, example: { approved: 'completed', draft: 'active-two', rejected: 'danger' }, this will add css class to tag
       # @params display_if [Proc] A lambda that takes the current object and return true or false
+      # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
       #  column('name', field_type: :string)
       def column(field_name, options = {})
@@ -529,9 +530,16 @@ module CmAdmin
       #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
       #                     {column: 'updated_at', display_name: 'Last Updated At'},
       #                     {column: 'verified_at', display_name: 'Verified At', sort_datatype: 'TIMESTAMP'}])
+      #
+      # @example Sortable Columns with display_if condition
+      #   sortable_columns([{column: 'id', display_name: 'ID'},
+      #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
       def sortable_columns(columns)
-        @sort_columns = columns
-        default_column = columns.filter do |column|
+        @sort_columns = columns.map do |column|
+          column[:display_if] ||= ->(_arg) { true }
+          column
+        end
+        default_column = @sort_columns.filter do |column|
           column.key?(:default) || column.key?(:default_direction)
         end
         raise ArgumentError, 'only one column can be default' if default_column.size > 1
@@ -541,9 +549,7 @@ module CmAdmin
           @default_sort_direction = 'asc'
           return
         end
-
         default_column = default_column.first
-
         @default_sort_column = default_column[:column]
         @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
       end
