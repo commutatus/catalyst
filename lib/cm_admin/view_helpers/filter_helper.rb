@@ -262,9 +262,7 @@ module CmAdmin
         select_options
       end
 
-      # Helper method to get filter param values from either @applied_filter_params or params
       def filter_param_value(filter_type, column_name = nil)
-        # First try @applied_filter_params (includes defaults)
         if defined?(@applied_filter_params) && @applied_filter_params.present?
           value = if column_name
                     @applied_filter_params.dig(filter_type.to_s, column_name.to_s) || 
@@ -273,11 +271,9 @@ module CmAdmin
                     @applied_filter_params.dig(filter_type.to_s) || 
                     @applied_filter_params.dig(filter_type.to_sym)
                   end
-          # Return value even if it's an empty array (important for multi-select)
           return value unless value.nil?
         end
         
-        # Fallback to params
         if column_name
           params.dig(:filters, filter_type, :"#{column_name}") || params.dig(:filters, filter_type.to_s, column_name.to_s)
         else
