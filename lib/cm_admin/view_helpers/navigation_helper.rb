@@ -159,7 +159,7 @@ module CmAdmin
       def build_query_string(query)
         return '' unless query.is_a?(Hash)
 
-        { filters: query }.to_query
+        query.to_query
       end
     end
   end
