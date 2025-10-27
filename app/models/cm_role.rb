@@ -28,6 +28,17 @@ class CmRole < ApplicationRecord
 
         # new model introduced or previously unselected permission or scope change and the permission is selected
         if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
+          # If scope changed, delete the old permission first
+          if saved[model_name].present? && saved[model_name][action_name].present? && saved[model_name][action_name] != scope_name
+            deleted[model_name] ||= []
+            deleted[model_name] << action_name
+            if action_name == 'new'
+              deleted[model_name] << 'create'
+            elsif action_name == 'edit'
+              deleted[model_name] << 'update'
+            end
+          end
+
           changes << { cm_role_id: id, ar_model_name: model_name, action_name:, scope_name: }
           if action_name == 'new'
             changes << { cm_role_id: id, ar_model_name: model_name, action_name: 'create', scope_name: }
@@ -50,7 +61,7 @@ class CmRole < ApplicationRecord
       cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
     end
 
-    CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
+    CmPermission.insert_all(changes, record_timestamps: true) if changes.present?
   end
 
   private
