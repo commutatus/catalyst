@@ -55,7 +55,7 @@ module CmAdmin
           @policy_model = nil
           next unless should_display_item?(main_item)
 
-          path = main_item[:children].present? ? collapse_path(main_item) : { href: get_route(main_item[:path]) }
+          path = main_item[:children].present? ? collapse_path(main_item) : { href: get_route(main_item[:path], main_item[:query]) }
           recognized_path = main_item[:path].present? && main_item[:path].start_with?('cm_') ? cm_recognize_path(main_item[:path]) : {}
           current_path = get_route(main_item[:path]).present? && request.params.dig(:tab_id) == (recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_") ? 'selected-item' : ''
 
@@ -76,7 +76,7 @@ module CmAdmin
             (main_item[:children] || [main_item]).filter_map do |item|
               next unless should_display_item?(item)
 
-              content_tag(:a, href: get_route(item[:path]), class: 'visible') do
+              content_tag(:a, href: get_route(item[:path], item[:query]), class: 'visible') do
                 content_tag(:div, class: 'result-item') do
                   content_tag(:span) { tag.i(class: item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
                     content_tag(:span, item[:display_name] || @policy_model&.formatted_name.pluralize)
@@ -125,7 +125,7 @@ module CmAdmin
         recognized_path = sub_item[:path].present? && sub_item[:path].start_with?('cm_') ? cm_recognize_path(sub_item[:path]) : {}
         current_path = get_route(sub_item[:path]).present? && request.params.dig(:tab_id) == ((recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")) ? 'selected-item' : ''
 
-        content_tag(:a, href: get_route(sub_item[:path])) do
+        content_tag(:a, href: get_route(sub_item[:path], sub_item[:query])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path}") do
             content_tag(:span, class: 'menu-icon') { tag.i(class: sub_item[:icon_name] || @policy_model&.icon_name || 'fa fa-th-large') } +
               content_tag(:span, sub_item[:display_name] || @policy_model&.formatted_name.pluralize, {
@@ -137,16 +137,29 @@ module CmAdmin
         end
       end
 
-      def get_route(path)
+      def get_route(path, query = nil)
         return '' unless path.present?
 
         recognized_path = path.start_with?('cm_') ? cm_recognize_path(path) : {}
+        base_url = if path.start_with?('cm_')
+                     cm_admin.send(path.to_sym) + "?tab_id=#{(recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")}"
+                   elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
+                     send(path.to_sym)
+                   else
+                     path
+                   end
 
+        return base_url unless query.present?
 
-        return cm_admin.send(path.to_sym) + "?tab_id=#{(recognized_path[:controller].to_s + '#' + recognized_path[:action].to_s).gsub("/", "_").gsub("#", "_")}" if path.start_with?('cm_')
-        return send(path.to_sym) if Rails.application.routes.url_helpers.method_defined?(path.to_sym)
+        query_string = build_query_string(query)
+        separator = base_url.include?('?') ? '&' : '?'
+        "#{base_url}#{separator}#{query_string}"
+      end
 
-        path
+      def build_query_string(query)
+        return '' unless query.is_a?(Hash)
+
+        { filters: query }.to_query
       end
     end
   end
