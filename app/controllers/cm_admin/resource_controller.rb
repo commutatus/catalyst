@@ -511,7 +511,7 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-      sort_config = cm_model.find_sort_column_config(sort_column)
+      sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
       null_position = sort_config&.dig(:null_position) || :last
       null_clause = null_position == :first ? 'NULLS FIRST' : 'NULLS LAST'
       if sort_config&.dig(:sort_with).present?

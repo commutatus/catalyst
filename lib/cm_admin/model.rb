@@ -143,10 +143,6 @@ module CmAdmin
       visible_columns.first&.dig(:column)
     end
 
-    def find_sort_column_config(column_name)
-      @sort_columns.find { |c| c[:column] == column_name.to_s }
-    end
-
     def permit_additional_fields(fields = [])
       @additional_permitted_fields = fields
     end
