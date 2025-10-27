@@ -172,6 +172,8 @@ module CmAdmin
                                                                     multi_select: multi_select_columns)
       end
       permitted_params = permitted_params&.to_h&.with_indifferent_access
+      return permitted_params if params[:clear_filters].present?
+
       apply_default_filters(permitted_params)
     end
 

@@ -24,7 +24,7 @@ module CmAdmin
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
       @applied_filter_params = @model.filter_params(params)
-      if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
+      if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
         redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}" and return
       end
 
@@ -277,7 +277,7 @@ module CmAdmin
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
         @applied_filter_params = @model.filter_params(params)
-        if @applied_filter_params.present? && params[:filters].blank? && !request.xhr?
+        if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}" and return
         end
 
