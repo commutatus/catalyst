@@ -485,6 +485,11 @@ module CmAdmin
     end
 
     def apply_scopes(records)
+      if @model.default_scopes.present?
+        @model.default_scopes.each do |scope|
+          records = records.send(scope)
+        end
+      end
       @current_action.scopes.each do |scope|
         records = records.send(scope)
       end
