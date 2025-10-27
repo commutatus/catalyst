@@ -26,9 +26,7 @@ class CmRole < ApplicationRecord
 
         next if saved[model_name].nil? && !permission_selected
 
-        # new model introduced or previously unselected permission or scope change and the permission is selected
         if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
-          # If scope changed, delete the old permission first
           if saved[model_name].present? && saved[model_name][action_name].present? && saved[model_name][action_name] != scope_name
             deleted[model_name] ||= []
             deleted[model_name] << action_name
