@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: add field type validation on field and column (#987)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-27
+
+---
+
+
 ## v5.6.16 (2025-10-27)
 
 
