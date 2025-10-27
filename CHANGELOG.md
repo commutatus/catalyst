@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### chore: enable html in link text for easy icon use (#985)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-27
+
+---
+
+
 ## v5.6.15 (2025-10-24)
 
 
