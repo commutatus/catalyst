@@ -511,9 +511,17 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+      sort_config = cm_model.find_sort_column_config(sort_column)
+      null_position = sort_config&.dig(:null_position) || :last
+      null_clause = null_position == :first ? 'NULLS FIRST' : 'NULLS LAST'
+      if sort_config&.dig(:sort_with).present?
+        sort_scope = sort_config[:sort_with]
+        return records.send(sort_scope, sort_direction)
+      end
+
       jsonb_column = find_jsonb_column(cm_model, sort_column)
       if jsonb_column.present?
-        return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
+        return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} #{null_clause}"))
       end
 
       reflection = find_sortable_association(cm_model, sort_column)
@@ -523,17 +531,17 @@ module CmAdmin
         assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
         jsonb_column = find_jsonb_column(assoc_cm_model, assoc_column)
         if jsonb_column.present?
-          return records.order(Arel.sql("CAST(#{reflection.table_name}.#{jsonb_column}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
+          return records.order(Arel.sql("CAST(#{reflection.table_name}.#{jsonb_column}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} #{null_clause}"))
         end
 
         if reflection.macro == :has_many
           records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{assoc_column}")
         end
 
-        return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+        return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} #{null_clause}")
       end
 
-      records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+      records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} #{null_clause}")
     end
 
     def find_jsonb_column(cm_model, sort_column)

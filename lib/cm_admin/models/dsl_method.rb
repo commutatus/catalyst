@@ -521,6 +521,15 @@ module CmAdmin
       # Configure sortable columns for model
       # @note default sort direction will be ascending
       # @param columns [Array] the array of hash for column and display name
+      # @option columns [String] :column the database column name
+      # @option columns [String] :display_name the display name for the sort option
+      # @option columns [Boolean] :default whether this is the default sort column
+      # @option columns [String] :default_direction ('asc') default sort direction ('asc' or 'desc')
+      # @option columns [String] :sort_datatype the SQL datatype for JSONB columns (e.g., 'TIMESTAMP', 'INTEGER')
+      # @option columns [Symbol] :sort_with custom scope method name on the model for custom sorting logic
+      # @option columns [Symbol] :null_position (:last) where to position null values - :first or :last
+      # @option columns [Proc] :display_if condition to display this sort option
+      #
       # @example Sortable Columns
       #   sortable_columns([{column: 'id', display_name: 'ID'},
       #                     {column: 'updated_at', display_name: 'Last Updated At'}])
@@ -534,9 +543,23 @@ module CmAdmin
       # @example Sortable Columns with display_if condition
       #   sortable_columns([{column: 'id', display_name: 'ID'},
       #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
+      #
+      # @example Sortable Columns with custom sort logic
+      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date', 
+      #                      sort_with: :sort_by_due_date_nulls_first, null_position: :first}])
+      #   # In your model, define the scope:
+      #   # scope :sort_by_due_date_nulls_first, ->(direction) {
+      #   #   order(Arel.sql("CASE WHEN request_due_date IS NULL THEN 0 ELSE 1 END, request_due_date #{direction}"))
+      #   # }
+      #
+      # @example Sortable Columns with null_position for date columns
+      #   sortable_columns([{column: 'request_due_date', display_name: 'Due Date', null_position: :first}])
+      #   # Ascending: nulls first, then dates ascending
+      #   # Descending: dates descending, then nulls last
       def sortable_columns(columns)
         @sort_columns = columns.map do |column|
           column[:display_if] ||= ->(_arg) { true }
+          column[:null_position] ||= :last
           column
         end
         default_column = @sort_columns.filter do |column|
