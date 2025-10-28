@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.18 (2025-10-28)
+
+
 ### refactor: improve navigation helper code readability and update on active state (#991)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-28
 
 ---
-
 
 ## v5.6.17 (2025-10-28)
 
