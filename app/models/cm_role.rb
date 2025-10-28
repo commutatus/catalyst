@@ -26,8 +26,8 @@ class CmRole < ApplicationRecord
 
         next if saved[model_name].nil? && !permission_selected
 
-        if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
-          if saved[model_name].present? && saved[model_name][action_name].present? && saved[model_name][action_name] != scope_name
+        if (saved.dig(model_name).nil? || saved.dig(model_name, action_name).nil? || saved.dig(model_name, action_name) != scope_name) && permission_selected
+          if saved.dig(model_name).present? && saved.dig(model_name, action_name).present? && saved.dig(model_name, action_name) != scope_name
             deleted[model_name] ||= []
             deleted[model_name] << action_name
             if action_name == 'new'
