@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Logo size changes (#993)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-28
+
+---
+
+
 ## v5.6.18 (2025-10-28)
 
 
