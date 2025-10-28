@@ -91,14 +91,12 @@ $(document).on("select2:open", function () {
 $(document).on('shown.bs.modal', '.modal', function (e) {
   const modalElement = $(this);
   
-  // Destroy any existing Select2 instances in the modal
   modalElement.find('.select-2, select').each(function() {
     if ($(this).hasClass('select2-hidden-accessible')) {
       $(this).select2('destroy');
     }
   });
   
-  // Reinitialize Select2 with modal as dropdown parent
   modalElement.find('.select-2').each(function() {
     $(this).select2({
       theme: "bootstrap-5",
