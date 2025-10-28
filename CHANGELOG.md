@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.20 (2025-10-28)
+
+
 ### Logo size changes (#993)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-28
 
 ---
-
 
 ## v5.6.18 (2025-10-28)
 
