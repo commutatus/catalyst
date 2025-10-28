@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.21 (2025-10-28)
+
+
 ### fix: added missed field_type (#994)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-28
 
 ---
-
 
 ## v5.6.20 (2025-10-28)
 
