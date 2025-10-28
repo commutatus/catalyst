@@ -6,6 +6,7 @@ module CmAdmin
 
         VALID_FIELD_TYPES = %i[association
                                attachment
+                               boolean
                                color_picker
                                custom
                                date
