@@ -66,10 +66,9 @@ module CmAdmin
             content_tag(:a, path) do
               content_tag(:div, class: "menu-item #{current_path_class}") do
                 content_tag(:span, class: 'menu-icon') { tag.i(class: icon_class) } +
-                  content_tag(:span, translated_name, class: 'menu-name', title: translated_name) +
-                    content_tag(:span) do
-                      main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe
-                    end
+                  content_tag(:span, translated_name, class: 'menu-name', title: translated_name) + content_tag(:span) do
+                    main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe
+                  end
               end +
                 generate_sub_menu(main_item)
             end
