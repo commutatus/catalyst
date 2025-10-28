@@ -15,6 +15,15 @@ module CmAdmin
           end
         end
       end
+
+      def any_row_actions_available?(cm_model, ar_collection)
+        return false unless cm_model
+
+        ar_collection.data.any? do |ar_object|
+          %w[edit destroy].any? { |type| available_actions(cm_model, ar_object, type).present? } ||
+            available_actions(cm_model, ar_object, 'custom_actions').any? { |action| action.display_if.call(ar_object) }
+        end
+      end
     end
   end
 end
