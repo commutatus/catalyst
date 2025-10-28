@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Manage Columns doesn't work when filters or sort are applied (#990)
+
+<!-- Categorize the changes made in this PR -->
+- fix for manage column which are not working cause of multiple instance creation due to updating of partial during sort and filter updates.
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-28
+
+---
+
+
 ### refactor: add field type validation on field and column (#987)
 
 
