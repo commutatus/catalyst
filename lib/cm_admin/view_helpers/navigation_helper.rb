@@ -177,7 +177,8 @@ module CmAdmin
 
       def generate_current_request_id(item_path)
         return nil unless item_path&.start_with?('cm_')
-        return nil unless (cm_admin.send(item_path.to_sym) rescue nil) == request.path
+        item_path_result = cm_admin.send(item_path.to_sym) rescue nil
+        return nil unless item_path_result == request.path
 
         current_query = request.query_parameters.except('page')
         generate_item_id(item_path, current_query.presence)
