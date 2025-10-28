@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: improve navigation helper code readability and update on active state (#991)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-28
+
+---
+
+
 ## v5.6.17 (2025-10-28)
 
 
