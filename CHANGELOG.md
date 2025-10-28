@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.17 (2025-10-28)
+
+
 ### fix: Manage Columns doesn't work when filters or sort are applied (#990)
 
 <!-- Categorize the changes made in this PR -->
@@ -20,7 +23,6 @@
 **Merged:** 2025-10-27
 
 ---
-
 
 ## v5.6.16 (2025-10-27)
 
