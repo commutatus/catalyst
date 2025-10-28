@@ -512,7 +512,6 @@ module CmAdmin
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
       sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
-      
       if sort_config&.dig(:sort_with).present?
         sort_scope = sort_config[:sort_with]
         return records.send(sort_scope, sort_direction)
