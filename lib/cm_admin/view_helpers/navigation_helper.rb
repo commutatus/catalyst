@@ -148,12 +148,12 @@ module CmAdmin
         return '' unless path.present?
 
         base_url = if path.start_with?('cm_')
-                      cm_admin.send(path.to_sym)
-                    elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
-                      send(path.to_sym)
-                    else
-                      path
-                    end
+                     cm_admin.send(path.to_sym)
+                   elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
+                     send(path.to_sym)
+                   else
+                     path
+                   end
         return base_url unless query.present?
 
         separator = base_url.include?('?') ? '&' : '?'
