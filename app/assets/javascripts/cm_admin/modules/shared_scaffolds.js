@@ -87,6 +87,27 @@ $(document).on("select2:open", function () {
   }, 100);
 });
 
+// Fix for Select2 in dynamically loaded modals
+$(document).on('shown.bs.modal', '.modal', function (e) {
+  const modalElement = $(this);
+  
+  // Destroy any existing Select2 instances in the modal
+  modalElement.find('.select-2, select').each(function() {
+    if ($(this).hasClass('select2-hidden-accessible')) {
+      $(this).select2('destroy');
+    }
+  });
+  
+  // Reinitialize Select2 with modal as dropdown parent
+  modalElement.find('.select-2').each(function() {
+    $(this).select2({
+      theme: "bootstrap-5",
+      dropdownParent: modalElement,
+      closeOnSelect: !$(this).prop("multiple")
+    });
+  });
+});
+
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
@@ -256,9 +277,10 @@ $(document).on("turbo:load", function () {
   $('[data-section="cm-custom-action"]')
     .find(".select-2")
     .each(function () {
+      const modalParent = $(this).closest('.modal');
       $(this).select2({
         theme: "bootstrap-5",
-        dropdownParent: $(this).parent(),
+        dropdownParent: modalParent.length > 0 ? modalParent : $(this).parent(),
         closeOnSelect: !$(this).prop("multiple"),
       });
     });
