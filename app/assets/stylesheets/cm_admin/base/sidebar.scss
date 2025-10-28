@@ -122,6 +122,7 @@
 
     .selected-item {
       color: $white;
+      @include white-rgba($opacity: 0.1);
     }
 
     .sidebar-dropdown-svg {

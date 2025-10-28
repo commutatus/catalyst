@@ -1,11 +1,13 @@
 require_relative 'utils/associations'
 require_relative 'utils/helpers'
+require_relative 'utils/field_type_validation'
 
 module CmAdmin
   module Models
     class Field
       include Utils::Associations
       include Utils::Helpers
+      include Utils::FieldTypeValidation
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
                     :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
@@ -22,6 +24,7 @@ module CmAdmin
         self.display_if = ->(_arg) { true } if display_if.nil?
 
         validation_for_association
+        validate_field_type
       end
 
       def set_default_values
