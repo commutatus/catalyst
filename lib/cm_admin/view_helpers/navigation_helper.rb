@@ -170,8 +170,8 @@ module CmAdmin
       end
 
       def current_tab_by_id?(item_id, item)
-        current_id = generate_current_request_id(item[:path])
-        current_id.present? && item_id == current_id
+        current_path_id = generate_current_request_id(item[:path])
+        item_id == current_path_id
       end
 
       def generate_current_request_id(item_path)
