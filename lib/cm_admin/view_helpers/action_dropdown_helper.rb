@@ -16,7 +16,7 @@ module CmAdmin
         end
       end
 
-      def is_row_action_available?(cm_model, ar_collection)
+      def row_action_available?(cm_model, ar_collection)
         return false unless cm_model
 
         ar_collection.data.any? do |ar_object|
