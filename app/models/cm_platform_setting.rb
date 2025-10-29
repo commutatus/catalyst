@@ -15,9 +15,6 @@ class CmPlatformSetting < ApplicationRecord
   before_validation :update_slug
   after_create :set_created_by, :set_updated_by
   after_update :set_updated_by
-  after_save :clear_auth_config_cache
-  after_destroy :clear_auth_config_cache
-
   delegate :name, to: :category, allow_nil: true, prefix: true
 
   def created_by_name
@@ -70,9 +67,5 @@ class CmPlatformSetting < ApplicationRecord
 
   def set_updated_by
     update_columns(updated_by_id: Current.user&.id, updated_by_type: Current.user&.class&.name)
-  end
-
-  def clear_auth_config_cache
-    Rails.cache.delete('cm_auth_config')
   end
 end
