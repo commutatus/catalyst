@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.24 (2025-10-29)
+
+
 ### feat: improve Select2 dropdown handling in modals (#992)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-10-29
 
 ---
-
 
 ## v5.6.23 (2025-10-29)
 
