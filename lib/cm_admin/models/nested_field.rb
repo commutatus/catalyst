@@ -6,7 +6,7 @@ module CmAdmin
 
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
                     :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
-                    :show_serial_numbers, :is_clonable
+                    :show_serial_numbers, :is_clonable, :display_if
 
       def initialize(field_name, attributes={})
         @field_name = field_name
@@ -21,13 +21,13 @@ module CmAdmin
         self.fields = []
         self.associated_fields = []
         self.submit_text = "+ Add #{@field_name.to_s.titleize}"
-        self.is_deletable = lambda { |arg| return true }
-        self.is_creatable = lambda { |arg| return true }
-        self.is_positionable = lambda { |arg| return false }
-        self.is_clonable = lambda { |arg| return false }
-        self.show_serial_numbers = lambda { |arg| return false }
+        self.is_deletable = ->(_) { return true }
+        self.is_creatable = ->(_) { return true }
+        self.is_positionable = ->(_) { return false }
+        self.is_clonable = ->(_) { return false }
+        self.show_serial_numbers = ->(_) { return false }
+        self.display_if = ->(_) { return true }
       end
-
     end
   end
 end

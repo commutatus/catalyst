@@ -7,7 +7,8 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
+                    :partial
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
         @section_fields = []
@@ -47,8 +48,6 @@ module CmAdmin
       end
 
       def nested_form_field(field_name, options = {}, &block)
-        # @current_action.is_nested_field = true
-        # @current_action.nested_table_name = field_name
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
         if nested_field.show_serial_numbers.call(@model)
           nested_field.fields << CmAdmin::Models::FormField.new(
