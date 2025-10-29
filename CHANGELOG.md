@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.26 (2025-10-29)
+
+
 ### fix: add support for collection-based custom actions in modal forms (#989)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-10-29
 
 ---
-
 
 ## v5.6.24 (2025-10-29)
 
