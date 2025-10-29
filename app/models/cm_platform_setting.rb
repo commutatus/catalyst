@@ -6,7 +6,7 @@ class CmPlatformSetting < ApplicationRecord
   has_one_attached :document
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
-  validates :value, presence: true, unless: :document_attachment
+  validates :value, presence: true, allow_blank: ->(record) { record.slug != 'login-image' }
 
   belongs_to :category, class_name: 'Constant', optional: true
   belongs_to :created_by, polymorphic: true, optional: true
@@ -48,7 +48,7 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Login Image', description: 'The background or side image for login pages.',
         value: '', category_id: login_page_category&.id }
     ].each do |setting|
-      CmPlatformSetting.find_or_create_by(name: setting[:name]).update(setting)
+      CmPlatformSetting.find_or_create_by(setting)
     end
   end
 

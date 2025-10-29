@@ -126,14 +126,11 @@ module CmAdmin
     end
 
     def get_cm_auth_config
-      cache_key = 'cm_auth_config'
-      
-      Rails.cache.fetch(cache_key, expires_in: 1.hour) do
-        {
-          authLayout: PLATFORM_SETTINGS['login-layout'] || 'background_image',
-          authImageUrl: PLATFORM_SETTINGS['login-image']
-        }
-      end.to_json.html_safe
+      login_image_url = PLATFORM_SETTINGS['login-image']&.respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
+      {
+        authLayout: PLATFORM_SETTINGS['login-layout'] || 'background_image',
+        authImageUrl: login_image_url
+      }.to_json.html_safe
     end
   end
 end
