@@ -447,7 +447,7 @@ document.addEventListener("turbo:load", () => {
 });
 // Auth Layout Toggle - Change this keyword to switch layouts
 document.addEventListener("turbo:load", () => {
-  const config = window.cmAdminConfig || {};
+  const config = window.cmAuthConfig || {};
   const authWrapper = document.getElementById("authWrapper");
   if (!authWrapper) return;
 
