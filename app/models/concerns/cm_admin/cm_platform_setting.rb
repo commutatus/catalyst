@@ -32,6 +32,7 @@ module CmAdmin
               field :slug
               field :description
               field :value
+              field :document, field_type: :attachment, display_if: ->(record) { record.document.attached? }
               field :category_name, label: 'Category'
             end
             cm_section 'Log Details' do
@@ -46,7 +47,10 @@ module CmAdmin
         cm_edit page_title: 'Edit Setting', page_description: 'Enter all details to edit Setting' do
           cm_section 'Setting Details' do
             form_field :description, input_type: :text
-            form_field :value, input_type: :text
+            form_field :value, input_type: :text, display_if: ->(record) { record.slug != 'login-layout' }
+            form_field :value, input_type: :single_select, collection: [['Background Image', 'background_image'], ['Split Screen', 'split_screen']],
+             display_if: ->(record) { record.slug == 'login-layout' }
+            form_field :document, input_type: :single_file_upload
           end
         end
       end

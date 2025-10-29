@@ -33,5 +33,9 @@ module CmAdmin
         ['Option 3', 'option_3']
       ]
     end
+
+    def select_options_for_setting_category(_ = nil, _ = nil)
+      ::Constant.setting_category.map { |category| [category.name, category.id] }
+    end
   end
 end

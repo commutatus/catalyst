@@ -447,10 +447,19 @@ document.addEventListener("turbo:load", () => {
 });
 // Auth Layout Toggle - Change this keyword to switch layouts
 document.addEventListener("turbo:load", () => {
-  const authLayout = "background-image-layout"; // Change to "backgroundlayout" or "splitscreen"
+  const config = window.cmAdminConfig || {};
   const authWrapper = document.getElementById("authWrapper");
-  if (authWrapper) {
-    authWrapper.classList.remove("background-image-layout", "split-screen-layout");
-    authWrapper.classList.add(authLayout);
-  }
+  if (!authWrapper) return;
+
+  const isSplit = config.authLayout === "split_screen";
+  const bgImage = config.authImageUrl ? `url(${config.authImageUrl})` : "";
+  const authImageSide = authWrapper.querySelector(".auth-image-side");
+
+  authWrapper.classList.toggle("split-screen-layout", isSplit);
+  authWrapper.classList.toggle("background-image-layout", !isSplit);
+
+  authWrapper.style.backgroundImage = isSplit ? "" : bgImage;
+  if (authImageSide) authImageSide.style.backgroundImage = isSplit ? bgImage : "";
 });
+
+

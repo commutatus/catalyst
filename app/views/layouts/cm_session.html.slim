@@ -9,6 +9,11 @@ html
     = stylesheet_link_tag "cm_admin/cm_session", "data-turbo-track": "reload"
     = javascript_importmap_tags
     = javascript_import_module_tag "cm_admin/application"
+    script
+      | window.cmAdminConfig = {
+      |   authLayout: "#{j CmPlatformSetting.find_by(slug: 'login-layout')&.value || 'background_image' }",
+      |   authImageUrl: "#{j (CmPlatformSetting.find_by(slug: 'login-layout')&.document&.url) }",
+      | };
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
   body

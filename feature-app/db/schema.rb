@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_21_135814) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_23_135827) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -131,7 +131,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_21_135814) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "default_redirect_path", default: "/cm_admin/users"
+    t.string "default_redirect_path", default: "/users"
   end
 
   create_table "constant_maps", force: :cascade do |t|
