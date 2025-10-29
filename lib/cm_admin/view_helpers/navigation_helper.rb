@@ -159,6 +159,8 @@ module CmAdmin
         "#{base_url}#{separator}#{query.to_query}"
       end
 
+      # Generate a unique identifier for a navigation item based on its path and query parameters
+      # Reason for using MD5: It's a fast and simple way to generate a unique identifier for a navigation item based on its path and query parameters
       def generate_item_id(path, query = nil)
         components = [path.to_s]
         components << normalize_query(query).to_json if query.present?
@@ -166,6 +168,7 @@ module CmAdmin
       end
 
       def normalize_query(query)
+        # To maintain hash key type, so that both string and symbol keys work and sort the keys
         query&.deep_symbolize_keys&.sort&.to_h
       end
 
