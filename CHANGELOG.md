@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add conditional display for nested fields and tables (#999)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-29
+
+---
+
+
 ## v5.6.22 (2025-10-29)
 
 
