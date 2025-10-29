@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### feat: improve Select2 dropdown handling in modals (#992)
+
+<!-- Categorize the changes made in this PR -->
+- Added event handler for modal show to properly reinitialize Select2 dropdowns in dynamic modals
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+
 ## v5.6.23 (2025-10-29)
 
 
