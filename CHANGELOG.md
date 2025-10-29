@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### fix: add support for collection-based custom actions in modal forms (#989)
+
+<!-- Categorize the changes made in this PR -->
+- Added conditional logic to handle collection-based routes in custom action modal forms
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+
 ## v5.6.24 (2025-10-29)
 
 
