@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.22 (2025-10-29)
+
+
 ### style: Conditionally render action column header. (#995)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-29
 
 ---
-
 
 ## v5.6.21 (2025-10-28)
 
