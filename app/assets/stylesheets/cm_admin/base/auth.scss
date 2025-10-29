@@ -38,10 +38,19 @@
         margin-top: 50px;
         .field-control {
           @extend .form-control;
+          &::placeholder {
+            font-size: $t4-text;
+          }
+        }
+        .form-control {
+          &::placeholder {
+            font-size: $t4-text;
+          }
         }
         label {
           display: inline-block;
           font-size: $t4-text;
+          font-weight: bold;
           margin-bottom: 8px;
         }
         .resend-cta-container {
@@ -65,6 +74,16 @@
         margin-top: 24px;
       }
     }
+  }
+}
+
+// Error messages styling for auth pages
+#error_explanation {
+  margin-bottom: 24px;
+  .alert-danger,
+  .alert-warning {
+    font-size: $t4-text !important;
+    margin-bottom: 0;
   }
 }
 
