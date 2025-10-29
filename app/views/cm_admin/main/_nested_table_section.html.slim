@@ -1,35 +1,36 @@
 - associated_records = ar_object.send(nested_field.field_name)
-- if nested_field.display_type == :table
-  div class="#{nested_field.label ? 'card-info' : ''}"
-    - if nested_field.label
-      p.card-info__label = nested_field.label.to_s.titleize
-    .card-info__description.nested-table-wrapper data-table-name="#{nested_field.field_name}"
-      table.nested-table
-        thead
-          tr
-            - nested_field.fields.each do |field|
-              th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
-                - if field.label
-                  - field_label = field.label || field.field_name.to_s.titleize 
-                  = I18n.t(field_label, default: field_label)
-        tbody
-          - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-            - associated_records.each do |record|
-              tr
-              - nested_field.fields.each do |field|
-                td data-field-type="#{field.field_type}" *field.header_html_attrs
-                  = show_field_value(record, field) 
-          - elsif associated_records.present?
-            - record = associated_records
+- if nested_field.display_if.call(ar_object)
+  - if nested_field.display_type == :table
+    div class="#{nested_field.label ? 'card-info' : ''}"
+      - if nested_field.label
+        p.card-info__label = nested_field.label.to_s.titleize
+      .card-info__description.nested-table-wrapper data-table-name="#{nested_field.field_name}"
+        table.nested-table
+          thead
             tr
               - nested_field.fields.each do |field|
-                td data-field-type="#{field.field_type}" *field.header_html_attrs
-                  = show_field_value(record, field) 
-             
-- else
-  - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-    - associated_records.each do |record|
+                th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
+                  - if field.label
+                    - field_label = field.label || field.field_name.to_s.titleize 
+                    = I18n.t(field_label, default: field_label)
+          tbody
+            - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
+              - associated_records.each do |record|
+                tr
+                - nested_field.fields.each do |field|
+                  td data-field-type="#{field.field_type}" *field.header_html_attrs
+                    = show_field_value(record, field) 
+            - elsif associated_records.present?
+              - record = associated_records
+              tr
+                - nested_field.fields.each do |field|
+                  td data-field-type="#{field.field_type}" *field.header_html_attrs
+                    = show_field_value(record, field) 
+
+  - else
+    - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
+      - associated_records.each do |record|
+        = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+    - elsif associated_records.present?
+      - record = associated_records
       = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
-  - elsif associated_records.present?
-    - record = associated_records
-    = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
