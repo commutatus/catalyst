@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.27 (2025-10-30)
+
+
 ### Moving a tag for the entire div (#1001)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-10-30
 
 ---
-
 
 ## v5.6.26 (2025-10-29)
 
