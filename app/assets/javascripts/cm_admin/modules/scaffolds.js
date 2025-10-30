@@ -32,6 +32,7 @@ export function enableTomSelect(element, extraSettings) {
     settings["plugins"].push("remove_button");
   } else {
     settings["allowEmptyOption"] = true;
+    settings["plugins"].push("clear_button");
   }
   if (extraSettings) settings = { ...settings, ...extraSettings };
   if (!element.tomselect) {

@@ -43,6 +43,7 @@ export default class extends Controller {
     }
     if (!this.element.multiple) {
       config.allowEmptyOption = true;
+      config.plugins.push("clear_button");
     }
 
     if (!this.element.tomselect) {
