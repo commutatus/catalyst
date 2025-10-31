@@ -13,7 +13,9 @@
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
         i class='fa-solid fa-copy pointer'
     - nested_table_field.fields.each do |field|
-      td data-field-type="#{field.input_type}" *field.header_html_attrs class=(field.field_name == 'cm_serial_no' ? 'col-sm-1' : '')
+      - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
+      - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
+      td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
         = input_field_for_column(f, field)
 
 - elsif nested_table_field.display_type == :table

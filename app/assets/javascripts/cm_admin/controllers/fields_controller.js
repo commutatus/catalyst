@@ -37,7 +37,6 @@ export default class extends Controller {
     showFields.forEach((field) => {
       this.show({ target: field });
     });
-    debugger
     this.rows = new Map() // key -> {card, table}
 
     this._afterInsert = (e, insertedItem) => { this.onAfterInsert(insertedItem) }
@@ -343,7 +342,6 @@ export default class extends Controller {
 
   // ===== helpers =====
   _ensureUIRowsFor(key) {
-    debugger
     if (this.rows.has(key)) return
     const card = this._clone("#tpl-card-row")
     const table = this._clone("#tpl-table-row")
@@ -413,7 +411,6 @@ export default class extends Controller {
   onAfterInsert(insertedItem) {
     // insertedItem is the .nested-fields element cocoon added
     // ...mirror/setup your UI here...
-    debugger
   }
 
   onBeforeRemove(item) {
