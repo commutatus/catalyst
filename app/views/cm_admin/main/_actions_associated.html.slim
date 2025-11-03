@@ -5,7 +5,7 @@
   p.table-top__total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
   div.d-flex.gap-3
     .table-top__column-action
-      - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new')
+      - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call
         - association = @ar_object.class.reflect_on_all_associations.select{|x| x.name == @associated_model.name.tableize.to_sym }.first
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         - foreign_key = association&.foreign_key
@@ -16,10 +16,3 @@
         i.fa-solid.fa-sliders-simple
     - if @associated_model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
-
-- if flash[:custom_action_error].present?
-  .alert.alert-danger.me-4 role="alert"
-    = flash[:custom_action_error].html_safe
-- if flash[:custom_action_success].present?
-  .alert.alert-success.me-4 role="alert"
-    = flash[:custom_action_success].html_safe

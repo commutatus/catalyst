@@ -62,7 +62,7 @@ module CmAdmin
           end
         end
 
-        cm_new page_title: 'Add User', page_description: 'Enter all details to add User' do
+        cm_new display_name: 'Add User', page_title: 'Add User', page_description: 'Enter all details to add User' do
           cm_section 'Details' do
             form_field :first_name, input_type: :string
             form_field :last_name, input_type: :string

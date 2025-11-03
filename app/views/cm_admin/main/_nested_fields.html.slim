@@ -1,5 +1,5 @@
 - if nested_table_field.display_type == :table
-  tr.nested-fields data-section='draggable'
+  tr.nested-fields data-section='draggable' data-controller="fields"
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle pointer'
         i class='fa-solid fa-grip-dots-vertical'
@@ -13,7 +13,7 @@
     - nested_table_field.fields.each do |field|
       td data-field-type="#{field.input_type}" *field.header_html_attrs class=(field.field_name == 'cm_serial_no' ? 'col-sm-1' : '')
         = input_field_for_column(f, field)
-        
+
 - else
   .form-card.nested-fields data-section='draggable'
     .card-body
@@ -37,7 +37,8 @@
             .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
               - if field.label
                 .field-label-wrapper
-                  label.field-label = field.label || field.field_name.to_s.titleize 
+                  - field_label = field.label || field.field_name.to_s.titleize 
+                  label.field-label = I18n.t(field_label, default: field_label)
               .field-input-wrapper
                 = input_field_for_column(f, field)
                 = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?

@@ -21,21 +21,18 @@ module CmAdmin
     end
 
     def cm_recognize_path(path_helper)
-      http_methods = [:get, :post, :patch, :delete, :put, :options]
+      http_methods = %i[get post patch delete put options]
       cm_admin_path = cm_admin.send(path_helper)
-      recognized_path = nil
       http_methods.each do |method|
-        begin
-          recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
-          return recognized_path if recognized_path.present?
-        rescue ActionController::RoutingError
-          next
-        end
+        recognized_path = Rails.application.routes.recognize_path(cm_admin_path, method: method)
+        return recognized_path if recognized_path.present?
+      rescue ActionController::RoutingError
+        next
       end
     end
 
     def validate_cm_path_policy(path_helper)
-      recognized_path= cm_recognize_path(path_helper)
+      recognized_path = cm_recognize_path(path_helper)
 
       model_name = recognized_path[:controller].split('/').last.singularize.classify
       action_name = action(recognized_path[:action])
@@ -43,15 +40,14 @@ module CmAdmin
       policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
     end
 
-
     def action(action_name)
       case action_name.to_sym
       when :update
-        return :edit
+        :edit
       when :create
-        return :new
+        :new
       else
-        return action_name.to_sym
+        action_name.to_sym
       end
     end
 

@@ -21,7 +21,7 @@ module CmAdmin
         return unless field.display_if.call(ar_object)
 
         if field.is_a?(CmAdmin::Models::Alert)
-          return create_alert(field, ar_object) 
+          return create_alerts([field], ar_object)
         elsif field.is_a?(CmAdmin::Models::MetricCard)
           render_metric(ar_object, field.field_name, field.title, field.description)
         elsif field.is_a?(CmAdmin::Models::Chart)
@@ -70,10 +70,10 @@ module CmAdmin
         end
       end
 
-      def create_alerts(alerts, ar_object)
-        alerts.map do |alert|
-          create_alert(alert, ar_object)
-        end.join.html_safe
+      def create_alerts(alerts, ar_object, alert_class: nil)
+        content_tag(:div, class: "cm-alert #{alert_class}") do
+          safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
+        end
       end
 
       def create_alert(alert, ar_object)
@@ -96,8 +96,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-
-          p = field_label
+          I18n.t(field_label, default: field_label)
         end
       end
 
@@ -150,7 +149,7 @@ module CmAdmin
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
           content_tag :a, href: link, target: '_blank' do
-            link_text.presence || link
+            link_text&.html_safe.presence || link
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize

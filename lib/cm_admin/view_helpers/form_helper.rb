@@ -82,14 +82,14 @@ module CmAdmin
         content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
-          concat content_tag(:p, section.section_name, class: 'form-title') unless section.parent_section.present?
+          concat content_tag(:p, section.section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
 
       def create_row_inside_section(resource, form_obj, rows)
         rows.each do |row|
-          concat(content_tag(:div, class: 'row') do
+          concat(content_tag(:div, class: 'row', **row.html_attrs) do
             row.row_fields.each do |field|
               if field.is_a?(CmAdmin::Models::Section)
                 concat set_nested_section_form_fields(resource, form_obj, Array(field))
@@ -124,7 +124,7 @@ module CmAdmin
 
       def set_form_field(resource, form_obj, field)
         return unless field.display_if.call(form_obj.object)
-        return create_alert(field, form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
+        return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
         is_required = is_field_presence_validated?(form_obj, field)
 
@@ -205,8 +205,31 @@ module CmAdmin
 
           concat split_form_into_section(resource, form_obj, entities)
           concat(content_tag(:div, class: 'form-submit-button-container') do
-            concat form_obj.submit 'Save', class: 'btn-cta',
-                                           data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form" }
+            # Hidden field to store the commit action
+            concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+
+            concat(content_tag(:div, class: 'btn-group dropup') do
+              concat form_obj.submit 'Submit', class: 'btn-cta',
+                                               data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
+              concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
+                                          data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
+                content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
+              end)
+              concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
+                if form_obj.object.persisted?
+                  concat(content_tag(:li) do
+                    concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
+                                                                  data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
+                  end)
+                end
+                if form_obj.object.new_record?
+                  concat(content_tag(:li) do
+                    concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
+                                                                     data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
+                  end)
+                end
+              end)
+            end)
             concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form

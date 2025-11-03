@@ -1,6 +1,378 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.32 (2025-11-03)
+
+
+### style:PRO-12751: adjust alert banner layout spacing (#1006)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+## v5.6.31 (2025-11-03)
+
+
+### fix: enhance custom action visibility logic and policy checks (#1004)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+
+### fix:PRO-12745: Display form section title only when name exists (#1005)
+
+<!-- Categorize the changes made in this PR -->
+- Modified form section title rendering logic to check for presence of section_name before displaying
+- Added explicit check for section_name.present? to prevent rendering empty titles
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+## v5.6.27 (2025-10-30)
+
+
+### Moving a tag for the entire div (#1001)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-30
+
+---
+
+## v5.6.26 (2025-10-29)
+
+
+### fix: add support for collection-based custom actions in modal forms (#989)
+
+<!-- Categorize the changes made in this PR -->
+- Added conditional logic to handle collection-based routes in custom action modal forms
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.24 (2025-10-29)
+
+
+### feat: improve Select2 dropdown handling in modals (#992)
+
+<!-- Categorize the changes made in this PR -->
+- Added event handler for modal show to properly reinitialize Select2 dropdowns in dynamic modals
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.23 (2025-10-29)
+
+
+### feat: add conditional display for nested fields and tables (#999)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.22 (2025-10-29)
+
+
+### style: Conditionally render action column header. (#995)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.21 (2025-10-28)
+
+
+### fix: added missed field_type (#994)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-28
+
+---
+
+## v5.6.20 (2025-10-28)
+
+
+### Logo size changes (#993)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-28
+
+---
+
+## v5.6.18 (2025-10-28)
+
+
+### refactor: improve navigation helper code readability and update on active state (#991)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-28
+
+---
+
+## v5.6.17 (2025-10-28)
+
+
+### fix: Manage Columns doesn't work when filters or sort are applied (#990)
+
+<!-- Categorize the changes made in this PR -->
+- fix for manage column which are not working cause of multiple instance creation due to updating of partial during sort and filter updates.
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-28
+
+---
+
+
+### refactor: add field type validation on field and column (#987)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-27
+
+---
+
+## v5.6.16 (2025-10-27)
+
+
+### chore: enable html in link text for easy icon use (#985)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-27
+
+---
+
+## v5.6.15 (2025-10-24)
+
+
+### Logo on sign in and sidebar fixes (#983)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-24
+
+---
+
+
+### feat: PRO-10406 - added no_wrap argument to columns (#977)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-23
+
+---
+
+## v5.6.14 (2025-10-23)
+
+
+### refactor: Implement conditional display logic for sort columns and filters (#979)
+
+<!-- Categorize the changes made in this PR -->
+ - Added Display if for Filter and Sort
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-23
+
+---
+
+## v5.6.13 (2025-10-21)
+
+
+### Button group added to form submit button. (#974)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-21
+
+---
+
+## v5.6.12 (2025-10-15)
+
+
+### feat: add dsl attribute for disabling add on nested index (#973)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-15
+
+---
+
+## v5.6.10 (2025-10-09)
+
+
+### fix: PRO-12273 - dependent dropdown for nested fields (#968)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.9 (2025-10-08)
+
+
+### fix: Delete button was not visible fix (#966)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.8 (2025-10-08)
+
+
+### fix: fix platform intializer (#970)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.7 (2025-10-08)
+
+
+### refactor: update nested section UI (#969)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+## v5.6.6 (2025-10-08)
+
+
+### feat: add platform settings with key-value management and admin UI (#963)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-08
+
+---
+
+
+### feat: CmAdmin Logo Issue Fix  (#961)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-02
+
+---
+
+## v5.6.5 (2025-09-26)
+
+
+### fix: sort on has many association (#965)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-26
+
+---
+
+## v5.6.4 (2025-09-25)
+
+
+### feat: group collection actions in navbar dropdown with icons on Index (#960)
+
+<!-- Categorize the changes made in this PR -->
+- Added Icons to Page mode of Custom Action Button
+- Added Grouped Dropdown of Action on Index Page
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.3 (2025-09-25)
+
+
+### feat:move alert banner from model to action and banner hierarchy (#949)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.2 (2025-09-25)
+
+
+### fix: PRO-12040: auto-expand permission sections based on existing role permissions (#962)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-09-25
+
+---
+
+## v5.6.1 (2025-09-23)
+
+
+### fix: add all permission to associated tab (#959)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-09-23
+
+---
+
+## v5.6.0 (2025-09-22)
+
+
+### Translation using I18n active record (#943)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-09-22
+
+---
+
 ## v5.5.6 (2025-09-18)
 
 

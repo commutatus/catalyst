@@ -19,13 +19,7 @@
     - if @model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
-- if flash[:custom_action_success].present?
-  .alert.alert-success.me-4 role="success"
-    = flash[:custom_action_success].html_safe
-- if flash[:custom_action_error].present?
-  .alert.alert-danger.me-4 role="alert"
-    = flash[:custom_action_error].html_safe
-
+== render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
@@ -39,8 +33,9 @@
             input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
         - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
-            th data-field-type="#{column.field_type}" = column.header
-        th data-field-type='action-cell-th'
+            th data-field-type="#{column.field_type}" = I18n.t(column.header, default: column.header)
+        - if row_action_available?(@model, @ar_object)
+          th data-field-type='action-cell-th'
     tbody
       - @ar_object.data.each do |ar_object|
         tr.body-row
@@ -49,7 +44,7 @@
               input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
           - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
-              td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
+              td data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                 - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
                   - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                   = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)

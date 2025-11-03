@@ -6,6 +6,7 @@ require 'cm_admin/model'
 require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
+require 'cm_admin/migration_checker'
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
@@ -59,7 +60,7 @@ module CmAdmin
     #
     # @param to [String], [Array<String>] The recipient email address (required)
     # @param cc [String, Array<String>, nil] Carbon copy recipients
-    # @param bcc [String, Array<String>, nil] Blind carbon copy recipients  
+    # @param bcc [String, Array<String>, nil] Blind carbon copy recipients
     # @param reply_to [String, nil] Reply-to email address
     # @param subject [String] The email subject line (required)
     # @param body [String, nil] The email body content

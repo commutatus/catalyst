@@ -58,7 +58,6 @@ module CmAdmin
       @sort_columns ||= []
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      @alerts = []
       instance_eval(&block) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -129,9 +128,23 @@ module CmAdmin
 
     def default_sort_columns
         %i[created_at updated_at].each do |column|
-          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize } if @ar_model.column_names.include?(column.to_s)
+          if @ar_model.column_names.include?(column.to_s)
+            @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
+          end
         end
-        @default_sort_column = @sort_columns.first[:column]
+        @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
+    end
+
+    def effective_sort_column(ar_object, requested_column = nil)
+      visible_columns = @sort_columns.select { |c| c[:display_if].call(ar_object) }
+      if requested_column.present?
+        requested_hash = visible_columns.find { |c| c[:column] == requested_column }
+        return requested_column if requested_hash
+      end
+      default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
+      return @default_sort_column if default_hash
+
+      visible_columns.first&.dig(:column)
     end
 
     def permit_additional_fields(fields = [])
@@ -140,10 +153,6 @@ module CmAdmin
 
     def formatted_name
       @display_name != @name ? @display_name : @name.titleize
-    end
-
-    def alert_box(options = {})
-      @alerts << CmAdmin::Models::Alert.new(options)
     end
 
     def model_name
