@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: enhance custom action visibility logic and policy checks (#1004)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+
 ### fix:PRO-12745: Display form section title only when name exists (#1005)
 
 <!-- Categorize the changes made in this PR -->
