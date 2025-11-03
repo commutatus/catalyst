@@ -50,13 +50,14 @@ module CmAdmin
 
       # Create a form for edit action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] or [Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after update
       #
       # @example Editing page with a redirect
-      #   cm_edit(page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
@@ -77,13 +78,14 @@ module CmAdmin
 
       # Create a form for new action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
       #
       # @example Creating a new page with a redirect
-      #   cm_new(page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
