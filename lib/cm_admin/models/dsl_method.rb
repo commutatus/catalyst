@@ -5,6 +5,7 @@ module CmAdmin
 
       # Create a table for index page with pagination.
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
@@ -26,6 +27,7 @@ module CmAdmin
 
       # Create a view for show page
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String | Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
