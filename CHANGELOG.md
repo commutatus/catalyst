@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### style:PRO-12751: adjust alert banner layout spacing (#1006)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+
 ## v5.6.31 (2025-11-03)
 
 
