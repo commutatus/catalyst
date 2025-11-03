@@ -71,7 +71,7 @@ module CmAdmin
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(display_name || 'Edit', page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
