@@ -1,6 +1,56 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.27 (2025-10-30)
+
+
+### Moving a tag for the entire div (#1001)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-30
+
+---
+
+## v5.6.26 (2025-10-29)
+
+
+### fix: add support for collection-based custom actions in modal forms (#989)
+
+<!-- Categorize the changes made in this PR -->
+- Added conditional logic to handle collection-based routes in custom action modal forms
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.24 (2025-10-29)
+
+
+### feat: improve Select2 dropdown handling in modals (#992)
+
+<!-- Categorize the changes made in this PR -->
+- Added event handler for modal show to properly reinitialize Select2 dropdowns in dynamic modals
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.23 (2025-10-29)
+
+
+### feat: add conditional display for nested fields and tables (#999)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-29
+
+---
+
 ## v5.6.22 (2025-10-29)
 
 
