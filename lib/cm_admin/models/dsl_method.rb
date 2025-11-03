@@ -5,6 +5,7 @@ module CmAdmin
 
       # Create a table for index page with pagination.
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
@@ -17,15 +18,16 @@ module CmAdmin
       #    column :updated_at, field_type: :date, format: '%d %b, %Y', header: 'Last Updated At'
       #  end
       # rdoc-image:/public/examples/cm_index.png
-      def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
+      def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
         page_title ||= ar_model.model_name.plural.titleize
-        @current_action.set_values(page_title, page_description, partial, view_type)
+        @current_action.set_values(display_name, page_title, page_description, partial, view_type)
         yield
       end
 
       # Create a view for show page
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String | Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
@@ -41,22 +43,23 @@ module CmAdmin
       #       end
       #     end
       #   end
-      def cm_show(page_title: nil, page_description: nil, partial: nil)
+      def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
         page_title ||= ar_model.model_name.plural.titleize
-        @current_action.set_values(page_title, page_description, partial)
+        @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
 
       # Create a form for edit action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] or [Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after update
       #
       # @example Editing page with a redirect
-      #   cm_edit(page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
@@ -68,22 +71,23 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
       # Create a form for new action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
       #
       # @example Creating a new page with a redirect
-      #   cm_new(page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
@@ -95,10 +99,10 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
         page_title ||= "Add #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
