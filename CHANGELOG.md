@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.31 (2025-11-03)
+
+
 ### fix: enhance custom action visibility logic and policy checks (#1004)
 
 <!-- Categorize the changes made in this PR -->
@@ -21,7 +24,6 @@
 **Merged:** 2025-11-03
 
 ---
-
 
 ## v5.6.27 (2025-10-30)
 
