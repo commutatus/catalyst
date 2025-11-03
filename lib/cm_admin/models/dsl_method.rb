@@ -95,10 +95,10 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(display_name: nil, page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
         page_title ||= "Add #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(display_name || 'Add', page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
