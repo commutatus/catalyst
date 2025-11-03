@@ -54,7 +54,8 @@ module CmAdmin
         self.allow_create_action = -> { true }
       end
 
-      def set_values(page_title, page_description, partial, redirect_to = nil, view_type = :table)
+      def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table)
+        self.display_name = display_name
         self.page_title = page_title
         self.page_description = page_description
         self.partial = partial

@@ -5,7 +5,7 @@ module CmAdmin
       cm_admin do
         actions only: []
         set_icon 'fa fa-user'
-        cm_index do
+        cm_index display_name: 'User List' do
           page_title 'User'
 
           filter %i[email first_name last_name], :search, placeholder: 'Search'
@@ -22,7 +22,7 @@ module CmAdmin
           column :updated_at, field_type: :date, format: '%d %b, %Y', header: 'Last Updated At'
         end
 
-        cm_show page_title: :full_name do
+        cm_show display_name: 'User Details', page_title: :full_name do
           tab :profile, '' do
             cm_show_section 'User Details' do
               field :email
@@ -37,7 +37,7 @@ module CmAdmin
           end
         end
 
-        cm_new page_title: 'Add User', page_description: 'Enter all details to add User' do
+        cm_new display_name: 'Add User', page_title: 'Add User', page_description: 'Enter all details to add User' do
           cm_section 'Details' do
             form_field :email, input_type: :string
             form_field :first_name, input_type: :string
@@ -47,7 +47,7 @@ module CmAdmin
           end
         end
 
-        cm_edit page_title: 'Edit User', page_description: 'Enter all details to edit User' do
+        cm_edit display_name: 'Edit User', page_title: 'Edit User', page_description: 'Enter all details to edit User' do
           cm_section 'Details' do
             form_field :email, input_type: :string
             form_field :first_name, input_type: :string
