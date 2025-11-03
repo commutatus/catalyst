@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+### fix:PRO-12745: Display form section title only when name exists (#1005)
+
+<!-- Categorize the changes made in this PR -->
+- Modified form section title rendering logic to check for presence of section_name before displaying
+- Added explicit check for section_name.present? to prevent rendering empty titles
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+
 ## v5.6.27 (2025-10-30)
 
 
