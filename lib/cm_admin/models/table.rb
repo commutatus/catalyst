@@ -3,7 +3,7 @@ module CmAdmin
     module Models
       class Table        
         attr_accessor :table_name, :table_id, :eager_load, :default_sort_column, :default_sort_direction,
-                      :filters, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name
+                      :filters, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name, :scopes
                       
         def initialize(table_name, parent_action_name, options = {}, &block)
           @table_name = table_name
@@ -17,6 +17,9 @@ module CmAdmin
               send("#{key}=", value)
             end
           end
+          
+          # Execute the block to allow DSL methods like column, filter, etc.
+          instance_eval(&block) if block_given?
         end
 
         def set_default_values
@@ -24,13 +27,40 @@ module CmAdmin
           @default_sort_direction ||= 'desc'
           @per_page ||= 10
           @display_if ||= ->(_obj) { true }
-          @table_id = "widget_table_#{@table_name.parameterize.underscore}_#{SecureRandom.uuid.underscore}"
+          @scopes ||= []
+          # Generate a deterministic table_id based on table_name and parent_action_name
+          # This ensures the same table always gets the same ID across requests
+          identifier = "#{@parent_action_name}_#{@table_name}".parameterize.underscore
+          @table_id = "widget_table_#{identifier}"
           @eager_load ||= []
         end
 
         def column(column_name, options = {})
           @columns ||= []
           @columns << CmAdmin::Models::Column.new(column_name, options)
+        end
+        
+        def filter(field_name, filter_type, options = {})
+          @filters ||= []
+          @filters << CmAdmin::Models::Filter.new(
+            db_column_name: field_name,
+            filter_type: filter_type,
+            options: options
+          )
+        end
+        
+        def paginate(per_page_value)
+          @per_page = per_page_value
+        end
+        
+        def sort(column, direction = 'asc')
+          @default_sort_column = column.to_s
+          @default_sort_direction = direction.to_s
+        end
+        
+        def scope(*scope_names)
+          @scopes ||= []
+          @scopes.concat(scope_names.map(&:to_sym))
         end
 
         def fetch_data(params, user, records)
@@ -67,12 +97,13 @@ module CmAdmin
         end
         
         def filter_records(records, params)
-          # Implement filtering logic here
-          records
+          return records unless params[:filters].present?
+          
+          # Use the existing Filter.filtered_data method from cm_admin
+          CmAdmin::Models::Filter.filtered_data(params[:filters], records, @filters)
         end
 
         def sort_records(records, sort_column, sort_direction)
-          # Implement sorting logic here
           if records.column_names.include?(sort_column)
             records.order("#{sort_column} #{sort_direction}")
           else

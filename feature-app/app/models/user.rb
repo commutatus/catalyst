@@ -17,6 +17,10 @@ class User < ApplicationRecord
   has_many :api_tokens, dependent: :destroy
 
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
+  
+  # Example scopes for table widget
+  scope :recent, -> { where('created_at >= ?', 30.days.ago) }
+  scope :with_role, -> { joins(:cm_role) }
 
   def full_name
     "#{first_name} #{last_name}"

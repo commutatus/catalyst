@@ -6,6 +6,7 @@ PATH
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
+      groupdate (>= 5.1.0)
       i18n-active_record (~> 1.4.0)
       importmap-rails
       local_time (~> 3.0.2)
@@ -132,6 +133,8 @@ GEM
       raabro (~> 1.4)
     globalid (1.2.1)
       activesupport (>= 6.1)
+    groupdate (6.7.0)
+      activesupport (>= 7.1)
     htmlentities (4.3.4)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)

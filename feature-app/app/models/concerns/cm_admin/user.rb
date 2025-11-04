@@ -45,7 +45,8 @@ module CmAdmin
 
                 filter :created_at, :date, placeholder: 'Search by created at'
                 paginate 10
-                sort :created_at, 'desc'      
+                sort :created_at, 'desc'
+                scope :with_role  # Apply custom scopes to filter data
               end
             end
 

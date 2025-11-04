@@ -1,46 +1,49 @@
-<div class="card mb-4">
-  <div class="card-header">
-    <h5 class="card-title"><%= table.table_name %></h5>
-  </div>
-  <div class="card-body">
-    <div data-controller="table" class="widget-table">
-      <% 
-        # Initialize an empty result to avoid errors if fetch_data fails
-        begin
-          result = table.fetch_data(params, Current.user)
-        rescue => e
-          # Log error but prevent the page from crashing
-          Rails.logger.error("Error fetching table data: #{e.message}")
-          result = OpenStruct.new(data: [], pagy: OpenStruct.new(pages: 0))
-        end
-      %>
+<%= turbo_frame_tag table.table_id do %>
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="card-title"><%= table.table_name %></h5>
+    </div>
+    <div class="card-body">
+      <div data-controller="table" class="widget-table">
+        <% 
+          # Initialize an empty result to avoid errors if fetch_data fails
+          begin
+            result = table.fetch_data(params, Current.user, records)
+          rescue => e
+            # Log error but prevent the page from crashing
+            Rails.logger.error("Error fetching table data: #{e.message}")
+            result = OpenStruct.new(data: [], pagy: OpenStruct.new(pages: 0))
+          end
+        %>
       
       <% if table.filters.present? %>
         <div class="table-filters mb-3">
           <%= form_tag request.path, method: :get, data: { action: "submit->table#applyFilters" } do %>
+            <%= hidden_field_tag :parent_action, params[:parent_action] %>
+            <%= hidden_field_tag :frame_id, params[:frame_id] %>
             <div class="row g-3">
               <% table.filters.each do |filter| %>
                 <div class="col-md-3">
                   <% case filter.filter_type %>
                   <% when :text %>
-                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.display_name %>
                     <%= text_field_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]", 
                                       params.dig(:filters, filter.filter_type.to_s, filter.db_column_name),
                                       class: 'form-control',
-                                      placeholder: filter.options[:placeholder],
+                                      placeholder: filter.placeholder,
                                       data: { action: 'input->table#debouncedFilter', table_target: 'filter' } %>
                   <% when :date %>
-                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.display_name %>
                     <%= date_field_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]", 
                                       params.dig(:filters, filter.filter_type.to_s, filter.db_column_name),
                                       class: 'form-control',
                                       data: { action: 'change->table#filter', table_target: 'filter' } %>
                   <% when :single_select %>
-                    <%= label_tag "filters_#{filter.db_column_name}", filter.options[:display_name] %>
-                    <% options = filter.options[:helper_method] ? send(filter.options[:helper_method]) : filter.options[:options] %>
+                    <%= label_tag "filters_#{filter.db_column_name}", filter.display_name %>
+                    <% options = filter.helper_method ? send(filter.helper_method) : [] %>
                     <%= select_tag "filters[#{filter.filter_type}][#{filter.db_column_name}]",
                                   options_for_select(options, params.dig(:filters, filter.filter_type.to_s, filter.db_column_name)),
-                                  include_blank: filter.options[:placeholder],
+                                  include_blank: filter.placeholder,
                                   class: 'form-select',
                                   data: { action: 'change->table#filter', table_target: 'filter' } %>
                   <% end %>
@@ -137,6 +140,7 @@
           <%== pagy_bootstrap_nav(result.pagy) %>
         </div>
       <% end %>
+      </div>
     </div>
   </div>
-</div>
+<% end %>
