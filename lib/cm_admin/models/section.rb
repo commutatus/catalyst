@@ -48,8 +48,6 @@ module CmAdmin
       end
 
       def nested_form_field(field_name, options = {}, &block)
-        # @current_action.is_nested_field = true
-        # @current_action.nested_table_name = field_name
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
         if nested_field.show_serial_numbers.call(@model)
           nested_field.fields << CmAdmin::Models::FormField.new(

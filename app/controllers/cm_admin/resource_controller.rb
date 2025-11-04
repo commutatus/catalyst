@@ -275,7 +275,6 @@ module CmAdmin
       else
         resource_identifier
       end
-      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
       @alerts = @current_action.alerts
       respond_to do |format|
         if %i[custom tab].include?(@action.action_type)
@@ -418,12 +417,18 @@ module CmAdmin
                            @current_action.redirect_to.call(@ar_object)
                          elsif params['referrer']
                            params['referrer']
+                         elsif params['commit_action'] == 'save_and_continue'
+                           cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object)
+                         elsif params['commit_action'] == 'submit_and_add_another'
+                           cm_admin.send("cm_new_#{@model.name.underscore}_path")
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
-          success = if @current_action&.name == 'new'
-                     "#{@model&.formatted_name} was created"
+          success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
+                     "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)}' target='_blank'>View now.</a>".html_safe
+                    elsif @current_action&.name == 'new'
+                      "#{@model&.formatted_name} was created."
                    elsif @current_action&.name == 'edit'
                      "#{@model&.formatted_name} was updated"
                    else
@@ -469,6 +474,7 @@ module CmAdmin
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
       child_records = apply_scopes(child_records)
+      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
@@ -489,11 +495,8 @@ module CmAdmin
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
-      sort_column = if params[:sort_column].present?
-                      params[:sort_column]
-                    else
-                      cm_model.default_sort_column
-                    end
+      context_object = @ar_object || cm_model.ar_model.new
+      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
@@ -508,6 +511,12 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+      sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
+      if sort_config&.dig(:sort_with).present?
+        sort_scope = sort_config[:sort_with]
+        return records.send(sort_scope, sort_direction)
+      end
+
       jsonb_column = find_jsonb_column(cm_model, sort_column)
       if jsonb_column.present?
         return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))
@@ -550,11 +559,8 @@ module CmAdmin
     def kanban_filter_by(params, records, filter_params = {}, _sort_params = {})
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      sort_column = if params[:sort_column].present?
-                      params[:sort_column]
-                    else
-                      cm_model.default_sort_column
-                    end
+      context_object = @ar_object || cm_model.ar_model.new
+      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
 
@@ -654,7 +660,13 @@ module CmAdmin
     private
 
     def set_current_user_permission
-      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
+      cm_role = Current.user.cm_role
+      return unless cm_role.present?
+
+      cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: 1.day) do
+        cm_role.cm_permissions
+      end
+      CmCurrent.user_permissions = cm_permissions || []
     end
 
     def fetch_records_for_show_or_associated_action

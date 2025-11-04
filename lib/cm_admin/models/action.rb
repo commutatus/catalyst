@@ -8,10 +8,11 @@ module CmAdmin
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
                     :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
                     :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
-                    :parent_path, :associated_model_name, :alerts
+                    :parent_path, :associated_model_name, :alerts, :allow_create_action
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
+      VALID_ACTION_TYPES = %i[default custom tab bulk_action].freeze
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
@@ -29,10 +30,7 @@ module CmAdmin
         end
         self.associated_model_name = child_records.to_s.classify.presence if associated_model_name.blank?
 
-        unless VALID_DISPLAY_TYPES.include?(display_type.to_sym)
-          raise ArgumentError,
-                "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{display_type} for #{name}"
-        end
+        validate_arguments
 
         send('code_block=', block) if block_given?
       end
@@ -53,9 +51,11 @@ module CmAdmin
         self.view_type = :table
         self.eager_load_associations = []
         self.kanban_attr = {}
+        self.allow_create_action = -> { true }
       end
 
-      def set_values(page_title, page_description, partial, redirect_to = nil, view_type = :table)
+      def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table)
+        self.display_name = display_name
         self.page_title = page_title
         self.page_description = page_description
         self.partial = partial
@@ -90,6 +90,19 @@ module CmAdmin
       class << self
         def find_by(model, search_hash)
           model.available_actions.find { |i| i.name == search_hash[:name] }
+        end
+      end
+
+      private
+
+      def validate_arguments
+        unless VALID_DISPLAY_TYPES.include?(display_type.to_sym)
+          raise ArgumentError,
+                "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{display_type} for #{name}"
+        end
+        unless VALID_ACTION_TYPES.include?(action_type.to_sym)
+          raise ArgumentError,
+                "Kindly select a valid action type like #{VALID_ACTION_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{action_type} for #{name}"
         end
       end
     end

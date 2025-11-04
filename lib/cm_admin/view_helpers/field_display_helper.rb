@@ -113,7 +113,7 @@ module CmAdmin
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
           content_tag :a, href: link, target: '_blank' do
-            link_text.presence || link
+            link_text&.html_safe.presence || link
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize

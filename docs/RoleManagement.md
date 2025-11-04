@@ -30,6 +30,15 @@ To create a role column in the user table, execute:
 ```bash
 rails g migration AddCmRoleToUser cm_role:references
 ```
+### Adding Unique Index for Bulk Permission Updates
+
+For improved performance with bulk permission updates, add a unique composite index:
+
+```bash
+rails g cm_admin:add_unique_index_to_permissions
+```
+
+This creates a migration that adds a unique index on `(ar_model_name, action_name, cm_role_id)` to enable efficient `upsert_all` operations for permission management.
 
 **Note:** The column name must be `cm_role_id`, or the policy will fail.
 

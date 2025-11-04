@@ -2,6 +2,20 @@ let hasUnsavedChanges = false;
 
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   e.preventDefault();
+  const commitAction = $(this).data("commit-action");
+  const form = $(this).closest("form");
+  
+  if (form.length && commitAction) {
+    // Set the hidden field value
+    const commitActionField = form.find("#commit_action_field");
+    if (commitActionField.length) {
+      commitActionField.val(commitAction);
+      $('.dropdown-toggle-split').addClass('visually-hidden');
+    } else {
+      // If hidden field doesn't exist, create it
+      form.append(`<input type="hidden" name="commit_action" value="${commitAction}" />`);
+    }
+  }
   var submit = [];
   var form_class = $(this).data("form-class");
   $(
@@ -56,9 +70,16 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   if (submit.length === 0) {
     $("." + form_class).submit();
     hasUnsavedChanges = false;
+    var dropdownElement = document.querySelector('[data-bs-toggle="dropdown"]');
+    var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
+    if (dropdown) {
+      dropdown.hide();
+    }
     if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
     $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
-      return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+    return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+  } else {
+    $('.dropdown-toggle-split').removeClass('visually-hidden');
   }
 });
 
