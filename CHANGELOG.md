@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.33 (2025-11-04)
+
+
 ### feat: PRO-12770: add plus icons to action buttons in admin UI (#1007)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-04
 
 ---
-
 
 ## v5.6.32 (2025-11-03)
 
