@@ -272,7 +272,7 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"]')
+  $('[data-section="cm-custom-action"], [data-section="cm-bulk-action"]')
     .find(".select-2")
     .each(function () {
       const modalParent = $(this).closest('.modal');
