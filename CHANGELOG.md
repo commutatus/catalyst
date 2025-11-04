@@ -1,6 +1,17 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add loading spinner to custom form submit button and select2 initialization (#1008)
+
+<!-- Categorize the changes made in this PR -->
+- feat: add loading spinner to custom form submit button and select2 initialization
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
+
 ## v5.6.33 (2025-11-04)
 
 
