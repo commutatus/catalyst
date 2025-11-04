@@ -286,11 +286,19 @@ $(document).on("turbo:load", function () {
     "click",
     'button[data-behavior="custom_form_submit"]',
     function () {
-      const form = $(this)
-        .parent()
-        .siblings('.modal-body[data-section="cm-custom-action"]')
-        .find("form");
+      const form = $(this).closest('.modal').find("form");
       if (form.length) {
+        const submitButton = $(this);
+        const spinnerButton = submitButton.siblings('button[data-behaviour="custom_form_submit_spinner"]');
+        
+        submitButton.addClass("visually-hidden");
+        spinnerButton.removeClass("visually-hidden");
+        
+        submitButton.closest('.modal').one('hidden.bs.modal', function() {
+          submitButton.removeClass("visually-hidden");
+          spinnerButton.addClass("visually-hidden");
+        });
+        
         form.submit();
       }
     }
