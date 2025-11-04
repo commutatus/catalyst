@@ -196,8 +196,7 @@ module CmAdmin
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         content_tag(:div, data: { 'field-type': "single_file_upload" }) do
-          hidden_class = form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''
-          classes = "field-control #{additional_class} #{hidden_class}"
+          classes = "field-control #{additional_class} hidden"
           options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)

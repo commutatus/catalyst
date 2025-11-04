@@ -69,7 +69,6 @@ module CmAdmin
       end
 
       def create_rows(resource, form_obj, row)
-        byebug if row.html_attrs.present?
         content_tag :div, class: 'row', **row.html_attrs do
           row.sections.each do |section|
             next unless section.display_if.call(form_obj.object)

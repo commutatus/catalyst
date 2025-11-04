@@ -4,8 +4,7 @@ export default class extends Controller {
   static targets = ["cmHidden", "cmVisible", "cmFilter"];
   static values = {
     url: String,
-    paramPrefix: { type: String, default: "cm_pf" },
-    currentView: { type: String, default: "card" }
+    paramPrefix: { type: String, default: "cm_pf" }
   };
 
   connect() {
