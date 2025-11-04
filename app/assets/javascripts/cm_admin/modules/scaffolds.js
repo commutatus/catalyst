@@ -169,8 +169,11 @@ $(document).on(
     $(this)
       .closest('[data-field-type="single_file_upload"]')
       .find("input")
-      .removeClass("hidden")
       .val("");
+    $(this)
+      .closest('[data-field-type="single_file_upload"]')
+      .find("label")
+      .removeClass("hidden");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
         ar_id +
@@ -190,6 +193,7 @@ $(document).on(
         '[data-field-type="single_file_upload"]'
       );
       $(upload_div).find("input").addClass("hidden");
+      $(upload_div).find("label").addClass("hidden");
       $(upload_div)
         .find('[data-section="destroy-attachment"]')
         .removeClass("hidden");
@@ -212,7 +216,7 @@ $(document).on(
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
         <span class="btn-link">${truncatedName}</span>\
         <button class="btn-ghost">\
-          <i class="fa-regular fa-trash-can"></i>\
+          <i class="fa-regular fa-xmark"></i>\
         </button>\
       </div>`);
       var allowExtention = ".jpg,.bmp,.gif,.png";

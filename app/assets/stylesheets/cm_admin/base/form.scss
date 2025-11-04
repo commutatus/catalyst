@@ -82,6 +82,34 @@
   font-size: $t4-text;
 }
 
+//file upload style
+.cm-file-upload-label {
+  display: inline-flex !important;
+  @include flex($justify: center, $align: center, $wrap: wrap);
+  color: $input-placeholder-color;
+  font-size: $t4-text;
+  margin: 0 !important;
+  padding: 6px 12px;
+  gap: 4px;
+  border: 1px dashed $input-border-color;
+  border-radius: $radius-4;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: $white;
+  &:hover {
+    background-color: $form-file-button-hover-bg;
+  }
+  .upload-icon {
+    @extend .text-secondary;
+  }
+  &.disabled {
+    background-color: $input-disabled-bg;
+    border-color: $input-disabled-border-color;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+}
+
 //upload attachment style
 [data-section="image-preview"] {
   [data-section="destroy-attachment"] {
@@ -98,6 +126,9 @@
     .btn-link {
       width: 125px;
       justify-content: start !important;
+    }
+    .btn-ghost {
+      color: $red-regular-clr;
     }
   }
 }

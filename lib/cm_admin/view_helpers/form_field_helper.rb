@@ -247,10 +247,20 @@ module CmAdmin
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
         content_tag(:div, data: { 'field-type': "single_file_upload" }) do
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+         concat(
+            label_tag(
+              cm_field.field_name,
+              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              for: form_obj.field_id(cm_field.field_name)
+            ) do
+              concat content_tag(:i, "", class: "fa fa-upload upload-icon")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+            end
+          )
           concat form_obj.file_field cm_field.field_name,
                                      merge_wrapper_options(
                                        {
-                                         class: "field-control #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''}",
+                                         class: "field-control hidden",
                                          disabled: cm_field.disabled.call(form_obj.object),
                                          data: { cm_id: cm_field.field_name, cm_required: cm_field.is_required }
                                        }, cm_field.html_attrs
@@ -398,7 +408,7 @@ module CmAdmin
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost") do
-              concat tag.i(class: "fa-regular fa-trash-can")
+              concat tag.i(class: "fa-regular fa-xmark")
             end)
           end
         end

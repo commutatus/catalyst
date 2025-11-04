@@ -10,11 +10,17 @@
     border: 1px solid var(--bs-border-color);
     padding: 8px;
     gap: 8px;
+    @media screen and (max-width: 991px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media screen and (max-width: 575px) {
+      grid-template-columns: repeat(1, 1fr);
+    }
     .nested-fields {
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: end;
+      justify-content: space-between;
       margin-bottom: 0 !important;
       @extend .card;
       &:hover {
@@ -47,9 +53,15 @@
       .order-2 {
         order: 2;
       }
+      .cm-file-upload-label {
+        flex-direction: column;
+        height: 152px;
+        text-align: center;
+      }
       [data-section="image-preview"] {
         [data-section="destroy-attachment"] {
           flex-direction: column;
+          padding: 0 0 8px;
           a {
             pointer-events: none;
           }
