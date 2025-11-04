@@ -68,16 +68,56 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   });
   if (submit.length === 0) {
-    $("." + form_class).submit();
-    hasUnsavedChanges = false;
-    var dropdownElement = document.querySelector('[data-bs-toggle="dropdown"]');
-    var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
-    if (dropdown) {
-      dropdown.hide();
+    const commitAction = $(this).data("commit-action");    
+    if (commitAction === 'save_and_continue') {
+      e.preventDefault();      
+      $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+      $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+      $('.dropdown-toggle-split').addClass('visually-hidden');
+      $.ajax({
+        url: form.attr('action') + '.json',
+        method: form.attr('method'),
+        data: form.serialize(),
+        dataType: 'json',
+        success: function(response) {
+          $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+          $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+          $('.dropdown-toggle-split').removeClass('visually-hidden');
+          const successMessage = response.message || "Form was successfully saved";
+          toastMessage(successMessage, 'success');          
+          if (response.data) {
+            Object.keys(response.data).forEach(key => {
+              const field = form.find(`[name="${key}"]`);
+              if (field.length) {
+                field.val(response.data[key]);
+              }
+            });
+          }
+          
+          hasUnsavedChanges = false;
+        },
+        error: function(error) {
+          $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+          $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+          $('.dropdown-toggle-split').removeClass('visually-hidden');
+          const errorMessage = error.responseJSON?.message || "Error saving form";
+          toastMessage(errorMessage, 'error');
+        }
+      });
+      $('.dropdown-toggle.dropdown-toggle-split.show').removeClass("show");
+      $('.dropdown-menu.table-action-dropdown.show').removeClass("show");
+    } else {
+      $("." + form_class).submit();
+      hasUnsavedChanges = false;
+      var dropdownElement = document.querySelector('[data-bs-toggle="dropdown"]');
+      var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
+      if (dropdown) {
+        dropdown.hide();
+      }
+      if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
+      $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+      return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
     }
-    if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
-    $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
-    return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
   } else {
     $('.dropdown-toggle-split').removeClass('visually-hidden');
   }

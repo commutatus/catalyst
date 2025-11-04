@@ -135,12 +135,7 @@ function handleDrawerFormSubmission(drawerForm) {
         const fromFieldId = $("[data-behavior='cm-drawer'").attr(
           "data-from-field-id"
         );
-        toastMessage(response?.message || "Form was successfully submitted");
-        const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-        if (bsToast) {
-          const toast = new bootstrap.Toast(bsToast);
-          toast.show();
-        }
+        window.toastMessage(response?.message || "Form was successfully submitted");
         if (fromFieldId) {
           const fromField = $(`#${fromFieldId}`);
           fromField.append(
@@ -166,10 +161,11 @@ function handleDrawerFormSubmission(drawerForm) {
   });
 }
 
-function toastMessage(message) {
+window.toastMessage = function(message, type = 'success') {
+  const toastClass = type === 'error' ? 'text-white bg-danger' : 'text-white bg-success';
   const toastHtml = ` 
     <div class="cm-toast-container">
-      <div class="toast" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
+      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
           <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -178,6 +174,16 @@ function toastMessage(message) {
     </div>
   `;
   $('[data-behaviour="flash-container"]').html(toastHtml);
+  
+  // Automatically show the toast
+  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
+  if (bsToast) {
+    const toast = new bootstrap.Toast(bsToast, {
+      autohide: true,
+      delay: 3000
+    });
+    toast.show();
+  }
 }
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
