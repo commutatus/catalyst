@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.34 (2025-11-04)
+
+
 ### feat: add loading spinner to custom form submit button and select2 initialization (#1008)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-11-04
 
 ---
-
 
 ## v5.6.33 (2025-11-04)
 
