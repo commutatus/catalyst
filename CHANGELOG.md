@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Standardize navbar and modal component styling (#1011)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-05
+
+---
+
+
 ## v5.6.34 (2025-11-04)
 
 
