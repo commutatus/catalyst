@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.37 (2025-11-06)
+
+
 ### feat: add default filter values with URL persistence for resource filtering (#981)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-06
 
 ---
-
 
 ## v5.6.36 (2025-11-06)
 
