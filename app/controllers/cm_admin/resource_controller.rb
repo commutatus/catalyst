@@ -279,7 +279,8 @@ module CmAdmin
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
         @applied_filter_params = @model.filter_params(params)
         if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
-          redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}" and return
+          redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+          return
         end
 
         @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
