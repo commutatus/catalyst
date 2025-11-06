@@ -306,9 +306,11 @@ $(document).on("turbo:load", function () {
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
-const updateSerialNumbers = (wrapper) => {
-  const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
-  serialNoInputs.each((index, input) => {
-    $(input).val(index + 1);
+const updateSerialNumbers = (wrappers) => {
+  $(".nested-field-wrapper").each((index, wrapper) => {
+    const serialNoInputs = $(wrapper).find('input[data-cm-id="cm_serial_no"]');
+    serialNoInputs.each((index, input) => {
+      $(input).val(index + 1);
+    });
   });
 };

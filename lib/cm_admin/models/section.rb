@@ -10,7 +10,7 @@ module CmAdmin
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
                     :partial
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
@@ -49,19 +49,6 @@ module CmAdmin
 
       def nested_form_field(field_name, options = {}, &block)
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
-        if nested_field.show_serial_numbers.call(@model)
-          nested_field.fields << CmAdmin::Models::FormField.new(
-            'cm_serial_no',
-            '',
-            {
-              input_type: 'custom_string',
-              disabled: ->(_obj) { true },
-              label: 'Sl No.',
-              placeholder: 'Sl No.',
-              header_html_attrs: { 'data-cm-header': 'cm_serial_no' },
-            }
-          )
-        end
         if nested_field.parent_field
           @current_nested_field.associated_fields << nested_field
         else

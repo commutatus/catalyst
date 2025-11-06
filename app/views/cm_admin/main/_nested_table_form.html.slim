@@ -4,7 +4,7 @@
   - if nested_table_field.display_type == :table
     .nested-field-wrapper data-table-name=assoc_name data-model-name=assoc_name.to_s.classify
       - uniq_no = Random.rand(10000)
-      - colspan_count = 1
+      - colspan_count = 0
       .nested-form-table-wrapper
         table.nested-form-table
           thead
@@ -15,9 +15,13 @@
                 - colspan_count += 1
               - if nested_table_field.is_clonable.call(f.object)
                 - colspan_count += 1
+              - if colspan_count > 0
+                th data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
+              - if nested_table_field.show_serial_numbers.call(f.object)
+                th data-behaviour="action-icons" Sl No.
               - nested_table_field.fields.each_with_index do |field, index|
                 - if index.zero?
-                  th data-field-type="#{field.input_type}" *field.header_html_attrs data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
+                  th data-field-type="#{field.input_type}" *field.header_html_attrs
                     = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
                 - else
                   th data-field-type="#{field.input_type}" *field.header_html_attrs
