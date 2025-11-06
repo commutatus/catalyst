@@ -1,6 +1,43 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.35 (2025-11-05)
+
+
+### feat: Standardize navbar and modal component styling (#1011)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-05
+
+---
+
+## v5.6.34 (2025-11-04)
+
+
+### feat: add loading spinner to custom form submit button and select2 initialization (#1008)
+
+<!-- Categorize the changes made in this PR -->
+- feat: add loading spinner to custom form submit button and select2 initialization
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
+## v5.6.33 (2025-11-04)
+
+
+### feat: PRO-12770: add plus icons to action buttons in admin UI (#1007)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
 ## v5.6.32 (2025-11-03)
 
 
