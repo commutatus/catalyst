@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: PRO-12619 - fix permission page (#1013)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-06
+
+---
+
+
 ## v5.6.35 (2025-11-05)
 
 
