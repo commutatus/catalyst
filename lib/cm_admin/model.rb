@@ -160,7 +160,7 @@ module CmAdmin
       @policy_scopes = ([{ display_name: 'Full Access', scope_name: 'all' }] + scopes).uniq
     end
 
-    def set_default_scope=(scopes)
+    def set_default_scope(scopes)
       @default_scopes = Array(scopes)
     end
 
