@@ -17,7 +17,7 @@
                     = I18n.t(field_label, default: field_label)
           tbody
             - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-              - associated_records.each_with_index(1) do |record, index|
+              - associated_records.each.with_index(1) do |record, index|
                 tr
                   - if nested_field.show_serial_numbers.call(ar_object)
                     td data-behaviour="action-icons"
