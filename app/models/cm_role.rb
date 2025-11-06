@@ -26,17 +26,8 @@ class CmRole < ApplicationRecord
 
         next if saved[model_name].nil? && !permission_selected
 
-        if (saved[model_name].nil? || saved.dig(model_name, action_name).nil? || saved.dig(model_name, action_name) != scope_name) && permission_selected
-          if saved[model_name].present? && saved.dig(model_name, action_name).present? && saved.dig(model_name, action_name) != scope_name
-            deleted[model_name] ||= []
-            deleted[model_name] << action_name
-            if action_name == 'new'
-              deleted[model_name] << 'create'
-            elsif action_name == 'edit'
-              deleted[model_name] << 'update'
-            end
-          end
-
+        # new model introduced or previously unselected permission or scope change and the permission is selected
+        if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
           changes << { cm_role_id: id, ar_model_name: model_name, action_name:, scope_name: }
           if action_name == 'new'
             changes << { cm_role_id: id, ar_model_name: model_name, action_name: 'create', scope_name: }
