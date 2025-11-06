@@ -240,6 +240,14 @@
 }
 
 //Nested form table styles
+.nested-table-wrapper {
+  [data-behaviour="action-icons"] {
+    min-width: 48px;
+    max-width: 48px;
+    text-align: center;
+  }
+}
+
 .nested-form-table-wrapper {
   overflow-y: auto;
   .nested-form-table {
