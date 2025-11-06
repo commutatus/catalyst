@@ -100,10 +100,10 @@ document.addEventListener("turbo:load", function () {
               $(el)
                 .find(".hidden-position")
                 .val(index + 1);
-              $(el)
-                .find("[data-cm-id='cm_serial_no']")
-                .val(index + 1);
             });
+          $('[data-cm-id="cm_serial_no"]').each((index, field) => {
+            $(field).val(index + 1);
+          });
         },
       });
     }
