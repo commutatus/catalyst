@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Nested table with grid view support (#1010)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+
 ## v5.6.40 (2025-11-06)
 
 
