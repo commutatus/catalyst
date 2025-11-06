@@ -1,6 +1,7 @@
 class ModelSummaryService
-    def initialize(model_class)
+    def initialize(model_class, scope = nil)
       @model = model_class
+      @scope = scope || model_class.all
     end
   
     def summary
@@ -22,34 +23,34 @@ class ModelSummaryService
     private
   
     def total_records
-      @model.count
+      @scope.count
     end
   
     def new_today
-      @model.where(created_at: Time.zone.today.all_day).count if @model.column_names.include?("created_at")
+      @scope.where(created_at: Time.zone.today.all_day).count if @model.column_names.include?("created_at")
     end
   
     def new_this_week
       if @model.column_names.include?("created_at")
-        @model.where(created_at: 7.days.ago.beginning_of_day..Time.zone.now).count
+        @scope.where(created_at: 7.days.ago.beginning_of_day..Time.zone.now).count
       end
     end
 
     def new_this_month
       if @model.column_names.include?("created_at")
-        @model.where(created_at: 30.days.ago.beginning_of_day..Time.zone.now).count
+        @scope.where(created_at: 30.days.ago.beginning_of_day..Time.zone.now).count
       end
     end
   
     def recent_changes
       if @model.column_names.include?("updated_at")
-        @model.order(updated_at: :desc).limit(5).pluck(:id, :updated_at)
+        @scope.order(updated_at: :desc).limit(5).pluck(:id, :updated_at)
       end
     end
   
     def last_created
       if @model.column_names.include?("created_at")
-        @model.order(created_at: :desc).limit(1).pluck(:id, :created_at).first
+        @scope.order(created_at: :desc).limit(1).pluck(:id, :created_at).first
       end
     end
 
@@ -57,7 +58,7 @@ class ModelSummaryService
       status_summary = {}
       @model.columns.each do |col|
         if col.name.end_with?("status")
-          status_summary[col.name] = @model.group(col.name).count
+          status_summary[col.name] = @scope.group(col.name).count
         end
       end
 
@@ -73,7 +74,7 @@ class ModelSummaryService
         next if col.name.ends_with?("_id") || col.name.end_with?("status")
   
         begin
-          summary[col.name] = @model.group(col.name).count
+          summary[col.name] = @scope.group(col.name).count
         rescue
           next
         end

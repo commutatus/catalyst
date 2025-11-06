@@ -74,6 +74,8 @@ module CmAdmin
           'cm_bulk_action'
         elsif parent
           "cm_#{parent}"
+        elsif name.to_s.start_with?('dashboard')
+          'cm_dashboard'
         else
           "cm_#{name}"
         end

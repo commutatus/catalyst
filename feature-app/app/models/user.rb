@@ -34,16 +34,19 @@ class User < ApplicationRecord
     true
   end
 
-  def self.chart_data
-    self.group_by_month(:created_at, format: '%B %Y').count
+  def self.chart_data(scope = nil)
+    scope ||= self.all
+    scope.group_by_month(:created_at, format: '%B %Y').count
   end
 
-  def self.summary_data_two
-    ModelSummaryService.new(self).summary[:new_this_week]
+  def self.summary_data_two(scope = nil)
+    scope ||= self.all
+    ModelSummaryService.new(self, scope).summary[:new_this_week]
   end
   
-  def self.summary_data
-    ModelSummaryService.new(self).summary[:new_this_month]
+  def self.summary_data(scope = nil)
+    scope ||= self.all
+    ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
 
   protected

@@ -22,6 +22,92 @@ module CmAdmin
           column :updated_at, field_type: :date, header: 'Last Updated At'
         end
 
+        cm_dashboard :dashboard_user, display_name: 'User Dashboard', page_title: 'User Dashboard', page_description: 'User Dashboard' do          
+          filter %i[email first_name last_name], :search, placeholder: 'Search'
+          filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
+
+          sortable_columns [
+            { column: 'updated_at', display_name: 'Last Updated At' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+          ]
+
+          row do
+            cm_section 'Charts' do
+              chart :chart_data, chart_type: :pie_chart, x_label: 'Month', y_label: 'Count'
+            end
+            cm_section 'Metrics' do
+              metric_card :summary_data, title: 'Summary', description: 'Summary of the data'
+            end
+          end
+          
+          row do
+            cm_section 'Tables' do
+              table 'Recent Activity', associated_model_name: 'User' do
+                column :full_name
+                column :email
+                column :cm_role_name, header: 'Role'
+                column :created_at, field_type: :date
+                column :updated_at, field_type: :date, header: 'Last Updated At'
+              end
+            end
+          end
+          
+          row do
+            cm_section 'Tables 2' do
+              table 'Recent Activity', associated_model_name: 'User' do
+                column :full_name
+                column :email
+                column :cm_role_name, header: 'Role'
+                column :created_at, field_type: :date
+                column :updated_at, field_type: :date, header: 'Last Updated At'
+              end
+            end
+          end
+        end
+
+        cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard', page_title: 'Admin Dashboard', page_description: 'Admin Dashboard' do          
+          filter %i[email first_name last_name], :search, placeholder: 'Search'
+          filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
+
+          sortable_columns [
+            { column: 'updated_at', display_name: 'Last Updated At' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+          ]
+
+          row do
+            cm_section 'Charts' do
+              chart :chart_data, chart_type: :pie_chart, x_label: 'Month', y_label: 'Count'
+            end
+            cm_section 'Metrics' do
+              metric_card :summary_data, title: 'Summary', description: 'Summary of the data'
+            end
+          end
+          
+          row do
+            cm_section 'Tables' do
+              table 'Recent Activity', associated_model_name: 'User' do
+                column :full_name
+                column :email
+                column :cm_role_name, header: 'Role'
+                column :created_at, field_type: :date
+                column :updated_at, field_type: :date, header: 'Last Updated At'
+              end
+            end
+          end
+          
+          row do
+            cm_section 'Tables 2' do
+              table 'Recent Activity', associated_model_name: 'User' do
+                column :full_name
+                column :email
+                column :cm_role_name, header: 'Role'
+                column :created_at, field_type: :date
+                column :updated_at, field_type: :date, header: 'Last Updated At'
+              end
+            end
+          end
+        end
+
         cm_show page_title: :full_name do
           tab :profile, '' do
             cm_section 'Dashboard' do
@@ -36,18 +122,7 @@ module CmAdmin
             end
 
             cm_section '' do
-              table 'Recent Activity', associated_model_name: 'User' do
-                column :full_name
-                column :email
-                column :cm_role_name, header: 'Role'
-                column :created_at, field_type: :date
-                column :updated_at, field_type: :date, header: 'Last Updated At'
-
-                filter :created_at, :date, placeholder: 'Search by created at'
-                paginate 10
-                sort :created_at, 'desc'
-                scope :with_role  # Apply custom scopes to filter data
-              end
+              
             end
 
             cm_show_section 'User Details' do

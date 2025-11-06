@@ -1,6 +1,8 @@
 module CmAdmin
   module ViewHelpers
     module WidgetHelper
+      include Pagy::Backend
+      
       def render_chart(ar_object, field_name, chart_type, options)
         content_tag(:div, class: "cm-chart mb-4") do
           data_source = evaluate_data_source(ar_object, field_name)          
@@ -29,24 +31,52 @@ module CmAdmin
           end
         end
       end
-      def render_table(model_name, table_id, parent_action_name)
-        frame_id = table_id
-              
-        turbo_frame_tag frame_id, src: cm_admin.cm_widget_table_path(model: model_name, id: table_id, frame_id: frame_id, parent_action: parent_action_name) do
-          content_tag :div, class: "d-flex justify-content-center p-4" do
-            content_tag :div, class: "spinner-border text-primary" do
-              content_tag :span, "Loading...", class: "visually-hidden"
-            end
-          end
+      def render_table(ar_object, table_widget)
+        # Get the filtered records from dashboard
+        if ar_object.is_a?(ActiveRecord::Relation)
+          table_records = ar_object
+        else
+          # Fallback to all records if not filtered
+          table_model = table_widget.associated_model_name.constantize
+          table_records = table_model.all
         end
+        
+        # Apply eager loading if specified
+        table_records = table_records.includes(table_widget.eager_load) if table_widget.eager_load.present?
+        
+        # Apply sorting if params present
+        if params[:sort_column].present?
+          sort_column = params[:sort_column]
+          sort_direction = params[:sort_direction] || 'asc'
+          table_records = table_records.order("#{sort_column} #{sort_direction}")
+        end
+        
+        # Paginate
+        pagy, paginated_records = pagy(table_records, items: table_widget.per_page)
+        
+        # Render the table partial directly
+        render partial: "cm_admin/main/dashboard_table", locals: { 
+          table: table_widget, 
+          records: paginated_records,
+          pagy: pagy
+        }
       end
 
       private
 
       def evaluate_data_source(source, field_name)
         begin
-          # Try class method first, then instance method
-          if source.class.respond_to?(field_name)
+          # Check if source is an ActiveRecord Relation (filtered records from dashboard)
+          if source.is_a?(ActiveRecord::Relation)
+            model_class = source.klass
+            # Pass the filtered scope to the class method
+            if model_class.respond_to?(field_name)
+              model_class.send(field_name, source)
+            else
+              "Method #{field_name} not found on #{model_class}"
+            end
+          # Try class method first, then instance method (for non-dashboard contexts)
+          elsif source.class.respond_to?(field_name)
             source.class.send(field_name)
           elsif source.respond_to?(field_name)
             source.send(field_name)

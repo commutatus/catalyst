@@ -50,6 +50,34 @@ module CmAdmin
       end
     end
 
+    def cm_dashboard(params)
+      # Use the action name from the route (e.g., 'dashboard', 'dashboard_user', 'dashboard_admin')
+      dashboard_action_name = action_name
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
+      @alerts = @current_action.alerts
+      
+      # Dashboard authorization uses the model class
+      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+        authorize @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
+      end
+      
+      # Get filtered records for dashboard widgets
+      records = @model.ar_model.all
+      records = apply_scopes(records) if @current_action.scopes.present?
+      
+      # Apply filters to get filtered dataset for widgets
+      if @model.filters.present?
+        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params), records, @model.filters)
+      end
+      
+      # Store filtered records for widgets to use
+      @ar_object = records
+      
+      respond_to do |format|
+        format.html { render '/cm_admin/main/dashboard' }
+      end
+    end
+
     def cm_show(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
       scoped_model = "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
