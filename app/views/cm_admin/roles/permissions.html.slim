@@ -23,7 +23,7 @@
               .permission-check
                 .permission-form__checkbox-wrapper
                   - saved_permission = all_permissions[model.name] || []
-                  - available_actions = model.available_actions.reject {|x| unused_actions.include?(x.name)}
+                  - available_actions = model.available_actions.reject {|action| unused_actions.include?(action.name)}
                   - is_checked = (saved_permission.count >= available_actions.count)
                   input.form-check-input[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked]
                   .cm-checkbox-label
