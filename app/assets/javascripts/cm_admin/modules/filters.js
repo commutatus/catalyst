@@ -356,7 +356,7 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
 
 // Remove all the applied filters and reload the page
 $(document).on("click", ".clear-btn", function (e) {
-  window.location.href = window.location.href.split("?")[0];
+  window.location.href = window.location.pathname + "?clear_filters=true";
 });
 
 var unhideClearFilterBtn = function (filterValue) {

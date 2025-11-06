@@ -23,10 +23,16 @@ module CmAdmin
 
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
+      @applied_filter_params = @model.filter_params(params)
+      if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
+        redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+        return
+      end
+
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
-                     kanban_filter_by(params, records, @model.filter_params(params))
+                     kanban_filter_by(params, records, @applied_filter_params)
                    else
-                     filter_by(params, records, filter_params: @model.filter_params(params))
+                     filter_by(params, records, filter_params: @applied_filter_params)
                    end
 
       respond_to do |format|
@@ -271,7 +277,13 @@ module CmAdmin
       if @action.parent == 'index'
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-        @ar_object = filter_by(params, records, filter_params: @model.filter_params(params))
+        @applied_filter_params = @model.filter_params(params)
+        if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
+          redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+          return
+        end
+
+        @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
       else
         resource_identifier
       end
@@ -426,14 +438,14 @@ module CmAdmin
                          end
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
-                     "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)}' target='_blank'>View now.</a>".html_safe
+                      "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)}' target='_blank'>View now.</a>".html_safe
                     elsif @current_action&.name == 'new'
                       "#{@model&.formatted_name} was created."
-                   elsif @current_action&.name == 'edit'
-                     "#{@model&.formatted_name} was updated"
-                   else
-                     "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
-                   end
+                    elsif @current_action&.name == 'edit'
+                      "#{@model&.formatted_name} was updated"
+                    else
+                      "#{@action&.formatted_name} #{@model&.formatted_name} was successful"
+                    end
           format.html { redirect_to redirect_url, allow_other_host: true, flash: { success: } }
           name = if @ar_object.respond_to?(:formatted_name)
                    @ar_object.formatted_name
@@ -476,8 +488,9 @@ module CmAdmin
       child_records = apply_scopes(child_records)
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
+      @applied_filter_params = @associated_model.filter_params(params)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-                                filter_by(params, child_records, parent_record: @ar_object, filter_params: @associated_model.filter_params(params))
+                                filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
                               else
                                 child_records
                               end
