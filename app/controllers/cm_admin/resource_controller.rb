@@ -25,7 +25,8 @@ module CmAdmin
 
       @applied_filter_params = @model.filter_params(params)
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
-        redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}" and return
+        redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+        return
       end
 
       @ar_object = if params[:view_type] == 'kanban' || @current_action.view_type == :kanban
