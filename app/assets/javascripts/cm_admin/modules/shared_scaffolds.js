@@ -306,8 +306,13 @@ $(document).on("turbo:load", function () {
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
+$(document).on('cocoon:after-insert cocoon:after-remove', '.nested-field-wrapper', function() {
+  updateSerialNumbers($(".nested-field-wrapper"));
+});
+
 const updateSerialNumbers = (wrapper) => {
-  const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
+  const visible_elements = $(wrapper).find('.nested-fields:visible')
+  const serialNoInputs = visible_elements.find('input[data-cm-id="cm_serial_no"]');
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });

@@ -32,7 +32,8 @@ module CmAdmin
               end)
               concat(content_tag(:div, class: 'list-area') do
                 filters.each do |filter|
-                  concat(content_tag(:div, class: 'pointer list-item', data: { behaviour: 'filter-option', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }) do
+                  concat(content_tag(:div, class: 'pointer list-item',
+                                           data: { behaviour: 'filter-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }) do
                     tag.span filter.display_name.to_s
                   end)
                 end
@@ -44,7 +45,8 @@ module CmAdmin
       end
 
       def clear_filters
-        concat(content_tag(:div, class: "clear-btn #{params.dig(:filters) ? '' : 'hidden'}") do
+        has_filters = @applied_filter_params.present? || params[:filters].present?
+        concat(content_tag(:div, class: "clear-btn #{has_filters ? '' : 'hidden'}") do
           tag.span 'Clear all'
         end)
         nil
@@ -67,8 +69,9 @@ module CmAdmin
       end
 
       def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
-        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if ['single_select', 'multi_select', 'range'].include?(filter.filter_type.to_s)
+        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
+        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select
+                                                                                range].include?(filter.filter_type.to_s)
 
         if value && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
@@ -76,7 +79,7 @@ module CmAdmin
         end
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
           concat tag.span "#{filter.display_name} ", class: 'filter-name'
-          concat tag.span "#{filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value}"
+          concat tag.span (filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value).to_s
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
           end)
@@ -90,13 +93,14 @@ module CmAdmin
             concat(content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'string', class: 'form-control', value: "#{params.dig(:filters, :search)}", placeholder: "#{filter.placeholder}", data: { behaviour: 'input-search' }
+            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s, placeholder: filter.placeholder.to_s,
+                             data: { behaviour: 'input-search' }
           end)
         end
       end
 
       def add_range_filter(filter)
-        value = params.dig(:filters, :range, :"#{filter.db_column_name}")
+        value = filter_param_value(:range, filter.db_column_name)
         is_active = value || filter.active_by_default
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
@@ -105,8 +109,10 @@ module CmAdmin
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
                 concat(content_tag(:div, class: 'range-container') do
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[0] : ''}", placeholder: 'From', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: "#{value ? value.split(' to ')[1] : ''}", placeholder: 'To', data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: (value ? value.split(' to ')[0] : '').to_s,
+                                   placeholder: 'From', data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: (value ? value.split(' to ')[1] : '').to_s,
+                                   placeholder: 'To', data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
                 end)
               end)
             end)
@@ -116,13 +122,14 @@ module CmAdmin
       end
 
       def add_date_filter(filter)
-        value = params.dig(:filters, :date, :"#{filter.db_column_name}")
+        value = filter_param_value(:date, filter.db_column_name)
         is_active = value || filter.active_by_default
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
 
           concat(content_tag(:div, class: 'date-filter-wrapper w-100') do
-            concat tag.input class: 'w-100 pb-1', value: "#{value || ''}", data: { behaviour: 'filter', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}" }
+            concat tag.input class: 'w-100 pb-1', value: (value || '').to_s,
+                             data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
           end)
         end)
         nil
@@ -139,7 +146,7 @@ module CmAdmin
       end
 
       def add_single_select_filter(filter)
-        value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
 
         select_options = get_select_filter_options(filter)
@@ -160,13 +167,14 @@ module CmAdmin
                 end)
                 concat(content_tag(:div, class: 'list-area') do
                   select_options.each do |val|
-                    if val.class.eql?(Array)
+                    if val.instance_of?(Array)
                       filter_value = val[1]
                       filter_text = val[0]
-                    elsif val.class.eql?(String)
+                    elsif val.instance_of?(String)
                       filter_value = filter_text = val
                     end
-                    concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}", data: { behaviour: 'select-option', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}", value: filter_value }) do
+                    concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}",
+                                             data: { behaviour: 'select-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s, value: filter_value }) do
                       concat tag.span filter_text.to_s
                     end)
                   end
@@ -179,7 +187,7 @@ module CmAdmin
       end
 
       def add_multi_select_filter(filter)
-        value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
         select_options = get_select_filter_options(filter)
 
@@ -215,14 +223,16 @@ module CmAdmin
                 end)
                 concat(content_tag(:div, class: 'list-area') do
                   select_options.each do |val|
-                    if val.class.eql?(Array)
+                    if val.instance_of?(Array)
                       filter_value = val[1]
                       filter_text = val[0]
-                    elsif val.class.eql?(String)
+                    elsif val.instance_of?(String)
                       filter_value = filter_text = val
                     end
-                    concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option', filter_type: "#{filter.filter_type}", db_column: "#{filter.db_column_name}", value: filter_value }) do
-                      concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox', checked: value ? value.include?(filter_value.to_s) : false, data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
+                    concat(content_tag(:div, class: "list-item pointer",
+                                             data: { behaviour: 'select-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s, value: filter_value }) do
+                      concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
+                                       checked: value ? value.include?(filter_value.to_s) : false, data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
                       concat tag.label filter_text.to_s, class: 'form-check-label pointer'
                     end)
                   end
@@ -259,6 +269,22 @@ module CmAdmin
         end
 
         select_options
+      end
+
+      def filter_param_value(filter_type, column_name = nil)
+        if defined?(@applied_filter_params) && @applied_filter_params.present?
+          value = if column_name
+                    @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s) || @applied_filter_params[filter_type.to_sym]&.dig(column_name.to_sym)
+                  else
+                    @applied_filter_params[filter_type.to_s] || @applied_filter_params[filter_type.to_sym]
+                  end
+          return value unless value.nil?
+        end
+        if column_name
+          params.dig(:filters, filter_type, :"#{column_name}") || params.dig(:filters, filter_type.to_s, column_name.to_s)
+        else
+          params.dig(:filters, filter_type) || params.dig(:filters, filter_type.to_s)
+        end
       end
     end
   end

@@ -8,6 +8,8 @@
         table.nested-table
           thead
             tr
+              - if nested_field.show_serial_numbers.call(ar_object)
+                th scope="col" data-behaviour="action-icons" Sl No.
               - nested_field.fields.each do |field|
                 th scope="col" data-field-type="#{field.field_type}" *field.header_html_attrs
                   - if field.label
@@ -15,11 +17,14 @@
                     = I18n.t(field_label, default: field_label)
           tbody
             - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-              - associated_records.each do |record|
+              - associated_records.each.with_index(1) do |record, index|
                 tr
-                - nested_field.fields.each do |field|
-                  td data-field-type="#{field.field_type}" *field.header_html_attrs
-                    = show_field_value(record, field) 
+                  - if nested_field.show_serial_numbers.call(ar_object)
+                    td data-behaviour="action-icons"
+                      = index
+                  - nested_field.fields.each do |field|
+                    td data-field-type="#{field.field_type}" *field.header_html_attrs
+                      = show_field_value(record, field) 
             - elsif associated_records.present?
               - record = associated_records
               tr
