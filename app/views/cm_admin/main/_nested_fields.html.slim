@@ -13,7 +13,7 @@
     - nested_table_field.fields.each do |field|
       td data-field-type="#{field.input_type}" *field.header_html_attrs class=(field.field_name == 'cm_serial_no' ? 'col-sm-1' : '')
         = input_field_for_column(f, field)
-        
+
 - else
   .form-card.nested-fields data-section='draggable'
     .card-body

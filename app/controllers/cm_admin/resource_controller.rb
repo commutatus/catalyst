@@ -512,6 +512,12 @@ module CmAdmin
     end
 
     def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+      sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
+      if sort_config&.dig(:sort_with).present?
+        sort_scope = sort_config[:sort_with]
+        return records.send(sort_scope, sort_direction)
+      end
+
       jsonb_column = find_jsonb_column(cm_model, sort_column)
       if jsonb_column.present?
         return records.order(Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST"))

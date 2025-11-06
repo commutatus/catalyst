@@ -173,8 +173,8 @@ $(document).on(
       .val("");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
-        ar_id +
-        '"/>'
+      ar_id +
+      '"/>'
     );
   }
 );
@@ -204,9 +204,9 @@ $(document).on(
       const truncatedName =
         nameWithoutExtension.length > maxLength
           ? `${nameWithoutExtension.substring(
-              0,
-              maxLength
-            )}...${nameWithoutExtension.slice(-2)}.${extension}`
+            0,
+            maxLength
+          )}...${nameWithoutExtension.slice(-2)}.${extension}`
           : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
@@ -317,11 +317,19 @@ $(document).on(
   "change",
   '[data-behaviour="permission-toggle"]',
   function (e) {
+    const isOn = this.checked;
     const targetName = this.id.replace('toggle-', '');
-    const formInner = document.querySelector(`[data-target="${targetName}"]`);
-    
+    const formInner = $(`[data-target="${targetName}"]`);
+
     if (formInner) {
-      $(formInner).toggleClass('hidden');
+
+      if (!isOn) {
+        formInner.find('[data-behaviour="permission-check-all"]').prop('checked', false);
+        formInner.find('[data-behaviour="permission-check-box"]').prop('checked', false);
+        formInner.find(".cm-select-tag").addClass("hidden");
+      }
+
+      formInner.toggleClass('hidden');
     }
   }
 );
@@ -331,7 +339,7 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
 
-  items.each(function() {
+  items.each(function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 

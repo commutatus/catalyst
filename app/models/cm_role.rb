@@ -43,7 +43,7 @@ class CmRole < ApplicationRecord
           elsif action_name == 'edit'
             changes << { cm_role_id: id, ar_model_name: model_name, action_name: 'update', scope_name: }
           end
-        elsif saved[model_name][action_name].present? && !permission_selected
+        elsif !permission_selected # unselected permission, delete regardless
           deleted[model_name] ||= []
           deleted[model_name] << action_name
           if action_name == 'new'
