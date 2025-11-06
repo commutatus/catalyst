@@ -70,51 +70,31 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         
-        <%= form_tag "/cm_admin/send_export_email", method: :post, data: { behaviour: 'export-form-submit' } do %>
+        <%= form_tag cm_admin.send('send_export_email_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do %>
           <div class="modal-body" data-behaviour="export-form-container">
-            <%= hidden_field_tag :class_name, model_class.name %>
-            <%= hidden_field_tag :action_name, params[:action] || 'dashboard' %>
-            <%= hidden_field_tag :url, request.original_url rescue request.path %>
-            <% if params.present? %>
-              <% params.each do |key, value| %>
-                <% next if ['controller', 'action'].include?(key.to_s) %>
-                <%= hidden_field_tag "filters[#{key}]", value %>
+            <%= tag.p "You'll receive the exported file in your email soon.", class: 'hidden', data: { behaviour: 'export-processing' } %>
+            <%= content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do %>
+              <%= tag.label 'Select columns to export', class: 'required-label mb-2' %>
+              <%= content_tag(:div, class: 'column export-select-container') do %>
+                <%= check_box_tag('select_all', '1', false, class: 'form-check-input', data: { behaviour: 'export-select-all' }) %>
+                <%= 'All' %>
               <% end %>
-            <% end %>
-            
-            <p class="mb-3">Select the columns you want to export:</p>
-            
-            <div class="form-check mb-2">
-              <%= check_box_tag 'select_all', '1', false, data: { behaviour: 'export-select-all' }, class: 'form-check-input' %>
-              <%= label_tag 'select_all', 'Select All', class: 'form-check-label fw-bold' %>
-            </div>
-            
-            <hr class="my-2">
-            
-            <div class="row">
+              <%= hidden_field_tag 'class_name', model_class.name %>
+              <%= hidden_field_tag 'filters', params[:filters].to_json if params[:filters].present? %>
+              <%= hidden_field_tag 'url', request.url %>
+              
               <% table.columns.each do |column| %>
                 <% field_name = column.is_a?(Hash) ? column[:field] : column.field_name %>
                 <% label = column.is_a?(Hash) ? column[:label] : column.header %>
-                <div class="col-md-6 mb-2">
-                  <div class="form-check">
-                    <%= check_box_tag "columns[]", field_name, true, data: { behaviour: 'export-checkbox' }, class: 'form-check-input', id: "export_#{table.table_id}_#{field_name}" %>
-                    <%= label_tag "export_#{table.table_id}_#{field_name}", label || field_name.to_s.humanize, class: 'form-check-label' %>
-                  </div>
+                <div class="form-check">
+                  <%= check_box_tag "columns[]", field_name, true, data: { behaviour: 'export-checkbox' }, class: 'form-check-input', id: "export_#{table.table_id}_#{field_name}" %>
+                  <%= label_tag "export_#{table.table_id}_#{field_name}", label || field_name.to_s.humanize, class: 'form-check-label' %>
                 </div>
               <% end %>
-            </div>
+            <% end %>
           </div>
           
-          <div class="modal-body hidden" data-behaviour="export-processing">
-            <div class="text-center">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Processing...</span>
-              </div>
-              <p class="mt-2">Processing your export...</p>
-            </div>
-          </div>
-          
-          <div class="modal-footer" data-behaviour="export-modal-footer">
+          <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="button" class="btn btn-primary" data-behaviour="export-submit">Export</button>
           </div>
