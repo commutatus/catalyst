@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Nested form serial number improvement (#1014)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+
 ## v5.6.37 (2025-11-06)
 
 
