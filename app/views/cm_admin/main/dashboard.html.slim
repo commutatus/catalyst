@@ -1,35 +1,11 @@
-.content-wrapper
-  .content-main
-    .content-main__header
-      .content-main__header__heading
-        h1.page-title
-          = @current_action.page_title.is_a?(Symbol) ? @ar_object.send(@current_action.page_title) : @current_action.page_title
-        - if @current_action.page_description.present?
-          p.page-description = @current_action.page_description
-
+.cm-index-page.cm-page-container
+  .sticky-container.page-top-bar
+    == render 'cm_admin/main/top_navbar'
     - if @alerts.present?
       = create_alerts(@alerts, @ar_object)
 
     - if @model.filters.present? || @model.sort_columns.present?
-      .content-main__filters
-        = render partial: '/cm_admin/main/filters', locals: { filters: @model.filters }
+      .cm-dashboard-page__filters
+        == render partial: '/cm_admin/main/filters', locals: { filters: @model.filters }
 
-    .content-main__content.dashboard-content
-      - @model.available_fields[@current_action.name.to_sym]&.each do |field|
-        - if field.is_a?(CmAdmin::Models::Row)
-          - if field.display_if.call(@ar_object)
-            .row.mb-3
-              - field.sections.each do |section|
-                = render partial: '/cm_admin/main/show_section', locals: { section: section }
-              - if field.widgets.present?
-                - field.widgets.each do |widget|
-                  - if widget.display_if.call(@ar_object)
-                    div class="#{widget.try(:col_size).present? ? 'col-' + widget.col_size.to_s : 'col'}"
-                      .section
-                        .card
-                          .card-body
-                            = show_widget(@ar_object, widget)
-        - elsif field.is_a?(CmAdmin::Models::Section)
-          - if field.display_if.call(@ar_object)
-            .row.mb-3
-              = render partial: '/cm_admin/main/show_section', locals: { section: field }
+    == render partial: '/cm_admin/main/dashboard_container'
