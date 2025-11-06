@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.36 (2025-11-06)
+
+
 ### fix: PRO-12619 - fix permission page (#1013)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-06
 
 ---
-
 
 ## v5.6.35 (2025-11-05)
 
