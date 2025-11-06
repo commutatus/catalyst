@@ -1,18 +1,17 @@
 module CmAdmin
   module Models
     class NestedField
-
       # NestedField is like a container to hold Field and FormField object
 
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
                     :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
-                    :show_serial_numbers, :is_clonable, :display_if
+                    :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields
 
-      def initialize(field_name, attributes={})
+      def initialize(field_name, attributes = {})
         @field_name = field_name
         set_default_values
         attributes.each do |key, value|
-          self.send("#{key.to_s}=", value)
+          send("#{key}=", value)
         end
       end
 
@@ -21,12 +20,13 @@ module CmAdmin
         self.fields = []
         self.associated_fields = []
         self.submit_text = "+ Add #{@field_name.to_s.titleize}"
-        self.is_deletable = ->(_) { return true }
-        self.is_creatable = ->(_) { return true }
-        self.is_positionable = ->(_) { return false }
-        self.is_clonable = ->(_) { return false }
-        self.show_serial_numbers = ->(_) { return false }
-        self.display_if = ->(_) { return true }
+        self.is_deletable = ->(_) { true }
+        self.is_creatable = ->(_) { true }
+        self.is_positionable = ->(_) { false }
+        self.is_clonable = ->(_) { false }
+        self.show_serial_numbers = ->(_) { false }
+        self.display_if = ->(_) { true }
+        self.allowed_grid_fields = []
       end
     end
   end
