@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.40 (2025-11-06)
+
+
 ### fix: each with index fix (#1017)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-06
 
 ---
-
 
 ## v5.6.39 (2025-11-06)
 
