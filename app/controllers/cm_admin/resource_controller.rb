@@ -485,7 +485,8 @@ module CmAdmin
     end
 
     def apply_scopes(records)
-      @current_action.scopes.each do |scope|
+      scopes = (Array(@model.default_scopes) + Array(@current_action.scopes)).compact.uniq
+      scopes.each do |scope|
         records = records.send(scope)
       end
       records
