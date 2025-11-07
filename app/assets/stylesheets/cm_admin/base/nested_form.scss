@@ -53,6 +53,9 @@
       .order-2 {
         order: 2;
       }
+      .order-2, .order-3 {
+        padding-top: 0px !important;
+      }
       .cm-file-upload-label {
         flex-direction: column;
         height: 152px;
