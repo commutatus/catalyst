@@ -20,13 +20,14 @@ module CmAdmin
       def show_widget(ar_object, field)
         return unless field.display_if.call(ar_object)
 
-        if field.is_a?(CmAdmin::Models::Alert)
-          return create_alerts([field], ar_object)
-        elsif field.is_a?(CmAdmin::Models::MetricCard)
+        case field
+        when CmAdmin::Models::Alert
+          create_alerts([field], ar_object)
+        when CmAdmin::Models::MetricCard
           render_metric(ar_object, field.field_name, field.title, field.description)
-        elsif field.is_a?(CmAdmin::Models::Chart)
+        when CmAdmin::Models::Chart
           render_chart(ar_object, field.field_name, field.chart_type, field.options)
-        elsif field.is_a?(CmAdmin::Models::Table)
+        when CmAdmin::Models::Table
           render_table(ar_object, field)
         end
       end

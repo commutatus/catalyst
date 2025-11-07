@@ -1,26 +1,26 @@
 module CmAdmin
-    module Models
-      class Chart
-        attr_accessor :field_name, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label
-  
-        def initialize(field_name, attributes = {}, &block)
-          @field_name = field_name
-          attributes.each do |key, value|
-            send("#{key}=", value)
-          end
-          self.display_if ||= ->(_arg) { true } 
-          set_default_values
+  module Models
+    class Chart
+      attr_accessor :field_name, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label, :legends
+
+      def initialize(field_name, attributes = {}, &block)
+        @field_name = field_name
+        attributes.each do |key, value|
+          send("#{key}=", value)
         end
-  
-        def set_default_values
-          self.chart_type ||= :line_chart
-          self.col_size ||= 12
-          self.html_attrs ||= {}
-          self.options ||= {}
-          self.x_label ||= 'X'
-          self.y_label ||= 'Y'
-        end
+        self.display_if ||= ->(_arg) { true }
+        set_default_values
+      end
+
+      def set_default_values
+        self.chart_type ||= :line_chart
+        self.col_size ||= 12
+        self.html_attrs ||= {}
+        self.x_label ||= 'X'
+        self.y_label ||= 'Y'
+        self.options ||= {}
+        self.options[:legend] ||= legends.presence || { orient: 'vertical', left: 'left' }
       end
     end
   end
-  
+end
