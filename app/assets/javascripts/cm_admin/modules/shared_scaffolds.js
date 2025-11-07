@@ -285,7 +285,8 @@ $(document).on("turbo:load", function () {
   $(document).on(
     "click",
     'button[data-behavior="custom_form_submit"]',
-    function () {
+    function (e) {
+      e.preventDefault();
       const form = $(this).closest('.modal').find("form");
       if (form.length) {
         const submitButton = $(this);
