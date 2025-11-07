@@ -452,14 +452,26 @@ document.addEventListener("turbo:load", () => {
   if (!authWrapper) return;
 
   const isSplit = config.authLayout === "split_screen";
-  const bgImage = config.authImageUrl ? `url(${config.authImageUrl})` : "";
+  const bgImage = config.authImageUrl ? `url(${config.authImageUrl})` : null;
   const authImageSide = authWrapper.querySelector(".auth-image-side");
 
   authWrapper.classList.toggle("split-screen-layout", isSplit);
   authWrapper.classList.toggle("background-image-layout", !isSplit);
 
-  authWrapper.style.backgroundImage = isSplit ? "" : bgImage;
-  if (authImageSide) authImageSide.style.backgroundImage = isSplit ? bgImage : "";
+  // Remove existing style if present
+  let existingStyle = document.getElementById('auth-wrapper-style');
+  if (existingStyle) {
+    existingStyle.remove();
+  }
+
+  if (bgImage) {
+    console.log(bgImage)
+    authWrapper.style.backgroundImage = isSplit ? "" : bgImage;
+    if (authImageSide) authImageSide.style.backgroundImage = isSplit ? bgImage : "";
+  } else {
+    document.head.appendChild(Object.assign(document.createElement('style'), {
+      id: 'auth-wrapper-style',
+      textContent: '.auth-wrapper.background-image-layout::before { display: none !important; }'
+    }));
+  }
 });
-
-
