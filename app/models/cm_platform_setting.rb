@@ -26,12 +26,8 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.add_cm_default_settings
-    email_category = if ::Constant.respond_to?(:setting_category)
-                       ::Constant.setting_category.find_or_create_by!(name: 'Emails')
-                     end
-    login_page_category = if ::Constant.respond_to?(:setting_category)
-                            ::Constant.setting_category.find_or_create_by!(name: 'Login Page')
-                          end
+    email_category = find_or_create_category('Emails')
+    login_page_category = find_or_create_category('Login Page')
     [
       { name: 'Project Name', description: 'The title used to identify your project across the system.',
         value: Rails.application.config.x.project_settings.name },
@@ -54,6 +50,12 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   private
+
+  def self.find_or_create_category(name)
+    return nil unless ::Constant.respond_to?(:setting_category)
+
+    ::Constant.setting_category.find_or_create_by!(name: name)
+  end
 
   def update_slug
     updated_slug = name&.parameterize
