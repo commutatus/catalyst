@@ -1,7 +1,7 @@
 module CmAdmin
   module Models
     class Chart
-      attr_accessor :field_name, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label, :legends
+      attr_accessor :field_name, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label, :legends, :chart_attrs
 
       def initialize(field_name, attributes = {}, &block)
         @field_name = field_name
@@ -18,8 +18,8 @@ module CmAdmin
         self.html_attrs ||= {}
         self.x_label ||= 'X'
         self.y_label ||= 'Y'
-        self.options ||= {}
-        self.options[:legend] ||= legends.presence || { orient: 'vertical', left: 'left' }
+        self.chart_attrs ||= { options: {} }
+        self.chart_attrs[:options][:legend] ||= legends.presence || { orient: 'vertical', right: true }
       end
     end
   end

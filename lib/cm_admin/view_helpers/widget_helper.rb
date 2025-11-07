@@ -3,18 +3,18 @@ module CmAdmin
     module WidgetHelper
       include Pagy::Backend
 
-      def render_chart(ar_object, field_name, chart_type, options)
+      def render_chart(ar_object, field_name, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart mb-4") do
           data_source = evaluate_data_source(ar_object, field_name)
           case chart_type
           when :line, :line_chart
-            concat(line_chart(data_source, options))
+            concat(line_chart(data_source, chart_attrs))
           when :pie, :pie_chart
-            concat(pie_chart(data_source, options))
+            concat(pie_chart(data_source, chart_attrs))
           when :scatter, :scatter_chart
-            concat(scatter_chart(data_source, options))
+            concat(scatter_chart(data_source, chart_attrs))
           when :bar, :bar_chart
-            concat(bar_chart(data_source, options))
+            concat(bar_chart(data_source, chart_attrs))
           else
             concat(content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning"))
           end
