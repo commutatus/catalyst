@@ -100,10 +100,10 @@ document.addEventListener("turbo:load", function () {
               $(el)
                 .find(".hidden-position")
                 .val(index + 1);
-              $(el)
-                .find("[data-cm-id='cm_serial_no']")
-                .val(index + 1);
             });
+          $('[data-cm-id="cm_serial_no"]').each((index, field) => {
+            $(field).val(index + 1);
+          });
         },
       });
     }
@@ -169,12 +169,15 @@ $(document).on(
     $(this)
       .closest('[data-field-type="single_file_upload"]')
       .find("input")
-      .removeClass("hidden")
       .val("");
+    $(this)
+      .closest('[data-field-type="single_file_upload"]')
+      .find("label")
+      .removeClass("hidden");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
-        ar_id +
-        '"/>'
+      ar_id +
+      '"/>'
     );
   }
 );
@@ -190,6 +193,7 @@ $(document).on(
         '[data-field-type="single_file_upload"]'
       );
       $(upload_div).find("input").addClass("hidden");
+      $(upload_div).find("label").addClass("hidden");
       $(upload_div)
         .find('[data-section="destroy-attachment"]')
         .removeClass("hidden");
@@ -204,15 +208,15 @@ $(document).on(
       const truncatedName =
         nameWithoutExtension.length > maxLength
           ? `${nameWithoutExtension.substring(
-              0,
-              maxLength
-            )}...${nameWithoutExtension.slice(-2)}.${extension}`
+            0,
+            maxLength
+          )}...${nameWithoutExtension.slice(-2)}.${extension}`
           : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
         <span class="btn-link">${truncatedName}</span>\
         <button class="btn-ghost">\
-          <i class="fa-regular fa-trash-can"></i>\
+          <i class="fa-regular fa-xmark"></i>\
         </button>\
       </div>`);
       var allowExtention = ".jpg,.bmp,.gif,.png";
@@ -221,7 +225,19 @@ $(document).on(
         .toLowerCase();
       if (allowExtention.indexOf(extention) > -1) {
         var img = $('<img height="50" width="50" class="rounded"/>');
-        img.attr("src", URL.createObjectURL(file));
+        try {
+          img.attr("src", URL.createObjectURL(file));
+        } catch (error) {
+          img.attr("src", "/assets/file_upload_default.png");
+        }
+        $(upload_div)
+          .find('[data-section="image-preview"]')
+          .find('[data-section="destroy-attachment"]')
+          .prepend(img);
+      } else {
+        // For non-image files, show default upload icon
+        var img = $('<img height="50" width="50" class="rounded"/>');
+        img.attr("src", "/assets/file_upload_default.png");
         $(upload_div)
           .find('[data-section="image-preview"]')
           .find('[data-section="destroy-attachment"]')
@@ -317,11 +333,19 @@ $(document).on(
   "change",
   '[data-behaviour="permission-toggle"]',
   function (e) {
+    const isOn = this.checked;
     const targetName = this.id.replace('toggle-', '');
-    const formInner = document.querySelector(`[data-target="${targetName}"]`);
-    
+    const formInner = $(`[data-target="${targetName}"]`);
+
     if (formInner) {
-      $(formInner).toggleClass('hidden');
+
+      if (!isOn) {
+        formInner.find('[data-behaviour="permission-check-all"]').prop('checked', false);
+        formInner.find('[data-behaviour="permission-check-box"]').prop('checked', false);
+        formInner.find(".cm-select-tag").addClass("hidden");
+      }
+
+      formInner.toggleClass('hidden');
     }
   }
 );
@@ -331,7 +355,7 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
 
-  items.each(function() {
+  items.each(function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 

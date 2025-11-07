@@ -1,6 +1,78 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.41 (2025-11-06)
+
+
+### Nested table with grid view support (#1010)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.40 (2025-11-06)
+
+
+### fix: each with index fix (#1017)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.39 (2025-11-06)
+
+
+### Serial number printing changes (#1016)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.38 (2025-11-06)
+
+
+### Nested form serial number improvement (#1014)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.37 (2025-11-06)
+
+
+### feat: add default filter values with URL persistence for resource filtering (#981)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.36 (2025-11-06)
+
+
+### fix: PRO-12619 - fix permission page (#1013)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-06
+
+---
+
 ## v5.6.35 (2025-11-05)
 
 

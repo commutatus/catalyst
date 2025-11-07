@@ -165,9 +165,9 @@ module CmAdmin
           return unless color.present?
 
           content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
-            concat (content_tag :div, '', class: 'color-shade-box' do
+            concat content_tag(:div, '', class: 'color-shade-box') do
               content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
-            end)
+            end
             concat content_tag(:span, " #{color}")
           end
         when :attachment

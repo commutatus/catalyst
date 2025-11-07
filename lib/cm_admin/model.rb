@@ -36,7 +36,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables
+                  :default_sort_datatype, :tables, :default_scopes
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -55,6 +55,7 @@ module CmAdmin
       @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
+      @default_scopes ||= []
       @sort_columns ||= []
       default_sort_columns
       @default_sort_direction ||= 'desc'
@@ -127,12 +128,12 @@ module CmAdmin
     end
 
     def default_sort_columns
-        %i[created_at updated_at].each do |column|
-          if @ar_model.column_names.include?(column.to_s)
-            @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
-          end
+      %i[created_at updated_at].each do |column|
+        if @ar_model.column_names.include?(column.to_s)
+          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
         end
-        @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
+      end
+      @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
     end
 
     def effective_sort_column(ar_object, requested_column = nil)
@@ -163,6 +164,10 @@ module CmAdmin
       @policy_scopes = ([{ display_name: 'Full Access', scope_name: 'all' }] + scopes).uniq
     end
 
+    def set_default_scope(scopes)
+      @default_scopes = Array(scopes)
+    end
+
     # Shared between export controller and resource controller
     def filter_params(params)
       # OPTIMIZE: Need to check if we can permit the filter_params in a better way
@@ -171,10 +176,58 @@ module CmAdmin
       single_select_columns = filters.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
       multi_select_columns = filters.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
 
-      params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns, multi_select: multi_select_columns) if params[:filters]
+      if params[:filters]
+        permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns,
+                                                                    multi_select: multi_select_columns)
+      end
+      permitted_params = permitted_params&.to_h&.with_indifferent_access
+      return permitted_params if params[:clear_filters].present?
+
+      apply_default_filters(permitted_params)
+    end
+
+    def default_filters
+      default_filter_params = {}
+      filters.each do |filter|
+        next unless filter.default_value.present?
+
+        value = filter.default_value.call
+        case filter.filter_type
+        when :search
+          default_filter_params['search'] = value
+        when :date, :range
+          default_filter_params['date'] ||= {}
+          default_filter_params['date'][filter.db_column_name.to_s] = value
+        when :single_select
+          default_filter_params['single_select'] ||= {}
+          default_filter_params['single_select'][filter.db_column_name.to_s] = value
+        when :multi_select
+          default_filter_params['multi_select'] ||= {}
+          default_filter_params['multi_select'][filter.db_column_name.to_s] = value
+        end
+      end
+      default_filter_params.with_indifferent_access
     end
 
     private
+
+    def apply_default_filters(permitted_params)
+      defaults = default_filters
+      return defaults if permitted_params.blank?
+
+      result = permitted_params.dup
+      defaults.each do |filter_type, values|
+        if filter_type == 'search'
+          result['search'] ||= values
+        else
+          result[filter_type] ||= {}
+          values.each do |column_name, default_value|
+            result[filter_type][column_name] ||= default_value
+          end
+        end
+      end
+      result
+    end
 
     # Controller defined for each model
     # If model is User, controller will be UsersController
