@@ -126,7 +126,11 @@ module CmAdmin
     end
 
     def cm_auth_config
-      login_image_url = PLATFORM_SETTINGS['login-image']&.respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
+      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
+                          PLATFORM_SETTINGS['login-image'].call
+                        else
+                          PLATFORM_SETTINGS['login-image']
+                        end
       {
         authLayout: PLATFORM_SETTINGS['login-layout'] || 'background_image',
         authImageUrl: login_image_url
