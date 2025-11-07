@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: prevent default form submission behavior in custom form submit handler (#1020)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-07
+
+---
+
+
 ## v5.6.41 (2025-11-06)
 
 
