@@ -18,8 +18,8 @@ Rails.application.configure do
   config.server_timing = true
 
   config.after_initialize do
-  ActiveStorage::Current.url_options = {host: "localhost", port: 3000}
-end
+    ActiveStorage::Current.url_options = { host: "localhost", port: 3000 }
+  end
 
   # Enable/disable caching. By default caching is disabled.
   # Run rails dev:cache to toggle caching.

@@ -10,7 +10,7 @@ html
     = javascript_importmap_tags
     = javascript_import_module_tag "cm_admin/application"
     script
-      | window.cmAuthConfig = #{get_cm_auth_config};
+      | window.cmAuthConfig = #{cm_auth_config};
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
   body

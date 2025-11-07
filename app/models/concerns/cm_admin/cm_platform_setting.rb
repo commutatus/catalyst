@@ -47,9 +47,9 @@ module CmAdmin
         cm_edit page_title: 'Edit Setting', page_description: 'Enter all details to edit Setting' do
           cm_section 'Setting Details' do
             form_field :description, input_type: :text
-            form_field :value, input_type: :text, display_if: ->(record) { (["login-layout", "login-image"]).exclude?(record.slug) }
+            form_field :value, input_type: :text, display_if: ->(record) { %w[login-layout login-image].exclude?(record.slug) }
             form_field :value, input_type: :single_select, collection: [['Background Image', 'background_image'], ['Split Screen', 'split_screen']],
-             display_if: ->(record) { record.slug == 'login-layout' }
+                               display_if: ->(record) { record.slug == 'login-layout' }
             form_field :document, input_type: :single_file_upload, display_if: ->(record) { record.slug == 'login-image' }
           end
         end

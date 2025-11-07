@@ -458,14 +458,12 @@ document.addEventListener("turbo:load", () => {
   authWrapper.classList.toggle("split-screen-layout", isSplit);
   authWrapper.classList.toggle("background-image-layout", !isSplit);
 
-  // Remove existing style if present
   let existingStyle = document.getElementById('auth-wrapper-style');
   if (existingStyle) {
     existingStyle.remove();
   }
 
   if (bgImage) {
-    console.log(bgImage)
     authWrapper.style.backgroundImage = isSplit ? "" : bgImage;
     if (authImageSide) authImageSide.style.backgroundImage = isSplit ? bgImage : "";
   } else {
