@@ -239,7 +239,41 @@
   }
 }
 
+//Nested form parent styles
+.nested-field-wrapper {
+  max-width: max-content;
+  @media screen and (max-width: 1024px) {
+    width: 100%;
+    overflow-y: auto;
+  }
+  label {
+    font-size: $t4-text;
+    margin-bottom: 16px;
+  }
+  .nested-fields {
+    margin-bottom: 16px;
+    td {
+      vertical-align: middle;
+    }
+    .cm-file-upload-label {
+      width: 100%;
+    }
+  }
+  .view-toggle-btns {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
 //Nested form table styles
+.nested-table-wrapper {
+  [data-behaviour="action-icons"] {
+    min-width: 48px;
+    max-width: 48px;
+    text-align: center;
+  }
+}
+
 .nested-form-table-wrapper {
   overflow-y: auto;
   .nested-form-table {

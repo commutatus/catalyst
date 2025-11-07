@@ -101,12 +101,12 @@ export default class extends Controller {
 
   hideCmElement(element) {
     const hideClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${hideClass}`).classList.add("hidden");
+    element.closest(`.${hideClass}`)?.classList?.add("hidden");
   }
 
   showCmElement(element) {
     const showClass = element.dataset.toggleCmClass || "row";
-    element.closest(`.${showClass}`).classList.remove("hidden");
+    element.closest(`.${showClass}`)?.classList?.remove("hidden");
   }
 
   updateRequiredStatus(element, isVisible) {

@@ -26,6 +26,17 @@
   color: $ink-lighter-clr;
 }
 
+// Responsive adjustments
+@media screen and (max-width: 1024px) {
+  .table-view-wrapper {
+    overflow-x: auto;
+    
+    .nested-form-table {
+      min-width: 600px;
+    }
+  }
+}
+
   // manage-columns-modal
   .manage-column-modal {
     .modal-dialog {

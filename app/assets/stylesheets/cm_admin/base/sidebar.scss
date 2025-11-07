@@ -85,6 +85,7 @@
         }
       }
       .menu-name {
+        width: 130px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -129,6 +130,7 @@
     }
 
     .sidebar-dropdown-svg {
+      vertical-align: baseline;
       padding-left: 8px;
       height: 12px;
     }

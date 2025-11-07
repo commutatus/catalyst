@@ -81,3 +81,33 @@ $(document).on(
     }
   }
 );
+
+// Toggle between grid and table view for nested forms
+$(document).on(
+  "click",
+  '[data-toggle="nested-form-view"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const $clickedBtn = $(this);
+    const viewType = $clickedBtn.data('view');
+    const $wrapper = $clickedBtn.closest('.nested-field-wrapper');
+    const $table = $wrapper.find('.nested-form-table');
+    const $toggleBtns = $wrapper.find('[data-toggle="nested-form-view"]');
+    
+    // Remove active class from all toggle buttons in this wrapper
+    $toggleBtns.removeClass('active');
+    
+    // Add active class to clicked button
+    $clickedBtn.addClass('active');
+    
+    if (viewType === 'grid') {
+      // Add grid-table class for grid view
+      $table.addClass('grid-table');
+    } else if (viewType === 'table') {
+      // Remove grid-table class for table view
+      $table.removeClass('grid-table');
+    }
+  }
+);

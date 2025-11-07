@@ -1,6 +1,201 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.41 (2025-11-06)
+
+
+### Nested table with grid view support (#1010)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.40 (2025-11-06)
+
+
+### fix: each with index fix (#1017)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.39 (2025-11-06)
+
+
+### Serial number printing changes (#1016)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.38 (2025-11-06)
+
+
+### Nested form serial number improvement (#1014)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.37 (2025-11-06)
+
+
+### feat: add default filter values with URL persistence for resource filtering (#981)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.36 (2025-11-06)
+
+
+### fix: PRO-12619 - fix permission page (#1013)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.35 (2025-11-05)
+
+
+### feat: Standardize navbar and modal component styling (#1011)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-05
+
+---
+
+## v5.6.34 (2025-11-04)
+
+
+### feat: add loading spinner to custom form submit button and select2 initialization (#1008)
+
+<!-- Categorize the changes made in this PR -->
+- feat: add loading spinner to custom form submit button and select2 initialization
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
+## v5.6.33 (2025-11-04)
+
+
+### feat: PRO-12770: add plus icons to action buttons in admin UI (#1007)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
+## v5.6.32 (2025-11-03)
+
+
+### style:PRO-12751: adjust alert banner layout spacing (#1006)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+## v5.6.31 (2025-11-03)
+
+
+### fix: enhance custom action visibility logic and policy checks (#1004)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+
+### fix:PRO-12745: Display form section title only when name exists (#1005)
+
+<!-- Categorize the changes made in this PR -->
+- Modified form section title rendering logic to check for presence of section_name before displaying
+- Added explicit check for section_name.present? to prevent rendering empty titles
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-03
+
+---
+
+## v5.6.27 (2025-10-30)
+
+
+### Moving a tag for the entire div (#1001)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-10-30
+
+---
+
+## v5.6.26 (2025-10-29)
+
+
+### fix: add support for collection-based custom actions in modal forms (#989)
+
+<!-- Categorize the changes made in this PR -->
+- Added conditional logic to handle collection-based routes in custom action modal forms
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.24 (2025-10-29)
+
+
+### feat: improve Select2 dropdown handling in modals (#992)
+
+<!-- Categorize the changes made in this PR -->
+- Added event handler for modal show to properly reinitialize Select2 dropdowns in dynamic modals
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-10-29
+
+---
+
+## v5.6.23 (2025-10-29)
+
+
+### feat: add conditional display for nested fields and tables (#999)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-10-29
+
+---
+
 ## v5.6.22 (2025-10-29)
 
 
