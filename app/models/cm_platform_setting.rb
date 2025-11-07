@@ -46,7 +46,8 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
         value: 'background_image', category_id: login_page_category&.id },
       { name: 'Login Image', description: 'The background or side image for login pages.',
-        value: '', category_id: login_page_category&.id }
+        value: 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-admin-login-default.jpg',
+        category_id: login_page_category&.id }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
     end
