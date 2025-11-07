@@ -66,8 +66,6 @@
                 = check_box_tag('select_all', '1', false, class: 'form-check-input', data: { behaviour: 'export-select-all' })
                 | All
               = hidden_field_tag 'class_name', model_class.name
-              = hidden_field_tag 'associated_class_name', table.associated_model_name
-              = hidden_field_tag 'action_name', params[:action] || 'dashboard'
               - if params[:filters].present?
                 = hidden_field_tag 'filters', params[:filters].to_json
               = hidden_field_tag 'url', request.url

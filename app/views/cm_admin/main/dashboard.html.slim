@@ -1,4 +1,4 @@
-.cm-index-page.cm-page-container
+.cm-dashboard-page.cm-page-container
   .sticky-container.page-top-bar
     == render 'cm_admin/main/top_navbar'
     - if @alerts.present?
@@ -8,4 +8,5 @@
       .cm-dashboard-page__filters
         == render partial: '/cm_admin/main/filters', locals: { filters: @model.filters }
 
+  .cm-dashboard-page__table-container
     == render partial: '/cm_admin/main/dashboard_container'

@@ -29,7 +29,7 @@ class GenerateExportFileJob < ApplicationJob
   def set_current_for_development
     return unless Rails.env.development?
 
-    url = Rails.application.credentials[:be_url]
+    url = Rails.application.credentials[:be_url].presence || 'http://localhost:3000'
     host = URI.parse(url).host
     protocol = URI.parse(url).scheme
     port = URI.parse(url).port
