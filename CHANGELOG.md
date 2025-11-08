@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Removed colspan, as it merges the other columns (#1022)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-08
+
+---
+
+
 ## v5.6.42 (2025-11-07)
 
 
