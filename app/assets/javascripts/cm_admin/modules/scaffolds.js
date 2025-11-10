@@ -469,32 +469,3 @@ document.addEventListener("turbo:load", () => {
     Turbo.visit(url.toString());
   });
 });
-
-// Auth Layout Toggle - Change this keyword to switch layouts
-document.addEventListener("turbo:load", () => {
-  const config = window.cmAuthConfig || {};
-  const authWrapper = document.getElementById("authWrapper");
-  if (!authWrapper) return;
-
-  const isSplit = config.authLayout === "split_screen";
-  const bgImage = config.authImageUrl ? `url(${config.authImageUrl})` : null;
-  const authImageSide = authWrapper.querySelector(".auth-image-side");
-
-  authWrapper.classList.toggle("split-screen-layout", isSplit);
-  authWrapper.classList.toggle("background-image-layout", !isSplit);
-
-  let existingStyle = document.getElementById('auth-wrapper-style');
-  if (existingStyle) {
-    existingStyle.remove();
-  }
-
-  if (bgImage) {
-    authWrapper.style.backgroundImage = isSplit ? "" : bgImage;
-    if (authImageSide) authImageSide.style.backgroundImage = isSplit ? bgImage : "";
-  } else {
-    document.head.appendChild(Object.assign(document.createElement('style'), {
-      id: 'auth-wrapper-style',
-      textContent: '.auth-wrapper.background-image-layout::before { display: none !important; }'
-    }));
-  }
-});

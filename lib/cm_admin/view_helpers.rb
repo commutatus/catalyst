@@ -125,16 +125,27 @@ module CmAdmin
       "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
     end
 
-    def cm_auth_config
-      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
-                          PLATFORM_SETTINGS['login-image'].call
-                        else
-                          PLATFORM_SETTINGS['login-image']
-                        end
-      {
-        authLayout: PLATFORM_SETTINGS['login-layout'] || 'background_image',
-        authImageUrl: login_image_url
-      }.to_json.html_safe
+    def cm_auth_layout_class
+      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
+      auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
+    end
+
+    def cm_auth_background_style
+      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
+      login_image_url = PLATFORM_SETTINGS['login-image'].respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
+
+      return unless auth_layout == 'background_image' && login_image_url.present?
+
+      "background-image: url(#{login_image_url});"
+    end
+
+    def cm_auth_image_side_style
+      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
+      login_image_url = PLATFORM_SETTINGS['login-image'].respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
+
+      return unless auth_layout == 'split_screen' && login_image_url.present?
+
+      "background-image: url(#{login_image_url});"
     end
   end
 end
