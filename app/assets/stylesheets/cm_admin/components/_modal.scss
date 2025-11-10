@@ -4,6 +4,7 @@
   .modal-info {
     padding-bottom: 16px;
   }
+
   .modal-footer {
     margin: 0 -16px;
     padding-bottom: 0;
@@ -16,16 +17,38 @@
       font-size: $t2-text;
     }
   }
+
   .modal-footer {
     button {
       font-size: $t4-text;
       padding: 4px 8px;
     }
-    input[type="submit"] {
+
+    [type="submit"],
+    .btn-loading {
       font-size: $t4-text;
       padding: 4px 8px;
+      --bs-btn-color: var(--bs-white) !important;
+      --bs-btn-bg: var(--bs-primary) !important;
+      --bs-btn-border-color: var(--bs-primary);
+      --bs-btn-hover-color: var(--bs-white);
+      --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+      @extend .btn, .btn-sm, .btn-icon-spacing;
+
+      &:active {
+        background-color: #{shade-color($primary, 10%)} !important;
+        border-color: var(--bs-primary) !important;
+        color: var(--bs-white) !important;
+      }
+
+      &:disabled {
+        background-color: #{shade-color($primary, 10%)} !important;
+        border-color: var(--bs-primary) !important;
+        color: var(--bs-white) !important;
+      }
     }
   }
+
   input {
     font-size: $t4-text;
   }
