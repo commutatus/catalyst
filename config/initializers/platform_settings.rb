@@ -6,8 +6,8 @@ Rails.application.config.after_initialize do
      defined?(::CmPlatformSetting)
 
     ::CmPlatformSetting.find_each do |platform_setting|
-      PLATFORM_SETTINGS[platform_setting.slug] = if platform_setting.document.attached?
-                                                   -> { platform_setting.document.url }
+      PLATFORM_SETTINGS[platform_setting.slug] = if platform_setting.file.attached?
+                                                   -> { platform_setting.file.url }
                                                  else
                                                    platform_setting.value
                                                  end
