@@ -49,8 +49,6 @@ class CmPlatformSetting < ApplicationRecord
     end
   end
 
-  private_class_method :find_or_create_category
-
   def self.find_or_create_category(name)
     return nil unless ::Constant.respond_to?(:setting_category)
 
