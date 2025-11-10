@@ -131,19 +131,20 @@ module CmAdmin
     end
 
     def cm_auth_background_style
-      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
-      login_image_url = PLATFORM_SETTINGS['login-image'].respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
-
-      return unless auth_layout == 'background_image' && login_image_url.present?
-
-      "background-image: url(#{login_image_url});"
+      cm_auth_image_style_for('background_image')
     end
 
     def cm_auth_image_side_style
+      cm_auth_image_style_for('split_screen')
+    end
+
+    private
+
+    def cm_auth_image_style_for(required_layout)
       auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
       login_image_url = PLATFORM_SETTINGS['login-image'].respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
 
-      return unless auth_layout == 'split_screen' && login_image_url.present?
+      return unless auth_layout == required_layout && login_image_url.present?
 
       "background-image: url(#{login_image_url});"
     end
