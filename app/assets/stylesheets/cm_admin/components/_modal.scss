@@ -9,3 +9,24 @@
     padding-bottom: 0;
   }
 }
+
+.modal {
+  .modal-header {
+    .modal-title {
+      font-size: $t2-text;
+    }
+  }
+  .modal-footer {
+    button {
+      font-size: $t4-text;
+      padding: 4px 8px;
+    }
+    input[type="submit"] {
+      font-size: $t4-text;
+      padding: 4px 8px;
+    }
+  }
+  input {
+    font-size: $t4-text;
+  }
+}

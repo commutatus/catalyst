@@ -12,7 +12,9 @@
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action && has_valid_policy(@ar_object, 'new')
-          = link_to I18n.t(new_action.display_name, default: new_action.display_name), cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
+          = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2' do
+            i.fa-regular.fa-plus
+            | #{I18n.t(new_action.display_name, default: new_action.display_name)}
         - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
         - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? }
         - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && check_custom_action_policy_and_display_if?(act, 'index') }.group_by(&:group_name)
@@ -42,7 +44,9 @@
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
           - if new_action && has_valid_policy(@ar_object, 'new')
             li
-              = link_to I18n.t(new_action.display_name, default: new_action.display_name), cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item'
+              = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
+                i.fa-regular.fa-plus
+                | #{I18n.t(new_action.display_name, default: new_action.display_name)}
           - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
             li
               = custom_action_items(custom_action, 'index')

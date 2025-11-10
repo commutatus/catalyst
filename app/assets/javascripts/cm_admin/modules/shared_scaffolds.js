@@ -3,8 +3,8 @@ import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-  },
+    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+  }
 });
 
 $(document).on(
@@ -63,14 +63,14 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       $("#cm-drawer .select-2").select2({
         theme: "bootstrap-5",
         dropdownParent: "#cm-drawer",
-        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple"),
+        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple")
       });
 
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
       console.log("Error:", error);
-    },
+    }
   });
 });
 
@@ -88,16 +88,16 @@ $(document).on("select2:open", function () {
 });
 
 // Fix for Select2 in dynamically loaded modals
-$(document).on('shown.bs.modal', '.modal', function (e) {
+$(document).on("shown.bs.modal", ".modal", function (e) {
   const modalElement = $(this);
-  
-  modalElement.find('.select-2, select').each(function() {
-    if ($(this).hasClass('select2-hidden-accessible')) {
-      $(this).select2('destroy');
+
+  modalElement.find(".select-2, select").each(function () {
+    if ($(this).hasClass("select2-hidden-accessible")) {
+      $(this).select2("destroy");
     }
   });
-  
-  modalElement.find('.select-2').each(function() {
+
+  modalElement.find(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
       dropdownParent: modalElement,
@@ -120,8 +120,8 @@ function handleDrawerFormSubmission(drawerForm) {
     url = `${url}.json`;
     $.ajaxSetup({
       headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
-      },
+        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+      }
     });
     const isMultipart = $(this).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
@@ -147,7 +147,7 @@ function handleDrawerFormSubmission(drawerForm) {
       error: function (error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      },
+      }
     };
     if (isMultipart) {
       ajaxOptions["data"] = new FormData($(this)[0]);
@@ -200,7 +200,7 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
       console.log(
         "Something went wrong. Please try again later." + errorThrown
       );
-    },
+    }
   });
 });
 
@@ -239,17 +239,25 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).on("cocoon:after-insert", ".nested-field-wrapper", function (e) {
-  e.stopPropagation();
-  replaceAccordionTitle($(this));
-  updateSerialNumbers($(this));
-});
+$(document).on(
+  "cocoon:after-insert",
+  ".nested-field-wrapper, .nested-form-table-wrapper",
+  function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  }
+);
 
-$(document).on("cocoon:after-remove", ".nested-field-wrapper", function (e) {
-  e.stopPropagation();
-  replaceAccordionTitle($(this));
-  updateSerialNumbers($(this));
-});
+$(document).on(
+  "cocoon:after-remove",
+  ".nested-field-wrapper, .nested-form-table-wrapper",
+  function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  }
+);
 
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
@@ -278,25 +286,36 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"]')
+  $('[data-section="cm-custom-action"], [data-section="cm-bulk-action"]')
     .find(".select-2")
     .each(function () {
-      const modalParent = $(this).closest('.modal');
+      const modalParent = $(this).closest(".modal");
       $(this).select2({
         theme: "bootstrap-5",
         dropdownParent: modalParent.length > 0 ? modalParent : $(this).parent(),
-        closeOnSelect: !$(this).prop("multiple"),
+        closeOnSelect: !$(this).prop("multiple")
       });
     });
   $(document).on(
     "click",
     'button[data-behavior="custom_form_submit"]',
-    function () {
-      const form = $(this)
-        .parent()
-        .siblings('.modal-body[data-section="cm-custom-action"]')
-        .find("form");
+    function (e) {
+      e.preventDefault();
+      const form = $(this).closest(".modal").find("form");
       if (form.length) {
+        const submitButton = $(this);
+        const spinnerButton = submitButton.siblings(
+          'button[data-behaviour="custom_form_submit_spinner"]'
+        );
+
+        submitButton.addClass("visually-hidden");
+        spinnerButton.removeClass("visually-hidden");
+
+        submitButton.closest(".modal").one("hidden.bs.modal", function () {
+          submitButton.removeClass("visually-hidden");
+          spinnerButton.addClass("visually-hidden");
+        });
+
         form.submit();
       }
     }
@@ -304,8 +323,19 @@ $(document).on("turbo:load", function () {
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
+$(document).on(
+  "cocoon:after-insert cocoon:after-remove",
+  ".nested-field-wrapper",
+  function () {
+    updateSerialNumbers($(".nested-field-wrapper"));
+  }
+);
+
 const updateSerialNumbers = (wrapper) => {
-  const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
+  const visible_elements = $(wrapper).find(".nested-fields:visible");
+  const serialNoInputs = visible_elements.find(
+    'input[data-cm-id="cm_serial_no"]'
+  );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });

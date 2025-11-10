@@ -450,12 +450,18 @@ module CmAdmin
       # @param filter_with [Symbol] filter with scope name on model
       # @param active_by_default [Boolean] make filter active by default
       # @param collection [Array] the collection of filter, use with single_select or multi_select
+      # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
       # @example Creating a filter
       #  filter('name', :search)
       #  filter('created_at', :date)
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
+      # @example Creating a filter with default value lambda
+      #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
+      #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })
+      #  filter('created_at', :date, default_value: -> { "#{30.days.ago.to_date} to #{Date.today}" })
+      #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)

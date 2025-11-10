@@ -1,6 +1,151 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.44 (2025-11-10)
+
+
+### fix: nested form select on new entry (#1021)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-10
+
+---
+
+## v5.6.43 (2025-11-08)
+
+
+### Removed colspan, as it merges the other columns (#1022)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-08
+
+---
+
+## v5.6.42 (2025-11-07)
+
+
+### fix: prevent default form submission behavior in custom form submit handler (#1020)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-07
+
+---
+
+## v5.6.41 (2025-11-06)
+
+
+### Nested table with grid view support (#1010)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.40 (2025-11-06)
+
+
+### fix: each with index fix (#1017)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.39 (2025-11-06)
+
+
+### Serial number printing changes (#1016)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.38 (2025-11-06)
+
+
+### Nested form serial number improvement (#1014)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.37 (2025-11-06)
+
+
+### feat: add default filter values with URL persistence for resource filtering (#981)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.36 (2025-11-06)
+
+
+### fix: PRO-12619 - fix permission page (#1013)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-06
+
+---
+
+## v5.6.35 (2025-11-05)
+
+
+### feat: Standardize navbar and modal component styling (#1011)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-05
+
+---
+
+## v5.6.34 (2025-11-04)
+
+
+### feat: add loading spinner to custom form submit button and select2 initialization (#1008)
+
+<!-- Categorize the changes made in this PR -->
+- feat: add loading spinner to custom form submit button and select2 initialization
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
+## v5.6.33 (2025-11-04)
+
+
+### feat: PRO-12770: add plus icons to action buttons in admin UI (#1007)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-04
+
+---
+
 ## v5.6.32 (2025-11-03)
 
 
