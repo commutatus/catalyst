@@ -74,15 +74,16 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
       $('.dropdown-toggle-split').addClass('visually-hidden');
-      $.ajax({
+      
+      // Check if form has file uploads and use FormData if needed
+      const isMultipart = form.attr("enctype") === "multipart/form-data";
+      const ajaxOptions = {
         url: form.attr('action') + '.json',
         method: form.attr('method'),
-        data: form.serialize(),
-        dataType: 'json',
         success: function(response) {
           $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
-          $('.dropdown-toggle-split').removeClass('visually-hidden');
+          $('.dropdown-toggle-split').removeClass("visually-hidden");
           const successMessage = response.message || "Form was successfully saved";
           toastMessage(successMessage, 'success');          
           if (response.data) {
@@ -99,11 +100,21 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         error: function(error) {
           $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
-          $('.dropdown-toggle-split').removeClass('visually-hidden');
+          $('.dropdown-toggle-split').removeClass("visually-hidden");
           const errorMessage = error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, 'error');
         }
-      });
+      };
+      
+      if (isMultipart) {
+        ajaxOptions.data = new FormData(form[0]);
+        ajaxOptions.contentType = false;
+        ajaxOptions.processData = false;
+      } else {
+        ajaxOptions.data = form.serialize();
+      }
+      
+      $.ajax(ajaxOptions);
       $('.dropdown-toggle.dropdown-toggle-split.show').removeClass("show");
       $('.dropdown-menu.table-action-dropdown.show').removeClass("show");
     } else {
