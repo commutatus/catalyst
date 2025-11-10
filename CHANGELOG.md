@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: nested form select on new entry (#1021)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-10
+
+---
+
+
 ## v5.6.43 (2025-11-08)
 
 
