@@ -1,6 +1,54 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.44 (2025-11-10)
+
+
+### fix: nested form select on new entry (#1021)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-10
+
+---
+
+## v5.6.43 (2025-11-08)
+
+
+### Removed colspan, as it merges the other columns (#1022)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-08
+
+---
+
+## v5.6.42 (2025-11-07)
+
+
+### fix: prevent default form submission behavior in custom form submit handler (#1020)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-07
+
+---
+
+## v5.6.41 (2025-11-06)
+
+
+### Nested table with grid view support (#1010)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-06
+
+---
+
 ## v5.6.40 (2025-11-06)
 
 
