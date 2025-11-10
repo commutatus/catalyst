@@ -433,9 +433,7 @@ document.addEventListener("turbo:load", () => {
       formatAsYouType: false,
       formatOnDisplay: false,
       strictMode: true,
-      validationNumberTypes: $(input).data("validation-number-types") || [
-        "MOBILE",
-      ],
+      nationalMode: true,
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
