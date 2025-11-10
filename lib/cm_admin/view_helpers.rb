@@ -130,8 +130,6 @@ module CmAdmin
       auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
     end
 
-    private
-
     def cm_auth_style_for(required_layout)
       auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
       login_image_url = PLATFORM_SETTINGS['login-image'].respond_to?(:call) ? PLATFORM_SETTINGS['login-image'].call : PLATFORM_SETTINGS['login-image']
