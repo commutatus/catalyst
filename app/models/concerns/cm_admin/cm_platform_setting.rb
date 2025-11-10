@@ -32,7 +32,7 @@ module CmAdmin
               field :slug
               field :description
               field :value
-              field :document, field_type: :attachment, display_if: ->(record) { record.document.attached? }
+              field :file, field_type: :attachment, display_if: ->(record) { record.file.attached? }
               field :category_name, label: 'Category'
             end
             cm_section 'Log Details' do
@@ -50,7 +50,7 @@ module CmAdmin
             form_field :value, input_type: :text, display_if: ->(record) { %w[login-layout login-image].exclude?(record.slug) }
             form_field :value, input_type: :single_select, collection: [['Background Image', 'background_image'], ['Split Screen', 'split_screen']],
                                display_if: ->(record) { record.slug == 'login-layout' }
-            form_field :document, input_type: :single_file_upload, display_if: ->(record) { record.slug == 'login-image' }
+            form_field :file, input_type: :single_file_upload, display_if: ->(record) { record.slug == 'login-image' }
           end
         end
       end

@@ -3,7 +3,7 @@ class CmPlatformSetting < ApplicationRecord
 
   include CmAdmin::CmPlatformSetting
 
-  has_one_attached :document
+  has_one_attached :file
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
   validates :value, presence: true, allow_blank: ->(record) { record.slug != 'login-image' }
