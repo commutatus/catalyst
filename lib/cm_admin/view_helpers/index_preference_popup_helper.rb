@@ -110,7 +110,7 @@ id: 'manage-column-search'
           end)
           concat (tag.div class: 'visible-columns-list' do
             @selected_columns.each_with_index do |column, index|
-              next unless column.display_if.call(form_obj.object)
+              next unless column.display_if.call(form_obj.object) && column.viewable
 
               concat index_preference_body_list(column, form_obj, index_preference, index, 'visible_columns')
             end
