@@ -68,6 +68,25 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
+// Fix for Select2 in dynamically loaded modals
+$(document).on("shown.bs.modal", ".modal", function (e) {
+  const modalElement = $(this);
+
+  modalElement.find(".select-2, select").each(function () {
+    if ($(this).hasClass("select2-hidden-accessible")) {
+      $(this).select2("destroy");
+    }
+  });
+
+  modalElement.find(".select-2").each(function () {
+    $(this).select2({
+      theme: "bootstrap-5",
+      dropdownParent: modalElement,
+      closeOnSelect: !$(this).prop("multiple")
+    });
+  });
+});
+
 $(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
@@ -195,17 +214,25 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).on("cocoon:after-insert", ".nested-field-wrapper", function (e) {
-  e.stopPropagation();
-  replaceAccordionTitle($(this));
-  updateSerialNumbers($(this));
-});
+$(document).on(
+  "cocoon:after-insert",
+  ".nested-field-wrapper, .nested-form-table-wrapper",
+  function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  }
+);
 
-$(document).on("cocoon:after-remove", ".nested-field-wrapper", function (e) {
-  e.stopPropagation();
-  replaceAccordionTitle($(this));
-  updateSerialNumbers($(this));
-});
+$(document).on(
+  "cocoon:after-remove",
+  ".nested-field-wrapper, .nested-form-table-wrapper",
+  function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  }
+);
 
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
@@ -236,12 +263,23 @@ $(document).on("turbo:load", function () {
   $(document).on(
     "click",
     'button[data-behavior="custom_form_submit"]',
-    function () {
-      const form = $(this)
-        .parent()
-        .siblings('.modal-body[data-section="cm-custom-action"]')
-        .find("form");
+    function (e) {
+      e.preventDefault();
+      const form = $(this).closest(".modal").find("form");
       if (form.length) {
+        const submitButton = $(this);
+        const spinnerButton = submitButton.siblings(
+          'button[data-behaviour="custom_form_submit_spinner"]'
+        );
+
+        submitButton.addClass("visually-hidden");
+        spinnerButton.removeClass("visually-hidden");
+
+        submitButton.closest(".modal").one("hidden.bs.modal", function () {
+          submitButton.removeClass("visually-hidden");
+          spinnerButton.addClass("visually-hidden");
+        });
+
         form.submit();
       }
     }
@@ -249,8 +287,19 @@ $(document).on("turbo:load", function () {
   updateSerialNumbers($(".nested-field-wrapper"));
 });
 
+$(document).on(
+  "cocoon:after-insert cocoon:after-remove",
+  ".nested-field-wrapper",
+  function () {
+    updateSerialNumbers($(".nested-field-wrapper"));
+  }
+);
+
 const updateSerialNumbers = (wrapper) => {
-  const serialNoInputs = wrapper.find('input[data-cm-id="cm_serial_no"]');
+  const visible_elements = $(wrapper).find(".nested-fields:visible");
+  const serialNoInputs = visible_elements.find(
+    'input[data-cm-id="cm_serial_no"]'
+  );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
   });

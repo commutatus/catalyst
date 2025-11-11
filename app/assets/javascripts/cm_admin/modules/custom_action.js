@@ -18,11 +18,10 @@ export function handleFetchModalClick() {
       method: "GET",
       success: function (response) {
         modalContainer.html(response);
-        const actionModal = new bootstrap.Modal(
-          modalContainer.children().first()
-        );
+        const modalElement = modalContainer.children().first();
+        const actionModal = new bootstrap.Modal(modalElement);
         actionModal.show();
-        initializeComponents();
+        initializeComponents(modalElement);
       },
       error: function (error) {
         console.error("Error:", error);
