@@ -12,7 +12,7 @@
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
           button.btn-secondary
             i.fa-regular.fa-plus
-            | #{I18n.t("new", default: "New")}
+            | #{I18n.t("new", default: "Add")}
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       span
         i.fa-solid.fa-sliders-simple
