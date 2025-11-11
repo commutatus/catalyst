@@ -4,34 +4,39 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   e.preventDefault();
   const commitAction = $(this).data("commit-action");
   const form = $(this).closest("form");
-  
+
   if (form.length && commitAction) {
     // Set the hidden field value
     const commitActionField = form.find("#commit_action_field");
     if (commitActionField.length) {
       commitActionField.val(commitAction);
-      $('.dropdown-toggle-split').addClass('visually-hidden');
+      $(".dropdown-toggle-split").addClass("visually-hidden");
     } else {
       // If hidden field doesn't exist, create it
-      form.append(`<input type="hidden" name="commit_action" value="${commitAction}" />`);
+      form.append(
+        `<input type="hidden" name="commit_action" value="${commitAction}" />`
+      );
     }
   }
   var submit = [];
   var form_class = $(this).data("form-class");
   $(
-    "." + form_class + " input.required, ." + form_class + " textarea.required",
+    "." + form_class + " input.required, ." + form_class + " textarea.required"
   ).each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
-      $(this).next('input').removeClass("is-invalid");
+      $(this).next("input").removeClass("is-invalid");
     }
-    let isValueNull = $(this).val().trim().length === 0
-    if(isValueNull && $(this).attr('type') === 'file') {
-      isValueNull = $(`[data-attachment-name="${$(this).attr('id')}_attachments"]`).not('.hidden').length === 0
+    let isValueNull = $(this).val().trim().length === 0;
+    if (isValueNull && $(this).attr("type") === "file") {
+      isValueNull =
+        $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
+          ".hidden"
+        ).length === 0;
     }
     if (isValueNull) {
       if ($(this).hasClass("flatpickr-input")) {
-        $(this).next('input').addClass("is-invalid");
+        $(this).next("input").addClass("is-invalid");
       }
       $(this).addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
@@ -40,13 +45,19 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   });
 
   $("." + form_class + " select.required").each(function () {
-    $(this).removeClass("is-invalid");
+    $(this)
+      .siblings(".ts-wrapper")
+      .find(".ts-control")
+      .removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
       selected_value = selected_value.trim();
     }
     if (selected_value.length === 0) {
-      $(this).parent().find("select").addClass("is-invalid");
+      $(this)
+        .siblings(".ts-wrapper")
+        .find(".ts-control")
+        .addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
     }
@@ -75,11 +86,11 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     if (dropdown) {
       dropdown.hide();
     }
-    if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
+    if ($("." + form_class).attr("data-is-drawer-form") === "true") return;
     $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
     return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
   } else {
-    $('.dropdown-toggle-split').removeClass('visually-hidden');
+    $(".dropdown-toggle-split").removeClass("visually-hidden");
   }
 });
 
@@ -91,25 +102,25 @@ $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   window.history.back();
 });
 
-$(document).on("turbo:submit-end", function(e){
+$(document).on("turbo:submit-end", function (e) {
   $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
   return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
 });
 
-$(document).on('input', 'input, textarea, select', function() {
-    hasUnsavedChanges = true;
+$(document).on("input", "input, textarea, select", function () {
+  hasUnsavedChanges = true;
 });
 
-
-$(document).on('turbo:load', function() {
+$(document).on("turbo:load", function () {
   window.onbeforeunload = null;
   if ($(document).find(".form-page").length > 0) {
-      window.onbeforeunload = function(e) {
-          if (hasUnsavedChanges) {
-              const confirmationMessage = "You have unsaved changes. Are you sure you want to leave this page?";
-              (e || window.event).returnValue = confirmationMessage; // Gecko + IE
-              return confirmationMessage; // Webkit, Safari, Chrome etc.
-          }
-      };
+    window.onbeforeunload = function (e) {
+      if (hasUnsavedChanges) {
+        const confirmationMessage =
+          "You have unsaved changes. Are you sure you want to leave this page?";
+        (e || window.event).returnValue = confirmationMessage; // Gecko + IE
+        return confirmationMessage; // Webkit, Safari, Chrome etc.
+      }
+    };
   }
 });

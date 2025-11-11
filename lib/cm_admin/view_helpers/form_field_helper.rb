@@ -75,7 +75,7 @@ module CmAdmin
         text_field_tag field_name, value, options
       end
 
-      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
+      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, fetch_url)
         class_name = fetch_url.present? ? "tom-select-fetch" : "tom-select"
         classes = "field-control #{additional_class} #{class_name}"
         data_attributes = {
@@ -114,17 +114,17 @@ module CmAdmin
                    options
       end
 
-      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, fetch_url)
         classes = "field-control #{additional_class} tom-select"
 
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          select_fetch_url_value: ajax_url,
+          select_fetch_url_value: fetch_url,
           controller: "select"
         }
 
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, add_placeholder: false)
+        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, add_placeholder: true)
 
         form_obj.select cm_field.field_name,
                         options_for_select(select_collection_value(form_obj.object, cm_field), value),
