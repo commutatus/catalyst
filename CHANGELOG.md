@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: standardize action button labels to 'Add' and 'Edit' (#1019)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-11
+
+---
+
+
 ## v5.6.44 (2025-11-10)
 
 
