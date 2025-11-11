@@ -1,6 +1,42 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.45 (2025-11-11)
+
+
+### feat: standardize action button labels to 'Add' and 'Edit' (#1019)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-11
+
+---
+
+## v5.6.44 (2025-11-10)
+
+
+### fix: nested form select on new entry (#1021)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-10
+
+---
+
+## v5.6.43 (2025-11-08)
+
+
+### Removed colspan, as it merges the other columns (#1022)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-08
+
+---
+
 ## v5.6.42 (2025-11-07)
 
 
