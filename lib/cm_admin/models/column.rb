@@ -1,9 +1,11 @@
 require_relative 'utils/associations'
+require_relative 'utils/field_type_validation'
 
 module CmAdmin
   module Models
     class Column
       include Utils::Associations
+      include Utils::FieldTypeValidation
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
@@ -36,6 +38,7 @@ module CmAdmin
 
         validate_kanban_columns
         validation_for_association
+        validate_field_type
       end
 
       # returns a string value as a header (either field_name or value present in header attribute)

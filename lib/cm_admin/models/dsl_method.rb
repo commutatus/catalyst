@@ -5,6 +5,7 @@ module CmAdmin
 
       # Create a table for index page with pagination.
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
@@ -17,15 +18,16 @@ module CmAdmin
       #    column :updated_at, field_type: :date, format: '%d %b, %Y', header: 'Last Updated At'
       #  end
       # rdoc-image:/public/examples/cm_index.png
-      def cm_index(page_title: nil, page_description: nil, partial: nil, view_type: :table)
+      def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
         page_title ||= ar_model.model_name.plural.titleize
-        @current_action.set_values(page_title, page_description, partial, nil, view_type)
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
         yield
       end
 
       # Create a view for show page
       #
+      # @param display_name [String] the display name of page
       # @param page_title [String | Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
@@ -41,22 +43,23 @@ module CmAdmin
       #       end
       #     end
       #   end
-      def cm_show(page_title: nil, page_description: nil, partial: nil)
+      def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
         page_title ||= ar_model.model_name.plural.titleize
-        @current_action.set_values(page_title, page_description, partial)
+        @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
 
       # Create a form for edit action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] or [Symbol] the title of page, if symbol passed, it will be a method name on model
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after update
       #
       # @example Editing page with a redirect
-      #   cm_edit(page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
@@ -68,22 +71,23 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_edit(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
       # Create a form for new action
       #
+      # @param display_name [String] the display/button name of page
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
       #
       # @example Creating a new page with a redirect
-      #   cm_new(page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
+      #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
@@ -95,10 +99,10 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
         page_title ||= "Add #{ar_model.model_name.plural.titleize}"
-        @current_action.set_values(page_title, page_description, partial, redirect_to)
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         yield
       end
 
@@ -446,12 +450,18 @@ module CmAdmin
       # @param filter_with [Symbol] filter with scope name on model
       # @param active_by_default [Boolean] make filter active by default
       # @param collection [Array] the collection of filter, use with single_select or multi_select
+      # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
       # @example Creating a filter
       #  filter('name', :search)
       #  filter('created_at', :date)
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
+      # @example Creating a filter with default value lambda
+      #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
+      #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })
+      #  filter('created_at', :date, default_value: -> { "#{30.days.ago.to_date} to #{Date.today}" })
+      #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
         @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
@@ -521,6 +531,14 @@ module CmAdmin
       # Configure sortable columns for model
       # @note default sort direction will be ascending
       # @param columns [Array] the array of hash for column and display name
+      # @option columns [String] :column the database column name
+      # @option columns [String] :display_name the display name for the sort option
+      # @option columns [Boolean] :default whether this is the default sort column
+      # @option columns [String] :default_direction ('asc') default sort direction ('asc' or 'desc')
+      # @option columns [String] :sort_datatype the SQL datatype for JSONB columns (e.g., 'TIMESTAMP', 'INTEGER')
+      # @option columns [Symbol] :sort_with custom scope method name on the model for custom sorting logic
+      # @option columns [Proc] :display_if condition to display this sort option
+      #
       # @example Sortable Columns
       #   sortable_columns([{column: 'id', display_name: 'ID'},
       #                     {column: 'updated_at', display_name: 'Last Updated At'}])
@@ -534,6 +552,14 @@ module CmAdmin
       # @example Sortable Columns with display_if condition
       #   sortable_columns([{column: 'id', display_name: 'ID'},
       #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
+      #
+      # @example Sortable Columns with custom sort logic
+      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date', 
+      #                      sort_with: :sort_by_due_date_nulls_first}])
+      #   # In your model, define the scope:
+      #   # scope :sort_by_due_date_nulls_first, ->(direction) {
+      #   #   order(Arel.sql("request_due_date #{direction} NULLS FIRST"))
+      #   # }
       def sortable_columns(columns)
         @sort_columns = columns.map do |column|
           column[:display_if] ||= ->(_arg) { true }

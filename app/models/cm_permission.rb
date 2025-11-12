@@ -1,4 +1,6 @@
 class CmPermission < ApplicationRecord
+  belongs_to :cm_role, touch: true
+
   after_create :create_hidden_permission
   after_destroy :destroy_hidden_permission
 

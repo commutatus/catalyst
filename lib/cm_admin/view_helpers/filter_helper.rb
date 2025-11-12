@@ -46,7 +46,8 @@ module CmAdmin
       end
 
       def clear_filters
-        concat(content_tag(:div, class: "clear-btn #{params[:filters].present? ? '' : 'hidden'}") do
+        has_filters = @applied_filter_params.present? || params[:filters].present?
+        concat(content_tag(:div, class: "clear-btn #{has_filters ? '' : 'hidden'}") do
           tag.span 'Clear all'
         end)
         nil
@@ -94,14 +95,14 @@ module CmAdmin
             concat(content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'string', class: 'form-control', value: params.dig(:filters, :search),
+            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s,
                              placeholder: filter.placeholder, data: { behaviour: 'input-search' }
           end)
         end
       end
 
       def add_range_filter(filter)
-        value = params.dig(:filters, :range, :"#{filter.db_column_name}")
+        value = filter_param_value(:range, filter.db_column_name)
         is_active = value || filter.active_by_default
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
@@ -127,7 +128,7 @@ module CmAdmin
       end
 
       def add_date_filter(filter)
-        value = params.dig(:filters, :date, :"#{filter.db_column_name}")
+        value = filter_param_value(:date, filter.db_column_name)
         is_active = value || filter.active_by_default
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
           concat filter_chip(value, filter)
@@ -151,7 +152,7 @@ module CmAdmin
       end
 
       def add_single_select_filter(filter)
-        value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
 
         select_options = get_select_filter_options(filter)
@@ -193,7 +194,7 @@ module CmAdmin
       end
 
       def add_multi_select_filter(filter)
-        value = params.dig(:filters, :"#{filter.filter_type}", :"#{filter.db_column_name}")
+        value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
         select_options = get_select_filter_options(filter)
 
@@ -278,6 +279,22 @@ module CmAdmin
         end
 
         select_options
+      end
+
+      def filter_param_value(filter_type, column_name = nil)
+        if defined?(@applied_filter_params) && @applied_filter_params.present?
+          value = if column_name
+                    @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s) || @applied_filter_params[filter_type.to_sym]&.dig(column_name.to_sym)
+                  else
+                    @applied_filter_params[filter_type.to_s] || @applied_filter_params[filter_type.to_sym]
+                  end
+          return value unless value.nil?
+        end
+        if column_name
+          params.dig(:filters, filter_type, :"#{column_name}") || params.dig(:filters, filter_type.to_s, column_name.to_s)
+        else
+          params.dig(:filters, filter_type) || params.dig(:filters, filter_type.to_s)
+        end
       end
     end
   end

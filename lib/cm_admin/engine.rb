@@ -62,5 +62,10 @@ module CmAdmin
     initializer 'cm_admin.assets' do |app|
       app.config.assets.precompile += %w[cm_admin_manifest]
     end
+
+    # Check for pending migrations after initialization
+    config.after_initialize do
+      CmAdmin::MigrationChecker.check_pending_migrations!
+    end
   end
 end

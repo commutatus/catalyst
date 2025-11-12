@@ -113,7 +113,7 @@ module CmAdmin
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
           content_tag :a, href: link, target: '_blank', data: { turbo_frame: "_top" } do
-            link_text.presence || link
+            link_text&.html_safe.presence || link
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
@@ -128,9 +128,9 @@ module CmAdmin
           return unless color.present?
 
           content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
-            concat (content_tag :div, '', class: 'color-shade-box' do
+            concat content_tag(:div, '', class: 'color-shade-box') do
               content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
-            end)
+            end
             concat content_tag(:span, " #{color}")
           end
         when :attachment
