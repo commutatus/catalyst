@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: PRO-12533 - update migration checker and make it more robust (#997)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-12
+
+---
+
+
 ## v5.6.45 (2025-11-11)
 
 
