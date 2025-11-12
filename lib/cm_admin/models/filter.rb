@@ -6,13 +6,19 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
-                    :display_name, :active_by_default
+                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
-        raise TypeError, "Can't have array of multiple columns for #{filter_type} filter" if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
-        raise ArgumentError, "Kindly select a valid filter type like #{VALID_FILTER_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{filter_type} for column #{db_column_name}" unless VALID_FILTER_TYPES.include?(filter_type.to_sym)
+        if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
+          raise TypeError,
+                "Can't have array of multiple columns for #{filter_type} filter"
+        end
+        unless VALID_FILTER_TYPES.include?(filter_type.to_sym)
+          raise ArgumentError,
+                "Kindly select a valid filter type like #{VALID_FILTER_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{filter_type} for column #{db_column_name}"
+        end
 
         @db_column_name, @filter_type = structure_data(db_column_name, filter_type)
         @filter_with = nil
@@ -48,6 +54,7 @@ module CmAdmin
                       end
         self.placeholder = placeholder
         self.display_name = humanized_field_value(db_column_name).titleize
+        self.display_if = ->(_arg) { true }
       end
 
       # Methods to filter the records based on the filter type.
@@ -136,9 +143,12 @@ module CmAdmin
           return nil if scope_value.nil?
 
           scope_value.each do |key, value|
+            value = value.map { |x| x == 'cm_empty' ? nil : x } if value.is_a?(Array) && value.include?('cm_empty')
             filters.select { |x| x if %i[single_select multi_select].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
               if filter.filter_with.present?
                 records = records.send(filter.filter_with, value) if value.present?
+              elsif value == 'cm_empty'
+                records = records.where(key => nil)
               elsif value.present?
                 records = records.where(key => value)
               end

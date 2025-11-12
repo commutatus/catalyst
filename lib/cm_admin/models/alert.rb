@@ -1,7 +1,7 @@
 module CmAdmin
   module Models
     class Alert
-      attr_accessor :header, :body, :type, :partial, :display_if, :html_attrs
+      attr_accessor :header, :body, :type, :icon_name, :partial, :display_if, :html_attrs
 
       def initialize(attributes = {})
         set_default_values
@@ -14,6 +14,7 @@ module CmAdmin
         self.header = nil
         self.body = nil
         self.type = :info
+        self.icon_name = nil
         self.partial = nil
         self.display_if = ->(_args) { true }
         self.html_attrs = {}

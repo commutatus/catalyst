@@ -21,12 +21,15 @@
     .nested-form-title {
       color: $nested-form-section-color;
       margin-bottom: 16px;
+      font-size: $t6-text;
+      font-weight: 600;
     }
     &__inner {
       @extend .card, .p-4;
       background-color: var(--bs-gray-100);
       &.nested_section {
         padding: 1rem !important;
+        background-color: $nested-section-color;
       }
       @media screen and (max-width: 991px) {
         .row > [class^="col"] {
@@ -39,7 +42,7 @@
 
   .form-section-container {
     @extend .p-4;
-    margin-bottom: 40px;
+    margin-bottom: 64px;
     @media screen and (max-width: 991px) {
       .row > [class^="col"] {
         width: 100% !important;
@@ -65,6 +68,8 @@
 
 .field-label {
   @extend .form-label;
+  font-size: $t4-text;
+  font-weight: 600;
 }
 
 .required-label::after {
@@ -74,6 +79,35 @@
 
 .field-control {
   @extend .form-control;
+  font-size: $t4-text;
+}
+
+//file upload style
+.cm-file-upload-label {
+  display: inline-flex !important;
+  @include flex($justify: center, $align: center, $wrap: wrap);
+  color: $input-placeholder-color;
+  font-size: $t4-text;
+  margin: 0 !important;
+  padding: 6px 12px;
+  gap: 4px;
+  border: 1px dashed $input-border-color;
+  border-radius: $radius-6;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: $white;
+  &:hover {
+    background-color: $form-file-button-hover-bg;
+  }
+  .upload-icon {
+    @extend .text-secondary;
+  }
+  &.disabled {
+    background-color: $input-disabled-bg;
+    border-color: $input-disabled-border-color;
+    opacity: 0.65;
+    pointer-events: none;
+  }
 }
 
 //upload attachment style
@@ -86,12 +120,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-radius: $radius-6;
     img {
       object-fit: contain;
     }
     .btn-link {
       width: 125px;
       justify-content: start !important;
+    }
+    .btn-ghost {
+      color: $red-regular-clr;
     }
   }
 }
@@ -114,9 +152,6 @@
     font-size: $t4-text;
     color: var(--bs-tertiary-color);
     margin: 0;
-  }
-  .card-delete {
-    visibility: hidden;
   }
 }
 
@@ -163,33 +198,58 @@
 }
 
 // Bulk Actions Dropdown
-.bulk-action-item {
-  form {
-    width: 100%;
+.bulk-action-dropdown {
+  @extend .dropdown;
+  .dropdown-toggle {
+    font-size: $t4-text;
+    &::after {
+      vertical-align: middle;
+    }
   }
-
-  .bulk-action-icon {
-    width: 20px;
-    height: 20px;
-
-    svg {
+  .bulk-action-item {
+    form {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+    }
+
+    .bulk-action-icon {
+      width: 14px;
+      height: 16px;
+      font-size: $t4-text;
+      margin-bottom: 2px;
+
+      svg {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .bulk-action-button {
+      @extend .d-flex, .align-items-center, .gap-2;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    a {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: $t4-text;
     }
   }
+}
 
-  .bulk-action-button {
-    @extend .d-flex, .align-items-center, .gap-2;
+// This is a style override for the intl-tel-input library
+.iti {
+  width: 100% !important;
+}
+.iti__search-input {
+  @extend .form-control;
+}
 
-    &:hover {
-      text-decoration: none;
-    }
-  }
-
-  a {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
+.cm-switch-label {
+  font-size: $t4-text;
+  font-weight: 600;
 }

@@ -2,6 +2,7 @@ class GenerateExportFileJob < ApplicationJob
   queue_as :default
 
   def perform(file_export)
+    file_export.in_progress!
     Current.user = file_export.exported_by
     CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
     set_current_for_development
@@ -19,7 +20,7 @@ class GenerateExportFileJob < ApplicationJob
 
     file_export.success!
   rescue StandardError => e
-    file_export&.failed!
+    file_export&.mark_failed(e.message)
     raise e
   end
 

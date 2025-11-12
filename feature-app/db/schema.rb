@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_21_135814) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -83,6 +83,20 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "cm_index_preferences", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "ar_model_name", null: false
+    t.string "associated_ar_model_name"
+    t.string "visible_columns", default: [], array: true
+    t.string "hidden_columns", default: [], array: true
+    t.integer "records_per_page", default: 20
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ar_model_name"], name: "index_cm_index_preferences_on_ar_model_name"
+    t.index ["associated_ar_model_name"], name: "index_cm_index_preferences_on_associated_ar_model_name"
+    t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_name"
     t.string "action_display_name"
@@ -91,7 +105,26 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
     t.bigint "cm_role_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["ar_model_name", "action_name", "cm_role_id"], name: "index_cm_permissions_on_model_action_role", unique: true
     t.index ["cm_role_id"], name: "index_cm_permissions_on_cm_role_id"
+  end
+
+  create_table "cm_platform_settings", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.bigint "category_id"
+    t.text "description"
+    t.text "value"
+    t.string "created_by_type"
+    t.bigint "created_by_id"
+    t.string "updated_by_type"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_cm_platform_settings_on_category_id"
+    t.index ["created_by_type", "created_by_id"], name: "index_cm_platform_settings_on_created_by"
+    t.index ["slug"], name: "index_cm_platform_settings_on_slug"
+    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_platform_settings_on_updated_by"
   end
 
   create_table "cm_roles", force: :cascade do |t|
@@ -143,6 +176,24 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
     t.datetime "updated_at", null: false
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
+  end
+
+  create_table "file_exports", force: :cascade do |t|
+    t.string "associated_model_name"
+    t.string "exported_by_type", null: false
+    t.bigint "exported_by_id", null: false
+    t.datetime "expires_at"
+    t.integer "status", default: 0
+    t.jsonb "params", default: {}
+    t.integer "associated_model_id"
+    t.string "action_name"
+    t.string "url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "export_type", default: 0
+    t.datetime "completed_at"
+    t.jsonb "error_report", default: {}
+    t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
   end
 
   create_table "file_imports", force: :cascade do |t|
@@ -200,6 +251,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_22_141321) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
+  add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"

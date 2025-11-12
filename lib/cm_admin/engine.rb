@@ -1,6 +1,5 @@
 require 'rails'
 require 'importmap-rails'
-require 'cm_admin/version_manager'
 require 'sidekiq'
 require 'sidekiq-cron'
 
@@ -62,6 +61,11 @@ module CmAdmin
     # NOTE: add engine manifest to precompile assets in production
     initializer 'cm_admin.assets' do |app|
       app.config.assets.precompile += %w[cm_admin_manifest]
+    end
+
+    # Check for pending migrations after initialization
+    config.after_initialize do
+      CmAdmin::MigrationChecker.check_pending_migrations!
     end
   end
 end

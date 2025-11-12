@@ -1,11 +1,11 @@
 module CmAdmin
   module Models
     class Tab
-      attr_accessor :nav_item_name, :custom_action, :display_if, :show_count
+      attr_accessor :nav_item_name, :action_name, :display_if, :show_count
 
-      def initialize(nav_item_name, custom_action, display_if, show_count)
+      def initialize(nav_item_name, action_name, display_if, show_count)
         @nav_item_name = nav_item_name
-        @custom_action = custom_action
+        @action_name = action_name
         @display_if = display_if || lambda { |arg| true }
         @show_count = show_count
       end

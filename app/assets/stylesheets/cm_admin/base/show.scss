@@ -1,10 +1,13 @@
 .show-page {
-  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   overflow: auto;
 
   &__header {
     @extend .position-sticky, .top-0, .bg-white;
     z-index: 5;
+    flex-shrink: 0;
     .tabs {
       @extend .nav.nav-pills.ms-2;
       box-shadow: 0px -1px 0px 0px #94979b26 inset;
@@ -52,24 +55,36 @@
       }
       .card-info {
         display: grid;
-        grid-template-columns: 120px 1fr;
+        grid-template-columns: 180px 1fr;
         grid-column-gap: 24px;
         margin-bottom: 8px;
         &:nth-last-child(1) {
           margin-bottom: 0;
         }
+        @media screen and (max-width: 991px) {
+          grid-template-columns: 120px 1fr;
+        }
         &__title {
-          @include font(
-            $size: $t4-text,
-            $color: $primary-text-clr,
-            $weight: 600
-          );
+          @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
         }
         &__label {
           @include font($size: $t4-text, $color: $ink-lighter-clr);
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
+          word-break: break-word;
+          .color-shade-box {
+            width: 48px;
+            height: 38px;
+            padding: 6px;
+            border: 1px solid $gray-300;
+            border-radius: 4px;
+            .color-shade {
+              width: 100%;
+              height: 100%;
+              border-radius: 4px;
+            }
+          }
         }
       }
     }

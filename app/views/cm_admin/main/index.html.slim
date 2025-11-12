@@ -22,5 +22,5 @@
     - elsif params[:view_type] == 'table' || @current_action.view_type == :table 
       == render 'cm_admin/main/table'
 
-    = manage_column_pop_up(@model)
+  = cm_index_preference_pop_up(@model)
 

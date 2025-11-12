@@ -3,6 +3,7 @@ class FileImportProcessorJob < ApplicationJob
 
   def perform(file_import)
     model = CmAdmin::Model.find_by({name: file_import.associated_model_name})
+    file_import.update(status: :in_progress)
     content = file_import.import_file.download
     importer = model.importer.class_name.classify.constantize.new(file_import: file_import)
     case model.importer.importer_type.to_s
@@ -32,7 +33,12 @@ class FileImportProcessorJob < ApplicationJob
   def run_custom_importer(importer, file_import)
     importer.run!
     invalid_items_array = importer.invalid_rows.map { |row| [row.line_number, row.identifier, row.errors] }
-    status = importer.invalid_rows.empty? ? :success : :failed
+    status = if importer.respond_to?(:import_status)
+               importer.import_status
+             else
+               importer.invalid_rows.empty? ? :success : :failed
+             end
+
     file_import.update(status: status, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
   end
 end
