@@ -38,7 +38,9 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Favicon URL', description: 'The URL of the favicon.',
         value: Rails.application.config.x.project_settings.favicon_url },
       { name: 'Default Email', description: 'The primary email address used for notifications and communication.',
-        value: Rails.application.config.x.project_settings.default_from_email, category_id: constant&.id }
+        value: Rails.application.config.x.project_settings.default_from_email, category_id: constant&.id },
+      { name: 'Number Format', description: 'Number grouping format for numeric fields (:us or :in).',
+        value: Rails.application.config.x.project_settings.number_format }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
     end

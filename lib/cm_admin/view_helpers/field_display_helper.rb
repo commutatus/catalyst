@@ -77,9 +77,11 @@ module CmAdmin
         field_type = field.field_type || :string
         case field_type
         when :integer
-          ar_object.send(field.field_name).to_s
+          value = ar_object.send(field.field_name)
+          format_number_by_region(value)
         when :decimal
-          ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
+          value = ar_object.send(field.field_name)
+          format_number_by_region(value, precision: field.precision) if value
         when :string
           ar_object.send(field.field_name).to_s
         when :datetime
@@ -186,6 +188,62 @@ module CmAdmin
                                                                                                                 class: "rounded #{custom_class}")
           end
         end
+      end
+
+      def number_format_region
+        PLATFORM_SETTINGS['number-format'].presence || 'us'
+      end
+
+      def format_number_by_region(value, precision: nil)
+        return '' if value.nil?
+
+        # Build a normalized numeric string first (preserve trailing zeros for decimals)
+        numeric_string =
+          if precision.nil?
+            value.to_s
+          else
+            # Use sprintf to preserve trailing zeros at the requested precision
+            sprintf("%.#{precision}f", value.to_f.round(precision))
+          end
+
+        case number_format_region
+        when 'in'
+          format_indian_grouping(numeric_string)
+        else
+          # Fallback/default to US-style grouping using Rails helper
+          number_with_delimiter(numeric_string)
+        end
+      end
+
+      def format_indian_grouping(num_str)
+        return num_str unless num_str.present?
+
+        s = num_str.to_s.strip
+        sign = ''
+        if s.start_with?('-', '+')
+          sign = s[0]
+          s = s[1..-1]
+        end
+
+        int_part, frac_part = s.split('.', 2)
+        int_part = int_part.delete(',') # safety: remove any existing delimiters
+
+        grouped_int =
+          if int_part.length <= 3
+            int_part
+          else
+            last3 = int_part[-3, 3]
+            rest = int_part[0...-3]
+            groups = []
+            while rest.length > 2
+              groups.unshift(rest[-2, 2])
+              rest = rest[0...-2]
+            end
+            groups.unshift(rest) if rest.length.positive?
+            (groups + [last3]).reject(&:blank?).join(',')
+          end
+
+        sign + grouped_int + (frac_part.present? ? ".#{frac_part}" : "")
       end
 
       def show_attachment_value(ar_object, field)
