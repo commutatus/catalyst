@@ -427,9 +427,11 @@ document.addEventListener("turbo:load", () => {
 
 document.addEventListener("turbo:load", () => {
   const telInputs = document.querySelectorAll("[type=tel]");
-  if (!telInputs) return;
+  if (!telInputs.length) return;
+  
   telInputs.forEach((input) => {
     intlTelInput(input, {
+      dropdownContainer: document.body,
       formatAsYouType: false,
       formatOnDisplay: false,
       strictMode: true,
@@ -448,6 +450,17 @@ document.addEventListener("turbo:load", () => {
       separateDialCode: $(input).data("separate-dial-code") || false,
       onlyCountries: $(input).data("only-countries") || [],
       excludeCountries: $(input).data("exclude-countries") || [],
+    });
+  });
+
+  // Handle scroll on panel-area containers to close dropdown
+  // As per intl-tel-input troubleshooting: https://github.com/jackocnr/intl-tel-input#troubleshooting
+  const scrollingElements = document.querySelectorAll('.panel-area');
+  scrollingElements.forEach((scrollingElement) => {
+    scrollingElement.addEventListener("scroll", () => {
+      const e = document.createEvent('Event');
+      e.initEvent("scroll", true, true);
+      window.dispatchEvent(e);
     });
   });
 });
