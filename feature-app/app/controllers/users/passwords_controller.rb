@@ -21,7 +21,7 @@ module Users
       if @resource.update(password: params[:password],
                           password_confirmation: params[:password_confirmation],
                           reset_password_token: nil)
-        flash[:notice] = 'Password set successfully'
+        flash[:notice] = 'Password updated successfully'
         redirect_to '/users/sign_in'
       else
         flash[:alert] = @resource.errors.full_messages.join('<br>')
@@ -38,7 +38,7 @@ module Users
         return redirect_to '/users/sign_in'
       end
 
-      return if @resource.reset_password_sent_at > 2.hours.ago
+      return if @resource.reset_password_sent_at > 30.minutes.ago
 
       flash[:alert] = 'Token expired'
       redirect_to '/users/sign_in'

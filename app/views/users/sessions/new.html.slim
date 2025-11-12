@@ -10,6 +10,8 @@
     .auth-card__form-body
       = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
         .form-field-wrapper
-          = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }
+          = f.label :email, 'Email'
+          = link_to 'Forgot Password?', send_reset_password_email_path(email: @email), class: 'forgot-password-btn ms-auto', id: 'resendOtpBtn', data: { turbo: false }
+          = f.input :email, required: false, autofocus: true, label: false, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }
         .form-actions
           = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'

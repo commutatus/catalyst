@@ -30,6 +30,9 @@
   @extend .alert, .alert-info;
   align-items: flex-start !important;
   font-size: $t5-text;
+  p {
+    margin-bottom: 8px;
+  }
 }
 
 .cm-admin .password-error-alert {

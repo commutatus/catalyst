@@ -169,7 +169,7 @@ function handleDrawerFormSubmission(drawerForm) {
 function toastMessage(message) {
   const toastHtml = ` 
     <div class="cm-toast-container">
-      <div class="toast" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
+      <div class="toast text-white bg-success" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
           <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -342,6 +342,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
   const password_confirmation = form
     .find("input[name='password_confirmation']")
     .val();
+  const current_password = form.find("input[name='current_password']").val();
   $.ajaxSetup({
     headers: {
       "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
@@ -357,22 +358,25 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
     url: "/update_password",
     method: "POST",
     data: {
+      current_password: current_password,
       password: password,
       password_confirmation: password_confirmation
     },
     success: function (response) {
       const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
       modal.hide();
-      console.log(response?.message);
-      toastMessage(response?.message);
+      toastMessage(response?.message, "success");
       const bsToast = $('[data-behaviour="drawer-toast"]')[0];
       if (bsToast) {
         const toast = new bootstrap.Toast(bsToast);
         toast.show();
       }
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     },
     error: function (error) {
-      console.log(error);
+      console.error(error);
       $("[data-behaviour='change-password-error']")
         .removeClass("hidden")
         .html(error?.responseJSON?.message);

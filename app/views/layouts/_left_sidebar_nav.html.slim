@@ -55,7 +55,7 @@
       div.p-3
         .custom-auth-alert role="alert"
           div.me-2
-            | 🔐
+            i class="fa-solid fa-user-key"
           div
             p.alert-heading 
               strong
@@ -74,10 +74,14 @@
       = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
         = csrf_meta_tags
         .modal-body
-            .form-field-wrapper
-            label class="form-label is_required required-label" Password
-            = password_field_tag :password, nil, class: 'form-control mb-3', placeholder: 'Enter the Password'
-            label class="form-label is_required required-label" Confirm Password
-            = password_field_tag :password_confirmation, nil, class: 'form-control', placeholder: 'Confirm the Password'
+          .form-field-wrapper
+            div.d-flex
+              label class="field-label is_required required-label" for="currentPassword" Current Password
+              = link_to "Forgot Password?", send_reset_password_email_path(email: current_user.email), class: 'forgot-password-btn ms-auto', id: 'resendOtpBtn', data: { turbo: false }
+            = password_field_tag :current_password, nil, class: 'form-control mb-3', id: 'currentPassword', placeholder: 'Enter Current Password'
+            label class="field-label is_required required-label" for="newPassword" New Password
+            = password_field_tag :password, nil, class: 'form-control mb-3', id: 'newPassword', placeholder: 'Enter the Password'
+            label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
+            = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
         .modal-footer
           = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'
