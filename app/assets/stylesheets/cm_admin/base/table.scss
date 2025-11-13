@@ -241,7 +241,7 @@
 
 //Nested form parent styles
 .nested-field-wrapper {
-  max-width: max-content;
+  max-width: 100%;
   @media screen and (max-width: 1024px) {
     width: 100%;
     overflow-y: auto;
@@ -270,6 +270,7 @@
   [data-behaviour="action-icons"] {
     min-width: 48px;
     max-width: 48px;
+    width: 48px;
     text-align: center;
   }
 }
@@ -278,7 +279,7 @@
   overflow-y: auto;
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
-    width: max-content;
+    width: 100%;
     font-size: $t4-text;
   }
   [data-behaviour="action-icons"] {
