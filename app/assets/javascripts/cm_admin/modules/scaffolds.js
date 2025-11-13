@@ -15,7 +15,6 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import intlTelInput from "intl-tel-input";
 import "trix";
 import "@rails/actiontext";
 import Select2 from "select2";
@@ -425,34 +424,6 @@ document.addEventListener("turbo:load", () => {
   });
 });
 
-document.addEventListener("turbo:load", () => {
-  const telInputs = document.querySelectorAll("[type=tel]");
-  if (!telInputs) return;
-  telInputs.forEach((input) => {
-    intlTelInput(input, {
-      formatAsYouType: false,
-      formatOnDisplay: false,
-      strictMode: true,
-      validationNumberTypes: $(input).data("validation-number-types") || [
-        "MOBILE",
-      ],
-      geoIpLookup: (callback) => {
-        fetch("https://ipapi.co/json")
-          .then((res) => res.json())
-          .then((data) => callback(data.country_code))
-          .catch(() => callback("us"));
-      },
-      loadUtils: () =>
-        import(
-          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        ),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || [],
-    });
-  });
-});
 
 document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='kanban-view']", function () {
