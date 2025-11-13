@@ -204,6 +204,9 @@
         line-height: 22px;
         white-space: nowrap;
       }
+      .dropdown-item {
+        font-size: $t4-text;
+      }
     }
     [data-section="per-page-dropdown"] {
       border: 1px solid $gray-300 !important;
