@@ -6,6 +6,7 @@
         button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModal"
           i.fa-regular.fa-file-export.me-1
           | Export
+= render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
 .table-top.frame
   .table-top__column-action
     - view_type = nil

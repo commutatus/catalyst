@@ -4,7 +4,6 @@
   .sticky-container.page-top-bar
     = render 'cm_admin/main/top_navbar'
   = render 'cm_admin/main/index_toolbar'
-  = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
 
   .cm-index-page__table-container.index-page
     = turbo_frame_tag 'index_records'
