@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### File upload preview changes (#1018)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-13
+
+---
+
+
 ### feat: PRO-12533 - update migration checker and make it more robust (#997)
 
 
