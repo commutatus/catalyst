@@ -239,11 +239,16 @@ module CmAdmin
                                     else
                                       "#{successful_records.size} rows were processed successfully"
                                     end
-          flash[:custom_action_success] = render_alert_flash(
-            header: "#{action_name} was successful",
-            body: @action.success_message.call(successful_records).presence || default_success_message,
-            icon: 'fa fa-check-circle'
-          )
+          message_text = @action.success_message.call(successful_records).presence || default_success_message
+          if @action.alert_type == :flash
+            flash[:success] = message_text
+          else
+            flash[:custom_action_success] = render_alert_flash(
+              header: "#{action_name} was successful",
+              body: message_text,
+              icon: 'fa fa-check-circle'
+            )
+          end
         end
         if failed_records.present?
           failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
@@ -329,7 +334,16 @@ module CmAdmin
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
 
                 success_text = @action.success_message&.call(@ar_object).presence || "#{@action.formatted_name} was successful"
-                format.html { redirect_to redirect_url, flash: { success: success_text } }
+                if @action.alert_type == :banner
+                  flash[:custom_action_success] = render_alert_flash(
+                    header: "#{@action.formatted_name} was successful",
+                    body: success_text,
+                    icon: 'fa fa-check-circle'
+                  )
+                  format.html { redirect_to redirect_url }
+                else
+                  format.html { redirect_to redirect_url, flash: { success: success_text } }
+                end
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
