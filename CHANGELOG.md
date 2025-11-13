@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.46 (2025-11-13)
+
+
 ### Intel Input Dropdown UI issue inside nested table (#1025)
 
 <!-- Categorize the changes made in this PR -->
@@ -29,7 +32,6 @@
 **Merged:** 2025-11-12
 
 ---
-
 
 ## v5.6.45 (2025-11-11)
 
