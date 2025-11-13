@@ -46,51 +46,124 @@ $(document).on("mouseenter", ".body-row", function () {
 $(document).on("mouseleave", ".body-row", function () {
   const $row = $(this);
   const $dropdown = $row.find(".table-action-dropdown");
-  
+
   // Don't hide if dropdown is currently open/active
   if (!$dropdown.hasClass("show")) {
     $row.find(".row-action-tool").hide();
   }
 });
 
+// Optimized scroll management using CSS classes and requestAnimationFrame
+let scrollManageFrame = null;
+
+// Helper function to check if any dropdowns are open and manage scroll
+function manageTableScroll() {
+  // Use requestAnimationFrame for smooth, batched updates
+  if (!scrollManageFrame) {
+    scrollManageFrame = requestAnimationFrame(function () {
+      // Cache the query for table wrappers
+      const $tableWrappers = $(".table-wrapper").has(".row-action-cell");
+
+      $tableWrappers.each(function () {
+        const $tableWrapper = $(this);
+        const hasOpenDropdown =
+          $tableWrapper.find(".table-action-dropdown.show").length > 0;
+        const hasScrollDisabled = $tableWrapper.hasClass("scroll-disabled");
+
+        // Only toggle class if state actually needs to change
+        // Using CSS classes instead of inline styles for better performance
+        if (hasOpenDropdown && !hasScrollDisabled) {
+          $tableWrapper.addClass("scroll-disabled");
+        } else if (!hasOpenDropdown && hasScrollDisabled) {
+          $tableWrapper.removeClass("scroll-disabled");
+        }
+      });
+
+      scrollManageFrame = null;
+    });
+  }
+}
+
 // Show actions when dropdown is opened
-$(document).on("show.bs.dropdown", ".row-action-cell .dropdown-toggle", function () {
-  $(this).closest(".body-row").find(".row-action-tool").show();
-});
+$(document).on(
+  "show.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $row = $(this).closest(".body-row");
+    $row.find(".row-action-tool").show();
+    $(this).closest(".row-action-cell").addClass("dropdown-open");
+  }
+);
+
+// Handle after dropdown is fully shown
+$(document).on(
+  "shown.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    // Prevent scrolling when dropdown is open - this fires after show class is added
+    manageTableScroll();
+  }
+);
 
 // Hide actions when dropdown is closed (unless hovering)
-$(document).on("hide.bs.dropdown", ".row-action-cell .dropdown-toggle", function () {
-  const $row = $(this).closest(".body-row");
-  
-  // Small delay to check if mouse is still hovering
-  setTimeout(() => {
-    if (!$row.is(":hover")) {
-      $row.find(".row-action-tool").hide();
-    }
-  }, 100);
-});
+$(document).on(
+  "hide.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $row = $(this).closest(".body-row");
+    const $cell = $(this).closest(".row-action-cell");
+
+    // Remove dropdown-open class immediately
+    $cell.removeClass("dropdown-open");
+  }
+);
+
+// Handle after dropdown is fully hidden
+$(document).on(
+  "hidden.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $row = $(this).closest(".body-row");
+
+    // Check for other open dropdowns - this fires after dropdown is fully closed
+    // so if another dropdown is opening, it will have the show class by now
+    manageTableScroll();
+
+    // Small delay to check if mouse is still hovering
+    setTimeout(() => {
+      if (!$row.is(":hover")) {
+        $row.find(".row-action-tool").hide();
+      }
+    }, 100);
+  }
+);
 
 // Handle click outside to close dropdown and hide actions
 $(document).on("click", function (e) {
   const $target = $(e.target);
-  
+
   // If click is outside any dropdown
   if (!$target.closest(".row-action-cell").length) {
     $(".table-action-dropdown.show").each(function () {
       const $dropdown = $(this);
       const $row = $dropdown.closest(".body-row");
-      
+
       // Close the dropdown
-      const dropdownInstance = bootstrap.Dropdown.getInstance($dropdown.siblings(".dropdown-toggle")[0]);
+      const dropdownInstance = bootstrap.Dropdown.getInstance(
+        $dropdown.siblings(".dropdown-toggle")[0]
+      );
       if (dropdownInstance) {
         dropdownInstance.hide();
       }
-      
+
       // Hide actions if not hovering
       if (!$row.is(":hover")) {
         $row.find(".row-action-tool").hide();
       }
     });
+
+    // Check and manage scroll after closing dropdowns
+    manageTableScroll();
   }
 });
 
