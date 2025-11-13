@@ -1,6 +1,4 @@
 = turbo_frame_tag 'index_records'
-  == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
-
   .table-top__action-bar
     p.table-top__total-count.index-page = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
     - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)

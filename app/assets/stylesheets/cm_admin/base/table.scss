@@ -1,6 +1,7 @@
 .cm-index-page {
   display: flex;
   flex-direction: column;
+  height: 100dvh;
   overflow: hidden;
 
   &.associated-index {
@@ -23,9 +24,7 @@
   &__filters {
     background-color: $grey-lightest-clr;
     @include flex(row, space-between, center);
-    @media screen and (max-width: 991px) {
-      flex-wrap: wrap;
-    }
+    overflow: auto;
   }
 
   &__table-container {
@@ -33,11 +32,17 @@
     flex-direction: column;
     flex: 1;
     padding-left: 24px;
-    overflow: auto;
+    overflow: hidden;
     &.index-page {
       max-width: fit-content;
     }
     z-index: 0;
+
+    turbo-frame {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
   }
 
   .table-top {
@@ -78,32 +83,39 @@
     min-width: 720px;
     max-width: fit-content;
     flex: 1;
+    display: flex;
+    flex-direction: column;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
-    max-height: calc(100dvh - 270px);
+    max-height: calc(100dvh - 200px);
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
     .index-table {
       @extend .table, .table-hover;
-      position: relative;
       min-width: 720px;
       margin: 0;
+      width: 100%;
       thead {
         position: sticky;
         top: 0;
-        background-color: $white;
-        z-index: 1;
+        z-index: 2;
         th {
+          position: sticky;
+          top: 0;
+          background-color: $white;
           text-transform: uppercase;
           font-size: 12px;
           min-width: 120px;
           max-width: 240px;
+          z-index: 2;
         }
         th:nth-child(1) {
           position: sticky;
           left: 0;
+          top: 0;
           background-color: $white;
+          z-index: 3;
         }
       }
 
@@ -161,12 +173,16 @@
         th:nth-child(1) {
           position: sticky;
           left: 0;
+          top: 0;
           background-color: $white;
+          z-index: 3;
         }
         th:nth-child(2) {
           position: sticky;
           left: 32px;
+          top: 0;
           background-color: $white;
+          z-index: 3;
         }
       }
       tbody {
