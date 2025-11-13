@@ -1,6 +1,4 @@
 class User < ApplicationRecord
-  has_paper_trail
-
   extend Devise::Models
   include Auth::User
   include CmAdmin::User
@@ -10,7 +8,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_save :assign_random_password, if: lambda { encrypted_password.blank? && password.blank? }
+  before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy

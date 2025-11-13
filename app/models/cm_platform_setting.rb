@@ -1,6 +1,4 @@
 class CmPlatformSetting < ApplicationRecord
-  has_paper_trail
-
   include CmAdmin::CmPlatformSetting
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
@@ -25,9 +23,7 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.add_cm_default_settings
-    constant = if ::Constant.respond_to?(:setting_category)
-                 ::Constant.setting_category.find_or_create_by!(name: 'Emails')
-               end
+    constant = (::Constant.setting_category.find_or_create_by!(name: 'Emails') if ::Constant.respond_to?(:setting_category))
     [
       { name: 'Project Name', description: 'The title used to identify your project across the system.',
         value: Rails.application.config.x.project_settings.name },

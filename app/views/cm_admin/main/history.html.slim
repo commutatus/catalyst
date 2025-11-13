@@ -6,27 +6,28 @@
     .card.col-lg-12.col-xl-8
       .card-body
         ul.history-items-list
-          - @ar_object.respond_to?(:versions) && @ar_object.versions.reorder('created_at DESC').each do |version|
-            li.history-item
-              .d-inline-flex.flex-wrap.mb-2
-                span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
-                span.me-1 = version.event == 'update' ? 'updated' : 'created'
-                span.me-1 the
-                span.fw-bold.me-1 = version.item_type
-                span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
-              - if version.event == 'update' && version.changeset.present?
+          - @ar_object.respond_to?(:all_versions_including_associations) && @ar_object.all_versions_including_associations.each do |version|
+            - if version.changeset.present?
+              li.history-item
+                .d-inline-flex.flex-wrap.mb-2
+                  span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
+                  span.me-1 = version.event == 'update' ? 'updated' : 'created'
+                  span.me-1 the
+                  span.fw-bold.me-1 = version.item_type.titleize
+                  span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
                     thead
                       tr
                         th
-                          | Updated Column
+                          | Updated Field
                         th
                           | Previous Value
                         th
                           | Updated Value
                     tbody
                       - version.changeset.each do |key, value|
+                        - next if value[0].blank? && value[1].blank?
                         tr
                           td
                             strong = key.titleize

@@ -6,8 +6,6 @@ class CmRole < ApplicationRecord
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
 
-  has_paper_trail
-
   def update_permissions(permission_params)
     saved = {}
     cm_permissions.group_by(&:ar_model_name).each do |model_name, permissions|

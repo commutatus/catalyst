@@ -1,6 +1,4 @@
 class Constant < ApplicationRecord
-  has_paper_trail
-
   validates :name, presence: true
 
   CONSTANT_TYPES = %i[country currency tag category].freeze
