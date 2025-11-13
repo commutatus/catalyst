@@ -103,11 +103,6 @@
         background-color: $white;
         tr {
           border-bottom: 1px solid var(--bs-border-color);
-          &:hover {
-            .row-action-tool {
-              display: inline;
-            }
-          }
         }
 
         td {

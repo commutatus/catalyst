@@ -38,9 +38,60 @@ $(document).on(
   }
 );
 
-$(document).on("mouseleave", ".row-action-cell", function () {
-  $(this).find(".dropdown-toggle").removeClass("show");
-  $(this).find(".table-action-dropdown").removeClass("show");
+// Enhanced table row action dropdown behavior
+$(document).on("mouseenter", ".body-row", function () {
+  $(this).find(".row-action-tool").show();
+});
+
+$(document).on("mouseleave", ".body-row", function () {
+  const $row = $(this);
+  const $dropdown = $row.find(".table-action-dropdown");
+  
+  // Don't hide if dropdown is currently open/active
+  if (!$dropdown.hasClass("show")) {
+    $row.find(".row-action-tool").hide();
+  }
+});
+
+// Show actions when dropdown is opened
+$(document).on("show.bs.dropdown", ".row-action-cell .dropdown-toggle", function () {
+  $(this).closest(".body-row").find(".row-action-tool").show();
+});
+
+// Hide actions when dropdown is closed (unless hovering)
+$(document).on("hide.bs.dropdown", ".row-action-cell .dropdown-toggle", function () {
+  const $row = $(this).closest(".body-row");
+  
+  // Small delay to check if mouse is still hovering
+  setTimeout(() => {
+    if (!$row.is(":hover")) {
+      $row.find(".row-action-tool").hide();
+    }
+  }, 100);
+});
+
+// Handle click outside to close dropdown and hide actions
+$(document).on("click", function (e) {
+  const $target = $(e.target);
+  
+  // If click is outside any dropdown
+  if (!$target.closest(".row-action-cell").length) {
+    $(".table-action-dropdown.show").each(function () {
+      const $dropdown = $(this);
+      const $row = $dropdown.closest(".body-row");
+      
+      // Close the dropdown
+      const dropdownInstance = bootstrap.Dropdown.getInstance($dropdown.siblings(".dropdown-toggle")[0]);
+      if (dropdownInstance) {
+        dropdownInstance.hide();
+      }
+      
+      // Hide actions if not hovering
+      if (!$row.is(":hover")) {
+        $row.find(".row-action-tool").hide();
+      }
+    });
+  }
 });
 
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
