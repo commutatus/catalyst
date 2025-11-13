@@ -456,14 +456,19 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
+          format.json { render json: { message: success, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
-            formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+            formatted_error_response = @ar_object.errors.full_messages.join(',')
             render json: { message: formatted_error_response }, status: :unprocessable_entity
           end
         end
+      end
+    rescue StandardError => e
+      respond_to do |format|
+        format.html { redirect_to request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path"), alert: e.message }
+        format.json { render json: { message: e.message }, status: :unprocessable_entity }
       end
     end
 

@@ -85,6 +85,7 @@ module CmAdmin
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
+      # @param allow_create_action [Proc] A lambda that determines if the Add button (create/new action) should be shown
       #
       # @example Creating a new page with a redirect
       #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
@@ -99,10 +100,11 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
         page_title ||= "Add #{ar_model.model_name.plural.titleize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
+        @current_action.allow_create_action = allow_create_action
         yield
       end
 
@@ -554,7 +556,7 @@ module CmAdmin
       #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
       #
       # @example Sortable Columns with custom sort logic
-      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date', 
+      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date',
       #                      sort_with: :sort_by_due_date_nulls_first}])
       #   # In your model, define the scope:
       #   # scope :sort_by_due_date_nulls_first, ->(direction) {
