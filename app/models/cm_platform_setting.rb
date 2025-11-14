@@ -6,7 +6,6 @@ class CmPlatformSetting < ApplicationRecord
   has_one_attached :file
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
-  validates :value, presence: true, allow_blank: true
 
   belongs_to :category, class_name: 'Constant', optional: true
   belongs_to :created_by, polymorphic: true, optional: true

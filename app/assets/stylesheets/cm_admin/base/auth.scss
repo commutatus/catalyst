@@ -21,6 +21,11 @@
       z-index: 1;
     }
     
+    // Hide ::before when no background image is set
+    &.no-image::before {
+      display: none;
+    }
+    
     .auth-card {
       position: relative;
       z-index: 2;
