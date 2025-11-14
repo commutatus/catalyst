@@ -6,7 +6,7 @@ class CmPlatformSetting < ApplicationRecord
   has_one_attached :file
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
-  validates :value, presence: true, allow_blank: ->(record) { record.slug != 'login-image' }
+  validates :value, presence: true, allow_blank: true
 
   belongs_to :category, class_name: 'Constant', optional: true
   belongs_to :created_by, polymorphic: true, optional: true
@@ -41,8 +41,7 @@ class CmPlatformSetting < ApplicationRecord
         value: Rails.application.config.x.project_settings.default_from_email, category_id: email_category&.id },
       { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
         value: 'background_image', category_id: login_page_category&.id },
-      { name: 'Login Image', description: 'The background or side image for login pages.',
-        value: 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-admin-login-default.jpg',
+      { name: 'Login Image', description: 'The background or side image for login pages.', value: '',
         category_id: login_page_category&.id }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
