@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat:PRO-12624: improve loading button states and styling consistency (#1023)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+
 ## v5.6.51 (2025-11-14)
 
 
