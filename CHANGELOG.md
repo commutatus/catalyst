@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.48 (2025-11-14)
+
+
 ### feat: PRO-11195 - add alert_type parameter for custom and bulk actions (#1029)
 
 
@@ -19,7 +22,6 @@
 **Merged:** 2025-11-14
 
 ---
-
 
 ## v5.6.46 (2025-11-13)
 
