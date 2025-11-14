@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: only show viewable columns in preference popup (#1024)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+
 ## v5.6.49 (2025-11-14)
 
 
