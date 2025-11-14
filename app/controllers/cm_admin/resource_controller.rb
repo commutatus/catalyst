@@ -427,7 +427,7 @@ module CmAdmin
         if @ar_object.save
           redirect_url = if @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
-                         elsif ['submit_and_add_another', 'save_and_continue'].include?(params['commit_action'])
+                         elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
                           request.referrer
                          elsif params['referrer']
                           params['referrer']
