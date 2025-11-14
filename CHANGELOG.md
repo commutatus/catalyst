@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Redirect to the nested form based on the action value (#1032)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-14
+
+---
+
+
 ### fix: Edit action to be displayed based on the permission (#1030)
 
 <!-- Categorize the changes made in this PR -->
