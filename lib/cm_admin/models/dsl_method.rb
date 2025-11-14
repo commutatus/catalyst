@@ -316,6 +316,7 @@ module CmAdmin
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param icon_style [String] the icon style of action, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
+      # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a custom action with modal
       #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
@@ -353,7 +354,7 @@ module CmAdmin
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
                         icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil },
-                        error_message: ->(_, _) { nil }, &block)
+                        error_message: ->(_, _) { nil }, alert_type: :flash, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -361,7 +362,7 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:,
+          model_name: self.name, url_params:, group_name:, alert_type:,
           success_message:, error_message:, &block
         )
 
@@ -402,6 +403,7 @@ module CmAdmin
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
       # @param execution_mode [Symbol] the types of execution mode are +:bulk+, +:individual+ [default +:individual+]
+      # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a bulk action
       #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #     posts = ::Post.where(id: params[:ids])
@@ -423,12 +425,12 @@ module CmAdmin
       #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
                       verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil,
-                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, &block)
+                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, alert_type: :banner, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:, verb:, display_type:, route_type:, partial:,
-          icon_style:, success_message:, error_message:, &block
+          icon_style:, success_message:, error_message:, alert_type:, &block
         )
         if display_type == :form_modal
           @action = bulk_action
