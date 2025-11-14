@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Index table actions dropdown and scroll improvements. (#1031)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-14
+
+---
+
+
 ## v5.6.46 (2025-11-13)
 
 
