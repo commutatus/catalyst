@@ -38,6 +38,15 @@ $(document).on(
   }
 );
 
+function supportsTouchInteractions() {
+  return (
+    "ontouchstart" in window ||
+    navigator.maxTouchPoints > 0 ||
+    window.matchMedia("(hover: none)").matches ||
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
 // Enhanced table row action dropdown behavior
 $(document).on("mouseenter", ".body-row", function () {
   $(this).find(".row-action-tool").show();
@@ -51,6 +60,25 @@ $(document).on("mouseleave", ".body-row", function () {
   if (!$dropdown.hasClass("show")) {
     $row.find(".row-action-tool").hide();
   }
+});
+
+// Touch device support - show row actions on tap
+$(document).on("click", ".body-row", function (e) {
+  if (!supportsTouchInteractions()) return;
+  const $target = $(e.target);
+  if ($target.closest(".row-action-tool").length) return;
+
+  const $row = $(this);
+  $(".body-row .row-action-tool").not($row.find(".row-action-tool")).hide();
+  $row.find(".row-action-tool").show();
+});
+
+// Hide row actions when tapping outside the table on touch devices
+$(document).on("click", function (e) {
+  if (!supportsTouchInteractions()) return;
+  const $target = $(e.target);
+  if ($target.closest(".body-row").length) return;
+  $(".body-row .row-action-tool").hide();
 });
 
 // Optimized scroll management using CSS classes and requestAnimationFrame
