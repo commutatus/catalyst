@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: PRO-11195 - add alert_type parameter for custom and bulk actions (#1029)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-14
+
+---
+
+
 ### feat: Index table actions dropdown and scroll improvements. (#1031)
 
 
