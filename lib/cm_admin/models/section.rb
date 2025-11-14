@@ -8,12 +8,13 @@ module CmAdmin
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
-                    :partial
+                    :partial, :all_fields
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
+        @all_fields = []
         @col_size = col_size
         @section_name = section_name
         @current_action = current_action
@@ -31,7 +32,9 @@ module CmAdmin
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
         else
-          @section_fields << CmAdmin::Models::Field.new(field_name, options)
+          field_obj = CmAdmin::Models::Field.new(field_name, options)
+          @section_fields << field_obj
+          @all_fields << { type: :field, object: field_obj }
         end
       end
 
@@ -53,9 +56,12 @@ module CmAdmin
           @current_nested_field.associated_fields << nested_field
         else
           @nested_table_fields << nested_field
+          @all_fields << { type: :nested_field, object: nested_field }
         end
+        previous_nested_field = @current_nested_field
         @current_nested_field = nested_field
         yield
+        @current_nested_field = previous_nested_field
       end
 
       def row(display_if: nil, html_attrs: nil, &block)
