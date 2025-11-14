@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.49 (2025-11-14)
+
+
 ### Redirect to the nested form based on the action value (#1032)
 
 <!-- Categorize the changes made in this PR -->
@@ -19,7 +22,6 @@
 **Merged:** 2025-11-14
 
 ---
-
 
 ## v5.6.48 (2025-11-14)
 
