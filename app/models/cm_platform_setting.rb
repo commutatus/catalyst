@@ -40,7 +40,7 @@ class CmPlatformSetting < ApplicationRecord
         value: Rails.application.config.x.project_settings.default_from_email, category_id: email_category&.id },
       { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
         value: 'background_image', category_id: login_page_category&.id },
-      { name: 'Login Image', description: 'The background or side image for login pages.', value: '',
+      { name: 'Login Image', description: 'The background or side image for login pages.',
         category_id: login_page_category&.id }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
