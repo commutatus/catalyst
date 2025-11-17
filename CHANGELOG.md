@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.53 (2025-11-17)
+
+
 ### fix: on db create fails because of error (#1036)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-17
 
 ---
-
 
 ## v5.6.52 (2025-11-14)
 
