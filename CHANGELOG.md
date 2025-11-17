@@ -1,6 +1,154 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.52 (2025-11-14)
+
+
+### feat:PRO-12624: improve loading button states and styling consistency (#1023)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.51 (2025-11-14)
+
+
+### fix: only show viewable columns in preference popup (#1024)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.49 (2025-11-14)
+
+
+### Redirect to the nested form based on the action value (#1032)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-14
+
+---
+
+
+### fix: Edit action to be displayed based on the permission (#1030)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.48 (2025-11-14)
+
+
+### feat: PRO-11195 - add alert_type parameter for custom and bulk actions (#1029)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-14
+
+---
+
+
+### feat: Index table actions dropdown and scroll improvements. (#1031)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.46 (2025-11-13)
+
+
+### Intel Input Dropdown UI issue inside nested table (#1025)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-13
+
+---
+
+
+### File upload preview changes (#1018)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-13
+
+---
+
+
+### feat: PRO-12533 - update migration checker and make it more robust (#997)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-12
+
+---
+
+## v5.6.45 (2025-11-11)
+
+
+### feat: standardize action button labels to 'Add' and 'Edit' (#1019)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-11
+
+---
+
+## v5.6.44 (2025-11-10)
+
+
+### fix: nested form select on new entry (#1021)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-10
+
+---
+
+## v5.6.43 (2025-11-08)
+
+
+### Removed colspan, as it merges the other columns (#1022)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-08
+
+---
+
+## v5.6.42 (2025-11-07)
+
+
+### fix: prevent default form submission behavior in custom form submit handler (#1020)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-07
+
+---
+
 ## v5.6.41 (2025-11-06)
 
 
