@@ -12,4 +12,6 @@ Rails.application.config.after_initialize do
       PLATFORM_SETTINGS.freeze
     end
   end
+rescue StandardError => e
+  Rails.logger.error "Error loading platform settings: #{e.message}"
 end
