@@ -48,7 +48,7 @@ module CmAdmin
           cm_section 'Setting Details' do
             form_field :description, input_type: :text
             form_field :value, input_type: :text
-            form_field :value, input_type: :single_select
+            form_field :value, input_type: :single_select, collection: [['Background Image', 'background_image'], ['Split Screen', 'split_screen']]
             form_field :file, input_type: :single_file_upload
           end
         end
