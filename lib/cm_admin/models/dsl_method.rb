@@ -204,10 +204,10 @@ module CmAdmin
       #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
+      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
-                                                                                       col_size, partial, &block)
+                                                                                       col_size, partial, dynamic_fields, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -246,7 +246,7 @@ module CmAdmin
           raise 'Only two columns can be kanban footer in a card view.'
         end
 
-        duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
+        duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name }
         terminate = false
 
         if duplicate_columns.size.positive?
