@@ -133,7 +133,7 @@ module CmAdmin
 
         item_id = generate_item_id(sub_item[:path], sub_item[:query])
         current_path_class = current_tab_by_id?(item_id, sub_item) ? 'selected-item' : ''
-        display_name = sub_item[:display_name] || @policy_model&.formatted_name&.pluralize
+        display_name = translate_name(sub_item[:display_name] || @policy_model&.formatted_name&.pluralize)
 
         content_tag(:a, href: get_route(sub_item[:path], sub_item[:query])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path_class}") do
