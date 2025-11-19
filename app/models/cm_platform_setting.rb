@@ -50,9 +50,9 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.find_or_create_category(name)
-    return nil unless ::Constant.respond_to?(:setting_category)
+    return nil unless Constant.respond_to?(:setting_category)
 
-    ::Constant.setting_category.find_or_create_by!(name: name)
+    Constant.setting_category.find_or_create_by!(name: name)
   end
 
   def update_slug
