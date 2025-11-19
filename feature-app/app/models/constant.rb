@@ -3,8 +3,6 @@ class Constant < ApplicationRecord
 
   validates :name, presence: true
 
-  CONSTANT_TYPES = %i[country currency tag category setting_category].freeze
-
   include CmAdmin::Constant
 
   enum :constant_type, CONSTANT_TYPES
