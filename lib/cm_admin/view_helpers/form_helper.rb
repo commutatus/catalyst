@@ -106,7 +106,8 @@ module CmAdmin
       def set_form_for_fields(resource, form_obj, section)
         if section.dynamic_fields.present?
           section.section_fields = []
-          section.instance_exec(form_obj.object, &section.dynamic_fields)
+          associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+          section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
         end
 
         content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}",
