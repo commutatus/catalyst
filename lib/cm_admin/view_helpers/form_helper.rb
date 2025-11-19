@@ -82,7 +82,8 @@ module CmAdmin
         content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
-          concat content_tag(:p, section.section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
+          translated_section_name = I18n.t(section.section_name, default: section.section_name)
+          concat content_tag(:p, translated_section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
@@ -148,8 +149,9 @@ module CmAdmin
       def set_form_label(field, form_obj, is_required)
         return unless field.label && %i[check_box switch].exclude?(field.input_type)
 
+        translated_label = I18n.t(field.label, default: field.label)
         content_tag(:div, class: 'd-flex') do
-          concat form_obj.label field.label.underscore, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{is_required ? 'required-label' : ''}"
           concat set_drawer_form_button(field, form_obj)
         end
       end
