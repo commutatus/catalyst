@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.55 (2025-11-19)
+
+
 ### feat: add I18n translation support for labels, section names, and navigation items (#1038)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-19
 
 ---
-
 
 ## v5.6.54 (2025-11-19)
 
