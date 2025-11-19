@@ -43,8 +43,10 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Login Image', description: 'The background or side image for login pages.',
         category_id: login_page_category&.id }
     ].each do |setting|
-      CmPlatformSetting.find_or_create_by(setting)
+      CmPlatformSetting.find_or_create_by!(setting)
     end
+  rescue StandardError => e
+    Rails.logger.error "Failed to add default settings: #{e.message}"
   end
 
   def self.find_or_create_category(name)
