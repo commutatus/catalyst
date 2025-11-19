@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.54 (2025-11-19)
+
+
 ### style: enhance auth form styling and error messages (#1000)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-19
 
 ---
-
 
 ## v5.6.53 (2025-11-17)
 
