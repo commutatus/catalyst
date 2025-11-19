@@ -6,18 +6,35 @@ module CmAdmin
       def render_chart(ar_object, field_name, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart mb-4") do
           data_source = evaluate_data_source(ar_object, field_name)
-          case chart_type
-          when :line, :line_chart
-            concat(line_chart(data_source, chart_attrs))
-          when :pie, :pie_chart
-            concat(pie_chart(data_source, chart_attrs))
-          when :scatter, :scatter_chart
-            concat(scatter_chart(data_source, chart_attrs))
-          when :bar, :bar_chart
-            concat(bar_chart(data_source, chart_attrs))
+          
+          # Handle error strings or invalid data
+          if data_source.is_a?(String)
+            concat(content_tag(:div, data_source, class: "alert alert-warning"))
+          elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
+            concat(content_tag(:div, "No data available", class: "alert alert-info"))
           else
-            concat(content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning"))
+            # Apply universal chart defaults
+            chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
+            
+            case chart_type
+            when :line, :line_chart
+              concat(line_chart(data_source, chart_attrs))
+            when :pie, :pie_chart
+              concat(pie_chart(data_source, chart_attrs))
+            when :scatter, :scatter_chart
+              concat(scatter_chart(data_source, chart_attrs))
+            when :bar, :bar_chart
+              concat(bar_chart(data_source, chart_attrs))
+            when :stacked_bar, :stacked_bar_chart
+              concat(stacked_bar_chart(data_source, chart_attrs))
+            else
+              concat(content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning"))
+            end
           end
+        end
+      rescue StandardError => e
+        content_tag(:div, class: "cm-chart mb-4") do
+          content_tag(:div, "Error rendering chart: #{e.message}", class: "alert alert-danger")
         end
       end
 
@@ -44,7 +61,7 @@ module CmAdmin
 
         # Apply eager loading if specified
         table_records = table_records.includes(table_widget.eager_load) if table_widget.eager_load.present?
-
+        
         # Apply sorting if params present
         if params[:sort_column].present?
           sort_column = params[:sort_column]
@@ -54,7 +71,7 @@ module CmAdmin
 
         # Paginate
         pagy, paginated_records = pagy(table_records, items: table_widget.per_page)
-
+        
         # Render the table partial directly
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
@@ -64,6 +81,59 @@ module CmAdmin
       end
 
       private
+
+      # Apply universal chart defaults for all charts
+      def apply_universal_chart_defaults(chart_type, chart_attrs)
+        chart_attrs ||= {}
+        
+        case chart_type
+        when :stacked_bar, :stacked_bar_chart
+          # Universal defaults for stacked bar charts
+          default_options = {
+            stacked: true,
+            options: {
+              legend: { bottom: '0' },
+              series: {
+                label: {
+                  show: true,
+                  formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}")
+                }
+              }
+            }
+          }
+          # Deep merge user options with defaults (user options take precedence)
+          chart_attrs = default_options.deep_merge(chart_attrs)
+        when :bar, :bar_chart
+          # Universal defaults for bar charts
+          default_options = {
+            options: {
+              series: {
+                label: {
+                  show: true,
+                  position: 'top'
+                }
+              }
+            }
+          }
+          chart_attrs = default_options.deep_merge(chart_attrs)
+        when :pie, :pie_chart
+          # Universal defaults for pie charts
+          default_options = {
+            options: {
+              legend: { orient: 'vertical', right: true },
+              series: {
+                label: {
+                  show: true,
+                  formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }")
+                }
+              }
+            }
+          }
+          chart_attrs = default_options.deep_merge(chart_attrs)
+        end
+        
+        chart_attrs
+      end
 
       def evaluate_data_source(source, field_name)
         # Check if source is an ActiveRecord Relation (filtered records from dashboard)
