@@ -47,14 +47,18 @@ function supportsTouchInteractions() {
   );
 }
 
+const INDEX_TABLE_ROW_HOVER_CLASS = "row-hover";
+
 // Enhanced table row action dropdown behavior
 $(document).on("mouseenter", ".body-row", function () {
+  $(this).addClass(INDEX_TABLE_ROW_HOVER_CLASS);
   $(this).find(".row-action-tool").show();
 });
 
 $(document).on("mouseleave", ".body-row", function () {
   const $row = $(this);
   const $dropdown = $row.find(".table-action-dropdown");
+  $row.removeClass(INDEX_TABLE_ROW_HOVER_CLASS);
 
   // Don't hide if dropdown is currently open/active
   if (!$dropdown.hasClass("show")) {
@@ -159,7 +163,7 @@ $(document).on(
 
     // Small delay to check if mouse is still hovering
     setTimeout(() => {
-      if (!$row.is(":hover")) {
+      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
         $row.find(".row-action-tool").hide();
       }
     }, 100);
@@ -170,11 +174,16 @@ $(document).on(
 $(document).on("click", function (e) {
   const $target = $(e.target);
 
-  // If click is outside any dropdown
+  // If click is outside any row action dropdown
   if (!$target.closest(".row-action-cell").length) {
     $(".table-action-dropdown.show").each(function () {
       const $dropdown = $(this);
-      const $row = $dropdown.closest(".body-row");
+      const $rowActionCell = $dropdown.closest(".row-action-cell");
+      if (!$rowActionCell.length) {
+        return;
+      }
+
+      const $row = $rowActionCell.closest(".body-row");
 
       // Close the dropdown
       const dropdownInstance = bootstrap.Dropdown.getInstance(
@@ -185,7 +194,7 @@ $(document).on("click", function (e) {
       }
 
       // Hide actions if not hovering
-      if (!$row.is(":hover")) {
+      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
         $row.find(".row-action-tool").hide();
       }
     });
