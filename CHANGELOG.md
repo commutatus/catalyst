@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Add touch support for row actions in table and clean up styles. (#1035)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-20
+
+---
+
+
 ## v5.6.55 (2025-11-19)
 
 
