@@ -88,6 +88,10 @@
           font-size: 12px;
           min-width: 120px;
           max-width: 240px;
+          @media screen and (max-width: 991px) {
+            min-width: 120px;
+            max-width: 144px;
+          }
         }
         th:nth-child(1) {
           position: sticky;
@@ -112,12 +116,28 @@
           font-size: $t4-text;
           min-width: 120px;
           max-width: 240px;
+          @media screen and (max-width: 991px) {
+            min-width: 120px;
+            max-width: 144px;
+          }
         }
         td:nth-child(1) {
           position: sticky;
           left: 0;
           z-index: 2;
           background-color: $white;
+        }
+        // Note: Without padding, the <a> tag is very hard to click—we have to click exactly on the text.
+        // Now, we have removed the outer padding and added padding of 8px to make it easier to click.
+        td:has(a):not(.row-action-cell) {
+          padding: 0;
+          a {
+            display: block;
+            padding: 8px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+          }
         }
       }
 
@@ -135,12 +155,19 @@
         padding: 2px 4px;
         z-index: 2;
         background: transparent;
+        @media screen and (max-width: 991px) {
+          background-color: rgba(255, 255, 255, 0.7);
+          right: -8px;
+        }
         &.dropdown-open {
           z-index: 6;
         }
         .row-action-tool {
           display: none;
           position: relative;
+          @media screen and (max-width: 991px) {
+            display: block !important;
+          }
         }
       }
     }
@@ -294,9 +321,6 @@
   [data-section="action-icon-header"] {
     min-width: 48px;
     max-width: 48px;
-  }
-  [data-action-title-pad="2"] {
-    padding-left: 53px !important;
   }
   [data-action-title-pad="3"] {
     padding-left: 101px !important;
