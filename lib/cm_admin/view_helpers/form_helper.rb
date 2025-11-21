@@ -260,6 +260,16 @@ module CmAdmin
         form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
+      def is_nested_field_presence_validated?(assoc_name, field)
+        reflection = @ar_object.class.reflect_on_association(assoc_name)
+        return field.is_required unless reflection&.klass
+
+        validators = reflection.klass._validators[field.field_name] || []
+        has_presence_validator = validators.map(&:kind).include?(:presence)
+
+        has_presence_validator || field.is_required
+      end
+
       def find_model_name(form_obj, field)
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
