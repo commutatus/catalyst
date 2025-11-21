@@ -1,0 +1,49 @@
+/ Not Found (404) and (410) Page Template
+/ .error-page-template
+/   .error-page-template__left
+/     h6.error-code
+/       | Error 404
+/     h1.error-title
+/       | Page Not Found
+/     .error-description
+/       p The page you’re looking for doesn’t exist or may have been moved.
+/       p If the issue persists, please contact support.
+/     .error-actions-container
+/       = link_to 'Go to dashboard', root_path, class: 'btn-cta'
+/   .error-page-template__right
+/     = image_tag 'error-gif/error-pages-404-410.gif', alt: 'Error 404/410', class: 'image-404-410'
+
+/ Authentication & Authorization (401, 403) Page Template
+/ .error-page-template
+/   .error-page-template__left
+/     h6.error-code
+/       | Error 401
+/     h1.error-title
+/       | Access Denied
+/     .error-description
+/       p You don’t have permission to view this page.
+/       p 
+/         | You’re currently logged in as 
+/         b
+/           | mkv@commutatus.com
+/         |  — are you sure this is the right account?
+/     .error-actions-container
+/       = link_to 'Logout', root_path, class: 'btn-cta'
+/       = link_to 'Go to dashboard', root_path, class: 'btn-primary'
+/   .error-page-template__right
+/     = image_tag 'error-gif/authentication-authorization-errors.gif', alt: 'Error 401/403', class: 'image-401-403'
+
+/ Temporary Unavailability (503, 504) Page Template
+.error-page-template
+  .error-page-template__left
+    h6.error-code
+      | Error 503
+    h1.error-title
+      | Temporary Server Issue
+    .error-description
+      p Sorry, the server is at capacity right now. Please try again in a few minutes.
+      p If the issue continues, please contact support.
+    .error-actions-container
+      = link_to 'Try Again', root_path, class: 'btn-cta'
+  .error-page-template__right
+    = image_tag 'error-gif/temporary-unavailability-error.gif', alt: 'Error 503/504', class: 'image-503-504'
