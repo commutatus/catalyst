@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.58 (2025-11-21)
+
+
 ### feat: Add required field indicator to nested table form headers (#1042)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-21
 
 ---
-
 
 ## v5.6.57 (2025-11-21)
 
