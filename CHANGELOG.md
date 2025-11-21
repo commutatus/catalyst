@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Implement drag and drop functionality for single file uploads (#1040)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-21
+
+---
+
+
 ## v5.6.60 (2025-11-21)
 
 
