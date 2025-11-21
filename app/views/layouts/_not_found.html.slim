@@ -1,0 +1,13 @@
+.error-page-template
+  .error-page-template__left
+    h1.error-page-template__title
+      | We could not find that page
+    p.error-page-template__message
+      | The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+    .error-page-template__actions
+      = link_to 'Back to dashboard', root_path, class: 'btn btn-dark'
+      = link_to 'Contact support', "mailto:#{Rails.configuration.x.project_settings.support_email}", class: 'btn btn-outline-secondary ms-2' if Rails.configuration.x.project_settings.support_email.present?
+  .error-page-template__right
+    = image_tag '/images/error-pages-404-410.gif', alt: '404'
+   
+  

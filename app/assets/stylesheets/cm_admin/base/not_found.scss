@@ -1,0 +1,11 @@
+.error-page-template {
+  height: 100dvh;
+  &__body {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  &__status {
+    font-size: 100px;
+    font-weight: 600;
+  }
+}
