@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.57 (2025-11-21)
+
+
 ### feature: Add alert rendering support to custom action modal form (#1041)
 
 <!-- Categorize the changes made in this PR -->
@@ -10,7 +13,6 @@
 **Merged:** 2025-11-21
 
 ---
-
 
 ## v5.6.56 (2025-11-20)
 
