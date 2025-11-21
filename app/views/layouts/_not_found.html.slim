@@ -8,6 +8,7 @@
       = link_to 'Back to dashboard', root_path, class: 'btn btn-dark'
       = link_to 'Contact support', "mailto:#{Rails.configuration.x.project_settings.support_email}", class: 'btn btn-outline-secondary ms-2' if Rails.configuration.x.project_settings.support_email.present?
   .error-page-template__right
-    = image_tag '/images/error-pages-404-410.gif', alt: '404'
+    = image_tag 'errors/error-pages-404-410.gif', alt: '404'
+
    
   
