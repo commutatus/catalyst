@@ -52,8 +52,8 @@ module CmAdmin
         set_form_with_sections(resource, entities, url, method)
       end
 
-      def split_form_into_section(resource, form_obj, entities)
-        content_tag :div, class: 'form-section-container' do
+      def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
+        content_tag :div, class: "form-section-container #{is_modal_form ? 'cm-modal-form' : ''}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)

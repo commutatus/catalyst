@@ -6,7 +6,7 @@
   @return map-get($font-weight, $weight);
 }
 
-.form-page {
+.form-page, .modal-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -48,6 +48,12 @@
         width: 100% !important;
       }
     }
+  }
+
+  // Padding is removed inside the modal
+  .cm-modal-form {
+    padding: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   .form-submit-button-container {
