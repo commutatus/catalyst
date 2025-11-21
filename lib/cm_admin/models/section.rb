@@ -15,7 +15,7 @@ module CmAdmin
         @rows = []
         @nested_table_fields = []
         @col_size = col_size
-        @section_name = section_name
+        @section_name = section_name.presence
         @current_action = current_action
         @cm_model = cm_model
         @html_attrs = html_attrs || {}
