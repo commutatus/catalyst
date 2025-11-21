@@ -54,12 +54,17 @@
             - if nested_table_field.show_serial_numbers.call(f.object)
               th data-behaviour="action-icons" Sl No.
             - nested_table_field.fields.each_with_index do |field, index|
+              - is_required = nested_field_presence_validated?(assoc_name, field)
               - if index.zero?
                 th data-field-type="#{field.input_type}" *field.header_html_attrs data-action-title-pad="#{colspan_count}"
-                  = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
+                  - header_label = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize
+                  span class=("required-label" if is_required)
+                    = header_label
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
-                  = I18n.t(field.label.to_s, default: field.label.to_s)
+                  - header_label = I18n.t(field.label.presence, default: field.label.to_s)
+                  span class=("required-label" if is_required)
+                    = header_label
         tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
