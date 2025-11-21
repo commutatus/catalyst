@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Add scrollable behavior to custom action modal dialogs (#1044)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
+
 ## v5.6.58 (2025-11-21)
 
 
