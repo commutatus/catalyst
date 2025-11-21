@@ -260,7 +260,7 @@ module CmAdmin
         form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
-      def is_nested_field_presence_validated?(assoc_name, field)
+      def nested_field_presence_validated?(assoc_name, field)
         reflection = @ar_object.class.reflect_on_association(assoc_name)
         return field.is_required unless reflection&.klass
 
