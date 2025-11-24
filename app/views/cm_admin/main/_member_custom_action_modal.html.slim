@@ -5,7 +5,7 @@
   - if custom_actions_modals.any?
     - custom_actions_modals.each do |custom_action|
       .modal.fade id="#{custom_action.name.classify}Modal-#{ar_object.id.to_s}" aria-hidden='true' aria-labelledby="#{custom_action.name.classify}ModalLabel" tabindex='1'
-        .modal-dialog*html_attrs
+        .modal-dialog.modal-dialog-scrollable*html_attrs
           .modal-content
             .modal-header
               h5.modal-title id="#{custom_action.name.classify}ModalLabel" = custom_action_title(custom_action)

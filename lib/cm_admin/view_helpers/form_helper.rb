@@ -52,8 +52,8 @@ module CmAdmin
         set_form_with_sections(resource, entities, url, method)
       end
 
-      def split_form_into_section(resource, form_obj, entities)
-        content_tag :div, class: 'form-section-container' do
+      def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
+        content_tag :div, class: "form-section-container #{is_modal_form ? 'cm-modal-form' : ''}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
@@ -258,6 +258,16 @@ module CmAdmin
           association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
         end
         form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
+      end
+
+      def nested_field_presence_validated?(assoc_name, field)
+        reflection = @ar_object.class.reflect_on_association(assoc_name)
+        return field.is_required unless reflection&.klass
+
+        validators = reflection.klass._validators[field.field_name] || []
+        has_presence_validator = validators.map(&:kind).include?(:presence)
+
+        has_presence_validator || field.is_required
       end
 
       def find_model_name(form_obj, field)
