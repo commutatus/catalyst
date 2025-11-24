@@ -1,6 +1,30 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.61 (2025-11-21)
+
+
+### feat: Implement drag and drop functionality for single file uploads (#1040)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.60 (2025-11-21)
+
+
+### fix: Add scrollable behavior to custom action modal dialogs (#1044)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
 ## v5.6.58 (2025-11-21)
 
 
