@@ -8,14 +8,14 @@ module CmAdmin
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
-                    :partial
+                    :partial, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block)
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, dynamic_fields, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
         @col_size = col_size
-        @section_name = section_name
+        @section_name = section_name.presence
         @current_action = current_action
         @cm_model = cm_model
         @html_attrs = html_attrs || {}
@@ -24,6 +24,7 @@ module CmAdmin
         @nested_sections = []
         @parent_section = nil
         @partial = partial || nil
+        @dynamic_fields = dynamic_fields.presence
         instance_eval(&block)
       end
 
