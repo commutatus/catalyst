@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.63 (2025-11-25)
+
+
 ### fix:PRO-13134:Make partial and dynamic_fields parameters optional with nil defaults in Section initializer (#1048)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-25
 
 ---
-
 
 ## v5.6.62 (2025-11-25)
 
