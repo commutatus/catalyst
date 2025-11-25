@@ -37,7 +37,7 @@ module CmAdmin
 
       def validate_arguments
         raise ArgumentError,
-                "Invalid grid_column_count value #{grid_template_column_count} for #{field_name}" if (4..7).exclude?(grid_template_column_count)
+                "Invalid grid_column_count value #{grid_template_column_count} for #{field_name}" if (1..12).exclude?(grid_template_column_count)
         raise ArgumentError,
                 "Invalid view_type value #{default_view_type} for #{field_name}" if ([:table, :grid].exclude?(default_view_type))
       end
