@@ -10,7 +10,7 @@ module CmAdmin
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
                     :partial, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, dynamic_fields, &block)
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []

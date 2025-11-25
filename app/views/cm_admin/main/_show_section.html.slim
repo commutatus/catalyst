@@ -1,7 +1,9 @@
 - if section.display_if.call(@ar_object)
   div class="#{section.col_size ? 'col-' + section.col_size.to_s : 'col'}"
     .section
-      p.section-heading = I18n.t(section.section_name, default: section.section_name)
+      - if section.section_name.present?
+        - translated_section_name = I18n.t(section.section_name, default: section.section_name)
+        p.section-heading = translated_section_name
       .card
         .card-body
           - if section.partial.present?

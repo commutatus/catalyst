@@ -82,8 +82,10 @@ module CmAdmin
         content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
-          translated_section_name = I18n.t(section.section_name, default: section.section_name)
-          concat content_tag(:p, translated_section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
+          if section.section_name.present?
+            translated_section_name = I18n.t(section.section_name, default: section.section_name)
+            concat content_tag(:p, translated_section_name, class: 'form-title') unless section.parent_section.present?
+          end
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
