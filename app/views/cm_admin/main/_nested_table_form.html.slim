@@ -35,7 +35,7 @@
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
                   = I18n.t(field.label.to_s, default: field.label.to_s)
-        tbody class="grid-template-column-#{nested_table_field.grid_template_column_count} insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
+        tbody class="grid-template-column-#{nested_table_field.grid_column_count} insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
               = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field, table_name: table_name }
