@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Add dynamic fields to sections (#1037)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-25
+
+---
+
+
 ## v5.6.61 (2025-11-21)
 
 
