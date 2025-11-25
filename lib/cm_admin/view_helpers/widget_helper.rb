@@ -6,7 +6,7 @@ module CmAdmin
       def render_chart(ar_object, field_name, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart mb-4") do
           data_source = evaluate_data_source(ar_object, field_name)
-          
+
           # Handle error strings or invalid data
           if data_source.is_a?(String)
             concat(content_tag(:div, data_source, class: "alert alert-warning"))
@@ -15,7 +15,7 @@ module CmAdmin
           else
             # Apply universal chart defaults
             chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
-            
+
             case chart_type
             when :line, :line_chart
               concat(line_chart(data_source, chart_attrs))
@@ -50,28 +50,84 @@ module CmAdmin
       end
 
       def render_table(ar_object, table_widget)
-        # Get the filtered records from dashboard
-        if ar_object.is_a?(ActiveRecord::Relation)
-          table_records = ar_object
+        # Get the associated model for the table
+        table_model = table_widget.associated_model_name.constantize
+
+        # Check if a custom data source method is specified
+        if table_widget.data_source_method.present?
+          # Use the custom data source method (e.g., for grouped/aggregated data)
+          method_name = table_widget.data_source_method
+
+          # Prepare filter parameters
+          filter_params = {}
+          if params[:customer_id].present?
+            customer_ids = params[:customer_id].is_a?(Array) ? params[:customer_id] : [params[:customer_id]]
+            filter_params[:customer_ids] = customer_ids
+          end
+
+          # Call the custom data source method with filter parameters
+          table_records = if table_model.respond_to?(method_name)
+                            table_model.send(method_name, **filter_params)
+                          else
+                            table_model.all
+                          end
         else
-          # Fallback to all records if not filtered
-          table_model = table_widget.associated_model_name.constantize
+          # Standard approach: start with all records of the associated model
           table_records = table_model.all
+
+          # Apply default scopes if specified
+          if table_widget.default_scopes.present?
+            table_widget.default_scopes.each do |scope_name|
+              table_records = table_records.send(scope_name) if table_model.respond_to?(scope_name)
+            end
+          end
+
+          # Apply dashboard filters to the associated model if customer_id filter is present
+          if params[:customer_id].present? && table_model.column_names.include?('customer_id')
+            customer_ids = params[:customer_id].is_a?(Array) ? params[:customer_id] : [params[:customer_id]]
+            table_records = table_records.where(customer_id: customer_ids)
+          end
         end
 
-        # Apply eager loading if specified
-        table_records = table_records.includes(table_widget.eager_load) if table_widget.eager_load.present?
-        
-        # Apply sorting if params present
-        if params[:sort_column].present?
-          sort_column = params[:sort_column]
-          sort_direction = params[:sort_direction] || 'asc'
-          table_records = table_records.order("#{sort_column} #{sort_direction}")
+        # Apply eager loading if specified (skip for grouped queries and arrays)
+        if table_records.is_a?(ActiveRecord::Relation) && !table_records.group_values.present? && table_widget.eager_load.present?
+          table_records = table_records.includes(table_widget.eager_load)
         end
 
-        # Paginate
-        pagy, paginated_records = pagy(table_records, items: table_widget.per_page)
-        
+        # Apply sorting (skip for grouped queries as they already have ORDER BY)
+        unless table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
+          sort_column = params[:sort_column] || table_widget.default_sort_column
+          sort_direction = params[:sort_direction] || table_widget.default_sort_direction || 'desc'
+
+          if sort_column.present?
+            table_model = table_widget.associated_model_name.constantize
+            table_name = table_model.table_name
+            if table_model.column_names.include?(sort_column.to_s)
+              table_records = table_records.order("#{table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+            end
+          end
+        end
+
+        # Paginate - handle arrays and grouped queries differently
+        if table_records.is_a?(Array)
+          # Already an array (e.g., from custom data_source_method)
+          page = (params[:page] || 1).to_i
+          # Handle pagination overflow - reset to page 1 if requested page is out of range
+          total_pages = (table_records.size.to_f / table_widget.per_page).ceil
+          page = 1 if page > total_pages && total_pages > 0
+          pagy = Pagy.new(count: table_records.size, page: page, items: table_widget.per_page, overflow: :empty_page)
+          paginated_records = table_records[pagy.offset, pagy.items] || []
+        elsif table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
+          # For grouped queries, we need to load all records and paginate manually
+          all_records = table_records.to_a
+          page = (params[:page] || 1).to_i
+          pagy = Pagy.new(count: all_records.size, page: page, items: table_widget.per_page)
+          paginated_records = all_records[pagy.offset, pagy.items] || []
+        else
+          # Standard ActiveRecord relation
+          pagy, paginated_records = pagy(table_records, items: table_widget.per_page)
+        end
+
         # Render the table partial directly
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
@@ -85,7 +141,7 @@ module CmAdmin
       # Apply universal chart defaults for all charts
       def apply_universal_chart_defaults(chart_type, chart_attrs)
         chart_attrs ||= {}
-        
+
         case chart_type
         when :stacked_bar, :stacked_bar_chart
           # Universal defaults for stacked bar charts
@@ -131,7 +187,7 @@ module CmAdmin
           }
           chart_attrs = default_options.deep_merge(chart_attrs)
         end
-        
+
         chart_attrs
       end
 
