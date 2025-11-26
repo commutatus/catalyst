@@ -3,6 +3,7 @@
 .drawer-container data-behaviour="cm-drawer-container"
 .cm-index-page.cm-page-container
   .sticky-container.page-top-bar
+    / TODO: Remove Navbar when using dashboard view
     == render 'cm_admin/main/top_navbar'
     - if (@model.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
       .cm-index-page__filters
@@ -13,6 +14,7 @@
               i.fa-regular.fa-file-export.me-1
               | Export
   .cm-index-page__table-container
+    / TODO: Remove table container when using dashboard view
     - if @action.partial
       == render @action.partial
     - elsif params[:view_type] == 'kanban' || @current_action.view_type == :kanban
