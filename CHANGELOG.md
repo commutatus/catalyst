@@ -1,6 +1,18 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.64 (2025-11-25)
+
+
+### Nested form - Grid column and display type management (#1039)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-25
+
+---
+
 ## v5.6.63 (2025-11-25)
 
 
