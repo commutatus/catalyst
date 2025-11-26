@@ -61,6 +61,7 @@ module CmAdmin
             concat hidden_field_tag 'child_records', @current_action.child_records
             concat hidden_field_tag 'action_name', @current_action.name
             concat hidden_field_tag 'filters', params[:filters].to_json
+            concat hidden_field_tag 'url', request.url
             concat checkbox_row(klass, action_name)
           end)
         end
@@ -122,6 +123,32 @@ module CmAdmin
 
     def title_name_with_env
       "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
+    end
+
+    def cm_auth_layout_class
+      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
+      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
+                          PLATFORM_SETTINGS['login-image'].call
+                        else
+                          PLATFORM_SETTINGS['login-image']
+                        end
+      classes = auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
+      classes += ' no-image' if auth_layout == 'background_image' && login_image_url.blank?
+      classes
+    end
+
+    def cm_auth_style_for(required_layout)
+      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
+      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
+                          PLATFORM_SETTINGS['login-image'].call
+                        else
+                          PLATFORM_SETTINGS['login-image']
+                        end
+
+      return unless auth_layout == required_layout
+      return unless login_image_url.present?
+
+      "background-image: url(#{login_image_url});"
     end
   end
 end

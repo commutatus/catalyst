@@ -116,6 +116,9 @@ var getFilteredData = function (
       }
     },
     success: function (data) {
+      if ($("#view_type").val() == "kanban") {
+        delete queryString["page"];
+      }
       var queryParam = jQuery.param(queryString);
       window.history.pushState("", "", url + "?" + queryParam);
       if ($("#view_type").val() == "kanban") {
@@ -126,6 +129,63 @@ var getFilteredData = function (
         $.each(data.table.column_count, function (key, value) {
           $("." + key + " .counter").html(value);
         });
+        $(".kanban-container").attr("data-fetched-all-records", false);
+        $(".kanban-container").attr("data-page", 1);
+
+        var params = getParamsAsObject(window.location.search);
+        var sortColumn = params.sort_column;
+        var sortDirection = params.sort_direction;
+        var sortButton = $('[data-behaviour="sort-button-toggle"]');
+        var iconSpan = sortButton.find('[data-behaviour="sort-column-icon"]');
+        var select = $('[data-behaviour="sort-column"]');
+        var displayName = "Sort";
+
+        if (sortColumn && select.length) {
+          var selectedOption = select.find(
+            'option[value="' + sortColumn + '"]'
+          );
+          displayName = selectedOption.data("displayName") || displayName;
+        }
+
+        if (sortButton.length) {
+          if (sortColumn) {
+            if (iconSpan.length) {
+              const iconClassMap = {
+                asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
+                desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
+                none: "fa-solid fa-arrow-down-arrow-up",
+              };
+              const removeClasses = Object.values(iconClassMap).join(" ");
+              if (sortDirection === "asc" || sortDirection === "desc") {
+                iconSpan
+                  .find("svg")
+                  .removeClass(removeClasses)
+                  .addClass(iconClassMap[sortDirection]);
+              }
+            }
+            sortButton
+              .contents()
+              .filter(function () {
+                return this.nodeType === 3;
+              })
+              .remove();
+            sortButton.append(document.createTextNode(displayName));
+          } else {
+            if (iconSpan.length) {
+              iconSpan
+                .find("svg")
+                .removeClass(`${iconClassMap["asc"]} ${iconClassMap["desc"]}`)
+                .addClass(conClassMap["none"]);
+            }
+            sortButton
+              .contents()
+              .filter(function () {
+                return this.nodeType === 3;
+              })
+              .remove();
+            sortButton.append(document.createTextNode("Sort"));
+          }
+        }
       } else {
         $(".cm-index-page__table-container").html(data);
       }
@@ -160,20 +220,36 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
   var filterType = $(this).data("filter-type");
   var filterColumn = $(this).data("db-column");
   var filterValue;
+  var displayValue;
 
   if (filterType == "range") {
     var rangeContainer = $(this).closest(".range-container");
     var rangeInputs = rangeContainer.find('input[type="number"]');
     filterValue = $(rangeInputs[0]).val() + " to " + $(rangeInputs[1]).val();
+    displayValue = filterValue;
+  } else if (filterType == "date") {
+    var dateValue = $(this).val();
+    displayValue = dateValue;
+    if (dateValue) {
+      var dates = dateValue.split(' to ');
+      var formattedDates = dates.map(function(dateStr) {
+        var date = new Date(dateStr);
+        return !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : dateStr;
+      });
+      displayValue = formattedDates.join(' to ');
+    }
+    var hiddenInput = $(this).siblings('input[type="hidden"]');
+    filterValue = hiddenInput.val() || dateValue;
   } else {
     filterValue = $(this).val();
+    displayValue = filterValue;
   }
 
   var filterChipContainer = $(this)
     .closest(".position-relative")
     .find(".filter-chip");
 
-  filterChipContainer.find("span:not(.filter-name)").text(filterValue);
+  filterChipContainer.find("span:not(.filter-name)").text(displayValue);
 
   var removeIcon = filterChipContainer.find(".filter-chip-remove");
   filterValue
@@ -296,7 +372,7 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
 
 // Remove all the applied filters and reload the page
 $(document).on("click", ".clear-btn", function (e) {
-  window.location.href = window.location.href.split("?")[0];
+  window.location.href = window.location.pathname + "?clear_filters=true";
 });
 
 var unhideClearFilterBtn = function (filterValue) {

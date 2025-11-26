@@ -3,12 +3,12 @@ module CmAdmin
     module FieldDisplayHelper
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
-        danger: 'fa fa-triangle-exclamation',
+        danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
 
       def show_field(ar_object, field)
-        return create_alert(field, ar_object) if field.is_a?(CmAdmin::Models::Alert)
+        return create_alerts([field], ar_object) if field.is_a?(CmAdmin::Models::Alert)
         return unless field.display_if.call(ar_object)
 
         content_tag(:div, class: 'card-info') do
@@ -34,10 +34,10 @@ module CmAdmin
         end.join.html_safe
       end
 
-      def create_alerts(alerts, ar_object)
-        alerts.map do |alert|
-          create_alert(alert, ar_object)
-        end.join.html_safe
+      def create_alerts(alerts, ar_object, alert_class: nil)
+        content_tag(:div, class: "cm-alert #{alert_class}") do
+          safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
+        end
       end
 
       def create_alert(alert, ar_object)
@@ -60,7 +60,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-          p = field_label
+          I18n.t(field_label, default: field_label)
         end
       end
 
@@ -81,7 +81,8 @@ module CmAdmin
         when :decimal
           ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
         when :string
-          ar_object.send(field.field_name).to_s
+          value = ar_object.send(field.field_name).presence
+          I18n.t(value, default: value)
         when :datetime
           field_value = ar_object.send(field.field_name)
           return unless field_value.present?
@@ -98,7 +99,8 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :text
-          ar_object.send(field.field_name)
+          value = ar_object.send(field.field_name).presence
+          I18n.t(value, default: value)
         when :rich_text
           sanitize ar_object.send(field.field_name).to_s
         when :money
@@ -113,7 +115,7 @@ module CmAdmin
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
           content_tag :a, href: link, target: '_blank' do
-            link_text.presence || link
+            link_text&.html_safe.presence || link
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
@@ -128,9 +130,9 @@ module CmAdmin
           return unless color.present?
 
           content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
-            concat (content_tag :div, '', class: 'color-shade-box' do
+            concat content_tag(:div, '', class: 'color-shade-box') do
               content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
-            end)
+            end
             concat content_tag(:span, " #{color}")
           end
         when :attachment
@@ -152,52 +154,58 @@ module CmAdmin
                 end.join("\n").html_safe
               end
             else
-              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50)
+              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
+                                                                                                                  width: field.width)
             end
           end
         when :association
-          if field.association_type.to_s == 'polymorphic'
-            association_name = ar_object.send(field.association_name).class.to_s.underscore
-            field_name = find_field_name(field, association_name)
-            link_to ar_object.send(field.association_name).send(field_name), 
-cm_admin.send("cm_show_#{association_name}_path", ar_object.send(field.association_name)), target: '_blank'
-          elsif %w[belongs_to has_one].include? field.association_type.to_s
-            if ar_object.send(field.association_name)
-              link_to ar_object.send(field.association_name).send(field.field_name), 
-cm_admin.send("cm_show_#{field.association_name}_path", ar_object.send(field.association_name)), target: '_blank'
-            end
-          end
+          associated_record = ar_object.send(field.association_name)
+          return unless associated_record.present?
+
+          association_name = associated_record.class.to_s.underscore
+
+          field_name = if field.association_type.to_s == 'polymorphic'
+                         find_field_name(field, association_name)
+                       else
+                         field.field_name
+                       end
+
+          link_to(associated_record.send(field_name),
+                  cm_admin.send("cm_show_#{association_name}_path", associated_record),
+                  target: '_blank')
         end
       end
 
       def attachment_with_preview(attachment, field, custom_class = nil)
         content_tag :a, href: attachment.url, target: '_blank' do
           if attachment.content_type.include?('image')
-            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height, width: field.width, 
-class: "rounded #{custom_class}")
+            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height,
+                                                                                       width: field.width,
+                                                                                       class: "rounded #{custom_class}")
           else
-            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: 50, width: 50, 
-class: "rounded #{custom_class}")
+            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
+                                                                                                                width: field.width,
+                                                                                                                class: "rounded #{custom_class}")
           end
         end
       end
 
       def show_attachment_value(ar_object, field)
         return unless ar_object.send(field.field_name).attached?
-          if has_one_image_attached?(ar_object, field)
-            content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
-              ar_object.send(field.field_name).filename.to_s
-            end
-          elsif has_many_image_attached?(ar_object, field)
-            ar_object.send(field.field_name).map do |asset|
-              content_tag(:div) do
-                content_tag :a, href: asset.url, target: '_blank' do
-                  asset.filename.to_s
-                end
-              end
-            end.join("\n").html_safe
+
+        if has_one_image_attached?(ar_object, field)
+          content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
+            ar_object.send(field.field_name).filename.to_s
           end
-        
+        elsif has_many_image_attached?(ar_object, field)
+          ar_object.send(field.field_name).map do |asset|
+            content_tag(:div) do
+              content_tag :a, href: asset.url, target: '_blank' do
+                asset.filename.to_s
+              end
+            end
+          end.join("\n").html_safe
+        end
       end
 
       def find_field_name(field, association_name)

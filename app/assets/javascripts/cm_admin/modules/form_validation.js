@@ -2,6 +2,20 @@ let hasUnsavedChanges = false;
 
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   e.preventDefault();
+  const commitAction = $(this).data("commit-action");
+  const form = $(this).closest("form");
+  
+  if (form.length && commitAction) {
+    // Set the hidden field value
+    const commitActionField = form.find("#commit_action_field");
+    if (commitActionField.length) {
+      commitActionField.val(commitAction);
+      $('.dropdown-toggle-split').addClass('visually-hidden');
+    } else {
+      // If hidden field doesn't exist, create it
+      form.append(`<input type="hidden" name="commit_action" value="${commitAction}" />`);
+    }
+  }
   var submit = [];
   var form_class = $(this).data("form-class");
   $(
@@ -54,11 +68,69 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   });
   if (submit.length === 0) {
-    $("." + form_class).submit();
-    hasUnsavedChanges = false;
-    if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
-    $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+    const commitAction = $(this).data("commit-action");    
+    if (commitAction === 'save_and_continue') {
+      e.preventDefault();      
+      $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
+      $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+      $('.dropdown-toggle-split').addClass('visually-hidden');
+      
+      // Check if form has file uploads and use FormData if needed
+      const isMultipart = form.attr("enctype") === "multipart/form-data";
+      const ajaxOptions = {
+        url: form.attr('action') + '.json',
+        method: form.attr('method'),
+        success: function(response) {
+          $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+          $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+          $('.dropdown-toggle-split').removeClass("visually-hidden");
+          const successMessage = response.message || "Form was successfully saved";
+          toastMessage(successMessage, 'success');          
+          if (response.data) {
+            Object.keys(response.data).forEach(key => {
+              const field = form.find(`[name="${key}"]`);
+              if (field.length) {
+                field.val(response.data[key]);
+              }
+            });
+          }
+          
+          hasUnsavedChanges = false;
+        },
+        error: function(error) {
+          $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+          $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+          $('.dropdown-toggle-split').removeClass("visually-hidden");
+          const errorMessage = error.responseJSON?.message || "Error saving form";
+          toastMessage(errorMessage, 'error');
+        }
+      };
+      
+      if (isMultipart) {
+        ajaxOptions.data = new FormData(form[0]);
+        ajaxOptions.contentType = false;
+        ajaxOptions.processData = false;
+      } else {
+        ajaxOptions.data = form.serialize();
+      }
+      
+      $.ajax(ajaxOptions);
+      $('.dropdown-toggle.dropdown-toggle-split.show').removeClass("show");
+      $('.dropdown-menu.table-action-dropdown.show').removeClass("show");
+    } else {
+      $("." + form_class).submit();
+      hasUnsavedChanges = false;
+      var dropdownElement = document.querySelector('[data-bs-toggle="dropdown"]');
+      var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
+      if (dropdown) {
+        dropdown.hide();
+      }
+      if ($('.' + form_class).attr('data-is-drawer-form') === "true") return;
+      $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
       return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
+    }
+  } else {
+    $('.dropdown-toggle-split').removeClass('visually-hidden');
   }
 });
 

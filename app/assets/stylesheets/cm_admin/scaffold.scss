@@ -1,7 +1,7 @@
 @import "helpers/index.scss";
 
 .nested-field-wrapper {
-  max-width: max-content;
+  max-width: 100%;
   @media screen and (max-width: 1024px) {
     width: 100%;
     overflow-y: auto;
@@ -18,8 +18,23 @@
   }
 }
 
+.card-clone {
+  margin-left: 8px;  
+}
+
 .ink-light-clr {
   color: $ink-lighter-clr;
+}
+
+// Responsive adjustments
+@media screen and (max-width: 1024px) {
+  .table-view-wrapper {
+    overflow-x: auto;
+    
+    .nested-form-table {
+      min-width: 600px;
+    }
+  }
 }
 
   // manage-columns-modal
@@ -96,5 +111,17 @@
           display: none;
         }
       }
+      .no-hover .dragger-bar {
+        background: none !important;
+        pointer-events: none !important;
+      }
     }
   }
+
+.toast-link {
+  color: $white !important;
+  text-decoration: underline !important;
+  &:hover {
+    text-decoration: underline !important;
+  }
+}

@@ -7,14 +7,15 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs, :partial
+                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
+                    :partial, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial, &block) 
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
         @col_size = col_size
-        @section_name = section_name
+        @section_name = section_name.presence
         @current_action = current_action
         @cm_model = cm_model
         @html_attrs = html_attrs || {}
@@ -23,6 +24,7 @@ module CmAdmin
         @nested_sections = []
         @parent_section = nil
         @partial = partial || nil
+        @dynamic_fields = dynamic_fields.presence
         instance_eval(&block)
       end
 
@@ -47,22 +49,7 @@ module CmAdmin
       end
 
       def nested_form_field(field_name, options = {}, &block)
-        # @current_action.is_nested_field = true
-        # @current_action.nested_table_name = field_name
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
-        if nested_field.show_serial_numbers.call(@model)
-          nested_field.fields << CmAdmin::Models::FormField.new(
-            'cm_serial_no',
-            '',
-            {
-              input_type: 'custom_string',
-              disabled: ->(_obj) { true },
-              label: 'Sl No.',
-              placeholder: 'Sl No.',
-              header_html_attrs: { 'data-cm-header': 'cm_serial_no' },
-            }
-          )
-        end
         if nested_field.parent_field
           @current_nested_field.associated_fields << nested_field
         else

@@ -6,7 +6,7 @@
   @return map-get($font-weight, $weight);
 }
 
-.form-page {
+.form-page, .modal-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -21,12 +21,15 @@
     .nested-form-title {
       color: $nested-form-section-color;
       margin-bottom: 16px;
+      font-size: $t6-text;
+      font-weight: 600;
     }
     &__inner {
       @extend .card, .p-4;
       background-color: var(--bs-gray-100);
       &.nested_section {
         padding: 1rem !important;
+        background-color: $nested-section-color;
       }
       @media screen and (max-width: 991px) {
         .row > [class^="col"] {
@@ -39,12 +42,18 @@
 
   .form-section-container {
     @extend .p-4;
-    margin-bottom: 40px;
+    margin-bottom: 64px;
     @media screen and (max-width: 991px) {
       .row > [class^="col"] {
         width: 100% !important;
       }
     }
+  }
+
+  // Padding is removed inside the modal
+  .cm-modal-form {
+    padding: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   .form-submit-button-container {
@@ -79,6 +88,40 @@
   font-size: $t4-text;
 }
 
+//file upload style
+.cm-file-upload-label {
+  display: inline-flex !important;
+  @include flex($justify: center, $align: center, $wrap: wrap);
+  color: $input-placeholder-color;
+  font-size: $t4-text;
+  margin: 0 !important;
+  padding: 6px 12px;
+  gap: 4px;
+  border: 1px dashed $input-border-color;
+  border-radius: $radius-6;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: $white;
+  width: 100%;
+  &:hover {
+    background-color: $form-file-button-hover-bg;
+  }
+  &.drag-over {
+    background-color: $form-file-button-hover-bg;
+    border-color: $primary;
+    border-style: solid;
+  }
+  .upload-icon {
+    @extend .text-secondary;
+  }
+  &.disabled {
+    background-color: $input-disabled-bg;
+    border-color: $input-disabled-border-color;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+}
+
 //upload attachment style
 [data-section="image-preview"] {
   [data-section="destroy-attachment"] {
@@ -89,12 +132,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-radius: $radius-6;
     img {
       object-fit: contain;
     }
     .btn-link {
       width: 125px;
       justify-content: start !important;
+    }
+    .btn-ghost {
+      color: $red-regular-clr;
     }
   }
 }
@@ -117,9 +164,6 @@
     font-size: $t4-text;
     color: var(--bs-tertiary-color);
     margin: 0;
-  }
-  .card-delete {
-    visibility: hidden;
   }
 }
 
@@ -180,7 +224,7 @@
     }
 
     .bulk-action-icon {
-      width: 16px;
+      width: 14px;
       height: 16px;
       font-size: $t4-text;
       margin-bottom: 2px;

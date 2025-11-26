@@ -9,7 +9,7 @@ module Exportable
     filename = file_path&.split('/')&.last
     export_file.attach(io: File.open(file_path), filename:)
   rescue StandardError => e
-    failed!
+    mark_failed(e.message)
     raise e
   end
 

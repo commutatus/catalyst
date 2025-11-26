@@ -2,16 +2,19 @@ module CmAdmin::FileImport
   extend ActiveSupport::Concern
   included do
     cm_admin do
-      STATUS_TAG_COLOR = { in_progress: 'active-two', success: 'completed', failed: 'danger' }
+      STATUS_TAG_COLOR = { in_progress: 'active-two', success: 'completed', failed: 'danger', partial_success: 'active-three' }.freeze
       actions only: %i[index show history]
       set_icon 'fa fa-file-upload'
+      set_policy_scopes [
+        { display_name: 'User Only', scope_name: :only_current_user }
+      ]
       cm_index do
         page_title 'File Import'
         page_description 'Manage all file import progress here'
 
         filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
         filter :status, :single_select,
-               collection: %w[in_progress success failed],
+               collection: %w[in_progress success failed partial_success],
                placeholder: 'Status'
         filter :created_at, :date, placeholder: 'Created At'
 

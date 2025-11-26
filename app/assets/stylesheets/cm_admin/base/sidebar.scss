@@ -14,6 +14,9 @@
     z-index: 10;
     transition: left cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
   }
+  &__logo-header {
+    padding: 16px;
+  }
   &__toggle {
     position: absolute;
     top: 23px;
@@ -29,17 +32,6 @@
       display: none;
     }
   }
-  &__logo-header {
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    img {
-      width: 32px;
-      height: 32px;
-      object-fit: cover;
-    }
-  }
-
   &__quick-search {
     position: relative;
     padding: 12px;
@@ -61,6 +53,13 @@
       top: 14px;
       left: 24px;
       @include font($size: $t4-text, $color: $ink-lightest-clr);
+    }
+  }
+  &__logo {
+    img {
+      width: 100%;
+      height: 50px;
+      object-fit: contain;
     }
   }
 
@@ -86,6 +85,7 @@
         }
       }
       .menu-name {
+        width: 130px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -126,9 +126,11 @@
 
     .selected-item {
       color: $white;
+      @include white-rgba($opacity: 0.1);
     }
 
     .sidebar-dropdown-svg {
+      vertical-align: baseline;
       padding-left: 8px;
       height: 12px;
     }
@@ -199,6 +201,10 @@
       box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
       border-radius: $radius-4;
       animation: fadeIn 0.2s linear;
+      @media screen and (max-width: 768px) {
+        left: 4px;
+        bottom: 52px;
+      }
       .profile-info {
         display: grid;
         grid-template-columns: 1fr 32px;
@@ -206,6 +212,7 @@
         padding: 8px 16px;
         box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
         &__left {
+          word-break: break-all;
           .name-text {
             @include font($size: $t4-text, $color: $primary-text-clr);
             line-height: 22px;
@@ -215,6 +222,12 @@
             @include font($size: $t4-text, $color: $ink-lightest-clr);
             line-height: 22px;
             margin: 0;
+          }
+          .role-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: $t4-text;
           }
         }
         &__right {
@@ -252,7 +265,9 @@
           width: 100%;
           text-align: left;
           padding: 0;
-          display: block;
+          display: flex;
+          align-items: center;
+          gap: 8px;
           @include font($size: $t4-text, $color: $primary-text-clr);
           line-height: 22px;
           padding: 4px 16px;

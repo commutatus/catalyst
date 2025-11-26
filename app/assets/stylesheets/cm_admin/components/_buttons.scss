@@ -13,8 +13,19 @@
   --bs-btn-hover-color: var(--bs-white);
   --bs-btn-hover-bg: #{shade-color($primary, 10%)};
   @extend .btn, .btn-sm, .btn-icon-spacing;
+  &:active {
+    background-color: #{shade-color($primary, 10%)} !important;
+    border-color: var(--bs-primary) !important;
+    color: var(--bs-white) !important;
+  }
 }
 
+.cm-admin .btn-cta.show {
+  color: var(--bs-white);
+  background-color: #{shade-color($primary, 10%)};
+  border-color: var(--bs-primary);
+  @extend .btn, .btn-sm, .btn-icon-spacing;
+}
 .cm-admin .btn-primary {
   @extend .btn, .btn-outline-primary, .btn-sm, .btn-icon-spacing;
 }
@@ -25,6 +36,15 @@
 
 .cm-admin .btn-ghost {
   @extend .btn, .btn-light, .btn-sm, .btn-icon-spacing;
+}
+
+.cm-admin .btn-transparent {
+  @extend .btn;
+  background-color: transparent;
+  border-color: transparent;
+  &:active {
+    border-color: transparent !important;
+  }
 }
 
 .cm-admin .btn-danger {
@@ -38,6 +58,11 @@
 
 .cm-admin .btn-loading {
   @extend .btn, .btn-primary, .btn-sm, .btn-icon-spacing, .disabled;
+  &:disabled {
+    background-color: #{shade-color($primary, 10%)} !important;
+    border-color: var(--bs-primary) !important;
+    color: var(--bs-white) !important;
+  }
 }
 
 .cm-admin .btn-dark {

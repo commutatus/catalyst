@@ -7,18 +7,19 @@
           i.fa.fa-table
         a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
           i.fa.fa-table-cells
+    - elsif @current_action.kanban_attr.key?(:column_name).present?
+      .view-modes-group
+        .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
+          i.fa.fa-table
+        .btn.btn-ghost data-behaviour="kanban-view" class="#{params[:view_type] == 'kanban' ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == 'kanban' ? 'true' : 'false'}"
+          i.fa.fa-grid
+
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple
     - if @model.sort_columns.present?
       = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
 
-- if flash[:bulk_action_success].present?
-  .alert.alert-success.me-4 role="success"
-    = flash[:bulk_action_success].html_safe
-- if flash[:bulk_action_error].present?
-  .alert.alert-danger.me-4 role="alert"
-    = flash[:bulk_action_error].html_safe
-
+== render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
@@ -32,8 +33,9 @@
             input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
         - @selected_columns.each do |column|
           - if column.display_if.call(Current.user) && column.viewable
-            th data-field-type="#{column.field_type}" = column.header
-        th data-field-type='action-cell-th'
+            th data-field-type="#{column.field_type}" = I18n.t(column.header, default: column.header)
+        - if row_action_available?(@model, @ar_object)
+          th data-field-type='action-cell-th'
     tbody
       - @ar_object.data.each do |ar_object|
         tr.body-row
@@ -42,7 +44,7 @@
               input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
           - @selected_columns.each_with_index do |column, index|
             - if column.display_if.call(Current.user) && column.viewable
-              td.text-ellipsis data-field-type="#{column.field_type || 'string'}"
+              td data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                 - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
                   - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                   = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
@@ -53,10 +55,17 @@
                   - if column.field_type == :drawer
                     = render partial: column.drawer_partial, locals: { ar_object: ar_object }
           - if @model
-            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object }
+            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
   .pagination-bar
     .pagination-content
-      = select_tag 'per_page', options_for_select([10, 20, 50, 100], @cm_index_preference&.records_per_page || DEFAULT_PER_PAGE), class: 'per-page-dropdown', data: { behaviour: 'cm-per-page', ar_model_name: @model.name, route_name: @model.name.underscore.pluralize }
+      .dropdown.show
+        button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
+          = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
+          i.fa-solid.fa-angle-down
+        .dropdown-menu[aria-labelledby="dropdownMenuLink"]
+          - [10, 20, 50, 100].each do |per_page|
+            a.dropdown-item href="#" data-behaviour="cm-per-page" data-ar-model-name="#{@model.name}" data-route-name="#{@model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
+              = per_page
       p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
 

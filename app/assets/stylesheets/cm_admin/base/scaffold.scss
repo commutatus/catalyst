@@ -7,7 +7,8 @@ body {
   width: 100%;
   margin: 0px;
   padding: 0px;
-  font-family: "Open Sans", sans-serif !important;
+  font-family: $primary-font !important;
+  font-size: $t4-text;
   background-color: $grey-lightest-clr !important;
 }
 
@@ -66,7 +67,7 @@ a {
 }
 
 .cm-page-container {
-  height: 100vh;
+  height: 100dvh;
 }
 
 .sticky-container {
@@ -157,9 +158,20 @@ input[data-cm-id="cm_serial_no"] {
   font-size: 14px !important;
   text-align: center !important;
   padding: 0.375rem 0.75rem !important;
-  min-width: none !important;
+  width: 48px !important;
 }
 
 td[data-cm-header="cm_serial_no"] {
   min-width: 30px !important;
+}
+
+input, select, textarea {
+  font-size: $t4-text;
+  &::placeholder {
+    font-size: $t4-text;
+  }
+}
+  
+.form-text {
+  font-size: $t6-text !important;
 }
