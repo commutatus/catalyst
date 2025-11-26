@@ -13,12 +13,12 @@ jobs:
         with:
           ruby-version: 3.3
       - name: rubocop
-        uses: reviewdog/action-rubocop@v2
+        uses: reviewdog/action-rubocop@fcb74ba274da10b18d038d0bcddaae3518739634
         with:
           rubocop_version: 1.66.1
           rubocop_extensions: rubocop-rails:2.26.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
+          reporter: github-pr-review # Possible values are github-pr-check, github-pr-review
           fail_level: none
           fail_on_error: false
       - uses: actions/checkout@v4

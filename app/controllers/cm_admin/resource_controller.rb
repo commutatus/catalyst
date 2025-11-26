@@ -10,7 +10,7 @@ module CmAdmin
     before_action :set_current_user_permission
 
     def cm_index(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+        @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       @alerts = @current_action.alerts
       # Based on the params the filter and pagination object to be set
       if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
