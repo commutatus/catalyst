@@ -121,39 +121,54 @@ module CmAdmin
         model_plural = model.model_name.titleize.pluralize
         model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
 
+        breadcrumb_trail = []
+        if params[:cm_bc].present?
+          breadcrumbs = params[:cm_bc].is_a?(Array) ? params[:cm_bc] : [params[:cm_bc]]
+          breadcrumbs.each do |bc|
+            bc_model     = bc[:model]
+            bc_id        = bc[:id]
+            bc_assoc     = bc[:associated]
+
+            next unless bc_model.present? && bc_id.present?
+
+            bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
+            bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
+            bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
+            bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
+
+            trail_params = breadcrumb_trail.empty? ? {} : { cm_bc: breadcrumb_trail }
+
+            links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", trail_params.merge(view_type: params[:view_type])) }
+
+            bc_title = bc_id.to_s.titleize
+            if bc_obj && bc_show_key.is_a?(Symbol)
+              bc_title = begin
+                bc_obj.send(bc_show_key)
+              rescue StandardError
+                bc_id.to_s
+              end
+            end
+            links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, trail_params.merge(view_type: params[:view_type])) }
+
+            if bc_assoc.present?
+              unless bc_assoc.pluralize == model_name.pluralize && bc == breadcrumbs.last
+                links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id, trail_params.merge(view_type: params[:view_type])) }
+              end
+            end
+
+            breadcrumb_trail << bc
+          end
+        end
+
+        show_path_params = breadcrumb_trail.empty? ? {} : { cm_bc: breadcrumb_trail }
+
         show_path = if %i[custom tab].include?(model.current_action.action_type) && model.current_action.layout_type != 'cm_association_index'
                       model.current_action.path
                     else
-                      cm_admin.send("cm_show_#{model_name}_path", params[:id])
+                      cm_admin.send("cm_show_#{model_name}_path", params[:id], show_path_params)
                     end
 
-        if params[:cm_bc].present? && %i[model id associated].all? { |k| params[:cm_bc][k].present? }
-          bc_model     = params.dig(:cm_bc, :model)
-          bc_id        = params.dig(:cm_bc, :id)
-          bc_assoc     = params.dig(:cm_bc, :associated)
-          bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
-          bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
-          bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
-          bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
-
-          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
-
-          bc_title = bc_id.to_s.titleize
-          if bc_obj && bc_show_key.is_a?(Symbol)
-            bc_title = begin
-              bc_obj.send(bc_show_key)
-            rescue StandardError
-              bc_id.to_s
-            end
-          end
-          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
-
-          unless bc_assoc.pluralize == model_name.pluralize
-            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
-          end
-
-          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
-        else
+        if breadcrumb_trail.empty?
           links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type]) }
         end
 

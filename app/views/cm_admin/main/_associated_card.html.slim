@@ -29,8 +29,12 @@
                   th = "#{column.header.titleize}:"
                   - if index == 0 && is_show_action_available(@associated_model, ar_object)
                     - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
-                    - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
-                    - path += "&cm_bc[associated]=#{@action.child_records.to_s.singularize}" if is_self_associated
+                    - assoc_name = is_self_associated ? @action.child_records.to_s.singularize : nil
+                    - current_bc = { model: @model.name.underscore, id: params[:id] }
+                    - current_bc[:associated] = assoc_name if assoc_name.present?
+                    - new_bc_trail = (params[:cm_bc].is_a?(Array) ? params[:cm_bc] : (params[:cm_bc].present? ? [params[:cm_bc]] : [])) + [current_bc]
+                    - path_params = { cm_bc: new_bc_trail }
+                    - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?#{path_params.to_query}"
                     a href=path = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)

@@ -1,5 +1,5 @@
 ul.tabs
-  - navigation_query = params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present? ? "?cm_bc[id]=#{params.dig(:cm_bc, :id)}&cm_bc[model]=#{params.dig(:cm_bc, :model)}&cm_bc[associated]=#{params.dig(:cm_bc, :associated)}" : ""
+  - navigation_query = params[:cm_bc].present? ? "?#{ {cm_bc: params[:cm_bc]}.to_query }" : ""
   - @model.available_tabs.each do |nav_item|
     - tab_custom_action = CmAdmin::Models::Action.find_by(@model, name: nav_item.action_name)
     - if nav_item.display_if.call(@ar_object)
