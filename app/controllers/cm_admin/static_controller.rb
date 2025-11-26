@@ -1,9 +1,9 @@
 module CmAdmin
   class StaticController < ::ActionController::Base
     include CmAdmin::ApplicationHelper
+    helper CmAdmin::ViewHelpers
     
-    layout 'static', except: [:info]
-    layout 'application', only: [:info]
+    layout 'static'
     
     REQUIRED_KEYS = ['id', 'email', 'first_name', 'last_name', 'cm_role_id'].freeze
 
@@ -13,7 +13,7 @@ module CmAdmin
       @system_info = system_info
       @browser_details = browser_info
       @session_data = session.to_h
-      @current_user = current_user&.attributes.filter { |k, _| k.in?(REQUIRED_KEYS) }
+      @current_user_info = current_user&.attributes&.filter { |k, _| k.in?(REQUIRED_KEYS) }
     end
 
     def index

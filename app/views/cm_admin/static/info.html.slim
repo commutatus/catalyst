@@ -1,11 +1,11 @@
 .container-fluid
   .d-flex.justify-content-between.align-items-center.mb-4
-    .d-flex.align-items-center
-      h1.page-title System Information
-      span.badge.bg-info.text-white.ms-2
+    h3.page-title 
+      | System Information
+      span.badge.bg-info.text-white.ms-2.fs-6.align-middle
         = CmAdmin::VERSION
 
-    button.btn.btn-sm.btn-outline-primary onclick="window.print();" title="Print System Information"
+    button.btn-primary onclick="window.print();" title="Print System Information"
       i.fas.fa-print.me-1
       | Print
 
@@ -18,20 +18,20 @@
           table.table.table-sm.table-hover.mb-0
             tbody
               tr
-                td.fw-bold Ruby Version
+                td.p-2.fw-bold Ruby Version
                 td= @system_info[:app][:ruby]
               tr
-                td.fw-bold Rails Version
+                td.p-2.fw-bold Rails Version
                 td= @system_info[:app][:rails]
               tr
-                td.fw-bold Environment
+                td.p-2.fw-bold Environment
                 td= @system_info[:app][:environment]
               tr
-                td.fw-bold Rack Version
+                td.p-2.fw-bold Rack Version
                 td= @system_info[:app][:rack]
               tr
-                td.fw-bold CM Admin Version
-                td= @system_info[:app][:cm_admin][:version]
+                td.p-2.fw-bold CM Admin Version
+                td.p-2= @system_info[:app][:cm_admin][:version]
 
     .col-md-6.col-lg-4.mb-4
       .card.h-100.shadow-sm
@@ -41,20 +41,20 @@
           table.table.table-sm.table-hover.mb-0
             tbody
               tr
-                td.fw-bold Server Software
-                td= @system_info[:server][:software]
+                td.p-2.fw-bold Server Software
+                td.p-2= @system_info[:server][:software]
               tr
-                td.fw-bold Hostname
-                td= @system_info[:server][:hostname]
+                td.p-2.fw-bold Hostname
+                td.p-2= @system_info[:server][:hostname]
               tr
-                td.fw-bold Operating System
-                td= @system_info[:server][:os]
+                td.p-2.fw-bold Operating System
+                td.p-2= @system_info[:server][:os]
               tr
-                td.fw-bold OS Version
-                td= @system_info[:server][:os_version]
+                td.p-2.fw-bold OS Version
+                td.p-2= @system_info[:server][:os_version]
               tr
-                td.fw-bold IP Address
-                td= @system_info[:server][:ip_address]
+                td.p-2.fw-bold IP Address
+                td.p-2= @system_info[:server][:ip_address]
     
     .col-md-6.col-lg-4.mb-4
       .card.h-100.shadow-sm
@@ -64,14 +64,14 @@
           table.table.table-sm.table-hover.mb-0
             tbody
               tr
-                td.fw-bold Architecture
-                td= @system_info[:system][:architecture]
+                td.p-2.fw-bold Architecture
+                td.p-2= @system_info[:system][:architecture]
               tr
-                td.fw-bold CPU Cores
-                td= @system_info[:system][:cpu_cores]
+                td.p-2.fw-bold CPU Cores
+                td.p-2= @system_info[:system][:cpu_cores]
               tr
-                td.fw-bold System User
-                td= @system_info[:system][:user]
+                td.p-2.fw-bold System User
+                td.p-2= @system_info[:system][:user]
 
     .col-md-6.col-lg-4.mb-4
       .card.h-100.shadow-sm
@@ -81,27 +81,27 @@
           table.table.table-sm.table-hover.mb-0
             tbody
               tr
-                td.fw-bold Browser
-                td.text-break= @browser_details[:name]
+                td.p-2.fw-bold Browser
+                td.p-2.text-break= @browser_details[:name]
               tr
-                td.fw-bold Browser Version
-                td.text-break= @browser_details[:version]
+                td.p-2.fw-bold Browser Version
+                td.p-2.text-break= @browser_details[:version]
               tr
-                td.fw-bold Browser Platform
-                td.text-break= @browser_details[:platform]
+                td.p-2.fw-bold Browser Platform
+                td.p-2.text-break= @browser_details[:platform]
 
     .col-md-6.col-lg-4.mb-4
       .card.h-100.shadow-sm
         .card-header.bg-secondary.text-white
           h5.card-title.mb-0 Current User Information
         .card-body.p-0
-          - if @current_user.present?
+          - if @current_user_info.present?
             table.table.table-sm.table-hover.mb-0
               tbody
-                - @current_user.each do |k, v|
+                - @current_user_info.each do |k, v|
                   tr
-                    td.fw-bold= k.humanize
-                    td.text-break= v
+                    td.p-2.fw-bold= k.humanize
+                    td.p-2.text-break= v
           - else
             .p-3.text-center.text-muted No user is currently logged in
 
@@ -116,7 +116,7 @@
                 tbody
                   - @session_data.each do |k, v|
                     tr
-                      td.fw-bold= k
-                      td.text-break= v
+                      td.p-2.fw-bold= k
+                      td.p-2.text-break= v
           - else
             .p-3.text-center.text-muted No session data available
