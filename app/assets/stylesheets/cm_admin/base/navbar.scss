@@ -25,6 +25,10 @@
       @media screen and (max-width: 991px) {
         display: block;
       }
+      // Hide dropdown if it doesn't have any li elements
+      &:not(:has(ul.dropdown-menu li)) {
+        display: none !important;
+      }
       li {
         font-size: $t4-text;
         a {
