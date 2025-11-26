@@ -58,16 +58,12 @@ module CmAdmin
           # Use the custom data source method (e.g., for grouped/aggregated data)
           method_name = table_widget.data_source_method
 
-          # Prepare filter parameters
-          filter_params = {}
-          if params[:customer_id].present?
-            customer_ids = params[:customer_id].is_a?(Array) ? params[:customer_id] : [params[:customer_id]]
-            filter_params[:customer_ids] = customer_ids
-          end
+          # Scope filters to only those defined for this dashboard
+          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
 
-          # Call the custom data source method with filter parameters
+          # Call the custom data source method with scoped filters hash
           table_records = if table_model.respond_to?(method_name)
-                            table_model.send(method_name, **filter_params)
+                            table_model.send(method_name, filters: scoped_filters)
                           else
                             table_model.all
                           end
@@ -137,6 +133,56 @@ module CmAdmin
       end
 
       private
+
+      # Scope filters to only those defined for the current dashboard
+      def scope_filters_to_dashboard(all_filters)
+        return {} if all_filters.blank? || !defined?(@model) || @model.nil?
+
+        # Get the filter definitions for the current dashboard action
+        dashboard_filters = @model.filters || []
+        return {} if dashboard_filters.empty?
+
+        # Build a set of valid filter column names for this dashboard
+        valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
+
+        # Scope each filter type to only include defined filters
+        scoped_filters = {}
+
+        # Handle multi_select filters
+        if all_filters[:multi_select].present? || all_filters['multi_select'].present?
+          multi_select = all_filters[:multi_select] || all_filters['multi_select']
+          scoped_multi = multi_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[:multi_select] = scoped_multi if scoped_multi.present?
+        end
+
+        # Handle single_select filters
+        if all_filters[:single_select].present? || all_filters['single_select'].present?
+          single_select = all_filters[:single_select] || all_filters['single_select']
+          scoped_single = single_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[:single_select] = scoped_single if scoped_single.present?
+        end
+
+        # Handle date filters
+        if all_filters[:date].present? || all_filters['date'].present?
+          date_filters = all_filters[:date] || all_filters['date']
+          scoped_date = date_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[:date] = scoped_date if scoped_date.present?
+        end
+
+        # Handle range filters
+        if all_filters[:range].present? || all_filters['range'].present?
+          range_filters = all_filters[:range] || all_filters['range']
+          scoped_range = range_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[:range] = scoped_range if scoped_range.present?
+        end
+
+        # Handle search filter (always include if present)
+        if all_filters[:search].present? || all_filters['search'].present?
+          scoped_filters[:search] = all_filters[:search] || all_filters['search']
+        end
+
+        scoped_filters
+      end
 
       # Apply universal chart defaults for all charts
       def apply_universal_chart_defaults(chart_type, chart_attrs)

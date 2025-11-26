@@ -66,6 +66,15 @@ module CmAdmin
       if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
         authorize @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
       end
+
+      # Clean filter params to only include filters defined for this dashboard
+      if params[:filters].present? && @model.filters.present? && !request.xhr?
+        cleaned_filters = scope_dashboard_filter_params(params[:filters], @model.filters)
+        if cleaned_filters.to_query != params[:filters].to_query
+          redirect_to "#{request.path}?#{cleaned_filters.present? ? { filters: cleaned_filters }.to_query : ''}"
+          return
+        end
+      end
       
       # Get filtered records for dashboard widgets
       records = @model.ar_model.all
@@ -713,6 +722,51 @@ module CmAdmin
         cm_role.cm_permissions
       end
       CmCurrent.user_permissions = cm_permissions || []
+    end
+
+    # Scope filter params to only include filters defined for the current dashboard
+    def scope_dashboard_filter_params(filter_params, dashboard_filters)
+      return {} if filter_params.blank? || dashboard_filters.blank?
+
+      # Build a set of valid filter column names for this dashboard
+      valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
+      
+      scoped_filters = {}
+
+      # Handle multi_select filters
+      if filter_params[:multi_select].present? || filter_params['multi_select'].present?
+        multi_select = filter_params[:multi_select] || filter_params['multi_select']
+        scoped_multi = multi_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[:multi_select] = scoped_multi if scoped_multi.present?
+      end
+
+      # Handle single_select filters
+      if filter_params[:single_select].present? || filter_params['single_select'].present?
+        single_select = filter_params[:single_select] || filter_params['single_select']
+        scoped_single = single_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[:single_select] = scoped_single if scoped_single.present?
+      end
+
+      # Handle date filters
+      if filter_params[:date].present? || filter_params['date'].present?
+        date_filters = filter_params[:date] || filter_params['date']
+        scoped_date = date_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[:date] = scoped_date if scoped_date.present?
+      end
+
+      # Handle range filters
+      if filter_params[:range].present? || filter_params['range'].present?
+        range_filters = filter_params[:range] || filter_params['range']
+        scoped_range = range_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[:range] = scoped_range if scoped_range.present?
+      end
+
+      # Handle search filter (always include if present)
+      if filter_params[:search].present? || filter_params['search'].present?
+        scoped_filters[:search] = filter_params[:search] || filter_params['search']
+      end
+
+      scoped_filters
     end
 
     def fetch_records_for_show_or_associated_action
