@@ -27,6 +27,11 @@ class User < ApplicationRecord
 
   def send_user_invite
     update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
+    button_link = if ::CmAdmin.config.auth_method == :password
+                    "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
+                  else
+                    "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
+                  end
     body = <<~HTML
       <p>Hi,</p>
       <p>Feature App has invited you to collaborate with them on their Portal. Use the button below to get started:</p>
@@ -36,7 +41,7 @@ class User < ApplicationRecord
       subject: 'Invitation to Feature App',
       body:,
       button_text: 'View Account',
-      button_link: "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
+      button_link: 
     )
   end
 
