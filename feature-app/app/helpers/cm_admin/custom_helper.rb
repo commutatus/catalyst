@@ -9,7 +9,7 @@ module CmAdmin
     end
 
     def all_constant_types_option(_ = nil, _ = nil)
-      ::Constant::CONSTANT_TYPES.map { |constant_type| [constant_type.to_s.titleize, constant_type] }
+      ::CONSTANT_TYPES.map { |constant_type| [constant_type.to_s.titleize, constant_type] }
     end
 
     def select_options_for_constant_parent(_ = nil, _ = nil)
@@ -17,8 +17,8 @@ module CmAdmin
     end
 
     ::CONSTANT_TYPES.each do |constant_type|
-      define_method("select_options_for_#{constant_type}") do |_, _|
-        ::Constant.send(constant_type).order(name: :asc).all.map { |c| [c.name, c.id] }
+      define_method "select_options_for_#{constant_type}" do |_ = nil, _ = nil|
+        ::Constant.send(constant_type).order(:position, :name).map { |c| [c.name, c.id] }
       end
     end
 
