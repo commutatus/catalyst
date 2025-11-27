@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.65 (2025-11-27)
+
+
 ### fix: Replace @associated_model with current_model variable and use .presence for nil checks in custom action modal form (#1049)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-11-27
 
 ---
-
 
 ## v5.6.64 (2025-11-25)
 
