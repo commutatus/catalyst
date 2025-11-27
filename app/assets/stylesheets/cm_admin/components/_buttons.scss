@@ -58,6 +58,11 @@
 
 .cm-admin .btn-loading {
   @extend .btn, .btn-primary, .btn-sm, .btn-icon-spacing, .disabled;
+  &:disabled {
+    background-color: #{shade-color($primary, 10%)} !important;
+    border-color: var(--bs-primary) !important;
+    color: var(--bs-white) !important;
+  }
 }
 
 .cm-admin .btn-dark {

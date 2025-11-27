@@ -11,7 +11,7 @@
         - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-        - if new_action && has_valid_policy(@ar_object, 'new')
+        - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
           = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2' do
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
@@ -42,7 +42,7 @@
             li
               = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-          - if new_action && has_valid_policy(@ar_object, 'new')
+          - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
             li
               = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
                 i.fa-regular.fa-plus
@@ -75,7 +75,7 @@
 
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')
-        - if edit_action && has_valid_policy(@ar_object, 'edit')
+        - if edit_action && check_custom_action_policy_and_display_if?(edit_action, 'edit', @model, @ar_object)
           = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
             span
               i.fa.fa-edit

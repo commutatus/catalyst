@@ -212,7 +212,7 @@ module CmAdmin
               for: form_obj.field_id(cm_field.field_name)
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
-              concat content_tag(:span, "Click to upload", class: "upload-text text-muted")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
           concat form_obj.file_field(cm_field.field_name, options)
