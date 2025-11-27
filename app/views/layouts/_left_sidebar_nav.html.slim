@@ -37,7 +37,7 @@
         - if CmAdmin.config.auth_method == :password
           .auth-option
             div class="change-password-button auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
-              i.fa-solid.fa-key.me-2
+              i.fa-solid.fa-key
               | Change Password
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
@@ -55,7 +55,7 @@
       div.p-3
         .custom-auth-alert role="alert"
           div.me-2
-            i class="fa-solid fa-user-key"
+            i class="fa fa-circle-info"
           div
             p.alert-heading 
               strong
