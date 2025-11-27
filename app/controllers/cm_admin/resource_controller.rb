@@ -23,7 +23,8 @@ module CmAdmin
 
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
-      @applied_filter_params = @model.filter_params(params)
+      @applied_filter_params = @model.filter_params(params, action: @current_action)
+      @filters = @current_action&.filters || []  # Set @filters for the view
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
         redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
         return
@@ -68,11 +69,16 @@ module CmAdmin
       end
 
       # Clean filter params to only include filters defined for this dashboard
-      if params[:filters].present? && @model.filters.present? && !request.xhr?
-        cleaned_filters = scope_dashboard_filter_params(params[:filters], @model.filters)
-        if cleaned_filters.to_query != params[:filters].to_query
-          redirect_to "#{request.path}?#{cleaned_filters.present? ? { filters: cleaned_filters }.to_query : ''}"
-          return
+      if params[:filters].present? && @current_action.filters.present? && !request.xhr?
+        cleaned_filters = scope_dashboard_filter_params(params[:filters], @current_action.filters)
+        # Check if any filters were removed (comparing JSON for reliable equality check)
+        if cleaned_filters.to_json != params[:filters].to_unsafe_h.to_json
+          redirect_path = if cleaned_filters.present?
+                           "#{request.path}?#{({ filters: cleaned_filters }).to_query}"
+                         else
+                           request.path
+                         end
+          redirect_to redirect_path and return
         end
       end
       
@@ -81,8 +87,9 @@ module CmAdmin
       records = apply_scopes(records) if @current_action.scopes.present?
       
       # Apply filters to get filtered dataset for widgets
-      if @model.filters.present?
-        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params), records, @model.filters)
+      @filters = @current_action&.filters || []  # Set @filters for the view
+      if @current_action.filters.present?
+        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
       end
       
       # Store filtered records for widgets to use
@@ -318,13 +325,40 @@ module CmAdmin
       if @action.parent == 'index'
         records = apply_scopes(records)
         records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-        @applied_filter_params = @model.filter_params(params)
+        
+        # For tab actions, set @associated_model and inherit filters if tab has none
+        filter_action = @current_action
+        filter_model = @model
+        if @action.action_type == :tab
+          @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name) if @current_action.associated_model_name.present?
+          
+          if @associated_model
+            filter_model = @associated_model
+            
+            # For tabs, ALWAYS inherit from associated model's index action (tabs typically don't define their own filters)
+            associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+            if associated_index_action && associated_index_action.filters.present?
+              filter_action = associated_index_action
+            else
+              # Fallback: use current action if it has filters
+              filter_action = @current_action if @current_action.filters.present?
+            end
+          end
+        end
+        
+        @applied_filter_params = filter_model.filter_params(params, action: filter_action)
+        @filters = filter_action&.filters || []  # Set @filters for the view
         if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
           return
         end
 
-        @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+        Rails.logger.debug "🔍 FILTER DEBUG - Applied Filter Params: #{@applied_filter_params.inspect}"
+        Rails.logger.debug "🔍 FILTER DEBUG - Filter Action: #{filter_action&.name}"
+        Rails.logger.debug "🔍 FILTER DEBUG - Filter Definitions Count: #{filter_action&.filters&.count}"
+        Rails.logger.debug "🔍 FILTER DEBUG - Records before filtering: #{records.count}"
+        @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_action: filter_action)
+        Rails.logger.debug "🔍 FILTER DEBUG - Records after filtering: #{@ar_object.respond_to?(:count) ? @ar_object.count : @ar_object.data.count}"
       else
         resource_identifier
       end
@@ -529,7 +563,9 @@ module CmAdmin
       child_records = apply_scopes(child_records)
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
-      @applied_filter_params = @associated_model.filter_params(params)
+      associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+      filter_action = associated_index_action || @current_action
+      @applied_filter_params = @associated_model.filter_params(params, action: filter_action)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
                               else
@@ -556,7 +592,15 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      
+      filter_definitions = if @associated_model.present?
+                             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+                             associated_index_action&.filters || []
+                           else
+                             @current_action&.filters || []
+                           end
+      
+      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       pagy, records = pagy(final_data)
       filtered_result.data = records
       filtered_result.pagy = pagy
@@ -620,7 +664,18 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      
+      # Use action-level filters for filtering data
+      filter_definitions = if @associated_model.present? && @current_action.filters.present?
+                             @current_action.filters
+                           elsif @associated_model.present?
+                             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+                             associated_index_action&.filters || []
+                           else
+                             @current_action&.filters || []
+                           end
+      
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       final_data_without_sort = records
       final_data = if sort_column.present?
                      sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)

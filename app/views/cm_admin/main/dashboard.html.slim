@@ -4,9 +4,9 @@
     - if @alerts.present?
       = create_alerts(@alerts, @ar_object)
 
-    - if @model.filters.present? || @model.sort_columns.present?
+    - if @current_action.filters.present? || @model.sort_columns.present?
       .cm-dashboard-page__filters
-        == render partial: '/cm_admin/main/filters', locals: { filters: @model.filters }
+        == render partial: '/cm_admin/main/filters', locals: { filters: @current_action.filters }
 
   .cm-dashboard-page__table-container
     == render partial: '/cm_admin/main/dashboard_container'

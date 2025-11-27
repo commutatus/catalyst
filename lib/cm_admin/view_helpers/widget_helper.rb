@@ -136,10 +136,10 @@ module CmAdmin
 
       # Scope filters to only those defined for the current dashboard
       def scope_filters_to_dashboard(all_filters)
-        return {} if all_filters.blank? || !defined?(@model) || @model.nil?
+        return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
 
         # Get the filter definitions for the current dashboard action
-        dashboard_filters = @model.filters || []
+        dashboard_filters = @current_action.filters || []
         return {} if dashboard_filters.empty?
 
         # Build a set of valid filter column names for this dashboard

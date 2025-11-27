@@ -528,7 +528,14 @@ module CmAdmin
       #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
-        @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        # Add filter to current action instead of model
+        if @current_action
+          @current_action.filters ||= []
+          @current_action.filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        else
+          # Fallback to model level for backward compatibility
+          @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        end
       end
 
       # @deprecated: use {#sortable_columns} instead of this method

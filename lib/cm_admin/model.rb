@@ -169,12 +169,15 @@ module CmAdmin
     end
 
     # Shared between export controller and resource controller
-    def filter_params(params)
+    def filter_params(params, action: nil)
+      # Use action-level filters if action is provided
+      filter_list = (action&.filters || []).compact
+      
       # OPTIMIZE: Need to check if we can permit the filter_params in a better way
-      date_columns = filters.select { |x| x.filter_type.eql?(:date) }.map(&:db_column_name)
-      range_columns = filters.select { |x| x.filter_type.eql?(:range) }.map(&:db_column_name)
-      single_select_columns = filters.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
-      multi_select_columns = filters.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
+      date_columns = filter_list.select { |x| x.filter_type.eql?(:date) }.map(&:db_column_name)
+      range_columns = filter_list.select { |x| x.filter_type.eql?(:range) }.map(&:db_column_name)
+      single_select_columns = filter_list.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
+      multi_select_columns = filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
 
       if params[:filters]
         permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns,
@@ -183,12 +186,15 @@ module CmAdmin
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?
 
-      apply_default_filters(permitted_params)
+      apply_default_filters(permitted_params, action: action)
     end
 
-    def default_filters
+    def default_filters(action: nil)
+      # Use action-level filters if action is provided
+      filter_list = (action&.filters || []).compact
+      
       default_filter_params = {}
-      filters.each do |filter|
+      filter_list.each do |filter|
         next unless filter.default_value.present?
 
         value = filter.default_value.call
@@ -211,8 +217,8 @@ module CmAdmin
 
     private
 
-    def apply_default_filters(permitted_params)
-      defaults = default_filters
+    def apply_default_filters(permitted_params, action: nil)
+      defaults = default_filters(action: action)
       return defaults if permitted_params.blank?
 
       result = permitted_params.dup
