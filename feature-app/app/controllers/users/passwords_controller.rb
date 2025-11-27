@@ -6,7 +6,7 @@ module Users
     helper CmAdmin::ViewHelpers
 
     before_action :validate_reset_password_token
-    skip_before_action :assert_reset_token_passed
+    skip_before_action :assert_reset_token_passed, :require_no_authentication
 
     def edit
       @email = @resource.email
@@ -21,7 +21,7 @@ module Users
       if @resource.update(password: params[:password],
                           password_confirmation: params[:password_confirmation],
                           reset_password_token: nil)
-        flash[:notice] = 'Password updated successfully'
+        flash[:notice] = 'Password updated successfully. Log in to access your account.'
         redirect_to '/users/sign_in'
       else
         flash[:alert] = @resource.errors.full_messages.join('<br>')
@@ -32,6 +32,8 @@ module Users
     private
 
     def validate_reset_password_token
+      sign_out(current_user) if current_user.present?
+
       @resource = User.find_by(reset_password_token: params[:reset_password_token])
       if params[:reset_password_token].blank? || @resource.blank?
         flash[:alert] = 'Invalid Password Token'

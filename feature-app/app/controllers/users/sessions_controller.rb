@@ -27,35 +27,55 @@ module Users
 
     def resend_otp
       user = User.find_by(email: params[:email])
-      if user.present?
-        otp_request = user.create_otp_request
-        if otp_request.errors.any?
-          flash[:alert] = otp_request.errors.full_messages.join(', ')
-        else
-          flash[:success] = 'OTP has been resent to your email.'
-        end
-      else
+      if user.blank?
         flash[:alert] = 'We couldn’t find an account with that email. Please check and try again.'
+        return redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+      end
+
+      otp_request = user.create_otp_request
+      if otp_request.errors.any?
+        flash[:alert] = otp_request.errors.full_messages.join(', ')
+      else
+        flash[:notice] = 'OTP has been resent to your email.'
       end
       redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
     end
 
+    def reset_password_email
+      @email = params[:email].presence
+    end
+
     def send_reset_password_email
+      redirect_path = current_user.present? ? request.referer : new_user_session_path
+
       user = User.find_by(email: params[:email])
-      if user.present?
-        user.update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
-        reset_password_email(user)
-        flash[:success] = 'We’ve sent you a password reset link. Check your email to continue.'
-      else
+
+      unless user.present? && user&.can_access_admin_panel?
         flash[:alert] = 'We couldn’t find an account with that email. Please check and try again.'
+        return redirect_to redirect_path
       end
-      redirect_to sign_in_with_credentials_path(email: params[:email])
+
+      if user.reset_password_sent_at.present? && user.reset_password_sent_at > 5.minutes.ago
+        flash[:alert] = 'You have already requested a password reset. Please check your email for the reset link.'
+        return redirect_to redirect_path
+      end
+
+      user.update_columns(reset_password_sent_at: Time.current, reset_password_token: Devise.friendly_token(20))
+      trigger_reset_password_email(user)
+
+      flash[:notice] = 'We’ve sent you a password reset link. Check your email to continue.'
+      redirect_to redirect_path
     end
 
     def update_password
+      unless current_user.valid_password?(params[:current_password])
+        return render json: { success: false, message: 'The current password you entered is incorrect. Please try again.' },
+                      status: :unprocessable_entity
+      end
+
       if current_user.update(password: params[:password], password_confirmation: params[:password_confirmation])
         bypass_sign_in(current_user)
-        render json: { success: true, message: 'Password updated successfully' }
+        render json: { success: true, message: 'Password updated successfully.' }
       else
         errors = current_user.errors.full_messages.join('<br>')
         render json: { success: false, message: errors }, status: :unprocessable_entity
@@ -83,19 +103,21 @@ module Users
       if user.present? && user.valid_password?(password)
         sign_in(user)
         flash[:success] = 'Success'
-        redirect_to current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
+        redirect_to session[:user_return_to].presence || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid password'
         redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
       end
     end
 
-    def reset_password_email(user)
+    def trigger_reset_password_email(user)
       body = <<~HTML
         <p>Hi #{user.full_name},</p>
         <p>We received a request to reset your password for your <strong>#{Rails.application.config.x.project_settings.name}</strong> account.</p>
         <p>Click the button below to set a new password:</p>
-        <p><a href="#{edit_user_password_url(reset_password_token: user.reset_password_token)}">Reset Password</a></p>
+        <a style="text-decoration: none; color: #fff;" href="#{edit_user_password_url(reset_password_token: user.reset_password_token)}">
+          <div style="border: none; background: #0D6EFD; padding: 16px 32px; width: fit-content; border-radius: 5px;">Reset Password</div>
+        </a>
         <p>This link will expire in <strong>30 minutes</strong> for your security.</p>
         <p>If you didn’t request this change, you can safely ignore this email — your password will remain the same.</p>
       HTML
