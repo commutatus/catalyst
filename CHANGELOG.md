@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: Extract typography styles into dedicated helper file (#1057)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-28
+
+---
+
+
 ### ci: add brakeman security check (#1058)
 
 
