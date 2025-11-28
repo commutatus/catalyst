@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.66 (2025-11-28)
+
+
 ### refactor: Extract typography styles into dedicated helper file (#1057)
 
 
@@ -19,7 +22,6 @@
 **Merged:** 2025-11-28
 
 ---
-
 
 ## v5.6.65 (2025-11-27)
 
