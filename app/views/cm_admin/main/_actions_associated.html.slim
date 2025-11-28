@@ -6,7 +6,8 @@
   div.d-flex.gap-3
     .table-top__column-action
       - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call
-        - association = @ar_object.class.reflect_on_all_associations.select { |association| association.table_name == @associated_model.name.tableize.to_s }.first
+        / TODO: Improve Readability
+        - association = @ar_object.class.reflect_on_all_associations.find { |association| association.table_name == @associated_model.name.tableize.to_s }
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         - foreign_key = association&.foreign_key
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
