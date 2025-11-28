@@ -21,4 +21,4 @@ ul.tabs
 
   - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
-      = link_to 'History', cm_admin.send("cm_history_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+      = link_to I18n.t('History', default: 'History'), cm_admin.send("cm_history_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ action_name == 'history' ? 'active' : ''}"

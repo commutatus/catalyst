@@ -83,7 +83,7 @@ associated_ar_model_name: @model.name).first
         concat(content_tag(:div, class: 'modal-footer') do
           concat tag.button 'Close', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_index_preference_form" }
-          concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+          concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
             concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
             concat ' Submitting...'
           end)
@@ -110,7 +110,7 @@ id: 'manage-column-search'
           end)
           concat (tag.div class: 'visible-columns-list' do
             @selected_columns.each_with_index do |column, index|
-              next unless column.display_if.call(form_obj.object)
+              next unless column.display_if.call(form_obj.object) && column.viewable
 
               concat index_preference_body_list(column, form_obj, index_preference, index, 'visible_columns')
             end
