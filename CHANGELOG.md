@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### ci: add brakeman security check (#1058)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+
 ## v5.6.65 (2025-11-27)
 
 
