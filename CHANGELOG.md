@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: use association table name in find action (#1060)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+
 ## v5.6.66 (2025-11-28)
 
 
