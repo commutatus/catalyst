@@ -1,6 +1,64 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.67 (2025-11-28)
+
+
+### fix: use association table name in find action (#1060)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.66 (2025-11-28)
+
+
+### refactor: Extract typography styles into dedicated helper file (#1057)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-28
+
+---
+
+
+### ci: add brakeman security check (#1058)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.65 (2025-11-27)
+
+
+### fix: Replace @associated_model with current_model variable and use .presence for nil checks in custom action modal form (#1049)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-27
+
+---
+
+## v5.6.64 (2025-11-25)
+
+
+### Nested form - Grid column and display type management (#1039)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-25
+
+---
+
 ## v5.6.63 (2025-11-25)
 
 
