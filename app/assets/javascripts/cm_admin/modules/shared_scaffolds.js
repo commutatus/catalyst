@@ -510,37 +510,25 @@ const intlTelInputInitialization = () => {
     // Store iti instance on the input element for later access
     input.itiInstance = iti;
     
-    // Function to update dial code field
-    const updateDialCodeField = () => {
-      const selectedCountryData = iti.getSelectedCountryData();
-      const dialCode = selectedCountryData.dialCode ? `+${selectedCountryData.dialCode}` : "";
+    // Function to update the input with dial code
+    const updatePhoneWithDialCode = () => {
+      const fullNumber = iti.getNumber();
+      input.setAttribute("maxlength", 13);
       
-      // Find the dial code input field
-      // First try: within the same form group or parent container
-      let dialCodeInput = input.closest("form, .nested-fields, .form-group, .row")?.querySelector('[data-cm-id="extension"]');
-      
-      debugger
-      // Second try: search in the entire form if not found
-      if (!dialCodeInput) {
-        const form = input.closest("form");
-        if (form) {
-          dialCodeInput = form.querySelector('[data-cm-id="dial_code"]');
-        }
-      }
-      
-      if (dialCodeInput) {
-        dialCodeInput.value = dialCode;
-        dialCodeInput.setAttribute("data-cm-value", dialCode);
-        // Trigger change event in case there are listeners
-        dialCodeInput.dispatchEvent(new Event("change", { bubbles: true }));
+      // Update the input value with the full international number (includes dial code)
+      if (fullNumber) {
+        input.value = fullNumber;
       }
     };
     
     // Listen to country change event
-    input.addEventListener("countrychange", updateDialCodeField);
+    input.addEventListener("countrychange", updatePhoneWithDialCode);
     
-    // Set initial dial code on load
-    updateDialCodeField();
+    // Listen to blur event to ensure dial code is included
+    input.addEventListener("blur", updatePhoneWithDialCode);
+    
+    // Set initial value with dial code on load
+    updatePhoneWithDialCode();
   });
 
   // Handle scroll on panel-area containers to close dropdown
