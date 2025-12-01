@@ -1,6 +1,31 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.69 (2025-12-01)
+
+
+### fix: Update FileImport show page title to display ID and filename (#1065)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+
+### fix: Use formatted_name instead of model_name.titleize for consistent model display names (#1063)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+## v5.6.68 (2025-12-01)
+
+
 ### fix: Display if added to edit action (#1050)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +34,6 @@
 **Merged:** 2025-12-01
 
 ---
-
 
 ## v5.6.67 (2025-11-28)
 

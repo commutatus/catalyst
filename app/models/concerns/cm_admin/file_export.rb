@@ -22,7 +22,7 @@ module CmAdmin
           filter :created_at, :date, placeholder: 'Exported At', display_name: 'Exported At'
 
           column :id
-          column :associated_model_name, header: 'Table Name', field_type: :enum
+          column :display_name, header: 'Model Name', field_type: :enum
           column :associated_model_id, header: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
           column :action_name, header: 'Action', field_type: :enum
           column :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', header: 'Export URL'
@@ -36,7 +36,8 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'Export Details' do
               field :id, label: 'ID'
-              field :associated_model_name, label: 'Table Name', field_type: :enum
+              field :display_name, label: 'Model name'
+              field :table_name, label: 'Table Name'
               field :associated_model_id, label: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
               field :action_name, label: 'Action', field_type: :enum
               field :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', label: 'Export URL'

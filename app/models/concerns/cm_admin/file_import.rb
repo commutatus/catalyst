@@ -22,11 +22,11 @@ module CmAdmin::FileImport
         column :imported_file_name, header: 'File'
         column :created_at, header: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
         column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
-        column :associated_model_name, header: 'Table name'
+        column :display_name, header: 'Model name'
         column :added_by_name, header: 'Uploaded By'
       end
 
-      cm_show page_title: :id do
+      cm_show page_title: :display_title do
         tab :profile, '' do
           cm_show_section 'Import details' do
             field :id, label: 'Import ID'
