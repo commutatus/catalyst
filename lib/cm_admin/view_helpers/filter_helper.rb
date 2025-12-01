@@ -79,9 +79,19 @@ module CmAdmin
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1}" if value.size > 1
         end
+
+        if value && filter.filter_type.to_s.eql?('date')
+          return unless value.present?
+
+          value = value.split(' to ')
+          start_date = Date.parse(value[0])
+          end_date = Date.parse(value[1])
+          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date.strftime('%b %-d, %Y')}"
+        end
+
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
           concat tag.span "#{filter.display_name} ", class: 'filter-name'
-          concat tag.span filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value
+          concat tag.span (filter.filter_type.to_s.in?(%w[multi_select date]) ? truncated_value : value).to_s
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
           end)

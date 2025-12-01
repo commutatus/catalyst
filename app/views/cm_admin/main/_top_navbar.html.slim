@@ -75,7 +75,7 @@
 
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')
-        - if edit_action && has_valid_policy(@ar_object, 'edit')
+        - if edit_action && check_custom_action_policy_and_display_if?(edit_action, 'edit', @model, @ar_object)
           = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
             span
               i.fa.fa-edit

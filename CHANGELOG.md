@@ -1,6 +1,253 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.67 (2025-11-28)
+
+
+### fix: use association table name in find action (#1060)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.66 (2025-11-28)
+
+
+### refactor: Extract typography styles into dedicated helper file (#1057)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-28
+
+---
+
+
+### ci: add brakeman security check (#1058)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.65 (2025-11-27)
+
+
+### fix: Replace @associated_model with current_model variable and use .presence for nil checks in custom action modal form (#1049)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-27
+
+---
+
+## v5.6.64 (2025-11-25)
+
+
+### Nested form - Grid column and display type management (#1039)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.63 (2025-11-25)
+
+
+### fix:PRO-13134:Make partial and dynamic_fields parameters optional with nil defaults in Section initializer (#1048)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.62 (2025-11-25)
+
+
+### feat: Add dynamic fields to sections (#1037)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.61 (2025-11-21)
+
+
+### feat: Implement drag and drop functionality for single file uploads (#1040)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.60 (2025-11-21)
+
+
+### fix: Add scrollable behavior to custom action modal dialogs (#1044)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.58 (2025-11-21)
+
+
+### feat: Add required field indicator to nested table form headers (#1042)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.57 (2025-11-21)
+
+
+### feature: Add alert rendering support to custom action modal form (#1041)
+
+<!-- Categorize the changes made in this PR -->
+- Add alert rendering support to custom action modal form
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.56 (2025-11-20)
+
+
+### feat: Add touch support for row actions in table and clean up styles. (#1035)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-20
+
+---
+
+## v5.6.55 (2025-11-19)
+
+
+### feat: add I18n translation support for labels, section names, and navigation items (#1038)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-19
+
+---
+
+## v5.6.54 (2025-11-19)
+
+
+### style: enhance auth form styling and error messages (#1000)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-19
+
+---
+
+## v5.6.53 (2025-11-17)
+
+
+### fix: on db create fails because of error (#1036)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-17
+
+---
+
+## v5.6.52 (2025-11-14)
+
+
+### feat:PRO-12624: improve loading button states and styling consistency (#1023)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.51 (2025-11-14)
+
+
+### fix: only show viewable columns in preference popup (#1024)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.49 (2025-11-14)
+
+
+### Redirect to the nested form based on the action value (#1032)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-14
+
+---
+
+
+### fix: Edit action to be displayed based on the permission (#1030)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-14
+
+---
+
+## v5.6.48 (2025-11-14)
+
+
+### feat: PRO-11195 - add alert_type parameter for custom and bulk actions (#1029)
+
+
+
+**Contributed by:** @git-pranavr
+**Merged:** 2025-11-14
+
+---
+
+
+### feat: Index table actions dropdown and scroll improvements. (#1031)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-14
+
+---
+
 ## v5.6.46 (2025-11-13)
 
 

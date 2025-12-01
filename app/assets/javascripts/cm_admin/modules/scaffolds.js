@@ -246,6 +246,68 @@ $(document).on(
   }
 );
 
+// Drag and drop functionality for single file upload
+$(document).on(
+  "dragover",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label").addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragenter",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label").addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragleave",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const relatedTarget =
+      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
+    const $this = $(this);
+    if (
+      !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget))
+    ) {
+      $this.find(".cm-file-upload-label").removeClass("drag-over");
+    }
+  }
+);
+
+$(document).on("drop", '[data-field-type="single_file_upload"]', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $(this).find(".cm-file-upload-label").removeClass("drag-over");
+
+  const files = e.originalEvent.dataTransfer.files;
+  if (files && files.length > 0) {
+    const file = files[0];
+    const upload_div = $(this);
+    const fileInput = upload_div.find("input[type='file']")[0];
+
+    if (fileInput) {
+      // Create a new FileList-like object and assign to input
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      fileInput.files = dataTransfer.files;
+
+      // Trigger change event to use existing processing logic
+      $(fileInput).trigger("change");
+    }
+  }
+});
+
 $(document).on(
   "change",
   '[data-field-type="multi_file_upload"] input',
