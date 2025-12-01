@@ -40,14 +40,18 @@ module CmAdmin
       end
 
       def alert_box(options = {})
-        @section_fields << CmAdmin::Models::Alert.new(options)
+        alert_obj = CmAdmin::Models::Alert.new(options)
+        @section_fields << alert_obj
+        @all_fields << { type: :field, object: alert_obj }
       end
 
       def form_field(field_name, options = {}, arg = nil)
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
-          @section_fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          form_field_obj = CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          @section_fields << form_field_obj
+          @all_fields << { type: :field, object: form_field_obj }
         end
       end
 
@@ -75,6 +79,7 @@ module CmAdmin
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section
+        @all_fields << { type: :nested_section, object: nested_section }
       end
     end
   end

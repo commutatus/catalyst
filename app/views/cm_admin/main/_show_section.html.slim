@@ -12,6 +12,8 @@
                 = show_field(@ar_object, item[:object])
               - elsif item[:type] == :nested_field
                 = render partial: 'cm_admin/main/nested_table_section', locals: { nested_field: item[:object], ar_object: @ar_object }
+              - elsif item[:type] == :nested_section
+                = render partial: 'cm_admin/main/show_section', locals: { section: item[:object] }
           - elsif section.section_fields.present?
             - section.section_fields.each do |field|
               = show_field(@ar_object, field)
