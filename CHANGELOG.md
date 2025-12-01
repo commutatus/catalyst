@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Update FileImport show page title to display ID and filename (#1065)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+
 ### fix: Use formatted_name instead of model_name.titleize for consistent model display names (#1063)
 
 <!-- Categorize the changes made in this PR -->
