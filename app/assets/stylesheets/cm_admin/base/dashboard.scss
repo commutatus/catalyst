@@ -1,0 +1,46 @@
+.dashboard-wrapper {
+  padding-bottom: 24px;
+  .dashboard-cards-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(278px, 1fr));
+    gap: 16px;
+  }
+  .dashboard-card {
+    @extend .card;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+    &:hover {
+      transform: translateY(4px);
+    }
+    &.stats-card {
+      text-align: center;
+    }
+  }
+  .card-title-container {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+    .card-icon {
+      @include flex($justify: center, $align: center);
+      width: 24px;
+      height: 24px;
+      border-radius: $radius-4;
+      background-color: $gray-200;
+      .svg-inline--fa {
+        width: 12px;
+        height: 12px;
+      }
+    }
+    .card-title {
+      font-size: $t1-text;
+      font-weight: 500;
+    }
+  }
+  .card-description {
+    color: $text-muted;
+  }
+  .stats-heading {
+    margin-bottom: 4px;
+  }
+}

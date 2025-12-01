@@ -1,15 +1,19 @@
-.cm-admin.auth-wrapper
-  .auth-card
-    .auth-card__header
-      - if Rails.configuration.x.project_settings.logo_url
-        = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
-      h1.heading = Rails.configuration.x.project_settings.name 
-      h5.sub-heading
-        = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
-    = render '/layouts/shared/error_messages'
-    .auth-card__form-body
-      = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
-        .form-field-wrapper
-          = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }
-        .form-actions
-          = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
+.cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
+  //Need this empty div for split screen layout
+  .auth-image-side style="#{cm_auth_style_for('split_screen')}"
+  .auth-content-side
+    .auth-card
+      .auth-card__header
+        - if Rails.configuration.x.project_settings.logo_url
+          = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
+        h1.heading = Rails.configuration.x.project_settings.name 
+        h5.sub-heading
+          = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
+      .auth-card__form-body
+        .success-alert
+          = render '/layouts/shared/error_messages'
+        = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
+          .form-field-wrapper
+            = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }
+          .form-actions
+            = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
