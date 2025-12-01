@@ -21,6 +21,10 @@ class FileImport < ApplicationRecord
     import_file.filename.to_s
   end
 
+  def display_name
+    ::CmAdmin::Model.find_by(name: associated_model_name)&.display_name
+  end
+
   def added_by_name
     added_by.first_name
   end
