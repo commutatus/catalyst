@@ -21,6 +21,10 @@ class FileImport < ApplicationRecord
     import_file.filename.to_s
   end
 
+  def display_title
+    "[#{id}] #{imported_file_name}"
+  end
+
   def added_by_name
     added_by.first_name
   end
