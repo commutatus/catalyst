@@ -11,7 +11,7 @@
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-solid fa-copy'
+        i class='fa-solid fa-copy pointer'
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
@@ -29,7 +29,7 @@
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-regular fa-copy'
+        i class='fa-regular fa-copy pointer'
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
