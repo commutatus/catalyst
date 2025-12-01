@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Display if added to edit action (#1050)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-01
+
+---
+
+
 ## v5.6.67 (2025-11-28)
 
 
