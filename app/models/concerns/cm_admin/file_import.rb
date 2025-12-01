@@ -22,7 +22,7 @@ module CmAdmin::FileImport
         column :imported_file_name, header: 'File'
         column :created_at, header: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
         column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
-        column :associated_model_name, header: 'Table name'
+        column :display_name, header: 'Model name'
         column :added_by_name, header: 'Uploaded By'
       end
 
@@ -33,7 +33,8 @@ module CmAdmin::FileImport
             field :import_file, label: 'File', field_type: :attachment
             field :created_at, label: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
             field :completed_at, label: 'Completed At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
-            field :associated_model_name, label: 'Table name'
+            field :display_name, label: 'Model name'
+            field :table_name, label: 'Table Name'
             field :associated_model_id, label: 'Table Record ID'
             field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR

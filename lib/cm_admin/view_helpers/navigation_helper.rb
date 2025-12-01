@@ -29,7 +29,7 @@ module CmAdmin
                   content_tag(:span, class: 'menu-icon') do
                     concat tag.i class: model.icon_name.to_s
                   end +
-                    I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
+                    I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -40,7 +40,7 @@ module CmAdmin
                       concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
-                        I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
+                        I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
                       end
                   end
                 end
