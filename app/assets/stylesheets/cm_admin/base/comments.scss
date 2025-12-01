@@ -60,12 +60,15 @@
   }
   .comment-input-card {
     @extend .card;
-    max-width: 752px;
+    max-width: 720px;
     margin: 0 auto;
     border: 1px solid $gray-200;
     .input-wrapper,
     .input {
       margin-bottom: 0 !important;
+    }
+    .input-wrapper {
+      padding: 16px 16px 0 16px;
     }
     textarea {
       width: 100% !important;
