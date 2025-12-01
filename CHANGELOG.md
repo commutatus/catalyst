@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.69 (2025-12-01)
+
+
 ### fix: Update FileImport show page title to display ID and filename (#1065)
 
 <!-- Categorize the changes made in this PR -->
@@ -19,7 +22,6 @@
 **Merged:** 2025-12-01
 
 ---
-
 
 ## v5.6.68 (2025-12-01)
 
