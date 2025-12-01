@@ -21,6 +21,10 @@ class FileImport < ApplicationRecord
     import_file.filename.to_s
   end
 
+  def display_title
+    "[#{id}] #{imported_file_name}"
+  end
+
   def display_name
     ::CmAdmin::Model.find_by(name: associated_model_name)&.display_name
   end

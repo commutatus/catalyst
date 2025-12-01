@@ -26,7 +26,7 @@ module CmAdmin::FileImport
         column :added_by_name, header: 'Uploaded By'
       end
 
-      cm_show page_title: :id do
+      cm_show page_title: :display_title do
         tab :profile, '' do
           cm_show_section 'Import details' do
             field :id, label: 'Import ID'
