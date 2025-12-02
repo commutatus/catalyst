@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: Extract form validation logic into reusable function and add validation to custom action modal forms (#1055)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-02
+
+---
+
+
 ## v5.6.69 (2025-12-01)
 
 
