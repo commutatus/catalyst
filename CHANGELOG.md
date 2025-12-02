@@ -1,6 +1,19 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Add style attribute support to custom action modal dialog (#1043)
+
+<!-- Categorize the changes made in this PR -->
+- Add html attribute support to custom action modal dialog for member custom action modal
+- Removed support fro style attribute
+- Will need changes in Projects - Breaking change for Modal UI
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+
 ### refactor: Extract form validation logic into reusable function and add validation to custom action modal forms (#1055)
 
 
