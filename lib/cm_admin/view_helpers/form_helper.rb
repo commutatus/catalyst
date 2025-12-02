@@ -114,7 +114,6 @@ module CmAdmin
                           **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
-          
           if section.section_fields.present? && section.section_fields.first.is_a?(Hash)
             concat set_all_fields_in_order(resource, form_obj, section.section_fields)
           else
