@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.70 (2025-12-02)
+
+
 ### feat: Add style attribute support to custom action modal dialog (#1043)
 
 <!-- Categorize the changes made in this PR -->
@@ -22,7 +25,6 @@
 **Merged:** 2025-12-02
 
 ---
-
 
 ## v5.6.69 (2025-12-01)
 
