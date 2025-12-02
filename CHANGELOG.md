@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Add display_name field and update associated_model_name label in file import (#1066)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+
 ## v5.6.70 (2025-12-02)
 
 
