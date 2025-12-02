@@ -1,4 +1,4 @@
-- if section.display_if.call(@ar_object)
+ - if section.display_if.call(@ar_object)
   div class="#{section.col_size ? 'col-' + section.col_size.to_s : 'col'}"
     .section
       p.section-heading = I18n.t(section.section_name, default: section.section_name)
@@ -6,19 +6,21 @@
         .card-body
           - if section.partial.present?
             = render partial: section.partial, locals: { ar_object: @ar_object }
-          - if section.all_fields.present?
-            - section.all_fields.each do |item|
+          - fields = section.section_fields
+          - structured_fields = fields.present? && fields.first.is_a?(Hash)
+          - if structured_fields
+            - fields.each do |item|
               - if item[:type] == :field
                 = show_field(@ar_object, item[:object])
               - elsif item[:type] == :nested_field
                 = render partial: 'cm_admin/main/nested_table_section', locals: { nested_field: item[:object], ar_object: @ar_object }
               - elsif item[:type] == :nested_section
                 = render partial: 'cm_admin/main/show_section', locals: { section: item[:object] }
-          - elsif section.section_fields.present?
-            - section.section_fields.each do |field|
+          - elsif fields.present?
+            - fields.each do |field|
               = show_field(@ar_object, field)
           - if section.rows.present?
               = show_rows(@ar_object, section.rows)
-          - if section.all_fields.empty?
+          - unless structured_fields
             - section.nested_table_fields.each do |nested_field|
               = render partial: 'cm_admin/main/nested_table_section', locals: { nested_field: nested_field, ar_object: @ar_object }

@@ -106,7 +106,6 @@ module CmAdmin
       def set_form_for_fields(resource, form_obj, section)
         if section.dynamic_fields.present?
           section.section_fields = []
-          section.all_fields = []
           associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
           section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
         end
@@ -116,14 +115,13 @@ module CmAdmin
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
           
-          if section.all_fields.present?
-            concat set_all_fields_in_order(resource, form_obj, section.all_fields)
+          if section.section_fields.present? && section.section_fields.first.is_a?(Hash)
+            concat set_all_fields_in_order(resource, form_obj, section.section_fields)
           else
             concat set_form_fields(resource, form_obj, section.section_fields)
             concat set_nested_form_fields(form_obj, section)
+            concat set_nested_section_form_fields(resource, form_obj, section.nested_sections)
           end
-          
-          concat set_nested_section_form_fields(resource, form_obj, section.nested_sections)
         end
       end
 
