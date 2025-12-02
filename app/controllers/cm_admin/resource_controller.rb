@@ -752,10 +752,18 @@ module CmAdmin
       referer = request.referer
       return if referer.blank?
 
-      path = URI.parse(referer).path rescue nil
+      path = begin
+        URI.parse(referer).path
+      rescue URI::InvalidURIError
+        nil
+      end
       return if path.blank?
 
-      params = Rails.application.routes.recognize_path(path) rescue nil
+      params = begin
+        Rails.application.routes.recognize_path(path)
+      rescue ActionController::RoutingError
+        nil
+      end
       params && params[:id]
     end
 
