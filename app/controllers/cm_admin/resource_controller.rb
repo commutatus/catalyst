@@ -387,6 +387,8 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
+      @drawer_parent_id = extract_parent_id_from_referer if params[:from_field_id].present?
+
       if %w[show edit].include?(params[:action_name])
         @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
         scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
@@ -401,6 +403,8 @@ module CmAdmin
         action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
         drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
         @ar_object = @model.ar_model.new
+        # Auto-set parent association if drawer opened from a parent form
+        set_parent_association_from_drawer if @drawer_parent_id.present?
         render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
       end
     end
@@ -741,6 +745,33 @@ module CmAdmin
         when Symbol
           column_names << attr_item
         end
+      end
+    end
+
+    def extract_parent_id_from_referer
+      referer = request.referer
+      return if referer.blank?
+
+      path = URI.parse(referer).path rescue nil
+      return if path.blank?
+
+      params = Rails.application.routes.recognize_path(path) rescue nil
+      params && params[:id]
+    end
+
+    def set_parent_association_from_drawer
+      return unless params[:from_field_id].present? && @drawer_parent_id.present?
+
+      field_id = params[:from_field_id].to_s
+      parent_model_name = field_id.split('_').first.classify
+
+      begin
+        parent_model = parent_model_name.constantize
+        parent_record = parent_model.find_by(id: @drawer_parent_id)
+        
+        association_name = "#{parent_model_name.underscore}_id"
+        @ar_object.send("#{association_name}=", parent_record.id) if @ar_object.respond_to?(association_name)
+      rescue NameError, ActiveRecord::RecordNotFound
       end
     end
   end
