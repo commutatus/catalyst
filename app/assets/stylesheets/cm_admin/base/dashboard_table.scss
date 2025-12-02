@@ -1,8 +1,13 @@
 .cm-dashboard-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+
+  .row {
+    --bs-gutter-x: 0;
+    gap: 16px;
+  }
 
   .sticky-container {
     flex-shrink: 0;
@@ -27,47 +32,13 @@
     flex-direction: column;
     flex: 1;
     overflow-y: auto;
-    
+
     .section {
       margin-bottom: 24px;
       .section-heading {
         @extend .h6, .fw-semibold;
         color: $primary-text-clr;
         margin-bottom: 12px;
-      }
-      .card-info {
-        display: grid;
-        grid-template-columns: 180px 1fr;
-        grid-column-gap: 24px;
-        margin-bottom: 8px;
-        &:nth-last-child(1) {
-          margin-bottom: 0;
-        }
-        @media screen and (max-width: 991px) {
-          grid-template-columns: 120px 1fr;
-        }
-        &__title {
-          @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
-        }
-        &__label {
-          @include font($size: $t4-text, $color: $ink-lighter-clr);
-        }
-        &__description {
-          @include font($size: $t4-text, $color: $primary-text-clr);
-          word-break: break-word;
-          .color-shade-box {
-            width: 48px;
-            height: 38px;
-            padding: 6px;
-            border: 1px solid $gray-300;
-            border-radius: 4px;
-            .color-shade {
-              width: 100%;
-              height: 100%;
-              border-radius: 4px;
-            }
-          }
-        }
       }
     }
   }
@@ -253,63 +224,19 @@
     }
   }
 
-  .kanban-pagination {
-    justify-content: center !important;
+  .stats-card {
+    text-align: center;
+  }
+  .card-description {
+    color: $text-muted;
+  }
+  .stats-heading {
+    margin-bottom: 4px;
   }
 }
 
 [data-field-type="money"] {
   text-align: right;
-}
-
-//Nested show table styles
-.nested-table-wrapper {
-  overflow-y: auto;
-  .nested-table {
-    @extend .table, .table-light, .table-hover, .table-bordered;
-    width: max-content;
-  }
-  th,
-  td {
-    min-width: 120px;
-    max-width: 240px;
-  }
-}
-
-//Nested form table styles
-.nested-form-table-wrapper {
-  overflow-y: auto;
-  .nested-form-table {
-    @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
-    width: max-content;
-    font-size: $t4-text;
-  }
-  [data-behaviour="action-icons"] {
-    min-width: 48px;
-    max-width: 48px;
-    text-align: center;
-  }
-  [data-section="action-icon-header"] {
-    min-width: 48px;
-    max-width: 48px;
-  }
-  [data-action-title-pad="2"] {
-    padding-left: 53px !important;
-  }
-  [data-action-title-pad="3"] {
-    padding-left: 101px !important;
-  }
-  th,
-  td {
-    min-width: 120px;
-    max-width: 240px;
-  }
-}
-
-.nested-table-footer {
-  padding: 8px;
-  border: 1px solid var(--bs-border-color);
-  border-top: 0;
 }
 
 .table-action-dropdown {

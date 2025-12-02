@@ -40,12 +40,10 @@ module CmAdmin
 
       def render_metric(ar_object, field_name, title, description)
         value = evaluate_data_source(ar_object, field_name)
-        content_tag(:div, class: "card h-100") do
-          content_tag(:div, class: "card-body text-center") do
-            concat(content_tag(:div, value.to_s, class: "metric-value display-4 fw-bold text-secondary"))
-            concat(content_tag(:div, title, class: "metric-label text-muted")) if title.present?
-            concat(content_tag(:div, description, class: "metric-description small text-muted mt-2")) if description.present?
-          end
+        content_tag(:div, class: "stats-card") do
+          concat(content_tag(:h2, value.to_s, class: "stats-count"))
+          concat(content_tag(:h6, title, class: "stats-heading")) if title.present?
+          concat(content_tag(:p, description, class: "card-description")) if description.present?
         end
       end
 
