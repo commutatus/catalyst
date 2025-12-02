@@ -776,10 +776,10 @@ module CmAdmin
       begin
         parent_model = parent_model_name.constantize
         parent_record = parent_model.find_by(id: @drawer_parent_id)
-        
         association_name = "#{parent_model_name.underscore}_id"
         @ar_object.send("#{association_name}=", parent_record.id) if @ar_object.respond_to?(association_name)
       rescue NameError, ActiveRecord::RecordNotFound
+        Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{parent_model_name} not found")
       end
     end
   end
