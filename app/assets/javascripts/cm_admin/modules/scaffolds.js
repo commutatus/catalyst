@@ -21,24 +21,6 @@ import LocalTime from "local-time";
 
 import "daterangepicker";
 
-export function enableTomSelect(element, extraSettings) {
-  if (!element || element.value === undefined) return;
-
-  let settings = {
-    plugins: ["dropdown_input"]
-  };
-  if (element.multiple) {
-    settings["plugins"].push("remove_button");
-  } else {
-    settings["allowEmptyOption"] = true;
-    settings["plugins"].push("clear_button");
-  }
-  if (extraSettings) settings = { ...settings, ...extraSettings };
-  if (!element.tomselect) {
-    new TomSelect(element, settings);
-  }
-}
-
 document.addEventListener("turbo:load", function () {
   document
     .querySelectorAll("[data-behaviour='date-only']")
@@ -81,7 +63,7 @@ document.addEventListener("turbo:load", function () {
     mode: "range"
   });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
-    enableTomSelect(selectElement);
+    window.cmSelect(selectElement);
   });
 
   LocalTime.start();
@@ -91,28 +73,7 @@ document.addEventListener("turbo:load", function () {
     .forEach(function (element) {
       if (!element.tomselect) {
         // If Stimulus controller is not attached, initialize with basic fetch config
-        enableTomSelect(element, {
-          valueField: "id",
-          labelField: "title",
-          searchField: "title",
-          load: function (query, callback) {
-            if (element.dataset.fetchUrl) {
-              fetch(
-                `${element.dataset.fetchUrl}?query=${encodeURIComponent(query)}`
-              )
-                .then((response) => response.json())
-                .then((data) => callback(data))
-                .catch((error) => {
-                  console.error(
-                    "Error fetching select data for ",
-                    element,
-                    error
-                  );
-                  callback();
-                });
-            }
-          }
-        });
+        window.cmSelect(element, { url: element.dataset.fetchUrl });
       }
     });
 

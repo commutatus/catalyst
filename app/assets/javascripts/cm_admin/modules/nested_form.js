@@ -80,7 +80,7 @@ $(document).on("click", '[data-section="clone-row-item"]', function (e) {
       const el = this;
       const $el = $(this);
 
-      enableTomSelect(el);
+      window.cmSelect(el);
 
       // Re-apply the value after tom select init
       if ($el.val() && el.tomselect) {
