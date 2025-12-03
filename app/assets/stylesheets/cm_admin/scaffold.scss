@@ -15,6 +15,12 @@
     td {
       vertical-align: middle;
     }
+    .cursor-grab {
+      cursor: grab !important;
+      &:active {
+        cursor: grabbing !important;
+      }
+    }
   }
 }
 
