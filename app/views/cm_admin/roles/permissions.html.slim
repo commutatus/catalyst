@@ -17,7 +17,7 @@
               - has_permissions = all_permissions[model.name].present? && all_permissions[model.name].reject {|action| unused_actions.include?(action.action_name)}.count > 0
               input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions]
             p.form-title[data-section="permission-model-name"]
-              = model.model_name.titleize
+              = model.formatted_name
           .form-container__inner[data-target="#{model.name}" class="#{has_permissions ? '' : 'hidden'}"]
             .form-field
               .permission-check

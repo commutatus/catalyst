@@ -1,27 +1,10 @@
 let hasUnsavedChanges = false;
 
-$(document).on("click", '[data-behaviour="form_submit"]', function (e) {
-  e.preventDefault();
-  const commitAction = $(this).data("commit-action");
-  const form = $(this).closest("form");
+export function validateForm(formClass) {
+  let submit = [];
 
-  if (form.length && commitAction) {
-    // Set the hidden field value
-    const commitActionField = form.find("#commit_action_field");
-    if (commitActionField.length) {
-      commitActionField.val(commitAction);
-      $(".dropdown-toggle-split").addClass("visually-hidden");
-    } else {
-      // If hidden field doesn't exist, create it
-      form.append(
-        `<input type="hidden" name="commit_action" value="${commitAction}" />`
-      );
-    }
-  }
-  var submit = [];
-  var form_class = $(this).data("form-class");
   $(
-    "." + form_class + " input.required, ." + form_class + " textarea.required"
+    "." + formClass + " input.required, ." + formClass + " textarea.required"
   ).each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
@@ -44,11 +27,8 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   });
 
-  $("." + form_class + " select.required").each(function () {
-    $(this)
-      .siblings(".ts-wrapper")
-      .find(".ts-control")
-      .removeClass("is-invalid");
+  $("." + formClass + " select.required").each(function () {
+    $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
       selected_value = selected_value.trim();
@@ -62,6 +42,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       submit.push(true);
     }
   });
+
   $(".nested_input_validation").each(function () {
     var class_name;
     class_name = $(this).data("class-name");
@@ -78,6 +59,32 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       submit.push(true);
     }
   });
+
+  return submit;
+}
+
+$(document).on("click", '[data-behaviour="form_submit"]', function (e) {
+  e.preventDefault();
+  const commitAction = $(this).data("commit-action");
+  const form = $(this).closest("form");
+
+  if (form.length && commitAction) {
+    // Set the hidden field value
+    const commitActionField = form.find("#commit_action_field");
+    if (commitActionField.length) {
+      commitActionField.val(commitAction);
+      $(".dropdown-toggle-split").addClass("visually-hidden");
+    } else {
+      // If hidden field doesn't exist, create it
+      form.append(
+        `<input type="hidden" name="commit_action" value="${commitAction}" />`
+      );
+    }
+  }
+
+  let form_class = $(this).data("form-class");
+  let submit = validateForm(form_class);
+
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");
     if (commitAction === "save_and_continue") {

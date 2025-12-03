@@ -28,6 +28,10 @@ class FileExport < ApplicationRecord
     associated_model_name.titleize
   end
 
+  def display_name
+    ::CmAdmin::Model.find_by(name: associated_model_name)&.display_name
+  end
+
   def mark_failed(error_message)
     self.error_message = error_message
     self.status = :failed

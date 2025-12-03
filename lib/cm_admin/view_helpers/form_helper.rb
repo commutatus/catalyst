@@ -280,10 +280,10 @@ module CmAdmin
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
 
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).select do |association|
+        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).find do |association|
           "#{association.name}_id" == field.field_name.to_s
         end
-        associated_field&.first&.klass&.name
+        associated_field&.klass&.name
       end
     end
   end
