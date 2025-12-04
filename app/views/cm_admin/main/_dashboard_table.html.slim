@@ -2,12 +2,12 @@
 - cm_model = CmAdmin::Model.find_by(name: model_class.name)
 
 .table-top
-  // Table Title
-  .table-top__total-count = table.table_name
+  .section-heading.mb-0 = table.table_name
   .table-top__column-action
     - if defined?(has_valid_policy) && has_valid_policy(model_class, :export)
       button.btn.btn-dark.column-btn data-bs-target="#exportModal#{table.table_id}" data-bs-toggle="modal"
-        i.fa-solid.fa-file-export
+        i.fa-solid.fa-file-export.me-1
+        | Export
 
 .table-wrapper
   table.index-table data-bulk-actions="false"
