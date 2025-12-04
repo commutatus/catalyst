@@ -1,6 +1,7 @@
-// This file is shared between rails 6 and 7 version
 import { initializeComponents } from "cm_admin/modules/initialize_components";
+import { validateForm } from "cm_admin/modules/form_validation";
 import intlTelInput from "intl-tel-input";
+
 $.ajaxSetup({
   headers: {
     "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
@@ -266,7 +267,9 @@ function handleDrawerFormSubmission(drawerForm) {
         const fromFieldId = $("[data-behavior='cm-drawer'").attr(
           "data-from-field-id"
         );
-        window.toastMessage(response?.message || "Form was successfully submitted");
+        window.toastMessage(
+          response?.message || "Form was successfully submitted"
+        );
         if (fromFieldId) {
           const fromField = $(`#${fromFieldId}`);
           fromField.append(
@@ -292,8 +295,9 @@ function handleDrawerFormSubmission(drawerForm) {
   });
 }
 
-window.toastMessage = function(message, type = 'success') {
-  const toastClass = type === 'error' ? 'text-white bg-danger' : 'text-white bg-success';
+window.toastMessage = function (message, type = "success") {
+  const toastClass =
+    type === "error" ? "text-white bg-danger" : "text-white bg-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
@@ -305,7 +309,7 @@ window.toastMessage = function(message, type = 'success') {
     </div>
   `;
   $('[data-behaviour="flash-container"]').html(toastHtml);
-  
+
   // Automatically show the toast
   const bsToast = $('[data-behaviour="drawer-toast"]')[0];
   if (bsToast) {
@@ -315,7 +319,7 @@ window.toastMessage = function(message, type = 'success') {
     });
     toast.show();
   }
-}
+};
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   e.stopPropagation();
@@ -428,18 +432,24 @@ $(document).on("turbo:load", function () {
         closeOnSelect: !$(this).prop("multiple")
       });
     });
+
   $(document).on(
     "click",
-    'button[data-behavior="custom_form_submit"]',
+    'button[data-behaviour="custom_form_submit"]',
     function (e) {
       e.preventDefault();
       const form = $(this).closest(".modal").find("form");
-      if (form.length) {
-        const submitButton = $(this);
-        const spinnerButton = submitButton.siblings(
-          'button[data-behaviour="custom_form_submit_spinner"]'
-        );
 
+      if (!form.length) return;
+
+      const submitButton = $(this);
+      const spinnerButton = submitButton.siblings(
+        'button[data-behaviour="custom_form_submit_spinner"]'
+      );
+
+      const submit = validateForm(form.attr("class"));
+
+      if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
         spinnerButton.removeClass("visually-hidden");
 
@@ -449,6 +459,8 @@ $(document).on("turbo:load", function () {
         });
 
         form.submit();
+      } else {
+        $(".dropdown-toggle-split").removeClass("visually-hidden");
       }
     }
   );
@@ -477,7 +489,7 @@ const updateSerialNumbers = (wrapper) => {
 const intlTelInputInitialization = () => {
   const telInputs = document.querySelectorAll("[type=tel]");
   if (!telInputs.length) return;
-  
+
   telInputs.forEach((input) => {
     // Skip if already initialized
     if (input.dataset.itiInitialized === "true") return;
@@ -501,7 +513,7 @@ const intlTelInputInitialization = () => {
       initialCountry: $(input).data("initial-country") || "auto",
       separateDialCode: $(input).data("separate-dial-code") || false,
       onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || [],
+      excludeCountries: $(input).data("exclude-countries") || []
     });
     
     // Mark as initialized
@@ -533,13 +545,12 @@ const intlTelInputInitialization = () => {
 
   // Handle scroll on panel-area containers to close dropdown
   // As per intl-tel-input troubleshooting: https://github.com/jackocnr/intl-tel-input#troubleshooting
-  const scrollingElements = document.querySelectorAll('.panel-area');
+  const scrollingElements = document.querySelectorAll(".panel-area");
   scrollingElements.forEach((scrollingElement) => {
     scrollingElement.addEventListener("scroll", () => {
-      const e = document.createEvent('Event');
+      const e = document.createEvent("Event");
       e.initEvent("scroll", true, true);
       window.dispatchEvent(e);
     });
   });
 };
-  
