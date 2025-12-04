@@ -39,7 +39,7 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
-Any markdown and ruby file added in `docs/` folder will be auto added in yard docs.
+Any markdown inside `docs-site/docs/` folder will be auto added in CM Docs.
 
 ## Deployment
 
