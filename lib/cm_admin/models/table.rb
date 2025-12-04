@@ -34,8 +34,6 @@ module CmAdmin
         @default_sort ||= nil
         @default_sort_column ||= nil
         @default_sort_direction ||= 'desc'
-        # Generate a deterministic table_id based on table_name and parent_action_name
-        # This ensures the same table always gets the same ID across requests
         identifier = "#{@parent_action_name}_#{@table_name}".parameterize.underscore
         @table_id = "widget_table_#{identifier}"
         @eager_load ||= []

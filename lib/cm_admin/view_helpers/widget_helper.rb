@@ -3,10 +3,11 @@ module CmAdmin
     module WidgetHelper
       include Pagy::Backend
 
-      def render_chart(ar_object, field_name, chart_type, chart_attrs)
+      def render_chart(ar_object, field_name, title, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart mb-4") do
           data_source = evaluate_data_source(ar_object, field_name)
-
+          # Chart Title
+          concat(content_tag(:h2, title, class: "stats-heading"))
           # Handle error strings or invalid data
           if data_source.is_a?(String)
             concat(content_tag(:div, data_source, class: "alert alert-warning"))

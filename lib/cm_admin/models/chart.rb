@@ -1,7 +1,7 @@
 module CmAdmin
   module Models
     class Chart
-      attr_accessor :field_name, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label, :legends, :chart_attrs
+      attr_accessor :field_name, :title, :chart_type, :display_if, :col_size, :html_attrs, :options, :x_label, :y_label, :legends, :chart_attrs
 
       def initialize(field_name, attributes = {}, &block)
         @field_name = field_name
@@ -13,6 +13,7 @@ module CmAdmin
       end
 
       def set_default_values
+        self.title ||= @field_name.to_s.titleize
         self.chart_type ||= :line_chart
         self.col_size ||= 12
         self.html_attrs ||= {}

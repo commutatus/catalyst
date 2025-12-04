@@ -2,7 +2,8 @@
 - cm_model = CmAdmin::Model.find_by(name: model_class.name)
 
 .table-top
-  p.table-top__total-count = "#{humanized_ar_collection_count(records.count, model_class.name)}"
+  // Table Title
+  .table-top__total-count = table.table_name
   .table-top__column-action
     - if defined?(has_valid_policy) && has_valid_policy(model_class, :export)
       button.btn.btn-dark.column-btn data-bs-target="#exportModal#{table.table_id}" data-bs-toggle="modal"
@@ -37,14 +38,6 @@
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
   .pagination-bar
     .pagination-content
-      .dropdown.show
-        button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
-          = "#{pagy.items} / Page"
-          i.fa-solid.fa-angle-down
-        .dropdown-menu[aria-labelledby="dropdownMenuLink"]
-          - [10, 20, 50, 100].each do |per_page|
-            a.dropdown-item href="#" data-behaviour="cm-per-page" data-ar-model-name="#{model_class.name}" data-route-name="#{model_class.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{pagy.items == per_page ? 'active' : ''}"
-              = per_page
       p.count-text.m-0 Showing #{number_with_delimiter(pagy.from.to_i)} to #{number_with_delimiter(pagy.to.to_i)} out of #{number_with_delimiter(pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: pagy }
 
