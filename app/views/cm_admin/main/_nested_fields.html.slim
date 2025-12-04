@@ -43,15 +43,15 @@
       .card-item data-card-name=assoc_name
         - if nested_table_field.is_deletable.call(f.object)
           .card-title-wrapper
+            - if nested_table_field.is_positionable.call(f.object)
+              .drag-handle
+                i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
+                = f.hidden_field :position, class: 'hidden-position'
             h6.card-title
               | Title 1
             - if nested_table_field.is_deletable.call(f.object)
               .card-delete
                 = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
-            - if nested_table_field.is_positionable.call(f.object)
-              .drag-handle
-                i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
-                = f.hidden_field :position, class: 'hidden-position'
             - if nested_table_field.is_clonable.call(f.object)
               .card-clone data-section='clone-row-item' data-display-type='card' data-table-name="#{table_name}"
                 i class='fa-regular fa-copy btn-ghost'
