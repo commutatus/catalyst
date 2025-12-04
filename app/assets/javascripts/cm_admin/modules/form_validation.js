@@ -2,6 +2,59 @@ let hasUnsavedChanges = false;
 
 export function validateForm(formClass) {
   let submit = [];
+  const phoneInputs = document.querySelectorAll(`.${formClass} input[type="tel"]`);
+  phoneInputs.forEach((phoneInput) => {
+    const iti = phoneInput.itiInstance;
+    if (!iti) return;
+    
+    // Get the country data
+    const countryData = iti.getSelectedCountryData();
+    const dialCode = countryData.dialCode;
+    const nationalNumber = phoneInput.value.trim();
+    
+    // Build formatted international number manually
+    // Format: +{dialCode} {nationalNumber}
+    let formattedNumber;
+    
+    if (nationalNumber) {
+      // Remove any leading zeros or spaces from national number
+      const cleanNational = nationalNumber.replace(/^0+/, '').trim();
+      
+      // Try to get formatted version if utils available
+      try {
+        if (window.intlTelInputUtils) {
+          formattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.INTERNATIONAL);
+        } else {
+          // Manual formatting: +dialCode nationalNumber
+          formattedNumber = `+${dialCode} ${cleanNational}`;
+        }
+      } catch (e) {
+        // Fallback to manual formatting
+        formattedNumber = `+${dialCode} ${cleanNational}`;
+      }
+    } else {
+      formattedNumber = '';
+    }
+    
+    const inputName = phoneInput.getAttribute('name') || phoneInput.getAttribute('data-original-name');
+    
+    // Find or create hidden input to store the phone number with dial code
+    let hiddenInput = phoneInput.parentElement.querySelector(`input[name="${inputName}"][type="hidden"]`);
+    
+    if (!hiddenInput) {
+      hiddenInput = document.createElement('input');
+      hiddenInput.type = 'hidden';
+      hiddenInput.name = inputName;
+      phoneInput.parentElement.appendChild(hiddenInput);
+      
+      // Remove name from visible input to prevent duplicate submission
+      phoneInput.removeAttribute('name');
+      phoneInput.setAttribute('data-original-name', inputName);
+    }
+    
+    // Store formatted international number with dial code
+    hiddenInput.value = formattedNumber;
+  });
 
   $(
     "." + formClass + " input.required, ." + formClass + " textarea.required"

@@ -491,15 +491,22 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
-    // Skip if already initialized
-    if (input.dataset.itiInitialized === "true") return;
+    const nationalMode = $(input).data("national-mode");
+    const formatAsYouType = $(input).data("format-as-you-type");
+    const formatOnDisplay = $(input).data("format-on-display");
+    const separateDialCode = $(input).data("separate-dial-code");
+    const initialCountry =  $(input).data("initial-country") || "auto";   
+    const onlyCountries = $(input).data("only-countries") || [];
+    const excludeCountries = $(input).data("exclude-countries") || [];
+    // Store the original value if it exists (from database, includes country code)
+    const originalValue = input.value;
     
     const iti = intlTelInput(input, {
       dropdownContainer: document.body,
-      formatAsYouType: true,
-      formatOnDisplay: true,
+      formatAsYouType: formatAsYouType === true || formatAsYouType === "true",
+      formatOnDisplay: formatOnDisplay === true || formatOnDisplay === "true",
       strictMode: true,
-      nationalMode: true,
+      nationalMode: nationalMode === true || nationalMode === "true",
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
@@ -510,37 +517,27 @@ const intlTelInputInitialization = () => {
         import(
           "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
         ),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || []
+      initialCountry: initialCountry,
+      separateDialCode: separateDialCode === true || separateDialCode === "true",
+      onlyCountries: onlyCountries,
+      excludeCountries: excludeCountries
     });
     
-    // Mark as initialized
-    input.dataset.itiInitialized = "true";
-    
-    // Store iti instance on the input element for later access
     input.itiInstance = iti;
     
-    // Function to update the input with dial code
-    const updatePhoneWithDialCode = () => {
+    // If there was an original value with country code, set it and display national format
+    if (originalValue && originalValue.startsWith('+')) {
+      iti.setNumber(originalValue);
+    }
+    
+    const updateMaxLength = () => {
       const fullNumber = iti.getNumber();
-      input.setAttribute("maxlength", 13);
-      
-      // Update the input value with the full international number (includes dial code)
-      if (fullNumber) {
-        input.value = fullNumber;
-      }
+      input.setAttribute("maxlength", 20);
     };
     
-    // Listen to country change event
-    input.addEventListener("countrychange", updatePhoneWithDialCode);
+    input.addEventListener("countrychange", updateMaxLength);
     
-    // Listen to blur event to ensure dial code is included
-    input.addEventListener("blur", updatePhoneWithDialCode);
-    
-    // Set initial value with dial code on load
-    updatePhoneWithDialCode();
+    updateMaxLength();
   });
 
   // Handle scroll on panel-area containers to close dropdown
