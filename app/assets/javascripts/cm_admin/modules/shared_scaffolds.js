@@ -495,7 +495,7 @@ const intlTelInputInitialization = () => {
     const formatAsYouType = $(input).data("format-as-you-type");
     const formatOnDisplay = $(input).data("format-on-display");
     const separateDialCode = $(input).data("separate-dial-code");
-    const initialCountry =  $(input).data("initial-country") || "auto";   
+    const initialCountry =  $(input).data("initial-country") || "auto";
     const onlyCountries = $(input).data("only-countries") || [];
     const excludeCountries = $(input).data("exclude-countries") || [];
     // Store the original value if it exists (from database, includes country code)
