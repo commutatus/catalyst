@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Add drag and drop functionality for multi file upload field (#1056)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-12-05
+
+---
+
+
 ## v5.6.73 (2025-12-05)
 
 
