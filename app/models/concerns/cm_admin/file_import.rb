@@ -26,7 +26,7 @@ module CmAdmin::FileImport
         column :added_by_name, header: 'Uploaded By'
       end
 
-      cm_show page_title: :id do
+      cm_show page_title: :display_title do
         tab :profile, '' do
           cm_show_section 'Import details' do
             field :id, label: 'Import ID'
@@ -34,7 +34,7 @@ module CmAdmin::FileImport
             field :created_at, label: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
             field :completed_at, label: 'Completed At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
             field :display_name, label: 'Model name'
-            field :table_name, label: 'Table Name'
+            field :associated_model_name, label: 'Table Name'
             field :associated_model_id, label: 'Table Record ID'
             field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
