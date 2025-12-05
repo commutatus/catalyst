@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: unify field rendering order in admin sections (#1034)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-05
+
+---
+
+
 ## v5.6.72 (2025-12-05)
 
 
