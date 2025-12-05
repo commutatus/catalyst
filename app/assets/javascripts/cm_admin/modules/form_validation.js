@@ -10,7 +10,7 @@ export function validateForm(formClass) {
     // Get the country data
     const countryData = iti.getSelectedCountryData();
     const dialCode = countryData.dialCode;
-    const nationalNumber = phoneInput.value.trim();
+    const nationalNumber = phoneInput?.value?.trim?.();
     
     // Build formatted international number manually
     // Format: +{dialCode} {nationalNumber}
