@@ -704,12 +704,14 @@ module CmAdmin
         flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
       else
         flash_type = type == :success ? :success : :error
-        flash[flash_type] = set_flash_alert_content(header: alert_header, message:)
+        flash[flash_type] = set_flash_alert_content(header: alert_header, message:, icon:)
       end
     end
 
-    def set_flash_alert_content(header:, message: nil)
-      content = "<div>#{header}"
+    def set_flash_alert_content(header:, message: nil, icon: nil)
+      content = "<div>"
+      content += "<span class='mr-2 me-2'><i class='#{icon}'></i></span>"
+      content += "<span>#{header}</span>"
       content += "<div>#{message}</div>" if message.present?
       content += "</div>"
       content.html_safe
