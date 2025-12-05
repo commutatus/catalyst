@@ -697,20 +697,14 @@ module CmAdmin
     end
 
     def set_alert(type:, header:, message:, icon:)
-      raise ArgumentError, 'Invalid alert type' unless [:success, :error].include?(type)
-      
+      raise ArgumentError, 'Invalid alert type' unless %i[success error].include?(type)
       status = type == :success ? 'successful' : 'unsuccessful'
       alert_header = header.presence || "#{@action&.formatted_name || 'Action'} was #{status}"
-      
       if @action.alert_type&.to_sym == :banner
-        flash[:"custom_action_#{type}"] = render_alert_flash(
-          header: alert_header,
-          body: message,
-          icon: icon
-        )
+        flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
       else
-        flash_type = type == :success ? :notice : :alert
-        flash[flash_type] = set_flash_alert_content(header: alert_header, message: message)
+        flash_type = type == :success ? :success : :error
+        flash[flash_type] = set_flash_alert_content(header: alert_header, message:)
       end
     end
 
