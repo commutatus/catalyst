@@ -82,6 +82,9 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    // Prevent diagonal scroll on touch devices - isolate scroll axes
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
