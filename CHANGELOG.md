@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.72 (2025-12-05)
+
+
 ### fix: Adding btn ghost class giving the bg color (#1061)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-12-05
 
 ---
-
 
 ## v5.6.71 (2025-12-02)
 
