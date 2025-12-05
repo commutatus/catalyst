@@ -1,6 +1,40 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Add drag and drop functionality for multi file upload field (#1056)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-12-05
+
+---
+
+
+## v5.6.73 (2025-12-05)
+
+
+### refactor: unify field rendering order in admin sections (#1034)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.72 (2025-12-05)
+
+
+### fix: Adding btn ghost class giving the bg color (#1061)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-05
+
+---
+
 ## v5.6.71 (2025-12-02)
 
 

@@ -175,8 +175,8 @@ $(document).on(
       .removeClass("hidden");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
-      ar_id +
-      '"/>'
+        ar_id +
+        '"/>'
     );
   }
 );
@@ -207,9 +207,9 @@ $(document).on(
       const truncatedName =
         nameWithoutExtension.length > maxLength
           ? `${nameWithoutExtension.substring(
-            0,
-            maxLength
-          )}...${nameWithoutExtension.slice(-2)}.${extension}`
+              0,
+              maxLength
+            )}...${nameWithoutExtension.slice(-2)}.${extension}`
           : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
@@ -344,6 +344,58 @@ $(document).on(
   }
 );
 
+// Drag and drop functionality for multi file upload
+$(document).on(
+  "dragover dragenter",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label")?.addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragleave",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const relatedTarget =
+      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
+    const $this = $(this);
+    const isDraggedOutside = !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
+    if (isDraggedOutside) {
+      $this.find(".cm-file-upload-label")?.removeClass("drag-over");
+    }
+  }
+);
+
+$(document).on("drop", '[data-field-type="multi_file_upload"]', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $(this).find(".cm-file-upload-label")?.removeClass("drag-over");
+
+  const files = e.originalEvent.dataTransfer.files;
+  if (files && files.length > 0) {
+    const upload_div = $(this);
+    const fileInput = upload_div.find("input[type='file']")[0];
+
+    if (fileInput) {
+      // Create a new FileList-like object and assign to input
+      const dataTransfer = new DataTransfer();
+      for (let i = 0; i < files.length; i++) {
+        dataTransfer.items.add(files[i]);
+      }
+      fileInput.files = dataTransfer.files;
+
+      // Trigger change event to use existing processing logic
+      $(fileInput).trigger("change");
+    }
+  }
+});
+
 $(document).on(
   "click",
   '[data-behaviour="permission-check-box"]',
@@ -390,28 +442,27 @@ $(document).on(
   }
 );
 
-$(document).on(
-  "change",
-  '[data-behaviour="permission-toggle"]',
-  function (e) {
-    const isOn = this.checked;
-    const targetName = this.id.replace('toggle-', '');
-    const formInner = $(`[data-target="${targetName}"]`);
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+  const isOn = this.checked;
+  const targetName = this.id.replace("toggle-", "");
+  const formInner = $(`[data-target="${targetName}"]`);
 
-    if (formInner) {
-
-      if (!isOn) {
-        formInner.find('[data-behaviour="permission-check-all"]').prop('checked', false);
-        formInner.find('[data-behaviour="permission-check-box"]').prop('checked', false);
-        formInner.find(".cm-select-tag").addClass("hidden");
-      }
-
-      formInner.toggleClass('hidden');
+  if (formInner) {
+    if (!isOn) {
+      formInner
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", false);
+      formInner
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", false);
+      formInner.find(".cm-select-tag").addClass("hidden");
     }
-  }
-);
 
-$(document).on('input', '[data-behaviour="permission-search"]', function () {
+    formInner.toggleClass("hidden");
+  }
+});
+
+$(document).on("input", '[data-behaviour="permission-search"]', function () {
   const searchText = this.value.toLowerCase();
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
@@ -420,7 +471,7 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 
-    if (nameText.includes(searchText) || searchText === '') {
+    if (nameText.includes(searchText) || searchText === "") {
       $(this).show();
     } else {
       $(this).hide();
@@ -485,7 +536,6 @@ document.addEventListener("turbo:load", () => {
     });
   });
 });
-
 
 document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='kanban-view']", function () {

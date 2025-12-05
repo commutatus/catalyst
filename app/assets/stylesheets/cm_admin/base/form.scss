@@ -118,6 +118,7 @@
   transition: all 0.3s ease;
   background-color: $white;
   width: 100%;
+  min-width: 200px;
   &:hover {
     background-color: $form-file-button-hover-bg;
   }
@@ -169,6 +170,7 @@
   mix-blend-mode: multiply;
   .card-title-wrapper {
     @extend .d-flex, .align-items-center, .mb-3;
+    justify-content: space-between;
     &:hover {
       div:last-of-type {
         visibility: visible;
