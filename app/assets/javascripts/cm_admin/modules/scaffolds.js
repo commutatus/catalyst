@@ -346,22 +346,12 @@ $(document).on(
 
 // Drag and drop functionality for multi file upload
 $(document).on(
-  "dragover",
+  "dragover dragenter",
   '[data-field-type="multi_file_upload"]',
   function (e) {
     e.preventDefault();
     e.stopPropagation();
-    $(this).find(".cm-file-upload-label").addClass("drag-over");
-  }
-);
-
-$(document).on(
-  "dragenter",
-  '[data-field-type="multi_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    $(this).find(".cm-file-upload-label").addClass("drag-over");
+    $(this).find(".cm-file-upload-label")?.addClass("drag-over");
   }
 );
 
@@ -374,11 +364,10 @@ $(document).on(
     const relatedTarget =
       e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
     const $this = $(this);
-    if (
-      !relatedTarget ||
-      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget))
-    ) {
-      $this.find(".cm-file-upload-label").removeClass("drag-over");
+    const isDraggedOutside = !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
+    if (isDraggedOutside) {
+      $this.find(".cm-file-upload-label")?.removeClass("drag-over");
     }
   }
 );
@@ -386,7 +375,7 @@ $(document).on(
 $(document).on("drop", '[data-field-type="multi_file_upload"]', function (e) {
   e.preventDefault();
   e.stopPropagation();
-  $(this).find(".cm-file-upload-label").removeClass("drag-over");
+  $(this).find(".cm-file-upload-label")?.removeClass("drag-over");
 
   const files = e.originalEvent.dataTransfer.files;
   if (files && files.length > 0) {
