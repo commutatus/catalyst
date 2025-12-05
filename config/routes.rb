@@ -13,10 +13,6 @@ CmAdmin::Engine.routes.draw do
     get 'options', to: 'requests#options', as: 'requests_options'
   end
 
-  scope 'widgets' do
-    get 'table/:model(/:id)', to: 'widget#table', as: 'cm_widget_table'
-  end
-
   CmAdmin.config.cm_admin_models.each do |model|
     if model.importer
       scope model.name.tableize do

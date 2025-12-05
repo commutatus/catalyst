@@ -24,7 +24,6 @@ module CmAdmin
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
       @applied_filter_params = @model.filter_params(params, action: @current_action)
-      @filters = @current_action&.filters || []  # Set @filters for the view
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
         redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
         return
@@ -87,7 +86,6 @@ module CmAdmin
       records = apply_scopes(records) if @current_action.scopes.present?
       
       # Apply filters to get filtered dataset for widgets
-      @filters = @current_action&.filters || []  # Set @filters for the view
       if @current_action.filters.present?
         records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
       end
@@ -160,7 +158,7 @@ module CmAdmin
       redirect_url = if params[:from_action] == 'show'
                        cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      else
-                       request.referrer || cm_admin.send("cm_index_#{model.name.underscore}_path")
+                       request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      end
       resource_identifier
       respond_to do |format|
@@ -352,18 +350,11 @@ module CmAdmin
         end
         
         @applied_filter_params = filter_model.filter_params(params, action: filter_action)
-        @filters = filter_action&.filters || []  # Set @filters for the view
         if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
           return
         end
-
-        Rails.logger.debug "🔍 FILTER DEBUG - Applied Filter Params: #{@applied_filter_params.inspect}"
-        Rails.logger.debug "🔍 FILTER DEBUG - Filter Action: #{filter_action&.name}"
-        Rails.logger.debug "🔍 FILTER DEBUG - Filter Definitions Count: #{filter_action&.filters&.count}"
-        Rails.logger.debug "🔍 FILTER DEBUG - Records before filtering: #{records.count}"
         @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_action: filter_action)
-        Rails.logger.debug "🔍 FILTER DEBUG - Records after filtering: #{@ar_object.respond_to?(:count) ? @ar_object.count : @ar_object.data.count}"
       else
         resource_identifier
       end

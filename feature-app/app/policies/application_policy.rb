@@ -40,10 +40,6 @@ class ApplicationPolicy
     create?
   end
 
-  def table?
-    index?
-  end
-
   class Scope
     def initialize(user, scope)
       @user = user
