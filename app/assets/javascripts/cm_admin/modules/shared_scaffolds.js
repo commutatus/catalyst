@@ -503,7 +503,7 @@ const intlTelInputInitialization = () => {
     
     const iti = intlTelInput(input, {
       dropdownContainer: document.body,
-      formatAsYouType: formatAsYouType === true || formatAsYouType === "true",
+      formatAsYouType: [true, "true"].includes(formatAsYouType),
       formatOnDisplay: formatOnDisplay === true || formatOnDisplay === "true",
       strictMode: true,
       nationalMode: nationalMode === true || nationalMode === "true",
