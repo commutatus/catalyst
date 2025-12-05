@@ -15,7 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "trix";
+import "lexxy";
 import "@rails/actiontext";
 import Select2 from "select2";
 import LocalTime from "local-time";
