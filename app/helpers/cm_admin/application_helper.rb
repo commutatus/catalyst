@@ -94,7 +94,7 @@ module CmAdmin
     end
 
     def format_history_values(model, key, value)
-      LABEL_KEYS = [:name, :title, :full_name]
+      LABEL_KEYS = %i[name title full_name]
       if value.instance_of?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
       elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
