@@ -1,6 +1,195 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.72 (2025-12-05)
+
+
+### fix: Adding btn ghost class giving the bg color (#1061)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.71 (2025-12-02)
+
+
+### fix: Add display_name field and update associated_model_name label in file import (#1066)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+## v5.6.70 (2025-12-02)
+
+
+### feat: Add style attribute support to custom action modal dialog (#1043)
+
+<!-- Categorize the changes made in this PR -->
+- Add html attribute support to custom action modal dialog for member custom action modal
+- Removed support fro style attribute
+- Will need changes in Projects - Breaking change for Modal UI
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+
+### refactor: Extract form validation logic into reusable function and add validation to custom action modal forms (#1055)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-02
+
+---
+
+## v5.6.69 (2025-12-01)
+
+
+### fix: Update FileImport show page title to display ID and filename (#1065)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+
+### fix: Use formatted_name instead of model_name.titleize for consistent model display names (#1063)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+## v5.6.68 (2025-12-01)
+
+
+### fix: Display if added to edit action (#1050)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-01
+
+---
+
+## v5.6.67 (2025-11-28)
+
+
+### fix: use association table name in find action (#1060)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.66 (2025-11-28)
+
+
+### refactor: Extract typography styles into dedicated helper file (#1057)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-28
+
+---
+
+
+### ci: add brakeman security check (#1058)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-28
+
+---
+
+## v5.6.65 (2025-11-27)
+
+
+### fix: Replace @associated_model with current_model variable and use .presence for nil checks in custom action modal form (#1049)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-27
+
+---
+
+## v5.6.64 (2025-11-25)
+
+
+### Nested form - Grid column and display type management (#1039)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.63 (2025-11-25)
+
+
+### fix:PRO-13134:Make partial and dynamic_fields parameters optional with nil defaults in Section initializer (#1048)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.62 (2025-11-25)
+
+
+### feat: Add dynamic fields to sections (#1037)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-11-25
+
+---
+
+## v5.6.61 (2025-11-21)
+
+
+### feat: Implement drag and drop functionality for single file uploads (#1040)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-11-21
+
+---
+
+## v5.6.60 (2025-11-21)
+
+
+### fix: Add scrollable behavior to custom action modal dialogs (#1044)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-11-21
+
+---
+
 ## v5.6.58 (2025-11-21)
 
 

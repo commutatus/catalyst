@@ -52,8 +52,8 @@ module CmAdmin
         set_form_with_sections(resource, entities, url, method)
       end
 
-      def split_form_into_section(resource, form_obj, entities)
-        content_tag :div, class: 'form-section-container' do
+      def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
+        content_tag :div, class: "form-section-container #{is_modal_form ? 'cm-modal-form' : ''}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
@@ -104,6 +104,12 @@ module CmAdmin
       end
 
       def set_form_for_fields(resource, form_obj, section)
+        if section.dynamic_fields.present?
+          section.section_fields = []
+          associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+          section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
+        end
+
         content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
@@ -274,10 +280,10 @@ module CmAdmin
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
 
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).select do |association|
+        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).find do |association|
           "#{association.name}_id" == field.field_name.to_s
         end
-        associated_field&.first&.klass&.name
+        associated_field&.klass&.name
       end
     end
   end
