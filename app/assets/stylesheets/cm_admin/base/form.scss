@@ -103,6 +103,7 @@
   transition: all 0.3s ease;
   background-color: $white;
   width: 100%;
+  min-width: 200px;
   &:hover {
     background-color: $form-file-button-hover-bg;
   }
