@@ -526,7 +526,7 @@ const intlTelInputInitialization = () => {
     input.itiInstance = iti;
     
     // If there was an original value with country code, set it and display national format
-    if (originalValue && originalValue.startsWith('+')) {
+    if (originalValue?.startsWith?.('+')) {
       iti.setNumber(originalValue);
     }
     
