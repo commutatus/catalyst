@@ -552,3 +552,17 @@ document.addEventListener("turbo:load", () => {
     Turbo.visit(url.toString());
   });
 });
+
+// Scroll active tab into view on mobile when page loads
+document.addEventListener("turbo:load", function () {
+  const tabsContainer = document.querySelector(".tabs");
+  const activeTab = tabsContainer?.querySelector(".nav-link.active");
+
+  if (tabsContainer && activeTab) {
+    activeTab.scrollIntoView({
+      behavior: "instant",
+      inline: "center",
+      block: "nearest",
+    });
+  }
+});
