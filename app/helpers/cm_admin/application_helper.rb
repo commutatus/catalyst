@@ -2,6 +2,8 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     # Allow if policy is not defined.
+    HISTORY_LABEL_KEYS = %i[name title full_name]
+
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
         policy_object = ar_object.parent_record
@@ -94,14 +96,13 @@ module CmAdmin
     end
 
     def format_history_values(model, key, value)
-      LABEL_KEYS = %i[name title full_name]
       if value.instance_of?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
       elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
         value.to_s.titleize
       elsif (key.ends_with?('_id') || key == 'id')
         association = model.public_send(key.gsub(/_id$/, '').singularize)
-        LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || value.to_s.presence || '-'
+        HISTORY_LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || value.to_s.presence || '-'
       elsif model.respond_to?(key) && model.method(key).owner != model.class
         model.public_send(key).to_s.presence || '-'
       else
