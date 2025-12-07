@@ -73,17 +73,18 @@ module CmAdmin
       #  end
       def cm_dashboard(name, display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
-        
+
         unless @current_action
           # Create new dashboard action
           @current_action = CmAdmin::Models::Action.new(
             name: name.to_s,
             verb: :get,
-            path: name.to_s
+            path: name.to_s,
+            action_type: :dashboard
           )
           @available_actions << @current_action
         end
-        
+
         page_title ||= display_name || "#{ar_model.model_name.plural.titleize} Dashboard"
         @current_action.set_values(display_name, page_title, page_description, partial)
         yield

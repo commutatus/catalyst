@@ -12,7 +12,7 @@ module CmAdmin
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
-      VALID_ACTION_TYPES = %i[default custom tab bulk_action].freeze
+      VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard].freeze
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
@@ -73,6 +73,8 @@ module CmAdmin
           'cm_custom_method'
         elsif action_type == :bulk_action
           'cm_bulk_action'
+        elsif action_type == :dashboard
+          'cm_dashboard'
         elsif parent
           "cm_#{parent}"
         else
