@@ -1,7 +1,7 @@
 module CmAdmin
   module User
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = {active: 'completed', disabled: 'danger'}.freeze
+    STATUS_TAG_COLOR = { active: 'completed', disabled: 'danger' }.freeze
     included do
       cm_admin do
         actions only: []
@@ -12,7 +12,7 @@ module CmAdmin
 
           sortable_columns [
             { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
           ]
 
           column :full_name
@@ -22,13 +22,13 @@ module CmAdmin
           column :updated_at, field_type: :date, header: 'Last Updated At'
         end
 
-        cm_dashboard :dashboard_user, display_name: 'User Dashboard', page_title: 'User Dashboard', page_description: 'User Dashboard' do          
+        cm_dashboard :dashboard_user, display_name: 'User Dashboard', page_title: 'User Dashboard', page_description: 'User Dashboard' do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
           sortable_columns [
             { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
           ]
 
           row do
@@ -39,7 +39,7 @@ module CmAdmin
               metric_card :summary_data, title: 'Summary', description: 'Summary of the data'
             end
           end
-          
+
           row do
             cm_section 'Tables' do
               table 'Recent Activity', associated_model_name: 'User' do
@@ -51,7 +51,7 @@ module CmAdmin
               end
             end
           end
-          
+
           row do
             cm_section 'Tables 2' do
               table 'Recent Activity', associated_model_name: 'User' do
@@ -65,13 +65,14 @@ module CmAdmin
           end
         end
 
-        cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard', page_title: 'Admin Dashboard', page_description: 'Admin Dashboard' do          
+        cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard', page_title: 'Admin Dashboard',
+                                       page_description: 'Admin Dashboard' do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
           sortable_columns [
             { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
           ]
 
           row do
@@ -82,7 +83,7 @@ module CmAdmin
               metric_card :summary_data, title: 'Summary', description: 'Summary of the data'
             end
           end
-          
+
           row do
             cm_section 'Tables' do
               table 'Recent Activity', associated_model_name: 'User' do
@@ -94,7 +95,7 @@ module CmAdmin
               end
             end
           end
-          
+
           row do
             cm_section 'Tables 2' do
               table 'Recent Activity', associated_model_name: 'User' do
@@ -116,13 +117,14 @@ module CmAdmin
             end
             cm_section 'Metrics', col_size: 'md-6' do
               row do
-                metric_card :summary_data_two, title: 'Current Month Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
-                metric_card :summary_data, title: 'Current Week Count', description: "This should resolve the rendering issues you were experiencing with the metric widget."
+                metric_card :summary_data_two, title: 'Current Month Count',
+                                               description: "This should resolve the rendering issues you were experiencing with the metric widget."
+                metric_card :summary_data, title: 'Current Week Count',
+                                           description: "This should resolve the rendering issues you were experiencing with the metric widget."
               end
             end
 
             cm_section '' do
-              
             end
 
             cm_show_section 'User Details' do

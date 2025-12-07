@@ -13,6 +13,7 @@ CmAdmin::Engine.routes.draw do
     get 'options', to: 'requests#options', as: 'requests_options'
   end
 
+  # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|
     if model.importer
       scope model.name.tableize do

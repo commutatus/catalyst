@@ -10,14 +10,14 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
-  before_save :assign_random_password, if: lambda { encrypted_password.blank? && password.blank? }
+  before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
 
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
-  
+
   # Example scopes for table widget
   scope :recent, -> { where('created_at >= ?', 30.days.ago) }
   scope :with_role, -> { joins(:cm_role) }
@@ -35,17 +35,17 @@ class User < ApplicationRecord
   end
 
   def self.chart_data(scope = nil)
-    scope ||= self.all
+    scope ||= all
     scope.group_by_month(:created_at, format: '%B %Y').count
   end
 
   def self.summary_data_two(scope = nil)
-    scope ||= self.all
+    scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_week]
   end
-  
+
   def self.summary_data(scope = nil)
-    scope ||= self.all
+    scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
 

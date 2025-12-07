@@ -57,42 +57,30 @@ module CmAdmin
     end
 
     def cm_dashboard(params)
-      # Use the action name from the route (e.g., 'dashboard', 'dashboard_user', 'dashboard_admin')
       dashboard_action_name = action_name
       @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
       @alerts = @current_action.alerts
-      
-      # Dashboard authorization uses the model class
       if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
         authorize @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
       end
 
-      # Clean filter params to only include filters defined for this dashboard
       if params[:filters].present? && @current_action.filters.present? && !request.xhr?
         cleaned_filters = scope_dashboard_filter_params(params[:filters], @current_action.filters)
-        # Check if any filters were removed (comparing JSON for reliable equality check)
         if cleaned_filters.to_json != params[:filters].to_unsafe_h.to_json
           redirect_path = if cleaned_filters.present?
-                           "#{request.path}?#{({ filters: cleaned_filters }).to_query}"
-                         else
-                           request.path
-                         end
+                            "#{request.path}?#{{ filters: cleaned_filters }.to_query}"
+                          else
+                            request.path
+                          end
           redirect_to redirect_path and return
         end
       end
-      
-      # Get filtered records for dashboard widgets
       records = @model.ar_model.all
       records = apply_scopes(records) if @current_action.scopes.present?
-      
-      # Apply filters to get filtered dataset for widgets
       if @current_action.filters.present?
         records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
       end
-      
-      # Store filtered records for widgets to use
       @ar_object = records
-      
       respond_to do |format|
         if request.xhr?
           format.html { render partial: '/cm_admin/main/dashboard_container' }
@@ -327,34 +315,27 @@ module CmAdmin
       records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
         records = apply_scopes(records)
-        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-        
-        # For tab actions, set @associated_model and inherit filters if tab has none
+        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?        
         filter_action = @current_action
         filter_model = @model
         if @action.action_type == :tab
           @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name) if @current_action.associated_model_name.present?
-          
           if @associated_model
-            filter_model = @associated_model
-            
-            # For tabs, ALWAYS inherit from associated model's index action (tabs typically don't define their own filters)
+            filter_model = @associated_model            
             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
             if associated_index_action && associated_index_action.filters.present?
               filter_action = associated_index_action
             else
-              # Fallback: use current action if it has filters
               filter_action = @current_action if @current_action.filters.present?
             end
           end
-        end
-        
+        end        
         @applied_filter_params = filter_model.filter_params(params, action: filter_action)
         if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
           return
         end
-        @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_action: filter_action)
+        @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_action:)
       else
         resource_identifier
       end
@@ -369,8 +350,6 @@ module CmAdmin
             end
           elsif @action.display_type == :page
             @action.parent == 'index' ? @ar_object.data : @ar_object
-            # TODO: To set a default value for @action.layout, Since it is used in render above,
-            # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
           elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
@@ -600,14 +579,12 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      
       filter_definitions = if @associated_model.present?
                              associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
                              associated_index_action&.filters || []
                            else
                              @current_action&.filters || []
                            end
-      
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       pagy, records = pagy(final_data)
       filtered_result.data = records
@@ -787,48 +764,38 @@ module CmAdmin
       CmCurrent.user_permissions = cm_permissions || []
     end
 
-    # Scope filter params to only include filters defined for the current dashboard
     def scope_dashboard_filter_params(filter_params, dashboard_filters)
       return {} if filter_params.blank? || dashboard_filters.blank?
 
-      # Build a set of valid filter column names for this dashboard
       valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-      
       scoped_filters = {}
-
-      # Handle multi_select filters
       if filter_params[:multi_select].present? || filter_params['multi_select'].present?
         multi_select = filter_params[:multi_select] || filter_params['multi_select']
         scoped_multi = multi_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
         scoped_filters[:multi_select] = scoped_multi if scoped_multi.present?
       end
 
-      # Handle single_select filters
       if filter_params[:single_select].present? || filter_params['single_select'].present?
         single_select = filter_params[:single_select] || filter_params['single_select']
         scoped_single = single_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
         scoped_filters[:single_select] = scoped_single if scoped_single.present?
       end
 
-      # Handle date filters
       if filter_params[:date].present? || filter_params['date'].present?
         date_filters = filter_params[:date] || filter_params['date']
         scoped_date = date_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
         scoped_filters[:date] = scoped_date if scoped_date.present?
       end
 
-      # Handle range filters
       if filter_params[:range].present? || filter_params['range'].present?
         range_filters = filter_params[:range] || filter_params['range']
         scoped_range = range_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
         scoped_filters[:range] = scoped_range if scoped_range.present?
       end
 
-      # Handle search filter (always include if present)
       if filter_params[:search].present? || filter_params['search'].present?
         scoped_filters[:search] = filter_params[:search] || filter_params['search']
       end
-
       scoped_filters
     end
 
