@@ -698,6 +698,7 @@ module CmAdmin
 
     def set_alert(type:, header:, message:, icon:)
       raise ArgumentError, 'Invalid alert type' unless %i[success error].include?(type)
+
       status = type == :success ? 'successful' : 'unsuccessful'
       alert_header = header.presence || "#{@action&.formatted_name || 'Action'} was #{status}"
       if @action.alert_type&.to_sym == :banner
