@@ -20,7 +20,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= formatted_name.pluralize
         @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
         yield
       end
@@ -45,7 +45,7 @@ module CmAdmin
       #   end
       def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= formatted_name.pluralize
         @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
@@ -71,10 +71,11 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
-        page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
+        page_title ||= "Edit #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
+        @current_action.display_if = display_if
         yield
       end
 
@@ -102,7 +103,7 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
-        page_title ||= "Add #{ar_model.model_name.plural.titleize}"
+        page_title ||= "Add #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
         yield
@@ -246,7 +247,9 @@ module CmAdmin
           raise 'Only two columns can be kanban footer in a card view.'
         end
 
-        duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name }
+        duplicate_columns = @available_fields[@current_action.name.to_sym].filter do |x|
+          !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name
+        end
         terminate = false
 
         if duplicate_columns.size.positive?

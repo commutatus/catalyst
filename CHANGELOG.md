@@ -1,6 +1,113 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.74 (2025-12-05)
+
+
+### feat: Add drag and drop functionality for multi file upload field (#1056)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.73 (2025-12-05)
+
+
+### refactor: unify field rendering order in admin sections (#1034)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.72 (2025-12-05)
+
+
+### fix: Adding btn ghost class giving the bg color (#1061)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.71 (2025-12-02)
+
+
+### fix: Add display_name field and update associated_model_name label in file import (#1066)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+## v5.6.70 (2025-12-02)
+
+
+### feat: Add style attribute support to custom action modal dialog (#1043)
+
+<!-- Categorize the changes made in this PR -->
+- Add html attribute support to custom action modal dialog for member custom action modal
+- Removed support fro style attribute
+- Will need changes in Projects - Breaking change for Modal UI
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-02
+
+---
+
+
+### refactor: Extract form validation logic into reusable function and add validation to custom action modal forms (#1055)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-02
+
+---
+
+## v5.6.69 (2025-12-01)
+
+
+### fix: Update FileImport show page title to display ID and filename (#1065)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+
+### fix: Use formatted_name instead of model_name.titleize for consistent model display names (#1063)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-01
+
+---
+
+## v5.6.68 (2025-12-01)
+
+
+### fix: Display if added to edit action (#1050)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-01
+
+---
+
 ## v5.6.67 (2025-11-28)
 
 

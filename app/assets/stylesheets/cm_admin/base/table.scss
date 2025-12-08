@@ -290,7 +290,7 @@
   th,
   td {
     min-width: 120px;
-    max-width: 240px;
+    max-width: 600px;
   }
 }
 
@@ -332,6 +332,8 @@
 
 .nested-form-table-wrapper {
   overflow-y: auto;
+  border-right: 1px solid var(--bs-border-color);
+  border-left: 1px solid var(--bs-border-color);
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
     width: 100%;

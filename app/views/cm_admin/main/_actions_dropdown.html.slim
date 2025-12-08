@@ -10,7 +10,7 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu.table-action-dropdown
-          - if edit_action.present?
+          - if edit_action.present? && check_custom_action_policy_and_display_if?(edit_action.first, 'edit', current_model, ar_object)
             - if @associated_model
               - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
             - else
