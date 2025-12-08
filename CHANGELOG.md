@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: CmDrawer - Auto-set parent association when creating records from drawer forms (#1067)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+
 ## v5.6.75 (2025-12-08)
 
 
