@@ -387,6 +387,8 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
+      @drawer_parent_id = extract_parent_id_from_referer if params[:from_field_id].present?
+
       if %w[show edit].include?(params[:action_name])
         @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
         scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
@@ -401,6 +403,8 @@ module CmAdmin
         action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
         drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
         @ar_object = @model.ar_model.new
+        # Auto-set parent association if drawer opened from a parent form
+        set_parent_association_from_drawer if @drawer_parent_id.present?
         render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
       end
     end
@@ -741,6 +745,77 @@ module CmAdmin
         when Symbol
           column_names << attr_item
         end
+      end
+    end
+
+    def extract_parent_id_from_referer
+      referer = request.referer
+      return [nil, nil] if referer.blank?
+
+      path = begin
+        URI.parse(referer).path
+      rescue URI::InvalidURIError
+        nil
+      end
+      return [nil, nil] if path.blank?
+
+      route_params = begin
+        Rails.application.routes.recognize_path(path)
+      rescue ActionController::RoutingError
+        nil
+      end
+      return [nil, nil] unless route_params
+
+      parent_id = route_params[:id]
+      parent_model = if route_params[:controller].present?
+                       controller_name = route_params[:controller].split('/').last
+                       controller_name.classify.safe_constantize
+                     end
+
+      [parent_id, parent_model]
+    end
+
+    def set_parent_association_from_drawer
+      return unless params[:from_field_id].present?
+
+      parent_id, parent_model_from_referer = extract_parent_id_from_referer
+      return unless parent_id.present?
+
+      field_id = params[:from_field_id].to_s
+      begin
+        reflections = @ar_object.class.reflect_on_all_associations(:belongs_to)
+
+        reflection = reflections.find { |r| field_id.include?(r.foreign_key.to_s) } ||
+                     reflections.find { |r| field_id.include?(r.name.to_s) }
+
+        return unless reflection
+
+        if reflection.polymorphic?
+          return unless parent_model_from_referer
+
+          parent_record = parent_model_from_referer.find_by(id: parent_id)
+          return unless parent_record
+
+          foreign_type = reflection.foreign_type || "#{reflection.name}_type"
+          foreign_key = reflection.foreign_key
+
+          if @ar_object.respond_to?("#{foreign_type}=") && @ar_object.respond_to?("#{foreign_key}=")
+            @ar_object.public_send("#{foreign_type}=", parent_record.class.name)
+            @ar_object.public_send("#{foreign_key}=", parent_record.id)
+          end
+        else
+          parent_model = reflection.klass
+          parent_record = parent_model.find_by(id: parent_id)
+          return unless parent_record
+
+          if @ar_object.respond_to?("#{reflection.name}=")
+            @ar_object.public_send("#{reflection.name}=", parent_record)
+          elsif @ar_object.respond_to?("#{reflection.foreign_key}=")
+            @ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+          end
+        end
+      rescue NameError, ActiveRecord::RecordNotFound => e
+        Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{e.message}")
       end
     end
   end
