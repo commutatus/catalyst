@@ -239,29 +239,27 @@ module CmAdmin
                                     else
                                       "#{successful_records.size} rows were processed successfully"
                                     end
-          message_text = @action.success_message.call(successful_records).presence || default_success_message
-          if @action.alert_type == :flash
-            flash[:success] = message_text
-          else
-            flash[:custom_action_success] = render_alert_flash(
-              header: "#{action_name} was successful",
-              body: message_text,
-              icon: 'fa fa-check-circle'
-            )
-          end
+          message_alert = @action.success_message.call(successful_records).presence
+          set_alert(
+            type: :success,
+            header: message_alert&.dig(:header),
+            message: message_alert&.dig(:body) || default_success_message,
+            icon: message_alert&.dig(:icon) || 'fa fa-check-circle'
+          )
         end
+
         if failed_records.present?
           failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
           default_error_message = "<div><b>#{failed_records.size} rows were unsuccessful</b></div><ul>#{failed_errors}</ul>"
-          flash[:custom_action_error] = render_alert_flash(
-            header: "#{action_name} was unsuccessful",
-            body: @action.error_message.call(failed_records).presence || default_error_message,
-            icon: 'fa-solid fa-circle-xmark'
+          message_alert = @action.error_message.call(failed_records).presence
+          set_alert(
+            type: :error,
+            header: message_alert&.dig(:header),
+            message: message_alert&.dig(:body) || default_error_message,
+            icon: message_alert&.dig(:icon) || 'fa fa-circle-xmark'
           )
           failed_ids = failed_records.map(&:failed_id).join(',')
           query_params << ['selected_ids', failed_ids]
-          redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s }
         end
         redirect_url.query = URI.encode_www_form(query_params)
         format.html { redirect_to redirect_url.to_s }
@@ -333,17 +331,14 @@ module CmAdmin
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
 
-                success_text = @action.success_message&.call(@ar_object).presence || "#{@action.formatted_name} was successful"
-                if @action.alert_type == :banner
-                  flash[:custom_action_success] = render_alert_flash(
-                    header: "#{@action.formatted_name} was successful",
-                    body: success_text,
-                    icon: 'fa fa-check-circle'
-                  )
-                  format.html { redirect_to redirect_url }
-                else
-                  format.html { redirect_to redirect_url, flash: { success: success_text } }
-                end
+                success_alert = @action.success_message.call(@ar_object).presence
+                set_alert(
+                  type: :success,
+                  header: success_alert&.dig(:header),
+                  message: success_alert&.dig(:body),
+                  icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
+                )
+                format.html { redirect_to redirect_url }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -351,13 +346,26 @@ module CmAdmin
                   format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  error_text = @action.error_message&.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
-                  format.html { redirect_to request.referrer, alert: error_text }
+                  error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
+                  set_alert(
+                    type: :error,
+                    header: error_alert&.dig(:header),
+                    message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
+                    icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+                  )
+                  format.html { redirect_to request.referrer }
                 end
               end
             rescue StandardError => e
               format.html do
-                redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>"
+                error_alert = @action.error_message.call(@ar_object, e).presence
+                set_alert(
+                  type: :error,
+                  header: error_alert&.dig(:header),
+                  message: error_alert&.dig(:body) || "<ul><li>#{e.message}</li></ul>",
+                  icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+                )
+                redirect_to request.referrer
               end
             end
           end
@@ -690,6 +698,28 @@ module CmAdmin
       return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 
       model_object.find(id)
+    end
+
+    def set_alert(type:, header:, message:, icon:)
+      raise ArgumentError, 'Invalid alert type' unless %i[success error].include?(type)
+
+      status = type == :success ? 'successful' : 'unsuccessful'
+      alert_header = header.presence || "#{@action&.formatted_name || 'Action'} was #{status}"
+      if @action.alert_type&.to_sym == :banner
+        flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
+      else
+        flash_type = type == :success ? :success : :error
+        flash[flash_type] = set_flash_alert_content(header: alert_header, message:, icon:)
+      end
+    end
+
+    def set_flash_alert_content(header:, message: nil, icon: nil)
+      content = "<div>"
+      content += "<span class='mr-2 me-2'><i class='#{icon}'></i></span>"
+      content += "<span>#{header}</span>"
+      content += "<div>#{message}</div>" if message.present?
+      content += "</div>"
+      content.html_safe
     end
 
     private
