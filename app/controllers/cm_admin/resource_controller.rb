@@ -771,15 +771,26 @@ module CmAdmin
       return unless params[:from_field_id].present? && @drawer_parent_id.present?
 
       field_id = params[:from_field_id].to_s
-      parent_model_name = field_id.split('_').first.classify
-
       begin
-        parent_model = parent_model_name.constantize
+        reflections = @ar_object.class.reflect_on_all_associations(:belongs_to)
+
+        reflection = reflections.find { |r| field_id.include?(r.foreign_key.to_s) } ||
+                     reflections.find { |r| field_id.include?(r.name.to_s) }
+
+        return unless reflection
+        return if reflection.polymorphic?
+
+        parent_model = reflection.klass
         parent_record = parent_model.find_by(id: @drawer_parent_id)
-        association_name = "#{parent_model_name.underscore}_id"
-        @ar_object.send("#{association_name}=", parent_record.id) if @ar_object.respond_to?(association_name)
+        return unless parent_record
+
+        if @ar_object.respond_to?("#{reflection.name}=")
+          @ar_object.public_send("#{reflection.name}=", parent_record)
+        elsif @ar_object.respond_to?("#{reflection.foreign_key}=")
+          @ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+        end
       rescue NameError, ActiveRecord::RecordNotFound
-        Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{parent_model_name} not found")
+        Rails.logger.error("Failed to set parent association from drawer: #{field_id}")
       end
     end
   end
