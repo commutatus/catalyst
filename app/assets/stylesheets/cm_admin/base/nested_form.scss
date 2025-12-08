@@ -9,12 +9,6 @@
     border: 1px solid var(--bs-border-color);
     padding: 8px;
     gap: 8px;
-    @media screen and (max-width: 991px) {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    @media screen and (max-width: 575px) {
-      grid-template-columns: repeat(1, 1fr);
-    }
     .nested-fields {
       position: relative;
       display: flex;
@@ -85,6 +79,12 @@
   @for $i from 1 through 12 {
     .grid-template-column-#{$i} {
       grid-template-columns: repeat($i, 1fr);
+      @media screen and (max-width: 991px) {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      @media screen and (max-width: 575px) {
+        grid-template-columns: repeat(1, 1fr) !important;
+      }
     }
   }
 }

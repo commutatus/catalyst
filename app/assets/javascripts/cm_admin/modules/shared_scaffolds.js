@@ -1,6 +1,7 @@
-// This file is shared between rails 6 and 7 version
 import { initializeComponents } from "cm_admin/modules/initialize_components";
+import { validateForm } from "cm_admin/modules/form_validation";
 import intlTelInput from "intl-tel-input";
+
 $.ajaxSetup({
   headers: {
     "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
@@ -431,18 +432,24 @@ $(document).on("turbo:load", function () {
         closeOnSelect: !$(this).prop("multiple")
       });
     });
+
   $(document).on(
     "click",
-    'button[data-behavior="custom_form_submit"]',
+    'button[data-behaviour="custom_form_submit"]',
     function (e) {
       e.preventDefault();
       const form = $(this).closest(".modal").find("form");
-      if (form.length) {
-        const submitButton = $(this);
-        const spinnerButton = submitButton.siblings(
-          'button[data-behaviour="custom_form_submit_spinner"]'
-        );
 
+      if (!form.length) return;
+
+      const submitButton = $(this);
+      const spinnerButton = submitButton.siblings(
+        'button[data-behaviour="custom_form_submit_spinner"]'
+      );
+
+      const submit = validateForm(form.attr("class"));
+
+      if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
         spinnerButton.removeClass("visually-hidden");
 
@@ -452,6 +459,8 @@ $(document).on("turbo:load", function () {
         });
 
         form.submit();
+      } else {
+        $(".dropdown-toggle-split").removeClass("visually-hidden");
       }
     }
   );
