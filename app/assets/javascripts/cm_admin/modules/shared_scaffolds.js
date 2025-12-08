@@ -435,25 +435,27 @@ $(document).on("turbo:load", function () {
 
   $(document).on(
     "click",
-    'button[data-behaviour="custom_form_submit"]',
+    '[data-behaviour="custom_form_submit"]',
     function (e) {
       e.preventDefault();
-      const form = $(this).closest(".modal").find("form");
+      const modal = $(this).closest(".modal");
+      const form = modal.find("form");
 
       if (!form.length) return;
 
       const submitButton = $(this);
       const spinnerButton = submitButton.siblings(
-        'button[data-behaviour="custom_form_submit_spinner"]'
+        '[data-behaviour="custom_form_submit_spinner"]'
       );
 
-      const submit = validateForm(form.attr("class"));
+      const skipValidation = modal.find('[data-section="cm-custom-action"]').length > 0;
+      const submit = skipValidation ? [] : validateForm(form.attr("class"));
 
       if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
         spinnerButton.removeClass("visually-hidden");
 
-        submitButton.closest(".modal").one("hidden.bs.modal", function () {
+        modal.one("hidden.bs.modal", function () {
           submitButton.removeClass("visually-hidden");
           spinnerButton.addClass("visually-hidden");
         });
