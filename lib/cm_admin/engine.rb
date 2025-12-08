@@ -64,7 +64,7 @@ module CmAdmin
     initializer 'cm_admin.assets' do |app|
       app.config.assets.paths << root.join('vendor/javascript')
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[cm_admin_manifest]
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
     end
 
     initializer 'cm_admin.action_text' do

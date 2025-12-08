@@ -7,8 +7,8 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
@@ -40,7 +40,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
@@ -59,16 +59,16 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
   $(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple"),
+      closeOnSelect: !$(this).prop("multiple")
     });
   });
 
@@ -103,7 +103,7 @@ document.addEventListener("turbo:load", function () {
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
-        },
+        }
       });
     }
   }
@@ -135,7 +135,7 @@ document.addEventListener("turbo:load", function () {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      },
+      }
     });
   }
 });
@@ -175,8 +175,8 @@ $(document).on(
       .removeClass("hidden");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
-      ar_id +
-      '"/>'
+        ar_id +
+        '"/>'
     );
   }
 );
@@ -207,9 +207,9 @@ $(document).on(
       const truncatedName =
         nameWithoutExtension.length > maxLength
           ? `${nameWithoutExtension.substring(
-            0,
-            maxLength
-          )}...${nameWithoutExtension.slice(-2)}.${extension}`
+              0,
+              maxLength
+            )}...${nameWithoutExtension.slice(-2)}.${extension}`
           : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
@@ -321,9 +321,8 @@ $(document).on(
         $(upload_div)
           .find('[data-section="destroy-attachment"]')
           .removeClass("hidden");
-        $(upload_div).find(
-          '[data-section="image-preview"]'
-        ).append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
+        $(upload_div).find('[data-section="image-preview"]')
+          .append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
           <span class="btn-link">${file.name}</span>\
         </div>`);
         var allowExtention = ".jpg,.bmp,.gif,.png";
@@ -390,28 +389,27 @@ $(document).on(
   }
 );
 
-$(document).on(
-  "change",
-  '[data-behaviour="permission-toggle"]',
-  function (e) {
-    const isOn = this.checked;
-    const targetName = this.id.replace('toggle-', '');
-    const formInner = $(`[data-target="${targetName}"]`);
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+  const isOn = this.checked;
+  const targetName = this.id.replace("toggle-", "");
+  const formInner = $(`[data-target="${targetName}"]`);
 
-    if (formInner) {
-
-      if (!isOn) {
-        formInner.find('[data-behaviour="permission-check-all"]').prop('checked', false);
-        formInner.find('[data-behaviour="permission-check-box"]').prop('checked', false);
-        formInner.find(".cm-select-tag").addClass("hidden");
-      }
-
-      formInner.toggleClass('hidden');
+  if (formInner) {
+    if (!isOn) {
+      formInner
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", false);
+      formInner
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", false);
+      formInner.find(".cm-select-tag").addClass("hidden");
     }
-  }
-);
 
-$(document).on('input', '[data-behaviour="permission-search"]', function () {
+    formInner.toggleClass("hidden");
+  }
+});
+
+$(document).on("input", '[data-behaviour="permission-search"]', function () {
   const searchText = this.value.toLowerCase();
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
@@ -420,7 +418,7 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 
-    if (nameText.includes(searchText) || searchText === '') {
+    if (nameText.includes(searchText) || searchText === "") {
       $(this).show();
     } else {
       $(this).hide();
@@ -440,11 +438,11 @@ function setup_select_2_ajax() {
         dataType: "json",
         processResults: (data, params) => {
           return {
-            results: data.results,
+            results: data.results
           };
-        },
+        }
       },
-      minimumInputLength: 0,
+      minimumInputLength: 0
     });
   });
 }
@@ -480,12 +478,11 @@ document.addEventListener("turbo:load", () => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
+        strategy: "fixed"
+      })
     });
   });
 });
-
 
 document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='kanban-view']", function () {
