@@ -2,14 +2,14 @@ module CmAdmin
   module Models
     class Widget
       attr_accessor :field_name, :field_type, :chart_type, :display_if, :col_size, :html_attrs, :partial, :options,
-      :x_label, :y_label, :description, :title
+                    :x_label, :y_label, :description, :title
 
-      def initialize(field_name, attributes = {}, &block)
+      def initialize(field_name, attributes = {})
         @field_name = field_name
         attributes.each do |key, value|
           send("#{key}=", value)
         end
-        self.display_if ||= ->(_arg) { true } 
+        self.display_if ||= ->(_arg) { true }
         set_default_values
       end
 

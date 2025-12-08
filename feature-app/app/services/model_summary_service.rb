@@ -9,13 +9,13 @@ class ModelSummaryService
 
     {
       model: @model.name,
-      total_records: total_records,
-      new_today: new_today,
-      new_this_week: new_this_week,
-      new_this_month: new_this_month,
-      recent_changes: recent_changes,
-      last_created: last_created,
-      status_columns: status_columns,
+      total_records:,
+      new_today:,
+      new_this_week:,
+      new_this_month:,
+      recent_changes:,
+      last_created:,
+      status_columns:,
       columns_summary: column_based_summary
     }
   end

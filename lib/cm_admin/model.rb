@@ -181,7 +181,7 @@ module CmAdmin
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?
 
-      apply_default_filters(permitted_params, action: action)
+      apply_default_filters(permitted_params, action:)
     end
 
     def default_filters(action: nil)
@@ -211,7 +211,7 @@ module CmAdmin
     private
 
     def apply_default_filters(permitted_params, action: nil)
-      defaults = default_filters(action: action)
+      defaults = default_filters(action:)
       return defaults if permitted_params.blank?
 
       result = permitted_params.dup

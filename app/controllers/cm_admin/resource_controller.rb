@@ -315,21 +315,21 @@ module CmAdmin
       records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
         records = apply_scopes(records)
-        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?        
+        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
         filter_action = @current_action
         filter_model = @model
         if @action.action_type == :tab
           @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name) if @current_action.associated_model_name.present?
           if @associated_model
-            filter_model = @associated_model            
+            filter_model = @associated_model
             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
             if associated_index_action && associated_index_action.filters.present?
               filter_action = associated_index_action
-            else
-              filter_action = @current_action if @current_action.filters.present?
+            elsif @current_action.filters.present?
+              filter_action = @current_action
             end
           end
-        end        
+        end
         @applied_filter_params = filter_model.filter_params(params, action: filter_action)
         if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
@@ -396,7 +396,8 @@ module CmAdmin
                   format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  error_text = @action.error_message&.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
+                  error_text = @action.error_message&.call(@ar_object,
+                                                           response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
                   format.html { redirect_to request.referrer, alert: error_text }
                 end
               end
@@ -649,7 +650,6 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      
       # Use action-level filters for filtering data
       filter_definitions = if @associated_model.present? && @current_action.filters.present?
                              @current_action.filters
@@ -659,7 +659,6 @@ module CmAdmin
                            else
                              @current_action&.filters || []
                            end
-      
       records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       final_data_without_sort = records
       final_data = if sort_column.present?
