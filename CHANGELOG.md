@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Revert feat: Skip form validation for custom action modals in shared scaffolds (#1077)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+
 ## v5.6.76 (2025-12-08)
 
 
