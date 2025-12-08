@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.75 (2025-12-08)
+
+
 ### fix: Improve polymorphic association handling in actions associated view (#1076)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-12-08
 
 ---
-
 
 ## v5.6.74 (2025-12-05)
 
