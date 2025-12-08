@@ -254,12 +254,6 @@
           border-radius: $circle;
         }
       }
-      .change-password-button {
-        @include font($size: $t4-text);
-        &:hover {
-          background-color: $grey-lighter-clr;
-        }
-      }
       .forgot-password-btn {
         margin-left: auto;
       }

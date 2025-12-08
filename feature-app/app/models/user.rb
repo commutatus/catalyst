@@ -41,7 +41,7 @@ class User < ApplicationRecord
       subject: 'Invitation to Feature App',
       body:,
       button_text: 'View Account',
-      button_link: 
+      button_link:
     )
   end
 

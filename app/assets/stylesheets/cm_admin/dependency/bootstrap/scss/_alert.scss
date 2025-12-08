@@ -10,7 +10,8 @@
   --#{$prefix}alert-margin-bottom: #{$alert-margin-bottom};
   --#{$prefix}alert-color: inherit;
   --#{$prefix}alert-border-color: transparent;
-  --#{$prefix}alert-border: #{$alert-border-width} solid var(--#{$prefix}alert-border-color);
+  --#{$prefix}alert-border: #{$alert-border-width} solid
+    var(--#{$prefix}alert-border-color);
   --#{$prefix}alert-border-radius: #{$alert-border-radius};
   --#{$prefix}alert-link-color: inherit;
   // scss-docs-end alert-css-vars
@@ -36,7 +37,6 @@
   color: var(--#{$prefix}alert-link-color);
 }
 
-
 // Dismissible alerts
 //
 // Expand the right padding and account for the close button's positioning.
@@ -54,7 +54,6 @@
   }
 }
 
-
 // scss-docs-start alert-modifiers
 // Generate contextual modifier classes for colorizing the alert
 @each $state in map-keys($theme-colors) {
@@ -66,3 +65,19 @@
   }
 }
 // scss-docs-end alert-modifiers
+
+.cm-admin .custom-auth-alert {
+  @extend .alert, .alert-info;
+  align-items: flex-start !important;
+  font-size: 13px;
+  p {
+    margin-bottom: 8px;
+  }
+}
+
+.cm-admin .password-error-alert {
+  @extend .alert, .alert-danger;
+  &.hidden {
+    display: none !important;
+  }
+}

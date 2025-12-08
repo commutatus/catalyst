@@ -36,7 +36,7 @@
           .profile-info__right #{user_full_name.first.titleize}
         - if CmAdmin.config.auth_method == :password
           .auth-option
-            div class="change-password-button auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
+            button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
               i.fa-solid.fa-key
               | Change Password
         .auth-option
