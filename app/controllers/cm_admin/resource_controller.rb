@@ -750,25 +750,36 @@ module CmAdmin
 
     def extract_parent_id_from_referer
       referer = request.referer
-      return if referer.blank?
+      return [nil, nil] if referer.blank?
 
       path = begin
         URI.parse(referer).path
       rescue URI::InvalidURIError
         nil
       end
-      return if path.blank?
+      return [nil, nil] if path.blank?
 
-      params = begin
+      route_params = begin
         Rails.application.routes.recognize_path(path)
       rescue ActionController::RoutingError
         nil
       end
-      params && params[:id]
+      return [nil, nil] unless route_params
+
+      parent_id = route_params[:id]
+      parent_model = if route_params[:controller].present?
+                       controller_name = route_params[:controller].split('/').last
+                       controller_name.classify.safe_constantize
+                     end
+
+      [parent_id, parent_model]
     end
 
     def set_parent_association_from_drawer
-      return unless params[:from_field_id].present? && @drawer_parent_id.present?
+      return unless params[:from_field_id].present?
+
+      parent_id, parent_model_from_referer = extract_parent_id_from_referer
+      return unless parent_id.present?
 
       field_id = params[:from_field_id].to_s
       begin
@@ -778,19 +789,33 @@ module CmAdmin
                      reflections.find { |r| field_id.include?(r.name.to_s) }
 
         return unless reflection
-        return if reflection.polymorphic?
 
-        parent_model = reflection.klass
-        parent_record = parent_model.find_by(id: @drawer_parent_id)
-        return unless parent_record
+        if reflection.polymorphic?
+          return unless parent_model_from_referer
 
-        if @ar_object.respond_to?("#{reflection.name}=")
-          @ar_object.public_send("#{reflection.name}=", parent_record)
-        elsif @ar_object.respond_to?("#{reflection.foreign_key}=")
-          @ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+          parent_record = parent_model_from_referer.find_by(id: parent_id)
+          return unless parent_record
+
+          foreign_type = reflection.foreign_type || "#{reflection.name}_type"
+          foreign_key = reflection.foreign_key
+
+          if @ar_object.respond_to?("#{foreign_type}=") && @ar_object.respond_to?("#{foreign_key}=")
+            @ar_object.public_send("#{foreign_type}=", parent_record.class.name)
+            @ar_object.public_send("#{foreign_key}=", parent_record.id)
+          end
+        else
+          parent_model = reflection.klass
+          parent_record = parent_model.find_by(id: parent_id)
+          return unless parent_record
+
+          if @ar_object.respond_to?("#{reflection.name}=")
+            @ar_object.public_send("#{reflection.name}=", parent_record)
+          elsif @ar_object.respond_to?("#{reflection.foreign_key}=")
+            @ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+          end
         end
-      rescue NameError, ActiveRecord::RecordNotFound
-        Rails.logger.error("Failed to set parent association from drawer: #{field_id}")
+      rescue NameError, ActiveRecord::RecordNotFound => e
+        Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{e.message}")
       end
     end
   end
