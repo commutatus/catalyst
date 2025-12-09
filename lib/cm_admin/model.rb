@@ -231,7 +231,6 @@ module CmAdmin
       if $available_actions.present?
         klass = Class.new(CmAdmin::ResourceController) do
           include Pundit::Authorization
-          rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
           $available_actions.each do |action|
             define_method action.name.to_sym do
@@ -247,13 +246,6 @@ module CmAdmin
 
           def pundit_user
             Current.user
-          end
-
-          private
-
-          def user_not_authorized
-            flash[:alert] = 'You are not authorized to perform this action.'
-            redirect_to CmAdmin::Engine.mount_path + '/access-denied'
           end
         end
       end

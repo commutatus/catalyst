@@ -1,0 +1,13 @@
+.error-page-template
+  .error-page-template__left
+    h6.error-code
+      | Error 503
+    h1.error-title
+      | Temporary Server Issue
+    .error-description
+      p Sorry, the server is at capacity right now. Please try again in a few minutes.
+      p If the issue continues, please contact support.
+    .error-actions-container
+      = link_to 'Try Again', root_path, class: 'btn-cta'
+  .error-page-template__right
+    = image_tag 'error-gif/temporary-unavailability-error.gif', alt: 'Error 503/504', class: 'image-503-504'

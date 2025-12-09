@@ -1,6 +1,18 @@
-main.flex-shrink-0
-  .container
-    h1.mt-5 403
-    p.lead You do not have permission to access this page.
-    = button_to Rails.application.routes.url_helpers.destroy_user_session_path, method: :delete, class: 'btn btn-outline-danger', data: { turbo: :false }
-      | Logout
+.error-page-template
+  .error-page-template__left
+    h6.error-code
+      | Error 403
+    h1.error-title
+      | Access Denied
+    .error-description
+      p You don’t have permission to view this page.
+      p 
+        | You’re currently logged in as 
+        b = Current.user.email
+        |  — are you sure this is the right account?
+    .error-actions-container
+      = button_to destroy_user_session_path, method: :delete, class: 'btn-cta', data: { turbo: :false }
+        i.fa-solid.fa-arrow-left-from-bracket
+        | Logout
+  .error-page-template__right
+    = image_tag 'error-gif/authentication-authorization-errors.gif', alt: 'Error 401/403', class: 'image-401-403'

@@ -1,0 +1,14 @@
+/ Not Found (404) and (410) Page Template
+.error-page-template
+  .error-page-template__left
+    h6.error-code
+      | Error 404
+    h1.error-title
+      | Page Not Found
+    .error-description
+      p The page you’re looking for doesn’t exist or may have been moved.
+      p If the issue persists, please contact support.
+    .error-actions-container
+      = link_to 'Go to dashboard', root_path, class: 'btn-cta'
+  .error-page-template__right
+    = image_tag 'error-gif/error-pages-404-410.gif', alt: 'Error 404/410', class: 'image-404-410'
