@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: Change flash type from :error to :alert for custom action failures (#1080)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-09
+
+---
+
+
 ## v5.6.78 (2025-12-09)
 
 
