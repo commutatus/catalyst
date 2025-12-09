@@ -2,7 +2,7 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     # Allow if policy is not defined.
-    HISTORY_LABEL_KEYS = %i[name title full_name].freeze
+    HISTORY_LABEL_KEYS = %i[cm_display_name name].freeze
 
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
@@ -102,7 +102,7 @@ module CmAdmin
         value.to_s.titleize
       elsif (key.ends_with?('_id') || key == 'id') && model.respond_to?(key)
         association = model.public_send(key.gsub(/_id$/, '').singularize)
-        HISTORY_LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || value.to_s.presence || '-'
+        HISTORY_LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || "#{association&.class&.name} ##{association&.id}" || '-'
       elsif model.respond_to?(key) && model.method(key).owner != model.class
         model.public_send(key).to_s.presence || '-'
       else
