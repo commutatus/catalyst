@@ -708,7 +708,7 @@ module CmAdmin
       if @action.alert_type&.to_sym == :banner
         flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
       else
-        flash_type = type == :success ? :success : :error
+        flash_type = type == :success ? :success : :alert
         flash[flash_type] = set_flash_alert_content(header: alert_header, message:, icon:)
       end
     end
