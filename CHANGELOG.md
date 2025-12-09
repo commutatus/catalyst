@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: Pass form jQuery object directly to validateForm instead of class string (#1079)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-09
+
+---
+
+
 ### Revert feat: Skip form validation for custom action modals in shared scaffolds (#1077)
 
 <!-- Categorize the changes made in this PR -->
