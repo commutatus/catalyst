@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.78 (2025-12-09)
+
+
 ### refactor: Pass form jQuery object directly to validateForm instead of class string (#1079)
 
 
@@ -19,7 +22,6 @@
 **Merged:** 2025-12-08
 
 ---
-
 
 ## v5.6.76 (2025-12-08)
 
