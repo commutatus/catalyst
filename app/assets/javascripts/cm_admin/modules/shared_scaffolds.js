@@ -491,10 +491,10 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
-    const nationalMode = $(input).data("national-mode");
-    const formatAsYouType = $(input).data("format-as-you-type");
-    const formatOnDisplay = $(input).data("format-on-display");
-    const separateDialCode = $(input).data("separate-dial-code");
+    const nationalMode = $(input).data("national-mode") || true;
+    const formatAsYouType = $(input).data("format-as-you-type") || true;
+    const formatOnDisplay = $(input).data("format-on-display") || true;
+    const separateDialCode = $(input).data("separate-dial-code") || false;
     const initialCountry =  $(input).data("initial-country") || "auto";
     const onlyCountries = $(input).data("only-countries") || [];
     const excludeCountries = $(input).data("exclude-countries") || [];
@@ -504,9 +504,9 @@ const intlTelInputInitialization = () => {
     const iti = intlTelInput(input, {
       dropdownContainer: document.body,
       formatAsYouType: [true, "true"].includes(formatAsYouType),
-      formatOnDisplay: formatOnDisplay === true || formatOnDisplay === "true",
+      formatOnDisplay: [true, "true"].includes(formatOnDisplay),
       strictMode: true,
-      nationalMode: nationalMode === true || nationalMode === "true",
+      nationalMode: [true, "true"].includes(nationalMode),
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
@@ -518,7 +518,7 @@ const intlTelInputInitialization = () => {
           "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
         ),
       initialCountry: initialCountry,
-      separateDialCode: separateDialCode === true || separateDialCode === "true",
+      separateDialCode: [true, "true"].includes(separateDialCode),
       onlyCountries: onlyCountries,
       excludeCountries: excludeCountries
     });
@@ -529,10 +529,9 @@ const intlTelInputInitialization = () => {
     if (originalValue?.startsWith?.('+')) {
       iti.setNumber(originalValue);
     }
-    
+
     const updateMaxLength = () => {
-      const fullNumber = iti.getNumber();
-      input.setAttribute("maxlength", 20);
+      input.setAttribute("maxlength", 15);
     };
     
     input.addEventListener("countrychange", updateMaxLength);

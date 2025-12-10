@@ -2,7 +2,7 @@ let hasUnsavedChanges = false;
 
 export function validateForm(form) {
   let submit = [];
-  const phoneInputs = document.querySelectorAll(`.${formClass} input[type="tel"]`);
+  const phoneInputs = document.querySelectorAll('input[type="tel"]');
   phoneInputs.forEach((phoneInput) => {
     const iti = phoneInput.itiInstance;
     if (!iti) return;
@@ -26,11 +26,11 @@ export function validateForm(form) {
           formattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.INTERNATIONAL);
         } else {
           // Manual formatting: +dialCode nationalNumber
-          formattedNumber = `+${dialCode} ${cleanNational}`;
+          formattedNumber = formatPhoneWithDial(dialCode, cleanNational);
         }
       } catch (e) {
         // Fallback to manual formatting
-        formattedNumber = `+${dialCode} ${cleanNational}`;
+        formattedNumber = formatPhoneWithDial(dialCode, cleanNational);
       }
     } else {
       formattedNumber = '';
@@ -111,6 +111,10 @@ export function validateForm(form) {
   });
 
   return submit;
+}
+
+function formatPhoneWithDial(dialCode, phone_number) {
+  return `+${dialCode} ${phone_number}`;
 }
 
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
