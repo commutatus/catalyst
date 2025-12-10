@@ -447,7 +447,7 @@ $(document).on("turbo:load", function () {
         'button[data-behaviour="custom_form_submit_spinner"]'
       );
 
-      const submit = validateForm(form.attr("class"));
+      const submit = validateForm(form);
 
       if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
