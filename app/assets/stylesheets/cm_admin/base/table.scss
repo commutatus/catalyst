@@ -63,7 +63,8 @@
       }
     }
     // Remove sort-column-label and action-label on mobile
-    .sort-column-label, .action-label {
+    .sort-column-label,
+    .action-label {
       @media screen and (max-width: 991px) {
         display: none;
       }
@@ -84,7 +85,7 @@
     overflow: auto;
     @media screen and (max-width: 991px) {
       min-width: auto;
-      touch-action: none;
+      touch-action: none; // JS handles touch scrolling with axis lock
     }
     &.scroll-disabled {
       overflow: hidden;

@@ -21,7 +21,7 @@ body {
   .panel-area {
     width: calc(100% - 225px);
     margin-left: 225px;
-    height: 100vh;
+    height: 100dvh;
     overflow-y: auto;
     @media screen and (max-width: 991px) {
       width: calc(100% - 12px);
