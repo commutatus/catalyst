@@ -1,6 +1,6 @@
 .comments-wrapper
   .comment-list
-    - @ar_object.comments.order(created_at: :desc).each do |comment|
+    - @ar_object.comments.order(created_at: :asc).each do |comment|
       - commenter_name = comment.commenter.respond_to?(:cm_display_name) ? comment.commenter.cm_display_name : comment.commenter.full_name
       .comment-card id="comment-#{comment.id}"
         .card-body
