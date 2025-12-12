@@ -26,7 +26,7 @@ var CmFilter = {
         $(dropdownElements[i]).css("display", "flex");
       }
     }
-  },
+  }
 };
 
 // Main method which will structure the existing filter values with the newly
@@ -62,7 +62,7 @@ var getFilteredData = function (
     sort_column: sortColumn,
     sort_direction: sortDirection,
     sort_datatype: sortDatatype,
-    page: 1,
+    page: 1
   };
 
   // Generate the queryString by concatenating the filterParams and
@@ -116,7 +116,7 @@ var getFilteredData = function (
   let iconClassMap = {
     asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
     desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
-    none: "fa-solid fa-arrow-down-arrow-up",
+    none: "fa-solid fa-arrow-down-arrow-up"
   };
 
   if (sortButton.length) {
@@ -130,13 +130,7 @@ var getFilteredData = function (
             .addClass(iconClassMap[sortDirection]);
         }
       }
-      sortButton
-        .contents()
-        .filter(function () {
-          return this.nodeType === 3;
-        })
-        .remove();
-      sortButton.append(document.createTextNode(displayName));
+      $(".sort-column-label").html(displayName);
     } else {
       if (iconSpan.length) {
         iconSpan
@@ -144,12 +138,7 @@ var getFilteredData = function (
           .removeClass(`${iconClassMap["asc"]} ${iconClassMap["desc"]}`)
           .addClass(iconClassMap["none"]);
       }
-      sortButton
-        .contents()
-        .filter(function () {
-          return this.nodeType === 3;
-        })
-        .remove();
+      $(".sort-column-label").html("");
       sortButton.append(document.createTextNode("Sort"));
     }
   }
@@ -184,12 +173,18 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
     var dateValue = $(this).val();
     displayValue = dateValue;
     if (dateValue) {
-      var dates = dateValue.split(' to ');
-      var formattedDates = dates.map(function(dateStr) {
+      var dates = dateValue.split(" to ");
+      var formattedDates = dates.map(function (dateStr) {
         var date = new Date(dateStr);
-        return !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : dateStr;
+        return !isNaN(date)
+          ? date.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric"
+            })
+          : dateStr;
       });
-      displayValue = formattedDates.join(' to ');
+      displayValue = formattedDates.join(" to ");
     }
     var hiddenInput = $(this).siblings('input[type="hidden"]');
     filterValue = hiddenInput.val() || dateValue;
@@ -537,7 +532,7 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
-    },
+    }
   });
 });
 
