@@ -65,19 +65,3 @@
   }
 }
 // scss-docs-end alert-modifiers
-
-.cm-admin .custom-auth-alert {
-  @extend .alert, .alert-info;
-  align-items: flex-start !important;
-  font-size: 13px;
-  p {
-    margin-bottom: 8px;
-  }
-}
-
-.cm-admin .password-error-alert {
-  @extend .alert, .alert-danger;
-  &.hidden {
-    display: none !important;
-  }
-}
