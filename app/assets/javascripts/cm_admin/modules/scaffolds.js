@@ -25,6 +25,14 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
+  // scroll to bottom of comments
+  const list = $("[data-behaviour='comments-wrapper']");
+  if (list.length) {
+    setTimeout(() => {
+      list.scrollTop(list[0].scrollHeight);
+    }, 50);
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {

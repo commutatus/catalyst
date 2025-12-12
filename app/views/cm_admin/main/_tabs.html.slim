@@ -4,7 +4,7 @@ ul.tabs
   - comment_tab = available_tabs.find { |tab| tab.action_name == 'comments' }
   - if comment_tab.present?
     - available_tabs.delete(comment_tab)
-    - available_tabs.insert(1, comment_tab)
+    - available_tabs.insert(@model.comments_tab&.dig(:position).presence || 1, comment_tab)
 
   - available_tabs.each do |nav_item|
     - tab_custom_action = CmAdmin::Models::Action.find_by(@model, name: nav_item.action_name)

@@ -3,6 +3,7 @@
   flex-direction: column;
   justify-content: space-between;
   height: calc(100vh - 128px);
+  overflow-y: auto;
   @media screen and (max-width: 991px) {
     padding: 16px;
   }

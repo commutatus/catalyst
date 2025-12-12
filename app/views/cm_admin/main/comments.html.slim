@@ -1,4 +1,4 @@
-.comments-wrapper
+.comments-wrapper data-behaviour="comments-wrapper"
   .comment-list
     - @ar_object.comments.order(created_at: :asc).each do |comment|
       - commenter_name = comment.commenter.respond_to?(:cm_display_name) ? comment.commenter.cm_display_name : comment.commenter.full_name
@@ -19,7 +19,7 @@
   .comment-input-card
     = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post) do |f|
       .input-wrapper
-        - comment_model = @model.comments_with_mentions_from.to_s.tableize
+        - comment_model = @model.comments_tab&.dig(:mentions_model).to_s.tableize
         - src_url = "#{CmAdmin::Engine.mount_path}/#{comment_model}/mentions"
         = f.rich_text_area :content, class: 'field-control', label: false, placeholder: 'Write a comment...' do 
           lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
