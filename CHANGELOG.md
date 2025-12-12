@@ -1,6 +1,100 @@
 # Changelog
 ## [Unreleased]
 
+## v5.6.79 (2025-12-09)
+
+
+### fix: Change flash type from :error to :alert for custom action failures (#1080)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-09
+
+---
+
+## v5.6.78 (2025-12-09)
+
+
+### refactor: Pass form jQuery object directly to validateForm instead of class string (#1079)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-09
+
+---
+
+
+### Revert feat: Skip form validation for custom action modals in shared scaffolds (#1077)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+## v5.6.76 (2025-12-08)
+
+
+### feat: CmDrawer - Auto-set parent association when creating records from drawer forms (#1067)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+## v5.6.75 (2025-12-08)
+
+
+### fix: Improve polymorphic association handling in actions associated view (#1076)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-08
+
+---
+
+## v5.6.74 (2025-12-05)
+
+
+### feat: Add drag and drop functionality for multi file upload field (#1056)
+
+
+
+**Contributed by:** @barath46
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.73 (2025-12-05)
+
+
+### refactor: unify field rendering order in admin sections (#1034)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-05
+
+---
+
+## v5.6.72 (2025-12-05)
+
+
+### fix: Adding btn ghost class giving the bg color (#1061)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-05
+
+---
+
 ## v5.6.71 (2025-12-02)
 
 

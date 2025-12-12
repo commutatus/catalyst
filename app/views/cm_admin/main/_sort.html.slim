@@ -10,7 +10,7 @@
           i.fa-duotone.fa-solid.fa-arrow-up-short-wide
         - else
           i.fa-duotone.fa-solid.fa-arrow-down-short-wide
-      = "#{sort_column_hash[:display_name]}"
+      span.sort-column-label = "#{sort_column_hash[:display_name]}"
     - else
       span
         i.fa-solid.fa-arrow-down-arrow-up

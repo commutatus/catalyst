@@ -32,19 +32,22 @@ module CmAdmin
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
         else
-          @section_fields << CmAdmin::Models::Field.new(field_name, options)
+          field_obj = CmAdmin::Models::Field.new(field_name, options)
+          @section_fields << { type: :field, object: field_obj }
         end
       end
 
       def alert_box(options = {})
-        @section_fields << CmAdmin::Models::Alert.new(options)
+        alert_obj = CmAdmin::Models::Alert.new(options)
+        @section_fields << { type: :field, object: alert_obj }
       end
 
       def form_field(field_name, options = {}, arg = nil)
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
-          @section_fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          form_field_obj = CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
+          @section_fields << { type: :field, object: form_field_obj }
         end
       end
 
@@ -54,9 +57,12 @@ module CmAdmin
           @current_nested_field.associated_fields << nested_field
         else
           @nested_table_fields << nested_field
+          @section_fields << { type: :nested_field, object: nested_field }
         end
+        previous_nested_field = @current_nested_field
         @current_nested_field = nested_field
         yield
+        @current_nested_field = previous_nested_field
       end
 
       def row(display_if: nil, html_attrs: nil, &block)
@@ -69,6 +75,7 @@ module CmAdmin
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section
+        @section_fields << { type: :nested_section, object: nested_section }
       end
     end
   end
