@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import Layout from "@theme/Layout";
 import Heading from "@theme/Heading";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import React from "react";
 
 export default function Home(): ReactNode {
   const logoUrl = useBaseUrl("/img/logo.png");
