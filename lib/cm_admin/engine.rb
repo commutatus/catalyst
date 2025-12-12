@@ -60,6 +60,7 @@ module CmAdmin
 
     # NOTE: add engine manifest to precompile assets in production
     initializer 'cm_admin.assets' do |app|
+      app.config.assets.paths << root.join('vendor/javascripts')
       app.config.assets.precompile += %w[cm_admin_manifest]
     end
 
