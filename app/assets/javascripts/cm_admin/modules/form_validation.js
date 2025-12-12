@@ -1,5 +1,13 @@
 let hasUnsavedChanges = false;
 
+function buildE164Number(iti, nationalNumber) {
+  const countryData = iti.getSelectedCountryData();
+  const dialCode = countryData.dialCode;
+  // Remove all non-digit characters from national number
+  const cleanNational = nationalNumber.replace(/\D/g, '').replace(/^0+/, '');
+  return `+${dialCode} ${cleanNational}`;
+}
+
 export function validateForm(form) {
   let submit = [];
   const phoneInputs = document.querySelectorAll('input[type="tel"]');
@@ -7,38 +15,33 @@ export function validateForm(form) {
     const iti = phoneInput.itiInstance;
     if (!iti) return;
     
-    // Get the country data
-    const countryData = iti.getSelectedCountryData();
-    const dialCode = countryData.dialCode;
     const nationalNumber = phoneInput?.value?.trim?.();
     
-    // Build formatted international number manually
-    // Format: +{dialCode} {nationalNumber}
-    let formattedNumber;
+    // Get unformatted E.164 format (digits only with + prefix)
+    // This removes all formatting like spaces, parentheses, dashes
+    let unformattedNumber;
     
     if (nationalNumber) {
-      // Remove any leading zeros or spaces from national number
-      const cleanNational = nationalNumber.replace(/^0+/, '').trim();
-      
-      // Try to get formatted version if utils available
+      // Try to get E.164 format if utils available
       try {
         if (window.intlTelInputUtils) {
-          formattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.INTERNATIONAL);
+          // E.164 format: +[country code][number] with no spaces or formatting
+          unformattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.E164);
         } else {
-          // Manual formatting: +dialCode nationalNumber
-          formattedNumber = formatPhoneWithDial(dialCode, cleanNational);
+          // Manual fallback: get country data and build E.164 format
+          unformattedNumber = buildE164Number(iti, nationalNumber);
         }
       } catch (e) {
         // Fallback to manual formatting
-        formattedNumber = formatPhoneWithDial(dialCode, cleanNational);
+        unformattedNumber = buildE164Number(iti, nationalNumber);
       }
     } else {
-      formattedNumber = '';
+      unformattedNumber = '';
     }
     
     const inputName = phoneInput.getAttribute('name') || phoneInput.getAttribute('data-original-name');
     
-    // Find or create hidden input to store the phone number with dial code
+    // Find or create hidden input to store the unformatted phone number
     let hiddenInput = phoneInput.parentElement.querySelector(`input[name="${inputName}"][type="hidden"]`);
     
     if (!hiddenInput) {
@@ -52,8 +55,8 @@ export function validateForm(form) {
       phoneInput.setAttribute('data-original-name', inputName);
     }
     
-    // Store formatted international number with dial code
-    hiddenInput.value = formattedNumber;
+    // Store unformatted E.164 number (e.g., +14155552671)
+    hiddenInput.value = unformattedNumber;
   });
 
   if (!form) return submit;
@@ -111,10 +114,6 @@ export function validateForm(form) {
   });
 
   return submit;
-}
-
-function formatPhoneWithDial(dialCode, phone_number) {
-  return `+${dialCode} ${phone_number}`;
 }
 
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
