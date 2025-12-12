@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.7.0 (2025-12-12)
+
+
 ### feat: Add lexxy with comment and mentions (#1075)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2025-12-12
 
 ---
-
 
 ## v5.6.79 (2025-12-09)
 
