@@ -447,7 +447,7 @@ $(document).on("turbo:load", function () {
         'button[data-behaviour="custom_form_submit_spinner"]'
       );
 
-      const submit = validateForm(form.attr("class"));
+      const submit = validateForm(form);
 
       if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
@@ -553,9 +553,7 @@ const intlTelInputInitialization = () => {
           .catch(() => callback("us"));
       },
       loadUtils: () =>
-        import(
-          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        ),
+        import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
       initialCountry: $(input).data("initial-country") || "auto",
       separateDialCode: $(input).data("separate-dial-code") || false,
       onlyCountries: $(input).data("only-countries") || [],

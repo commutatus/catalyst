@@ -1,11 +1,11 @@
 let hasUnsavedChanges = false;
 
-export function validateForm(formClass) {
+export function validateForm(form) {
   let submit = [];
 
-  $(
-    "." + formClass + " input.required, ." + formClass + " textarea.required"
-  ).each(function () {
+  if (!form) return submit;
+
+  form.find("input.required, textarea.required").each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
       $(this).next("input").removeClass("is-invalid");
@@ -27,7 +27,7 @@ export function validateForm(formClass) {
     }
   });
 
-  $("." + formClass + " select.required").each(function () {
+  form.find("select.required").each(function () {
     $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
@@ -80,7 +80,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   }
 
   let form_class = $(this).data("form-class");
-  let submit = validateForm(form_class);
+  let submit = validateForm(form);
 
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");
