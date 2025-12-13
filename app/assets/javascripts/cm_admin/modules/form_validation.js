@@ -5,7 +5,7 @@ function buildE164Number(iti, nationalNumber) {
   const dialCode = countryData.dialCode;
   // Remove all non-digit characters from national number
   const cleanNational = nationalNumber.replace(/\D/g, '').replace(/^0+/, '');
-  return `+${dialCode} ${cleanNational}`;
+  return `+${dialCode}${cleanNational}`;
 }
 
 export function validateForm(form) {
