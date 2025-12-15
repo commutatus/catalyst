@@ -1,13 +1,14 @@
 - if (@model.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
   .cm-index-page__filters
-    == render partial: 'cm_admin/main/filters', locals: { filters: @model.filters }
+    .filters-bar.w-100
+      == render partial: 'cm_admin/main/filters', locals: { filters: @model.filters }
     - if has_valid_policy(@ar_object, :export)
       .export-container
         button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModal"
           i.fa-regular.fa-file-export.me-1
           | Export
 = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
-.table-top.frame
+.table-top.index-page-table-top
   .table-top__column-action
     - view_type = nil
     - view_type_to_icon_class = { 'card': 'fa fa-grid', 'kanban': 'fa-regular fa-chart-kanban' }.with_indifferent_access
