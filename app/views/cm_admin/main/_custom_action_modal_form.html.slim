@@ -24,6 +24,7 @@
 
           - if custom_action.route_type.to_sym == :collection
             - url = cm_admin.send("cm_#{custom_action.name}_#{current_model.ar_model.model_name.singular}_path")
+            - ar_object = current_model.ar_model.new
             - @ar_object = current_model.ar_model.new
           - else
             - url = cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id)

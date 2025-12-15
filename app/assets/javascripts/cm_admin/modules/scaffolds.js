@@ -15,7 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "trix";
+import "lexxy";
 import "@rails/actiontext";
 import Select2 from "select2";
 import LocalTime from "local-time";
@@ -25,6 +25,14 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
+  // scroll to bottom of comments
+  const list = $("[data-behaviour='comments-wrapper']");
+  if (list.length) {
+    setTimeout(() => {
+      list.scrollTop(list[0].scrollHeight);
+    }, 50);
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {

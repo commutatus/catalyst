@@ -2,6 +2,7 @@ require 'rails'
 require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
+require 'lexxy'
 
 module CmAdmin
   class Engine < Rails::Engine
@@ -56,11 +57,22 @@ module CmAdmin
       # NOTE: something about cache; I did not look into it.
       # https://github.com/rails/importmap-rails#sweeping-the-cache-in-development-and-test
       app.config.importmap.cache_sweepers << root.join('app/assets/javascripts')
+      app.config.importmap.cache_sweepers << root.join('vendor/javascript')
     end
 
     # NOTE: add engine manifest to precompile assets in production
     initializer 'cm_admin.assets' do |app|
-      app.config.assets.precompile += %w[cm_admin_manifest]
+      app.config.assets.paths << root.join('vendor/javascript')
+      app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
+    end
+
+    initializer 'cm_admin.action_text' do
+      ActiveSupport.on_load(:action_text_content) do
+        default_allowed_attributes = Class.new.include(ActionText::ContentHelper).new.sanitizer_allowed_attributes
+        extra_allowed_attributes = %w[target controls poster data-language style data-mentioned-id]
+        ActionText::ContentHelper.allowed_attributes = default_allowed_attributes + extra_allowed_attributes
+      end
     end
 
     # Check for pending migrations after initialization
