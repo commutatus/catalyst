@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### refactor: Use associated model for enum filter options when available (#1085)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-16
+
+---
+
+
 ## v5.7.0 (2025-12-12)
 
 
