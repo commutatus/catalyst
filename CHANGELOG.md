@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.7.2 (2025-12-16)
+
+
 ### Intel Input phone number formatting and saving (#1069)
 
 <!-- Categorize the changes made in this PR -->
@@ -19,7 +22,6 @@
 **Merged:** 2025-12-16
 
 ---
-
 
 ## v5.7.1 (2025-12-16)
 
