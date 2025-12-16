@@ -13,6 +13,7 @@ pin "local-time", to: 'https://ga.jspm.io/npm:local-time@3.0.2/app/assets/javasc
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 pin "intl-tel-input", to: 'intlTelInput.js'
+pin "intl-tel-input-utils", to: 'intlTelInput_25_3_1_utils.js'
 
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'

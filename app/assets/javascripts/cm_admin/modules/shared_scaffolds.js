@@ -513,10 +513,7 @@ const intlTelInputInitialization = () => {
           .then((data) => callback(data.country_code))
           .catch(() => callback("us"));
       },
-      loadUtils: () =>
-        import(
-          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        ),
+      loadUtils: () => import("intl-tel-input-utils"),
       initialCountry: initialCountry,
       separateDialCode: [true, "true"].includes(separateDialCode),
       onlyCountries: onlyCountries,
