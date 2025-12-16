@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Intel Input phone number formatting and saving (#1069)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-16
+
+---
+
+
 ### fix: Pushing boolean support for display of boolean field (#1081)
 
 <!-- Categorize the changes made in this PR -->
