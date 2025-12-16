@@ -102,7 +102,7 @@ module CmAdmin
           value = ar_object.send(field.field_name).presence
           I18n.t(value, default: value)
         when :rich_text
-          sanitize ar_object.send(field.field_name).to_s
+          ar_object.send(field.field_name).to_s.html_safe
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol

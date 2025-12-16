@@ -200,7 +200,7 @@ module CmAdmin
           options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
-         concat(
+          concat(
             label_tag(
               cm_field.field_name,
               class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",

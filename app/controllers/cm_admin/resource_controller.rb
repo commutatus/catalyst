@@ -373,7 +373,30 @@ module CmAdmin
       end
     end
 
-    def cm_custom_action_modal(params)
+    def cm_mentions(params)
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'mentions')
+      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
+      end
+
+      records = "CmAdmin::#{@model.name}PolicyMentionScope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      records = apply_scopes(records)
+
+      search_query = params.delete(:filter)
+      params[:filters] = { search: search_query } if search_query.present?
+
+      @applied_filter_params = @model.filter_params(params)
+
+      @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+
+      respond_to do |format|
+        format.html { render partial: 'cm_admin/main/mentions_list', collection: @ar_object.data, as: :mention_model_record }
+      end
+    end
+
+    def custom_action_modal
+      @model = Model.find_by({ name: controller_name.classify })
       scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'

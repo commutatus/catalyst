@@ -7,15 +7,15 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "trix";
+import "lexxy";
 import "@rails/actiontext";
 import Select2 from "select2";
 import LocalTime from "local-time";
@@ -25,6 +25,14 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
+  // scroll to bottom of comments
+  const list = $("[data-behaviour='comments-wrapper']");
+  if (list.length) {
+    setTimeout(() => {
+      list.scrollTop(list[0].scrollHeight);
+    }, 50);
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {
@@ -40,7 +48,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
@@ -59,16 +67,16 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
   $(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple"),
+      closeOnSelect: !$(this).prop("multiple")
     });
   });
 
@@ -103,7 +111,7 @@ document.addEventListener("turbo:load", function () {
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
-        },
+        }
       });
     }
   }
@@ -135,7 +143,7 @@ document.addEventListener("turbo:load", function () {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      },
+      }
     });
   }
 });
@@ -321,9 +329,8 @@ $(document).on(
         $(upload_div)
           .find('[data-section="destroy-attachment"]')
           .removeClass("hidden");
-        $(upload_div).find(
-          '[data-section="image-preview"]'
-        ).append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
+        $(upload_div).find('[data-section="image-preview"]')
+          .append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
           <span class="btn-link">${file.name}</span>\
         </div>`);
         var allowExtention = ".jpg,.bmp,.gif,.png";
@@ -364,7 +371,8 @@ $(document).on(
     const relatedTarget =
       e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
     const $this = $(this);
-    const isDraggedOutside = !relatedTarget ||
+    const isDraggedOutside =
+      !relatedTarget ||
       (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
     if (isDraggedOutside) {
       $this.find(".cm-file-upload-label")?.removeClass("drag-over");
@@ -491,11 +499,11 @@ function setup_select_2_ajax() {
         dataType: "json",
         processResults: (data, params) => {
           return {
-            results: data.results,
+            results: data.results
           };
-        },
+        }
       },
-      minimumInputLength: 0,
+      minimumInputLength: 0
     });
   });
 }
@@ -531,8 +539,8 @@ document.addEventListener("turbo:load", () => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
+        strategy: "fixed"
+      })
     });
   });
 });
@@ -562,7 +570,7 @@ document.addEventListener("turbo:load", function () {
     activeTab.scrollIntoView({
       behavior: "instant",
       inline: "center",
-      block: "nearest",
+      block: "nearest"
     });
   }
 });

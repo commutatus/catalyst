@@ -261,14 +261,15 @@ module CmAdmin
       private
 
       def get_select_filter_options(filter)
-        is_field_enum = @model&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
+        model_to_use = @associated_model.presence || @model
+        is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
 
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
                            filter.collection
                          elsif is_field_enum
-                           @model.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+                           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
                          else
                            []
                          end
