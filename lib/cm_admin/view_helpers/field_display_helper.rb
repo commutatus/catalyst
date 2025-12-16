@@ -119,6 +119,16 @@ module CmAdmin
           content_tag :a, href: link, target: '_blank' do
             link_text&.html_safe.presence || link
           end
+        when :link_to_phone
+          phone_number = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "tel:#{phone_number}", class: "phone-link") do
+            phone_number
+          end
+        when :link_to_email
+          email = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "mailto:#{email}", class: "email-link") do
+            email
+          end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
         when :tag
