@@ -14,7 +14,7 @@ class CmComment < ApplicationRecord
 
   after_commit :create_user_mentions, on: :create
 
-  scope :user_only, -> { where(commenter: Current.user) }
+  scope :by_current_user, ->(user = Current.user) { where(commenter: user) }
 
   def mentioned_records
     html_doc = Nokogiri::HTML.fragment(content.to_s)
