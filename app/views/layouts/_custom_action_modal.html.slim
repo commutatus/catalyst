@@ -1,5 +1,6 @@
+- html_attrs = custom_action.modal_configuration[:html_attrs] || {}
 .modal.fade id="#{custom_action.name.classify}Modal-#{ar_object&.id}" aria-hidden="true" aria-labelledby="#{custom_action.name.classify}ModalLabel" tabindex="1" 
-  .modal-dialog style="#{custom_action.modal_configuration[:style]}"
+  .modal-dialog.modal-dialog-scrollable*html_attrs
     .modal-content
       .modal-header
         h5.modal-title id="#{custom_action.name.classify}ModalLabel" = custom_action.modal_configuration[:title] || custom_action.name.classify

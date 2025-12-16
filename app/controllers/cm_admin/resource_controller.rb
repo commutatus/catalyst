@@ -239,24 +239,27 @@ module CmAdmin
                                     else
                                       "#{successful_records.size} rows were processed successfully"
                                     end
-          flash[:custom_action_success] = render_alert_flash(
-            header: "#{action_name} was successful",
-            body: @action.success_message.call(successful_records).presence || default_success_message,
-            icon: 'fa fa-check-circle'
+          message_alert = @action.success_message.call(successful_records).presence
+          set_alert(
+            type: :success,
+            header: message_alert&.dig(:header),
+            message: message_alert&.dig(:body) || default_success_message,
+            icon: message_alert&.dig(:icon) || 'fa fa-check-circle'
           )
         end
+
         if failed_records.present?
           failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
           default_error_message = "<div><b>#{failed_records.size} rows were unsuccessful</b></div><ul>#{failed_errors}</ul>"
-          flash[:custom_action_error] = render_alert_flash(
-            header: "#{action_name} was unsuccessful",
-            body: @action.error_message.call(failed_records).presence || default_error_message,
-            icon: 'fa-solid fa-circle-xmark'
+          message_alert = @action.error_message.call(failed_records).presence
+          set_alert(
+            type: :error,
+            header: message_alert&.dig(:header),
+            message: message_alert&.dig(:body) || default_error_message,
+            icon: message_alert&.dig(:icon) || 'fa fa-circle-xmark'
           )
           failed_ids = failed_records.map(&:failed_id).join(',')
           query_params << ['selected_ids', failed_ids]
-          redirect_url.query = URI.encode_www_form(query_params)
-          format.html { redirect_to redirect_url.to_s }
         end
         redirect_url.query = URI.encode_www_form(query_params)
         format.html { redirect_to redirect_url.to_s }
@@ -328,8 +331,14 @@ module CmAdmin
                 redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
                                request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
 
-                success_text = @action.success_message&.call(@ar_object).presence || "#{@action.formatted_name} was successful"
-                format.html { redirect_to redirect_url, flash: { success: success_text } }
+                success_alert = @action.success_message.call(@ar_object).presence
+                set_alert(
+                  type: :success,
+                  header: success_alert&.dig(:header),
+                  message: success_alert&.dig(:body),
+                  icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
+                )
+                format.html { redirect_to redirect_url }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -337,13 +346,26 @@ module CmAdmin
                   format.html { render "/cm_admin/main/new" }
                 else
                   error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  error_text = @action.error_message&.call(@ar_object, response_object.errors).presence || "#{@action.formatted_name} was unsuccessful<br /><ul>#{error_messages}</ul>"
-                  format.html { redirect_to request.referrer, alert: error_text }
+                  error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
+                  set_alert(
+                    type: :error,
+                    header: error_alert&.dig(:header),
+                    message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
+                    icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+                  )
+                  format.html { redirect_to request.referrer }
                 end
               end
             rescue StandardError => e
               format.html do
-                redirect_to request.referrer, alert: "<div>#{@action.formatted_name} was unsuccessful<br /><ul><li>#{e.message}</li></ul></div>"
+                error_alert = @action.error_message.call(@ar_object, e).presence
+                set_alert(
+                  type: :error,
+                  header: error_alert&.dig(:header),
+                  message: error_alert&.dig(:body) || "<ul><li>#{e.message}</li></ul>",
+                  icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+                )
+                redirect_to request.referrer
               end
             end
           end
@@ -351,7 +373,30 @@ module CmAdmin
       end
     end
 
-    def cm_custom_action_modal(params)
+    def cm_mentions(params)
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'mentions')
+      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
+        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
+      end
+
+      records = "CmAdmin::#{@model.name}PolicyMentionScope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      records = apply_scopes(records)
+
+      search_query = params.delete(:filter)
+      params[:filters] = { search: search_query } if search_query.present?
+
+      @applied_filter_params = @model.filter_params(params)
+
+      @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+
+      respond_to do |format|
+        format.html { render partial: 'cm_admin/main/mentions_list', collection: @ar_object.data, as: :mention_model_record }
+      end
+    end
+
+    def custom_action_modal
+      @model = Model.find_by({ name: controller_name.classify })
       scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       if params[:action_name] == 'destroy'
@@ -373,6 +418,8 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?
 
+      @drawer_parent_id = extract_parent_id_from_referer if params[:from_field_id].present?
+
       if %w[show edit].include?(params[:action_name])
         @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
         scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
@@ -387,6 +434,8 @@ module CmAdmin
         action_page_title = CmAdmin::Models::Action.find_by(@model, name: 'new').page_title
         drawer_title = action_page_title.presence || "New #{@model&.formatted_name}"
         @ar_object = @model.ar_model.new
+        # Auto-set parent association if drawer opened from a parent form
+        set_parent_association_from_drawer if @drawer_parent_id.present?
         render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
       end
     end
@@ -427,12 +476,10 @@ module CmAdmin
         if @ar_object.save
           redirect_url = if @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
+                         elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
+                          request.referrer
                          elsif params['referrer']
-                           params['referrer']
-                         elsif params['commit_action'] == 'save_and_continue'
-                           cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object)
-                         elsif params['commit_action'] == 'submit_and_add_another'
-                           cm_admin.send("cm_new_#{@model.name.underscore}_path")
+                          params['referrer']
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
@@ -454,14 +501,19 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          format.json { render json: { message: notice, data: { id: @ar_object&.id, name: } }, status: :ok }
+          format.json { render json: { message: success, data: { id: @ar_object&.id, name: } }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
-            formatted_error_response = @ar_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+            formatted_error_response = @ar_object.errors.full_messages.join(',')
             render json: { message: formatted_error_response }, status: :unprocessable_entity
           end
         end
+      end
+    rescue StandardError => e
+      respond_to do |format|
+        format.html { redirect_to request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path"), alert: e.message }
+        format.json { render json: { message: e.message }, status: :unprocessable_entity }
       end
     end
 
@@ -671,6 +723,28 @@ module CmAdmin
       model_object.find(id)
     end
 
+    def set_alert(type:, header:, message:, icon:)
+      raise ArgumentError, 'Invalid alert type' unless %i[success error].include?(type)
+
+      status = type == :success ? 'successful' : 'unsuccessful'
+      alert_header = header.presence || "#{@action&.formatted_name || 'Action'} was #{status}"
+      if @action.alert_type&.to_sym == :banner
+        flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
+      else
+        flash_type = type == :success ? :success : :alert
+        flash[flash_type] = set_flash_alert_content(header: alert_header, message:, icon:)
+      end
+    end
+
+    def set_flash_alert_content(header:, message: nil, icon: nil)
+      content = "<div>"
+      content += "<span class='mr-2 me-2'><i class='#{icon}'></i></span>"
+      content += "<span>#{header}</span>"
+      content += "<div>#{message}</div>" if message.present?
+      content += "</div>"
+      content.html_safe
+    end
+
     private
 
     def set_current_user_permission
@@ -724,6 +798,77 @@ module CmAdmin
         when Symbol
           column_names << attr_item
         end
+      end
+    end
+
+    def extract_parent_id_from_referer
+      referer = request.referer
+      return [nil, nil] if referer.blank?
+
+      path = begin
+        URI.parse(referer).path
+      rescue URI::InvalidURIError
+        nil
+      end
+      return [nil, nil] if path.blank?
+
+      route_params = begin
+        Rails.application.routes.recognize_path(path)
+      rescue ActionController::RoutingError
+        nil
+      end
+      return [nil, nil] unless route_params
+
+      parent_id = route_params[:id]
+      parent_model = if route_params[:controller].present?
+                       controller_name = route_params[:controller].split('/').last
+                       controller_name.classify.safe_constantize
+                     end
+
+      [parent_id, parent_model]
+    end
+
+    def set_parent_association_from_drawer
+      return unless params[:from_field_id].present?
+
+      parent_id, parent_model_from_referer = extract_parent_id_from_referer
+      return unless parent_id.present?
+
+      field_id = params[:from_field_id].to_s
+      begin
+        reflections = @ar_object.class.reflect_on_all_associations(:belongs_to)
+
+        reflection = reflections.find { |r| field_id.include?(r.foreign_key.to_s) } ||
+                     reflections.find { |r| field_id.include?(r.name.to_s) }
+
+        return unless reflection
+
+        if reflection.polymorphic?
+          return unless parent_model_from_referer
+
+          parent_record = parent_model_from_referer.find_by(id: parent_id)
+          return unless parent_record
+
+          foreign_type = reflection.foreign_type || "#{reflection.name}_type"
+          foreign_key = reflection.foreign_key
+
+          if @ar_object.respond_to?("#{foreign_type}=") && @ar_object.respond_to?("#{foreign_key}=")
+            @ar_object.public_send("#{foreign_type}=", parent_record.class.name)
+            @ar_object.public_send("#{foreign_key}=", parent_record.id)
+          end
+        else
+          parent_model = reflection.klass
+          parent_record = parent_model.find_by(id: parent_id)
+          return unless parent_record
+
+          if @ar_object.respond_to?("#{reflection.name}=")
+            @ar_object.public_send("#{reflection.name}=", parent_record)
+          elsif @ar_object.respond_to?("#{reflection.foreign_key}=")
+            @ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+          end
+        end
+      rescue NameError, ActiveRecord::RecordNotFound => e
+        Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{e.message}")
       end
     end
   end

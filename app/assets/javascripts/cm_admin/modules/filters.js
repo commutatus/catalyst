@@ -220,20 +220,36 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
   var filterType = $(this).data("filter-type");
   var filterColumn = $(this).data("db-column");
   var filterValue;
+  var displayValue;
 
   if (filterType == "range") {
     var rangeContainer = $(this).closest(".range-container");
     var rangeInputs = rangeContainer.find('input[type="number"]');
     filterValue = $(rangeInputs[0]).val() + " to " + $(rangeInputs[1]).val();
+    displayValue = filterValue;
+  } else if (filterType == "date") {
+    var dateValue = $(this).val();
+    displayValue = dateValue;
+    if (dateValue) {
+      var dates = dateValue.split(' to ');
+      var formattedDates = dates.map(function(dateStr) {
+        var date = new Date(dateStr);
+        return !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : dateStr;
+      });
+      displayValue = formattedDates.join(' to ');
+    }
+    var hiddenInput = $(this).siblings('input[type="hidden"]');
+    filterValue = hiddenInput.val() || dateValue;
   } else {
     filterValue = $(this).val();
+    displayValue = filterValue;
   }
 
   var filterChipContainer = $(this)
     .closest(".position-relative")
     .find(".filter-chip");
 
-  filterChipContainer.find("span:not(.filter-name)").text(filterValue);
+  filterChipContainer.find("span:not(.filter-name)").text(displayValue);
 
   var removeIcon = filterChipContainer.find(".filter-chip-remove");
   filterValue

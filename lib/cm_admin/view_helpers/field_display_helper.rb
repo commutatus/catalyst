@@ -81,7 +81,8 @@ module CmAdmin
         when :decimal
           ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
         when :string
-          ar_object.send(field.field_name).to_s
+          value = ar_object.send(field.field_name).presence
+          I18n.t(value, default: value)
         when :datetime
           field_value = ar_object.send(field.field_name)
           return unless field_value.present?
@@ -98,9 +99,10 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :text
-          ar_object.send(field.field_name)
+          value = ar_object.send(field.field_name).presence
+          I18n.t(value, default: value)
         when :rich_text
-          sanitize ar_object.send(field.field_name).to_s
+          ar_object.send(field.field_name).to_s.html_safe
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol

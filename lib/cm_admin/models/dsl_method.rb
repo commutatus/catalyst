@@ -20,7 +20,7 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= formatted_name.pluralize
         @current_action.set_values(display_name, page_title, page_description, partial, view_type)
         yield
       end
@@ -45,7 +45,7 @@ module CmAdmin
       #   end
       def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-        page_title ||= ar_model.model_name.plural.titleize
+        page_title ||= formatted_name.pluralize
         @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
@@ -71,10 +71,11 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
-        page_title ||= "Edit #{ar_model.model_name.plural.titleize}"
+        page_title ||= "Edit #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
+        @current_action.display_if = display_if
         yield
       end
 
@@ -85,6 +86,7 @@ module CmAdmin
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
       # @param redirect_to [Proc, nil] A lambda that takes the current object and redirect to path after create
+      # @param allow_create_action [Proc] A lambda that determines if the Add button (create/new action) should be shown
       #
       # @example Creating a new page with a redirect
       #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
@@ -99,10 +101,11 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil)
+      def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
-        page_title ||= "Add #{ar_model.model_name.plural.titleize}"
+        page_title ||= "Add #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
+        @current_action.allow_create_action = allow_create_action
         yield
       end
 
@@ -202,10 +205,10 @@ module CmAdmin
       #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
+      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
         @available_fields[@current_action.name.to_sym] ||= []
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
-                                                                                       col_size, partial, &block)
+                                                                                       col_size, partial, dynamic_fields, &block)
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -244,7 +247,9 @@ module CmAdmin
           raise 'Only two columns can be kanban footer in a card view.'
         end
 
-        duplicate_columns = @available_fields[@current_action.name.to_sym].filter { |x| x.field_name.to_sym == field_name }
+        duplicate_columns = @available_fields[@current_action.name.to_sym].filter do |x|
+          !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name
+        end
         terminate = false
 
         if duplicate_columns.size.positive?
@@ -314,6 +319,7 @@ module CmAdmin
       # @param icon_name [String] the icon name of action, follow font-awesome icon name
       # @param icon_style [String] the icon style of action, follow font-awesome icon style, example: "--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
+      # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a custom action with modal
       #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
@@ -351,7 +357,7 @@ module CmAdmin
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
                         icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil },
-                        error_message: ->(_, _) { nil }, &block)
+                        error_message: ->(_, _) { nil }, alert_type: :flash, &block)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -359,7 +365,7 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:,
+          model_name: self.name, url_params:, group_name:, alert_type:,
           success_message:, error_message:, &block
         )
 
@@ -400,6 +406,7 @@ module CmAdmin
       # @param route_type [String] the route type of action, +member+, +collection+
       # @param partial [String] the partial path of action
       # @param execution_mode [Symbol] the types of execution mode are +:bulk+, +:individual+ [default +:individual+]
+      # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a bulk action
       #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #     posts = ::Post.where(id: params[:ids])
@@ -421,12 +428,12 @@ module CmAdmin
       #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
                       verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil,
-                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, &block)
+                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, alert_type: :banner, &block)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:, verb:, display_type:, route_type:, partial:,
-          icon_style:, success_message:, error_message:, &block
+          icon_style:, success_message:, error_message:, alert_type:, &block
         )
         if display_type == :form_modal
           @action = bulk_action
@@ -554,7 +561,7 @@ module CmAdmin
       #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
       #
       # @example Sortable Columns with custom sort logic
-      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date', 
+      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date',
       #                      sort_with: :sort_by_due_date_nulls_first}])
       #   # In your model, define the scope:
       #   # scope :sort_by_due_date_nulls_first, ->(direction) {

@@ -53,6 +53,21 @@
       display: inline-flex;
       gap: 8px;
     }
+    .actions-section {
+      display: flex;
+      gap: 8px;
+      @media screen and (max-width: 991px) {
+        button {
+          min-height: 31px;
+        }
+      }
+    }
+    // Remove sort-column-label and action-label on mobile
+    .sort-column-label, .action-label {
+      @media screen and (max-width: 991px) {
+        display: none;
+      }
+    }
   }
 
   .bulk-action-bar {
@@ -67,8 +82,14 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    // Prevent diagonal scroll on touch devices - isolate scroll axes
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
     @media screen and (max-width: 991px) {
       min-width: auto;
+    }
+    &.scroll-disabled {
+      overflow: hidden;
     }
     .index-table {
       @extend .table, .table-hover;
@@ -85,6 +106,10 @@
           font-size: 12px;
           min-width: 120px;
           max-width: 240px;
+          @media screen and (max-width: 991px) {
+            min-width: 120px;
+            max-width: 144px;
+          }
         }
         th:nth-child(1) {
           position: sticky;
@@ -103,23 +128,34 @@
         background-color: $white;
         tr {
           border-bottom: 1px solid var(--bs-border-color);
-          &:hover {
-            .row-action-tool {
-              display: inline;
-            }
-          }
         }
 
         td {
           font-size: $t4-text;
           min-width: 120px;
           max-width: 240px;
+          @media screen and (max-width: 991px) {
+            min-width: 120px;
+            max-width: 144px;
+          }
         }
         td:nth-child(1) {
           position: sticky;
           left: 0;
           z-index: 2;
           background-color: $white;
+        }
+        // Note: Without padding, the <a> tag is very hard to click—we have to click exactly on the text.
+        // Now, we have removed the outer padding and added padding of 8px to make it easier to click.
+        td:has(a):not(.row-action-cell) {
+          padding: 0;
+          a {
+            display: block;
+            padding: 8px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+          }
         }
       }
 
@@ -135,11 +171,21 @@
         max-width: inherit;
         min-width: inherit;
         padding: 2px 4px;
-        z-index: 3 !important;
+        z-index: 2;
         background: transparent;
+        @media screen and (max-width: 991px) {
+          background-color: rgba(255, 255, 255, 0.7);
+          right: -8px;
+        }
+        &.dropdown-open {
+          z-index: 6;
+        }
         .row-action-tool {
           display: none;
           position: relative;
+          @media screen and (max-width: 991px) {
+            display: block !important;
+          }
         }
       }
     }
@@ -190,7 +236,7 @@
     left: 0;
     border: 1px solid $grey-lighter-clr;
     box-shadow: 0px 1px 0px 0px rgba(148, 151, 155, 0.3) inset;
-    z-index: 2;
+    z-index: 3;
     @media screen and (max-width: 991px) {
       flex-direction: column;
       gap: 8px;
@@ -202,6 +248,9 @@
         @include font($size: $t4-text, $color: $ink-secondary-clr);
         line-height: 22px;
         white-space: nowrap;
+      }
+      .dropdown-item {
+        font-size: $t4-text;
       }
     }
     [data-section="per-page-dropdown"] {
@@ -235,13 +284,13 @@
   th,
   td {
     min-width: 120px;
-    max-width: 240px;
+    max-width: 600px;
   }
 }
 
 //Nested form parent styles
 .nested-field-wrapper {
-  max-width: max-content;
+  max-width: 100%;
   @media screen and (max-width: 1024px) {
     width: 100%;
     overflow-y: auto;
@@ -270,15 +319,18 @@
   [data-behaviour="action-icons"] {
     min-width: 48px;
     max-width: 48px;
+    width: 48px;
     text-align: center;
   }
 }
 
 .nested-form-table-wrapper {
   overflow-y: auto;
+  border-right: 1px solid var(--bs-border-color);
+  border-left: 1px solid var(--bs-border-color);
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
-    width: max-content;
+    width: 100%;
     font-size: $t4-text;
   }
   [data-behaviour="action-icons"] {
@@ -289,9 +341,6 @@
   [data-section="action-icon-header"] {
     min-width: 48px;
     max-width: 48px;
-  }
-  [data-action-title-pad="2"] {
-    padding-left: 53px !important;
   }
   [data-action-title-pad="3"] {
     padding-left: 101px !important;

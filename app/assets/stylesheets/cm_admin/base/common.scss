@@ -42,42 +42,6 @@
   }
 }
 
-/* text alignment styles */
-.text-right {
-  text-align: right;
-}
-
-.text-center {
-  text-align: center !important;
-}
-
-.text-left {
-  text-align: left;
-}
-
-/* typography styles */
-.f12 {
-  font-size: size(12);
-}
-.f14 {
-  font-size: size(14) !important;
-}
-.f16 {
-  font-size: size(16);
-}
-.f20 {
-  font-size: size(20);
-}
-.f24 {
-  font-size: size(24);
-}
-.bold {
-  font-weight: weight(bold);
-}
-.bolder {
-  font-weight: weight(bolder) !important;
-}
-
 /* padding styles */
 
 // @for $i from 1 to 39 {

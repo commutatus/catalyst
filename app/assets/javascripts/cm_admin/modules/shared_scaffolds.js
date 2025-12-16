@@ -1,5 +1,6 @@
-// This file is shared between rails 6 and 7 version
 import { initializeComponents } from "cm_admin/modules/initialize_components";
+import { validateForm } from "cm_admin/modules/form_validation";
+import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
   headers: {
@@ -38,9 +39,140 @@ $(document).on(
   }
 );
 
-$(document).on("mouseleave", ".row-action-cell", function () {
-  $(this).find(".dropdown-toggle").removeClass("show");
-  $(this).find(".table-action-dropdown").removeClass("show");
+const INDEX_TABLE_ROW_HOVER_CLASS = "row-hover";
+
+// Enhanced table row action dropdown behavior
+$(document).on("mouseenter", ".body-row", function () {
+  $(this).addClass(INDEX_TABLE_ROW_HOVER_CLASS);
+  $(this).find(".row-action-tool").show();
+});
+
+$(document).on("mouseleave", ".body-row", function () {
+  const $row = $(this);
+  const $dropdown = $row.find(".table-action-dropdown");
+  $row.removeClass(INDEX_TABLE_ROW_HOVER_CLASS);
+
+  // Don't hide if dropdown is currently open/active
+  if (!$dropdown.hasClass("show")) {
+    $row.find(".row-action-tool").hide();
+  }
+});
+
+// Optimized scroll management using CSS classes and requestAnimationFrame
+let scrollManageFrame = null;
+
+// Helper function to check if any dropdowns are open and manage scroll
+function manageTableScroll() {
+  // Use requestAnimationFrame for smooth, batched updates
+  if (!scrollManageFrame) {
+    scrollManageFrame = requestAnimationFrame(function () {
+      // Cache the query for table wrappers
+      const $tableWrappers = $(".table-wrapper").has(".row-action-cell");
+
+      $tableWrappers.each(function () {
+        const $tableWrapper = $(this);
+        const hasOpenDropdown =
+          $tableWrapper.find(".table-action-dropdown.show").length > 0;
+        const hasScrollDisabled = $tableWrapper.hasClass("scroll-disabled");
+
+        // Only toggle class if state actually needs to change
+        // Using CSS classes instead of inline styles for better performance
+        if (hasOpenDropdown && !hasScrollDisabled) {
+          $tableWrapper.addClass("scroll-disabled");
+        } else if (!hasOpenDropdown && hasScrollDisabled) {
+          $tableWrapper.removeClass("scroll-disabled");
+        }
+      });
+
+      scrollManageFrame = null;
+    });
+  }
+}
+
+// Show actions when dropdown is opened
+$(document).on(
+  "show.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $row = $(this).closest(".body-row");
+    $row.find(".row-action-tool").show();
+    $(this).closest(".row-action-cell").addClass("dropdown-open");
+  }
+);
+
+// Handle after dropdown is fully shown
+$(document).on(
+  "shown.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    // Prevent scrolling when dropdown is open - this fires after show class is added
+    manageTableScroll();
+  }
+);
+
+// Hide actions when dropdown is closed (unless hovering)
+$(document).on(
+  "hide.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $cell = $(this).closest(".row-action-cell");
+    // Remove dropdown-open class immediately
+    $cell.removeClass("dropdown-open");
+  }
+);
+
+// Handle after dropdown is fully hidden
+$(document).on(
+  "hidden.bs.dropdown",
+  ".row-action-cell .dropdown-toggle",
+  function () {
+    const $row = $(this).closest(".body-row");
+
+    // Check for other open dropdowns - this fires after dropdown is fully closed
+    // so if another dropdown is opening, it will have the show class by now
+    manageTableScroll();
+
+    // Small delay to check if mouse is still hovering
+    setTimeout(() => {
+      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
+        $row.find(".row-action-tool").hide();
+      }
+    }, 100);
+  }
+);
+
+// Handle click outside to close dropdown and hide actions
+$(document).on("click", function (e) {
+  const $target = $(e.target);
+
+  // If click is outside any row action dropdown
+  if (!$target.closest(".row-action-cell").length) {
+    $(".table-action-dropdown.show").each(function () {
+      const $dropdown = $(this);
+      const $rowActionCell = $dropdown.closest(".row-action-cell");
+      if (!$rowActionCell.length) {
+        return;
+      }
+
+      const $row = $rowActionCell.closest(".body-row");
+
+      // Close the dropdown
+      const dropdownInstance = bootstrap.Dropdown.getInstance(
+        $dropdown.siblings(".dropdown-toggle")[0]
+      );
+      if (dropdownInstance) {
+        dropdownInstance.hide();
+      }
+
+      // Hide actions if not hovering
+      if (!$row.hasClass(INDEX_TABLE_ROW_HOVER_CLASS)) {
+        $row.find(".row-action-tool").hide();
+      }
+    });
+
+    // Check and manage scroll after closing dropdowns
+    manageTableScroll();
+  }
 });
 
 $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
@@ -135,12 +267,9 @@ function handleDrawerFormSubmission(drawerForm) {
         const fromFieldId = $("[data-behavior='cm-drawer'").attr(
           "data-from-field-id"
         );
-        toastMessage(response?.message || "Form was successfully submitted");
-        const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-        if (bsToast) {
-          const toast = new bootstrap.Toast(bsToast);
-          toast.show();
-        }
+        window.toastMessage(
+          response?.message || "Form was successfully submitted"
+        );
         if (fromFieldId) {
           const fromField = $(`#${fromFieldId}`);
           fromField.append(
@@ -166,10 +295,12 @@ function handleDrawerFormSubmission(drawerForm) {
   });
 }
 
-function toastMessage(message) {
+window.toastMessage = function (message, type = "success") {
+  const toastClass =
+    type === "error" ? "text-white bg-danger" : "text-white bg-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
-      <div class="toast" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
+      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
           <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -178,7 +309,17 @@ function toastMessage(message) {
     </div>
   `;
   $('[data-behaviour="flash-container"]').html(toastHtml);
-}
+
+  // Automatically show the toast
+  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
+  if (bsToast) {
+    const toast = new bootstrap.Toast(bsToast, {
+      autohide: true,
+      delay: 3000
+    });
+    toast.show();
+  }
+};
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   e.stopPropagation();
@@ -240,6 +381,7 @@ $(document).on(
     e.stopPropagation();
     replaceAccordionTitle($(this));
     updateSerialNumbers($(this));
+    intlTelInputInitialization();
   }
 );
 
@@ -290,18 +432,24 @@ $(document).on("turbo:load", function () {
         closeOnSelect: !$(this).prop("multiple")
       });
     });
+
   $(document).on(
     "click",
-    'button[data-behavior="custom_form_submit"]',
+    'button[data-behaviour="custom_form_submit"]',
     function (e) {
       e.preventDefault();
       const form = $(this).closest(".modal").find("form");
-      if (form.length) {
-        const submitButton = $(this);
-        const spinnerButton = submitButton.siblings(
-          'button[data-behaviour="custom_form_submit_spinner"]'
-        );
 
+      if (!form.length) return;
+
+      const submitButton = $(this);
+      const spinnerButton = submitButton.siblings(
+        'button[data-behaviour="custom_form_submit_spinner"]'
+      );
+
+      const submit = validateForm(form);
+
+      if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
         spinnerButton.removeClass("visually-hidden");
 
@@ -311,10 +459,13 @@ $(document).on("turbo:load", function () {
         });
 
         form.submit();
+      } else {
+        $(".dropdown-toggle-split").removeClass("visually-hidden");
       }
     }
   );
   updateSerialNumbers($(".nested-field-wrapper"));
+  intlTelInputInitialization();
 });
 
 $(document).on(
@@ -332,5 +483,43 @@ const updateSerialNumbers = (wrapper) => {
   );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
+  });
+};
+
+const intlTelInputInitialization = () => {
+  const telInputs = document.querySelectorAll("[type=tel]");
+  if (!telInputs.length) return;
+
+  telInputs.forEach((input) => {
+    intlTelInput(input, {
+      dropdownContainer: document.body,
+      formatAsYouType: false,
+      formatOnDisplay: false,
+      strictMode: true,
+      nationalMode: true,
+      geoIpLookup: (callback) => {
+        fetch("https://ipapi.co/json")
+          .then((res) => res.json())
+          .then((data) => callback(data.country_code))
+          .catch(() => callback("us"));
+      },
+      loadUtils: () =>
+        import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
+      initialCountry: $(input).data("initial-country") || "auto",
+      separateDialCode: $(input).data("separate-dial-code") || false,
+      onlyCountries: $(input).data("only-countries") || [],
+      excludeCountries: $(input).data("exclude-countries") || []
+    });
+  });
+
+  // Handle scroll on panel-area containers to close dropdown
+  // As per intl-tel-input troubleshooting: https://github.com/jackocnr/intl-tel-input#troubleshooting
+  const scrollingElements = document.querySelectorAll(".panel-area");
+  scrollingElements.forEach((scrollingElement) => {
+    scrollingElement.addEventListener("scroll", () => {
+      const e = document.createEvent("Event");
+      e.initEvent("scroll", true, true);
+      window.dispatchEvent(e);
+    });
   });
 };

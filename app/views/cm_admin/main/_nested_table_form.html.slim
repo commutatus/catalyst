@@ -4,15 +4,22 @@
   .nested-field-wrapper data-table-name=assoc_name data-model-name=assoc_name.to_s.classify
     .toggle-btns-section
       .btn-group.toggle-btn-group[role="group" aria-label="Nested Form Toggle"]
-        a.btn.btn-ghost.active data-view="table" data-toggle="nested-form-view"
-          i.fa.fa-table
-        a.btn.btn-ghost data-view="grid" data-toggle="nested-form-view"
-          i.fa.fa-table-cells
+        - if nested_table_field.default_view_type == :table
+          a.btn.btn-ghost.active data-view="table" data-toggle="nested-form-view"
+            i.fa-regular.fa-table
+          a.btn.btn-ghost data-view="grid" data-toggle="nested-form-view"
+            i.fa-regular.fa-grid
+        - else
+          a.btn.btn-ghost.active data-view="grid" data-toggle="nested-form-view"
+            i.fa-regular.fa-grid
+          a.btn.btn-ghost data-view="table" data-toggle="nested-form-view"
+            i.fa-regular.fa-table
+          
     / label.field-label = nested_table_field.label.to_s.titleize
     - uniq_no = Random.rand(10000)
     - colspan_count = 1
     .nested-form-table-wrapper
-      table.nested-form-table
+      table.nested-form-table class="#{nested_table_field.default_view_type.to_s == 'table' ? '' : 'grid-table'}"
         thead
           tr
             - if nested_table_field.is_positionable.call(f.object)
@@ -28,7 +35,7 @@
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
                   = I18n.t(field.label.to_s, default: field.label.to_s)
-        tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
+        tbody class="grid-template-column-#{nested_table_field.grid_column_count} insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?
               = render partial: '/cm_admin/main/nested_fields', locals: { f: record, assoc_name: assoc_name, nested_table_field: nested_table_field, table_name: table_name }
@@ -54,12 +61,17 @@
             - if nested_table_field.show_serial_numbers.call(f.object)
               th data-behaviour="action-icons" Sl No.
             - nested_table_field.fields.each_with_index do |field, index|
+              - is_required = nested_field_presence_validated?(assoc_name, field)
               - if index.zero?
                 th data-field-type="#{field.input_type}" *field.header_html_attrs data-action-title-pad="#{colspan_count}"
-                  = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize 
+                  - header_label = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize
+                  span class=("required-label" if is_required)
+                    = header_label
               - else
                 th data-field-type="#{field.input_type}" *field.header_html_attrs
-                  = I18n.t(field.label.to_s, default: field.label.to_s)
+                  - header_label = I18n.t(field.label.presence, default: field.label.to_s)
+                  span class=("required-label" if is_required)
+                    = header_label
         tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
             - if record.object.persisted? || @ar_object.errors.present?

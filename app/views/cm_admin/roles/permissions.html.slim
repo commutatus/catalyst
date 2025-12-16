@@ -17,7 +17,7 @@
               - has_permissions = all_permissions[model.name].present? && all_permissions[model.name].reject {|action| unused_actions.include?(action.action_name)}.count > 0
               input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions]
             p.form-title[data-section="permission-model-name"]
-              = model.model_name.titleize
+              = model.formatted_name
           .form-container__inner[data-target="#{model.name}" class="#{has_permissions ? '' : 'hidden'}"]
             .form-field.disabled
               .permission-check
@@ -47,7 +47,7 @@
                       = select_tag(:policy_scope_name, options_for_select(scopes, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]", class: 'select-2', id: "policy-scope-#{model.name}-#{action.name}"})
     .form-submit-button-container
       = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_cm_permission", turbo_submits_with: 'Submitting...' }
-      = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+      = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
         = content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
         |  Submitting...
       = link_to 'Discard', cm_admin.send('cm_index_cm_role_path'), class: "btn-secondary ml-10"

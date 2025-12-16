@@ -52,8 +52,8 @@ module CmAdmin
         set_form_with_sections(resource, entities, url, method)
       end
 
-      def split_form_into_section(resource, form_obj, entities)
-        content_tag :div, class: 'form-section-container' do
+      def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
+        content_tag :div, class: "form-section-container #{is_modal_form ? 'cm-modal-form' : ''}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
@@ -82,7 +82,8 @@ module CmAdmin
         content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
-          concat content_tag(:p, section.section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
+          translated_section_name = I18n.t(section.section_name, default: section.section_name)
+          concat content_tag(:p, translated_section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
@@ -103,14 +104,34 @@ module CmAdmin
       end
 
       def set_form_for_fields(resource, form_obj, section)
+        if section.dynamic_fields.present?
+          section.section_fields = []
+          associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+          section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
+        end
+
         content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
-          concat set_form_fields(resource, form_obj, section.section_fields)
-          concat set_nested_section_form_fields(resource, form_obj, section.nested_sections)
-          concat set_nested_form_fields(form_obj, section)
+          concat set_all_fields_in_order(resource, form_obj, section.section_fields)
         end
+      end
+
+      def set_all_fields_in_order(resource, form_obj, all_fields)
+        all_fields.each do |field_item|
+          case field_item[:type]
+          when :field
+            concat(content_tag(:div, class: 'row') do
+              concat set_form_field(resource, form_obj, field_item[:object])
+            end)
+          when :nested_field
+            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: field_item[:object] }))
+          when :nested_section
+            concat create_sections(resource, form_obj, field_item[:object])
+          end
+        end
+        nil
       end
 
       def set_form_fields(resource, form_obj, fields)
@@ -148,8 +169,9 @@ module CmAdmin
       def set_form_label(field, form_obj, is_required)
         return unless field.label && %i[check_box switch].exclude?(field.input_type)
 
+        translated_label = I18n.t(field.label, default: field.label)
         content_tag(:div, class: 'd-flex') do
-          concat form_obj.label field.label.underscore, field.label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{is_required ? 'required-label' : ''}"
           concat set_drawer_form_button(field, form_obj)
         end
       end
@@ -230,7 +252,7 @@ module CmAdmin
                 end
               end)
             end)
-            concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }) do
+            concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form
             end)
@@ -258,14 +280,24 @@ module CmAdmin
         form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
+      def nested_field_presence_validated?(assoc_name, field)
+        reflection = @ar_object.class.reflect_on_association(assoc_name)
+        return field.is_required unless reflection&.klass
+
+        validators = reflection.klass._validators[field.field_name] || []
+        has_presence_validator = validators.map(&:kind).include?(:presence)
+
+        has_presence_validator || field.is_required
+      end
+
       def find_model_name(form_obj, field)
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
 
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).select do |association|
+        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).find do |association|
           "#{association.name}_id" == field.field_name.to_s
         end
-        associated_field&.first&.klass&.name
+        associated_field&.klass&.name
       end
     end
   end

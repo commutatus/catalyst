@@ -77,9 +77,19 @@ module CmAdmin
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1}" if value.size > 1
         end
+
+        if value && filter.filter_type.to_s.eql?('date')
+          return unless value.present?
+
+          value = value.split(' to ')
+          start_date = Date.parse(value[0])
+          end_date = Date.parse(value[1])
+          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date.strftime('%b %-d, %Y')}"
+        end
+
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
           concat tag.span "#{filter.display_name} ", class: 'filter-name'
-          concat tag.span (filter.filter_type.to_s.eql?('multi_select') ? truncated_value : value).to_s
+          concat tag.span (filter.filter_type.to_s.in?(%w[multi_select date]) ? truncated_value : value).to_s
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
           end)
@@ -251,14 +261,15 @@ module CmAdmin
       private
 
       def get_select_filter_options(filter)
-        is_field_enum = @model&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
+        model_to_use = @associated_model.presence || @model
+        is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
 
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
                            filter.collection
                          elsif is_field_enum
-                           @model.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+                           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
                          else
                            []
                          end

@@ -1,10 +1,32 @@
 .comments-wrapper {
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(100vh - 128px);
+  overflow-y: auto;
+  @media screen and (max-width: 991px) {
+    padding: 16px;
+  }
+  .comment-list {
+    width: 720px;
+    margin: 8px auto;
+    @media screen and (max-width: 768px) {
+      width: 98%;
+    }
+  }
   .comment-card {
     @extend .card;
-    margin: 8px 0;
-    background-color: $card-grey-lighter-clr;
-    border: none;
+    position: relative;
+    margin-bottom: 12px;
+    border: 1px solid $gray-200;
+    &:hover {
+      .comment-actions {
+        display: flex;
+      }
+    }
+    .card-body {
+      padding: 16px;
+    }
     .comment {
       @extend .d-flex;
       gap: 8px;
@@ -14,19 +36,74 @@
         @extend .rounded-circle;
       }
       .comment-info {
+        width: calc(100% - 46px);
         .user-name {
           @extend .fw-semibold;
           color: $ink-regular-clr;
+          font-size: $t4-text;
         }
         .timing {
           @extend .text-body-tertiary, .fw-normal;
+          font-size: $t4-text;
+          margin-left: 4px;
         }
         .comment-text {
           color: $ink-regular-clr;
-          max-width: 656px;
+          font-size: $t4-text;
           margin: 0;
         }
       }
     }
+    .comment-actions {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      padding: 4px 8px;
+      background-color: $gray-100;
+      border: 1px solid $gray-200;
+      border-width: 1px 0px 0px 1px;
+      border-top-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+  }
+  .comment-input-card {
+    @extend .card;
+    position: sticky;
+    bottom: 0;
+    width: 720px;
+    margin: 0 auto;
+    border: 1px solid $gray-200;
+    @media screen and (max-width: 768px) {
+      width: 100%;
+    }
+    .input-wrapper,
+    .input {
+      margin-bottom: 0 !important;
+    }
+    .input-wrapper {
+      padding: 16px 16px 0 16px;
+    }
+    textarea {
+      width: 100% !important;
+      resize: none;
+      border: none;
+    }
+    .simple_form input[type="submit"] {
+      margin: 4px 16px 12px;
+    }
+    .send-btn {
+      float: right;
+      margin: 16px 16px 12px;
+    }
+  }
+  .comment-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: $t4-text;
+  }
+  lexxy-editor {
+    max-height: 250px;
+    overflow-y: auto;
   }
 }

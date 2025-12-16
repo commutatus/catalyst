@@ -118,7 +118,7 @@ module CmAdmin
       links = []
       begin
         model_name   = model.name.underscore
-        model_plural = model.model_name.titleize.pluralize
+        model_plural = model.formatted_name.pluralize
         model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
 
         show_path = if %i[custom tab].include?(model.current_action.action_type) && model.current_action.layout_type != 'cm_association_index'

@@ -6,7 +6,7 @@
   @return map-get($font-weight, $weight);
 }
 
-.form-page {
+.form-page, .modal-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -17,6 +17,16 @@
     .form-title {
       @extend .h6, .fw-semibold;
       color: $primary-text-clr;
+    }
+    .nested-form-table-wrapper {
+      th:first-child,
+      td:first-child {
+        border-left: 0;
+      }
+      th:last-child,
+      td:last-child {
+        border-right: 0;
+      }
     }
     .nested-form-title {
       color: $nested-form-section-color;
@@ -50,10 +60,21 @@
     }
   }
 
+  // Padding is removed inside the modal
+  .cm-modal-form {
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
   .form-submit-button-container {
-    @extend .position-absolute, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    @extend .position-fixed, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    left: 225px;
+    right: 0;
     border-top: 1px solid $gray-300;
     z-index: 5;
+    @media screen and (max-width: 991px) {
+      left: 0;
+    }
   }
 }
 
@@ -96,8 +117,15 @@
   cursor: pointer;
   transition: all 0.3s ease;
   background-color: $white;
+  width: 100%;
+  min-width: 200px;
   &:hover {
     background-color: $form-file-button-hover-bg;
+  }
+  &.drag-over {
+    background-color: $form-file-button-hover-bg;
+    border-color: $primary;
+    border-style: solid;
   }
   .upload-icon {
     @extend .text-secondary;
@@ -142,6 +170,7 @@
   mix-blend-mode: multiply;
   .card-title-wrapper {
     @extend .d-flex, .align-items-center, .mb-3;
+    justify-content: space-between;
     &:hover {
       div:last-of-type {
         visibility: visible;

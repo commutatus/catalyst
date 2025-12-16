@@ -5,7 +5,8 @@ module CmAdmin
 
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
                     :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
-                    :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields
+                    :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields, 
+                    :grid_column_count, :default_view_type
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -13,6 +14,7 @@ module CmAdmin
         attributes.each do |key, value|
           send("#{key}=", value)
         end
+        validate_arguments
       end
 
       def set_default_values
@@ -27,6 +29,17 @@ module CmAdmin
         self.show_serial_numbers = ->(_) { false }
         self.display_if = ->(_) { true }
         self.allowed_grid_fields = []
+        self.grid_column_count = 6
+        self.default_view_type = :table
+      end
+
+      private
+
+      def validate_arguments
+        raise ArgumentError,
+                "Invalid grid_column_count value #{grid_column_count} for #{field_name}" if (1..12).exclude?(grid_column_count)
+        raise ArgumentError,
+                "Invalid view_type value #{default_view_type} for #{field_name}" if ([:table, :grid].exclude?(default_view_type))
       end
     end
   end

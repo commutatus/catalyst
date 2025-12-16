@@ -7,16 +7,15 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import intlTelInput from "intl-tel-input";
-import "trix";
+import "lexxy";
 import "@rails/actiontext";
 import Select2 from "select2";
 import LocalTime from "local-time";
@@ -26,6 +25,14 @@ Select2();
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
+  // scroll to bottom of comments
+  const list = $("[data-behaviour='comments-wrapper']");
+  if (list.length) {
+    setTimeout(() => {
+      list.scrollTop(list[0].scrollHeight);
+    }, 50);
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {
@@ -41,7 +48,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
@@ -60,16 +67,16 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
   $(".select-2").each(function () {
     $(this).select2({
       theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple"),
+      closeOnSelect: !$(this).prop("multiple")
     });
   });
 
@@ -104,7 +111,7 @@ document.addEventListener("turbo:load", function () {
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
-        },
+        }
       });
     }
   }
@@ -136,7 +143,7 @@ document.addEventListener("turbo:load", function () {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false; // Cancel move
         }
-      },
+      }
     });
   }
 });
@@ -176,8 +183,8 @@ $(document).on(
       .removeClass("hidden");
     $(this).append(
       '<input type="text" name="attachment_destroy_ids[]" value="' +
-      ar_id +
-      '"/>'
+        ar_id +
+        '"/>'
     );
   }
 );
@@ -208,9 +215,9 @@ $(document).on(
       const truncatedName =
         nameWithoutExtension.length > maxLength
           ? `${nameWithoutExtension.substring(
-            0,
-            maxLength
-          )}...${nameWithoutExtension.slice(-2)}.${extension}`
+              0,
+              maxLength
+            )}...${nameWithoutExtension.slice(-2)}.${extension}`
           : fileName;
       $(upload_div).find('[data-section="image-preview"]')
         .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
@@ -228,7 +235,7 @@ $(document).on(
         try {
           img.attr("src", URL.createObjectURL(file));
         } catch (error) {
-          img.attr("src", "/assets/file_upload_default.png");
+          img.attr("src", "/assets/preview_unavailable.png");
         }
         $(upload_div)
           .find('[data-section="image-preview"]')
@@ -237,7 +244,7 @@ $(document).on(
       } else {
         // For non-image files, show default upload icon
         var img = $('<img height="50" width="50" class="rounded"/>');
-        img.attr("src", "/assets/file_upload_default.png");
+        img.attr("src", "/assets/preview_unavailable.png");
         $(upload_div)
           .find('[data-section="image-preview"]')
           .find('[data-section="destroy-attachment"]')
@@ -246,6 +253,68 @@ $(document).on(
     }
   }
 );
+
+// Drag and drop functionality for single file upload
+$(document).on(
+  "dragover",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label").addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragenter",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label").addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragleave",
+  '[data-field-type="single_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const relatedTarget =
+      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
+    const $this = $(this);
+    if (
+      !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget))
+    ) {
+      $this.find(".cm-file-upload-label").removeClass("drag-over");
+    }
+  }
+);
+
+$(document).on("drop", '[data-field-type="single_file_upload"]', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $(this).find(".cm-file-upload-label").removeClass("drag-over");
+
+  const files = e.originalEvent.dataTransfer.files;
+  if (files && files.length > 0) {
+    const file = files[0];
+    const upload_div = $(this);
+    const fileInput = upload_div.find("input[type='file']")[0];
+
+    if (fileInput) {
+      // Create a new FileList-like object and assign to input
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      fileInput.files = dataTransfer.files;
+
+      // Trigger change event to use existing processing logic
+      $(fileInput).trigger("change");
+    }
+  }
+});
 
 $(document).on(
   "change",
@@ -260,9 +329,8 @@ $(document).on(
         $(upload_div)
           .find('[data-section="destroy-attachment"]')
           .removeClass("hidden");
-        $(upload_div).find(
-          '[data-section="image-preview"]'
-        ).append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
+        $(upload_div).find('[data-section="image-preview"]')
+          .append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
           <span class="btn-link">${file.name}</span>\
         </div>`);
         var allowExtention = ".jpg,.bmp,.gif,.png";
@@ -282,6 +350,59 @@ $(document).on(
     }
   }
 );
+
+// Drag and drop functionality for multi file upload
+$(document).on(
+  "dragover dragenter",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label")?.addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragleave",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const relatedTarget =
+      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
+    const $this = $(this);
+    const isDraggedOutside =
+      !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
+    if (isDraggedOutside) {
+      $this.find(".cm-file-upload-label")?.removeClass("drag-over");
+    }
+  }
+);
+
+$(document).on("drop", '[data-field-type="multi_file_upload"]', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $(this).find(".cm-file-upload-label")?.removeClass("drag-over");
+
+  const files = e.originalEvent.dataTransfer.files;
+  if (files && files.length > 0) {
+    const upload_div = $(this);
+    const fileInput = upload_div.find("input[type='file']")[0];
+
+    if (fileInput) {
+      // Create a new FileList-like object and assign to input
+      const dataTransfer = new DataTransfer();
+      for (let i = 0; i < files.length; i++) {
+        dataTransfer.items.add(files[i]);
+      }
+      fileInput.files = dataTransfer.files;
+
+      // Trigger change event to use existing processing logic
+      $(fileInput).trigger("change");
+    }
+  }
+});
 
 $(document).on(
   "click",
@@ -329,28 +450,27 @@ $(document).on(
   }
 );
 
-$(document).on(
-  "change",
-  '[data-behaviour="permission-toggle"]',
-  function (e) {
-    const isOn = this.checked;
-    const targetName = this.id.replace('toggle-', '');
-    const formInner = $(`[data-target="${targetName}"]`);
+$(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
+  const isOn = this.checked;
+  const targetName = this.id.replace("toggle-", "");
+  const formInner = $(`[data-target="${targetName}"]`);
 
-    if (formInner) {
-
-      if (!isOn) {
-        formInner.find('[data-behaviour="permission-check-all"]').prop('checked', false);
-        formInner.find('[data-behaviour="permission-check-box"]').prop('checked', false);
-        formInner.find(".cm-select-tag").addClass("hidden");
-      }
-
-      formInner.toggleClass('hidden');
+  if (formInner) {
+    if (!isOn) {
+      formInner
+        .find('[data-behaviour="permission-check-all"]')
+        .prop("checked", false);
+      formInner
+        .find('[data-behaviour="permission-check-box"]')
+        .prop("checked", false);
+      formInner.find(".cm-select-tag").addClass("hidden");
     }
-  }
-);
 
-$(document).on('input', '[data-behaviour="permission-search"]', function () {
+    formInner.toggleClass("hidden");
+  }
+});
+
+$(document).on("input", '[data-behaviour="permission-search"]', function () {
   const searchText = this.value.toLowerCase();
   const wrapper = $('[data-section="permission-models-wrapper"]');
   const items = wrapper.find('[data-section="permission-model-item"]');
@@ -359,7 +479,7 @@ $(document).on('input', '[data-behaviour="permission-search"]', function () {
     const nameDiv = $(this).find('[data-section="permission-model-name"]');
     const nameText = nameDiv.text().toLowerCase();
 
-    if (nameText.includes(searchText) || searchText === '') {
+    if (nameText.includes(searchText) || searchText === "") {
       $(this).show();
     } else {
       $(this).hide();
@@ -379,11 +499,11 @@ function setup_select_2_ajax() {
         dataType: "json",
         processResults: (data, params) => {
           return {
-            results: data.results,
+            results: data.results
           };
-        },
+        }
       },
-      minimumInputLength: 0,
+      minimumInputLength: 0
     });
   });
 }
@@ -419,37 +539,8 @@ document.addEventListener("turbo:load", () => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
-    });
-  });
-});
-
-document.addEventListener("turbo:load", () => {
-  const telInputs = document.querySelectorAll("[type=tel]");
-  if (!telInputs) return;
-  telInputs.forEach((input) => {
-    intlTelInput(input, {
-      formatAsYouType: false,
-      formatOnDisplay: false,
-      strictMode: true,
-      validationNumberTypes: $(input).data("validation-number-types") || [
-        "MOBILE",
-      ],
-      geoIpLookup: (callback) => {
-        fetch("https://ipapi.co/json")
-          .then((res) => res.json())
-          .then((data) => callback(data.country_code))
-          .catch(() => callback("us"));
-      },
-      loadUtils: () =>
-        import(
-          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        ),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || [],
+        strategy: "fixed"
+      })
     });
   });
 });
@@ -468,4 +559,18 @@ document.addEventListener("turbo:load", () => {
     url.searchParams.delete("view_type");
     Turbo.visit(url.toString());
   });
+});
+
+// Scroll active tab into view on mobile when page loads
+document.addEventListener("turbo:load", function () {
+  const tabsContainer = document.querySelector(".tabs");
+  const activeTab = tabsContainer?.querySelector(".nav-link.active");
+
+  if (tabsContainer && activeTab) {
+    activeTab.scrollIntoView({
+      behavior: "instant",
+      inline: "center",
+      block: "nearest"
+    });
+  }
 });

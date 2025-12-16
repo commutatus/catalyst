@@ -4,55 +4,91 @@ module CmAdmin
       def check_pending_migrations!
         return unless Rails.env.development?
 
-        missing_tables = find_missing_tables
-        return if missing_tables.empty?
+        pending_changes = find_pending_changes
+        return if pending_changes.empty?
 
-        display_missing_tables_warning(missing_tables)
+        display_pending_changes_warning(pending_changes)
       end
 
       private
 
-      def find_missing_tables
-        migration_tables = extract_tables_from_migrations
-        missing = []
-
-        migration_tables.each do |table_name|
-          missing << table_name unless table_exists?(table_name)
-        end
-
-        missing.sort
-      end
-
-      def extract_tables_from_migrations
+      def find_pending_changes
         migrations_path = File.expand_path('../generators/cm_admin/templates/migrations', __dir__)
         return [] unless Dir.exist?(migrations_path)
 
-        tables = []
+        pending_migrations = []
         Dir.glob(File.join(migrations_path, '*.rb')).each do |file|
+          migration_name = File.basename(file, '.rb')
           content = File.read(file)
+          operations = parse_migration_operations(content)
 
-          # Extract table names from any migration method
-          # Matches: create_*, drop_*, add_*, remove_*, change_*, rename_* followed by :table_name
-          content.scan(/(?:create|drop|add|remove|change|rename)_\w+\s+:(\w+)/) do |match|
-            tables << match[0]
+          has_pending = operations.any? { |op| check_operation(op) }
+          pending_migrations << migration_name if has_pending
+        end
+
+        pending_migrations
+      end
+
+      # operations used so far.
+      OPERATION_PATTERNS = {
+        create_table: { regex: /create_table\s+:(\w+)/, keys: [:table] },
+        add_column: { regex: /add_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column] },
+        add_index_with_name: { regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name] },
+        rename_column: { regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column] },
+        remove_column: { regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column] },
+        add_reference: { regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference] }
+      }.freeze
+
+      def parse_migration_operations(content)
+        operations = []
+
+        OPERATION_PATTERNS.each do |type, config|
+          content.scan(config[:regex]) do |match|
+            operation = { type: type }
+            config[:keys].each_with_index { |key, idx| operation[key] = match[idx] }
+            operations << operation
           end
         end
 
-        tables.uniq
+        operations
+      end
+
+      CHECK_RULES = {
+        create_table: ->(op) { !table_exists?(op[:table]) },
+        add_column: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], op[:column]) },
+        add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
+        rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
+        remove_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:column]) },
+        add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") }
+      }.freeze
+
+      def check_operation(operation)
+        rule = CHECK_RULES[operation[:type]]
+        return if rule.nil?
+
+        instance_exec(operation, &rule)
+      rescue StandardError => e
+        Rails.logger.debug("CmAdmin: Error checking operation #{operation.inspect}: #{e.message}")
       end
 
       def table_exists?(table_name)
         ActiveRecord::Base.connection.table_exists?(table_name)
-      rescue StandardError => e
-        Rails.logger.debug("CmAdmin: Could not check for table #{table_name}: #{e.message}")
-        true # Assume it exists to avoid false warnings
       end
 
-      def display_missing_tables_warning(missing_tables)
-        puts "\n\e[31m⚠️  The following tables from cm-admin have changed since the last migration:\e[0m\n\n"
+      def column_exists?(table_name, column_name)
+        ActiveRecord::Base.connection.column_exists?(table_name, column_name)
+      end
 
-        missing_tables.each do |table_name|
-          puts "  - #{table_name}"
+      def index_exists_by_name?(table_name, index_name)
+        indexes = ActiveRecord::Base.connection.indexes(table_name)
+        indexes.any? { |idx| idx.name == index_name.to_s }
+      end
+
+      def display_pending_changes_warning(pending_migrations)
+        puts "\n\e[31m⚠️  The following cm-admin migrations may not be applied:\e[0m\n\n"
+
+        pending_migrations.each do |migration_name|
+          puts "  - #{migration_name}"
         end
 
         puts "\n"

@@ -29,7 +29,7 @@ module CmAdmin
                   content_tag(:span, class: 'menu-icon') do
                     concat tag.i class: model.icon_name.to_s
                   end +
-                    I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
+                    I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -40,7 +40,7 @@ module CmAdmin
                       concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
-                        I18n.t(model.model_name.titleize.pluralize, default: model.model_name.titleize.pluralize)
+                        I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
                       end
                   end
                 end
@@ -133,7 +133,7 @@ module CmAdmin
 
         item_id = generate_item_id(sub_item[:path], sub_item[:query])
         current_path_class = current_tab_by_id?(item_id, sub_item) ? 'selected-item' : ''
-        display_name = sub_item[:display_name] || @policy_model&.formatted_name&.pluralize
+        display_name = translate_name(sub_item[:display_name] || @policy_model&.formatted_name&.pluralize)
 
         content_tag(:a, href: get_route(sub_item[:path], sub_item[:query])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path_class}") do

@@ -1,10 +1,11 @@
 - custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
 - custom_actions_modals = custom_actions.select{ |act| act if [:modal, :form_modal].include?(act.display_type) }
+- html_attrs = custom_action.modal_configuration[:html_attrs] || {}
 - ar_collection.data.each do |ar_object|
   - if custom_actions_modals.any?
     - custom_actions_modals.each do |custom_action|
       .modal.fade id="#{custom_action.name.classify}Modal-#{ar_object.id.to_s}" aria-hidden='true' aria-labelledby="#{custom_action.name.classify}ModalLabel" tabindex='1'
-        .modal-dialog
+        .modal-dialog.modal-dialog-scrollable*html_attrs
           .modal-content
             .modal-header
               h5.modal-title id="#{custom_action.name.classify}ModalLabel" = custom_action_title(custom_action)
