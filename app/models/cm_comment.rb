@@ -14,6 +14,8 @@ class CmComment < ApplicationRecord
 
   after_commit :create_user_mentions, on: :create
 
+  scope :user_only, -> { where(commenter: Current.user) }
+
   def mentioned_records
     html_doc = Nokogiri::HTML.fragment(content.to_s)
     html_doc.css('action-text-attachment[content-type="application/vnd.actiontext.mention"]').map do |node|
