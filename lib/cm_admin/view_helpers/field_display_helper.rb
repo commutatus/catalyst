@@ -76,6 +76,8 @@ module CmAdmin
       def show_field_value(ar_object, field, for_export: false)
         field_type = field.field_type || :string
         case field_type
+        when :boolean
+          ar_object.send(field.field_name).present? ? 'Yes' : 'No'
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
