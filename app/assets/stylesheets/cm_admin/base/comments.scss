@@ -102,16 +102,8 @@
     height: 38px;
     font-size: $t4-text;
   }
-  // Lexxy editor overrides
   lexxy-editor {
     max-height: 250px;
     overflow-y: auto;
-  }
-  .lexxy-editor__toolbar-dropdown-content {
-    max-inline-size: max-content;
-  }
-  summary {
-    align-content: center;
-    text-align: center;
   }
 }
