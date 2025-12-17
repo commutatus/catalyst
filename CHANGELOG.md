@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### fix: use max width for not ellipsis (#1090)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+
 ## v5.7.2 (2025-12-16)
 
 
