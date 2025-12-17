@@ -1,7 +1,63 @@
 let hasUnsavedChanges = false;
 
+function buildE164Number(iti, nationalNumber) {
+  const countryData = iti.getSelectedCountryData();
+  const dialCode = countryData.dialCode;
+  // Remove all non-digit characters from national number
+  const cleanNational = nationalNumber.replace(/\D/g, '').replace(/^0+/, '');
+  return `+${dialCode}${cleanNational}`;
+}
+
 export function validateForm(form) {
   let submit = [];
+  const phoneInputs = document.querySelectorAll('input[type="tel"]');
+  phoneInputs.forEach((phoneInput) => {
+    const iti = phoneInput.itiInstance;
+    if (!iti) return;
+    
+    const nationalNumber = phoneInput?.value?.trim?.();
+    
+    // Get unformatted E.164 format (digits only with + prefix)
+    // This removes all formatting like spaces, parentheses, dashes
+    let unformattedNumber;
+    
+    if (nationalNumber) {
+      // Try to get E.164 format if utils available
+      try {
+        if (window.intlTelInputUtils) {
+          // E.164 format: +[country code][number] with no spaces or formatting
+          unformattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.E164);
+        } else {
+          // Manual fallback: get country data and build E.164 format
+          unformattedNumber = buildE164Number(iti, nationalNumber);
+        }
+      } catch (e) {
+        // Fallback to manual formatting
+        unformattedNumber = buildE164Number(iti, nationalNumber);
+      }
+    } else {
+      unformattedNumber = '';
+    }
+    
+    const inputName = phoneInput.getAttribute('name') || phoneInput.getAttribute('data-original-name');
+    
+    // Find or create hidden input to store the unformatted phone number
+    let hiddenInput = phoneInput.parentElement.querySelector(`input[name="${inputName}"][type="hidden"]`);
+    
+    if (!hiddenInput) {
+      hiddenInput = document.createElement('input');
+      hiddenInput.type = 'hidden';
+      hiddenInput.name = inputName;
+      phoneInput.parentElement.appendChild(hiddenInput);
+      
+      // Remove name from visible input to prevent duplicate submission
+      phoneInput.removeAttribute('name');
+      phoneInput.setAttribute('data-original-name', inputName);
+    }
+    
+    // Store unformatted E.164 number (e.g., +14155552671)
+    hiddenInput.value = unformattedNumber;
+  });
 
   if (!form) return submit;
 

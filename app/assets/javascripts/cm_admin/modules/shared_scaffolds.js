@@ -296,6 +296,8 @@ function handleDrawerFormSubmission(drawerForm) {
 }
 
 window.toastMessage = function (message, type = "success") {
+  if (!message) return;
+
   const toastClass =
     type === "error" ? "text-white bg-danger" : "text-white bg-success";
   const toastHtml = ` 
@@ -509,25 +511,19 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
     url: "/update_password",
     method: "POST",
     data: {
-      current_password: current_password,
-      password: password,
-      password_confirmation: password_confirmation
+      current_password,
+      password,
+      password_confirmation
     },
     success: function (response) {
       const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
       modal.hide();
       toastMessage(response?.message, "success");
-      const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-      if (bsToast) {
-        const toast = new bootstrap.Toast(bsToast);
-        toast.show();
-      }
       setTimeout(() => {
         window.location.reload();
       }, 1000);
     },
     error: function (error) {
-      console.error(error);
       $("[data-behaviour='change-password-error']")
         .removeClass("hidden")
         .html(error?.responseJSON?.message);
@@ -540,25 +536,49 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
-    intlTelInput(input, {
+    const nationalMode = $(input).data("national-mode") || true;
+    const formatAsYouType = $(input).data("format-as-you-type") || true;
+    const formatOnDisplay = $(input).data("format-on-display") || true;
+    const separateDialCode = $(input).data("separate-dial-code") || false;
+    const initialCountry = $(input).data("initial-country") || "auto";
+    const onlyCountries = $(input).data("only-countries") || [];
+    const excludeCountries = $(input).data("exclude-countries") || [];
+    // Store the original value if it exists (from database, includes country code)
+    const originalValue = input.value;
+
+    const iti = intlTelInput(input, {
       dropdownContainer: document.body,
-      formatAsYouType: false,
-      formatOnDisplay: false,
+      formatAsYouType: [true, "true"].includes(formatAsYouType),
+      formatOnDisplay: [true, "true"].includes(formatOnDisplay),
       strictMode: true,
-      nationalMode: true,
+      nationalMode: [true, "true"].includes(nationalMode),
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
           .then((data) => callback(data.country_code))
           .catch(() => callback("us"));
       },
-      loadUtils: () =>
-        import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || []
+      loadUtils: () => import("intl-tel-input-utils"),
+      initialCountry: initialCountry,
+      separateDialCode: [true, "true"].includes(separateDialCode),
+      onlyCountries: onlyCountries,
+      excludeCountries: excludeCountries
     });
+
+    input.itiInstance = iti;
+
+    // If there was an original value with country code, set it and display national format
+    if (originalValue?.startsWith?.("+")) {
+      iti.setNumber(originalValue);
+    }
+
+    const updateMaxLength = () => {
+      input.setAttribute("maxlength", 15);
+    };
+
+    input.addEventListener("countrychange", updateMaxLength);
+
+    updateMaxLength();
   });
 
   // Handle scroll on panel-area containers to close dropdown

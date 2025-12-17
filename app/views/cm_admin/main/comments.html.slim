@@ -1,0 +1,28 @@
+.comments-wrapper data-behaviour="comments-wrapper"
+  .comment-list
+    - @ar_object.comments.order(created_at: :asc).each do |comment|
+      - commenter_name = comment.commenter.respond_to?(:cm_display_name) ? comment.commenter.cm_display_name : comment.commenter.full_name
+      .comment-card id="comment-#{comment.id}"
+        .card-body
+          .comment
+            .profile-avatar.comment-avatar #{commenter_name.first.titleize}
+            .comment-info
+              h6.user-name
+                = commenter_name + ' '
+                span.timing
+                  = time_ago_in_words(comment.created_at) + ' ago'
+              p.comment-text = comment.content
+        .comment-actions
+          = button_to cm_admin.send("cm_destroy_cm_comment_path", comment, from_action: nil), method: :delete, class: "btn btn-danger" do
+            i.fa-regular.fa-trash-can
+
+  .comment-input-card
+    = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post) do |f|
+      .input-wrapper
+        - comment_model = @model.comments_tab&.dig(:mentions_model).to_s.tableize
+        - src_url = "#{CmAdmin::Engine.mount_path}/#{comment_model}/mentions"
+        = f.rich_text_area :content, class: 'field-control', label: false, placeholder: 'Write a comment...' do 
+          lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
+        = f.input :commentable_type, input_html: { value: @ar_object.class.name }, as: :hidden
+        = f.input :commentable_id, input_html: { value: @ar_object.id }, as: :hidden
+      = f.button :submit, 'Add Comment', class: "btn-cta mt-3"

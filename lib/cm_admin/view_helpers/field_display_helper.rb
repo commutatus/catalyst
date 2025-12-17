@@ -76,6 +76,8 @@ module CmAdmin
       def show_field_value(ar_object, field, for_export: false)
         field_type = field.field_type || :string
         case field_type
+        when :boolean
+          ar_object.send(field.field_name).present? ? 'Yes' : 'No'
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
@@ -102,7 +104,7 @@ module CmAdmin
           value = ar_object.send(field.field_name).presence
           I18n.t(value, default: value)
         when :rich_text
-          sanitize ar_object.send(field.field_name).to_s
+          ar_object.send(field.field_name).to_s.html_safe
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
@@ -116,6 +118,16 @@ module CmAdmin
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
           content_tag :a, href: link, target: '_blank' do
             link_text&.html_safe.presence || link
+          end
+        when :link_to_phone
+          phone_number = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "tel:#{phone_number}", class: "phone-link") do
+            phone_number
+          end
+        when :link_to_email
+          email = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "mailto:#{email}", class: "email-link") do
+            email
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
