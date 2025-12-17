@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### Revert fix: use max width for not ellipsis (#1091)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+
 ## v5.7.4 (2025-12-17)
 
 
