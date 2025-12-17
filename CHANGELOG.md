@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.7.5 (2025-12-17)
+
+
 ### Revert fix: use max width for not ellipsis (#1091)
 
 
@@ -9,7 +12,6 @@
 **Merged:** 2025-12-17
 
 ---
-
 
 ## v5.7.4 (2025-12-17)
 
