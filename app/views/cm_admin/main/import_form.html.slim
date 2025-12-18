@@ -1,9 +1,14 @@
 .import-page
+  - page_configuration = @model.importer.page_configuration
+  - page_title = page_configuration&.dig(:title).presence || "#{@model.name} Import"
+  - page_description = page_configuration&.dig(:description).presence || "To import #{@model.name.titleize.downcase} data using the form below."
+  - submit_button_text = page_configuration&.dig(:button_text).presence || "Import Data"
+  - body_title = page_configuration&.dig(:body_title).presence || "Import data"
   .import-page__header 
-    h1.header-title #{@model.name} Import
-    p.header-description To import #{@model.name.titleize.downcase} data using the form below.
+    h1.header-title = page_title
+    p.header-description = page_description
   .import-page__body 
-    h6.body-title Import data
+    h6.body-title = body_title
     - if flash[:notice]
       .success-card
         h6.success-title
@@ -25,12 +30,6 @@
               i.fa.fa-info-circle
               | Note
             .steps-wrapper 
-              h6.steps-title Follow these steps to import your data
-              ul.steps-list
-                li
-                  | Download this 
-                  a href="#{@model.importer.sample_file_path}" template file
-                li Add your data on the file without changing the format
-                li Save the file as a csv
-                li Upload the file in the field above
-        = f.button :submit, class: "btn-cta import-btn", value: 'Import data'
+              - notes_partial = page_configuration&.dig(:notes_partial).presence || "cm_admin/main/default_import_notes"
+              = render notes_partial, importer: @model.importer
+        = f.button :submit, class: "btn-cta import-btn", value: submit_button_text

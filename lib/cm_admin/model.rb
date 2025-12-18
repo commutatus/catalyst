@@ -114,8 +114,8 @@ module CmAdmin
       @comments_tab = config_hash.with_indifferent_access
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:)
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {})
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
     end
 
     def visible_on_sidebar(visible_option)
