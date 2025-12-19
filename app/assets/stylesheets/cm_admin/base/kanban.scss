@@ -7,14 +7,10 @@
   .kanban-list {
     min-width: 248px;
     max-width: 248px;
-    height: calc(100dvh - 230px);
     background: var(--grey-lighter, #f3f4f6);
     padding: 8px;
     display: flex;
     flex-direction: column;
-    @media screen and (max-width: 1300px) {
-      height: calc(100dvh - 245px);
-    }
     &__header {
       @extend .d-flex, .justify-content-between;
       position: sticky;
