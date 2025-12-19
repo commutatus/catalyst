@@ -646,8 +646,7 @@ module CmAdmin
       filtered_result.paging['next_page'] = true
 
       group_column = params[:kanban_column_name] || @current_action.kanban_attr[:column_name]
-      group_record_count = final_data_without_sort.group_by { |record| record.send(group_column) }
-                                                  .transform_values(&:count)
+      group_record_count = final_data_without_sort.group(group_column).count
 
       per_page = params[:per_page] || 20
       page = params[:page] || 1
