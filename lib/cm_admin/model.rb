@@ -144,9 +144,9 @@ module CmAdmin
         instance_eval(&block)
       end
       unless @import_form_provided
-        cm_section ' ' do
+        cm_section 'Import Data' do
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
           alert_box partial: 'cm_admin/main/default_import_notes'
-          form_field :import_file, input_type: :single_file_upload, label: 'Import File', is_required: true
         end
       end
       @current_action = previous_action

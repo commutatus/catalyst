@@ -4,13 +4,13 @@
       i class="fa fa-info-circle fs-5 ms-2"
     .alert-banner-content
       .alert-banner-header
-        p IMPORTANT INSTRUCTIONS:
+        strong NOTE
       .alert-banner-text
-        .steps-wrapper 
-          ol.steps-list style="padding-left: 1rem;"
-            li
-              | Download this 
-              a href="#{@model.importer.sample_file_path}" template file
-            li Add your data on the file without changing the format
-            li Save the file as a csv
-            li Upload the file in the field above
+        strong.mb-2 Follow these steps to import data:
+        ol
+          li
+            | Download this 
+            a href="#{@model.importer.sample_file_path}" template file
+          li Add your data on the file without changing the format
+          li Save the file as a csv
+          li Upload the file in the field above
