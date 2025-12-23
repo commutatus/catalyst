@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add unsaved changes confirmation for form discard and navigation (#1093)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-23
+
+---
+
+
 ## v5.7.5 (2025-12-17)
 
 
