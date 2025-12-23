@@ -47,7 +47,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [] }
+      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }
       @params = nil
       @override_policy = false
       @filters ||= []
@@ -114,8 +114,57 @@ module CmAdmin
       @comments_tab = config_hash.with_indifferent_access
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {})
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {}, page_title: nil, page_description: nil, display_name: nil, submit_text: nil, &block)
       @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      
+      # Extract values from page_configuration for backward compatibility
+      page_title = page_configuration[:title] || 'Import'
+      page_description = page_configuration[:description] || 'Import'
+      display_name = page_configuration[:body_title] || 'Import'
+      notes_title = page_configuration[:notes_title] || 'Important Instructions'
+      notes_partial = page_configuration[:notes_partial] || 'cm_admin/main/default_import_notes'
+      @submit_text = page_configuration[:submit_text] || 'Import'
+      
+      # Create import action
+      import_action = CmAdmin::Models::Action.find_by(self, name: 'cm_import')
+      unless import_action
+        path = route_type == :collection ? 'import' : ':id/import'
+        import_action = CmAdmin::Models::Action.new(
+          name: 'import',
+          verb: :get,
+          path: path,
+          action_type: :default,
+          display_type: :page,
+          model_name: name,
+          route_type: route_type,
+        )
+        @available_actions << import_action
+      end
+      
+      # Save previous action to restore later
+      previous_action = @current_action
+      
+      @current_action = import_action
+      @current_action.set_values(display_name, page_title, page_description, nil, nil)
+      @current_action.display_if = display_if || ->(_) { true }
+      @current_action.route_type = route_type
+
+      cm_section ' ' do
+        alert_box header: notes_title, partial: notes_partial
+        form_field :import_file, input_type: :single_file_upload, label: 'Import File', is_required: true
+      end
+      
+      # Execute custom block if provided
+      instance_eval(&block) if block_given?
+      
+      # Restore previous action
+      @current_action = previous_action
+    end
+    
+    # DSL method for defining the import form structure
+    def form(&block)
+      return unless @current_action&.name == 'import'
+      instance_eval(&block)
     end
 
     def visible_on_sidebar(visible_option)

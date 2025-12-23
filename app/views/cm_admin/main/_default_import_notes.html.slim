@@ -1,9 +1,16 @@
-h6.steps-title Follow these steps to import your data
-ul.steps-list
-  li
-    | Download this 
-    a href="#{importer.sample_file_path}" template file
-  li Add your data on the file without changing the format
-  li Save the file as a csv
-  li Upload the file in the field above
-
+.alert.alert-info
+  .alert-banner-body
+    .alert-banner-icon
+      i class="fa fa-info-circle fs-5 ms-2"
+    .alert-banner-content
+      .alert-banner-header
+        p IMPORTANT INSTRUCTIONS:
+      .alert-banner-text
+        .steps-wrapper 
+          ol.steps-list style="padding-left: 1rem;"
+            li
+              | Download this 
+              a href="#{@model.importer.sample_file_path}" template file
+            li Add your data on the file without changing the format
+            li Save the file as a csv
+            li Upload the file in the field above

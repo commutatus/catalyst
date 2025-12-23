@@ -8,7 +8,7 @@ module CmAdmin
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
                     :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
                     :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
-                    :parent_path, :associated_model_name, :alerts, :allow_create_action, :alert_type
+                    :parent_path, :associated_model_name, :alerts, :allow_create_action, :alert_type, :group_name
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -73,6 +73,8 @@ module CmAdmin
           'cm_custom_method'
         elsif action_type == :bulk_action
           'cm_bulk_action'
+        elsif name == 'import'
+          'cm_import'
         elsif parent
           "cm_#{parent}"
         else

@@ -30,6 +30,9 @@ CmAdmin::Engine.routes.draw do
       end
 
       model.available_actions.sort_by(&:name).each do |act|
+        # Skip import action if importer exists (routes already defined above)
+        next if act.name == 'import' && model.importer
+        
         # Define route only when action trail related field is present
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
