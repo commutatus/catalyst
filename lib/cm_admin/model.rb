@@ -115,17 +115,11 @@ module CmAdmin
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {}, page_title: nil, page_description: nil, display_name: nil, submit_text: nil, &block)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)      
+      page_title ||= page_configuration[:title] || "Import #{formatted_name}"
+      page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
+      @submit_text ||= page_configuration[:submit_text] || 'Import'
       
-      # Extract values from page_configuration for backward compatibility
-      page_title = page_configuration[:title] || 'Import'
-      page_description = page_configuration[:description] || 'Import'
-      display_name = page_configuration[:body_title] || 'Import'
-      notes_title = page_configuration[:notes_title] || 'Important Instructions'
-      notes_partial = page_configuration[:notes_partial] || 'cm_admin/main/default_import_notes'
-      @submit_text = page_configuration[:submit_text] || 'Import'
-      
-      # Create import action
       import_action = CmAdmin::Models::Action.find_by(self, name: 'cm_import')
       unless import_action
         path = route_type == :collection ? 'import' : ':id/import'
@@ -149,21 +143,24 @@ module CmAdmin
       @current_action.display_if = display_if || ->(_) { true }
       @current_action.route_type = route_type
 
-      cm_section ' ' do
-        alert_box header: notes_title, partial: notes_partial
-        form_field :import_file, input_type: :single_file_upload, label: 'Import File', is_required: true
+      @import_form_provided = false     
+      if block_given?
+        instance_eval(&block)
       end
       
-      # Execute custom block if provided
-      instance_eval(&block) if block_given?
+      unless @import_form_provided
+        cm_section ' ' do
+          alert_box partial: 'cm_admin/main/default_import_notes'
+          form_field :import_file, input_type: :single_file_upload, label: 'Import File', is_required: true
+        end
+      end
       
-      # Restore previous action
       @current_action = previous_action
     end
     
-    # DSL method for defining the import form structure
     def form(&block)
       return unless @current_action&.name == 'import'
+      @import_form_provided = true
       instance_eval(&block)
     end
 

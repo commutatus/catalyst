@@ -237,9 +237,7 @@ module CmAdmin
         @available_fields[@current_action.name.to_sym] ||= []
         
         # Filter only Column objects before checking attributes to avoid errors with Section objects
-        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
-        
-        # Only run validations for index action
+        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }        
         if @current_action.name == 'index'
           if existing_columns.select(&:lockable).size.positive? && options[:lockable]
             raise 'Only one column can be locked in a table.'
