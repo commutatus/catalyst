@@ -119,7 +119,6 @@ module CmAdmin
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
       @submit_text ||= page_configuration[:submit_text] || 'Import'
-      
       import_action = CmAdmin::Models::Action.find_by(self, name: 'cm_import')
       unless import_action
         path = route_type == :collection ? 'import' : ':id/import'
@@ -130,31 +129,26 @@ module CmAdmin
           action_type: :default,
           display_type: :page,
           model_name: name,
-          route_type: route_type,
+          route_type:,
         )
         @available_actions << import_action
       end
-      
       # Save previous action to restore later
       previous_action = @current_action
-      
       @current_action = import_action
       @current_action.set_values(display_name, page_title, page_description, nil, nil)
       @current_action.display_if = display_if || ->(_) { true }
       @current_action.route_type = route_type
-
       @import_form_provided = false     
       if block_given?
         instance_eval(&block)
       end
-      
       unless @import_form_provided
         cm_section ' ' do
           alert_box partial: 'cm_admin/main/default_import_notes'
           form_field :import_file, input_type: :single_file_upload, label: 'Import File', is_required: true
         end
       end
-      
       @current_action = previous_action
     end
     

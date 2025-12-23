@@ -15,7 +15,6 @@ module CmAdmin
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
                                                                          name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
         end
-        
         if cm_model.current_action.name == 'import'
           action = :import
           method = :post
@@ -48,7 +47,6 @@ module CmAdmin
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
         table_name = resource.model_name.collection
-        
         if @model.current_action.name == 'import'
           model_table_name = @model.name.underscore.pluralize
           if action.route_type == :member && resource.associated_model_id.present?
