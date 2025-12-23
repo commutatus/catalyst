@@ -1,11 +1,73 @@
 let hasUnsavedChanges = false;
 
-export function validateForm(formClass) {
-  let submit = [];
+function buildE164Number(iti, nationalNumber) {
+  const countryData = iti.getSelectedCountryData();
+  const dialCode = countryData.dialCode;
+  // Remove all non-digit characters from national number
+  const cleanNational = nationalNumber.replace(/\D/g, "").replace(/^0+/, "");
+  return `+${dialCode}${cleanNational}`;
+}
 
-  $(
-    "." + formClass + " input.required, ." + formClass + " textarea.required"
-  ).each(function () {
+export function validateForm(form) {
+  let submit = [];
+  const phoneInputs = document.querySelectorAll('input[type="tel"]');
+  phoneInputs.forEach((phoneInput) => {
+    const iti = phoneInput.itiInstance;
+    if (!iti) return;
+
+    const nationalNumber = phoneInput?.value?.trim?.();
+
+    // Get unformatted E.164 format (digits only with + prefix)
+    // This removes all formatting like spaces, parentheses, dashes
+    let unformattedNumber;
+
+    if (nationalNumber) {
+      // Try to get E.164 format if utils available
+      try {
+        if (window.intlTelInputUtils) {
+          // E.164 format: +[country code][number] with no spaces or formatting
+          unformattedNumber = iti.getNumber(
+            window.intlTelInputUtils.numberFormat.E164
+          );
+        } else {
+          // Manual fallback: get country data and build E.164 format
+          unformattedNumber = buildE164Number(iti, nationalNumber);
+        }
+      } catch (e) {
+        // Fallback to manual formatting
+        unformattedNumber = buildE164Number(iti, nationalNumber);
+      }
+    } else {
+      unformattedNumber = "";
+    }
+
+    const inputName =
+      phoneInput.getAttribute("name") ||
+      phoneInput.getAttribute("data-original-name");
+
+    // Find or create hidden input to store the unformatted phone number
+    let hiddenInput = phoneInput.parentElement.querySelector(
+      `input[name="${inputName}"][type="hidden"]`
+    );
+
+    if (!hiddenInput) {
+      hiddenInput = document.createElement("input");
+      hiddenInput.type = "hidden";
+      hiddenInput.name = inputName;
+      phoneInput.parentElement.appendChild(hiddenInput);
+
+      // Remove name from visible input to prevent duplicate submission
+      phoneInput.removeAttribute("name");
+      phoneInput.setAttribute("data-original-name", inputName);
+    }
+
+    // Store unformatted E.164 number (e.g., +14155552671)
+    hiddenInput.value = unformattedNumber;
+  });
+
+  if (!form) return submit;
+
+  form.find("input.required, textarea.required").each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
       $(this).next("input").removeClass("is-invalid");
@@ -27,7 +89,7 @@ export function validateForm(formClass) {
     }
   });
 
-  $("." + formClass + " select.required").each(function () {
+  form.find("select.required").each(function () {
     $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
@@ -80,7 +142,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   }
 
   let form_class = $(this).data("form-class");
-  let submit = validateForm(form_class);
+  let submit = validateForm(form);
 
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");
@@ -164,6 +226,14 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   e.preventDefault();
   const form = $(this).closest("form");
+  if (hasUnsavedChanges) {
+    let confirmLeave = confirm(
+      "You have unsaved changes. Are you sure you want to discard them?"
+    );
+    if (!confirmLeave) {
+      return;
+    }
+  }
   form[0].reset();
   hasUnsavedChanges = false;
   window.history.back();
@@ -190,4 +260,18 @@ $(document).on("turbo:load", function () {
       }
     };
   }
+});
+
+document.addEventListener("turbo:before-visit", function (event) {
+  if (!hasUnsavedChanges) return;
+
+  const confirmLeave = confirm(
+    "You have unsaved changes. Are you sure you want to leave this page?"
+  );
+
+  if (!confirmLeave) {
+    event.preventDefault();
+  }
+
+  hasUnsavedChanges = false;
 });

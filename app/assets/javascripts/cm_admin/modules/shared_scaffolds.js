@@ -447,7 +447,7 @@ $(document).on("turbo:load", function () {
         'button[data-behaviour="custom_form_submit_spinner"]'
       );
 
-      const submit = validateForm(form.attr("class"));
+      const submit = validateForm(form);
 
       if (submit.length === 0) {
         submitButton.addClass("visually-hidden");
@@ -491,27 +491,49 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
-    intlTelInput(input, {
+    const nationalMode = $(input).data("national-mode") || true;
+    const formatAsYouType = $(input).data("format-as-you-type") || true;
+    const formatOnDisplay = $(input).data("format-on-display") || true;
+    const separateDialCode = $(input).data("separate-dial-code") || false;
+    const initialCountry =  $(input).data("initial-country") || "auto";
+    const onlyCountries = $(input).data("only-countries") || [];
+    const excludeCountries = $(input).data("exclude-countries") || [];
+    // Store the original value if it exists (from database, includes country code)
+    const originalValue = input.value;
+    
+    const iti = intlTelInput(input, {
       dropdownContainer: document.body,
-      formatAsYouType: false,
-      formatOnDisplay: false,
+      formatAsYouType: [true, "true"].includes(formatAsYouType),
+      formatOnDisplay: [true, "true"].includes(formatOnDisplay),
       strictMode: true,
-      nationalMode: true,
+      nationalMode: [true, "true"].includes(nationalMode),
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
           .then((data) => callback(data.country_code))
           .catch(() => callback("us"));
       },
-      loadUtils: () =>
-        import(
-          "https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"
-        ),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || []
+      loadUtils: () => import("intl-tel-input-utils"),
+      initialCountry: initialCountry,
+      separateDialCode: [true, "true"].includes(separateDialCode),
+      onlyCountries: onlyCountries,
+      excludeCountries: excludeCountries
     });
+    
+    input.itiInstance = iti;
+    
+    // If there was an original value with country code, set it and display national format
+    if (originalValue?.startsWith?.('+')) {
+      iti.setNumber(originalValue);
+    }
+
+    const updateMaxLength = () => {
+      input.setAttribute("maxlength", 15);
+    };
+    
+    input.addEventListener("countrychange", updateMaxLength);
+    
+    updateMaxLength();
   });
 
   // Handle scroll on panel-area containers to close dropdown

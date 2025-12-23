@@ -36,7 +36,8 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes
+                  :default_sort_datatype, :tables, :default_scopes,:comments_tab
+
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
     def initialize(entity, &block)
@@ -57,6 +58,7 @@ module CmAdmin
       @policy_scopes ||= [{ display_name: 'Full Access', scope_name: 'all' }]
       @default_scopes ||= []
       @sort_columns ||= []
+      @comments_tab ||= {}
       default_sort_columns
       @default_sort_direction ||= 'desc'
       instance_eval(&block) if block_given?
@@ -105,6 +107,15 @@ module CmAdmin
         @available_actions << CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
       end
       @actions_set = true
+    end
+
+    def comments_tab=(config_hash)
+      action = CmAdmin::Models::Action.new(name: 'comments', verb: 'get', path: ':id/comments', partial: 'cm_admin/main/comments',
+                                           layout_type: 'cm_association_index', action_type: :tab, display_type: :page,
+                                           model_name: name, associated_model_name: 'CmComment')
+      @available_actions << action
+      @available_tabs << CmAdmin::Models::Tab.new('Comments', 'comments', nil, true)
+      @comments_tab = config_hash.with_indifferent_access
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil)

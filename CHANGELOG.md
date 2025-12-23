@@ -1,6 +1,146 @@
 # Changelog
 ## [Unreleased]
 
+## v5.7.6 (2025-12-23)
+
+
+### feat: add unsaved changes confirmation for form discard and navigation (#1093)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-23
+
+---
+
+## v5.7.5 (2025-12-17)
+
+
+### Revert fix: use max width for not ellipsis (#1091)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+## v5.7.4 (2025-12-17)
+
+
+### fix: use max width for not ellipsis (#1090)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+## v5.7.2 (2025-12-16)
+
+
+### Intel Input phone number formatting and saving (#1069)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-16
+
+---
+
+
+### fix: Pushing boolean support for display of boolean field (#1081)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-16
+
+---
+
+## v5.7.1 (2025-12-16)
+
+
+### refactor: Use associated model for enum filter options when available (#1085)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-16
+
+---
+
+## v5.7.0 (2025-12-12)
+
+
+### feat: Add lexxy with comment and mentions (#1075)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-12
+
+---
+
+## v5.6.79 (2025-12-09)
+
+
+### fix: Change flash type from :error to :alert for custom action failures (#1080)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-09
+
+---
+
+## v5.6.78 (2025-12-09)
+
+
+### refactor: Pass form jQuery object directly to validateForm instead of class string (#1079)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-09
+
+---
+
+
+### Revert feat: Skip form validation for custom action modals in shared scaffolds (#1077)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+## v5.6.76 (2025-12-08)
+
+
+### feat: CmDrawer - Auto-set parent association when creating records from drawer forms (#1067)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @austinjb32
+**Merged:** 2025-12-08
+
+---
+
+## v5.6.75 (2025-12-08)
+
+
+### fix: Improve polymorphic association handling in actions associated view (#1076)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-08
+
+---
+
 ## v5.6.74 (2025-12-05)
 
 

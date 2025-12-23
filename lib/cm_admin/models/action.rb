@@ -53,6 +53,7 @@ module CmAdmin
         self.eager_load_associations = []
         self.kanban_attr = {}
         self.allow_create_action = -> { true }
+        self.alert_type = :flash
       end
 
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table)
