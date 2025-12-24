@@ -308,14 +308,12 @@ module CmAdmin
     def cm_custom_method(params)
       @current_action = @action
       records = fetch_records_for_show_or_associated_action
-      
       if @action.parent == 'index'
         @ar_object = setup_filtered_records(params, records)
         return if performed?
       else
         resource_identifier
       end
-      
       @alerts = @current_action.alerts
       respond_to do |format|
         if %i[custom tab].include?(@action.action_type)
@@ -593,8 +591,8 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      filter_definitions = filter_definitions
-      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+      filter_definition_list = filter_definitions
+      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       pagy, records = pagy(final_data)
       filtered_result.data = records
       filtered_result.pagy = pagy
@@ -658,8 +656,8 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      filter_definitions = filter_definitions
-      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
+      filter_definition_list = filter_definitions
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       final_data_without_sort = records
       final_data = if sort_column.present?
                      sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
@@ -789,11 +787,8 @@ module CmAdmin
     def setup_filtered_records(params, records)
       records = prepare_records_with_scopes(records)
       filter_model, filter_action = setup_filter_configuration
-      
       @applied_filter_params = filter_model.filter_params(params, action: filter_action)
-      
       return handle_filter_redirect if should_redirect_with_filters?(params)
-      
       filter_by(params, records, filter_params: @applied_filter_params)
     end
 
@@ -805,25 +800,20 @@ module CmAdmin
 
     def setup_filter_configuration
       return [@model, @current_action] unless @action.tab_action?
-      
       setup_associated_model_filters || [@model, @current_action]
     end
 
     def setup_associated_model_filters
       return unless @current_action.associated_model_name.present?
-      
       @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name)
       return unless @associated_model
-      
       filter_action = determine_filter_action_for_associated_model
       @filters = filter_action.filters
-      
       [@associated_model, filter_action]
     end
 
     def determine_filter_action_for_associated_model
       associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
-      
       if associated_index_action&.filters.present?
         associated_index_action
       elsif @current_action.filters.present?
