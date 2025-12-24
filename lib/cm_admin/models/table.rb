@@ -1,7 +1,7 @@
 module CmAdmin
   module Models
     class Table
-      attr_accessor :table_name, :table_id, :eager_load, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name,
+      attr_accessor :table_name, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name,
                     :default_sort, :sort_columns, :default_sort_column, :default_sort_direction, :default_scopes, :data_source_method
 
       def initialize(table_name, parent_action_name, options = {}, &block)
@@ -35,7 +35,7 @@ module CmAdmin
         @default_sort_direction ||= 'desc'
         identifier = "#{@parent_action_name}_#{@table_name}".parameterize.underscore
         @table_id = "widget_table_#{identifier}"
-        @eager_load ||= []
+        @eager_load_associations ||= []
       end
 
       def column(column_name, options = {})
