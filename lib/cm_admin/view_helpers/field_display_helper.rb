@@ -37,12 +37,12 @@ module CmAdmin
           if row.widgets.present?
             show_row_widgets(ar_object, row)
           else
-            show_row_fields(ar_object, row)
+            show_row_fields(ar_object, row, col_size: col_size)
           end
         end.join.html_safe
       end
 
-      def show_row_fields(ar_object, row)
+      def show_row_fields(ar_object, row, col_size: nil)
         content_tag(:div, class: 'row mb-2 gap-2') do
           row.row_fields.map do |field|
             next unless field.display_if.call(ar_object)
