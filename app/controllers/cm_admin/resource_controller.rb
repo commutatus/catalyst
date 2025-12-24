@@ -142,7 +142,7 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'import')
       @action = @current_action
-      @model.current_action = @current_action 
+      @model.current_action = @current_action
       @importer = @model.importer
       @submit_text = @model.instance_variable_get(:@submit_text) || 'Import'
       @ar_object = ::FileImport.new

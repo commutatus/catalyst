@@ -114,23 +114,21 @@ module CmAdmin
       @comments_tab = config_hash.with_indifferent_access
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {}, page_title: nil, page_description: nil, display_name: nil, submit_text: nil, &block)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)      
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {}, page_title: nil, page_description: nil, display_name: nil, &block)
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
       @submit_text ||= page_configuration[:submit_text] || 'Import'
-
-      # Save previous action to restore later
-      previous_action = @current_action      
+      previous_action = @current_action
       @current_action = CmAdmin::Models::Action.find_by(self, name: 'import')
       unless @current_action
         path = route_type == :collection ? 'import' : ':id/import'
         @current_action = CmAdmin::Models::Action.new(
           name: 'import',
           verb: :get,
-          path: path,
+          path:,
           action_type: :default,
-          model_name: name,
+          model_name: name
         )
         @available_actions << @current_action
       end
