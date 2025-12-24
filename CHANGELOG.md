@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add docs with docusaurus (#1074)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-24
+
+---
+
+
 ## v5.7.6 (2025-12-23)
 
 
