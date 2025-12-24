@@ -119,29 +119,26 @@ module CmAdmin
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
       @submit_text ||= page_configuration[:submit_text] || 'Import'
-      import_action = CmAdmin::Models::Action.find_by(self, name: 'cm_import')
-      unless import_action
+
+      # Save previous action to restore later
+      previous_action = @current_action      
+      @current_action = CmAdmin::Models::Action.find_by(self, name: 'import')
+      unless @current_action
         path = route_type == :collection ? 'import' : ':id/import'
-        import_action = CmAdmin::Models::Action.new(
+        @current_action = CmAdmin::Models::Action.new(
           name: 'import',
           verb: :get,
           path: path,
           action_type: :default,
-          display_type: :page,
           model_name: name,
-          route_type:,
         )
-        @available_actions << import_action
+        @available_actions << @current_action
       end
-      # Save previous action to restore later
-      previous_action = @current_action
-      @current_action = import_action
       @current_action.set_values(display_name, page_title, page_description, nil, nil)
       @current_action.display_if = display_if || ->(_) { true }
-      @current_action.route_type = route_type
-      @import_form_provided = false     
       if block_given?
         instance_eval(&block)
+        @import_form_provided = true
       end
       unless @import_form_provided
         cm_section 'Import Data' do
@@ -150,12 +147,6 @@ module CmAdmin
         end
       end
       @current_action = previous_action
-    end
-    
-    def form(&block)
-      return unless @current_action&.name == 'import'
-      @import_form_provided = true
-      instance_eval(&block)
     end
 
     def visible_on_sidebar(visible_option)

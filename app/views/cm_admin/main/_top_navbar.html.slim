@@ -11,7 +11,8 @@
   .entity-header__actions
     - if @model.current_action.name == 'index'
       .custom-action-list
-        - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import')}
+        - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
@@ -41,7 +42,8 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
-          - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+          - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import')}
+          - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
             li
               = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
@@ -56,7 +58,8 @@
     
     - elsif @model.current_action.name == 'show'
       .custom-action-list
-        - if @model.importer && @model.importer.route_type == :member && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import')}
+        - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send("cm_import_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? }

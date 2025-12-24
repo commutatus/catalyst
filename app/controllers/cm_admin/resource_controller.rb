@@ -145,18 +145,11 @@ module CmAdmin
       @model.current_action = @current_action 
       @importer = @model.importer
       @submit_text = @model.instance_variable_get(:@submit_text) || 'Import'
-      if @current_action && @model.available_fields[:import].present?
-        @ar_object = ::FileImport.new
-        @ar_object.associated_model_name = @model.name
-        @ar_object.associated_model_id = params[:associated_model_id]
-        respond_to do |format|
-          format.html { render '/cm_admin/main/import' }
-        end
-      else
-        # Fallback to legacy import form for backward compatibility
-        respond_to do |format|
-          format.html { render '/cm_admin/main/import_form' }
-        end
+      @ar_object = ::FileImport.new
+      @ar_object.associated_model_name = params[:associated_model_name] || @model&.name
+      @ar_object.associated_model_id = params[:associated_model_id]
+      respond_to do |format|
+        format.html { render '/cm_admin/main/import' }
       end
     end
 
