@@ -181,13 +181,18 @@ module CmAdmin
 
     def filter_params(params, action: nil)
       filter_list = (action&.filters || []).compact
-      date_columns = filter_list.select { |x| x.filter_type.eql?(:date) }.map(&:db_column_name)
-      range_columns = filter_list.select { |x| x.filter_type.eql?(:range) }.map(&:db_column_name)
-      single_select_columns = filter_list.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
-      multi_select_columns = filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash[x.db_column_name.to_s, []] }
+      
+      date_columns = extract_filter_columns(filter_list, :date)
+      range_columns = extract_filter_columns(filter_list, :range)
+      single_select_columns = extract_filter_columns(filter_list, :single_select)
+      multi_select_columns = extract_multi_select_columns(filter_list)
+      
       if params[:filters]
-        permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns,
-                                                                    multi_select: multi_select_columns)
+        permitted_params = params.require(:filters).permit(:search, 
+                                                          date: date_columns, 
+                                                          range: range_columns, 
+                                                          single_select: single_select_columns,
+                                                          multi_select: multi_select_columns)
       end
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?
@@ -220,6 +225,14 @@ module CmAdmin
     end
 
     private
+
+    def extract_filter_columns(filter_list, filter_type)
+      filter_list.select { |x| x.filter_type.eql?(filter_type) }.map(&:db_column_name)
+    end
+
+    def extract_multi_select_columns(filter_list)
+      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| { x.db_column_name.to_s => [] } }
+    end
 
     def apply_default_filters(permitted_params, action: nil)
       defaults = default_filters(action:)

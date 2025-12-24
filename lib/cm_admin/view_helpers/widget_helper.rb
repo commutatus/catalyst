@@ -138,7 +138,7 @@ module CmAdmin
       def paginate_grouped_records(table_records, table_widget)
         all_records = table_records.to_a
         page = (params[:page] || 1).to_i
-        pagy = Pagy.new(count: all_records.size, page: page, items: table_widget.per_page)
+        pagy = Pagy.new(count: all_records.size, page:, items: table_widget.per_page)
         paginated_records = all_records[pagy.offset, pagy.items] || []
         [pagy, paginated_records]
       end
