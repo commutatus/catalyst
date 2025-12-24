@@ -206,7 +206,7 @@ module CmAdmin
           options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
-         concat(
+          concat(
             label_tag(
               cm_field.field_name,
               class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
@@ -222,11 +222,21 @@ module CmAdmin
 
       def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
         content_tag(:div, data: { 'field-type': "multi_file_upload" }) do
-          classes = "field-control #{additional_class}"
+          classes = "field-control #{additional_class} hidden"
           additional_attributes = { multiple: true }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+          concat(
+            label_tag(
+              cm_field.field_name,
+              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              for: form_obj.field_id(cm_field.field_name)
+            ) do
+              concat content_tag(:i, "", class: "fa fa-upload upload-icon")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+            end
+          )
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end

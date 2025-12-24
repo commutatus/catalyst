@@ -53,6 +53,21 @@
       display: inline-flex;
       gap: 8px;
     }
+    .actions-section {
+      display: flex;
+      gap: 8px;
+      @media screen and (max-width: 991px) {
+        button {
+          min-height: 31px;
+        }
+      }
+    }
+    // Remove sort-column-label and action-label on mobile
+    .sort-column-label, .action-label {
+      @media screen and (max-width: 991px) {
+        display: none;
+      }
+    }
   }
 
   .bulk-action-bar {
@@ -67,6 +82,9 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    // Prevent diagonal scroll on touch devices - isolate scroll axes
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
@@ -308,6 +326,8 @@
 
 .nested-form-table-wrapper {
   overflow-y: auto;
+  border-right: 1px solid var(--bs-border-color);
+  border-left: 1px solid var(--bs-border-color);
   .nested-form-table {
     @extend .table, .table-light, .table-hover, .table-bordered, .m-0;
     width: 100%;

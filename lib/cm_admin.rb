@@ -15,6 +15,7 @@ ActiveSupport.on_load(:active_record) do
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?
 
+        self.include(CmActionTextAttachable)
         CmAdmin.initialize_model(self, &block)
       end
 

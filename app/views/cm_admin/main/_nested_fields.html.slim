@@ -3,15 +3,15 @@
 - if nested_table_field.display_type == :table_with_grid
   tr.nested-fields data-section='draggable' data-controller="fields"
     - if nested_table_field.is_positionable.call(f.object)
-      td data-behaviour='action-icons' class='drag-handle pointer'
-        i class='fa-solid fa-grip-dots-vertical'
+      td data-behaviour='action-icons' class='drag-handle'
+        i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
         = f.hidden_field :position, class: 'hidden-position'
     - if nested_table_field.is_deletable.call(f.object)
       td.item-delete-cell data-behaviour='action-icons'
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-solid fa-copy pointer'
+        i class='fa-solid fa-copy btn-ghost'
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
@@ -21,15 +21,15 @@
 - elsif nested_table_field.display_type == :table
   tr.nested-fields data-section='draggable' data-controller="fields"
     - if nested_table_field.is_positionable.call(f.object)
-      td data-behaviour='action-icons' class='drag-handle pointer'
-        i class='fa-solid fa-grip-dots-vertical'
+      td data-behaviour='action-icons' class='drag-handle'
+        i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
         = f.hidden_field :position, class: 'hidden-position'
     - if nested_table_field.is_deletable.call(f.object)
       td.item-delete-cell data-behaviour='action-icons'
         = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-regular fa-copy pointer'
+        i class='fa-regular fa-copy btn-ghost'
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
@@ -43,18 +43,20 @@
       .card-item data-card-name=assoc_name
         - if nested_table_field.is_deletable.call(f.object)
           .card-title-wrapper
-            h6.card-title
-              | Title 1
-            - if nested_table_field.is_deletable.call(f.object)
-              .card-delete
-                = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
-            - if nested_table_field.is_positionable.call(f.object)
-              .drag-handle.pointer
-                i class='fa-solid fa-grip-dots-vertical'
-                = f.hidden_field :position, class: 'hidden-position'
-            - if nested_table_field.is_clonable.call(f.object)
-              .card-clone data-section='clone-row-item' data-display-type='card' data-table-name="#{table_name}"
-                i class='fa-regular fa-copy'
+            .d-flex.align-items-center.gap-1
+              - if nested_table_field.is_positionable.call(f.object)
+                .drag-handle
+                  i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
+                  = f.hidden_field :position, class: 'hidden-position'
+              h6.card-title
+                | Title 1
+            .d-flex.align-items-center
+              - if nested_table_field.is_deletable.call(f.object)
+                .card-delete
+                  = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+              - if nested_table_field.is_clonable.call(f.object)
+                .card-clone data-section='clone-row-item' data-display-type='card' data-table-name="#{table_name}"
+                  i class='fa-regular fa-copy btn-ghost'
         div
           - nested_table_field.fields.each do |field|
             .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"

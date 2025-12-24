@@ -114,10 +114,24 @@ module CmAdmin
                           **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
-          concat set_form_fields(resource, form_obj, section.section_fields)
-          concat set_nested_section_form_fields(resource, form_obj, section.nested_sections)
-          concat set_nested_form_fields(form_obj, section)
+          concat set_all_fields_in_order(resource, form_obj, section.section_fields)
         end
+      end
+
+      def set_all_fields_in_order(resource, form_obj, all_fields)
+        all_fields.each do |field_item|
+          case field_item[:type]
+          when :field
+            concat(content_tag(:div, class: 'row') do
+              concat set_form_field(resource, form_obj, field_item[:object])
+            end)
+          when :nested_field
+            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: field_item[:object] }))
+          when :nested_section
+            concat create_sections(resource, form_obj, field_item[:object])
+          end
+        end
+        nil
       end
 
       def set_form_fields(resource, form_obj, fields)

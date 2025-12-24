@@ -15,13 +15,21 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
-import "trix";
+import "lexxy";
 import "@rails/actiontext";
 import LocalTime from "local-time";
 
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
+  // scroll to bottom of comments
+  const list = $("[data-behaviour='comments-wrapper']");
+  if (list.length) {
+    setTimeout(() => {
+      list.scrollTop(list[0].scrollHeight);
+    }, 50);
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {
@@ -322,9 +330,8 @@ $(document).on(
         $(upload_div)
           .find('[data-section="destroy-attachment"]')
           .removeClass("hidden");
-        $(upload_div).find(
-          '[data-section="image-preview"]'
-        ).append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
+        $(upload_div).find('[data-section="image-preview"]')
+          .append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
           <span class="btn-link">${file.name}</span>\
         </div>`);
         var allowExtention = ".jpg,.bmp,.gif,.png";
@@ -344,6 +351,59 @@ $(document).on(
     }
   }
 );
+
+// Drag and drop functionality for multi file upload
+$(document).on(
+  "dragover dragenter",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).find(".cm-file-upload-label")?.addClass("drag-over");
+  }
+);
+
+$(document).on(
+  "dragleave",
+  '[data-field-type="multi_file_upload"]',
+  function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const relatedTarget =
+      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
+    const $this = $(this);
+    const isDraggedOutside =
+      !relatedTarget ||
+      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
+    if (isDraggedOutside) {
+      $this.find(".cm-file-upload-label")?.removeClass("drag-over");
+    }
+  }
+);
+
+$(document).on("drop", '[data-field-type="multi_file_upload"]', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $(this).find(".cm-file-upload-label")?.removeClass("drag-over");
+
+  const files = e.originalEvent.dataTransfer.files;
+  if (files && files.length > 0) {
+    const upload_div = $(this);
+    const fileInput = upload_div.find("input[type='file']")[0];
+
+    if (fileInput) {
+      // Create a new FileList-like object and assign to input
+      const dataTransfer = new DataTransfer();
+      for (let i = 0; i < files.length; i++) {
+        dataTransfer.items.add(files[i]);
+      }
+      fileInput.files = dataTransfer.files;
+
+      // Trigger change event to use existing processing logic
+      $(fileInput).trigger("change");
+    }
+  }
+});
 
 $(document).on(
   "click",
@@ -481,4 +541,18 @@ document.addEventListener("turbo:load", () => {
     url.searchParams.delete("view_type");
     Turbo.visit(url.toString());
   });
+});
+
+// Scroll active tab into view on mobile when page loads
+document.addEventListener("turbo:load", function () {
+  const tabsContainer = document.querySelector(".tabs");
+  const activeTab = tabsContainer?.querySelector(".nav-link.active");
+
+  if (tabsContainer && activeTab) {
+    activeTab.scrollIntoView({
+      behavior: "instant",
+      inline: "center",
+      block: "nearest"
+    });
+  }
 });

@@ -17,6 +17,8 @@ module CmAdmin
                                image
                                integer
                                link
+                               link_to_phone
+                               link_to_email
                                money
                                money_with_symbol
                                rich_text
