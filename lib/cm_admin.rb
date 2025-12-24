@@ -7,6 +7,7 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord

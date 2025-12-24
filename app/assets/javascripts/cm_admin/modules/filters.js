@@ -187,7 +187,26 @@ var getFilteredData = function (
           }
         }
       } else {
-        $(".cm-index-page__table-container").html(data);
+        const indexContainer = $(".cm-index-page__table-container");
+        const dashboardContainer = $(".cm-dashboard-page__content-container");
+        if (indexContainer.length) {
+          indexContainer.html(data);
+        } else if (dashboardContainer.length) {
+          dashboardContainer.html(data);
+          // Execute inline scripts that rails_charts generates
+          // jQuery's .html() doesn't execute inline scripts automatically
+          dashboardContainer.find('script').each(function() {
+            var scriptContent = $(this).html();
+            if (scriptContent) {
+              try {
+                eval(scriptContent);
+              } catch (e) {
+                console.error('Error executing chart script:', e);
+              }
+            }
+          });
+          window.dispatchEvent(new Event('turbo:load'));
+        }
       }
       if (sortData) {
         const dropdownElement = document.querySelector(

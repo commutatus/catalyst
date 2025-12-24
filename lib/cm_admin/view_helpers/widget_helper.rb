@@ -12,6 +12,7 @@ module CmAdmin
           elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
             concat(content_tag(:div, "No data available", class: "alert alert-info"))
           else
+            data_source = transform_chart_data(data_source)
             chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
             concat(render_chart_by_type(chart_type, data_source, chart_attrs))
           end
@@ -44,6 +45,22 @@ module CmAdmin
       end
 
       private
+
+      def transform_chart_data(data_source)
+        return data_source unless data_source.is_a?(Hash)
+
+        data_source.map do |name, value|
+          {
+            name: name,
+            value: value,
+            label: { show: value != 0 },
+            labelLine: { show: value != 0 },
+            emphasis: {
+              label: { show: value != 0 }
+            }
+          }
+        end
+      end
 
       def render_chart_by_type(chart_type, data_source, chart_attrs)
         case chart_type
@@ -193,8 +210,7 @@ module CmAdmin
                             )
                           when :pie, :pie_chart
                             build_chart_defaults(
-                              legend: { orient: 'vertical', right: true },
-                              formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }")
+                              legend: { orient: 'vertical', right: true }
                             )
                           else
                             {}

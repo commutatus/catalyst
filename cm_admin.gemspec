@@ -40,6 +40,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
   spec.add_runtime_dependency 'rails', '>= 7.0'
+  spec.add_runtime_dependency 'rails_charts'
   spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
   spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
