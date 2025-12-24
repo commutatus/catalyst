@@ -102,7 +102,8 @@ module CmAdmin
         value.to_s.titleize
       elsif (key.ends_with?('_id') || key == 'id') && model.respond_to?(key)
         association = model.public_send(key.gsub(/_id$/, '').singularize)
-        HISTORY_LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || "#{association&.class&.name} ##{association&.id}" || '-'
+        fallback_label = "#{association&.class&.name} ##{association&.id}"
+        HISTORY_LABEL_KEYS.map { |m| association.try(m) }.compact.first.presence || fallback_label || '-'
       elsif model.respond_to?(key) && model.method(key).owner != model.class
         model.public_send(key).to_s.presence || '-'
       else
