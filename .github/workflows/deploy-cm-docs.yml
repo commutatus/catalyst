@@ -19,19 +19,36 @@ jobs:
         with:
           ruby-version: "3.3"
 
-      - name: Change Directory to docs-site
-        run: cd docs-site
-
       - name: Setup Node.js
         uses: actions/setup-node@v6
+        with:
+          node-version: "25"
 
       - name: Install dependencies
+        working-directory: docs-site
         run: npm ci
 
       - name: Build site
+        working-directory: docs-site
         run: npm run build
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v5
+      - name: Upload Build Artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          publish_dir: ./build
+          path: docs-site/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
