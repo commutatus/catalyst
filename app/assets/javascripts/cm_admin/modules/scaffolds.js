@@ -609,14 +609,13 @@ document.addEventListener("turbo:load", function () {
 document.addEventListener("turbo:before-cache", function () {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
-
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+  
+  const disposeTooltip = (el) => {
     const instance = bs.Tooltip.getInstance(el);
     if (instance) instance.dispose();
-  });
+  };
 
-  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
-    const instance = bs.Tooltip.getInstance(el);
-    if (instance) instance.dispose();
-  });
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(disposeTooltip);
+
+  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach(disposeTooltip);
 });
