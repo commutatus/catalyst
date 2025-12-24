@@ -12,6 +12,7 @@ module CmAdmin
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       @alerts = @current_action.alerts
+      @filters = @current_action.filters
       # Based on the params the filter and pagination object to be set
       authorize_with_policy(@ar_object)
 
@@ -322,6 +323,7 @@ module CmAdmin
             elsif @current_action.filters.present?
               filter_action = @current_action
             end
+            @filters = filter_action.filters
           end
         end
         @applied_filter_params = filter_model.filter_params(params, action: filter_action)
@@ -329,7 +331,7 @@ module CmAdmin
           redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
           return
         end
-        @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_action:)
+        @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
       else
         resource_identifier
       end
@@ -871,9 +873,8 @@ module CmAdmin
     end
 
     def get_filter_definitions
-      if @associated_model.present? && @current_action.filters.present?
-        @current_action.filters
-      elsif @associated_model.present?
+      if @associated_model.present?
+        # For nested/associated routes, always use the associated model's index filters
         associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
         associated_index_action&.filters || []
       else

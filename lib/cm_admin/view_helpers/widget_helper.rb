@@ -36,11 +36,10 @@ module CmAdmin
         table_records = fetch_table_records(table_widget, table_model)
         table_records = apply_table_sorting(table_records, table_widget, table_model)
         pagy, paginated_records = paginate_table_records(table_records, table_widget)
-        
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
           records: paginated_records,
-          pagy: pagy
+          pagy:
         }
       end
 
@@ -74,7 +73,6 @@ module CmAdmin
       def fetch_records_from_method(table_widget, table_model)
         method_name = table_widget.data_source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        
         if table_model.respond_to?(method_name)
           table_model.send(method_name, filters: scoped_filters)
         else
@@ -83,21 +81,19 @@ module CmAdmin
       end
 
       def fetch_records_with_scopes(table_widget, table_model)
-        table_records = table_model.all
-        
+        table_records = table_model
         if table_widget.default_scopes.present?
           table_widget.default_scopes.each do |scope_name|
             table_records = table_records.send(scope_name) if table_model.respond_to?(scope_name)
           end
         end
-        
         apply_eager_loading(table_records, table_widget)
       end
 
       def apply_eager_loading(table_records, table_widget)
         if table_records.is_a?(ActiveRecord::Relation) && 
-           !table_records.group_values.present? && 
-           table_widget.eager_load.present?
+          !table_records.group_values.present? && 
+          table_widget.eager_load.present?
           table_records.includes(table_widget.eager_load)
         else
           table_records
@@ -134,9 +130,8 @@ module CmAdmin
 
       def paginate_array_records(table_records, table_widget)
         page = validate_page_number(table_records.size, table_widget.per_page)
-        pagy = Pagy.new(count: table_records.size, page: page, items: table_widget.per_page, overflow: :empty_page)
+        pagy = Pagy.new(count: table_records.size, page:, items: table_widget.per_page, overflow: :empty_page)
         paginated_records = table_records[pagy.offset, pagy.items] || []
-        
         [pagy, paginated_records]
       end
 
@@ -145,7 +140,6 @@ module CmAdmin
         page = (params[:page] || 1).to_i
         pagy = Pagy.new(count: all_records.size, page: page, items: table_widget.per_page)
         paginated_records = all_records[pagy.offset, pagy.items] || []
-        
         [pagy, paginated_records]
       end
 
@@ -174,8 +168,9 @@ module CmAdmin
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
         scoped_filters = {}
-        [:multi_select, :single_select, :date, :range].each do |filter_type|
+        %i[multi_select single_select date range].each do |filter_type|
           next unless all_filters[filter_type].present?
+
           scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
           scoped_filters[filter_type] = scoped if scoped.present?
         end
@@ -187,11 +182,20 @@ module CmAdmin
         chart_attrs ||= {}
         default_options = case chart_type
                           when :stacked_bar, :stacked_bar_chart
-                            build_chart_defaults(stacked: true, legend: { bottom: '0' }, formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"))
+                            build_chart_defaults(
+                              stacked: true,
+                              legend: { bottom: '0' },
+                              formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}")
+                            )
                           when :bar, :bar_chart
-                            build_chart_defaults(label_position: 'top')
+                            build_chart_defaults(
+                              label_position: 'top'
+                            )
                           when :pie, :pie_chart
-                            build_chart_defaults(legend: { orient: 'vertical', right: true }, formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"))
+                            build_chart_defaults(
+                              legend: { orient: 'vertical', right: true },
+                              formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }")
+                            )
                           else
                             {}
                           end
