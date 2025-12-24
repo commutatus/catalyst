@@ -574,3 +574,48 @@ document.addEventListener("turbo:load", function () {
     });
   }
 });
+
+document.addEventListener("turbo:load", function () {
+  const bs = window.bootstrap;
+  if (!bs?.Tooltip) return;
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+    new bs.Tooltip(el);
+  });
+
+  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
+    el.addEventListener("mouseenter", function () {
+      const isOverflowing = el.scrollWidth > el.clientWidth;
+      if (!isOverflowing) {
+        const existing = bs.Tooltip.getInstance(el);
+        if (existing) existing.dispose();
+        return;
+      }
+
+      const instance = bs.Tooltip.getOrCreateInstance(el, {
+        trigger: "manual",
+        placement: el.getAttribute("data-bs-placement") || "top",
+      });
+      instance.show();
+    });
+
+    el.addEventListener("mouseleave", function () {
+      const instance = bs.Tooltip.getInstance(el);
+      if (instance) instance.hide();
+    });
+  });
+});
+
+document.addEventListener("turbo:before-cache", function () {
+  const bs = window.bootstrap;
+  if (!bs?.Tooltip) return;
+  
+  const disposeTooltip = (el) => {
+    const instance = bs.Tooltip.getInstance(el);
+    if (instance) instance.dispose();
+  };
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(disposeTooltip);
+
+  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach(disposeTooltip);
+});

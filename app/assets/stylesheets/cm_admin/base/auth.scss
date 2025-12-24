@@ -9,9 +9,9 @@
     background-position: center;
     background-repeat: no-repeat;
     position: relative;
-    
+
     &::before {
-      content: '';
+      content: "";
       position: absolute;
       top: 0;
       left: 0;
@@ -20,12 +20,12 @@
       background: rgba(0, 0, 0, 0.6);
       z-index: 1;
     }
-    
+
     // Hide ::before when no background image is set
     &.no-image::before {
       display: none;
     }
-    
+
     .auth-card {
       position: relative;
       z-index: 2;
@@ -47,9 +47,9 @@
       background-repeat: no-repeat;
       min-height: 100vh;
       position: relative;
-      
+
       &::before {
-        content: '';
+        content: "";
         position: absolute;
         top: 0;
         left: 0;
@@ -57,12 +57,12 @@
         bottom: 0;
         background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1));
       }
-      
+
       @media screen and (max-width: 768px) {
         display: none;
       }
     }
-    
+
     .auth-content-side {
       @include flex($justify: center, $align: center);
     }
@@ -205,7 +205,7 @@
     min-height: 100px;
     overflow: hidden;
     background-color: $white;
-    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
+    box-shadow: 0px 4px 16px 0px #00000029;
     border-radius: $radius-4;
     animation: fadeIn 0.2s linear;
     @media screen and (max-width: 768px) {
@@ -214,11 +214,24 @@
     }
     .profile-info {
       display: grid;
-      grid-template-columns: 1fr 32px;
-      grid-gap: 9px;
+      grid-template-columns: 24px 1fr;
+      grid-gap: 8px;
       padding: 8px 16px;
       box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       &__left {
+        @include flex($justify: center, $align: center);
+        width: 24px;
+        height: 24px;
+        @include font($size: $t4-text, $color: $white, $weight: 600);
+        background-color: $brand-color;
+        vertical-align: middle;
+        border-radius: 50%;
+        img {
+          width: 24px;
+          border-radius: $circle;
+        }
+      }
+      &__right {
         word-break: break-all;
         p {
           margin: 0;
@@ -227,27 +240,15 @@
         .name-text {
           @include font($size: $t4-text);
         }
-        .email-text {
+        .role-text {
           @include font($size: $t4-text, $color: $ink-lightest-clr);
         }
-        .role-text {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: $t4-text;
-        }
-      }
-      &__right {
-        @include flex($justify: center, $align: center);
-        width: 32px;
-        height: 32px;
-        @include font($color: $white, $weight: 600);
-        background-color: $brand-color;
-        vertical-align: middle;
-        border-radius: 50%;
-        img {
-          width: 32px;
-          border-radius: $circle;
+        .email-text {
+          @include font($size: $t4-text, $color: $ink-lightest-clr);
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          width: 195px;
         }
       }
     }
