@@ -845,6 +845,33 @@ module CmAdmin
       nil # Return nil to indicate redirect happened
     end
 
+    def scope_filters_to_dashboard(all_filters)
+      return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
+
+      dashboard_filters = @current_action.filters || []
+      return {} if dashboard_filters.empty?
+
+      all_filters = case all_filters
+                    when ActionController::Parameters
+                      all_filters.to_unsafe_h
+                    when Hash
+                      all_filters
+                    else
+                      all_filters
+                    end
+
+      valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
+      scoped_filters = {}
+      %i[multi_select single_select date range].each do |filter_type|
+        next unless all_filters[filter_type].present?
+
+        scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[filter_type] = scoped if scoped.present?
+      end
+      scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
+      scoped_filters
+    end
+
     def fetch_records_for_show_or_associated_action
       if @current_action.tab_action?
         "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve

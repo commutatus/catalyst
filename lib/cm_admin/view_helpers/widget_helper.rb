@@ -91,9 +91,9 @@ module CmAdmin
       end
 
       def apply_eager_loading(table_records, table_widget)
-        if table_records.is_a?(ActiveRecord::Relation) && 
-          !table_records.group_values.present? && 
-          table_widget.eager_load.present?
+        if table_records.is_a?(ActiveRecord::Relation) &&
+           !table_records.group_values.present? &&
+           table_widget.eager_load.present?
           table_records.includes(table_widget.eager_load)
         else
           table_records

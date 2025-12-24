@@ -1,4 +1,3 @@
-require_relative 'utils/table_context'
 module CmAdmin
   module Models
     class Table
