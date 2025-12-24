@@ -6,7 +6,7 @@ module CmAdmin
   module ViewHelpers
     module FormHelper
       include FormFieldHelper
-      REJECTABLE = %w[id created_at updated_at]
+      REJECTABLE = %w[id created_at updated_at].freeze
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false, submit_text: 'Submit')
@@ -49,11 +49,11 @@ module CmAdmin
         table_name = resource.model_name.collection
         if @model.current_action.name == 'import'
           model_table_name = @model.name.underscore.pluralize
-          if action.route_type == :member && resource.associated_model_id.present?
-            url = CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
-          else
-            url = CmAdmin::Engine.mount_path + "/#{model_table_name}/import"
-          end
+          url = if action.route_type == :member && resource.associated_model_id.present?
+                  CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
+                else
+                  CmAdmin::Engine.mount_path + "/#{model_table_name}/import"
+                end
         elsif action.display_type == :form_page
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
@@ -90,7 +90,7 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
+        content_tag :div, class: "#{section.col_size ? "col-#{section.col_size}" : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
           translated_section_name = I18n.t(section.section_name, default: section.section_name)
@@ -244,7 +244,7 @@ module CmAdmin
 
             concat(content_tag(:div, class: 'btn-group dropup') do
               concat form_obj.submit @submit_text, class: 'btn-cta',
-                                               data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
+                                                   data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
               if show_dropdown
                 concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
                                             data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
@@ -284,7 +284,7 @@ module CmAdmin
         query_params[:associated_class] = params[:associated_class]
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
 
-        url + '?' + query_params.to_query unless query_params.empty?
+        "#{url}?#{query_params.to_query}" unless query_params.empty?
       end
 
       def is_field_presence_validated?(form_obj, field)
