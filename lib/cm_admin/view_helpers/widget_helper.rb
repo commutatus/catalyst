@@ -13,20 +13,7 @@ module CmAdmin
             concat(content_tag(:div, "No data available", class: "alert alert-info"))
           else
             chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
-            case chart_type
-            when :line, :line_chart
-              concat(line_chart(data_source, chart_attrs))
-            when :pie, :pie_chart
-              concat(pie_chart(data_source, chart_attrs))
-            when :scatter, :scatter_chart
-              concat(scatter_chart(data_source, chart_attrs))
-            when :bar, :bar_chart
-              concat(bar_chart(data_source, chart_attrs))
-            when :stacked_bar, :stacked_bar_chart
-              concat(stacked_bar_chart(data_source, chart_attrs))
-            else
-              concat(content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning"))
-            end
+            concat(render_chart_by_type(chart_type, data_source, chart_attrs))
           end
         end
       rescue StandardError => e
@@ -46,51 +33,10 @@ module CmAdmin
 
       def render_table(_ar_object, table_widget)
         table_model = table_widget.associated_model_name.constantize
-        if table_widget.data_source_method.present?
-          method_name = table_widget.data_source_method
-          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-          table_records = if table_model.respond_to?(method_name)
-                            table_model.send(method_name, filters: scoped_filters)
-                          else
-                            table_model.all
-                          end
-        else
-          table_records = table_model.all
-          if table_widget.default_scopes.present?
-            table_widget.default_scopes.each do |scope_name|
-              table_records = table_records.send(scope_name) if table_model.respond_to?(scope_name)
-            end
-          end
-          if table_records.is_a?(ActiveRecord::Relation) && !table_records.group_values.present? && table_widget.eager_load.present?
-            table_records = table_records.includes(table_widget.eager_load)
-          end
-        end
-        unless table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
-          sort_column = params[:sort_column] || table_widget.default_sort_column
-          sort_direction = params[:sort_direction] || table_widget.default_sort_direction || 'desc'
-
-          if sort_column.present?
-            table_model = table_widget.associated_model_name.constantize
-            table_name = table_model.table_name
-            if table_model.column_names.include?(sort_column.to_s)
-              table_records = table_records.order("#{table_name}.#{sort_column} #{sort_direction} NULLS LAST")
-            end
-          end
-        end
-        if table_records.is_a?(Array)
-          page = (params[:page] || 1).to_i
-          total_pages = (table_records.size.to_f / table_widget.per_page).ceil
-          page = 1 if page > total_pages && total_pages.positive?
-          pagy = Pagy.new(count: table_records.size, page: page, items: table_widget.per_page, overflow: :empty_page)
-          paginated_records = table_records[pagy.offset, pagy.items] || []
-        elsif table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
-          all_records = table_records.to_a
-          page = (params[:page] || 1).to_i
-          pagy = Pagy.new(count: all_records.size, page: page, items: table_widget.per_page)
-          paginated_records = all_records[pagy.offset, pagy.items] || []
-        else
-          pagy, paginated_records = pagy(table_records, items: table_widget.per_page)
-        end
+        table_records = fetch_table_records(table_widget, table_model)
+        table_records = apply_table_sorting(table_records, table_widget, table_model)
+        pagy, paginated_records = paginate_table_records(table_records, table_widget)
+        
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
           records: paginated_records,
@@ -100,89 +46,165 @@ module CmAdmin
 
       private
 
+      def render_chart_by_type(chart_type, data_source, chart_attrs)
+        case chart_type
+        when :line, :line_chart
+          line_chart(data_source, chart_attrs)
+        when :pie, :pie_chart
+          pie_chart(data_source, chart_attrs)
+        when :scatter, :scatter_chart
+          scatter_chart(data_source, chart_attrs)
+        when :bar, :bar_chart
+          bar_chart(data_source, chart_attrs)
+        when :stacked_bar, :stacked_bar_chart
+          stacked_bar_chart(data_source, chart_attrs)
+        else
+          content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning")
+        end
+      end
+
+      def fetch_table_records(table_widget, table_model)
+        if table_widget.data_source_method.present?
+          fetch_records_from_method(table_widget, table_model)
+        else
+          fetch_records_with_scopes(table_widget, table_model)
+        end
+      end
+
+      def fetch_records_from_method(table_widget, table_model)
+        method_name = table_widget.data_source_method
+        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+        
+        if table_model.respond_to?(method_name)
+          table_model.send(method_name, filters: scoped_filters)
+        else
+          table_model.none
+        end
+      end
+
+      def fetch_records_with_scopes(table_widget, table_model)
+        table_records = table_model.all
+        
+        if table_widget.default_scopes.present?
+          table_widget.default_scopes.each do |scope_name|
+            table_records = table_records.send(scope_name) if table_model.respond_to?(scope_name)
+          end
+        end
+        
+        apply_eager_loading(table_records, table_widget)
+      end
+
+      def apply_eager_loading(table_records, table_widget)
+        if table_records.is_a?(ActiveRecord::Relation) && 
+           !table_records.group_values.present? && 
+           table_widget.eager_load.present?
+          table_records.includes(table_widget.eager_load)
+        else
+          table_records
+        end
+      end
+
+      def apply_table_sorting(table_records, table_widget, table_model)
+        return table_records if table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
+
+        sort_column = params[:sort_column] || table_widget.default_sort_column
+        sort_direction = params[:sort_direction] || table_widget.default_sort_direction || 'desc'
+
+        return table_records unless sort_column.present?
+
+        sort_table_records(table_records, table_model, sort_column, sort_direction)
+      end
+
+      def sort_table_records(table_records, table_model, sort_column, sort_direction)
+        return table_records unless table_model.column_names.include?(sort_column.to_s)
+
+        table_name = table_model.table_name
+        table_records.order("#{table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+      end
+
+      def paginate_table_records(table_records, table_widget)
+        if table_records.is_a?(Array)
+          paginate_array_records(table_records, table_widget)
+        elsif table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
+          paginate_grouped_records(table_records, table_widget)
+        else
+          pagy(table_records, items: table_widget.per_page)
+        end
+      end
+
+      def paginate_array_records(table_records, table_widget)
+        page = validate_page_number(table_records.size, table_widget.per_page)
+        pagy = Pagy.new(count: table_records.size, page: page, items: table_widget.per_page, overflow: :empty_page)
+        paginated_records = table_records[pagy.offset, pagy.items] || []
+        
+        [pagy, paginated_records]
+      end
+
+      def paginate_grouped_records(table_records, table_widget)
+        all_records = table_records.to_a
+        page = (params[:page] || 1).to_i
+        pagy = Pagy.new(count: all_records.size, page: page, items: table_widget.per_page)
+        paginated_records = all_records[pagy.offset, pagy.items] || []
+        
+        [pagy, paginated_records]
+      end
+
+      def validate_page_number(total_count, per_page)
+        page = (params[:page] || 1).to_i
+        total_pages = (total_count.to_f / per_page).ceil
+        page = 1 if page > total_pages && total_pages.positive?
+        page
+      end
+
       def scope_filters_to_dashboard(all_filters)
         return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
 
         dashboard_filters = @current_action.filters || []
         return {} if dashboard_filters.empty?
 
+        # Handle different types of filter inputs
+        all_filters = case all_filters
+                      when ActionController::Parameters
+                        all_filters.to_unsafe_h
+                      when Hash
+                        all_filters
+                      else
+                        all_filters
+                      end
+
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
         scoped_filters = {}
-
-        if all_filters[:multi_select].present? || all_filters['multi_select'].present?
-          multi_select = all_filters[:multi_select] || all_filters['multi_select']
-          scoped_multi = multi_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[:multi_select] = scoped_multi if scoped_multi.present?
+        [:multi_select, :single_select, :date, :range].each do |filter_type|
+          next unless all_filters[filter_type].present?
+          scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[filter_type] = scoped if scoped.present?
         end
-
-        if all_filters[:single_select].present? || all_filters['single_select'].present?
-          single_select = all_filters[:single_select] || all_filters['single_select']
-          scoped_single = single_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[:single_select] = scoped_single if scoped_single.present?
-        end
-
-        if all_filters[:date].present? || all_filters['date'].present?
-          date_filters = all_filters[:date] || all_filters['date']
-          scoped_date = date_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[:date] = scoped_date if scoped_date.present?
-        end
-
-        if all_filters[:range].present? || all_filters['range'].present?
-          range_filters = all_filters[:range] || all_filters['range']
-          scoped_range = range_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[:range] = scoped_range if scoped_range.present?
-        end
-
-        scoped_filters[:search] = all_filters[:search] || all_filters['search'] if all_filters[:search].present? || all_filters['search'].present?
+        scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
         scoped_filters
       end
 
       def apply_universal_chart_defaults(chart_type, chart_attrs)
         chart_attrs ||= {}
+        default_options = case chart_type
+                          when :stacked_bar, :stacked_bar_chart
+                            build_chart_defaults(stacked: true, legend: { bottom: '0' }, formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"))
+                          when :bar, :bar_chart
+                            build_chart_defaults(label_position: 'top')
+                          when :pie, :pie_chart
+                            build_chart_defaults(legend: { orient: 'vertical', right: true }, formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"))
+                          else
+                            {}
+                          end
+        default_options.deep_merge(chart_attrs)
+      end
 
-        case chart_type
-        when :stacked_bar, :stacked_bar_chart
-          default_options = {
-            stacked: true,
-            options: {
-              legend: { bottom: '0' },
-              series: {
-                label: {
-                  show: true,
-                  formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}")
-                }
-              }
-            }
-          }
-          chart_attrs = default_options.deep_merge(chart_attrs)
-        when :bar, :bar_chart
-          default_options = {
-            options: {
-              series: {
-                label: {
-                  show: true,
-                  position: 'top'
-                }
-              }
-            }
-          }
-          chart_attrs = default_options.deep_merge(chart_attrs)
-        when :pie, :pie_chart
-          default_options = {
-            options: {
-              legend: { orient: 'vertical', right: true },
-              series: {
-                label: {
-                  show: true,
-                  formatter: RailsCharts.js("function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }")
-                }
-              }
-            }
-          }
-          chart_attrs = default_options.deep_merge(chart_attrs)
-        end
-
-        chart_attrs
+      def build_chart_defaults(stacked: false, legend: nil, label_position: nil, formatter: nil)
+        config = { options: { series: { label: { show: true } } } }
+        config[:stacked] = true if stacked
+        config[:options][:legend] = legend if legend
+        config[:options][:series][:label][:position] = label_position if label_position
+        config[:options][:series][:label][:formatter] = formatter if formatter
+        config
       end
 
       def evaluate_data_source(source, field_name)

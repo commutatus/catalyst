@@ -13,9 +13,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       @alerts = @current_action.alerts
       # Based on the params the filter and pagination object to be set
-      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
-        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
-      end
+      authorize_with_policy(@ar_object)
 
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
@@ -60,9 +58,7 @@ module CmAdmin
       dashboard_action_name = action_name
       @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
       @alerts = @current_action.alerts
-      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
-        authorize @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
-      end
+      authorize_with_policy
 
       if params[:filters].present? && @current_action.filters.present? && !request.xhr?
         cleaned_filters = scope_dashboard_filter_params(params[:filters], @current_action.filters)
@@ -75,7 +71,7 @@ module CmAdmin
           redirect_to redirect_path and return
         end
       end
-      records = @model.ar_model.all
+      records = @model.ar_model
       records = apply_scopes(records) if @current_action.scopes.present?
       if @current_action.filters.present?
         records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
@@ -614,12 +610,7 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      filter_definitions = if @associated_model.present?
-                             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
-                             associated_index_action&.filters || []
-                           else
-                             @current_action&.filters || []
-                           end
+      filter_definitions = get_filter_definitions
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       pagy, records = pagy(final_data)
       filtered_result.data = records
@@ -685,14 +676,7 @@ module CmAdmin
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       # Use action-level filters for filtering data
-      filter_definitions = if @associated_model.present? && @current_action.filters.present?
-                             @current_action.filters
-                           elsif @associated_model.present?
-                             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
-                             associated_index_action&.filters || []
-                           else
-                             @current_action&.filters || []
-                           end
+      filter_definitions = get_filter_definitions
       records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
       final_data_without_sort = records
       final_data = if sort_column.present?
@@ -822,35 +806,17 @@ module CmAdmin
     def scope_dashboard_filter_params(filter_params, dashboard_filters)
       return {} if filter_params.blank? || dashboard_filters.blank?
 
+      filter_params = filter_params
       valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
       scoped_filters = {}
-      if filter_params[:multi_select].present? || filter_params['multi_select'].present?
-        multi_select = filter_params[:multi_select] || filter_params['multi_select']
-        scoped_multi = multi_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-        scoped_filters[:multi_select] = scoped_multi if scoped_multi.present?
+      [:multi_select, :single_select, :date, :range].each do |filter_type|
+        next unless filter_params[filter_type].present?
+        scoped = filter_params[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
+        scoped_filters[filter_type] = scoped if scoped.present?
       end
 
-      if filter_params[:single_select].present? || filter_params['single_select'].present?
-        single_select = filter_params[:single_select] || filter_params['single_select']
-        scoped_single = single_select.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-        scoped_filters[:single_select] = scoped_single if scoped_single.present?
-      end
+      scoped_filters[:search] = filter_params[:search] if filter_params[:search].present?
 
-      if filter_params[:date].present? || filter_params['date'].present?
-        date_filters = filter_params[:date] || filter_params['date']
-        scoped_date = date_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-        scoped_filters[:date] = scoped_date if scoped_date.present?
-      end
-
-      if filter_params[:range].present? || filter_params['range'].present?
-        range_filters = filter_params[:range] || filter_params['range']
-        scoped_range = range_filters.select { |key, _value| valid_filter_columns.include?(key.to_s) }
-        scoped_filters[:range] = scoped_range if scoped_range.present?
-      end
-
-      if filter_params[:search].present? || filter_params['search'].present?
-        scoped_filters[:search] = filter_params[:search] || filter_params['search']
-      end
       scoped_filters
     end
 
@@ -895,6 +861,23 @@ module CmAdmin
         when Symbol
           column_names << attr_item
         end
+      end
+    end
+
+    def authorize_with_policy(resource = nil)
+      return unless defined?("CmAdmin::#{controller_name.classify}Policy".constantize)
+
+      authorize(resource || @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize)
+    end
+
+    def get_filter_definitions
+      if @associated_model.present? && @current_action.filters.present?
+        @current_action.filters
+      elsif @associated_model.present?
+        associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+        associated_index_action&.filters || []
+      else
+        @current_action&.filters || []
       end
     end
 
