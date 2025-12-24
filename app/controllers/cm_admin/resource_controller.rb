@@ -62,7 +62,7 @@ module CmAdmin
       authorize_with_policy
 
       if params[:filters].present? && @current_action.filters.present? && !request.xhr?
-        cleaned_filters = scope_dashboard_filter_params(params[:filters], @current_action.filters)
+        cleaned_filters = scope_filters_to_dashboard(params[:filters])
         if cleaned_filters.to_json != params[:filters].to_unsafe_h.to_json
           redirect_path = if cleaned_filters.present?
                             "#{request.path}?#{{ filters: cleaned_filters }.to_query}"
@@ -805,22 +805,6 @@ module CmAdmin
       CmCurrent.user_permissions = cm_permissions || []
     end
 
-    def scope_dashboard_filter_params(filter_params, dashboard_filters)
-      return {} if filter_params.blank? || dashboard_filters.blank?
-
-      filter_params = filter_params
-      valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-      scoped_filters = {}
-      [:multi_select, :single_select, :date, :range].each do |filter_type|
-        next unless filter_params[filter_type].present?
-        scoped = filter_params[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
-        scoped_filters[filter_type] = scoped if scoped.present?
-      end
-
-      scoped_filters[:search] = filter_params[:search] if filter_params[:search].present?
-
-      scoped_filters
-    end
 
     def fetch_records_for_show_or_associated_action
       if @current_action.tab_action?
