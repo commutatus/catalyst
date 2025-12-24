@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### ci: docusaurus deploy (#1097)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-24
+
+---
+
+
 ### feat: add docs with docusaurus (#1074)
 
 <!-- Categorize the changes made in this PR -->
