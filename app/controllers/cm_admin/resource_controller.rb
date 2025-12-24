@@ -783,12 +783,12 @@ module CmAdmin
       CmCurrent.user_permissions = cm_permissions || []
     end
 
-
     def setup_filtered_records(params, records)
       records = prepare_records_with_scopes(records)
       filter_model, filter_action = setup_filter_configuration
       @applied_filter_params = filter_model.filter_params(params, action: filter_action)
       return handle_filter_redirect if should_redirect_with_filters?(params)
+
       filter_by(params, records, filter_params: @applied_filter_params)
     end
 
@@ -800,13 +800,16 @@ module CmAdmin
 
     def setup_filter_configuration
       return [@model, @current_action] unless @action.tab_action?
+
       setup_associated_model_filters || [@model, @current_action]
     end
 
     def setup_associated_model_filters
       return unless @current_action.associated_model_name.present?
+
       @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name)
       return unless @associated_model
+
       filter_action = determine_filter_action_for_associated_model
       @filters = filter_action.filters
       [@associated_model, filter_action]
