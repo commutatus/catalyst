@@ -321,7 +321,7 @@ module CmAdmin
           if @associated_model
             filter_model = @associated_model
             associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
-            if associated_index_action && associated_index_action.filters.present?
+            if associated_index_action&.filters.present?
               filter_action = associated_index_action
             elsif @current_action.filters.present?
               filter_action = @current_action
