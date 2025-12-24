@@ -25,17 +25,16 @@
           | #{user_full_name.titleize}
       .profile-popup.hidden data-behaviour="profile-popup"
         .profile-info
-          .profile-info__left
+          .profile-info__left #{user_full_name.first.titleize}
+          .profile-info__right 
             p.name-text
               b = user_full_name
-            p.email-text = current_user.email
             - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
               p.role-text
-                i.fa-regular.fa-id-badge
                 = current_user.cm_role&.name
-          .profile-info__right #{user_full_name.first.titleize}
+            p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
-            i.fa-solid.fa-arrow-left-from-bracket
+            i.fa-solid.fa-arrow-right-from-bracket 
             | Logout
 = render 'layouts/quick_links'
