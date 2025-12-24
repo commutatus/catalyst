@@ -17,6 +17,7 @@ const config: Config = {
   organizationName: "commutatus",
   projectName: "cm-admin",
   deploymentBranch: "main",
+  trailingSlash: false,
 
   onBrokenLinks: "throw",
 
@@ -67,7 +68,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ["ruby"]
+      additionalLanguages: ["ruby", "scss"]
     }
   } satisfies Preset.ThemeConfig
 };
