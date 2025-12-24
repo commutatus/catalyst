@@ -1,6 +1,96 @@
 # Changelog
 ## [Unreleased]
 
+### ci: docusaurus deploy (#1097)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-24
+
+---
+
+
+### feat: add docs with docusaurus (#1074)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-24
+
+---
+
+
+## v5.7.6 (2025-12-23)
+
+
+### feat: add unsaved changes confirmation for form discard and navigation (#1093)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-23
+
+---
+
+## v5.7.5 (2025-12-17)
+
+
+### Revert fix: use max width for not ellipsis (#1091)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+## v5.7.4 (2025-12-17)
+
+
+### fix: use max width for not ellipsis (#1090)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-17
+
+---
+
+## v5.7.2 (2025-12-16)
+
+
+### Intel Input phone number formatting and saving (#1069)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-16
+
+---
+
+
+### fix: Pushing boolean support for display of boolean field (#1081)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @anbublacky
+**Merged:** 2025-12-16
+
+---
+
+## v5.7.1 (2025-12-16)
+
+
+### refactor: Use associated model for enum filter options when available (#1085)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2025-12-16
+
+---
+
 ## v5.7.0 (2025-12-12)
 
 
