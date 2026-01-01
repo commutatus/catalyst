@@ -843,7 +843,6 @@ module CmAdmin
 
     def handle_filter_redirect
       redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
-      nil # Return nil to indicate redirect happened
     end
 
     def fetch_records_for_show_or_associated_action
