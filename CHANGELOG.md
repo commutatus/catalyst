@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: add unsaved changes confirmation for comment form (#1094)
+
+
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2026-01-01
+
+---
+
+
 ### feat: Implement hotwire turbo for index and filters (#1026)
 
 <!-- Categorize the changes made in this PR -->
