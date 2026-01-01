@@ -891,9 +891,11 @@ module CmAdmin
     end
 
     def authorize_with_policy(resource = nil)
-      return unless defined?("CmAdmin::#{controller_name.classify}Policy".constantize)
+      policy_class_name = "CmAdmin::#{controller_name.classify}Policy"
+      policy_class = policy_class_name.safe_constantize
+      return unless policy_class
 
-      authorize(resource || @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize)
+      authorize(resource || @model.ar_model, policy_class: policy_class)
     end
 
     def filter_definitions
