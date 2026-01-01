@@ -35,7 +35,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'csv', '>= 3.3.0'
   spec.add_runtime_dependency 'csv-importer', '>= 0.8.2'
   spec.add_runtime_dependency 'groupdate', '>= 5.1.0'
-  spec.add_runtime_dependency 'i18n-active_record', '>= 1.4.0'
+  spec.add_runtime_dependency 'i18n-active_record', '~> 1.4.0'
   spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
