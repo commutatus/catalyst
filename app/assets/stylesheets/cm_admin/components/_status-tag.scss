@@ -56,6 +56,7 @@
   @include transition-linear;
   cursor: pointer;
   user-select: none;
+  width: max-content;
   &:hover {
     background-color: $grey-lighter-clr;
     .filter-chip-remove {

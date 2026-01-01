@@ -17,7 +17,7 @@
             i.fa-regular.fa-trash-can
 
   .comment-input-card
-    = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post) do |f|
+    = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
       .input-wrapper
         - comment_model = @model.comments_tab&.dig(:mentions_model).to_s.tableize
         - src_url = "#{CmAdmin::Engine.mount_path}/#{comment_model}/mentions"
@@ -25,4 +25,4 @@
           lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
         = f.input :commentable_type, input_html: { value: @ar_object.class.name }, as: :hidden
         = f.input :commentable_id, input_html: { value: @ar_object.id }, as: :hidden
-      = f.button :submit, 'Add Comment', class: "btn-cta mt-3"
+      = f.button :submit, 'Add Comment', class: "btn-cta mt-3", data: { comment_target: "submit", action: "click->comment#resetChanges" }

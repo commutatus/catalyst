@@ -192,31 +192,12 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
-      $("#cm-drawer .select-2").select2({
-        theme: "bootstrap-5",
-        dropdownParent: "#cm-drawer",
-        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple")
-      });
-
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
       console.log("Error:", error);
     }
   });
-});
-
-// Select2 search input focus on open
-$(document).on("select2:open", function () {
-  // Find the search input inside the Select2 dropdown and focus it
-  setTimeout(() => {
-    const searchInput = document.querySelector(
-      ".select2-container--open .select2-search__field"
-    );
-    if (searchInput) {
-      searchInput.focus();
-    }
-  }, 100);
 });
 
 // Fix for Select2 in dynamically loaded modals
@@ -296,6 +277,8 @@ function handleDrawerFormSubmission(drawerForm) {
 }
 
 window.toastMessage = function (message, type = "success") {
+  if (!message) return;
+
   const toastClass =
     type === "error" ? "text-white bg-danger" : "text-white bg-success";
   const toastHtml = ` 
@@ -417,22 +400,10 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
-  initializeComponents(dropdownParent);
+  initializeComponents();
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"], [data-section="cm-bulk-action"]')
-    .find(".select-2")
-    .each(function () {
-      const modalParent = $(this).closest(".modal");
-      $(this).select2({
-        theme: "bootstrap-5",
-        dropdownParent: modalParent.length > 0 ? modalParent : $(this).parent(),
-        closeOnSelect: !$(this).prop("multiple")
-      });
-    });
-
   $(document).on(
     "click",
     'button[data-behaviour="custom_form_submit"]',
@@ -486,6 +457,49 @@ const updateSerialNumbers = (wrapper) => {
   });
 };
 
+$(document).on("submit", "[data-behaviour='change-password']", function (e) {
+  e.preventDefault();
+  const form = $(this);
+  const password = form.find("input[name='password']").val();
+  const password_confirmation = form
+    .find("input[name='password_confirmation']")
+    .val();
+  const current_password = form.find("input[name='current_password']").val();
+  $.ajaxSetup({
+    headers: {
+      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+    }
+  });
+  if (!password || !password_confirmation) {
+    $("[data-behaviour='change-password-error']")
+      .removeClass("hidden")
+      .html("Passwords are required");
+    return;
+  }
+  $.ajax({
+    url: "/update_password",
+    method: "POST",
+    data: {
+      current_password,
+      password,
+      password_confirmation
+    },
+    success: function (response) {
+      const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
+      modal.hide();
+      toastMessage(response?.message, "success");
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    },
+    error: function (error) {
+      $("[data-behaviour='change-password-error']")
+        .removeClass("hidden")
+        .html(error?.responseJSON?.message);
+    }
+  });
+});
+
 const intlTelInputInitialization = () => {
   const telInputs = document.querySelectorAll("[type=tel]");
   if (!telInputs.length) return;
@@ -495,12 +509,12 @@ const intlTelInputInitialization = () => {
     const formatAsYouType = $(input).data("format-as-you-type") || true;
     const formatOnDisplay = $(input).data("format-on-display") || true;
     const separateDialCode = $(input).data("separate-dial-code") || false;
-    const initialCountry =  $(input).data("initial-country") || "auto";
+    const initialCountry = $(input).data("initial-country") || "auto";
     const onlyCountries = $(input).data("only-countries") || [];
     const excludeCountries = $(input).data("exclude-countries") || [];
     // Store the original value if it exists (from database, includes country code)
     const originalValue = input.value;
-    
+
     const iti = intlTelInput(input, {
       dropdownContainer: document.body,
       formatAsYouType: [true, "true"].includes(formatAsYouType),
@@ -519,20 +533,20 @@ const intlTelInputInitialization = () => {
       onlyCountries: onlyCountries,
       excludeCountries: excludeCountries
     });
-    
+
     input.itiInstance = iti;
-    
+
     // If there was an original value with country code, set it and display national format
-    if (originalValue?.startsWith?.('+')) {
+    if (originalValue?.startsWith?.("+")) {
       iti.setNumber(originalValue);
     }
 
     const updateMaxLength = () => {
       input.setAttribute("maxlength", 15);
     };
-    
+
     input.addEventListener("countrychange", updateMaxLength);
-    
+
     updateMaxLength();
   });
 

@@ -16,6 +16,9 @@ class User < ApplicationRecord
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
 
+  validate :password_match, if: -> { password.present? }
+  validate :password_complexity, if: -> { password.present? }
+
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
 
   # Example scopes for table widget
@@ -27,7 +30,23 @@ class User < ApplicationRecord
   end
 
   def send_user_invite
-    User::InviteToPortalJob.perform_later(id)
+    update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
+    button_link = if ::CmAdmin.config.auth_method == :password
+                    "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
+                  else
+                    "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
+                  end
+    body = <<~HTML
+      <p>Hi,</p>
+      <p>Feature App has invited you to collaborate with them on their Portal. Use the button below to get started:</p>
+    HTML
+    CmAdmin.send_email(
+      to: email,
+      subject: 'Invitation to Feature App',
+      body:,
+      button_text: 'View Account',
+      button_link:
+    )
   end
 
   def remember_me
@@ -52,14 +71,29 @@ class User < ApplicationRecord
   protected
 
   def password_required?
-    return false if CmAdmin.config.auth_method == :otp
+    false
+  end
 
-    true
+  def password_match?
+    false
   end
 
   def assign_random_password
     generated_password = Devise.friendly_token.first(12)
     self.password = generated_password
     self.password_confirmation = generated_password
+  end
+
+  private
+
+  def password_match
+    errors.add(:base, 'Passwords do not match') unless password == password_confirmation
+  end
+
+  def password_complexity
+    errors.add(:password, "must contain at least one lowercase letter") unless password =~ /[a-z]/
+    errors.add(:password, "must contain at least one uppercase letter") unless password =~ /[A-Z]/
+    errors.add(:password, "must contain at least one digit") unless password =~ /\d/
+    errors.add(:password, "must contain at least one special character") unless password =~ /[^A-Za-z0-9]/
   end
 end

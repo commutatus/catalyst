@@ -21,7 +21,7 @@ module CmAdmin
       def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
         page_title ||= formatted_name.pluralize
-        @current_action.set_values(display_name, page_title, page_description, partial, view_type)
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
         yield
       end
 
@@ -304,11 +304,11 @@ module CmAdmin
           raise 'Only one column can be locked in a table.'
         end
 
-        if @available_fields[@current_action.name.to_sym].select(&:kanban_image).size.positive? && options[:kanban_image]
+        if @available_fields[@current_action.name.to_sym].select(&:card_image).size.positive? && options[:card_image]
           raise 'Only one column can be kanban image in a card view.'
         end
 
-        if @available_fields[@current_action.name.to_sym].select(&:kanban_footer).size >= 2 && options[:kanban_footer]
+        if @available_fields[@current_action.name.to_sym].select(&:card_footer).size >= 2 && options[:card_footer]
           raise 'Only two columns can be kanban footer in a card view.'
         end
 

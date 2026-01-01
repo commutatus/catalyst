@@ -153,7 +153,7 @@ module CmAdmin
           return unless link.present?
 
           link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
-          content_tag :a, href: link, target: '_blank' do
+          content_tag :a, href: link, target: '_blank', data: { turbo_frame: "_top" } do
             link_text&.html_safe.presence || link
           end
         when :link_to_phone
@@ -221,12 +221,12 @@ module CmAdmin
 
           link_to(associated_record.send(field_name),
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
-                  target: '_blank')
+                  target: '_blank', data: { turbo_frame: "_top" })
         end
       end
 
       def attachment_with_preview(attachment, field, custom_class = nil)
-        content_tag :a, href: attachment.url, target: '_blank' do
+        content_tag :a, href: attachment.url, target: '_blank', data: { turbo_frame: "_top" } do
           if attachment.content_type.include?('image')
             image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height,
                                                                                        width: field.width,
@@ -243,13 +243,13 @@ module CmAdmin
         return unless ar_object.send(field.field_name).attached?
 
         if has_one_image_attached?(ar_object, field)
-          content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank' do
+          content_tag :a, href: ar_object.send(field.field_name).url, target: '_blank', data: { turbo_frame: "_top" } do
             ar_object.send(field.field_name).filename.to_s
           end
         elsif has_many_image_attached?(ar_object, field)
           ar_object.send(field.field_name).map do |asset|
             content_tag(:div) do
-              content_tag :a, href: asset.url, target: '_blank' do
+              content_tag :a, href: asset.url, target: '_blank', data: { turbo_frame: "_top" } do
                 asset.filename.to_s
               end
             end
