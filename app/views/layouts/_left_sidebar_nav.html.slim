@@ -77,7 +77,7 @@
           .form-field-wrapper
             div.d-flex
               label class="field-label is_required required-label" for="currentPassword" Current Password
-              = link_to "Forgot Password?", reset_password_email_path(email: current_user.email), class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+              = link_to "Forgot Password?", new_user_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
             = password_field_tag :current_password, nil, class: 'form-control mb-3', id: 'currentPassword', placeholder: 'Enter Current Password'
             label class="field-label is_required required-label" for="newPassword" New Password
             = password_field_tag :password, nil, class: 'form-control mb-3', id: 'newPassword', placeholder: 'Enter the Password'

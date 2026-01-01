@@ -144,9 +144,10 @@ var getFilteredData = function (
   }
 
   const queryParams = jQuery.param(queryString);
-  const filterUrl = url + "?" + queryParams;
-  Turbo.visit(filterUrl, { frame: "index_records" });
-  window.history.pushState({}, "", filterUrl);
+  const filterUrl = url + "?" + queryParams;  
+  const isDashboard = $(".cm-dashboard-page").length > 0;
+  const frameName = isDashboard ? "dashboard_records" : "index_records";
+  Turbo.visit(filterUrl, { frame: frameName });
 };
 
 const isValueEmpty = function (value) {
@@ -320,7 +321,9 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
 
 // Remove all the applied filters and reload the page
 $(document).on("click", ".clear-btn", function (e) {
-  window.location.href = window.location.pathname + "?clear_filters=true";
+  e.preventDefault();
+  var newUrl = window.location.pathname + "?clear_filters=true";  
+  Turbo.visit(newUrl);
 });
 
 var unhideClearFilterBtn = function (filterValue) {
@@ -446,6 +449,7 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
 
 // Remove single applied filter.
 $(document).on("click", ".filter-chip-remove", function (e) {
+  e.preventDefault();
   var url = window.location.pathname;
   var filterType = $(this).parent().data("filter-type");
   var filterColumn = $(this).parent().data("db-column");
@@ -456,9 +460,8 @@ $(document).on("click", ".filter-chip-remove", function (e) {
     if (queryString["filters"][filterType] != undefined) {
       delete queryString["filters"][filterType][filterColumn];
       var queryParam = jQuery.param(queryString);
-      window.history.pushState("", "", url + "?" + queryParam);
-      window.location.reload();
-      checkSelectedIds();
+      var newUrl = url + "?" + queryParam;      
+      Turbo.visit(newUrl);
     }
   }
 });
