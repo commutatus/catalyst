@@ -4,7 +4,7 @@ function buildE164Number(iti, nationalNumber) {
   const countryData = iti.getSelectedCountryData();
   const dialCode = countryData.dialCode;
   // Remove all non-digit characters from national number
-  const cleanNational = nationalNumber.replace(/\D/g, '').replace(/^0+/, '');
+  const cleanNational = nationalNumber.replace(/\D/g, "").replace(/^0+/, "");
   return `+${dialCode}${cleanNational}`;
 }
 
@@ -14,19 +14,21 @@ export function validateForm(form) {
   phoneInputs.forEach((phoneInput) => {
     const iti = phoneInput.itiInstance;
     if (!iti) return;
-    
+
     const nationalNumber = phoneInput?.value?.trim?.();
-    
+
     // Get unformatted E.164 format (digits only with + prefix)
     // This removes all formatting like spaces, parentheses, dashes
     let unformattedNumber;
-    
+
     if (nationalNumber) {
       // Try to get E.164 format if utils available
       try {
         if (window.intlTelInputUtils) {
           // E.164 format: +[country code][number] with no spaces or formatting
-          unformattedNumber = iti.getNumber(window.intlTelInputUtils.numberFormat.E164);
+          unformattedNumber = iti.getNumber(
+            window.intlTelInputUtils.numberFormat.E164
+          );
         } else {
           // Manual fallback: get country data and build E.164 format
           unformattedNumber = buildE164Number(iti, nationalNumber);
@@ -36,25 +38,29 @@ export function validateForm(form) {
         unformattedNumber = buildE164Number(iti, nationalNumber);
       }
     } else {
-      unformattedNumber = '';
+      unformattedNumber = "";
     }
-    
-    const inputName = phoneInput.getAttribute('name') || phoneInput.getAttribute('data-original-name');
-    
+
+    const inputName =
+      phoneInput.getAttribute("name") ||
+      phoneInput.getAttribute("data-original-name");
+
     // Find or create hidden input to store the unformatted phone number
-    let hiddenInput = phoneInput.parentElement.querySelector(`input[name="${inputName}"][type="hidden"]`);
-    
+    let hiddenInput = phoneInput.parentElement.querySelector(
+      `input[name="${inputName}"][type="hidden"]`
+    );
+
     if (!hiddenInput) {
-      hiddenInput = document.createElement('input');
-      hiddenInput.type = 'hidden';
+      hiddenInput = document.createElement("input");
+      hiddenInput.type = "hidden";
       hiddenInput.name = inputName;
       phoneInput.parentElement.appendChild(hiddenInput);
-      
+
       // Remove name from visible input to prevent duplicate submission
-      phoneInput.removeAttribute('name');
-      phoneInput.setAttribute('data-original-name', inputName);
+      phoneInput.removeAttribute("name");
+      phoneInput.setAttribute("data-original-name", inputName);
     }
-    
+
     // Store unformatted E.164 number (e.g., +14155552671)
     hiddenInput.value = unformattedNumber;
   });
@@ -90,7 +96,10 @@ export function validateForm(form) {
       selected_value = selected_value.trim();
     }
     if (selected_value.length === 0) {
-      $(this).parent().find("select").addClass("is-invalid");
+      $(this)
+        .siblings(".ts-wrapper")
+        .find(".ts-control")
+        .addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
     }
@@ -220,6 +229,14 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   e.preventDefault();
   const form = $(this).closest("form");
+  if (hasUnsavedChanges) {
+    let confirmLeave = confirm(
+      "You have unsaved changes. Are you sure you want to discard them?"
+    );
+    if (!confirmLeave) {
+      return;
+    }
+  }
   form[0].reset();
   hasUnsavedChanges = false;
   window.history.back();
@@ -246,4 +263,18 @@ $(document).on("turbo:load", function () {
       }
     };
   }
+});
+
+document.addEventListener("turbo:before-visit", function (event) {
+  if (!hasUnsavedChanges) return;
+
+  const confirmLeave = confirm(
+    "You have unsaved changes. Are you sure you want to leave this page?"
+  );
+
+  if (!confirmLeave) {
+    event.preventDefault();
+  }
+
+  hasUnsavedChanges = false;
 });

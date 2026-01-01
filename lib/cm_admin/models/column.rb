@@ -10,7 +10,7 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :kanban_image, :kanban_footer, :no_wrap
+                    :card_image, :card_footer, :no_wrap
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -22,14 +22,14 @@ module CmAdmin
         # formatting header (either field_name or value present in header attribute)
         send("header=", format_header)
         if field_type == :image
-          self.height = if height.nil? && kanban_image
+          self.height = if height.nil? && card_image
                           185
-                        elsif height.nil? && !kanban_image
+                        elsif height.nil? && !card_image
                           50
                         end
-          self.width = if width.nil? && kanban_image
+          self.width = if width.nil? && card_image
                          222
-                       elsif width.nil? && !kanban_image
+                       elsif width.nil? && !card_image
                          50
                        end
         end
@@ -59,15 +59,15 @@ module CmAdmin
         self.viewable = true
         self.tag_class = {}
         self.field_type = :string
-        self.kanban_image = false
-        self.kanban_footer = false
+        self.card_image = false
+        self.card_footer = false
         self.add_to_filter = true
         self.no_wrap = false
       end
 
       def validate_kanban_columns
-        raise 'Only one column can be kanban image or kanban footer in a card view.' if kanban_image && kanban_footer
-        raise 'Only kanban image can only be field type image.' if kanban_image && field_type != :image
+        raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
+        raise 'Only card image can only be field type image.' if card_image && field_type != :image
       end
 
       class << self
