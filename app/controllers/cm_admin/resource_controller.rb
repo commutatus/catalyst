@@ -709,7 +709,7 @@ module CmAdmin
                  else
                    @model.ar_model
                  end
-      reflection = ar_model.reflect_on_all_associations.with_indifferent_access[nested_table_field.field_name.to_s]
+      reflection = ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
       table_name = reflection&.class_name&.constantize&.table_name
       association_name = reflection&.name
 
