@@ -80,20 +80,36 @@ module CmAdmin
       end
 
       def fetch_table_records(table_widget, table_model)
+        policy_scoped_records = apply_policy_scope(table_model)
         if table_widget.data_source_method.present?
-          fetch_records_from_method(table_widget, table_model)
+          fetch_records_from_method(table_widget, policy_scoped_records)
         else
-          fetch_records_with_scopes(table_widget, table_model)
+          fetch_records_with_scopes(table_widget, policy_scoped_records)
         end
       end
 
-      def fetch_records_from_method(table_widget, table_model)
+      def apply_policy_scope(table_model)
+        policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
+        if Object.const_defined?(policy_class_name)
+          policy_class_name.constantize.new(Current.user, table_model).resolve
+        else
+          Rails.logger.warn "No policy scope found for #{table_model.name}, using unscoped model"
+          table_model.all
+        end
+      rescue NameError => e
+        Rails.logger.warn "Policy scope error for #{table_model.name}: #{e.message}, using unscoped model"
+        table_model.all
+      end
+
+      def fetch_records_from_method(table_widget, scoped_records)
         method_name = table_widget.data_source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        if table_model.respond_to?(method_name)
-          table_model.send(method_name, filters: scoped_filters)
+        if scoped_records.respond_to?(method_name)
+          scoped_records.send(method_name, filters: scoped_filters)
+        elsif scoped_records.klass.respond_to?(method_name)
+          scoped_records.klass.send(method_name, scoped_records, filters: scoped_filters)
         else
-          table_model.none
+          scoped_records.none
         end
       end
 
@@ -115,11 +131,15 @@ module CmAdmin
         scoped_filters
       end
 
-      def fetch_records_with_scopes(table_widget, table_model)
-        table_records = table_model
+      def fetch_records_with_scopes(table_widget, policy_scoped_records)
+        table_records = policy_scoped_records
         if table_widget.default_scopes.present?
           table_widget.default_scopes.each do |scope_name|
-            table_records = table_records.send(scope_name) if table_model.respond_to?(scope_name)
+            if table_records.respond_to?(scope_name)
+              table_records = table_records.send(scope_name)
+            elsif table_records.klass.respond_to?(scope_name)
+              table_records = table_records.merge(table_records.klass.send(scope_name))
+            end
           end
         end
         apply_eager_loading(table_records, table_widget)

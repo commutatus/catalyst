@@ -32,6 +32,18 @@ module CmAdmin
         end
       end
 
+      def show_widgets(ar_object, widgets)
+        widgets.map do |widget|
+          next unless widget.display_if.call(ar_object)
+
+          content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
+            content_tag(:div, class: 'card-info') do
+              show_widget(ar_object, widget)
+            end
+          end
+        end.compact.join.html_safe
+      end
+
       def show_rows(ar_object, rows, col_size: nil)
         rows.map do |row|
           if row.widgets.present?
