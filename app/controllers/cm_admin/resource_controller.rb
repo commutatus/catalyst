@@ -318,7 +318,7 @@ module CmAdmin
           else
             begin
               response_object = @action.code_block.call(@response_object)
-              if response_object.is_a?(Hash)
+              if response_object.is_a?(Hash) || response_object.is_a?(Array)
                 format.json { render json: response_object }
               elsif response_object.errors.empty?
                 redirection_url = if @action.redirect_to.present?

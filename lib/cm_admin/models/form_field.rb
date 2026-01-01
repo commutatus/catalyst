@@ -6,7 +6,7 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-                    :placeholder, :display_if, :html_attrs, :target, :col_size, :ajax_url, :helper_text,
+                    :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
                     :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value
 
       VALID_INPUT_TYPES = %i[
