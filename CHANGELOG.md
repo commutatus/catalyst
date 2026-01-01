@@ -1,6 +1,16 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Implement hotwire turbo for index and filters (#1026)
+
+<!-- Categorize the changes made in this PR -->
+
+**Contributed by:** @Mahaveer1141
+**Merged:** 2026-01-01
+
+---
+
+
 ### ci: docusaurus deploy (#1097)
 
 <!-- Categorize the changes made in this PR -->
