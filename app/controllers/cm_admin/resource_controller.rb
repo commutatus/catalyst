@@ -709,7 +709,7 @@ module CmAdmin
                  else
                    @model.ar_model
                  end
-      reflection = ar_model.reflect_on_all_associations.with_indifferent_access[nested_table_field.field_name.to_s]
+      reflection = ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
       table_name = reflection&.class_name&.constantize&.table_name
       association_name = reflection&.name
 
@@ -843,7 +843,6 @@ module CmAdmin
 
     def handle_filter_redirect
       redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
-      nil # Return nil to indicate redirect happened
     end
 
     def fetch_records_for_show_or_associated_action
@@ -891,9 +890,11 @@ module CmAdmin
     end
 
     def authorize_with_policy(resource = nil)
-      return unless defined?("CmAdmin::#{controller_name.classify}Policy".constantize)
+      policy_class_name = "CmAdmin::#{controller_name.classify}Policy"
+      policy_class = policy_class_name.safe_constantize
+      return unless policy_class
 
-      authorize(resource || @model.ar_model, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize)
+      authorize(resource || @model.ar_model, policy_class: policy_class)
     end
 
     def filter_definitions
