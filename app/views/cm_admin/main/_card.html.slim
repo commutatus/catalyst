@@ -1,58 +1,63 @@
-// Card view right now is application specific, so card partial will be overwritten in the application
+= turbo_frame_tag 'index_records'
+  p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
 
-.table-top
-  p.table-top__total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
-  .table-top__column-action
-    .btn-group[role="group" aria-label="Basic example"]
-      a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}"
-        i.fa.fa-table
-      a.btn.btn-ghost href="#{cm_admin.send("cm_index_#{@model.name.underscore}_path")}?page=#{params[:page] || 1}&view_type=card"
-        i.fa.fa-table-cells
+  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+  - if bulk_actions.present?
+    .bulk-action-bar.hidden data-section="cm-bulk-action"
+      - bulk_actions.each do |action|
+        = custom_action_items(action, 'index')
 
-- bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
-- if bulk_actions.present?
-  .bulk-action-bar.hidden data-section="cm-bulk-action"
-    - bulk_actions.each do |action|
-      = custom_action_items(action, 'index')
-.card-list-container
-  .card-grid
-    - @ar_object.data.each_slice(3) do |chunk|
-      - chunk.each do |ar_object|
-        .col
-          .item-card
-            .card-menu
-              .row-action-cell
-                == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
-            img.card-img-top[src="https://images.unsplash.com/photo-1658211312038-4293c7bdd37e?auto=format&fit=crop&q=80&w=3280&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="..."]
-            .card-body
-              - @model.available_fields[:index].each_with_index do |column, index|
+  .card-list-container
+    .card-grid
+      - @ar_object.data.each_slice(3) do |chunk|
+        - chunk.each do |ar_object|
+          .col
+            .item-card.kanban-item
+              .card-menu
+                .row-action-cell
+                  == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
+
+              - image_column = nil
+              - body_columns = []
+              - footer_columns = []
+              - @selected_columns.each do |column|
                 - if column.display_if.call(Current.user) && column.viewable
-                  - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                    h6.card-title
-                      | Coffee table
-                    .card-subtitle
-                      p.item-id
-                        | TB-6910 
-                        span 
-                          | Table
-                      p.m-0
-                        | Nadim
+                  - if column.card_image
+                    - image_column = column
+                  - elsif column.card_footer
+                    - footer_columns << column
                   - else
-                    p.card-text
-                      = show_field_value(ar_object, column)
-                      - if column.field_type == :drawer
-                        = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-            .card-footer 
-              p.item-price
-                | L.E 100,000
-              .item-status  
-                span.status-tag.danger
-                  | Out of stock
-                span.status-tag.active.ms-1
-                  | Active
-                
-  .pagination-bar
-    p.count-text.m-0 Showing #{@ar_object.pagy.from} to #{@ar_object.pagy.to} out of #{@ar_object.pagy.count}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
+                    - body_columns << column
 
-= export_modal(@model)
+              - if image_column
+                = show_field_value(ar_object, image_column)
+              .card-body.kanban-card
+                - body_columns.each_with_index do |column, index|
+                  - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
+                    h6.card-title
+                      - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                      = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
+                  - else
+                    .card-subtitle
+                      = show_field_value(ar_object, column)
+              - if footer_columns.present?
+                .card-footer
+                  - footer_columns.each do |column|
+                    .card-footer-text
+                      = show_field_value(ar_object, column)
+
+            - custom_action_with_modals = @model.available_actions.select{ |act| act if act.display_type == :modal && act.action_type == :custom }
+            - custom_action_with_modals.each do |custom_action|
+              = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }
+  .pagination-bar
+    .pagination-content
+      .dropdown.show
+        button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
+          = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
+          i.fa-solid.fa-angle-down
+        .dropdown-menu[aria-labelledby="dropdownMenuLink"]
+          - [10, 20, 50, 100].each do |per_page|
+            a.dropdown-item href="#" data-behaviour="cm-per-page" data-ar-model-name="#{@model.name}" data-route-name="#{@model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
+              = per_page
+      p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
+    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }

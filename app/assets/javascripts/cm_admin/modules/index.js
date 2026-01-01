@@ -1,6 +1,5 @@
 import "cm_admin/modules/scaffolds";
 import "cm_admin/modules/shared_scaffolds";
-import "cm_admin/modules/kanban";
 import "cm_admin/modules/bulk_actions";
 import "cm_admin/modules/cocoon";
 import "cm_admin/modules/exports";

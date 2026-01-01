@@ -546,18 +546,23 @@ document.addEventListener("turbo:load", () => {
 });
 
 document.addEventListener("turbo:load", () => {
-  $(document).on("click", "[data-behaviour='kanban-view']", function () {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("view_type");
-    url.searchParams.delete("page");
-    url.searchParams.set("view_type", "kanban");
-    Turbo.visit(url.toString());
-  });
+  $(document).on(
+    "click",
+    "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+    function () {
+      const url = new URL(window.location.href);
+      const view_type = $(this).data("behaviour").split("-")[0];
+      url.searchParams.delete("view_type");
+      if (view_type === "kanban") url.searchParams.delete("page");
+      url.searchParams.set("view_type", view_type);
+      window.location.replace(url.toString());
+    }
+  );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
-    Turbo.visit(url.toString());
+    window.location.replace(url.toString());
   });
 });
 

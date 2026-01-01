@@ -5,6 +5,10 @@
   @extend .alert-dismissible, .d-flex, .align-items-center;
 }
 
+.table-index-alert {
+  margin-bottom: 0px;
+}
+
 //Old alert styles
 .flag-alert {
   max-width: 752px;

@@ -2,9 +2,6 @@
   padding: 16px 24px;
   background-color: transparent;
   z-index: 1;
-  @media screen and (max-width: 991px) {
-    width: 100%;
-  }
   &__inner {
     @include flex(row, flex-start, center, wrap);
     gap: 8px;
@@ -33,7 +30,7 @@
       position: relative;
       @include font($size: $t4-text, $color: $ink-lighter-clr, $weight: 600);
       line-height: 22px;
-      margin-left: 32px;
+      margin-left: 16px;
       cursor: pointer;
       @media screen and (max-width: 991px) {
         margin-right: 24px;
