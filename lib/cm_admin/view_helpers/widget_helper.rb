@@ -97,6 +97,24 @@ module CmAdmin
         end
       end
 
+      def scope_filters_to_dashboard(all_filters)
+        return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
+
+        dashboard_filters = @current_action.filters || []
+        return {} if dashboard_filters.empty?
+
+        valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
+        scoped_filters = {}
+        %i[multi_select single_select date range].each do |filter_type|
+          next unless all_filters[filter_type].present?
+
+          scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
+          scoped_filters[filter_type] = scoped if scoped.present?
+        end
+        scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
+        scoped_filters
+      end
+
       def fetch_records_with_scopes(table_widget, table_model)
         table_records = table_model
         if table_widget.default_scopes.present?
@@ -165,34 +183,6 @@ module CmAdmin
         total_pages = (total_count.to_f / per_page).ceil
         page = 1 if page > total_pages && total_pages.positive?
         page
-      end
-
-      def scope_filters_to_dashboard(all_filters)
-        return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
-
-        dashboard_filters = @current_action.filters || []
-        return {} if dashboard_filters.empty?
-
-        # Handle different types of filter inputs
-        all_filters = case all_filters
-                      when ActionController::Parameters
-                        all_filters.to_unsafe_h
-                      when Hash
-                        all_filters
-                      else
-                        all_filters
-                      end
-
-        valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-        scoped_filters = {}
-        %i[multi_select single_select date range].each do |filter_type|
-          next unless all_filters[filter_type].present?
-
-          scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[filter_type] = scoped if scoped.present?
-        end
-        scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
-        scoped_filters
       end
 
       def apply_universal_chart_defaults(chart_type, chart_attrs)

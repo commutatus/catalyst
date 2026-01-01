@@ -148,6 +148,7 @@ var getFilteredData = function (
   const isDashboard = $(".cm-dashboard-page").length > 0;
   const frameName = isDashboard ? "dashboard_records" : "index_records";
   Turbo.visit(filterUrl, { frame: frameName });
+  window.history.pushState({}, "", filterUrl);
 };
 
 const isValueEmpty = function (value) {
@@ -324,6 +325,7 @@ $(document).on("click", ".clear-btn", function (e) {
   e.preventDefault();
   var newUrl = window.location.pathname + "?clear_filters=true";  
   Turbo.visit(newUrl);
+  window.history.pushState({}, "", newUrl);
 });
 
 var unhideClearFilterBtn = function (filterValue) {
@@ -462,6 +464,7 @@ $(document).on("click", ".filter-chip-remove", function (e) {
       var queryParam = jQuery.param(queryString);
       var newUrl = url + "?" + queryParam;      
       Turbo.visit(newUrl);
+      window.history.pushState({}, "", newUrl);
     }
   }
 });
