@@ -55,7 +55,11 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1));
+        background: linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.3),
+          rgba(0, 0, 0, 0.1)
+        );
       }
 
       @media screen and (max-width: 768px) {
@@ -251,6 +255,9 @@
           width: 195px;
         }
       }
+      .forgot-password-btn {
+        margin-left: auto;
+      }
     }
     .page-options {
       padding: 8px 0;
@@ -268,6 +275,8 @@
       }
     }
     .auth-option {
+      padding: 6px 0;
+      box-shadow: inset 0px -1px 0px rgba(148, 151, 155, 0.15);
       .auth-link {
         background: none;
         border: none;

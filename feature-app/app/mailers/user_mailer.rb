@@ -1,5 +1,4 @@
 class UserMailer < ApplicationMailer
-
   def default_from_email
     self.class.default[:from]
   end

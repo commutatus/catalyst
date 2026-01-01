@@ -9,6 +9,7 @@ html
     = stylesheet_link_tag "cm_admin/cm_session", "data-turbo-track": "reload"
     = javascript_importmap_tags
     = javascript_import_module_tag "cm_admin/application"
+    script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
   body

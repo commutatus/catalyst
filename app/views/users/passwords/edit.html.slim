@@ -1,0 +1,41 @@
+- is_password_based = CmAdmin.config.auth_method == :password
+
+.cm-admin.auth-wrapper
+  .auth-card
+    .auth-card__header
+      - if Rails.configuration.x.project_settings.logo_url
+        = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
+      h1.heading
+        | Set Password
+        h5.sub-heading
+          | Create a password for 
+          strong
+            | #{@email}
+    .custom-auth-alert role="alert"
+      div.me-2
+        i class="fa fa-circle-info"
+      div
+        p.alert-heading 
+          strong
+            | Password Requirements
+        p To keep your account secure, your password must meet the following minimum requirements:
+        ul
+          li At least 8 characters long
+          li Must include at least three of the following:
+          ul
+            li An uppercase letter (A–Z)
+            li A lowercase letter (a–z)
+            li A number (0–9)
+            li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
+    = render '/layouts/shared/error_messages'
+    .auth-card__form-body
+      = form_tag(user_password_path, method: :put, data: { turbo: false }) do
+        = hidden_field_tag :reset_password_token, @resource.reset_password_token
+        .field
+          .form-field-wrapper
+            label Password
+            = password_field_tag :password, nil, class: 'form-control mb-3', placeholder: 'Enter the Password'
+            label Confirm Password
+            = password_field_tag :password_confirmation, nil, class: 'form-control', placeholder: 'Confirm the Password'
+        .form-actions
+          = submit_tag "Set Password", class: 'btn-cta auth-btn-cta'
