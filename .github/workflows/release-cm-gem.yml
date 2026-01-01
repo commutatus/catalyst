@@ -43,7 +43,7 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-          ruby-version: ruby
+          ruby-version: 3.4
 
       - name: Install the gem-release
         run: gem install gem-release
@@ -90,17 +90,11 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ruby
+          ruby-version: 3.4
           bundler-cache: true
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
-
-      - name: Update Rubygems
-        run: |
-          gem install rubygems-update
-          update_rubygems
-          gem update --system
 
       - name: Build gem
         run: |
