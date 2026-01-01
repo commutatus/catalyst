@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v5.7.8 (2026-01-01)
+
+
 ### feat: add unsaved changes confirmation for comment form (#1094)
 
 
@@ -39,7 +42,6 @@
 **Merged:** 2025-12-24
 
 ---
-
 
 ## v5.7.6 (2025-12-23)
 
