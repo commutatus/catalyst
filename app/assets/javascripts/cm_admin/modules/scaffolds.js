@@ -1,5 +1,5 @@
 import jQuery from "jquery";
-window.jQuery = jQuery; // <- "select2" will check this
+window.jQuery = jQuery;
 window.$ = jQuery;
 
 // This is a hack to fix 'process is not defined'
@@ -17,11 +17,8 @@ import "@popperjs/core";
 import "flatpickr";
 import "lexxy";
 import "@rails/actiontext";
-import Select2 from "select2";
 import LocalTime from "local-time";
-Select2();
 
-// import '@nathanvda/cocoon'
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
@@ -73,16 +70,20 @@ document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range"
   });
-  $(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple")
-    });
+  document.querySelectorAll(".tom-select").forEach((selectElement) => {
+    window.cmSelect(selectElement);
   });
 
   LocalTime.start();
 
-  setup_select_2_ajax();
+  document
+    .querySelectorAll(".tom-select-fetch:not([data-controller])")
+    .forEach(function (element) {
+      if (!element.tomselect) {
+        // If Stimulus controller is not attached, initialize with basic fetch config
+        window.cmSelect(element, { url: element.dataset.fetchUrl });
+      }
+    });
 
   const bsToast = $('[data-behaviour="toast"]')[0];
   if (bsToast) {
@@ -488,25 +489,6 @@ $(document).on("input", '[data-behaviour="permission-search"]', function () {
 });
 
 window.addEventListener("popstate", (e) => window.location.reload());
-
-function setup_select_2_ajax() {
-  $(".select-2-ajax").each(function (index, element) {
-    $(element).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(element).prop("multiple"),
-      ajax: {
-        url: $(element)[0]["dataset"].ajaxUrl,
-        dataType: "json",
-        processResults: (data, params) => {
-          return {
-            results: data.results
-          };
-        }
-      },
-      minimumInputLength: 0
-    });
-  });
-}
 
 // sidebar_toggle
 document.addEventListener("turbo:load", function () {

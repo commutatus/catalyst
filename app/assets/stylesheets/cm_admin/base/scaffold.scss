@@ -85,22 +85,9 @@ a {
 .input-wrapper {
   margin-bottom: 24px;
   input,
-  select,
-  .select2 {
-    width: 320px;
-  }
+  select
   textarea {
     width: 480px;
-  }
-}
-
-// TODO: Check and remove the input-wrapper styles later
-.input-wrapper.disabled {
-  input:disabled {
-    background-color: $grey-lightest-clr;
-  }
-  label {
-    color: $ink-lightest-clr;
   }
 }
 
@@ -124,21 +111,6 @@ a {
   top: 0;
   opacity: 0;
   z-index: -1;
-}
-
-//select 2 styles
-.select2-container--bootstrap-5 .select2-selection--single {
-  padding: 6px 30px 6px 12px !important;
-  background-position: right 12px center !important;
-  font-size: 14px !important;
-}
-
-.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option {
-  font-size: $t4-text !important;
-}
-
-.select2-selection__choice__display {
-  font-size: $t4-text !important;
 }
 
 .cm-toast-container {

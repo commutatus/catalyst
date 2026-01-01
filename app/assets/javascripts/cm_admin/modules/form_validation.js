@@ -96,7 +96,10 @@ export function validateForm(form) {
       selected_value = selected_value.trim();
     }
     if (selected_value.length === 0) {
-      $(this).parent().find("select").addClass("is-invalid");
+      $(this)
+        .siblings(".ts-wrapper")
+        .find(".ts-control")
+        .addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
     }
