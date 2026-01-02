@@ -140,7 +140,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");   
-    var hasLexxyEditor = $('lexxy-editor').length > 0;
+    const hasLexxyEditor = $('lexxy-editor').length > 0;
     if (hasLexxyEditor) {
       $("lexxy-editor").each(function() {
         var editor = $(this);
