@@ -149,13 +149,11 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");   
-    var hasLexxyEditor = $('lexxy-editor').length > 0;
+    const hasLexxyEditor = $('lexxy-editor').length > 0;
     if (hasLexxyEditor) {
       $("lexxy-editor").each(function() {
-        var editor = $(this);
-        var content = editor.val();
-        console.log('content', content);
-        var name = editor.attr('name');
+        const content = $(this).val();
+        const name = $(this).attr('name');
         form.append(`<input type="hidden" name="${name}" value="${content}" />`);
       });
     }
