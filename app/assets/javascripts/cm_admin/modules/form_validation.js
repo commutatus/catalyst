@@ -266,15 +266,17 @@ $(document).on("turbo:load", function () {
 });
 
 document.addEventListener("turbo:before-visit", function (event) {
-  if (!hasUnsavedChanges) return;
+  if ($(document).find(".form-page").length > 0) {
+    if (!hasUnsavedChanges) return;
 
-  const confirmLeave = confirm(
-    "You have unsaved changes. Are you sure you want to leave this page?"
-  );
+    const confirmLeave = confirm(
+      "You have unsaved changes. Are you sure you want to leave this page?"
+    );
 
-  if (!confirmLeave) {
-    event.preventDefault();
+    if (!confirmLeave) {
+      event.preventDefault();
+    }
+
+    hasUnsavedChanges = false;
   }
-
-  hasUnsavedChanges = false;
 });

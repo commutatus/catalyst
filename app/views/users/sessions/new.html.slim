@@ -18,7 +18,8 @@
             .d-flex
               = f.label :email, 'Email'
               - if is_password_based
-                = link_to 'Forgot Password?', reset_password_email_path(email: @email), class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: @email) : '#'
+                = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
             = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }, label: false
           .form-actions
             = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
