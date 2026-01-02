@@ -234,8 +234,12 @@ module CmAdmin
         return unless @current_action.instance_of?(CmAdmin::Models::Action)
 
         @available_fields[@current_action.name.to_sym] ||= []
-        if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
-          raise 'Only one column can be locked in a table.'
+        # Filter only Column objects before checking attributes to avoid errors with Section objects
+        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
+        if @current_action.name == 'index'
+          raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
+          raise 'Only one column can be kanban image in a card view.' if existing_columns.select(&:kanban_image).size.positive? && options[:kanban_image]
+          raise 'Only two columns can be kanban footer in a card view.' if existing_columns.select(&:kanban_footer).size >= 2 && options[:kanban_footer]
         end
 
         if @available_fields[@current_action.name.to_sym].select(&:kanban_image).size.positive? && options[:kanban_image]
