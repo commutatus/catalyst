@@ -148,10 +148,10 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   let submit = validateForm(form);
 
   if (submit.length === 0) {
-    const commitAction = $(this).data("commit-action");   
+    const commitAction = $(this).data("commit-action");
     const hasLexxyEditor = $('lexxy-editor').length > 0;
     if (hasLexxyEditor) {
-      $("lexxy-editor").each(function() {
+      $("lexxy-editor").each(function () {
         const content = $(this).val();
         const name = $(this).attr('name');
         form.append(`<input type="hidden" name="${name}" value="${content}" />`);
