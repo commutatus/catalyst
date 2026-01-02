@@ -17,6 +17,8 @@ This module provides a wrapper around TomSelect for creating dynamic select drop
 1. Pass element to `window.cmSelect`, like `window.cmSelect(document.querySelector("#my-select"), ...);`
 2. Pass a selector to `window.cmSelect`, like `window.cmSelect("#my-select", ...);`
 3. It works on a single select element at a time.
+4. Default search parameters is `search`
+5. To set the value of the select manually from JavaScript, use `element.tomselect.setValue(value)`
 
 ```javascript
 window.cmSelect(document.querySelector("#my-select"));
@@ -26,8 +28,6 @@ window.cmSelect("#my-select");
 ## Fetch Configuration
 
 ### Basic Fetch Setup
-
-- Default search parameters is `search`
 
 ```javascript
 window.cmSelect(element, {

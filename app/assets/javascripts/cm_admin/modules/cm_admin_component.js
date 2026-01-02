@@ -12,7 +12,8 @@ window.cmSelect = function (element, options = {}) {
   if (element.multiple) {
     settings.plugins.push("remove_button");
   } else {
-    settings.allowEmptyOption = true;
+    settings.allowEmptyOption = false;
+    settings.placeholder = element.dataset.tomSelectPlaceholder;
     settings.plugins.push("clear_button");
   }
 
