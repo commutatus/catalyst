@@ -56,18 +56,6 @@ module CmAdmin
       
       base_query.joins(:cm_role).group('cm_roles.name').count
     end
-    
-    def recent_users_table_data(scoped_ar_object, scoped_filters = {})
-      base_query = scoped_ar_object
-      
-      # Apply additional scopes
-      base_query = base_query.where('created_at > ?', 30.days.ago)
-      
-      # Apply filters
-      # ... filter logic ...
-      
-      base_query.order(created_at: :desc).limit(10)
-    end
   end
 end
 ```
