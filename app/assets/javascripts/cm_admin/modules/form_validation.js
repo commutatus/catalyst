@@ -149,11 +149,17 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 
   if (submit.length === 0) {
     const commitAction = $(this).data("commit-action");
-    if (commitAction === "save_and_continue") {
+    const hasLexxyEditor = $('lexxy-editor').length > 0;
+    if (hasLexxyEditor) {
+      $("lexxy-editor").each(function () {
+        const content = $(this).val();
+        const name = $(this).attr('name');
+        form.append(`<input type="hidden" name="${name}" value="${content}" />`);
+      });
+    }
+    if (commitAction === 'save_and_continue') {
       e.preventDefault();
-      $('[data-behaviour="form_submit_spinner"]').removeClass(
-        "visually-hidden"
-      );
+      $('[data-behaviour="form_submit_spinner"]').removeClass("visually-hidden");
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
       $(".dropdown-toggle-split").addClass("visually-hidden");
 
