@@ -2,6 +2,10 @@
 
 This module provides a wrapper around TomSelect for creating dynamic select dropdowns with Fetch support.
 
+:::warning Important
+**With cmSelect, `ajax_url` is changed to `options_url`**
+:::
+
 ## Overview
 
 `window.cmSelect` is a global function that initializes TomSelect on a given element with optional fetch configuration for fetching options dynamically.
@@ -22,6 +26,8 @@ window.cmSelect("#my-select");
 ## Fetch Configuration
 
 ### Basic Fetch Setup
+
+- Default search parameters is `search`
 
 ```javascript
 window.cmSelect(element, {
