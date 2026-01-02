@@ -5,7 +5,13 @@ module CmAdmin
 
       def render_chart(ar_object, field_name, title, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart") do
-          data_source = evaluate_data_source(ar_object, field_name)
+          if dashboard_helper_available?(field_name)
+            scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+            scoped_ar_object = apply_permission_scope(ar_object)
+            data_source = send(field_name.to_sym, scoped_ar_object, scoped_filters)
+          else
+            data_source = evaluate_data_source(ar_object, field_name)
+          end
           concat(content_tag(:h5, title, class: "chart-heading"))
           if data_source.is_a?(String)
             concat(content_tag(:div, data_source, class: "alert alert-warning"))
@@ -24,7 +30,13 @@ module CmAdmin
       end
 
       def render_metric(ar_object, field_name, title, description)
-        value = evaluate_data_source(ar_object, field_name)
+        scoped_ar_object = apply_permission_scope(ar_object)
+        if dashboard_helper_available?(field_name)
+          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+          value = send(field_name.to_sym, scoped_ar_object, scoped_filters)
+        else
+          value = evaluate_data_source(scoped_ar_object, field_name)
+        end
         content_tag(:div, class: "stats-card") do
           concat(content_tag(:h2, value.to_s, class: "stats-count"))
           concat(content_tag(:h6, title, class: "stats-heading")) if title.present?
@@ -242,6 +254,8 @@ module CmAdmin
           model_class = source.klass
           if model_class.respond_to?(field_name)
             model_class.send(field_name, source)
+          elsif respond_to?(field_name)
+            send(field_name, source)
           else
             "Method #{field_name} not found on #{model_class}"
           end
@@ -255,6 +269,31 @@ module CmAdmin
       rescue StandardError => e
         Rails.logger.error "Error evaluating dashboard data source: #{e.message}"
         "Error: #{e.message}"
+      end
+
+      def dashboard_helper_available?(helper_method)
+        return false if helper_method.blank?
+
+        if defined?(CmAdmin::ViewHelpers::DashboardHelper) && 
+           CmAdmin::ViewHelpers::DashboardHelper.method_defined?(helper_method.to_sym)
+          return true
+        end        
+        respond_to?(helper_method.to_sym)
+      end
+
+      def apply_permission_scope(ar_object)
+        model_class = ar_object.name.constantize
+        dashboard_scope_name = get_dashboard_permission_scope(model_class)
+        ar_object.send(dashboard_scope_name)
+      end
+
+      def get_dashboard_permission_scope(model_class)
+        return nil unless defined?(@current_action) && @current_action.present?
+        
+        Current.user&.cm_role&.cm_permissions&.find_by(
+          action_name: @current_action.name,
+          ar_model_name: model_class.name
+        )&.scope_name
       end
     end
   end
