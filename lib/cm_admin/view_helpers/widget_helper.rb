@@ -5,12 +5,12 @@ module CmAdmin
 
       def render_chart(ar_object, field_name, title, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart") do
+          scoped_ar_object = apply_permission_scope(ar_object)
           if dashboard_helper_available?(field_name)
             scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-            scoped_ar_object = apply_permission_scope(ar_object)
             data_source = send(field_name.to_sym, scoped_ar_object, scoped_filters)
           else
-            data_source = evaluate_data_source(ar_object, field_name)
+            data_source = evaluate_data_source(scoped_ar_object, field_name)
           end
           concat(content_tag(:h5, title, class: "chart-heading"))
           if data_source.is_a?(String)
