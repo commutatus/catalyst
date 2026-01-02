@@ -145,7 +145,6 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $("lexxy-editor").each(function() {
         var editor = $(this);
         var content = editor.val();
-        console.log('content', content);
         var name = editor.attr('name');
         form.append(`<input type="hidden" name="${name}" value="${content}" />`);
       });
