@@ -72,7 +72,8 @@ module CmAdmin
                           else
                             request.path
                           end
-          redirect_to redirect_path and return
+          redirect_to redirect_path
+          return
         end
       end
       records = @model.ar_model
