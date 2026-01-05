@@ -44,15 +44,20 @@ module CmAdmin
         end
       end
 
-      def render_table(_ar_object, table_widget)
-        table_model = table_widget.associated_model_name.constantize
+      def render_table(ar_object, table_widget)
+        table_model = if table_widget.associated_model_name.present?
+                        table_widget.associated_model_name.constantize
+                      else
+                        ar_object.name.constantize
+                      end
         table_records = fetch_table_records(table_widget, table_model)
         table_records = apply_table_sorting(table_records, table_widget, table_model)
         pagy, paginated_records = paginate_table_records(table_records, table_widget)
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
+          table_model: table_model,
           records: paginated_records,
-          pagy:
+          pagy: pagy
         }
       end
 
@@ -106,11 +111,11 @@ module CmAdmin
           policy_class_name.constantize.new(Current.user, table_model).resolve
         else
           Rails.logger.warn "No policy scope found for #{table_model.name}, using unscoped model"
-          table_model.all
+          table_model
         end
       rescue NameError => e
         Rails.logger.warn "Policy scope error for #{table_model.name}: #{e.message}, using unscoped model"
-        table_model.all
+        table_model
       end
 
       def fetch_records_from_method(table_widget, scoped_records)
@@ -290,10 +295,8 @@ module CmAdmin
       def get_dashboard_permission_scope(model_class)
         return nil unless defined?(@current_action) && @current_action.present?
         
-        Current.user&.cm_role&.cm_permissions&.find_by(
-          action_name: @current_action.name,
-          ar_model_name: model_class.name
-        )&.scope_name
+        permission = find_permission_by(model_class, @current_action)
+        permission&.scope_name
       end
     end
   end

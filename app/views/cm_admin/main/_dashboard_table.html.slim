@@ -1,10 +1,9 @@
-- model_class = table.associated_model_name.constantize
-- cm_model = CmAdmin::Model.find_by(name: model_class.name)
+- cm_model = CmAdmin::Model.find_by(name: table_model.name)
 
 .table-top
-  .section-heading.mb-0 = table.table_name
+  .section-heading.mb-0 = cm_model.name
   .table-top__column-action
-    - if defined?(has_valid_policy) && has_valid_policy(model_class, :export)
+    - if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
       button.btn.btn-dark.column-btn data-bs-target="#exportModal#{table.table_id}" data-bs-toggle="modal"
         i.fa-solid.fa-file-export.me-1
         | Export
@@ -42,7 +41,7 @@
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: pagy }
 
 / Export Modal
-- if defined?(has_valid_policy) && has_valid_policy(model_class, :export)
+- if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
   .modal.fade id="exportModal#{table.table_id}" tabindex="-1" aria-labelledby="exportModalLabel#{table.table_id}" aria-hidden="true" data-behaviour="export-modal"
     .modal-dialog.modal-dialog-centered
       .modal-content.export-modal-content data-behaviour="export-modal-content"
@@ -58,7 +57,7 @@
               .column.export-select-container
                 = check_box_tag('select_all', '1', false, class: 'form-check-input', data: { behaviour: 'export-select-all' })
                 | All
-              = hidden_field_tag 'class_name', model_class.name
+              = hidden_field_tag 'class_name', table_model.name
               - if params[:filters].present?
                 = hidden_field_tag 'filters', params[:filters].to_json
               = hidden_field_tag 'url', request.url
