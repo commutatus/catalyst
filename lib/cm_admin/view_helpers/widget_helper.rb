@@ -38,12 +38,8 @@ module CmAdmin
       end
 
       def render_table(ar_object, table_widget)
-        table_model = if table_widget.associated_model_name.present?
-                        table_widget.associated_model_name.constantize
-                      else
-                        ar_object.name.constantize
-                      end
-        table_records = fetch_table_records(table_widget, table_model)
+        table_records = fetch_table_records(table_widget, ar_object)
+        table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
         table_records = apply_table_sorting(table_records, table_widget, table_model)
         pagy, paginated_records = paginate_table_records(table_records, table_widget)
         render partial: "cm_admin/main/dashboard_table", locals: {
@@ -52,6 +48,19 @@ module CmAdmin
           records: paginated_records,
           pagy: pagy
         }
+      end
+
+      def fetch_table_records(table_widget, ar_object)
+        table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
+        policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
+        policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
+        method_name = table_widget.source_method
+        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+        policy_scoped_records.klass.send(
+          method_name,
+          scope_ar_model: policy_scoped_records,
+          filters: scoped_filters
+        )
       end
 
       private
