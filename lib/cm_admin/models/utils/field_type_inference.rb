@@ -15,15 +15,9 @@ module CmAdmin
           
           # Numeric types - Decimal
           [:decimal, :numeric, :float, :real, :double, :money] => :decimal,
-          
-          # String types
-          [:string, :varchar, :char, :tinytext, :uuid] => :string,
-          
+                    
           # Text types
           [:text, :longtext, :mediumtext, :json, :jsonb] => :text,
-          
-          # Binary types
-          [:binary, :blob, :longblob, :mediumblob, :tinyblob] => :string
         }.freeze
 
         class << self
