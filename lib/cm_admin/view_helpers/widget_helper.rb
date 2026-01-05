@@ -44,9 +44,9 @@ module CmAdmin
         pagy, paginated_records = paginate_table_records(sorted_records, table_widget)
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
-          table_model: table_model,
           records: paginated_records,
-          pagy: pagy
+          table_model:,
+          pagy:
         }
       end
 
@@ -233,6 +233,7 @@ module CmAdmin
         config[:options][:series][:label][:formatter] = formatter if formatter
         config
       end
+
       def apply_permission_scope(ar_object)
         model_class = ar_object.name.constantize
         dashboard_scope_name = get_dashboard_permission_scope(model_class)
@@ -241,7 +242,7 @@ module CmAdmin
 
       def get_dashboard_permission_scope(model_class)
         return nil unless defined?(@current_action) && @current_action.present?
-        
+
         permission = find_permission_by(model_class, @current_action)
         permission&.scope_name
       end
