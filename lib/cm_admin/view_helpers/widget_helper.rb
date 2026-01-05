@@ -50,7 +50,7 @@ module CmAdmin
         }
       end
 
-      def fetch_table_records(table_widget, ar_object, table_model)
+      def fetch_table_records(table_widget, ar_object)
         table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
         policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
@@ -96,18 +96,6 @@ module CmAdmin
         else
           content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning")
         end
-      end
-
-      def fetch_table_records(table_widget, table_model)
-        policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
-        policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
-        method_name = table_widget.source_method
-        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        policy_scoped_records.klass.send(
-          method_name,
-          scope_ar_model: policy_scoped_records,
-          filters: scoped_filters
-        )
       end
 
       def scope_filters_to_dashboard(all_filters)
