@@ -7,7 +7,7 @@ module CmAdmin
         content_tag(:div, class: "cm-chart") do
           scoped_ar_object = apply_permission_scope(ar_object)
           scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-          data_source = evaluate_data_source(field_name, scoped_ar_object, scoped_filters)
+          data_source = scoped_ar_object.send(field_name, scoped_ar_object, scoped_filters)
           concat(content_tag(:h5, title, class: "chart-heading"))
           concat(content_tag(:p, description, class: "card-description")) if description.present?
           if data_source.is_a?(String)
@@ -29,9 +29,9 @@ module CmAdmin
       def render_metric(ar_object, field_name, title, description)
         scoped_ar_object = apply_permission_scope(ar_object)
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        value = evaluate_data_source(field_name, scoped_ar_object, scoped_filters)
+        data_source = scoped_ar_object.send(field_name, scoped_ar_object, scoped_filters)
         content_tag(:div, class: "stats-card") do
-          concat(content_tag(:h2, value.to_s, class: "stats-count"))
+          concat(content_tag(:h2, data_source.to_s, class: "stats-count"))
           concat(content_tag(:h6, title, class: "stats-heading")) if title.present?
           concat(content_tag(:p, description, class: "card-description")) if description.present?
         end
@@ -90,35 +90,15 @@ module CmAdmin
       end
 
       def fetch_table_records(table_widget, table_model)
-        policy_scoped_records = apply_policy_scope(table_model)
-        if table_widget.source_method.present?
-          fetch_records_from_method(table_widget, policy_scoped_records)
-        else
-          fetch_records_with_scopes(table_widget, policy_scoped_records)
-        end
-      end
-
-      def apply_policy_scope(table_model)
         policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
-        if Object.const_defined?(policy_class_name)
-          policy_class_name.constantize.new(Current.user, table_model).resolve
-        else
-          Rails.logger.warn "No policy scope found for #{table_model.name}, using unscoped model"
-          table_model
-        end
-      rescue NameError => e
-        Rails.logger.warn "Policy scope error for #{table_model.name}: #{e.message}, using unscoped model"
-        table_model
-      end
-
-      def fetch_records_from_method(table_widget, scoped_records)
+        policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        if scoped_records.klass.respond_to?(method_name)
-          scoped_records.klass.send(method_name, scope_ar_model: scoped_records, filters: scoped_filters)
-        else
-          scoped_records.none
-        end
+        policy_scoped_records.klass.send(
+          method_name,
+          scope_ar_model: policy_scoped_records,
+          filters: scoped_filters
+        )
       end
 
       def scope_filters_to_dashboard(all_filters)
@@ -244,29 +224,6 @@ module CmAdmin
         config[:options][:series][:label][:formatter] = formatter if formatter
         config
       end
-
-      def evaluate_data_source(field_name, source, filters)
-        if source.is_a?(ActiveRecord::Relation)
-          model_class = source.klass
-          if model_class.respond_to?(field_name)
-            model_class.send(field_name, source)
-          elsif respond_to?(field_name)
-            send(field_name.to_sym, source)
-          else
-            "Method #{field_name} not found on #{model_class}"
-          end
-        elsif source.class.respond_to?(field_name)
-          source.class.send(field_name)
-        elsif source.respond_to?(field_name)
-          source.send(field_name)
-        else
-          "Method #{field_name} not found on #{source.class}"
-        end
-      rescue StandardError => e
-        Rails.logger.error "Error evaluating dashboard data source: #{e.message}"
-        "Error: #{e.message}"
-      end
-
       def apply_permission_scope(ar_object)
         model_class = ar_object.name.constantize
         dashboard_scope_name = get_dashboard_permission_scope(model_class)
