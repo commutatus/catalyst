@@ -386,7 +386,7 @@ module CmAdmin
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a custom action with modal
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
