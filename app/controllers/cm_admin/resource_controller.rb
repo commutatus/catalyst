@@ -64,17 +64,9 @@ module CmAdmin
       @alerts = @current_action.alerts
       authorize_with_policy
 
-      if params[:filters].present? && @current_action.filters.present? && !request.xhr?
-        cleaned_filters = scope_filters_to_dashboard(params[:filters])
-        if cleaned_filters.to_json != params[:filters].to_unsafe_h.to_json
-          redirect_path = if cleaned_filters.present?
-                            "#{request.path}?#{{ filters: cleaned_filters }.to_query}"
-                          else
-                            request.path
-                          end
-          redirect_to redirect_path
-          return
-        end
+      @applied_filter_params = @model.filter_params(params, action: @current_action)
+      if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
+        return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
       end
       records = @model.ar_model
       records = apply_scopes(records) if @current_action.scopes.present?

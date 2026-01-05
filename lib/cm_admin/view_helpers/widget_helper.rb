@@ -56,11 +56,7 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        policy_scoped_records.klass.send(
-          method_name,
-          scope_ar_model: policy_scoped_records,
-          filters: scoped_filters
-        )
+        policy_scoped_records.klass.send(method_name, policy_scoped_records, scoped_filters)
       end
 
       private
