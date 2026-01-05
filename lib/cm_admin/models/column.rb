@@ -1,5 +1,6 @@
 require_relative 'utils/associations'
 require_relative 'utils/field_type_validation'
+require_relative 'utils/field_type_inference'
 
 module CmAdmin
   module Models
@@ -10,10 +11,11 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap
+                    :card_image, :card_footer, :no_wrap, :ar_model
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
+        @ar_model = attributes.delete(:ar_model)
         set_default_values
         attributes.each do |key, value|
           send("#{key}=", value)
@@ -58,7 +60,7 @@ module CmAdmin
         self.lockable = false
         self.viewable = true
         self.tag_class = {}
-        self.field_type = :string
+        self.field_type = infer_field_type_from_database || :string
         self.card_image = false
         self.card_footer = false
         self.add_to_filter = true
@@ -68,6 +70,12 @@ module CmAdmin
       def validate_kanban_columns
         raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
         raise 'Only card image can only be field type image.' if card_image && field_type != :image
+      end
+
+      def infer_field_type_from_database
+        return nil unless @ar_model && @field_name
+        
+        Utils::FieldTypeInference.infer_field_type(@ar_model, @field_name)
       end
 
       class << self

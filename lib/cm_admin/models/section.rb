@@ -29,6 +29,7 @@ module CmAdmin
       end
 
       def field(field_name, options = {})
+        options[:ar_model] = @cm_model&.ar_model
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
         else

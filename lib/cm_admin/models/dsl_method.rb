@@ -266,7 +266,7 @@ module CmAdmin
 
         add_to_filter = options[:add_to_filter].nil? || options[:add_to_filter]
         generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
-
+        options[:ar_model] = @ar_model if @ar_model
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
