@@ -1,8 +1,9 @@
 module CmAdmin
   module Models
     class Table
-      attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name,
-                    :default_sort, :sort_columns, :default_sort_column, :default_sort_direction, :default_scopes, :title, :description
+      attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name,
+                    :display_if, :parent_action_name, :default_sort, :sort_columns, :default_sort_column, :default_sort_direction,
+                    :default_scopes, :title, :description
 
       def initialize(source_method, parent_action_name, options = {}, &block)
         @source_method = source_method
