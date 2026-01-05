@@ -85,7 +85,8 @@ module CmAdmin
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
           select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "select"
+          controller: "select",
+          tom_select_placeholder: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)

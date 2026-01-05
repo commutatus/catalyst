@@ -33,7 +33,6 @@
               p.role-text
                 = current_user.cm_role&.name
             p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
-          .profile-info__right #{user_full_name.first.titleize}
         - if CmAdmin.config.auth_method == :password
           .auth-option
             button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
@@ -73,11 +72,12 @@
 
       = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
         = csrf_meta_tags
+        - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: current_user.email) : '#'
         .modal-body
           .form-field-wrapper
             div.d-flex
               label class="field-label is_required required-label" for="currentPassword" Current Password
-              = link_to "Forgot Password?", new_user_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+              = link_to "Forgot Password?", reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
             = password_field_tag :current_password, nil, class: 'form-control mb-3', id: 'currentPassword', placeholder: 'Enter Current Password'
             label class="field-label is_required required-label" for="newPassword" New Password
             = password_field_tag :password, nil, class: 'form-control mb-3', id: 'newPassword', placeholder: 'Enter the Password'
