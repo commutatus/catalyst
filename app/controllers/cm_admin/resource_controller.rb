@@ -894,7 +894,7 @@ module CmAdmin
       policy_class = policy_class_name.safe_constantize
       return unless policy_class
 
-      authorize(resource || @model.ar_model, policy_class: )
+      authorize(resource || @model.ar_model, policy_class:)
     end
 
     def filter_definitions

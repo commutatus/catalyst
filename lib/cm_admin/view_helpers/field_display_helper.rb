@@ -49,7 +49,7 @@ module CmAdmin
           if row.widgets.present?
             show_row_widgets(ar_object, row)
           else
-            show_row_fields(ar_object, row, col_size: col_size)
+            show_row_fields(ar_object, row, col_size:)
           end
         end.join.html_safe
       end

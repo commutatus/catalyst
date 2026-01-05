@@ -70,8 +70,8 @@ module CmAdmin
 
         data_source.map do |name, value|
           {
-            name: name,
-            value: value,
+            name:,
+            value:,
             label: { show: value != 0 },
             labelLine: { show: value != 0 },
             emphasis: {
