@@ -3,16 +3,13 @@ module CmAdmin
     module WidgetHelper
       include Pagy::Backend
 
-      def render_chart(ar_object, field_name, title, chart_type, chart_attrs)
+      def render_chart(ar_object, field_name, title, description, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart") do
           scoped_ar_object = apply_permission_scope(ar_object)
-          if dashboard_helper_available?(field_name)
-            scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-            data_source = send(field_name.to_sym, scoped_ar_object, scoped_filters)
-          else
-            data_source = evaluate_data_source(scoped_ar_object, field_name)
-          end
+          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+          data_source = evaluate_data_source(field_name, scoped_ar_object, scoped_filters)
           concat(content_tag(:h5, title, class: "chart-heading"))
+          concat(content_tag(:p, description, class: "card-description")) if description.present?
           if data_source.is_a?(String)
             concat(content_tag(:div, data_source, class: "alert alert-warning"))
           elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
@@ -31,12 +28,8 @@ module CmAdmin
 
       def render_metric(ar_object, field_name, title, description)
         scoped_ar_object = apply_permission_scope(ar_object)
-        if dashboard_helper_available?(field_name)
-          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-          value = send(field_name.to_sym, scoped_ar_object, scoped_filters)
-        else
-          value = evaluate_data_source(scoped_ar_object, field_name)
-        end
+        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+        value = evaluate_data_source(field_name, scoped_ar_object, scoped_filters)
         content_tag(:div, class: "stats-card") do
           concat(content_tag(:h2, value.to_s, class: "stats-count"))
           concat(content_tag(:h6, title, class: "stats-heading")) if title.present?
@@ -98,7 +91,7 @@ module CmAdmin
 
       def fetch_table_records(table_widget, table_model)
         policy_scoped_records = apply_policy_scope(table_model)
-        if table_widget.data_source_method.present?
+        if table_widget.source_method.present?
           fetch_records_from_method(table_widget, policy_scoped_records)
         else
           fetch_records_with_scopes(table_widget, policy_scoped_records)
@@ -119,12 +112,10 @@ module CmAdmin
       end
 
       def fetch_records_from_method(table_widget, scoped_records)
-        method_name = table_widget.data_source_method
+        method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        if scoped_records.respond_to?(method_name)
-          scoped_records.send(method_name, filters: scoped_filters)
-        elsif scoped_records.klass.respond_to?(method_name)
-          scoped_records.klass.send(method_name, scoped_records, filters: scoped_filters)
+        if scoped_records.klass.respond_to?(method_name)
+          scoped_records.klass.send(method_name, scope_ar_model: scoped_records, filters: scoped_filters)
         else
           scoped_records.none
         end
@@ -254,13 +245,13 @@ module CmAdmin
         config
       end
 
-      def evaluate_data_source(source, field_name)
+      def evaluate_data_source(field_name, source, filters)
         if source.is_a?(ActiveRecord::Relation)
           model_class = source.klass
           if model_class.respond_to?(field_name)
             model_class.send(field_name, source)
           elsif respond_to?(field_name)
-            send(field_name, source)
+            send(field_name.to_sym, source)
           else
             "Method #{field_name} not found on #{model_class}"
           end
@@ -274,16 +265,6 @@ module CmAdmin
       rescue StandardError => e
         Rails.logger.error "Error evaluating dashboard data source: #{e.message}"
         "Error: #{e.message}"
-      end
-
-      def dashboard_helper_available?(helper_method)
-        return false if helper_method.blank?
-
-        if defined?(CmAdmin::ViewHelpers::DashboardHelper) && 
-           CmAdmin::ViewHelpers::DashboardHelper.method_defined?(helper_method.to_sym)
-          return true
-        end        
-        respond_to?(helper_method.to_sym)
       end
 
       def apply_permission_scope(ar_object)

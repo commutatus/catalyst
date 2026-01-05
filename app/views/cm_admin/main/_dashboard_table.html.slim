@@ -1,7 +1,9 @@
 - cm_model = CmAdmin::Model.find_by(name: table_model.name)
 
 .table-top
-  .section-heading.mb-0 = cm_model.name
+  .table-heading.mb-0 = table.title
+  - if table.description.present?
+    p.table-description = table.description
   .table-top__column-action
     - if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
       button.btn.btn-dark.column-btn data-bs-target="#exportModal#{table.table_id}" data-bs-toggle="modal"
@@ -46,7 +48,7 @@
     .modal-dialog.modal-dialog-centered
       .modal-content.export-modal-content data-behaviour="export-modal-content"
         .modal-header
-          h5.modal-title id="exportModalLabel#{table.table_id}" data-behaviour="export-modal-title" Export #{table.table_name}
+          h5.modal-title id="exportModalLabel#{table.table_id}" data-behaviour="export-modal-title" Export #{table.title}
           button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
         
         = form_tag "/cm_admin/send_export_email", id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' }

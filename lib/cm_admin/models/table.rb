@@ -1,11 +1,11 @@
 module CmAdmin
   module Models
     class Table
-      attr_accessor :table_name, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name,
-                    :default_sort, :sort_columns, :default_sort_column, :default_sort_direction, :default_scopes, :data_source_method
+      attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name, :display_if, :parent_action_name,
+                    :default_sort, :sort_columns, :default_sort_column, :default_sort_direction, :default_scopes, :title, :description
 
-      def initialize(table_name, parent_action_name, options = {}, &block)
-        @table_name = table_name
+      def initialize(source_method, parent_action_name, options = {}, &block)
+        @source_method = source_method
         @parent_action_name = parent_action_name
         @columns = []
         @sort_columns = []
@@ -17,13 +17,11 @@ module CmAdmin
           send("#{key}=", value) if respond_to?("#{key}=")
         end
 
-        # Handle default_sort option for backward compatibility
         if @default_sort.is_a?(Hash)
           @default_sort_column = @default_sort[:column]
           @default_sort_direction = @default_sort[:direction] || 'desc'
         end
 
-        # Execute the block to allow DSL methods like column
         instance_eval(&block) if block_given?
       end
 
@@ -33,8 +31,8 @@ module CmAdmin
         @default_sort ||= nil
         @default_sort_column ||= nil
         @default_sort_direction ||= 'desc'
-        identifier = "#{@parent_action_name}_#{@table_name}".parameterize.underscore
-        @table_id = "widget_table_#{identifier}"
+        @title ||= "#{@source_method.to_s.titleize} Table"
+        @table_id = "widget_table_#{"#{@parent_action_name}_#{@source_method}".parameterize.underscore}"
         @eager_load_associations ||= []
       end
 

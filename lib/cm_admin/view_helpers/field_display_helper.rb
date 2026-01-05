@@ -26,7 +26,7 @@ module CmAdmin
         when CmAdmin::Models::MetricCard
           render_metric(ar_object, field.field_name, field.title, field.description)
         when CmAdmin::Models::Chart
-          render_chart(ar_object, field.field_name, field.title, field.chart_type, field.chart_attrs)
+          render_chart(ar_object, field.field_name, field.title, field.description, field.chart_type, field.chart_attrs)
         when CmAdmin::Models::Table
           render_table(ar_object, field)
         end

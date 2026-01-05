@@ -51,8 +51,8 @@ module CmAdmin
         @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &block)
       end
 
-      def table(table_name, options = {}, &block)
-        @widgets << CmAdmin::Models::Table.new(table_name, @current_action.name, options, &block)
+      def table(source_method, options = {}, &block)
+        @widgets << CmAdmin::Models::Table.new(source_method, @current_action.name, options, &block)
       end
 
       def form_field(field_name, options = {}, arg = nil)

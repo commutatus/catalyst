@@ -240,6 +240,17 @@
       margin-bottom: 12px;
     }
   }
+
+  .table-heading {
+    @extend .h6, .fw-semibold;
+    color: $primary-text-clr;
+    margin-bottom: 12px;
+  }
+
+  .table-description {
+    color: $text-muted;
+    margin-bottom: 12px;
+  }
 }
 
 [data-field-type="money"] {
