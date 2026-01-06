@@ -11,6 +11,7 @@ module CmAdmin
     include NavigationHelper
     include PageInfoHelper
     include EnvironmentHelper
+    include AuthorizationHelper
 
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
