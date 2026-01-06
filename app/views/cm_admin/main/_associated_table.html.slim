@@ -4,7 +4,7 @@
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
     = bulk_action_items(bulk_actions, 'index')
-.table-wrapper
+.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
   table.index-table data-bulk-actions=(bulk_actions.present? && "present")
     thead.cm-table__header
       tr.header-row
