@@ -65,17 +65,11 @@ $scrollbar-thumb-clr: #c1c1c1;
 $scrollbar-thumb-hover-clr: #a8a8a8;
 
 // Gradient Colors
-$gradient-one: linear-gradient(
-  270deg,
-  $grey-lighter-clr 81.75%,
-  rgba(243, 244, 246, 0) 100%
-);
-$cta-hover-gradient: linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.24),
-    rgba(0, 0, 0, 0.24)
-  ),
-  $brand-color;
+$gradient-one: linear-gradient(270deg, $grey-lighter-clr 81.75%, rgba(243, 244, 246, 0) 100%);
+$cta-hover-gradient: linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;
+
+/* fixed column shadow after */
+$fixed-column-shadow-after: inset 12px 0 8px -8px rgba(5, 5, 5, 0.06);
 
 /* Typography */
 $primary-font: "Open Sans", sans-serif;
