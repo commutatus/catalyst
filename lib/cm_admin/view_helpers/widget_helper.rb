@@ -15,7 +15,7 @@ module CmAdmin
           elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
             concat(content_tag(:div, "No data available", class: "alert alert-info"))
           else
-            data_source = transform_chart_data(data_source)
+            data_source = transform_chart_data(data_source, chart_type)
             chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
             concat(render_chart_by_type(chart_type, data_source, chart_attrs))
           end
@@ -56,13 +56,13 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        policy_scoped_records.klass.send(method_name, policy_scoped_records, scoped_filters)
+        ar_object.send(method_name, policy_scoped_records, scoped_filters)
       end
 
       private
 
-      def transform_chart_data(data_source)
-        return data_source unless data_source.is_a?(Hash)
+      def transform_chart_data(data_source, chart_type)
+        return data_source unless data_source.is_a?(Hash) && %i[pie pie_chart].include?(chart_type)
 
         data_source.map do |name, value|
           {
