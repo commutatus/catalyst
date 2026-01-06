@@ -30,7 +30,7 @@ html
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url
 
-  body
+  body data-controller="tooltips"
     = render 'layouts/shared/gtm_body'
       / End Google Tag Manager (noscript)
     .cm-admin

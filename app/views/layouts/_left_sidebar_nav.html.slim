@@ -1,5 +1,5 @@
-.cm-sidebar data-section='sidebar'
-  .cm-sidebar__toggle data-action='toggle-sidebar'
+.cm-sidebar data-controller='sidebar' data-section='sidebar' data-sidebar-target='sidebar'
+  .cm-sidebar__toggle data-action='click->sidebar#toggleSidebar' data-sidebar-target='toggleButton'
     i.fa.fa-bars
     i.fa.fa-times.hidden
   .cm-sidebar__logo-header
@@ -19,29 +19,29 @@
 
   - if defined?(user_full_name)
     .sidebar__footer
-      .menu-item data-behaviour="toggle-profile-popup"
-        .profile-name
+      .menu-item data-controller="profile-popup" data-action="click@window->profile-popup#closeIfOutside"
+        .profile-name data-action="click->profile-popup#profilePopupToggle"
           span.profile-avatar #{user_full_name.first.titleize}
           | #{user_full_name.titleize}
-      .profile-popup.hidden data-behaviour="profile-popup"
-        .profile-info
-          .profile-info__left #{user_full_name.first.titleize}
-          .profile-info__right 
-            p.name-text
-              b = user_full_name
-            - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
-              p.role-text
-                = current_user.cm_role&.name
-            p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
-        - if CmAdmin.config.auth_method == :password
+        .profile-popup.hidden data-profile-popup-target="popup"
+          .profile-info
+            .profile-info__left #{user_full_name.first.titleize}
+            .profile-info__right 
+              p.name-text
+                b = user_full_name
+              - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
+                p.role-text
+                  = current_user.cm_role&.name
+              p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
+          - if CmAdmin.config.auth_method == :password
+            .auth-option
+              button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
+                i.fa-solid.fa-key
+                | Change Password
           .auth-option
-            button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
-              i.fa-solid.fa-key
-              | Change Password
-        .auth-option
-          = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
-            i.fa-solid.fa-arrow-right-from-bracket 
-            | Logout
+            = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
+              i.fa-solid.fa-arrow-right-from-bracket 
+              | Logout
 = render 'layouts/quick_links'
 
 #changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
