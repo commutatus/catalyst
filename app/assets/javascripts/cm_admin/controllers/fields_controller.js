@@ -239,35 +239,26 @@ export default class extends Controller {
   }
 
   populateOptions(field, options) {
-    const placeholderOption = field.querySelector('option[value=""]');
-    field.innerHTML = "";
-
-    if (placeholderOption) {
-      field.appendChild(placeholderOption);
-    }
-
-    if (Array.isArray(options)) {
-      options.forEach((option) => {
-        let text, value;
-
-        if (Array.isArray(option)) {
-          [text, value] = option;
-        } else if (typeof option === "object" && option !== null) {
-          text = option.text || option.name || option.label;
-          value = option.value || option.id;
-        } else {
-          text = option;
-          value = option;
-        }
-
-        const optionElement = document.createElement("option");
-        optionElement.value = value;
-        optionElement.textContent = text;
-        field.appendChild(optionElement);
-      });
-    } else {
+    if (!Array.isArray(options)) {
       console.error(`Options for ${field.id} is not an array:`, options);
+      return;
     }
+    field.tomselect.clearOptions();
+    const tomSelectOptions = options.map((option) => {
+      let text, value;
+      if (Array.isArray(option)) {
+        [text, value] = option;
+      } else if (typeof option === "object" && option !== null) {
+        text = option.text || option.name || option.label;
+        value = option.value || option.id;
+      } else {
+        text = option;
+        value = option;
+      }
+      return { value: value.toString(), text: text.toString() };
+    });
+    field.tomselect.addOptions(tomSelectOptions);
+    field.tomselect.refreshOptions(false);
     $(field).trigger("change");
   }
 }
