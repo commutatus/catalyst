@@ -2,6 +2,7 @@
 .ts-wrapper {
   font-size: $t4-text;
   .ts-control {
+    min-width: 200px;
     color: $primary-text-clr;
     &.is-invalid {
       border: 1px solid var(--bs-form-invalid-border-color);
@@ -35,4 +36,8 @@
   .remove {
     padding-bottom: 2px !important;
   }
+}
+
+.ts-dropdown {
+  z-index: 1060;
 }
