@@ -105,7 +105,7 @@ end
 
 2. When a user is mentioned, `MentionNotifiable#send_email_to_mentioned_user` is called automatically. This sends an email to the mentioned user with:
 
-- **Subject:** "💬 New Comment on {Commentable Model Name}"
+- **Subject:** "💬 New Comment on Model-Name"
 - **Button:** Link to view the comment
 
 3. To customize, create a concern with same name `MentionNotifiable` on application level and override the `send_email_to_mentioned_user` method.
