@@ -1,5 +1,5 @@
 import jQuery from "jquery";
-window.jQuery = jQuery; // <- "select2" will check this
+window.jQuery = jQuery;
 window.$ = jQuery;
 
 // This is a hack to fix 'process is not defined'
@@ -17,11 +17,8 @@ import "@popperjs/core";
 import "flatpickr";
 import "lexxy";
 import "@rails/actiontext";
-import Select2 from "select2";
 import LocalTime from "local-time";
-Select2();
 
-// import '@nathanvda/cocoon'
 import "daterangepicker";
 
 document.addEventListener("turbo:load", function () {
@@ -73,16 +70,20 @@ document.addEventListener("turbo:load", function () {
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
     mode: "range"
   });
-  $(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(this).prop("multiple")
-    });
+  document.querySelectorAll(".tom-select").forEach((selectElement) => {
+    window.cmSelect(selectElement);
   });
 
   LocalTime.start();
 
-  setup_select_2_ajax();
+  document
+    .querySelectorAll(".tom-select-fetch:not([data-controller])")
+    .forEach(function (element) {
+      if (!element.tomselect) {
+        // If Stimulus controller is not attached, initialize with basic fetch config
+        window.cmSelect(element, { url: element.dataset.fetchUrl });
+      }
+    });
 
   const bsToast = $('[data-behaviour="toast"]')[0];
   if (bsToast) {
@@ -489,25 +490,6 @@ $(document).on("input", '[data-behaviour="permission-search"]', function () {
 
 window.addEventListener("popstate", (e) => window.location.reload());
 
-function setup_select_2_ajax() {
-  $(".select-2-ajax").each(function (index, element) {
-    $(element).select2({
-      theme: "bootstrap-5",
-      closeOnSelect: !$(element).prop("multiple"),
-      ajax: {
-        url: $(element)[0]["dataset"].ajaxUrl,
-        dataType: "json",
-        processResults: (data, params) => {
-          return {
-            results: data.results
-          };
-        }
-      },
-      minimumInputLength: 0
-    });
-  });
-}
-
 // sidebar_toggle
 document.addEventListener("turbo:load", function () {
   var $sidebar = $('[data-section="sidebar"]');
@@ -546,18 +528,23 @@ document.addEventListener("turbo:load", () => {
 });
 
 document.addEventListener("turbo:load", () => {
-  $(document).on("click", "[data-behaviour='kanban-view']", function () {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("view_type");
-    url.searchParams.delete("page");
-    url.searchParams.set("view_type", "kanban");
-    Turbo.visit(url.toString());
-  });
+  $(document).on(
+    "click",
+    "[data-behaviour='kanban-view'], [data-behaviour='card-view']",
+    function () {
+      const url = new URL(window.location.href);
+      const view_type = $(this).data("behaviour").split("-")[0];
+      url.searchParams.delete("view_type");
+      if (view_type === "kanban") url.searchParams.delete("page");
+      url.searchParams.set("view_type", view_type);
+      window.location.replace(url.toString());
+    }
+  );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
-    Turbo.visit(url.toString());
+    window.location.replace(url.toString());
   });
 });
 
@@ -573,4 +560,49 @@ document.addEventListener("turbo:load", function () {
       block: "nearest"
     });
   }
+});
+
+document.addEventListener("turbo:load", function () {
+  const bs = window.bootstrap;
+  if (!bs?.Tooltip) return;
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+    new bs.Tooltip(el);
+  });
+
+  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
+    el.addEventListener("mouseenter", function () {
+      const isOverflowing = el.scrollWidth > el.clientWidth;
+      if (!isOverflowing) {
+        const existing = bs.Tooltip.getInstance(el);
+        if (existing) existing.dispose();
+        return;
+      }
+
+      const instance = bs.Tooltip.getOrCreateInstance(el, {
+        trigger: "manual",
+        placement: el.getAttribute("data-bs-placement") || "top",
+      });
+      instance.show();
+    });
+
+    el.addEventListener("mouseleave", function () {
+      const instance = bs.Tooltip.getInstance(el);
+      if (instance) instance.hide();
+    });
+  });
+});
+
+document.addEventListener("turbo:before-cache", function () {
+  const bs = window.bootstrap;
+  if (!bs?.Tooltip) return;
+  
+  const disposeTooltip = (el) => {
+    const instance = bs.Tooltip.getInstance(el);
+    if (instance) instance.dispose();
+  };
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(disposeTooltip);
+
+  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach(disposeTooltip);
 });

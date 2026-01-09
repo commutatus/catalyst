@@ -1,7 +1,4 @@
-import { handleFetchModalClick } from "cm_admin/modules/custom_action";
 import { checkSelectedIds } from "cm_admin/modules/bulk_actions";
-
-var currentRequest = null;
 
 var CmFilter = {
   // Generate or remove elements of the dropdown based on the search value.
@@ -29,7 +26,7 @@ var CmFilter = {
         $(dropdownElements[i]).css("display", "flex");
       }
     }
-  },
+  }
 };
 
 // Main method which will structure the existing filter values with the newly
@@ -65,7 +62,7 @@ var getFilteredData = function (
     sort_column: sortColumn,
     sort_direction: sortDirection,
     sort_datatype: sortDatatype,
-    page: 1,
+    page: 1
   };
 
   // Generate the queryString by concatenating the filterParams and
@@ -107,104 +104,49 @@ var getFilteredData = function (
     }
   }
 
-  return (currentRequest = $.ajax(url, {
-    type: "GET",
-    data: queryString,
-    beforeSend: function () {
-      if (currentRequest !== null) {
-        currentRequest.abort();
-      }
-    },
-    success: function (data) {
-      if ($("#view_type").val() == "kanban") {
-        delete queryString["page"];
-      }
-      var queryParam = jQuery.param(queryString);
-      window.history.pushState("", "", url + "?" + queryParam);
-      if ($("#view_type").val() == "kanban") {
-        $.each(data.table.data, function (key, value) {
-          $("." + key + " .cards").html(value);
-        });
-        $(".kanban-list .counter").html(0);
-        $.each(data.table.column_count, function (key, value) {
-          $("." + key + " .counter").html(value);
-        });
-        $(".kanban-container").attr("data-fetched-all-records", false);
-        $(".kanban-container").attr("data-page", 1);
+  let sortButton = $('[data-behaviour="sort-button-toggle"]');
+  let iconSpan = sortButton.find('[data-behaviour="sort-column-icon"]');
+  let select = $('[data-behaviour="sort-column"]');
+  let displayName = "Sort";
 
-        var params = getParamsAsObject(window.location.search);
-        var sortColumn = params.sort_column;
-        var sortDirection = params.sort_direction;
-        var sortButton = $('[data-behaviour="sort-button-toggle"]');
-        var iconSpan = sortButton.find('[data-behaviour="sort-column-icon"]');
-        var select = $('[data-behaviour="sort-column"]');
-        var displayName = "Sort";
+  if (select.length) {
+    let selectedOption = select.find('option[value="' + sortColumn + '"]');
+    displayName = selectedOption.data("display-name") || displayName;
+  }
+  let iconClassMap = {
+    asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
+    desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
+    none: "fa-solid fa-arrow-down-arrow-up"
+  };
 
-        if (sortColumn && select.length) {
-          var selectedOption = select.find(
-            'option[value="' + sortColumn + '"]'
-          );
-          displayName = selectedOption.data("displayName") || displayName;
-        }
-
-        if (sortButton.length) {
-          if (sortColumn) {
-            if (iconSpan.length) {
-              const iconClassMap = {
-                asc: "fa-duotone fa-solid fa-arrow-up-short-wide",
-                desc: "fa-duotone fa-solid fa-arrow-down-short-wide",
-                none: "fa-solid fa-arrow-down-arrow-up",
-              };
-              const removeClasses = Object.values(iconClassMap).join(" ");
-              if (sortDirection === "asc" || sortDirection === "desc") {
-                iconSpan
-                  .find("svg")
-                  .removeClass(removeClasses)
-                  .addClass(iconClassMap[sortDirection]);
-              }
-            }
-            sortButton
-              .contents()
-              .filter(function () {
-                return this.nodeType === 3;
-              })
-              .remove();
-            sortButton.append(document.createTextNode(displayName));
-          } else {
-            if (iconSpan.length) {
-              iconSpan
-                .find("svg")
-                .removeClass(`${iconClassMap["asc"]} ${iconClassMap["desc"]}`)
-                .addClass(conClassMap["none"]);
-            }
-            sortButton
-              .contents()
-              .filter(function () {
-                return this.nodeType === 3;
-              })
-              .remove();
-            sortButton.append(document.createTextNode("Sort"));
-          }
-        }
-      } else {
-        $(".cm-index-page__table-container").html(data);
-      }
-      if (sortData) {
-        const dropdownElement = document.querySelector(
-          '[data-behaviour="sort-button-toggle"]'
-        );
-        if (dropdownElement) {
-          const dropdown = new bootstrap.Dropdown(dropdownElement);
-          dropdown.show();
+  if (sortButton.length) {
+    if (sortColumn) {
+      if (iconSpan.length) {
+        let removeClasses = Object.values(iconClassMap).join(" ");
+        if (sortDirection === "asc" || sortDirection === "desc") {
+          iconSpan
+            .find("svg")
+            .removeClass(removeClasses)
+            .addClass(iconClassMap[sortDirection]);
         }
       }
-      handleFetchModalClick();
-      checkSelectedIds();
-    },
-    error: function (jqxhr, textStatus, errorThrown) {
-      console.log(errorThrown, textStatus);
-    },
-  }));
+      $(".sort-column-label").html(displayName);
+    } else {
+      if (iconSpan.length) {
+        iconSpan
+          .find("svg")
+          .removeClass(`${iconClassMap["asc"]} ${iconClassMap["desc"]}`)
+          .addClass(iconClassMap["none"]);
+      }
+      $(".sort-column-label").html("");
+      sortButton.append(document.createTextNode("Sort"));
+    }
+  }
+
+  const queryParams = jQuery.param(queryString);
+  const filterUrl = url + "?" + queryParams;
+  Turbo.visit(filterUrl, { frame: "index_records" });
+  window.history.pushState({}, "", filterUrl);
 };
 
 const isValueEmpty = function (value) {
@@ -231,12 +173,18 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
     var dateValue = $(this).val();
     displayValue = dateValue;
     if (dateValue) {
-      var dates = dateValue.split(' to ');
-      var formattedDates = dates.map(function(dateStr) {
+      var dates = dateValue.split(" to ");
+      var formattedDates = dates.map(function (dateStr) {
         var date = new Date(dateStr);
-        return !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : dateStr;
+        return !isNaN(date)
+          ? date.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric"
+            })
+          : dateStr;
       });
-      displayValue = formattedDates.join(' to ');
+      displayValue = formattedDates.join(" to ");
     }
     var hiddenInput = $(this).siblings('input[type="hidden"]');
     filterValue = hiddenInput.val() || dateValue;
@@ -584,7 +532,7 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(errorThrown, textStatus);
-    },
+    }
   });
 });
 

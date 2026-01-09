@@ -2,20 +2,24 @@
   @extend .d-flex, .flex-nowrap;
   gap: 8px;
   max-width: 100%;
-  height: calc(100dvh - 150px);
   padding-right: 24px;
   overflow-x: auto;
   .kanban-list {
-    min-width: 240px;
-    max-width: 240px;
-    height: fit-content;
+    min-width: 248px;
+    max-width: 248px;
     background: var(--grey-lighter, #f3f4f6);
     padding: 8px;
+    display: flex;
+    flex-direction: column;
     &__header {
       @extend .d-flex, .justify-content-between;
+      position: sticky;
+      top: 0;
+      background: var(--grey-lighter, #f3f4f6);
+      padding-bottom: 8px;
       p {
         font-size: $t4-text;
-        margin-bottom: 8px;
+        margin-bottom: 0;
         &:nth-child(1) {
           color: $ink-regular-clr;
         }
@@ -24,9 +28,32 @@
         }
       }
     }
+    .cards {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 2px;
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+    }
   }
   .item-card {
     margin-bottom: 8px;
+  }
+
+  .item-card .dropdown-menu {
+    position: fixed !important;
   }
 }
 

@@ -54,8 +54,8 @@ The following types are supported:
 alert_box header:"Information", body:"This is an informational message.", type: :info, display_if:->(arg){arg.present?}
 ```
 
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/cb0c9a09-5084-4204-ae83-64ac06065cf9)
-- **Screenshot:** ![image](https://github.com/user-attachments/assets/8bc1c066-03c0-4e34-8e38-217062db4579)
+- **Screenshot:**
+  ![image](/img/error.png)
 - **Description:** Displays an alert with a title and body text.
 
 #### Example 2: Using Custom Body
@@ -63,20 +63,20 @@ alert_box header:"Information", body:"This is an informational message.", type: 
 ```ruby
 alert_box header:"Information", body:"This is an informational message. <br>This is a break text.", type: :info, display_if:->(arg){arg.present?}
 ```
+
 - **Screenshot:** ![image](https://github.com/user-attachments/assets/5614e104-4675-49e8-a2db-034a890fd581)
 - **Screenshot:** ![image](https://github.com/user-attachments/assets/41c22856-4647-4c47-ba48-d144833c2074)
 - **Description:** Displays a custom body for the alert, allowing for more customized content.
-
 
 #### Example 3: Using Partial
 
 ```ruby
 alert_box partial:"/check/alert", display_if:->(arg){arg.present?}
 ```
+
 - **Screenshot:** ![image](https://github.com/user-attachments/assets/5614e104-4675-49e8-a2db-034a890fd581)
 - **Screenshot:** ![image](https://github.com/user-attachments/assets/41c22856-4647-4c47-ba48-d144833c2074)
 - **Description:** Displays a custom partial for the alert, allowing for more customized HTML or content.
-
 
 ### Important Notes
 

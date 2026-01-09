@@ -12,38 +12,30 @@ on:
           - minor
           - major
 
-permissions:
-  contents: read
-  pull-requests: read
-
 jobs:
   build:
     name: Build gem
     runs-on: ubuntu-latest
-
-    permissions:
-      id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
-      contents: write # IMPORTANT: this permission is required for `rake release` to push the release tag
-      pull-requests: read # IMPORTANT: this permission is required to read PRs for changelog generation
 
     steps:
       # Set up
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: set git config
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
         run: |
-          git config --global user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
-          git config --global user.name "$(gh api /users/${GITHUB_ACTOR} | jq .name -r)"
+          git config --global user.email "marvin-bot@users.noreply.github.com"
+          git config --global user.name "marvin-bot"
           git config -l
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-          ruby-version: ruby
+          ruby-version: 3.4
 
       - name: Install the gem-release
         run: gem install gem-release
@@ -55,7 +47,7 @@ jobs:
           git pull origin main
 
       - name: Bump the gem
-        run: gem bump --version ${{ github.event.inputs.bump_type }} -p
+        run: gem bump --version ${{ github.event.inputs.bump_type }}
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
@@ -70,19 +62,19 @@ jobs:
         run: git commit -m "Add bundle files"
 
       - name: Push the new version
-        run: git push origin ${{ github.ref_name }}
+        run: |
+          git push origin main
 
   release:
     name: Release gem
     runs-on: ubuntu-latest
     needs: build
-    permissions:
-      id-token: write
-      contents: write
-      pull-requests: read
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Git Pull
         run: git pull
@@ -90,17 +82,11 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ruby
+          ruby-version: 3.4
           bundler-cache: true
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
-
-      - name: Update Rubygems
-        run: |
-          gem install rubygems-update
-          update_rubygems
-          gem update --system
 
       - name: Build gem
         run: |
@@ -167,8 +153,8 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
           if [ "$SKIPPED" != "true" ]; then
-            git config --global user.email "github-actions[bot]@users.noreply.github.com"
-            git config --global user.name "github-actions[bot]"
+            git config --global user.email "marvin-bot@users.noreply.github.com"
+            git config --global user.name "marvin-bot"
             git add "$FILE"
             git commit -m "Update CHANGELOG.md for $VERSION"
             git push origin main

@@ -4,5 +4,6 @@ Rails.application.reloader.to_prepare do
     config.layout = 'admin'
     config.included_models = [Constant, User, CmRole, DemoForm, CmPlatformSetting]
     config.project_name = Rails.configuration.x.project_settings.name
+    config.auth_method = :password
   end
 end

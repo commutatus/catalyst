@@ -2,6 +2,8 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     # Allow if policy is not defined.
+    HISTORY_LABEL_KEYS = %i[cm_display_name name].freeze
+
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
         policy_object = ar_object.parent_record
@@ -96,10 +98,15 @@ module CmAdmin
     end
 
     def format_history_values(model, key, value)
-      if value.instance_of?(ActiveSupport::TimeWithZone)
+      case
+      when value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
-      elsif [true, false].include?(value) || model.class.defined_enums.key?(key)
+      when boolean_or_enum?(model, key, value)
         value.to_s.titleize
+      when association_key?(model, key)
+        format_association_label(model, key)
+      when delegated_method?(model, key)
+        model.public_send(key).to_s.presence || '-'
       else
         value.presence || '-'
       end
@@ -192,6 +199,40 @@ module CmAdmin
           record.associated_model_id.to_s
         end
       end
+    end
+
+    private
+
+    def boolean_or_enum?(model, key, value)
+      value.in?([true, false]) || model.class.defined_enums.key?(key)
+    end
+
+    def association_key?(model, key)
+      return false unless key.end_with?('_id') || key == 'id'
+
+      association_name = key.delete_suffix('_id').presence || key
+      model.respond_to?(key) && model.respond_to?(association_name)
+    end
+
+    def format_association_label(model, key)
+      association_name = key.delete_suffix('_id').presence || key
+      association = model.public_send(association_name)
+
+      return '-' if association.blank?
+
+      find_display_label(association) || fallback_label(association)
+    end
+
+    def find_display_label(association)
+      HISTORY_LABEL_KEYS.lazy.filter_map { |method| association.try(method) }.first.presence
+    end
+
+    def fallback_label(association)
+      "#{association.class.name} ##{association.id}"
+    end
+
+    def delegated_method?(model, key)
+      model.respond_to?(key) && model.method(key).owner != model.class
     end
   end
 end

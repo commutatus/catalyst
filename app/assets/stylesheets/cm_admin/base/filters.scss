@@ -2,9 +2,6 @@
   padding: 16px 24px;
   background-color: transparent;
   z-index: 1;
-  @media screen and (max-width: 991px) {
-    width: 100%;
-  }
   &__inner {
     @include flex(row, flex-start, center, wrap);
     gap: 8px;
@@ -33,7 +30,7 @@
       position: relative;
       @include font($size: $t4-text, $color: $ink-lighter-clr, $weight: 600);
       line-height: 22px;
-      margin-left: 32px;
+      margin-left: 16px;
       cursor: pointer;
       @media screen and (max-width: 991px) {
         margin-right: 24px;
@@ -96,72 +93,6 @@
           box-shadow:
             inset 0 1px 1px rgba(0, 0, 0, 0.075),
             0 0 8px rgba(102, 175, 233, 0.6) !important;
-        }
-      }
-
-      //select2 styles
-      .select2 {
-        width: 100% !important;
-        .selection {
-          //single-select-styles
-          .select2-selection--single {
-            height: 39px;
-            border: 1px solid $grey-regular-clr;
-            border-radius: $radius-4;
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
-            &:focus {
-              border-color: $brand-color;
-              outline: 0;
-              box-shadow:
-                inset 0 1px 1px rgba(0, 0, 0, 0.075),
-                0 0 8px rgba(102, 175, 233, 0.6);
-            }
-            .select2-selection__rendered {
-              color: #555555;
-              line-height: 36px;
-              .select2-search--inline {
-                .select2-search__field {
-                  height: 26px !important;
-                }
-              }
-            }
-            .select2-selection__arrow {
-              top: 7px;
-              b {
-                border-color: $brand-color transparent transparent transparent;
-              }
-            }
-          }
-          //multi-select-styles
-          .select2-selection--multiple {
-            max-height: 39px;
-            border: 1px solid $grey-regular-clr;
-            border-radius: $radius-4;
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
-            overflow-y: auto;
-            .select2-selection__rendered {
-              .select2-search--inline {
-                .select2-search__field {
-                  height: 26px !important;
-                  border: none;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      //single-select-arrow-styles
-      .select2-container--open {
-        .selection {
-          .select2-selection--single {
-            .select2-selection__arrow {
-              top: 7px;
-              b {
-                border-color: transparent transparent $brand-color transparent;
-              }
-            }
-          }
         }
       }
 

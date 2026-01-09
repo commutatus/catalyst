@@ -1,5 +1,6 @@
+- is_password_based = CmAdmin.config.auth_method == :password
+
 .cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
-  //Need this empty div for split screen layout
   .auth-image-side style="#{cm_auth_style_for('split_screen')}"
   .auth-content-side
     .auth-card
@@ -14,6 +15,11 @@
           = render '/layouts/shared/error_messages'
         = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
           .form-field-wrapper
-            = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }
+            .d-flex
+              = f.label :email, 'Email'
+              - if is_password_based
+                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: @email) : '#'
+                = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+            = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }, label: false
           .form-actions
             = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
