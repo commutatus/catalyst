@@ -209,7 +209,7 @@ module CmAdmin
                               vertical: vertical
                             )
                           else
-                            vertical ? { vertical: vertical } : {}
+                            {}
                           end
         default_options.deep_merge(chart_attrs)
       end
