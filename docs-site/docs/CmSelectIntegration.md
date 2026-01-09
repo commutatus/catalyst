@@ -55,12 +55,13 @@ window.cmSelect(element, {
 
 ## Options Reference
 
-| Option      | Type       | Description                                                                |
-| ----------- | ---------- | -------------------------------------------------------------------------- |
-| `url`       | `String`   | The endpoint URL to fetch options from. When provided, enables Fetch mode. |
-| `queryData` | `Object`   | Additional query parameters to append to the URL.                          |
-| `onSuccess` | `Function` | Callback function called with the response data on successful fetch.       |
-| `onError`   | `Function` | Callback function called with the error on fetch failure.                  |
+| Option               | Type       | Description                                                                                         |
+| -------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `url`                | `String`   | The endpoint URL to fetch options from. When provided, enables Fetch mode.                          |
+| `queryData`          | `Object`   | Additional query parameters to append to the URL.                                                   |
+| `onSuccess`          | `Function` | Callback function called with the response data on successful fetch.                                |
+| `onError`            | `Function` | Callback function called with the error on fetch failure.                                           |
+| `reinitializeSelect` | `Boolean`  | Default: `true`. Whether to reinitialize the TomSelect instance (destroy current and reinitialize). |
 
 ## Response Convention
 
