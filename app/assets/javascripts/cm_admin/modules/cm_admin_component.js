@@ -1,5 +1,11 @@
 window.cmSelect = function (element, options = {}) {
-  const { url, queryData, onSuccess, onError } = options;
+  const {
+    url,
+    queryData,
+    onSuccess,
+    onError,
+    reinitializeSelect = true
+  } = options;
 
   const el =
     typeof element === "string" ? document.querySelector(element) : element;
@@ -56,6 +62,8 @@ window.cmSelect = function (element, options = {}) {
         });
     };
   }
+
+  if (!reinitializeSelect && el.tomselect) return;
 
   if (el.tomselect) {
     el.tomselect.destroy();
