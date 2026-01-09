@@ -27,7 +27,7 @@ module CmAdmin
       end
 
       def set_default_values
-        @per_page ||= 10
+        @per_page ||= 20
         @display_if ||= ->(_obj) { true }
         @default_sort ||= nil
         @default_sort_column ||= nil
