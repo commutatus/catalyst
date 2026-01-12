@@ -36,52 +36,41 @@ export default class extends Controller {
         return;
       }
 
-      // Initialize TomSelect directly without cm_pf
-      const settings = {
-        plugins: ["dropdown_input"],
-        valueField: "id",
-        labelField: "title",
-        searchField: "title",
-        load: (query, callback) => {
-          const url = `${this.optionsUrlValue}?search=${encodeURIComponent(query)}`;
-          fetch(url)
-            .then(response => response.json())
-            .then(data => {
-              // Basic validation
-              if (!Array.isArray(data)) {
-                console.warn("Expected array but received:", typeof data);
-                callback([]);
-                return;
-              }
-              // Filter valid items
-              const validData = data.filter(item => 
-                item && 
-                typeof item === 'object' && 
-                item.id != null && 
-                item.title != null
-              );
-              callback(validData);
-            })
-            .catch(error => {
-              console.error("Error fetching options:", error);
-              callback();
-            });
-        }
-      };
-
-      if (this.element.multiple) {
-        settings.plugins.push("remove_button");
-      } else {
-        settings.allowEmptyOption = false;
-        settings.placeholder = this.element.dataset.tomSelectPlaceholder;
-        settings.plugins.push("clear_button");
-      }
-
       try {
-        new TomSelect(this.element, settings);
+        window.cmSelect(this.element, { 
+          url: this.optionsUrlValue,
+          onError: (error) => {
+            this.showErrorMessage(`Failed to load options`);
+            this.clearSelectValue();
+          },
+          onSuccess: (data) => {
+            if (!Array.isArray(data)) {
+              this.showErrorMessage(`Invalid data format received`);
+              this.clearSelectValue();
+            } else if (data.length === 0) {
+              this.showErrorMessage(`No options available`);
+              this.clearSelectValue();
+            } else {
+              const currentValue = this.element.value;
+              this.clearSelectValue(false);
+              const validOption = data.find(option => 
+                option && option.id != null && option.id.toString() === currentValue.toString()
+              );
+              
+              if (validOption) {
+                if (this.element.tomselect) {
+                  this.element.tomselect.setValue(validOption.id.toString());
+                } else {
+                  this.element.value = validOption.id.toString();
+                }
+                this.element.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
+          }
+        });
       } catch (error) {
-        console.error("Failed to initialize TomSelect:", error);
-        this.showErrorMessage("Failed to initialize select dropdown");
+        this.showErrorMessage(`Failed to initialize select dropdown`);
+        this.clearSelectValue();
       }
     }
   }
