@@ -52,12 +52,18 @@ export default class extends Controller {
               this.clearSelectValue();
             } else {
               const currentValue = this.element.value;
-              const valueExists = data.some(option => 
+              this.clearSelectValue(false);
+              const validOption = data.find(option => 
                 option && option.id != null && option.id.toString() === currentValue.toString()
               );
               
-              if (!valueExists && currentValue) {
-                this.clearSelectValue();
+              if (validOption) {
+                if (this.element.tomselect) {
+                  this.element.tomselect.setValue(validOption.id.toString());
+                } else {
+                  this.element.value = validOption.id.toString();
+                }
+                this.element.dispatchEvent(new Event('change', { bubbles: true }));
               }
             }
           }
@@ -87,13 +93,15 @@ export default class extends Controller {
     }, 5000);
   }
 
-  clearSelectValue() {
+  clearSelectValue(triggerChange = true) {
     this.element.value = '';
     
     if (this.element.tomselect) {
       this.element.tomselect.clear();
     }
     
-    this.element.dispatchEvent(new Event('change', { bubbles: true }));
+    if (triggerChange) {
+      this.element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 }

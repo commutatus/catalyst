@@ -247,6 +247,8 @@ export default class extends Controller {
       console.error(`TomSelect instance not found for ${field.id}`);
       return;
     }
+    
+    field.tomselect.clear();
     field.tomselect.clearOptions();
     
     const tomSelectOptions = options
@@ -286,7 +288,7 @@ export default class extends Controller {
       .filter(option => option !== null); // Remove invalid options
     
     if (tomSelectOptions.length === 0) {
-      console.warn(`No valid options to populate for ${field.id}`);
+      $(field).trigger("change");
       return;
     }
     
