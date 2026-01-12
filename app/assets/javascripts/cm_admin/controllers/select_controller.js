@@ -104,4 +104,63 @@ export default class extends Controller {
       this.element.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+
+  populateOptions(field, options) {
+    if (!Array.isArray(options)) {
+      console.error(`Options for ${field.id} is not an array:`, options);
+      return;
+    }
+    if (!field.tomselect) {
+      console.error(`TomSelect instance not found for ${field.id}`);
+      return;
+    }
+    
+    field.tomselect.clear();
+    field.tomselect.clearOptions();
+    
+    const tomSelectOptions = options
+      .map((option) => {
+        let text, value;
+        
+        if (Array.isArray(option)) {
+          [text, value] = option;
+        } else if (typeof option === "object" && option !== null) {
+          text = option.text || option.name || option.label;
+          value = option.value || option.id;
+        } else {
+          text = option;
+          value = option;
+        }
+        
+        if (value === undefined || value === null) {
+          console.warn(`Invalid value for option:`, option);
+          return null;
+        }
+        
+        if (text === undefined || text === null) {
+          console.warn(`Invalid text for option:`, option);
+          return null;
+        }
+        
+        const safeValue = value.toString();
+        const safeText = text.toString();
+        
+        if (safeValue === "" || safeText === "") {
+          console.warn(`Empty value or text for option:`, option);
+          return null;
+        }
+        
+        return { value: safeValue, text: safeText };
+      })
+      .filter(option => option !== null); // Remove invalid options
+    
+    if (tomSelectOptions.length === 0) {
+      $(field).trigger("change");
+      return;
+    }
+    
+    field.tomselect.addOptions(tomSelectOptions);
+    field.tomselect.refreshOptions(false);
+    $(field).trigger("change");
+  }
 }
