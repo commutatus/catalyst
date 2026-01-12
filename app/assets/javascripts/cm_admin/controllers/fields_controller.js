@@ -243,6 +243,10 @@ export default class extends Controller {
       console.error(`Options for ${field.id} is not an array:`, options);
       return;
     }
+    if (!field.tomselect) {
+      console.error(`TomSelect instance not found for ${field.id}`);
+      return;
+    }
     field.tomselect.clearOptions();
     const tomSelectOptions = options.map((option) => {
       let text, value;
@@ -255,7 +259,9 @@ export default class extends Controller {
         text = option;
         value = option;
       }
-      return { value: value.toString(), text: text.toString() };
+      const safeValue = value != null ? value.toString() : "";
+      const safeText = text != null ? text.toString() : "";
+      return { value: safeValue, text: safeText };
     });
     field.tomselect.addOptions(tomSelectOptions);
     field.tomselect.refreshOptions(false);
