@@ -104,13 +104,15 @@ export default class extends Controller {
     }, 5000);
   }
 
-  clearSelectValue() {
+  clearSelectValue(triggerChange = true) {
     this.element.value = '';
     
     if (this.element.tomselect) {
       this.element.tomselect.clear();
     }
     
-    this.element.dispatchEvent(new Event('change', { bubbles: true }));
+    if (triggerChange) {
+      this.element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 }
