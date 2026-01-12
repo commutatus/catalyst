@@ -243,6 +243,10 @@ export default class extends Controller {
       console.error(`Options for ${field.id} is not an array:`, options);
       return;
     }
+    if (!field.tomselect) {
+      console.error(`TomSelect instance not found for ${field.id}`);
+      return;
+    }
     field.tomselect.clearOptions();
     const tomSelectOptions = options.map((option) => {
       let text, value;
