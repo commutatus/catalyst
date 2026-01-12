@@ -259,7 +259,9 @@ export default class extends Controller {
         text = option;
         value = option;
       }
-      return { value: value.toString(), text: text.toString() };
+      const safeValue = value != null ? value.toString() : "";
+      const safeText = text != null ? text.toString() : "";
+      return { value: safeValue, text: safeText };
     });
     field.tomselect.addOptions(tomSelectOptions);
     field.tomselect.refreshOptions(false);
