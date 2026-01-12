@@ -41,17 +41,30 @@ export default class extends Controller {
           url: this.optionsUrlValue,
           onError: (error) => {
             this.showErrorMessage(`Failed to load options`);
+            this.clearSelectValue();
           },
           onSuccess: (data) => {
             if (!Array.isArray(data)) {
               this.showErrorMessage(`Invalid data format received`);
+              this.clearSelectValue();
             } else if (data.length === 0) {
               this.showErrorMessage(`No options available`);
+              this.clearSelectValue();
+            } else {
+              const currentValue = this.element.value;
+              const valueExists = data.some(option => 
+                option && option.id != null && option.id.toString() === currentValue.toString()
+              );
+              
+              if (!valueExists && currentValue) {
+                this.clearSelectValue();
+              }
             }
           }
         });
       } catch (error) {
         this.showErrorMessage(`Failed to initialize select dropdown`);
+        this.clearSelectValue();
       }
     }
   }
@@ -72,5 +85,15 @@ export default class extends Controller {
         errorElement.parentNode.removeChild(errorElement);
       }
     }, 5000);
+  }
+
+  clearSelectValue() {
+    this.element.value = '';
+    
+    if (this.element.tomselect) {
+      this.element.tomselect.clear();
+    }
+    
+    this.element.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }
