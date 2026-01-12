@@ -155,12 +155,12 @@ export default class extends Controller {
       .filter(option => option !== null); // Remove invalid options
     
     if (tomSelectOptions.length === 0) {
-      $(field).trigger("change");
+      field.dispatchEvent(new Event('change', { bubbles: true }));
       return;
     }
     
     field.tomselect.addOptions(tomSelectOptions);
     field.tomselect.refreshOptions(false);
-    $(field).trigger("change");
+    field.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }
