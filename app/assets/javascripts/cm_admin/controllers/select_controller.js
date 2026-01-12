@@ -40,15 +40,15 @@ export default class extends Controller {
         window.cmSelect(this.element, { 
           url: this.optionsUrlValue,
           onError: (error) => {
-            this.showErrorMessage(`Failed to load options`);
+            this.showErrorMessage('Failed to load options');
             this.clearSelectValue();
           },
           onSuccess: (data) => {
             if (!Array.isArray(data)) {
-              this.showErrorMessage(`Invalid data format received`);
+              this.showErrorMessage('Invalid data format received');
               this.clearSelectValue();
             } else if (data.length === 0) {
-              this.showErrorMessage(`No options available`);
+              this.showErrorMessage('No options available');
               this.clearSelectValue();
             } else {
               const currentValue = this.element.value;
@@ -69,7 +69,7 @@ export default class extends Controller {
           }
         });
       } catch (error) {
-        this.showErrorMessage(`Failed to initialize select dropdown`);
+        this.showErrorMessage('Failed to initialize select dropdown');
         this.clearSelectValue();
       }
     }
@@ -107,11 +107,11 @@ export default class extends Controller {
 
   populateOptions(field, options) {
     if (!Array.isArray(options)) {
-      console.error(`Options for ${field.id} is not an array:`, options);
+      console.error(`Options for ${field.id || 'unknown field'} is not an array:`, options);
       return;
     }
     if (!field.tomselect) {
-      console.error(`TomSelect instance not found for ${field.id}`);
+      console.error(`TomSelect instance not found for ${field.id || 'unknown field'}`);
       return;
     }
     
@@ -133,12 +133,12 @@ export default class extends Controller {
         }
         
         if (value === undefined || value === null) {
-          console.warn(`Invalid value for option:`, option);
+          console.warn(`Invalid value for option in field ${field.id || 'unknown'}:`, option);
           return null;
         }
         
         if (text === undefined || text === null) {
-          console.warn(`Invalid text for option:`, option);
+          console.warn(`Invalid text for option in field ${field.id || 'unknown'}:`, option);
           return null;
         }
         
@@ -146,7 +146,7 @@ export default class extends Controller {
         const safeText = text.toString();
         
         if (safeValue === "" || safeText === "") {
-          console.warn(`Empty value or text for option:`, option);
+          console.warn(`Empty value or text for option in field ${field.id || 'unknown'}:`, option);
           return null;
         }
         
