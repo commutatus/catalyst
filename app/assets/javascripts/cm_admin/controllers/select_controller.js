@@ -54,7 +54,7 @@ export default class extends Controller {
               const currentValue = this.element.value;
               this.clearSelectValue(false);
               const validOption = data.find(option => 
-                option && option.id != null && option.id.toString() === currentValue.toString()
+                option && option.id !== null && option.id !== undefined && option.id.toString() === currentValue.toString()
               );
               
               if (validOption) {
