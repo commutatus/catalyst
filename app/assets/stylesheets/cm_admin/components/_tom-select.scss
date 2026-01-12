@@ -14,27 +14,28 @@
       color: $input-placeholder-color;
     }
   }
-  .ts-dropdown-content {
-    .option {
-      color: $primary-text-clr;
-      padding: 6px 12px;
-    }
-    .selected {
-      background-color: $blue !important;
-      color: $white !important;
-    }
-    .active {
-      color: $primary-text-clr;
-      background-color: $gray-200;
-    }
-  }
   .clear-button {
     top: $t4-text !important;
     font-size: $t3-text;
-    color: $primary-text-clr;
+    color: $error-clr;
   }
   .remove {
     padding-bottom: 2px !important;
+  }
+}
+
+.ts-dropdown-content {
+  .option {
+    color: $primary-text-clr;
+    padding: 6px 12px;
+  }
+  .selected {
+    background-color: $blue !important;
+    color: $white !important;
+  }
+  .active {
+    color: $primary-text-clr;
+    background-color: $gray-200;
   }
 }
 

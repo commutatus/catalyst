@@ -400,7 +400,7 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  initializeComponents();
+  initializeComponents(false);
 };
 
 $(document).on("turbo:load", function () {

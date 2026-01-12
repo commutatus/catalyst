@@ -1,5 +1,11 @@
 window.cmSelect = function (element, options = {}) {
-  const { url, queryData, onSuccess, onError } = options;
+  const {
+    url,
+    queryData,
+    onSuccess,
+    onError,
+    reinitializeSelect = true,
+  } = options;
 
   const el =
     typeof element === "string" ? document.querySelector(element) : element;
@@ -105,7 +111,7 @@ window.cmSelect = function (element, options = {}) {
 
   const existingOnInitialize = settings.onInitialize;
   settings.onInitialize = function () {
-    if (existingOnInitialize) existingOnInitialize.apply(this, arguments);
+    existingOnInitialize?.apply(this, arguments);
 
     if (!isDropdownAppendedToBody) return;
 
@@ -124,7 +130,7 @@ window.cmSelect = function (element, options = {}) {
 
   const existingOnDropdownOpen = settings.onDropdownOpen;
   settings.onDropdownOpen = function () {
-    if (existingOnDropdownOpen) existingOnDropdownOpen.apply(this, arguments);
+    existingOnDropdownOpen?.apply(this, arguments);
     enableDropdownSync.call(this);
     requestAnimationFrame(() => {
       if (this._cmSyncFixedDropdownPosition)
@@ -140,9 +146,10 @@ window.cmSelect = function (element, options = {}) {
 
   const existingOnDropdownClose = settings.onDropdownClose;
   settings.onDropdownClose = function () {
-    if (existingOnDropdownClose) existingOnDropdownClose.apply(this, arguments);
+    existingOnDropdownClose?.apply(this, arguments);
     disableDropdownSync.call(this);
   };
+  if (!reinitializeSelect && el.tomselect) return;
 
   if (el.tomselect) {
     el.tomselect.destroy();
