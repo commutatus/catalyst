@@ -21,7 +21,7 @@ module CmAdmin
         self.x_label ||= 'X'
         self.y_label ||= 'Y'
         self.chart_attrs ||= { options: {} }
-        self.chart_attrs[:options][:legend] ||= legends.presence || { orient: 'vertical', right: true }
+        self.chart_attrs.deep_merge!(options: { legend: legends.presence || { orient: 'vertical', right: true } })
       end
     end
   end
