@@ -188,24 +188,27 @@ module CmAdmin
 
       def apply_universal_chart_defaults(chart_type, chart_attrs)
         chart_attrs ||= {}
-        vertical = chart_attrs[:options]&.dig(:vertical)
+        vertical = chart_attrs[:options]&.dig(:vertical) || chart_attrs[:vertical]
+        legend = chart_attrs[:options]&.dig(:legend)
+        label = chart_attrs[:options]&.dig(:label) || chart_attrs[:label]
         
         default_options = case chart_type
                           when :stacked_bar, :stacked_bar_chart
                             build_chart_defaults(
                               stacked: true,
-                              legend: { bottom: '0' },
+                              legend: legend || { bottom: '0' },
                               formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
                               vertical: vertical
                             )
                           when :bar, :bar_chart
                             build_chart_defaults(
-                              label_position: 'top',
+                              legend: legend || {},
+                              label: label || { show: true },
                               vertical: vertical
                             )
                           when :pie, :pie_chart
                             build_chart_defaults(
-                              legend: { orient: 'vertical', right: true },
+                              legend: legend || { orient: 'vertical', right: true },
                               vertical: vertical
                             )
                           else
@@ -214,11 +217,11 @@ module CmAdmin
         default_options.deep_merge(chart_attrs)
       end
 
-      def build_chart_defaults(stacked: false, legend: nil, label_position: nil, formatter: nil, vertical: false)
+      def build_chart_defaults(stacked: false, legend: nil, label: nil, formatter: nil, vertical: false)
         config = { options: { series: { label: { show: true } } } }
         config[:stacked] = true if stacked
         config[:options][:legend] = legend if legend
-        config[:options][:series][:label][:position] = label_position if label_position
+        config[:options][:series][:label] = label if label
         config[:options][:series][:label][:formatter] = formatter if formatter
         config[:vertical] = vertical
         config

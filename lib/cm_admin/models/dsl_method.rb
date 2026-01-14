@@ -71,7 +71,7 @@ module CmAdmin
       #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
       #    # ... dashboard configuration
       #  end
-      def cm_dashboard(name, display_name: nil, page_title: nil, page_description: nil, partial: nil)
+      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
 
         unless @current_action
@@ -80,7 +80,8 @@ module CmAdmin
             name: name.to_s,
             verb: :get,
             path: name.to_s,
-            action_type: :dashboard
+            action_type: :dashboard,
+            icon_name: icon_name
           )
           @available_actions << @current_action
         end
