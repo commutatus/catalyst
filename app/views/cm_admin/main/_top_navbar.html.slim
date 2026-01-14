@@ -11,7 +11,7 @@
         - if @model.importer && @model.importer.route_type == :collection && has_valid_policy(@ar_object, :importable) && @model.importer.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-        - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
+        - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call(@ar_object)
           = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2' do
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
@@ -42,7 +42,7 @@
             li
               = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-          - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
+          - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call(@ar_object)
             li
               = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
                 i.fa-regular.fa-plus

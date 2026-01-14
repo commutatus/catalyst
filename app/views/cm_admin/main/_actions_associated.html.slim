@@ -5,7 +5,7 @@
   p.table-top__total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
   .actions-section
     .table-top__column-action
-      - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call
+      - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call(@associated_ar_object)
         / TODO: Improve Readability
         - association = @ar_object.class.reflect_on_all_associations.find do |assoc|
           - if assoc.polymorphic?
