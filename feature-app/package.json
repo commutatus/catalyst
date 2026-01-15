@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "build:css": "sass ./app/assets/stylesheets/application.css:./app/assets/builds/application.css --no-source-map --load-path=node_modules",
+    "build:css:watch": "sass --watch ./app/assets/stylesheets/application.css:./app/assets/builds/application.css --no-source-map --load-path=node_modules"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.5.1",
+    "@rails/actiontext": "^7.1.3-4",
+    "bootstrap": "^5.3.3",
+    "select2": "^4.1.0-rc.0",
+    "trix": "^2.1.3"
+  },
+  "devDependencies": {
+    "stylelint": "^14.16.1",
+    "stylelint-config-standard-scss": "^5.0.0",
+    "sass": "^1.77.0"
+  }
+}
