@@ -2,14 +2,17 @@
   .modal-dialog
     .modal-content
       .modal-header
-        h5.modal-title id="#{@model.name.classify}DestroyModalLabel" = "#{@model.name.classify} Delete"
+        h5.modal-title id="#{@model.name.classify}DestroyModalLabel" = current_action.page_title
         button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
       .modal-body
-        .custom-modal-body
-          .modal-info data-section="cm-bulk-action"
-            | Are you sure you want to delete this #{@model.name.classify}?
-          .modal-footer
-            = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
-              span
-                i.fa.fa-trash
-              | &nbsp;Delete
+        - if current_action.partial.present?
+          = render current_action.partial, ar_object: ar_object, from_action: from_action, current_action: current_action
+        - else
+          .custom-modal-body
+            .modal-info data-section="cm-bulk-action"
+              | #{current_action.page_description}
+      .modal-footer
+        = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
+          span
+            i.fa.fa-trash
+          | &nbsp;#{current_action.confirmation_text}

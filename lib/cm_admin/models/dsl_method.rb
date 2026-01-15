@@ -125,7 +125,6 @@ module CmAdmin
         @current_action.set_values(display_name, page_title, page_description, partial)
         @current_action.confirmation_text = confirmation_text
         @current_action.display_if = display_if
-        yield
       end
 
       # Set page title for current action
