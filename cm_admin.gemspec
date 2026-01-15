@@ -4,7 +4,8 @@ Gem::Specification.new do |spec|
   spec.name          = 'cm-admin'
   spec.version       = CmAdmin::VERSION
   spec.authors       = %w[Michael Anbazhagan Ayza Barath Pranav Mahaveer Austin]
-  spec.email         = ['mkv@commutatus.com', 'anbublacky@gmail.com', 'ayza@commutatus.com', 'barath@commutatus.com', 'pranav@commutatus.com', 'mahaveer@commutatus.com', 'austin@commutatus.com']
+  spec.email         = ['mkv@commutatus.com', 'anbublacky@gmail.com', 'ayza@commutatus.com', 'barath@commutatus.com', 'pranav@commutatus.com',
+                        'mahaveer@commutatus.com', 'austin@commutatus.com']
 
   spec.summary       = 'CmAdmin is a robust gem designed to assist in creating admin panels for Rails applications'
   spec.description   = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease.'
@@ -31,18 +32,18 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
   spec.add_runtime_dependency 'caxlsx_rails'
   spec.add_runtime_dependency 'cocoon', '~> 1.2.15'
+  spec.add_runtime_dependency 'cssbundling-rails', '>= 1.1.0'
   spec.add_runtime_dependency 'csv', '>= 3.3.0'
   spec.add_runtime_dependency 'csv-importer', '>= 0.8.2'
+  spec.add_runtime_dependency 'i18n-active_record', '~> 1.4.0'
+  spec.add_runtime_dependency 'importmap-rails'
+  spec.add_runtime_dependency 'lexxy', '>= 0.1.4.beta'
   spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
+  spec.add_runtime_dependency 'propshaft', '>= 0.6.0'
   spec.add_runtime_dependency 'pundit', '~> 2.2.0'
   spec.add_runtime_dependency 'rails', '>= 7.0'
   spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
   spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
-  spec.add_runtime_dependency 'i18n-active_record', '~> 1.4.0'
-  spec.add_runtime_dependency 'lexxy', '>= 0.1.4.beta'
-  spec.add_runtime_dependency 'importmap-rails'
-  spec.add_runtime_dependency 'propshaft', '>= 0.6.0'
-  spec.add_runtime_dependency 'cssbundling-rails', '>= 1.1.0'
 end
