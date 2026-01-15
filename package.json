@@ -1,0 +1,11 @@
+{
+  "name": "cm-admin",
+  "version": "1.0.0",
+  "description": "CmAdmin asset compilation",
+  "scripts": {
+    "build:css": "sass ./app/assets/stylesheets/cm_admin/cm_admin.css.scss:./app/assets/builds/cm_admin.css ./app/assets/stylesheets/cm_admin/cm_session.css.scss:./app/assets/builds/cm_session.css --no-source-map --load-path=node_modules"
+  },
+  "devDependencies": {
+    "sass": "^1.77.0"
+  }
+}
