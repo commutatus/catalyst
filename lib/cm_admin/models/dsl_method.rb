@@ -109,6 +109,25 @@ module CmAdmin
         yield
       end
 
+      # Configure destroy action
+      # @param display_name [String] the display/button name of action
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param confirmation_text [String] the confirmation button text
+      # @param partial [String] the partial path of page
+      # @param display_if [Proc] A lambda that takes the current object and return true or false
+      # @example Configure destroy action
+      #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
+      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
+        @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
+        page_title ||= "Delete #{formatted_name}"
+        page_description ||= "Are you sure you want to delete this #{formatted_name}?"
+        @current_action.set_values(display_name, page_title, page_description, partial)
+        @current_action.confirmation_text = confirmation_text
+        @current_action.display_if = display_if
+        yield
+      end
+
       # Set page title for current action
       # @param title [String] the title of page
       def page_title(title)
