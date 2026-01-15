@@ -4,7 +4,7 @@ window.cmSelect = function (element, options = {}) {
     queryData,
     onSuccess,
     onError,
-    reinitializeSelect = true
+    reinitializeSelect = true,
   } = options;
 
   const el =
@@ -12,16 +12,62 @@ window.cmSelect = function (element, options = {}) {
   if (!el || el.value === undefined) return;
 
   let settings = {
-    plugins: ["dropdown_input"]
+    plugins: ["dropdown_input"],
   };
 
-  if (element.multiple) {
+  const dropdownParent = el.closest(".modal") || document.body;
+  settings.dropdownParent = dropdownParent;
+  const isDropdownAppendedToBody = dropdownParent === document.body;
+
+  if (el.multiple) {
     settings.plugins.push("remove_button");
   } else {
     settings.allowEmptyOption = false;
-    settings.placeholder = element.dataset.tomSelectPlaceholder;
+    settings.placeholder = el.dataset.tomSelectPlaceholder;
     settings.plugins.push("clear_button");
   }
+
+  const enableDropdownSync = function () {
+    if (this._cmDropdownSyncEnabled) return;
+    this._cmDropdownSyncEnabled = true;
+
+    this._cmDropdownSyncScheduled = false;
+    this._cmDropdownSyncHandler = (e) => {
+      if (!this.isOpen) return;
+
+      if (e && this.dropdown && this.dropdown.contains(e.target)) {
+        return;
+      }
+
+      if (this._cmDropdownSyncScheduled) return;
+      this._cmDropdownSyncScheduled = true;
+      requestAnimationFrame(() => {
+        this._cmDropdownSyncScheduled = false;
+        if (!this.isOpen) return;
+        if (this._cmSyncFixedDropdownPosition)
+          this._cmSyncFixedDropdownPosition();
+        this.positionDropdown();
+      });
+    };
+
+    window.addEventListener("resize", this._cmDropdownSyncHandler, {
+      passive: true,
+    });
+    window.addEventListener("scroll", this._cmDropdownSyncHandler, {
+      passive: true,
+      capture: true,
+    });
+  };
+
+  const disableDropdownSync = function () {
+    if (!this._cmDropdownSyncEnabled) return;
+    this._cmDropdownSyncEnabled = false;
+
+    window.removeEventListener("resize", this._cmDropdownSyncHandler);
+    window.removeEventListener("scroll", this._cmDropdownSyncHandler, true);
+    this._cmDropdownSyncHandler = null;
+    this._cmDropdownSyncScheduled = false;
+  };
 
   if (url) {
     settings.valueField = "id";
@@ -63,6 +109,46 @@ window.cmSelect = function (element, options = {}) {
     };
   }
 
+  const existingOnInitialize = settings.onInitialize;
+  settings.onInitialize = function () {
+    existingOnInitialize?.apply(this, arguments);
+
+    if (!isDropdownAppendedToBody) return;
+
+    const setFixedDropdownPosition = () => {
+      if (!this.dropdown || !this.control) return;
+      const rect = this.control.getBoundingClientRect();
+
+      this.dropdown.style.position = "fixed";
+      this.dropdown.style.left = `${rect.left}px`;
+      this.dropdown.style.top = `${rect.bottom}px`;
+      this.dropdown.style.width = `${rect.width}px`;
+    };
+
+    this._cmSyncFixedDropdownPosition = setFixedDropdownPosition;
+  };
+
+  const existingOnDropdownOpen = settings.onDropdownOpen;
+  settings.onDropdownOpen = function () {
+    existingOnDropdownOpen?.apply(this, arguments);
+    enableDropdownSync.call(this);
+    requestAnimationFrame(() => {
+      if (this._cmSyncFixedDropdownPosition)
+        this._cmSyncFixedDropdownPosition();
+      this.positionDropdown();
+      requestAnimationFrame(() => {
+        if (this._cmSyncFixedDropdownPosition)
+          this._cmSyncFixedDropdownPosition();
+        this.positionDropdown();
+      });
+    });
+  };
+
+  const existingOnDropdownClose = settings.onDropdownClose;
+  settings.onDropdownClose = function () {
+    existingOnDropdownClose?.apply(this, arguments);
+    disableDropdownSync.call(this);
+  };
   if (!reinitializeSelect && el.tomselect) return;
 
   if (el.tomselect) {

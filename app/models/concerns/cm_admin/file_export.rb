@@ -34,7 +34,7 @@ module CmAdmin
 
         cm_show page_title: :id do
           tab :profile, '' do
-            cm_show_section 'Export Details' do
+            cm_section 'Export Details' do
               field :id, label: 'ID'
               field :display_name, label: 'Model name'
               field :table_name, label: 'Table Name'
@@ -45,7 +45,7 @@ module CmAdmin
               field :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>', label: 'Exported File'
               field :exported_by_name, label: 'Exported By'
             end
-            cm_show_section 'Log Details' do
+            cm_section 'Log Details' do
               field :created_at, label: 'Exported At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
               field :completed_at, label: 'Completed At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
               field :error_message, display_if: ->(record) { record.error_message.present? }
