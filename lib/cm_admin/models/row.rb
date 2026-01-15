@@ -28,8 +28,6 @@ module CmAdmin
       end
 
       def field(field_name, options = {})
-        byebug if field_name.to_s == 'show_building'
-
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
         else
