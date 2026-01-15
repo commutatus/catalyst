@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build:css": "sass ./app/assets/stylesheets/application.css:./app/assets/builds/application.css --no-source-map --load-path=node_modules --silence-deprecation=global-builtin,color-functions,abs-percent,import,if-function && cd $(bundle show cm-admin) && yarn build:css",
+    "build:css": "sass ./app/assets/stylesheets/application.css:./app/assets/builds/application.css --no-source-map --load-path=node_modules --silence-deprecation=global-builtin,color-functions,abs-percent,import,if-function",
     "build:css:watch": "sass --watch ./app/assets/stylesheets/application.css:./app/assets/builds/application.css --no-source-map --load-path=node_modules"
   },
   "dependencies": {
