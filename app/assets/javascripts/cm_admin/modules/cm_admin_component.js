@@ -16,7 +16,6 @@ window.cmSelect = function (element, options = {}) {
   };
 
   const modal = el.closest(".modal");
-  let isDropdownAppendedToBody = true;
   if (modal) {
     settings.dropdownParent = modal.querySelector(".modal-body");
   } else {
@@ -116,9 +115,6 @@ window.cmSelect = function (element, options = {}) {
   const existingOnInitialize = settings.onInitialize;
   settings.onInitialize = function () {
     existingOnInitialize?.apply(this, arguments);
-
-    if (!isDropdownAppendedToBody) return;
-
     const setFixedDropdownPosition = () => {
       if (!this.dropdown || !this.control) return;
       const rect = this.control.getBoundingClientRect();
