@@ -13,6 +13,4 @@
               | #{current_action.page_description}
       .modal-footer
         = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
-          span
-            i.fa.fa-trash
-          | &nbsp;#{current_action.confirmation_text}
+          | #{current_action.confirmation_text}
