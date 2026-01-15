@@ -12,11 +12,11 @@ module CmAdmin
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
                     :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
                     :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
-                    :cm_model
+                    :ar_model
 
-      def initialize(field_name, attributes = {}, cm_model)
+      def initialize(field_name, attributes = {}, ar_model)
         @field_name = field_name
-        @cm_model = cm_model
+        @ar_model = ar_model
         set_default_values
         set_default_field_type
         attributes.each do |key, value|
@@ -40,9 +40,8 @@ module CmAdmin
       end
 
       def set_default_field_type
-        return unless @cm_model
+        return unless @ar_model
 
-        ar_model = @cm_model.ar_model
         ar_model_field = ar_model.columns.find { |column| column.name == @field_name.to_s }
         return unless ar_model_field
 

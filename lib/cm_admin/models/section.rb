@@ -10,14 +10,14 @@ module CmAdmin
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
                     :partial, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
+      def initialize(section_name, current_action, ar_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
         @section_fields = []
         @rows = []
         @nested_table_fields = []
         @col_size = col_size
         @section_name = section_name.presence
         @current_action = current_action
-        @cm_model = cm_model
+        @ar_model = ar_model
         @html_attrs = html_attrs || {}
         @display_if = display_if || ->(arg) { true }
         @current_nested_field = nil
@@ -30,9 +30,10 @@ module CmAdmin
 
       def field(field_name, options = {})
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
+          ar_model = @current_nested_field.field_name.to_s.classify.constantize
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, ar_model)
         else
-          field_obj = CmAdmin::Models::Field.new(field_name, options, @cm_model)
+          field_obj = CmAdmin::Models::Field.new(field_name, options, @ar_model)
           @section_fields << { type: :field, object: field_obj }
         end
       end
@@ -67,11 +68,11 @@ module CmAdmin
 
       def row(display_if: nil, html_attrs: nil, &block)
         @rows ||= []
-        @rows << CmAdmin::Models::Row.new(@current_action, @cm_model, display_if, html_attrs, &block)
+        @rows << CmAdmin::Models::Row.new(@current_action, @ar_model, display_if, html_attrs, &block)
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
-        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
+        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @ar_model, display_if, html_attrs, col_size, partial, &block)
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section

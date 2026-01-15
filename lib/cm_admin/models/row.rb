@@ -8,13 +8,13 @@ module CmAdmin
 
       attr_accessor :sections, :display_if, :row_fields, :html_attrs
 
-      def initialize(current_action, cm_model, display_if, html_attrs, &block)
+      def initialize(current_action, ar_model, display_if, html_attrs, &block)
         @sections = []
         @row_fields = []
         @display_if = display_if || ->(arg) { true }
         @html_attrs = html_attrs || {}
         @current_action = current_action
-        @cm_model = cm_model
+        @ar_model = ar_model
         instance_eval(&block)
       end
 
@@ -29,14 +29,14 @@ module CmAdmin
 
       def field(field_name, options = {})
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @ar_model)
         else
-          @row_fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
+          @row_fields << CmAdmin::Models::Field.new(field_name, options, @ar_model)
         end
       end
 
       def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)
-        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
+        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @ar_model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # This method is deprecated. Use cm_section instead.
@@ -45,7 +45,7 @@ module CmAdmin
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
-        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
+        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @ar_model, display_if, html_attrs, col_size, partial, &block)
         nested_section.parent_section = self
         @row_fields << nested_section
       end
