@@ -30,9 +30,9 @@ module CmAdmin
 
       def field(field_name, options = {})
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
         else
-          field_obj = CmAdmin::Models::Field.new(field_name, options)
+          field_obj = CmAdmin::Models::Field.new(field_name, options, @cm_model)
           @section_fields << { type: :field, object: field_obj }
         end
       end
@@ -67,7 +67,7 @@ module CmAdmin
 
       def row(display_if: nil, html_attrs: nil, &block)
         @rows ||= []
-        @rows << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &block)
+        @rows << CmAdmin::Models::Row.new(@current_action, @cm_model, display_if, html_attrs, &block)
       end
 
       def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)

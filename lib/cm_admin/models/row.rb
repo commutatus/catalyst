@@ -28,15 +28,17 @@ module CmAdmin
       end
 
       def field(field_name, options = {})
+        byebug if field_name.to_s == 'show_building'
+
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
         else
-          @row_fields << CmAdmin::Models::Field.new(field_name, options)
+          @row_fields << CmAdmin::Models::Field.new(field_name, options, @cm_model)
         end
       end
 
       def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, &block)
-        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs, col_size, partial, &block)
+        @sections << CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
       end
 
       # This method is deprecated. Use cm_section instead.

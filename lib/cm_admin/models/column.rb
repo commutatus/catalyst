@@ -10,11 +10,13 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap
+                    :card_image, :card_footer, :no_wrap, :cm_model
 
-      def initialize(field_name, attributes = {})
+      def initialize(field_name, attributes = {}, cm_model)
         @field_name = field_name
+        @cm_model = cm_model
         set_default_values
+        set_default_field_type
         attributes.each do |key, value|
           send("#{key}=", value)
         end
@@ -63,6 +65,21 @@ module CmAdmin
         self.card_footer = false
         self.add_to_filter = true
         self.no_wrap = false
+      end
+
+      def set_default_field_type
+        return unless @cm_model
+
+        ar_model = @cm_model.ar_model
+        ar_model_field = ar_model.columns.find { |column| column.name == @field_name.to_s }
+        return unless ar_model_field
+
+        self.field_type = case ar_model_field.type
+                          when :boolean, :integer, :datetime, :date, :string
+                            ar_model_field.type
+                          else
+                            :string
+                          end
       end
 
       def validate_kanban_columns
