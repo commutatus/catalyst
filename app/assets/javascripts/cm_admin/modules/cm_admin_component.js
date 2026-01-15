@@ -15,9 +15,13 @@ window.cmSelect = function (element, options = {}) {
     plugins: ["dropdown_input"],
   };
 
-  const dropdownParent = el.closest(".modal") || document.body;
-  settings.dropdownParent = dropdownParent;
-  const isDropdownAppendedToBody = dropdownParent === document.body;
+  const modal = el.closest(".modal");
+  let isDropdownAppendedToBody = true;
+  if (modal) {
+    settings.dropdownParent = modal.querySelector(".modal-body");
+  } else {
+    settings.dropdownParent = document.body;
+  }
 
   if (el.multiple) {
     settings.plugins.push("remove_button");
