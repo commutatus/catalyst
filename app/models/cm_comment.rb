@@ -22,7 +22,7 @@ class CmComment < ApplicationRecord
   end
 
   def formatted_content
-    Nokogiri::HTML(content.to_s).text.strip.gsub(/\s+/, ' ').html_safe
+    content.to_s
   end
 
   def cm_link
