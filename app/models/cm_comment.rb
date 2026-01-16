@@ -22,12 +22,13 @@ class CmComment < ApplicationRecord
   end
 
   def formatted_content
-    html_content = content.to_s
-    html_content.gsub(/href=(&quot;|")([^"&]+?)(&quot;|")/) do
-      opening = Regexp.last_match(1)
-      closing = Regexp.last_match(3)
-      "href=#{opening}##{closing}"
+    return "" unless content
+
+    fragment = Nokogiri::HTML::DocumentFragment.parse(content.to_s)
+    fragment.css("a").each do |a|
+      a.remove_attribute("href")
     end
+    fragment.to_html.html_safe
   end
 
   def cm_link
