@@ -1,0 +1,21 @@
+h3 New Comment on Application [#{comment.commentable.application_id}]
+
+p Hi #{recipient_first_name},
+
+p A new comment has been added to the application ##{comment.commentable.application_id}. Please review the details below.
+
+table width="50%" border="1" cellpadding="8" cellspacing="0" style="width: 50%; border: 1px solid #DEE2E5; border-collapse: collapse; margin: 15px 0;"
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Application ID:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.commentable.application_id
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Student:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.commentable.student&.full_name || 'N/A'
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Comment:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.formatted_content
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Commented By:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.commenter.full_name
+
+br

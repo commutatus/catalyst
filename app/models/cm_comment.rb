@@ -21,6 +21,15 @@ class CmComment < ApplicationRecord
     end
   end
 
+  def formatted_content
+    html_content = content.to_s
+    html_content.gsub(/href=(&quot;|")([^"&]+?)(&quot;|")/) do
+      opening = Regexp.last_match(1)
+      closing = Regexp.last_match(3)
+      "href=#{opening}##{closing}"
+    end
+  end
+
   def cm_link
     commentable_type = commentable.class.name.underscore.pluralize
     "#{Rails.application.credentials[:be_url]}/#{CmAdmin::Engine.mount_path}/#{commentable_type}/#{commentable_id}/comments#comment-#{id}"
