@@ -22,13 +22,7 @@ class CmComment < ApplicationRecord
   end
 
   def formatted_content
-    return "" unless content
-
-    fragment = Nokogiri::HTML::DocumentFragment.parse(content.to_s)
-    fragment.css("a").each do |a|
-      a.remove_attribute("href")
-    end
-    fragment.to_html.html_safe
+    content.to_s
   end
 
   def cm_link
