@@ -13,7 +13,7 @@ table width="50%" border="1" cellpadding="8" cellspacing="0" style="width: 50%; 
     td style="width: 70%; border: 1px solid #DEE2E5;" = comment.commentable.student&.full_name || 'N/A'
   tr
     td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Comment:
-    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.formatted_content
+    td style="width: 70%; border: 1px solid #DEE2E5;" = comment.content.to_s
   tr
     td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Commented By:
     td style="width: 70%; border: 1px solid #DEE2E5;" = comment.commenter.full_name

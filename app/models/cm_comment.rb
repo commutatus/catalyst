@@ -21,10 +21,6 @@ class CmComment < ApplicationRecord
     end
   end
 
-  def formatted_content
-    content.to_s
-  end
-
   def cm_link
     commentable_type = commentable.class.name.underscore.pluralize
     "#{Rails.application.credentials[:be_url]}/#{CmAdmin::Engine.mount_path}/#{commentable_type}/#{commentable_id}/comments#comment-#{id}"
