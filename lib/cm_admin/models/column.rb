@@ -12,7 +12,7 @@ module CmAdmin
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
                     :card_image, :card_footer, :no_wrap, :ar_model
 
-      def initialize(field_name, attributes = {}, ar_model)
+      def initialize(field_name, attributes = {}, ar_model = nil)
         @field_name = field_name
         @ar_model = ar_model
         set_default_values
