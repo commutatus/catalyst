@@ -4,7 +4,7 @@
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'text-reset'
-    h4 = %i[custom tab].include?(@action.action_type) && %i[form_modal form_page].include?(@action.display_type) ? @action.page_title : action_title
+    h4 = action_title
   .entity-header__actions
     - if @model.current_action.name == 'index'
       .custom-action-list

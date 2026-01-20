@@ -6,19 +6,23 @@ module CmAdmin
       end
 
       def action_title
-        show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title.presence || show_action.page_title
-        if title.present? && @ar_object.present?
-          title = (title.class == Symbol) ? @ar_object.send(title) : title
+        title = @current_action.page_title.presence || @model.current_action.page_title.presence
+        if %i[custom tab].include?(@action.action_type) && %i[form_modal form_page].include?(@action.display_type)
+          @action.page_title
+        elsif title.present? && @ar_object.present?
+          (title.class == Symbol) ? @ar_object.send(title) : title
         else
-          title = "#{@model.name}"
           case action_name
           when 'index'
-            title + " list record"
+            @model.formatted_name.pluralize
+          when 'show'
+            fallback_label(@ar_object)
           when 'new'
-            title + " create record"
+            "Add #{@model.formatted_name.pluralize}"
           when 'edit'
-            title + " edit record"
+            "Edit #{@model.formatted_name.pluralize}"
+          else
+            fallback_label(@ar_object)
           end
         end
       end
