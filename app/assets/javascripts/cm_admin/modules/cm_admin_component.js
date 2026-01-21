@@ -15,9 +15,15 @@ window.cmSelect = function (element, options = {}) {
     plugins: ["dropdown_input"],
   };
 
-  const dropdownParent = el.closest(".modal") || document.body;
-  settings.dropdownParent = dropdownParent;
-  const isDropdownAppendedToBody = dropdownParent === document.body;
+  const modal = el.closest(".modal");
+  const offcanvas = el.closest(".offcanvas");
+  if (modal) {
+    settings.dropdownParent = modal.querySelector(".modal-body");
+  } else if (offcanvas) {
+    settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
+  } else {
+    settings.dropdownParent = document.body;
+  }
 
   if (el.multiple) {
     settings.plugins.push("remove_button");
@@ -112,9 +118,6 @@ window.cmSelect = function (element, options = {}) {
   const existingOnInitialize = settings.onInitialize;
   settings.onInitialize = function () {
     existingOnInitialize?.apply(this, arguments);
-
-    if (!isDropdownAppendedToBody) return;
-
     const setFixedDropdownPosition = () => {
       if (!this.dropdown || !this.control) return;
       const rect = this.control.getBoundingClientRect();
