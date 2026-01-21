@@ -4,25 +4,6 @@ module CmAdmin
     # Allow if policy is not defined.
     HISTORY_LABEL_KEYS = %i[cm_display_name name].freeze
 
-    def has_valid_policy(ar_object, action_name)
-      if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
-        policy_object = ar_object.parent_record
-        associated_model = ar_object.associated_model
-
-        policy_instance = "CmAdmin::#{associated_model}Policy".constantize.new(:cm_admin, policy_object)
-
-        return true unless policy_instance.methods.include?(:"#{action_name}?")
-
-        policy_instance.send(:"#{action_name}?")
-      else
-        policy_object = ar_object.instance_of?(OpenStruct) ? @model.name.classify.constantize : ar_object
-
-        return true unless policy([:cm_admin, policy_object]).methods.include?(:"#{action_name}?")
-
-        policy([:cm_admin, policy_object]).send(:"#{action_name}?")
-      end
-    end
-
     def cm_recognize_path(path_helper)
       http_methods = %i[get post patch delete put options]
       cm_admin_path = cm_admin.send(path_helper)
