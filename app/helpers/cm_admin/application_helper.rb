@@ -221,7 +221,7 @@ module CmAdmin
       model_display_name(associated_model)
     end
 
-    def model_display_name(ar_model)
+    def display_name(ar_model)
       find_display_label(ar_model) || fallback_label(ar_model)
     end
 
