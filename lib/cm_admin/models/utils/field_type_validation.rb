@@ -40,8 +40,14 @@ module CmAdmin
           return unless ar_model_field
 
           self.field_type = case ar_model_field.type
-                            when :boolean, :integer, :datetime, :date, :string
+                            when :boolean, :integer, :datetime, :date, :string, :decimal, :text
                               ar_model_field.type
+                            when :time, :timestamp
+                              :datetime
+                            when :bigint, :smallint
+                              :integer
+                            when :float
+                              :decimal
                             else
                               :string
                             end
