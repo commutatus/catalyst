@@ -2,7 +2,7 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     # Allow if policy is not defined.
-    MODEL_DISPLAY_NAMES = %i[cm_display_name name].freeze
+    DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
     def has_valid_policy(ar_object, action_name)
       if ar_object.instance_of?(OpenStruct) && ar_object&.parent_record.present? && ar_object&.associated_model.present?
