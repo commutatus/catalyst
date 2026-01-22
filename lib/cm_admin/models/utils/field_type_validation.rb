@@ -32,6 +32,20 @@ module CmAdmin
           raise ArgumentError,
                 "Kindly select a valid field type like #{VALID_FIELD_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{field_type} for field #{field_name}"
         end
+
+        def set_default_field_type
+          return unless @ar_model
+
+          ar_model_field = @ar_model.columns.find { |column| column.name == @field_name.to_s }
+          return unless ar_model_field
+
+          self.field_type = case ar_model_field.type
+                            when :boolean, :integer, :datetime, :date, :string
+                              ar_model_field.type
+                            else
+                              :string
+                            end
+        end
       end
     end
   end

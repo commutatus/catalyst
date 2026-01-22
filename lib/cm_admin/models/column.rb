@@ -67,20 +67,6 @@ module CmAdmin
         self.no_wrap = false
       end
 
-      def set_default_field_type
-        return unless @ar_model
-
-        ar_model_field = @ar_model.columns.find { |column| column.name == @field_name.to_s }
-        return unless ar_model_field
-
-        self.field_type = case ar_model_field.type
-                          when :boolean, :integer, :datetime, :date, :string
-                            ar_model_field.type
-                          else
-                            :string
-                          end
-      end
-
       def validate_kanban_columns
         raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
         raise 'Only card image can only be field type image.' if card_image && field_type != :image

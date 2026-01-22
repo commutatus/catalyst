@@ -38,20 +38,6 @@ module CmAdmin
         self.field_type = :string
         self.label = default_field_name_transformations(field_name.to_s.titleize)
       end
-
-      def set_default_field_type
-        return unless @ar_model
-
-        ar_model_field = ar_model.columns.find { |column| column.name == @field_name.to_s }
-        return unless ar_model_field
-
-        self.field_type = case ar_model_field.type
-                          when :boolean, :integer, :datetime, :date, :string
-                            ar_model_field.type
-                          else
-                            :string
-                          end
-      end
     end
   end
 end
