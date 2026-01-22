@@ -10,7 +10,7 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :ar_model
+                    :card_image, :card_footer, :no_wrap, :ar_model, :precision
 
       def initialize(field_name, attributes = {}, ar_model = nil)
         @field_name = field_name
@@ -55,6 +55,7 @@ module CmAdmin
       end
 
       def set_default_values
+        self.precision = 2
         self.exportable = true
         self.managable = true
         self.lockable = false
