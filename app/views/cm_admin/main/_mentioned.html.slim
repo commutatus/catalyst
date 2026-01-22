@@ -1,5 +1,5 @@
 - unless respond_to?(:mentioned)
   - mentioned = local_assigns.values.find { |value| value.is_a?(ActionText::Attachment) }
   - comment_model = mentioned.attachable.class.name.tableize
-  - name = mentioned.respond_to?(:cm_display_name) ? mentioned.cm_display_name : mentioned.full_name
+  - name = model_display_name(mentioned)
 a target="_blank" data-mentioned-id="#{mentioned&.id}" href="/cm_admin/#{comment_model}/#{mentioned&.id}" @#{name}

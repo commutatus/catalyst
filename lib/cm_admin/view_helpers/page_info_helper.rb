@@ -6,7 +6,8 @@ module CmAdmin
       end
 
       def action_title
-        title = @current_action.page_title.presence || @model.current_action.page_title.presence
+        show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
+        title = @model.current_action.page_title.presence || show_action.page_title
         if %i[custom tab].include?(@action.action_type) && %i[form_modal form_page].include?(@action.display_type)
           @action.page_title
         elsif title.present? && @ar_object.present?
@@ -16,13 +17,13 @@ module CmAdmin
           when 'index'
             @model.formatted_name.pluralize
           when 'show'
-            fallback_label(@ar_object)
+            model_display_name(@ar_object)
           when 'new'
-            "Add #{@model.formatted_name.pluralize}"
+            "Add #{@model.formatted_name}"
           when 'edit'
-            "Edit #{@model.formatted_name.pluralize}"
+            "Edit #{@model.formatted_name}"
           else
-            fallback_label(@ar_object)
+            model_display_name(@ar_object)
           end
         end
       end

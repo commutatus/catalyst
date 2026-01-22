@@ -1,5 +1,5 @@
 - comment_model = @model.name.to_s.tableize
-- name = mention_model_record.respond_to?(:cm_display_name) ? mention_model_record.cm_display_name : mention_model_record.full_name
+- name = model_display_name(mention_model_record)
 lexxy-prompt-item sgid=mention_model_record.attachable_sgid search=name
   template type="menu"
     = name
