@@ -1,7 +1,7 @@
 .comments-wrapper data-behaviour="comments-wrapper"
   .comment-list
     - @ar_object.comments.order(created_at: :asc).each do |comment|
-      - commenter_name = model_display_name(comment.commenter)
+      - commenter_name = display_name(comment.commenter)
       .comment-card id="comment-#{comment.id}"
         .card-body
           .comment

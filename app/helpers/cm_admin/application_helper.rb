@@ -199,7 +199,7 @@ module CmAdmin
 
       return '-' if associated_model.blank?
 
-      model_display_name(associated_model)
+      display_name(associated_model)
     end
 
     def display_name(ar_model)

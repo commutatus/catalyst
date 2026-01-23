@@ -17,13 +17,13 @@ module CmAdmin
           when 'index'
             @model.formatted_name.pluralize
           when 'show'
-            model_display_name(@ar_object)
+            display_name(@ar_object)
           when 'new'
             "Add #{@model.formatted_name}"
           when 'edit'
             "Edit #{@model.formatted_name}"
           else
-            model_display_name(@ar_object)
+            display_name(@ar_object)
           end
         end
       end
