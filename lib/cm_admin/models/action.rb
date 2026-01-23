@@ -13,6 +13,7 @@ module CmAdmin
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
       VALID_ACTION_TYPES = %i[default custom tab bulk_action].freeze
+      VALID_ROUTE_TYPES = %i[collection member].freeze
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
@@ -104,6 +105,10 @@ module CmAdmin
         unless VALID_ACTION_TYPES.include?(action_type.to_sym)
           raise ArgumentError,
                 "Kindly select a valid action type like #{VALID_ACTION_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{action_type} for #{name}"
+        end
+        if route_type.present? && VALID_ROUTE_TYPES.exclude?(route_type.to_sym)
+          raise ArgumentError,
+                "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{route_type} for #{name}"
         end
       end
     end

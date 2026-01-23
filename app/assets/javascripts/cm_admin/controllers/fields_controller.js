@@ -226,7 +226,12 @@ export default class extends Controller {
         }
       })
       .then((data) => {
-        this.populateOptions(field, data);
+        const selectController = this.application.getControllerForElementAndIdentifier(field, 'select');
+        if (selectController) {
+          selectController.populateOptions(field, data);
+        } else {
+          console.error(`Select controller not found for field ${field.id}`);
+        }
       })
       .catch((error) => {
         console.error(`Error updating ${field.id}:`, error);
@@ -236,38 +241,5 @@ export default class extends Controller {
         placeholderOption.textContent = "Error loading options";
         field.appendChild(placeholderOption);
       });
-  }
-
-  populateOptions(field, options) {
-    const placeholderOption = field.querySelector('option[value=""]');
-    field.innerHTML = "";
-
-    if (placeholderOption) {
-      field.appendChild(placeholderOption);
-    }
-
-    if (Array.isArray(options)) {
-      options.forEach((option) => {
-        let text, value;
-
-        if (Array.isArray(option)) {
-          [text, value] = option;
-        } else if (typeof option === "object" && option !== null) {
-          text = option.text || option.name || option.label;
-          value = option.value || option.id;
-        } else {
-          text = option;
-          value = option;
-        }
-
-        const optionElement = document.createElement("option");
-        optionElement.value = value;
-        optionElement.textContent = text;
-        field.appendChild(optionElement);
-      });
-    } else {
-      console.error(`Options for ${field.id} is not an array:`, options);
-    }
-    $(field).trigger("change");
   }
 }
