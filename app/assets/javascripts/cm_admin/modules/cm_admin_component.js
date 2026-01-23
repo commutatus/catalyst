@@ -10,6 +10,11 @@ window.cmSelect = function (element, options = {}) {
   const el =
     typeof element === "string" ? document.querySelector(element) : element;
   if (!el || el.value === undefined) return;
+  
+  // Don't initialize Tom Select on readonly fields
+  if (el.hasAttribute('readonly') || el.readOnly) {
+    return;
+  }
 
   let settings = {
     plugins: ["dropdown_input"],
