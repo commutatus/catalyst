@@ -207,7 +207,7 @@ module CmAdmin
     end
 
     def find_display_label(ar_model)
-      MODEL_DISPLAY_NAMES.lazy.filter_map { |method| ar_model.try(method) }.first.presence
+      DISPLAY_NAME_KEYS.lazy.filter_map { |method| ar_model.try(method) }.first.presence
     end
 
     def fallback_label(ar_model)
