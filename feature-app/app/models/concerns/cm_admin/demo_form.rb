@@ -51,6 +51,13 @@ module CmAdmin
             cm_section 'Active Section', display_if: ->(demo_form) { demo_form.is_active? } do
               field :is_active
             end
+
+            cm_section 'Log Details' do
+              field :created_at, field_type: :date, format: '%d %b, %Y'
+              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
+              field :created_by_full_name, label: 'Created By'
+              field :updated_by_full_name, label: 'Updated By'
+            end
           end
 
           tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? } do

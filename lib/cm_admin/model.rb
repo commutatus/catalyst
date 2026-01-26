@@ -57,8 +57,8 @@ module CmAdmin
       @comments_tab ||= {}
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      instance_eval(&block) if block_given?
       actions unless @actions_set
+      instance_eval(&block) if block_given?
       $available_actions = @available_actions.dup
       define_controller
       define_pundit_policy(@ar_model) unless @override_policy
@@ -311,8 +311,17 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
-        policy.const_set "#{action.name.classify}Scope", klass
+        
+        policy_scope_class_name = "#{ar_model.name}Policy#{action.name.classify}Scope"
+        policy_scope_constant_name = "#{action.name.classify}Scope"
+        
+        # Only define constants if they don't already exist
+        unless CmAdmin.const_defined?(policy_scope_class_name)
+          CmAdmin.const_set policy_scope_class_name, klass
+        end
+        unless policy.const_defined?(policy_scope_constant_name)
+          policy.const_set policy_scope_constant_name, klass
+        end
       end
     end
   end

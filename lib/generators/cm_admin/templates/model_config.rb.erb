@@ -1,0 +1,99 @@
+module CmAdmin
+  module <%= @model_class %>
+    extend ActiveSupport::Concern
+    included do
+      cm_admin do
+        set_icon 'fa fa-circle'
+        
+        cm_index do
+          actions only: []
+          page_title '<%= @formatted_model_name.pluralize %>'
+          
+          # Add filters based on string fields
+<% string_fields = @model_fields.select { |f| f[:type] == 'string' && !f[:name].include?('password') && !f[:name].include?('token') } -%>
+<% if string_fields.length > 1 -%>
+          filter %i[<%= string_fields.map { |f| f[:name] }.join(' ') %>], :search, placeholder: 'Search'
+<% elsif string_fields.length == 1 -%>
+          filter :<%= string_fields.first[:name] %>, :search, placeholder: 'Search by <%= string_fields.first[:name].humanize %>'
+<% end -%>
+          
+          # Add date filters
+<% @model_fields.select { |f| %w[date datetime].include?(f[:type]) }.each do |field| -%>
+          filter :<%= field[:name] %>, :date, placeholder: 'Select <%= field[:name].humanize %>'
+<% end -%>
+          
+          sortable_columns [
+            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
+<% date_fields = @model_fields.select { |f| %w[date datetime].include?(f[:type]) && f[:name] != 'created_at' && f[:name] != 'updated_at' } -%>
+<% date_fields.each do |field| -%>
+            { column: '<%= field[:name] %>', display_name: '<%= field[:name].humanize %>' },
+<% end -%>
+<% string_fields = @model_fields.select { |f| f[:type] == 'string' && !f[:name].include?('password') && !f[:name].include?('token') && !f[:name].include?('email') }.first(3) -%>
+<% string_fields.each do |field| -%>
+            { column: '<%= field[:name] %>', display_name: '<%= field[:name].humanize %>' },
+<% end -%>
+          ]
+          
+          
+          # Display columns
+<% @model_fields.reject { |f| %w[id encrypted_password reset_password_token].include?(f[:name]) }.each do |field| -%>
+<% if field[:name].end_with?('_id') -%>
+          column :<%= field[:name].gsub('_id', '_name') %>, header: '<%= field[:name].gsub('_id', '').humanize %>'
+<% else -%>
+          column :<%= field[:name] %>
+<% end -%>
+<% end -%>
+        end
+        
+        cm_show page_title: :<%= @model_fields.find { |f| f[:name] == 'name' || f[:name].include?('name') }&.dig(:name) || 'id' %> do
+          tab :details, '' do
+            cm_show_section '<%= @formatted_model_name %> Details' do
+<% @model_fields.reject { |f| %w[id created_at updated_at].include?(f[:name]) }.each do |field| -%>
+<% if field[:name].end_with?('_id') -%>
+              field :<%= field[:name].gsub('_id', '_name') %>, label: '<%= field[:name].gsub('_id', '').humanize %>'
+<% else -%>
+              field :<%= field[:name] %>
+<% end -%>
+<% end -%>
+            end
+
+            cm_show_section 'Log Details' do
+              field :created_at, field_type: :date, format: '%d %b, %Y'
+              field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
+              <% if @model_fields.any? { |f| f[:name] == 'created_by_id' || f[:name] == 'updated_by_id' } %>
+                field :created_by_full_name, field_type: :single_select, helper_method: :select_options_for_user, label: 'Created By'
+                field :updated_by_full_name, field_type: :single_select, helper_method: :select_options_for_user, label: 'Updated By'
+              <% end %>
+            end
+          end
+        end
+        
+        cm_new display_name: 'Add <%= @formatted_model_name %>' do
+          cm_section 'Details' do
+<% @model_fields.reject { |f| %w[id created_at updated_at encrypted_password reset_password_token].include?(f[:name]) }.each do |field| -%>
+<% if field[:name].end_with?('_id') -%>
+            form_field :<%= field[:name] %>, input_type: :single_select,
+                                    label: '<%= field[:name].gsub('_id', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_id', '').humanize %>'
+<% else -%>
+            form_field :<%= field[:name] %>
+<% end -%>
+<% end -%>
+          end
+        end
+        
+        cm_edit page_title: 'Edit <%= @formatted_model_name %>' do
+          cm_section 'Details' do
+<% @model_fields.reject { |f| %w[id created_at updated_at encrypted_password reset_password_token].include?(f[:name]) }.each do |field| -%>
+<% if field[:name].end_with?('_id') -%>
+            form_field :<%= field[:name] %>, input_type: :single_select,
+                                    label: '<%= field[:name].gsub('_id', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_id', '').humanize %>'
+<% else -%>
+            form_field :<%= field[:name] %>
+<% end -%>
+<% end -%>
+          end
+        end
+      end
+    end
+  end
+end
