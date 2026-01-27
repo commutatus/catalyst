@@ -311,11 +311,8 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-        policy_scope_class_name = "#{ar_model.name}Policy#{action.name.classify}Scope"
-        policy_scope_constant_name = "#{action.name.classify}Scope"
-        # Only define constants if they don't already exist
-        CmAdmin.const_set(policy_scope_class_name, klass) unless CmAdmin.const_defined?(policy_scope_class_name)
-        policy.const_set policy_scope_constant_name, klass unless policy.const_defined?(policy_scope_constant_name)
+        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
+        policy.const_set "#{action.name.classify}Scope", klass
       end
     end
   end
