@@ -6,9 +6,7 @@ module CmAdmin
         actions only: []
         set_icon 'fa fa-circle'
         
-        cm_index do
-          page_title '<%= @formatted_model_name.pluralize %>'
-          
+        cm_index do          
           # Add filters based on string fields
 <% string_fields = @model_fields.select { |f| f[:type] == 'string' } -%>
 <% if string_fields.length > 1 -%>
@@ -58,10 +56,10 @@ module CmAdmin
             cm_show_section 'Log Details' do
               field :created_at, field_type: :date, format: '%d %b, %Y'
               field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
-              <% if @model_fields.any? { |f| f[:name] == 'created_by_id' || f[:name] == 'updated_by_id' } %>
-                field :created_by_full_name, field_type: :single_select, helper_method: :select_options_for_user, label: 'Created By'
-                field :updated_by_full_name, field_type: :single_select, helper_method: :select_options_for_user, label: 'Updated By'
-              <% end %>
+            <% if @model_fields.any? { |f| f[:name] == 'created_by_id' || f[:name] == 'updated_by_id' } %>
+              field :created_by_full_name, label: 'Created By'
+              field :updated_by_full_name, label: 'Updated By'
+            <% end %>
             end
           end
         end
