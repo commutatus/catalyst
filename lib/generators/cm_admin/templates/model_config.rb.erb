@@ -70,10 +70,15 @@ module CmAdmin
         
         cm_new display_name: 'Add <%= @formatted_model_name %>' do
           cm_section 'Details' do
-<% @model_fields.reject { |f| %w[id created_at updated_at encrypted_password reset_password_token].include?(f[:name]) }.each do |field| -%>
+<% @model_fields.reject { |f| %w[id created_at updated_at].include?(f[:name]) }.each do |field| -%>
 <% if field[:name].end_with?('_id') -%>
+            # TODO: Add helper_method to single_select
             form_field :<%= field[:name] %>, input_type: :single_select,
                                     label: '<%= field[:name].gsub('_id', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_id', '').humanize %>'
+<% elsif field[:name].end_with?('_ids') -%>
+            # TODO: Add helper_method to multi_select
+            form_field :<%= field[:name] %>, input_type: :multi_select,
+                                    label: '<%= field[:name].gsub('_ids', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_ids', '').humanize %>'
 <% else -%>
             form_field :<%= field[:name] %>
 <% end -%>
@@ -83,10 +88,15 @@ module CmAdmin
         
         cm_edit page_title: 'Edit <%= @formatted_model_name %>' do
           cm_section 'Details' do
-<% @model_fields.reject { |f| %w[id created_at updated_at encrypted_password reset_password_token].include?(f[:name]) }.each do |field| -%>
+<% @model_fields.reject { |f| %w[id created_at updated_at].include?(f[:name]) }.each do |field| -%>
 <% if field[:name].end_with?('_id') -%>
+            # TODO: Add helper_method to single_select
             form_field :<%= field[:name] %>, input_type: :single_select,
                                     label: '<%= field[:name].gsub('_id', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_id', '').humanize %>'
+<% elsif field[:name].end_with?('_ids') -%>
+            # TODO: Add helper_method to multi_select
+            form_field :<%= field[:name] %>, input_type: :multi_select,
+                                    label: '<%= field[:name].gsub('_ids', '').humanize %>', placeholder: 'Select <%= field[:name].gsub('_ids', '').humanize %>'
 <% else -%>
             form_field :<%= field[:name] %>
 <% end -%>
