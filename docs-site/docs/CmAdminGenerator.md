@@ -42,28 +42,17 @@ rails generate cm_admin:model user --trackable
 1. **Automatic Rails App Detection**: Automatically finds the Rails application directory in any workspace structure
 2. **Analyzes Schema**: Reads your `db/schema.rb` file from the detected Rails app
 3. **Extracts Fields**: Automatically detects all columns, types, and constraints
-4. **Infers Field Types**: Maps database types to appropriate cm_admin field types:
-   - `string` → `:string` (with special handling for email, url, phone)
-   - `integer` → `:integer` / `:number`
-   - `decimal` → `:decimal` / `:number`
-   - `boolean` → `:boolean`
-   - `date` → `:date`
-   - `datetime` → `:datetime`
-   - `text` → `:textarea`
-   - `json/jsonb` → `:json`
-   - Fields ending in `_id` → `:single_select` (associations)
-
-5. **Generates Configuration**: Creates a complete cm_admin configuration with:
+4. **Generates Configuration**: Creates a complete cm_admin configuration with:
    - **Index Page**: Filters, sortable columns, and display columns
    - **Show Page**: Organized sections with proper field types
    - **New/Edit Forms**: Appropriate input types and validation
    - **Smart Defaults**: Automatic date formatting, boolean displays, etc.
 
-6. **Automatic Model Integration**: 
+5. **Automatic Model Integration**: 
    - Adds `include CmAdmin::ModelName` to the model file
    - Registers the model in `config/initializers/zcm_admin.rb`
 
-7. **Trackable Support** (when `--trackable` option used):
+6. **Trackable Support** (when `--trackable` option used):
    - Adds `include Trackable` to the model (before CmAdmin include)
    - Creates migration to add `created_by_id` and `updated_by_id` columns if needed
 
@@ -80,12 +69,7 @@ The generator automatically detects the Rails application and creates files in:
 - No hardcoded paths required
 
 ### Automatic Field Type Detection
-- **Email fields** → email validation and input type
-- **URL fields** → URL input type  
-- **Phone fields** → telephone input type
-- **Password fields** → password input type
 - **Date/Datetime** → proper formatting and date pickers
-- **Boolean fields** → toggle switches and Yes/No display
 - **Association fields** (`_id` suffix) → select dropdowns
 
 ### Smart Filtering
