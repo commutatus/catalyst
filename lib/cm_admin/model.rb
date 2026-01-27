@@ -57,8 +57,8 @@ module CmAdmin
       @comments_tab ||= {}
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      actions unless @actions_set
       instance_eval(&block) if block_given?
+      actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
       define_pundit_policy(@ar_model) unless @override_policy

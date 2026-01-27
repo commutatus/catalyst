@@ -53,10 +53,10 @@ module CmAdmin
           return
         end
         
-        if model_content.match(/class #{@model_class} < ApplicationRecord\n/)
+        if model_content.match(/^\s*class\s+#{@model_class}\s*<\s*ApplicationRecord\s*$/)
           updated_content = model_content.sub(
-            /class #{@model_class} < ApplicationRecord\n/,
-            "\\1  include CmAdmin::#{@model_class}\n"
+            /^\s*class\s+#{@model_class}\s*<\s*ApplicationRecord\s*$/,
+            "\\0\n  include CmAdmin::#{@model_class}"
           )
           File.write(model_file_path, updated_content)
           say "Added CmAdmin::#{@model_class} include to #{model_file_path}", :green
@@ -100,10 +100,10 @@ module CmAdmin
           return
         end
         
-        if model_content.match(/(class #{@model_class} < ApplicationRecord\n)/)
+        if model_content.match(/^\s*class\s+#{@model_class}\s*<\s*ApplicationRecord\s*$/)
           updated_content = model_content.sub(
-            /(class #{@model_class} < ApplicationRecord\n)/,
-            "\\1  include Trackable\n"
+            /^\s*class\s+#{@model_class}\s*<\s*ApplicationRecord\s*$/,
+            "\\0\n  include Trackable"
           )
           File.write(model_file_path, updated_content)
           say "Added Trackable include to #{model_file_path}", :green
@@ -120,17 +120,22 @@ module CmAdmin
       end
       
       def trackable_columns_needed?
-        schema_content = File.read(schema_file_path)
-        table_definition = extract_table_definition(schema_content)
-        
-        return false unless table_definition
-        
-        !table_definition.include?('t.references :created_by') && 
-        !table_definition.include?('t.belongs_to :created_by') &&
-        !table_definition.include?('created_by_id') &&
-        !table_definition.include?('t.references :updated_by') && 
-        !table_definition.include?('t.belongs_to :updated_by') &&
-        !table_definition.include?('updated_by_id')
+        begin
+          schema_content = File.read(schema_file_path)
+          table_definition = extract_table_definition(schema_content)
+          
+          return false unless table_definition
+          
+          !table_definition.include?('t.references :created_by') && 
+          !table_definition.include?('t.belongs_to :created_by') &&
+          !table_definition.include?('created_by_id') &&
+          !table_definition.include?('t.references :updated_by') && 
+          !table_definition.include?('t.belongs_to :updated_by') &&
+          !table_definition.include?('updated_by_id')
+        rescue => e
+          say "Could not check trackable columns: #{e.message}", :yellow
+          false
+        end
       end
       
       def find_model_file
