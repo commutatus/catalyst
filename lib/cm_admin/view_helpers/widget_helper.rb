@@ -202,7 +202,7 @@ module CmAdmin
                             )
                           when :bar, :bar_chart
                             build_chart_defaults(
-                              legend: legend || {},
+                              legend: legend || { bottom: '0' },
                               label: label || { show: true },
                               vertical: vertical
                             )
