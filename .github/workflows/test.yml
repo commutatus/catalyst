@@ -5,7 +5,7 @@ on: [push]
 jobs:
   test:
     if: "!contains(github.event.head_commit.message, '[skip-tests]')"
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     strategy:
       matrix:
@@ -28,6 +28,7 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
+          bundler-cache: true
 
       - name: Install system dependencies
         run: |

@@ -5,7 +5,7 @@ on: [pull_request]
 jobs:
   linters:
     name: runner / linters
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
 
   security:
     name: Security
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v6
@@ -39,6 +39,8 @@ jobs:
         env:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
           BUNDLE_JOBS: 4
+        with:
+          bundler-cache: true
 
       - name: brakeman
         uses: reviewdog/action-brakeman@v2
