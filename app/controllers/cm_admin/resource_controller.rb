@@ -3,6 +3,7 @@ module CmAdmin
     include Pundit::Authorization
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
+    include CmAdmin::ViewHelpers::AuthorizationHelper
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
