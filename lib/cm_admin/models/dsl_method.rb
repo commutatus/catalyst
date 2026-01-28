@@ -74,8 +74,7 @@ module CmAdmin
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{formatted_name.pluralize}"
-        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
-        @current_action.display_if = display_if
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if: display_if)
         yield
       end
 
@@ -122,9 +121,7 @@ module CmAdmin
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
         page_title ||= "Delete #{formatted_name.singularize}"
         page_description ||= "Are you sure you want to delete this #{formatted_name.singularize}?"
-        @current_action.set_values(display_name, page_title, page_description, partial)
-        @current_action.confirmation_text = confirmation_text
-        @current_action.display_if = display_if
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
 
       # Set page title for current action
