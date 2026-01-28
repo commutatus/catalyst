@@ -21,7 +21,6 @@ module CmAdmin
         self.x_label ||= 'X'
         self.y_label ||= 'Y'
         self.chart_attrs ||= { options: {} }
-        self.chart_attrs.deep_merge!(options: { legend: legends })
       end
     end
   end
