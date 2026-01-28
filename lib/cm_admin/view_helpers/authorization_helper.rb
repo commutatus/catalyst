@@ -22,6 +22,8 @@ module CmAdmin
 
       def display_action?(action:, record: nil, model: nil)
         model_name = model&.name.presence || @associated_model&.name.presence || @model.name
+        return false if action.blank?
+
         policy_action_name = "#{action.name}?".to_sym
         policy_object = policy([:cm_admin, model_name.classify.constantize])
         current_record = record.presence || @ar_object # @ar_object is used for index/show/collection actions
