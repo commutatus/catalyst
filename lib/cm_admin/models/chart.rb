@@ -9,7 +9,6 @@ module CmAdmin
         attributes.each do |key, value|
           send("#{key}=", value)
         end
-        self.display_if ||= ->(_arg) { true }
         set_default_values
       end
 
@@ -21,6 +20,7 @@ module CmAdmin
         self.x_label ||= 'X'
         self.y_label ||= 'Y'
         self.chart_attrs ||= { options: {} }
+        self.display_if ||= ->(_arg) { true }
       end
     end
   end
