@@ -404,9 +404,9 @@ module CmAdmin
       search_query = params.delete(:filter)
       params[:filters] = { search: search_query } if search_query.present?
 
-      @applied_filter_params = @model.filter_params(params)
-
-      @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      @applied_filter_params = @model.filter_params(params, action: index_action)
+      @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_definition_list: index_action&.filters)
 
       respond_to do |format|
         format.html { render partial: 'cm_admin/main/mentions_list', collection: @ar_object.data, as: :mention_model_record }
@@ -577,7 +577,7 @@ module CmAdmin
       records
     end
 
-    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {})
+    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
@@ -587,7 +587,6 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      filter_definition_list = filter_definitions
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       pagy, records = pagy(final_data)
       filtered_result.data = records
