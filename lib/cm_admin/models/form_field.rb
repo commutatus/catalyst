@@ -7,7 +7,8 @@ module CmAdmin
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
                     :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
-                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value
+                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
+                    :ar_model
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select
@@ -15,8 +16,9 @@ module CmAdmin
         custom_date radio_button_group color_picker email
       ].freeze
 
-      def initialize(field_name, _input_type, attributes = {})
+      def initialize(field_name, _input_type, attributes = {}, ar_model: nil)
         @field_name = field_name
+        @ar_model = ar_model
         set_default_values
         attributes.each do |key, value|
           send("#{key}=", value)
