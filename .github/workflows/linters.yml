@@ -40,7 +40,7 @@ jobs:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ secrets.CM_GEMS_PASSWORD }}
           BUNDLE_JOBS: 4
         with:
-          bundler-cache: true
+          bundler-cache: false
 
       - name: brakeman
         uses: reviewdog/action-brakeman@v2
