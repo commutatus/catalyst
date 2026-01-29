@@ -20,7 +20,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
           fail_level: none
-          fail_on_error: false
       - uses: actions/checkout@v4
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
