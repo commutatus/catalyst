@@ -59,6 +59,16 @@ const config: Config = {
           label: "Docs"
         },
         {
+          to: "/docs/cm-graphql",
+          label: "CM GraphQL",
+          position: "left"
+        },
+        {
+          to: "/docs/deployment-docs",
+          label: "Deployment Docs",
+          position: "left"
+        },
+        {
           href: "https://github.com/commutatus/cm-admin",
           label: "GitHub",
           position: "right"

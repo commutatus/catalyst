@@ -10,15 +10,22 @@ window.cmSelect = function (element, options = {}) {
   const el =
     typeof element === "string" ? document.querySelector(element) : element;
   if (!el || el.value === undefined) return;
+  
+  // Don't initialize Tom Select on readonly fields
+  if (el.hasAttribute('readonly') || el.readOnly) {
+    return;
+  }
 
   let settings = {
     plugins: ["dropdown_input"],
   };
 
   const modal = el.closest(".modal");
-  let isDropdownAppendedToBody = true;
+  const offcanvas = el.closest(".offcanvas");
   if (modal) {
     settings.dropdownParent = modal.querySelector(".modal-body");
+  } else if (offcanvas) {
+    settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
   } else {
     settings.dropdownParent = document.body;
   }
@@ -116,9 +123,6 @@ window.cmSelect = function (element, options = {}) {
   const existingOnInitialize = settings.onInitialize;
   settings.onInitialize = function () {
     existingOnInitialize?.apply(this, arguments);
-
-    if (!isDropdownAppendedToBody) return;
-
     const setFixedDropdownPosition = () => {
       if (!this.dropdown || !this.control) return;
       const rect = this.control.getBoundingClientRect();

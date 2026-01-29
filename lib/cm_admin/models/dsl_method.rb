@@ -140,8 +140,7 @@ module CmAdmin
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{formatted_name.pluralize}"
-        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
-        @current_action.display_if = display_if
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if: display_if)
         yield
       end
 
@@ -173,6 +172,22 @@ module CmAdmin
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
         yield
+      end
+
+      # Configure destroy action
+      # @param display_name [String] the display/button name of action
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param confirmation_text [String] the confirmation button text
+      # @param partial [String] the partial path of page
+      # @param display_if [Proc] A lambda that takes the current object and return true or false
+      # @example Configure destroy action
+      #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
+      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
+        @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
+        page_title ||= "Delete #{formatted_name.singularize}"
+        page_description ||= "Are you sure you want to delete this #{formatted_name.singularize}?"
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
 
       # Set page title for current action
@@ -431,7 +446,7 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:, alert_type:,
+          model_name: self.name, url_params:, alert_type:,
           success_message:, error_message:, &block
         )
 
