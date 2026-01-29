@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     name: Build gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     permissions:
       id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
@@ -66,7 +66,7 @@ jobs:
   release:
 
     name: Release gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     permissions:
       id-token: write # IMPORTANT: this permission is mandatory for trusted publishing

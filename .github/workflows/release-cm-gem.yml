@@ -15,7 +15,7 @@ on:
 jobs:
   build:
     name: Build gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       # Set up
@@ -67,7 +67,7 @@ jobs:
 
   release:
     name: Release gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
 
     steps:
