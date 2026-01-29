@@ -4,6 +4,7 @@ module CmAdmin
   module Models
     class FormField
       include Utils::Helpers
+      include Utils::FieldTypeValidation
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
                     :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
@@ -16,16 +17,17 @@ module CmAdmin
         custom_date radio_button_group color_picker email
       ].freeze
 
-      def initialize(field_name, _input_type, attributes = {}, ar_model: nil)
+      def initialize(field_name:, input_type:, attributes: {}, ar_model: nil)
         @field_name = field_name
         @ar_model = ar_model
         set_default_values
+        set_default_field_type
         attributes.each do |key, value|
           send("#{key}=", value)
         end
         set_default_placeholder
         self.display_if = ->(_arg) { true } if display_if.nil?
-        raise ArgumentError, "Kindly select a valid input type like #{VALID_INPUT_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{input_type} for form field #{field_name}" unless VALID_INPUT_TYPES.include?(input_type.to_sym)
+        raise ArgumentError, "Kindly select a valid input type like #{VALID_INPUT_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{self.input_type} for form field #{field_name}" unless VALID_INPUT_TYPES.include?(self.input_type.to_sym)
       end
 
       def set_default_values

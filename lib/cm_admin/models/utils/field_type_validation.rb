@@ -39,18 +39,34 @@ module CmAdmin
           ar_model_field = @ar_model.columns.find { |column| column.name == @field_name.to_s }
           return unless ar_model_field
 
-          self.field_type = case ar_model_field.type
-                            when :boolean, :integer, :datetime, :date, :string, :decimal, :text
-                              ar_model_field.type
-                            when :time, :timestamp
-                              :datetime
-                            when :bigint, :smallint
-                              :integer
-                            when :float
-                              :decimal
-                            else
-                              :string
-                            end
+          default_type = case ar_model_field.type
+                         when :boolean
+                           :boolean
+                         when :integer, :bigint, :smallint
+                           :integer
+                         when :decimal, :float
+                           :decimal
+                         when :datetime, :time, :timestamp
+                           :datetime
+                         when :date
+                           :date
+                         when :text
+                           :text
+                         else
+                           :string
+                         end
+          if respond_to?(:input_type=)
+            self.input_type = case default_type
+                              when :datetime
+                                :date_time
+                              when :boolean
+                                :switch
+                              else
+                                default_type
+                              end
+          else
+            self.field_type = default_type
+          end
         end
       end
     end
