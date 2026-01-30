@@ -9,7 +9,10 @@ module MentionNotifiable
         to: mentioned.email,
         subject: subject,
         partial_file_path: 'cm_admin/mailers/comments/mention_notification',
-        partial_locals: { comment: mentionable },
+        partial_locals: {
+          recipient_first_name: mentioned.first_name,
+          comment: mentionable
+        },
         button_text: 'View Comments',
         button_link: mentionable.cm_link
       )
