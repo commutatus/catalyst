@@ -63,8 +63,8 @@ module CmAdmin
         self.partial = partial
         self.view_type = view_type
         self.redirect_to = redirect_to
-        self.confirmation_text = confirmation_text if confirmation_text
-        self.display_if = display_if if display_if
+        self.confirmation_text = confirmation_text if confirmation_text.present?
+        self.display_if = display_if if display_if.present?
       end
 
       def alert_box(options = {})
