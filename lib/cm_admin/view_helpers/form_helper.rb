@@ -164,7 +164,7 @@ module CmAdmin
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
+            concat(content_tag(:div, class: "form-field #{field.disabled.call(form_obj.object) ? 'disabled' : ''}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?

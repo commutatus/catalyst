@@ -1,7 +1,7 @@
 - edit_action = available_actions(cm_model, ar_object, 'edit')
 - destroy_action = available_actions(cm_model, ar_object, 'destroy')
 - custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
-- current_model = @associated_model || @model
+- current_model = @associated_model.presence || @model
 - if custom_actions.map { |custom_action| custom_action.display_if.call(ar_object) }.any? || edit_action.present? || destroy_action.present?
   td.row-action-cell
     .row-action-tool
@@ -10,7 +10,7 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu.table-action-dropdown
-          - if edit_action.present? && check_custom_action_policy_and_display_if?(edit_action.first, 'edit', current_model, ar_object)
+          - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
             - if @associated_model
               - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
             - else
@@ -22,25 +22,18 @@
                   i.fa.fa-edit
                 | Edit
             - else
-              = link_to path do
+              = link_to path, data: { turbo_frame: "_top" } do
                 .popup-option.text-primary
                   span
                     i.fa.fa-edit
                   | Edit
-          - if destroy_action.present?
-            - if @associated_model
-              = button_to cm_admin.send("cm_destroy_#{current_model.name.underscore}_path", ar_object, referrer: request.path), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } } do
-                .popup-option.text-danger
-                  span
-                    i.fa.fa-trash
-                  | Delete
-            - else
+          - if destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object)
               div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
                 .popup-option.text-danger
                   span
                     i.fa.fa-trash
                   | Delete
-          - grouped_custom_actions = custom_actions.filter{ |act| check_custom_action_policy_and_display_if?(act, 'index', current_model, ar_object) && act.display_if.call(ar_object) }.group_by(&:group_name)
+          - grouped_custom_actions = custom_actions.filter{ |act| display_action?(action: act, record: ar_object) }.group_by(&:group_name)
           - grouped_custom_actions.each do |group_name, actions|
             - if group_name.present?
               li.dropdown-header
