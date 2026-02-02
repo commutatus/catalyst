@@ -38,4 +38,4 @@
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
 
-== render partial: 'cm_admin/main/export_modal', locals: { table_model: @model, table_title: @model.name.pluralize.titleize, columns: @selected_columns, table_id: 'associated_card_export' }
+= export_modal(@model, action_name: :associated_card, columns: @selected_columns)

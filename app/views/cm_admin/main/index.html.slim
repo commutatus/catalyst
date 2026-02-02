@@ -17,4 +17,4 @@
         == render 'cm_admin/main/table'
 
   = cm_index_preference_pop_up(@model)
-  == render partial: 'cm_admin/main/export_modal', locals: { table_model: @model, table_title: @model.name.pluralize.titleize, columns: @selected_columns }
+  = export_modal(@model)
