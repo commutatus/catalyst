@@ -38,7 +38,7 @@ module Exportable
               end
     records.includes(current_action.eager_load_associations) if current_action.eager_load_associations.present?
     filter_params = JSON.parse(params[:filters] || '{}')
-    filtered_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)    
+    filtered_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
     formatted_data = format_records(filtered_data, model, selected_column_names, parent_model:, action_name:)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
     create_workbook(model, formatted_data, file_path)

@@ -81,7 +81,7 @@ module CmAdmin
             verb: :get,
             path: name.to_s,
             action_type: :dashboard,
-            icon_name: icon_name
+            icon_name:
           )
           @available_actions << @current_action
         end

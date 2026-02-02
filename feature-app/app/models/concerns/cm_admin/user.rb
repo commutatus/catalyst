@@ -124,9 +124,6 @@ module CmAdmin
               end
             end
 
-            cm_section '' do
-            end
-
             cm_show_section 'User Details' do
               field :first_name
               field :last_name

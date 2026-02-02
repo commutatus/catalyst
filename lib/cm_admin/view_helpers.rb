@@ -21,7 +21,7 @@ module CmAdmin
 
     def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.div class: 'modal fade form-modal', id: modal_id, role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: modal_id } do
+      tag.div class: 'modal fade form-modal', id: modal_id, role: 'dialog', data: { behaviour: 'export-modal' }, aria: { labelledby: modal_id } do
         tag.div class: 'modal-dialog modal-dialog-centered modal-dialog-scrollable', role: 'document' do
           tag.div class: "#{has_default_email ? 'export-modal-content' : 'modal-content'}", data: { behaviour: 'export-modal-content' } do
             if has_default_email
@@ -34,7 +34,7 @@ module CmAdmin
       end
     end
 
-    def modal_content(klass, action_name, associated_klass, required_filters, columns = nil, modal_id = 'exportModalLabel')
+    def modal_content(klass, action_name, associated_klass, _required_filters, columns = nil, modal_id = 'exportModalLabel')
       concat modal_header(modal_id)
       concat modal_body(klass, action_name, associated_klass, columns)
       concat modal_footer
@@ -64,7 +64,7 @@ module CmAdmin
             concat hidden_field_tag 'child_records', @current_action&.child_records
             concat hidden_field_tag 'action_name', @current_action&.name
             concat hidden_field_tag 'filters', '', data: { behaviour: 'export-filters-input' }
-            concat hidden_field_tag 'url','', data: { behaviour: 'export-url-input' }
+            concat hidden_field_tag 'url', '', data: { behaviour: 'export-url-input' }
             concat checkbox_row(klass, action_name, columns)
           end)
         end
