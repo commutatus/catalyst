@@ -6,7 +6,7 @@
     p.table-description = table.description
   .table-top__column-action
     - if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
-      button.btn.btn-dark.column-btn data-bs-target="#exportModal#{table.table_id}" data-bs-toggle="modal"
+      button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="modal"
         i.fa-solid.fa-file-export.me-1
         | Export
 
@@ -39,4 +39,4 @@
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy }
 
-= export_modal(table_model, action_name: :dashboard, columns: table.columns)
+= export_modal(table_model, action_name: :dashboard, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}") 

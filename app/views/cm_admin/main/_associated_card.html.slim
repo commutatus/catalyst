@@ -37,5 +37,3 @@
                     - if column.field_type == :drawer
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
-
-= export_modal(@model, action_name: :associated_card, columns: @selected_columns)
