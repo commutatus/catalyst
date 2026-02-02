@@ -68,7 +68,7 @@ module CmAdmin
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
         return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
       end
-      
+
       records = @model.ar_model
       records = apply_scopes(records) if @current_action.scopes.present?
       if @current_action.filters.present?
@@ -578,7 +578,7 @@ module CmAdmin
       records
     end
 
-    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {}, filter_definition_list: nil)
+    def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
