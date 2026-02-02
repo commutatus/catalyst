@@ -37,40 +37,6 @@
           td colspan="#{table.columns&.size || 1}" class="text-center" No records found
 
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
-  .pagination-bar
-    .pagination-content
-      p.count-text.m-0 Showing #{number_with_delimiter(pagy.from.to_i)} to #{number_with_delimiter(pagy.to.to_i)} out of #{number_with_delimiter(pagy.count.to_i)}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: pagy }
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy }
 
-/ Export Modal
-- if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
-  .modal.fade id="exportModal#{table.table_id}" tabindex="-1" aria-labelledby="exportModalLabel#{table.table_id}" aria-hidden="true" data-behaviour="export-modal"
-    .modal-dialog.modal-dialog-centered
-      .modal-content.export-modal-content data-behaviour="export-modal-content"
-        .modal-header
-          h5.modal-title id="exportModalLabel#{table.table_id}" data-behaviour="export-modal-title" Export #{table.title}
-          button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-        
-        = form_tag "/cm_admin/send_export_email", id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' }
-          .modal-body data-behaviour="export-form-container"
-            p.hidden data-behaviour="export-processing" You'll receive the exported file in your email soon.
-            .export-form-container data-behaviour="export-form-container"
-              label.required-label.mb-2 Select columns to export
-              .column.export-select-container
-                = check_box_tag('select_all', '1', false, class: 'form-check-input', data: { behaviour: 'export-select-all' })
-                | All
-              = hidden_field_tag 'class_name', table_model.name
-              - if params[:filters].present?
-                = hidden_field_tag 'filters', params[:filters].to_json
-              = hidden_field_tag 'url', request.url
-              
-              - table.columns.each do |column|
-                - field_name = column.is_a?(Hash) ? column[:field] : column.field_name
-                - label = column.is_a?(Hash) ? column[:label] : column.header
-                .form-check
-                  = check_box_tag "columns[]", field_name, true, data: { behaviour: 'export-checkbox' }, class: 'form-check-input', id: "export_#{table.table_id}_#{field_name}"
-                  = label_tag "export_#{table.table_id}_#{field_name}", label || field_name.to_s.humanize, class: 'form-check-label'
-          
-          .modal-footer
-            button type="button" class="btn btn-secondary" data-bs-dismiss="modal" Cancel
-            button type="button" class="btn btn-primary" data-behaviour="export-submit" Export  
+== render partial: 'cm_admin/main/export_modal', locals: { table_model: table_model, table_id: table.table_id, table_title: table.title, columns: table.columns }
