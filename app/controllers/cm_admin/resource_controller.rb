@@ -403,6 +403,9 @@ module CmAdmin
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
       if params[:action_name] == 'destroy'
+        @current_action.page_title ||= "Delete #{@ar_object.class.name.singularize}"
+        @current_action.page_description ||= "Are you sure you want to delete this #{@ar_object.class.name.singularize}?"
+        @current_action.confirmation_text ||= 'Delete'
         render partial: '/layouts/destroy_action_modal',
                locals: { ar_object: @ar_object,
                          from_action: 'custom_action_modal',

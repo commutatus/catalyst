@@ -119,8 +119,6 @@ module CmAdmin
       #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
       def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
-        page_title ||= "Delete #{formatted_name.singularize}"
-        page_description ||= "Are you sure you want to delete this #{formatted_name.singularize}?"
         @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
 
