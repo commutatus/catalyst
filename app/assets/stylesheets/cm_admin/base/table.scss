@@ -281,11 +281,17 @@
 
         &[data-bulk-actions="present"] {
           thead {
+            th:nth-child(1):after {
+              content: none !important; 
+            }
             th:nth-child(2):after {
               box-shadow: $fixed-column-shadow-after;
             }
           }
           tbody {
+            td:nth-child(1):after {
+              content: none !important;
+            }
             td:nth-child(2):after {
               box-shadow: $fixed-column-shadow-after;
             }
