@@ -55,7 +55,7 @@ html
                     == render partial: 'cm_admin/main/filters', locals: { filters: @associated_model.filters }
                   - if has_valid_policy(@associated_ar_object, :export)
                     .export-container
-                      button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModal"
+                      button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModalAssociated"
                         i.fa-regular.fa-file-export.me-1
                         | Export
             = yield
@@ -64,4 +64,8 @@ html
     div data-behaviour="flash-container"
     = render 'layouts/cm_flash_message'
     div data-behaviour="export-modal-container"
+    - if @model && has_valid_policy(@ar_object, :export)
+      = export_modal(@model, modal_id: 'exportModalIndex')
+    - if @associated_model && has_valid_policy(@associated_ar_object, :export)
+      = export_modal(@model, action_name: :associated, columns: @selected_columns, modal_id: 'exportModalAssociated')
     = render 'layouts/custom_action_modals'

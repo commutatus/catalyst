@@ -44,6 +44,12 @@
     }
   }
 
+  .export-modal-content {
+    .row {
+      gap: inherit;
+    }
+  }
+
   .table-top {
     display: flex;
     justify-content: space-between;

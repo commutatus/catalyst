@@ -19,37 +19,38 @@ module CmAdmin
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::NumberHelper
 
-    def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil)
+    def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.div class: 'modal fade form-modal', id: 'exportModal', role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: 'exportModalLabel' } do
+      tag.div class: 'modal fade form-modal', id: modal_id, role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: modal_id } do
         tag.div class: 'modal-dialog modal-dialog-centered modal-dialog-scrollable', role: 'document' do
           tag.div class: "#{has_default_email ? 'export-modal-content' : 'modal-content'}", data: { behaviour: 'export-modal-content' } do
             if has_default_email
-              modal_content(klass, action_name, associated_klass, required_filters, columns)
+              modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id)
             else
-              modal_content_with_error
+              modal_content_with_error(modal_id)
             end
           end
         end
       end
     end
 
-    def modal_content(klass, action_name, associated_klass, required_filters, columns = nil)
-      concat modal_header
+    def modal_content(klass, action_name, associated_klass, required_filters, columns = nil, modal_id = 'exportModalLabel')
+      concat modal_header(modal_id)
       concat modal_body(klass, action_name, associated_klass, columns)
       concat modal_footer
     end
 
-    def modal_header
+    def modal_header(modal_id = 'exportModalLabel')
       tag.div class: 'modal-header' do
-        concat tag.h5 'Export Data', class: 'modal-title', id: 'exportModalLabel', data: { behaviour: 'export-modal-title' }
+        concat tag.h5 'Export Data', class: 'modal-title', id: modal_id, data: { behaviour: 'export-modal-title' }
         concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
       end
     end
 
     def modal_body(klass, action_name, associated_klass, columns = nil)
+      form_id = "export-to-file-form-#{action_name.to_s.gsub(/[^a-zA-Z0-9]/, '')}"
       tag.div class: 'modal-body', data: { behaviour: 'export-modal-body-form' } do
-        form_tag cm_admin.send('send_export_email_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do
+        form_tag cm_admin.send('send_export_email_path'), id: form_id, style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do
           concat tag.p "You'll receive the exported file in your email soon.", class: 'hidden', data: { behaviour: 'export-processing' }
           concat(content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do
             concat tag.label 'Select columns to export', class: 'required-label mb-2'
@@ -77,9 +78,9 @@ module CmAdmin
       end
     end
 
-    def modal_content_with_error
+    def modal_content_with_error(modal_id = 'exportModalLabel')
       concat(content_tag(:div, class: 'modal-header') do
-        concat tag.h5 'Export Data', class: 'modal-title', id: 'exportModalLabel', data: { behaviour: 'export-modal-title' }
+        concat tag.h5 'Export Data', class: 'modal-title', id: modal_id, data: { behaviour: 'export-modal-title' }
         concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
       end)
       concat(content_tag(:div, class: 'modal-body') do
