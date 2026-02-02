@@ -75,7 +75,8 @@ module CmAdmin
             end
           end
 
-          tab :logs, 'cm_cron_job_logs', associated_model: :cron_job_logs, layout_type: 'cm_association_index' do
+          tab :logs, 'cm_cron_job_logs', associated_model: :cron_job_logs, layout_type: 'cm_association_index',
+                                         associated_model_name: 'CmCronJobLog' do
             column :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR

@@ -1,4 +1,4 @@
-# Module: `CmAdmin::Models::DslMethod`
+# Module: `DSL Methods`
 
 Defined in `lib/cm_admin/models/dsl_method.rb`
 
@@ -19,7 +19,9 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`column`](#column)                                   | Create a new column for index layout.                      |
 | [`custom_action`](#custom_action)                     | Define a custom action beyond CRUD.                        |
 | [`eager_load_associations`](#eager_load_associations) | Preload associations to avoid N+1 queries.                 |
+| [`field`](#field)                                     | Add a field to the show page.                              |
 | [`filter`](#filter)                                   | Add filters to index/list page.                            |
+| [`form_field`](#form_field)                           | Add a field to the new or edit form.                       |
 | [`kanban_view`](#kanban_view)                         | Show index page as Kanban board view.                      |
 | [`page_description`](#page_description)               | Set page description.                                      |
 | [`page_title`](#page_title)                           | Set page title.                                            |
@@ -420,7 +422,7 @@ Create a new group for actions.
 ### Example
 
 ```ruby
-group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
+action_group 'Basic Information', icon_name: 'fa fa-list', icon_style: 'color: #000000' do
   custom_action 'Edit', verb: 'get', display_type: :button, icon_name: 'fa fa-edit', icon_style: 'color: #000000' do
     @posts = Post.all
   end
@@ -487,23 +489,23 @@ Create a new custom action for model.
 3. Creating a custom action with form modal and form page
 
 ```ruby
-  custom_action name: 'change_password', route_type: 'member', verb: 'get', icon_name: 'fa-solid fa-key',
-  page_title: 'Change Password',
-  path: ':id/change_password', display_type: :form_modal do
-       form do
-         cm_section 'Password Details' do
-           form_field :username
-           form_field :age_group_id, input_type: :single_select, helper_method: :age_group_type_collection
-           form_field :cultural_background_ids, input_type: :multi_select, helper_method: :cultural_background_type_collection
-           form_field :language, input_type: :single_select, helper_method: :language_collection
-         end
-       end
-       on_submit do
-         @customer = ::Customer.find(params[:id])
-         @customer.update!(gender_id: params[:customer][:age_group_id])
-         @customer
-       end
-   end
+custom_action name: 'assignee_update', display_name: 'Assignee', verb: 'post', route_type: 'member',
+              icon_name: 'fa-regular fa-user', display_type: :form_modal, path: ':id/assignee_update',
+              modal_configuration: { title: 'Select Assignees', confirmation_text: 'Submit' } do
+  form do
+    cm_section '' do
+      alert_box body: "An email notification will be sent to each assignee once you confirm.",
+                type: :info
+      form_field :assignee_ids, input_type: :multi_select, helper_method: :select_options_for_active_employee,
+                                label: 'Assignees'
+    end
+  end
+  on_submit do
+    @task = ::Task.find(params[:id])
+    @task.update!(assignee_ids: params.dig(:task, :assignee_ids))
+    @task
+  end
+end
 ```
 
 ### Method Signature
@@ -552,18 +554,23 @@ Create a new bulk action for a model.
 2. Creating a bulk action with form
 
 ```ruby
-  bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :form_modal, modal_configuration: { title: 'Approve Post', confirmation_text: 'Approve' }, execution_mode: :individual do
-    form do
-      cm_section 'Comment' do
-        form_field :comment
-      end
-    end
-    on_submit do |id|
-      post = ::Post.find(id)
-      post.approved!
-      post
+bulk_action name: 'bulk_status_update', display_name: 'Status',
+            icon_name: 'fa-light fa-arrow-progress', display_type: :form_modal, execution_mode: :bulk,
+            modal_configuration: { title: 'Select Status', confirmation_text: 'Submit' } do
+  form do
+    cm_section '' do
+      alert_box body: "You’re updating the status for multiple tasks. The selected status will be applied to all chosen tasks.",
+                type: :warning
+      form_field :status, input_type: :single_select, is_required: true,
+                          helper_method: :select_options_for_task_user_status
     end
   end
+  on_submit do |ids|
+    @tasks = ::Task.where(id: ids)
+    @tasks.update!(status: params.dig(:task, :status))
+    @tasks
+  end
+end
 ```
 
 ### Method Signature
@@ -772,4 +779,191 @@ eager_load_associations [:constant]
 
 ```ruby
 eager_load_associations(associations = [])
+```
+
+---
+
+## `field`
+
+Add a field to the show page to display model data.
+
+### Parameters
+
+| Name               | Type      | Description                                                                                                                                                                                                                                       |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field_name`       | `Symbol`  | The name of the field (usually a model attribute or method).                                                                                                                                                                                      |
+| `field_type`       | `Symbol`  | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`. |
+| `label`            | `String`  | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                     |
+| `label_method`     | `Symbol`  | Method to call on the association for displaying the label.                                                                                                                                                                                       |
+| `format`           | `String`  | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                         |
+| `precision`        | `Integer` | Decimal precision for numeric fields. Default: `2`.                                                                                                                                                                                               |
+| `width`            | `Integer` | Width for image fields. Default: `50` for images.                                                                                                                                                                                                 |
+| `height`           | `Integer` | Height for image fields. Default: `50` for images.                                                                                                                                                                                                |
+| `helper_method`    | `Symbol`  | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                              |
+| `preview`          | `Boolean` | Enable preview for the field.                                                                                                                                                                                                                     |
+| `link_text`        | `String`, `Symbol`  | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                             |
+| `prefix`           | `String`  | Prefix to prepend to the field value.                                                                                                                                                                                                             |
+| `suffix`           | `String`  | Suffix to append to the field value.                                                                                                                                                                                                              |
+| `tag_class`        | `Hash`    | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                  |
+| `display_if`       | `Proc`    | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                        |
+| `association_name` | `Symbol`  | Name of the association for association fields.                                                                                                                                                                                                   |
+| `association_type` | `Symbol`  | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                     |
+| `col_size`         | `Integer` | Column size in grid layout.                                                                                                                                                                                                                       |
+
+### Examples
+
+1. Basic field
+
+```ruby
+field :title
+field :created_at, field_type: :date, format: '%d %b, %Y'
+```
+
+2. Field with tag styling
+
+```ruby
+field :status, field_type: :tag, tag_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
+```
+
+3. Field with custom helper
+
+```ruby
+field :amount, field_type: :custom, helper_method: :format_currency
+```
+
+4. Image field
+
+```ruby
+field :avatar, field_type: :image
+```
+
+
+5. Field with prefix and suffix
+
+```ruby
+field :price, prefix: '$', suffix: 'USD'
+```
+
+6. Conditional field display
+
+```ruby
+field :admin_notes, display_if: ->(record) { record.admin_visible? }
+```
+
+7. Field with Association
+
+a. Belongs to association (works for `:belongs_to` and `:has_one`)
+```ruby
+field :title, field_type: :association, association_name: :parent, association_type: :belongs_to,
+              label: 'Parent Task'
+```
+
+b. Polymorphic association
+```ruby
+field [{ post: 'title', user: 'full_name' }], field_type: :association, association_name: :commentable,
+                                              association_type: :polymorphic, label: 'Commented on'
+```
+
+### Method Signature
+
+```ruby
+field(field_name, attributes = {})
+```
+
+---
+
+## `form_field`
+
+Add a field to the new or edit form for user input.
+
+### Parameters
+
+| Name                    | Type      | Description                                                                                                                                                                                                                                                                     |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field_name`            | `Symbol`  | The name of the field (usually a model attribute).                                                                                                                                                                                                                              |
+| `input_type`            | `Symbol`  | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:date_time`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
+| `label`                 | `String`  | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                   |
+| `collection`            | `Array`   | Collection of options for select fields.                                                                                                                                                                                                                                        |
+| `disabled`              | `Proc`    | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                   |
+| `helper_method`         | `Symbol`  | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                   |
+| `placeholder`           | `String`  | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                            |
+| `display_if`            | `Proc`    | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                      |
+| `html_attrs`            | `Hash`    | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                           |
+| `col_size`              | `Integer` | Column size in grid layout.                                                                                                                                                                                                                                                     |
+| `options_url`           | `String`  | URL for fetching options asynchronously (for custom select fields).                                                                                                                                                                                                             |
+| `helper_text`           | `String`  | Helper text displayed below the input field.                                                                                                                                                                                                                                    |
+| `image_preview`         | `Boolean` | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                    |
+| `can_create_new_entity` | `Boolean` | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                               |
+| `is_required`           | `Boolean` | Mark field as required. Default: `false`.                                                                                                                                                                                                                                       |
+| `default_value`         | `Proc`, `String`, `Symbol`    | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                                    |
+
+### Examples
+
+1. Basic form fields
+
+```ruby
+form_field :title, input_type: :string
+form_field :description, input_type: :text
+form_field :email, input_type: :email
+```
+
+2. Select fields
+
+```ruby
+form_field :status, input_type: :single_select, collection: ['draft', 'published', 'archived']
+form_field :category_id, input_type: :single_select, helper_method: :category_collection
+form_field :tag_ids, input_type: :multi_select, helper_method: :tag_collection
+```
+
+3. Date and datetime fields
+
+```ruby
+form_field :published_at, input_type: :date
+form_field :event_time, input_type: :date_time
+```
+
+4. File upload fields
+
+```ruby
+form_field :avatar, input_type: :single_file_upload
+form_field :documents, input_type: :multi_file_upload
+```
+
+5. Field with conditional display
+
+```ruby
+form_field :admin_notes, input_type: :text, display_if: ->(record) { current_user.admin? }
+```
+
+6. Field with helper text and required
+
+```ruby
+form_field :password, input_type: :string, helper_text: 'Minimum 8 characters', is_required: true
+```
+
+7. Field with HTML attributes
+
+```ruby
+form_field :bio, input_type: :text, html_attrs: { 'data-custom' => 'value' }
+```
+
+8. Rich text and color picker
+
+```ruby
+form_field :content, input_type: :rich_text
+form_field :theme_color, input_type: :color_picker
+```
+
+9. Field with default value
+
+```ruby
+form_field :name, input_type: :string, default_value: 'draft'
+form_field :name, input_type: :string, default_value: :user_name
+form_field :name, input_type: :string, default_value: ->(record) { record.name }
+```
+
+### Method Signature
+
+```ruby
+form_field(field_name, input_type = :string, attributes = {})
 ```
