@@ -39,4 +39,4 @@
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy }
 
-== render partial: 'cm_admin/main/export_modal', locals: { table_model: table_model, table_id: table.table_id, table_title: table.title, columns: table.columns }
+= export_modal(table_model, action_name: :dashboard, columns: table.columns)

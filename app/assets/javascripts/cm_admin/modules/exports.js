@@ -59,7 +59,7 @@ function getCurrentFilters() {
     }
   });
   
-  $('.filter-chip[data-behaviour="filter-input"][data-filter-type="single_select"]').each(function() {
+  $('[data-behaviour="filter-input"][data-filter-type="single_select"]').each(function() {
     const $chip = $(this);
     const dbColumn = $chip.data('db-column');
     const value = $chip.find('span:last').text().trim();
@@ -72,7 +72,7 @@ function getCurrentFilters() {
     }
   });
   
-  $('.filter-chip[data-behaviour="filter-input"][data-filter-type="date"]').each(function() {
+  $('[data-behaviour="filter-input"][data-filter-type="date"]').each(function() {
     const $chip = $(this);
     const dbColumn = $chip.data('db-column');
     const value = $chip.find('span:last').text().trim();
@@ -82,7 +82,7 @@ function getCurrentFilters() {
     }
   });
   
-  $('.filter-chip[data-behaviour="filter-input"][data-filter-type="range"]').each(function() {
+  $('[data-behaviour="filter-input"][data-filter-type="range"]').each(function() {
     const $chip = $(this);
     const dbColumn = $chip.data('db-column');
     const value = $chip.find('span:last').text().trim();
