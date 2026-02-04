@@ -1,12 +1,4 @@
 .cm-index-page.associated-index
-  - if @associated_model.present?
-    - associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
-    - action_filters = associated_index_action&.filters if associated_index_action
-  - else
-    - action_filters = @current_action&.filters
-  - if action_filters.present?
-    .cm-index-page__filters
-      == render partial: 'cm_admin/main/filters', locals: { filters: action_filters }
   .cm-index-page__table-container
     - if params[:view_type] == 'card' || @current_action.view_type == :card
       == render partial: "cm_admin/main/associated_card"
