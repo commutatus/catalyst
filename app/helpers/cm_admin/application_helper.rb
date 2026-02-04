@@ -2,7 +2,7 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     # Allow if policy is not defined.
-    HISTORY_LABEL_KEYS = %i[cm_display_name name].freeze
+    DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
     def cm_recognize_path(path_helper)
       http_methods = %i[get post patch delete put options]
@@ -76,16 +76,16 @@ module CmAdmin
       end
     end
 
-    def format_history_values(model, key, value)
+    def format_history_values(ar_object, key, value)
       case
       when value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
-      when boolean_or_enum?(model, key, value)
+      when boolean_or_enum?(ar_object, key, value)
         value.to_s.titleize
-      when association_key?(model, key)
-        format_association_label(model, key)
-      when delegated_method?(model, key)
-        model.public_send(key).to_s.presence || '-'
+      when association_key?(ar_object, key)
+        format_association_label(ar_object, key)
+      when delegated_method?(ar_object, key)
+        ar_object.public_send(key).to_s.presence || '-'
       else
         value.presence || '-'
       end
@@ -195,19 +195,23 @@ module CmAdmin
 
     def format_association_label(model, key)
       association_name = key.delete_suffix('_id').presence || key
-      association = model.public_send(association_name)
+      associated_model = model.public_send(association_name)
 
-      return '-' if association.blank?
+      return '-' if associated_model.blank?
 
-      find_display_label(association) || fallback_label(association)
+      display_name(associated_model)
     end
 
-    def find_display_label(association)
-      HISTORY_LABEL_KEYS.lazy.filter_map { |method| association.try(method) }.first.presence
+    def display_name(ar_model)
+      find_display_label(ar_model) || fallback_label(ar_model)
     end
 
-    def fallback_label(association)
-      "#{association.class.name} ##{association.id}"
+    def find_display_label(ar_model)
+      DISPLAY_NAME_KEYS.lazy.filter_map { |method| ar_model.try(method) }.first.presence
+    end
+
+    def fallback_label(ar_model)
+      "#{ar_model.class.name} ##{ar_model.id}"
     end
 
     def delegated_method?(model, key)
