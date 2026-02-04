@@ -38,3 +38,16 @@ RECAPTCHA_MINIMUM_SCORE = 0.5
 
 ## Note
 - RecaptchaExtension verfier module is derived from the gem [recaptcha](https://github.com/ambethia/recaptcha)
+- Make sure the file `app/graphql/mutations/base_mutations.rb` contains resolve method.
+```ruby
+module Mutations
+  class BaseMutation < GraphQL::Schema::RelayClassicMutation
+    ...
+    ...
+
+    def resolve(**args)
+      perform(**args)
+    end
+  end
+end
+```
