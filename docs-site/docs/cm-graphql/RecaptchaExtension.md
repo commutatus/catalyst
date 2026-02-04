@@ -22,6 +22,7 @@ To use recaptcha extension in the graphql field, add the following line in the f
 
 
 ## Credentials
+Please create google recaptcha account from [google console](https://www.google.com/recaptcha/admin)
 Please update the credentials for recaptcha, format will be 
 ```ruby
 gcp:
@@ -33,3 +34,7 @@ To override the minimum score for recaptcha instead of using options, add the fo
 ```ruby
 RECAPTCHA_MINIMUM_SCORE = 0.5
 ```
+
+
+## Note
+- RecaptchaExtension verfier module is derived from the gem [recaptcha](https://github.com/ambethia/recaptcha)
