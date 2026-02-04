@@ -162,7 +162,7 @@ module CmAdmin
 
       # Generate a unique identifier for a navigation item based on its path and query parameters
       # Reason for using MD5: It's a fast and simple way to generate a unique identifier for a navigation item based on its path and query parameters
-      def generate_item_id(path, query = nil)
+      def generate_item_id(path, query)
         components = [path.to_s]
         if query.present?
           processed_query = process_query(query)
