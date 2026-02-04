@@ -16,6 +16,19 @@ To use recaptcha extension in the graphql field, add the following line in the f
           ]
 ```
 
+## Sample request
+
+```ruby
+mutation Login {
+    login(input: { 
+        email: "anbu+5@commutatus.com"
+    }, recaptchaToken: "recaptcha_token") {
+        accessToken
+        expiresAt
+    }
+}
+```
+
 ## Arguments:
 - `action`: Action name. It will be mandatory unless field_name and action passed are not same. For eg: login is the field_name, so the action option can be ignored.
 - `minimum_score`: Minimum score for recaptcha. It will be optional. If not provided, it will use the RECAPTCHA_MINIMUM_SCORE constant.
