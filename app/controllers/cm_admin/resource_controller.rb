@@ -595,7 +595,12 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      filter_definition_list ||= @current_action&.filters || []
+      filter_definition_list ||= if @associated_model.present?
+        associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+        associated_index_action&.filters || []
+      else
+        @current_action&.filters || []
+      end
       final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       pagy, records = pagy(final_data)
       filtered_result.data = records
