@@ -7,11 +7,11 @@ module CmAdmin
 
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title.presence || show_action.page_title
-        if %i[custom tab].include?(@action.action_type) && %i[form_modal form_page].include?(@action.display_type)
-          @action.page_title
-        elsif title.present? && @ar_object.present?
-          (title.class == Symbol) ? @ar_object.send(title) : title
+        title = @model.current_action.page_title.presence
+        if @action.present? && title.present? && @ar_object.present?
+          title.class == Symbol ? @ar_object.send(title) : title
+        elsif show_action.page_title.present? && (%i[custom tab].include?(@action&.action_type) || %i[form_modal form_page].include?(@action&.display_type) || %i[history].include?(@action&.name&.to_sym))
+          @ar_object.send(show_action.page_title)
         else
           case action_name
           when 'index'

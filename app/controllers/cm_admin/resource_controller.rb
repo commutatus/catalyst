@@ -143,6 +143,7 @@ module CmAdmin
 
     def import_form
       @model = Model.find_by({ name: controller_name.classify })
+      @ar_object = @model.ar_model.new
       respond_to do |format|
         format.html { render '/cm_admin/main/import_form' }
       end
