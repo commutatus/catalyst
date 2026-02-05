@@ -155,21 +155,29 @@ module CmAdmin
                    end
         return base_url unless query.present?
 
+        processed_query = process_query(query)
         separator = base_url.include?('?') ? '&' : '?'
-        "#{base_url}#{separator}#{query.to_query}"
+        "#{base_url}#{separator}#{processed_query.to_query}"
       end
 
       # Generate a unique identifier for a navigation item based on its path and query parameters
       # Reason for using MD5: It's a fast and simple way to generate a unique identifier for a navigation item based on its path and query parameters
-      def generate_item_id(path, query = nil)
+      def generate_item_id(path, query)
         components = [path.to_s]
-        components << normalize_query(query).to_json if query.present?
+        if query.present?
+          processed_query = process_query(query)
+          components << normalize_query(processed_query).to_json
+        end
         Digest::MD5.hexdigest(components.join('|'))
       end
 
       def normalize_query(query)
         # To maintain hash key type, so that both string and symbol keys work and sort the keys
         query&.deep_symbolize_keys&.sort&.to_h
+      end
+
+      def process_query(query)
+        query.is_a?(Proc) ? query.call : query
       end
 
       def current_tab_by_id?(item_id, item)
