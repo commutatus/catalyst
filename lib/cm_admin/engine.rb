@@ -84,8 +84,8 @@ module CmAdmin
     # Configure i18n backend for cm_admin
     initializer 'cm_admin.i18n' do |_app|
       # Only configure if i18n_active_record is available and translations table exists
-      if defined?(I18n::Backend::ActiveRecord) && 
-        ActiveRecord::Base.connection.table_exists?('translations')
+      if defined?(I18n::Backend::ActiveRecord) &&
+         ActiveRecord::Base.connection.table_exists?('translations')
         I18n.backend = I18n::Backend::Chain.new(
           I18n::Backend::ActiveRecord.new, # DB-backed translations (editable at runtime)
           I18n.backend # fallback to the default Simple backend
