@@ -30,13 +30,9 @@ module CmAdmin
 
       def field(field_name, options = {})
         if @current_nested_field
-          association_name = @current_nested_field.field_name.to_s
-          association_reflection = @ar_model.reflect_on_association(association_name.to_sym) if @ar_model.respond_to?(:reflect_on_association)
-          
-          ar_model = association_reflection&.klass || association_name.classify.constantize
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options, ar_model)
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name:, attributes: options, ar_model: @ar_model)
         else
-          field_obj = CmAdmin::Models::Field.new(field_name, options, @ar_model)
+          field_obj = CmAdmin::Models::Field.new(field_name:, attributes: options, ar_model: @ar_model)
           @section_fields << { type: :field, object: field_obj }
         end
       end
@@ -48,11 +44,8 @@ module CmAdmin
 
       def form_field(field_name, options = {}, arg = nil)
         if @current_nested_field
-          association_name = @current_nested_field.field_name.to_s
-          association_reflection = @ar_model.reflect_on_association(association_name.to_sym) if @ar_model.respond_to?(:reflect_on_association)
-          ar_model = association_reflection&.klass || association_name.classify.constantize
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name:, input_type: options[:input_type], attributes: options,
-                                                                                                     ar_model: ar_model)
+                                                                                                     ar_model: @ar_model)
         else
           form_field_obj = CmAdmin::Models::FormField.new(field_name:, input_type: options[:input_type], attributes: options,
                                                                                                      ar_model: @ar_model)

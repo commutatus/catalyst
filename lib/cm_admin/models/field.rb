@@ -14,7 +14,7 @@ module CmAdmin
                     :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
                     :ar_model
 
-      def initialize(field_name, attributes = {}, ar_model)
+      def initialize(field_name:, attributes: {}, ar_model: nil)
         @field_name = field_name
         @ar_model = ar_model
         set_default_values
