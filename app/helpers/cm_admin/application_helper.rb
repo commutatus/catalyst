@@ -211,7 +211,7 @@ module CmAdmin
     end
 
     def fallback_label(ar_model)
-      "#{ar_model.class.name} ##{ar_model.id}"
+      "#{ar_model.class.name.titleize} ##{ar_model.id}"
     end
 
     def delegated_method?(model, key)
