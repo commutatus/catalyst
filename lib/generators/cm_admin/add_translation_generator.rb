@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_translation_setup
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        
+
         migration_path = "db/migrate/#{timestamp}_create_translations.rb"
         copy_file "migrations/create_translations.rb", migration_path
 

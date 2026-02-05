@@ -10,11 +10,11 @@ class CreateTranslations < ActiveRecord::Migration[7.2]
 
       t.timestamps
     end
-    
+
     # Add indexes for performance optimization
     add_index :translations, :locale
     add_index :translations, :key
-    add_index :translations, [:locale, :key]
-    add_index :translations, [:locale, :key, :scope], unique: true
+    add_index :translations, %i[locale key]
+    add_index :translations, %i[locale key scope], unique: true
   end
 end
