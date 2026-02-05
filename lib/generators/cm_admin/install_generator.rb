@@ -18,7 +18,7 @@ module CmAdmin
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         copy_file "migration/create_cm_index_preferences.rb", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
         copy_file 'migrations/migrate_file_exports.rb', "db/migrate/#{timestamp}_create_file_exports.rb"
-        generate 'i18n:active_record:install'
+        generate 'cm_admin:add_translation'
         rake 'db:migrate'
       end
     end

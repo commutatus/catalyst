@@ -3,6 +3,7 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
+require 'i18n/backend/active_record'
 
 module CmAdmin
   class Engine < Rails::Engine
@@ -78,6 +79,24 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
+    end
+
+    # Configure i18n backend for cm_admin
+    initializer 'cm_admin.i18n' do |_app|
+      # Only configure if i18n_active_record is available and translations table exists
+      if defined?(I18n::Backend::ActiveRecord) && 
+         ActiveRecord::Base.connection.table_exists?('translations')
+        
+        I18n.backend = I18n::Backend::Chain.new(
+          I18n::Backend::ActiveRecord.new, # DB-backed translations (editable at runtime)
+          I18n.backend # fallback to the default Simple backend
+        )
+
+        I18n::Backend::ActiveRecord.configure do |config|
+          config.cache_translations = true # defaults to false
+          config.scope = 'cm_admin' # defaults to nil, won't be used
+        end
+      end
     end
   end
 end

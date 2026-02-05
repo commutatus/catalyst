@@ -1,13 +1,14 @@
 PATH
   remote: ..
   specs:
-    cm-admin (5.6.65)
+    cm-admin (6.0.16)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
       i18n-active_record (~> 1.4.0)
       importmap-rails
+      lexxy (>= 0.1.4.beta)
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
       pundit (~> 2.2.0)
@@ -219,6 +220,8 @@ GEM
     jwt (3.1.2)
       base64
     language_server-protocol (3.17.0.5)
+    lexxy (0.7.3.beta)
+      rails (>= 8.0.2)
     lint_roller (1.1.0)
     local_time (3.0.3)
     logger (1.7.0)
