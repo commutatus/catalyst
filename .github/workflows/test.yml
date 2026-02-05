@@ -9,7 +9,7 @@ jobs:
 
     strategy:
       matrix:
-        rails-version: ["8.0"]
+        rails-version: ["8.0", "8.1"]
 
     services:
       postgres:

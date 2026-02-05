@@ -18,7 +18,7 @@ jobs:
           rubocop_version: 1.66.1
           rubocop_extensions: rubocop-rails:2.26.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
+          reporter: github-pr-review
           fail_level: none
       - uses: actions/checkout@v4
       - name: stylelint
