@@ -30,6 +30,6 @@ export function handleFetchModalClick() {
   });
 }
 
-document.addEventListener("turbo:load", function () {
-  handleFetchModalClick();
+["turbo:load", "turbo:frame-load"].forEach((event) => {
+  document.addEventListener(event, handleFetchModalClick);
 });
