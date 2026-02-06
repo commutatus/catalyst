@@ -353,6 +353,9 @@
 [data-field-type="money"] {
   text-align: right;
 }
+[data-field-type="hidden"] {
+  display: none;
+}
 
 //Nested show table styles
 .nested-table-wrapper {
