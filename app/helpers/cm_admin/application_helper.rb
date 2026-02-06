@@ -83,7 +83,7 @@ module CmAdmin
       when boolean_or_enum?(ar_object, key, value)
         value.to_s.titleize
       when association_key?(ar_object, key)
-        format_association_label(ar_object, key)
+        format_association_label(ar_object, key, value)
       when delegated_method?(ar_object, key)
         ar_object.public_send(key).to_s.presence || '-'
       else
@@ -193,13 +193,21 @@ module CmAdmin
       model.respond_to?(key) && model.respond_to?(association_name)
     end
 
-    def format_association_label(model, key)
+    def format_association_label(model, key, value)
+      return '-' if value.blank?
+
       association_name = key.delete_suffix('_id').presence || key
-      associated_model = model.public_send(association_name)
 
-      return '-' if associated_model.blank?
+      association_reflection = model.class.reflect_on_association(association_name)
+      return value.to_s if association_reflection.nil?
 
-      display_name(associated_model)
+      association_class = association_reflection.class_name.safe_constantize
+      return value.to_s if association_class.nil?
+
+      historical_record = association_class.find_by(id: value)
+      return value.to_s if historical_record.nil?
+
+      find_display_label(historical_record) || fallback_label(historical_record)
     end
 
     def display_name(ar_model)
