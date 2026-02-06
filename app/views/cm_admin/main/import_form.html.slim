@@ -1,7 +1,7 @@
 .import-page
   .import-page__header 
-    h1.header-title #{@model.name} Import
-    p.header-description To import #{@model.name.titleize.downcase} data using the form below.
+    h1.header-title #{@model.formatted_name} Import
+    p.header-description To import #{@model.formatted_name.titleize.downcase} data using the form below.
   .import-page__body 
     h6.body-title Import data
     - if flash[:notice]
