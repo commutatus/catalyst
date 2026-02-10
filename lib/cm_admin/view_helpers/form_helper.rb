@@ -9,7 +9,7 @@ module CmAdmin
       REJECTABLE = %w[id created_at updated_at].freeze
       attr_accessor :is_drawer_form
 
-      def generate_form(resource, cm_model, is_drawer_form: false, submit_text: 'Submit')
+      def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: 'Submit')
         @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
@@ -31,7 +31,7 @@ module CmAdmin
           method = :patch
         end
         @is_drawer_form = is_drawer_form
-        @submit_text = submit_text
+        @submit_button_text = submit_button_text
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
         form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
@@ -243,7 +243,7 @@ module CmAdmin
             show_dropdown = @model&.current_action&.name != 'import'
 
             concat(content_tag(:div, class: 'btn-group dropup') do
-              concat form_obj.submit @submit_text, class: 'btn-cta',
+              concat form_obj.submit @submit_button_text, class: 'btn-cta',
                                                    data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
               if show_dropdown
                 concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
