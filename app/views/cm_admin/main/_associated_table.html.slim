@@ -46,7 +46,7 @@
           i.fa-solid.fa-angle-down
         .dropdown-menu[aria-labelledby="dropdownMenuLink"]
           - [10, 20, 50, 100].each do |per_page|
-            a.dropdown-item href="#" data-behaviour="cm-per-page" data-ar-model-name="#{@associated_model.name}" data-associated-ar-model-name="#{@model.name}" data-route-name="#{@associated_model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
+            a.dropdown-item href="#" data-mount-path="#{CmAdmin::Engine.mount_path}" data-behaviour="cm-per-page" data-ar-model-name="#{@associated_model.name}" data-associated-ar-model-name="#{@model.name}" data-route-name="#{@associated_model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
               = per_page
       p.count-text.m-0 Showing #{number_with_delimiter(@associated_ar_object.pagy.from.to_i)} to #{number_with_delimiter(@associated_ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@associated_ar_object.pagy.count.to_i)}
     == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
