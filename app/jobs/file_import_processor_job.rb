@@ -12,6 +12,7 @@ class FileImportProcessorJob < ApplicationJob
     when 'custom_importer'
       run_custom_importer(importer, file_import)
     end
+    send_import_email(file_import)
   end
 
   # All logic are from csv_importer gem
@@ -40,5 +41,20 @@ class FileImportProcessorJob < ApplicationJob
              end
 
     file_import.update(status: status, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
+  end
+
+  private
+
+  def send_import_email(file_import)
+    return unless file_import.added_by&.respond_to?(:email)
+
+    CmAdmin.send_email(
+      to: file_import.added_by.email,
+      subject: file_import.import_email_subject,
+      partial_file_path: file_import.import_email_partial_path,
+      partial_locals: { file_import: },
+      button_text: 'View File Import',
+      button_link: file_import.import_link
+    )
   end
 end

@@ -32,4 +32,33 @@ class FileImport < ApplicationRecord
   def added_by_name
     added_by.first_name
   end
+
+  def import_link
+    be_url = Rails.application.credentials[:be_url]
+    import_path = CmAdmin::Engine.routes.url_helpers.cm_show_file_import_path(id)
+    "#{be_url}#{import_path}"
+  end
+
+  def import_email_subject
+    module_name = associated_model_name.titleize
+    case status.to_s
+    when 'success'
+      "#{module_name} import completed successfully"
+    when 'partial_success'
+      "#{module_name} import completed with errors"
+    when 'failed'
+      "#{module_name} import failed"
+    end
+  end
+
+  def import_email_partial_path
+    case status.to_s
+    when 'success'
+      'cm_admin/mailers/file_import/success'
+    when 'partial_success'
+      'cm_admin/mailers/file_import/partial_success'
+    when 'failed'
+      'cm_admin/mailers/file_import/failed'
+    end
+  end
 end
