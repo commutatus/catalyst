@@ -161,7 +161,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
           const content = $(this).val();
           const name = $(this).attr("name");
           form.append(
-            `<textarea type="hidden" name="${name}" value="${content}" />`
+            `<input type="hidden" name="${name}" value="${content}" />`
           );
         });
       }
