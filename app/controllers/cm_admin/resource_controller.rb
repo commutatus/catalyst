@@ -168,6 +168,7 @@ module CmAdmin
 
     def import_form
       @model = Model.find_by({ name: controller_name.classify })
+      @ar_object = @model.ar_model.new
       respond_to do |format|
         format.html { render '/cm_admin/main/import_form' }
       end
@@ -418,11 +419,19 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
       if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: 'custom_action_modal' }
+        @current_action.page_title ||= "Delete #{@ar_object.class.name.singularize}"
+        @current_action.page_description ||= "Are you sure you want to delete this #{@ar_object.class.name.singularize}?"
+        @current_action.confirmation_text ||= 'Delete'
+        render partial: '/layouts/destroy_action_modal',
+               locals: { ar_object: @ar_object,
+                         from_action: 'custom_action_modal',
+                         current_action: @current_action }
       else
-        custom_action = @model.available_actions.select { |x| x.name == params[:action_name].to_s }.first
-        render partial: '/layouts/custom_action_modal', locals: { custom_action:, ar_object: @ar_object }
+        render partial: '/layouts/custom_action_modal',
+               locals: { custom_action: @current_action,
+                         ar_object: @ar_object }
       end
     end
 
