@@ -34,8 +34,9 @@ $(document).on("turbo:load", function() {
     const per_page = $(this).data('per-page');
     const ar_model_name = $(this).data("ar-model-name");
     const route_name = $(this).data("route-name")
+    const mount_path = $(this).data("mount-path")
     $.ajax({
-      url: "/cm_admin/" + route_name + "/cm_index_preference",
+      url: mount_path + "/" + route_name + "/cm_index_preference",
       type: "POST",
       data: {
         cm_index_preference: {
