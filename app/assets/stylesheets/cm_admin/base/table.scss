@@ -125,6 +125,7 @@
     .index-table {
       @extend .table, .table-hover;
       position: relative;
+      width: max-content;
       min-width: 720px;
       margin: 0;
 
@@ -282,7 +283,7 @@
         &[data-bulk-actions="present"] {
           thead {
             th:nth-child(1):after {
-              content: none !important; 
+              content: none !important;
             }
             th:nth-child(2):after {
               box-shadow: $fixed-column-shadow-after;
@@ -351,6 +352,9 @@
 
 [data-field-type="money"] {
   text-align: right;
+}
+[data-field-type="hidden"] {
+  display: none;
 }
 
 //Nested show table styles
