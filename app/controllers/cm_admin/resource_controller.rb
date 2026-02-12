@@ -148,7 +148,7 @@ module CmAdmin
       @action = @current_action
       @model.current_action = @current_action
       @importer = @model.importer
-      @submit_text = @model.instance_variable_get(:@submit_text) || 'Import'
+      @submit_button_text = @model.instance_variable_get(:@submit_button_text) || 'Import'
       @ar_object = ::FileImport.new
       @ar_object.associated_model_name = params[:associated_model_name] || @model&.name
       @ar_object.associated_model_id = params[:associated_model_id]

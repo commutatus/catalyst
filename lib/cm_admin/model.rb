@@ -119,7 +119,7 @@ module CmAdmin
       @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
-      @submit_text ||= page_configuration[:submit_text] || 'Import'
+      @submit_button_text ||= page_configuration[:submit_button_text] || 'Import'
       previous_action = @current_action
       @current_action = CmAdmin::Models::Action.find_by(self, name: 'import')
       unless @current_action
