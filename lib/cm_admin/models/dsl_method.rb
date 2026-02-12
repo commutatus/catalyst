@@ -249,8 +249,8 @@ module CmAdmin
         existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
         if @current_action.name == 'index'
           raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
-          raise 'Only one column can be kanban image in a card view.' if existing_columns.select(&:kanban_image).size.positive? && options[:kanban_image]
-          raise 'Only two columns can be kanban footer in a card view.' if existing_columns.select(&:kanban_footer).size >= 2 && options[:kanban_footer]
+          raise 'Only one column can be card image in a card view.' if existing_columns.select(&:card_image).size.positive? && options[:card_image]
+          raise 'Only two columns can be card footer in a card view.' if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
         end
 
         duplicate_columns = existing_columns.filter do |x|
