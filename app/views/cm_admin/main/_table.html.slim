@@ -18,7 +18,7 @@
           th data-field-type='action-cell-th'
       tbody
         - @ar_object.data.each do |ar_object|
-          tr.body-row
+          tr.body-row id="row-#{ar_object.id}"
             - if bulk_actions.present?
               td.check-box-space
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
