@@ -2,7 +2,12 @@
   - if @associated_model.filters.present? && @action.partial.nil?
     .cm-index-page__filters
       == render partial: 'cm_admin/main/filters', locals: { filters: @associated_model.filters }
-  p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+  div.d-flex.gap-2
+    p.table-total-count 
+      = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+    - if bulk_actions.present?
+      .bulk-action-bar.hidden data-section="cm-bulk-action"
+        = bulk_action_items(bulk_actions, 'index')
   .actions-section
     .table-top__column-action
       - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call

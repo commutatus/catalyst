@@ -7,18 +7,23 @@ module CmAdmin
 
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-        title = @model.current_action.page_title.presence || show_action.page_title
-        if title.present? && @ar_object.present?
-          title = (title.class == Symbol) ? @ar_object.send(title) : title
+        title = @model.current_action.page_title.presence
+        if @action.present? && title.present? && @ar_object.present?
+          title.class == Symbol ? @ar_object.send(title) : title
+        elsif show_action.page_title.present? && (%i[custom tab].include?(@action&.action_type) || %i[form_modal form_page].include?(@action&.display_type) || %i[history].include?(@action&.name&.to_sym))
+          @ar_object.send(show_action.page_title)
         else
-          title = "#{@model.name}"
           case action_name
           when 'index'
-            title + " list record"
+            @model.formatted_name.pluralize
+          when 'show'
+            display_name(@ar_object)
           when 'new'
-            title + " create record"
+            "Add #{@model.formatted_name}"
           when 'edit'
-            title + " edit record"
+            "Edit #{@model.formatted_name}"
+          else
+            display_name(@ar_object)
           end
         end
       end
@@ -38,7 +43,7 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        return unless check_custom_action_policy_and_display_if?(custom_action, current_action_name)
+        return unless display_action?(action: custom_action)
 
         case custom_action.display_type
         when :icon_only
@@ -218,23 +223,6 @@ module CmAdmin
           record.send(nested_form_field.header)
         else
           nested_form_field.field_name.to_s.titleize
-        end
-      end
-
-      def check_custom_action_policy_and_display_if?(custom_action, current_action_name, current_model = nil, ar_object = nil)
-        model_name = current_model&.name.presence || @model.name
-        action_name = "#{custom_action.name}?".to_sym
-        policy_object = policy([:cm_admin, model_name.classify.constantize])
-        current_record = ar_object || @ar_object
-        return unless custom_action.name.present? && policy_object.respond_to?(action_name) && policy_object.send(action_name)
-
-        policy_scope_class = "CmAdmin::#{model_name}Policy#{custom_action.name.classify}Scope".constantize
-        scoped_model = policy_scope_class.new(Current.user, model_name.constantize).resolve.select(:id)
-
-        if current_action_name == 'index'
-          scoped_model.exists? && custom_action.display_if.call(current_record)
-        else
-          scoped_model.where(id: current_record.id).exists? && custom_action.display_if.call(current_record)
         end
       end
     end
