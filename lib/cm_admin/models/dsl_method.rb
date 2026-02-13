@@ -71,8 +71,8 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
-        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
-        @current_action.display_if = display_if
+        page_title ||= "Edit #{formatted_name.pluralize}"
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if:)
         yield
       end
 
@@ -103,6 +103,20 @@ module CmAdmin
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
         yield
+      end
+
+      # Configure destroy action
+      # @param display_name [String] the display/button name of action
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param confirmation_text [String] the confirmation button text
+      # @param partial [String] the partial path of page
+      # @param display_if [Proc] A lambda that takes the current object and return true or false
+      # @example Configure destroy action
+      #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
+      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
+        @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
 
       # Set page title for current action
