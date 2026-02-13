@@ -4,6 +4,8 @@ import {
   buildDestroyAttachmentWrapper,
   buildPreviewImageElement,
   buildRemoveButtonElement,
+  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
+  DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,
   handleUploadDrop,
@@ -55,9 +57,7 @@ export default class extends Controller {
   removeAttachment(event) {
     event.preventDefault();
 
-    const destroyEl = event.currentTarget.closest(
-      '[data-section="destroy-attachment"]',
-    );
+    const destroyEl = event.currentTarget.closest(DESTROY_ATTACHMENT_SELECTOR);
     if (!destroyEl) return;
 
     const arId = destroyEl.dataset.arId;
@@ -66,22 +66,24 @@ export default class extends Controller {
 
       const hiddenInput = document.createElement("input");
       hiddenInput.type = "text";
-      hiddenInput.name = "attachment_destroy_ids[]";
+      hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
       hiddenInput.value = arId;
       destroyEl.appendChild(hiddenInput);
       return;
     }
 
     if (!this.hasInputTarget) return;
-    const index = destroyEl.dataset.index;
-    if (index === undefined || index === null) return;
+    const removedFileIndex = destroyEl.dataset.index;
+    if (removedFileIndex === undefined || removedFileIndex === null) return;
 
-    const files = this.inputTarget.files;
-    const dt = new DataTransfer();
-    for (let i = 0; i < files.length; i += 1) {
-      if (i !== Number(index)) dt.items.add(files[i]);
+    const selectedFiles = this.inputTarget.files;
+    const dataTransfer = new DataTransfer();
+    for (let fileIndex = 0; fileIndex < selectedFiles.length; fileIndex += 1) {
+      if (fileIndex !== Number(removedFileIndex)) {
+        dataTransfer.items.add(selectedFiles[fileIndex]);
+      }
     }
-    this.inputTarget.files = dt.files;
+    this.inputTarget.files = dataTransfer.files;
 
     this.inputChanged();
   }

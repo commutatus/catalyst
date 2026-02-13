@@ -1,5 +1,9 @@
 export const DEFAULT_PREVIEW_IMAGE_SRC = "/assets/preview_unavailable.png";
 
+export const DESTROY_ATTACHMENT_SECTION = "destroy-attachment";
+export const DESTROY_ATTACHMENT_SELECTOR = `[data-section="${DESTROY_ATTACHMENT_SECTION}"]`;
+export const ATTACHMENT_DESTROY_IDS_INPUT_NAME = "attachment_destroy_ids[]";
+
 export const truncateUploadFileName = (fileName) => {
   const maxLength = 7;
   const dotIndex = fileName.lastIndexOf(".");
@@ -59,7 +63,7 @@ export const buildDestroyAttachmentWrapper = ({
   arId,
 }) => {
   const destroyWrapper = document.createElement("div");
-  destroyWrapper.dataset.section = "destroy-attachment";
+  destroyWrapper.dataset.section = DESTROY_ATTACHMENT_SECTION;
   if (index !== undefined && index !== null)
     destroyWrapper.dataset.index = String(index);
   if (attachmentName) destroyWrapper.dataset.attachmentName = attachmentName;

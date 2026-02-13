@@ -4,6 +4,8 @@ import {
   buildDestroyAttachmentWrapper,
   buildPreviewImageElement,
   buildRemoveButtonElement,
+  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
+  DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,
   handleUploadDrop,
@@ -46,9 +48,7 @@ export default class extends Controller {
   removeAttachment(event) {
     event.preventDefault();
 
-    const destroyEl = event.currentTarget.closest(
-      '[data-section="destroy-attachment"]',
-    );
+    const destroyEl = event.currentTarget.closest(DESTROY_ATTACHMENT_SELECTOR);
     if (!destroyEl) return;
 
     const arId = destroyEl.dataset.arId;
@@ -59,7 +59,7 @@ export default class extends Controller {
 
       const hiddenInput = document.createElement("input");
       hiddenInput.type = "text";
-      hiddenInput.name = "attachment_destroy_ids[]";
+      hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
       hiddenInput.value = arId;
       destroyEl.appendChild(hiddenInput);
 
