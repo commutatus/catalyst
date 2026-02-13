@@ -249,7 +249,7 @@ module CmAdmin
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              class: "cm-file-upload-label #{additional_class} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
               for: form_obj.field_id(cm_field.field_name),
               data: { 'multi-file-upload-target': 'label' }
             ) do
@@ -407,9 +407,18 @@ module CmAdmin
 
       def attachment_with_icon(cm_field, attachment, attachment_name:)
         content_tag(:div, data: { section: "destroy-attachment", ar_id: attachment.id, attachment_name: }) do
-          if cm_field.image_preview
-            concat(content_tag(:a, href: attachment.url, target: "_blank") do
-              image_tag(attachment.url, height: 50, width: 50, class: "rounded") if attachment.content_type.include?("image")
+          show_thumbnail = cm_field.image_preview || %i[single_file_upload multi_file_upload].include?(cm_field.input_type)
+          if show_thumbnail
+            attachment_url = attachment.respond_to?(:url) ? attachment.url : url_for(attachment)
+            attachment_content_type = if attachment.respond_to?(:blob) && attachment.blob
+                                        attachment.blob.content_type
+                                      elsif attachment.respond_to?(:content_type)
+                                        attachment.content_type
+                                      end
+
+            thumbnail_src = attachment_content_type&.include?("image") ? attachment_url : "/assets/preview_unavailable.png"
+            concat(content_tag(:a, href: attachment_url, target: "_blank") do
+              image_tag(thumbnail_src, height: 50, width: 50, class: "rounded")
             end)
           end
 
@@ -418,6 +427,10 @@ module CmAdmin
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->single-file-upload#removeAttachment" }) do
+              concat tag.i(class: "fa-regular fa-xmark")
+            end)
+          elsif cm_field.input_type == :multi_file_upload
+            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->multi-file-upload#removeAttachment" }) do
               concat tag.i(class: "fa-regular fa-xmark")
             end)
           end

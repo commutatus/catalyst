@@ -26,8 +26,6 @@ export default class extends Controller {
       return;
     }
 
-    this.hideLabel();
-
     const elementId = this.inputTarget.getAttribute("id") || "";
 
     Array.from(files).forEach((file, index) => {
