@@ -366,7 +366,8 @@ module CmAdmin
                   message: success_alert&.dig(:body),
                   icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
                 )
-                format.html { redirect_to redirect_url }
+                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                format.html { redirect_to "#{redirect_url}#{row_anchor}" }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -381,7 +382,8 @@ module CmAdmin
                     message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
                     icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
                   )
-                  format.html { redirect_to request.referrer }
+                  row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                  format.html { redirect_to "#{request.referrer}#{row_anchor}" }
                 end
               end
             rescue StandardError => e
@@ -393,7 +395,8 @@ module CmAdmin
                   message: error_alert&.dig(:body) || "<ul><li>#{e.message}</li></ul>",
                   icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
                 )
-                redirect_to request.referrer
+                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                redirect_to "#{request.referrer}#{row_anchor}"
               end
             end
           end
