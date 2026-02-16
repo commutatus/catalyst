@@ -1,6 +1,5 @@
 .card-list-container {
-  overflow: hidden;
-  padding-right: 24px;
+  overflow: scroll;
   .card-grid {
     @extend .row, .row-cols-4, .g-3;
     .col {
