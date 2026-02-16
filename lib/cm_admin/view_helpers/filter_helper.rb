@@ -71,9 +71,7 @@ module CmAdmin
 
       def filter_chip(value, filter)
         data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name }
-        if %w[single_select multi_select range].include?(filter.filter_type.to_s)
-          data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside')
-        end
+        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
         if value && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
@@ -85,8 +83,8 @@ module CmAdmin
 
           value = value.split(' to ')
           start_date = Date.parse(value[0])
-          end_date = Date.parse(value[1])
-          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date.strftime('%b %-d, %Y')}"
+          end_date = value[1].present? ? Date.parse(value[1]) : nil
+          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
         end
 
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do

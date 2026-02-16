@@ -174,6 +174,7 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
     displayValue = dateValue;
     if (dateValue) {
       var dates = dateValue.split(" to ");
+      if (dates.length !== 2) return; // Require From and To date to refresh page
       var formattedDates = dates.map(function (dateStr) {
         var date = new Date(dateStr);
         return !isNaN(date)
