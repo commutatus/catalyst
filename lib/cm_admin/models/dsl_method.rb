@@ -311,19 +311,15 @@ module CmAdmin
         return unless @current_action.instance_of?(CmAdmin::Models::Action)
 
         @available_fields[@current_action.name.to_sym] ||= []
-        if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
-          raise 'Only one column can be locked in a table.'
+        # Filter only Column objects before checking attributes to avoid errors with Section objects
+        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
+        if @current_action.name == 'index'
+          raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
+          raise 'Only one column can be card image in a card view.' if existing_columns.select(&:card_image).size.positive? && options[:card_image]
+          raise 'Only two columns can be card footer in a card view.' if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
         end
 
-        if @available_fields[@current_action.name.to_sym].select(&:card_image).size.positive? && options[:card_image]
-          raise 'Only one column can be kanban image in a card view.'
-        end
-
-        if @available_fields[@current_action.name.to_sym].select(&:card_footer).size >= 2 && options[:card_footer]
-          raise 'Only two columns can be kanban footer in a card view.'
-        end
-
-        duplicate_columns = @available_fields[@current_action.name.to_sym].filter do |x|
+        duplicate_columns = existing_columns.filter do |x|
           !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name
         end
         terminate = false

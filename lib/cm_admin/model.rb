@@ -51,7 +51,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [] }
+      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }
       @params = nil
       @override_policy = false
       @filters ||= []
@@ -118,8 +118,38 @@ module CmAdmin
       @comments_tab = config_hash.with_indifferent_access
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:)
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
+                   page_title: nil, page_description: nil, display_name: nil, &)
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      page_title ||= page_configuration[:title] || "Import #{formatted_name}"
+      page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
+      @submit_button_text ||= page_configuration[:submit_button_text] || 'Import'
+      previous_action = @current_action
+      @current_action = CmAdmin::Models::Action.find_by(self, name: 'import')
+      unless @current_action
+        path = route_type == :collection ? 'import' : ':id/import'
+        @current_action = CmAdmin::Models::Action.new(
+          name: 'import',
+          verb: :get,
+          path:,
+          action_type: :default,
+          model_name: name
+        )
+        @available_actions << @current_action
+      end
+      @current_action.set_values(display_name, page_title, page_description, nil, nil)
+      @current_action.display_if = display_if || ->(_) { true }
+      if block_given?
+        instance_eval(&)
+        @import_form_provided = true
+      end
+      unless @import_form_provided
+        cm_section 'Import Data' do
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          alert_box partial: 'cm_admin/main/default_import_notes'
+        end
+      end
+      @current_action = previous_action
     end
 
     def visible_on_sidebar(visible_option)
