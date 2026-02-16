@@ -1,10 +1,10 @@
-- if (@model.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
+- if (@current_action.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
   .cm-index-page__filters
     .filters-bar.w-100
-      == render partial: 'cm_admin/main/filters', locals: { filters: @model.filters }
+      == render partial: 'cm_admin/main/filters', locals: { filters: @current_action.filters }
     - if has_valid_policy(@ar_object, :export)
       .export-container
-        button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModal"
+        button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModalIndex"
           i.fa-regular.fa-file-export.me-1
           | Export
 = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }

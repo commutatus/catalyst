@@ -8,11 +8,11 @@ module CmAdmin
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
                     :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
                     :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
-                    :parent_path, :associated_model_name, :alerts, :allow_create_action, :alert_type, :confirmation_text, :group_name
+                    :parent_path, :associated_model_name, :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
-      VALID_ACTION_TYPES = %i[default custom tab bulk_action].freeze
+      VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard].freeze
       VALID_ROUTE_TYPES = %i[collection member].freeze
 
       def initialize(attributes = {}, &block)
@@ -46,6 +46,7 @@ module CmAdmin
         self.scopes ||= []
         self.icon_name = 'fa fa-th-large'
         self.alerts = []
+        self.filters = []
         self.icon_style = nil
         self.verb = :get
         self.route_type = nil
@@ -78,6 +79,8 @@ module CmAdmin
           'cm_bulk_action'
         elsif name == 'import'
           'cm_import'
+        elsif action_type == :dashboard
+          'cm_dashboard'
         elsif parent
           "cm_#{parent}"
         else

@@ -24,6 +24,72 @@ module CmAdmin
         yield
       end
 
+      # Create a dashboard page with widgets, filters, and sortable columns
+      #
+      # @param name [Symbol, String] the name of the dashboard action (default: 'dashboard')
+      # @param display_name [String] the display name of page
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param partial [String] the partial path of page
+      #
+      # @example Single dashboard page
+      #  cm_dashboard do
+      #    page_title 'User Dashboard'
+      #    filter %i[email first_name last_name], :search, placeholder: 'Search'
+      #    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
+      #
+      #    sortable_columns [
+      #      { column: 'updated_at', display_name: 'Last Updated At' },
+      #      { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
+      #    ]
+      #
+      #    row do
+      #      cm_section 'Charts' do
+      #        chart :chart_data, chart_type: :pie_chart
+      #      end
+      #      cm_section 'Metrics' do
+      #        metric_card :summary_data, title: 'Summary'
+      #      end
+      #    end
+      #
+      #    row do
+      #      cm_section 'Tables' do
+      #        table 'Recent Activity', associated_model_name: 'User' do
+      #          column :full_name
+      #          column :email
+      #        end
+      #      end
+      #    end
+      #  end
+      #
+      # @example Multiple named dashboards
+      #  cm_dashboard :dashboard_user, display_name: 'User Dashboard' do
+      #    # ... dashboard configuration
+      #  end
+      #
+      #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
+      #    # ... dashboard configuration
+      #  end
+      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+        @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
+
+        unless @current_action
+          # Create new dashboard action
+          @current_action = CmAdmin::Models::Action.new(
+            name: name.to_s,
+            verb: :get,
+            path: name.to_s,
+            action_type: :dashboard,
+            icon_name:
+          )
+          @available_actions << @current_action
+        end
+
+        page_title ||= display_name || "#{ar_model.model_name.plural.titleize} Dashboard"
+        @current_action.set_values(display_name, page_title, page_description, partial)
+        yield
+      end
+
       # Create a view for show page
       #
       # @param display_name [String] the display name of page
@@ -477,7 +543,14 @@ module CmAdmin
       #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
-        @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        # Add filter to current action instead of model
+        if @current_action
+          @current_action.filters ||= []
+          @current_action.filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        else
+          # Fallback to model level for backward compatibility
+          @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        end
       end
 
       # @deprecated: use {#sortable_columns} instead of this method
