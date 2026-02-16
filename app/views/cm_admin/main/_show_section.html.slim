@@ -15,5 +15,8 @@
                 = render partial: 'cm_admin/main/nested_table_section', locals: { nested_field: item[:object], ar_object: @ar_object }
               - elsif item[:type] == :nested_section
                 = render partial: 'cm_admin/main/show_section', locals: { section: item[:object] }
+          - if section.widgets.present?
+            - section.widgets.each do |widget|
+              = show_widget(@ar_object, widget)
           - if section.rows.present?
             = show_rows(@ar_object, section.rows)

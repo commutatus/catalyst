@@ -15,6 +15,10 @@ require_relative 'models/row'
 require_relative 'models/tab'
 require_relative 'models/dsl_method'
 require_relative 'models/alert'
+require_relative 'models/chart'
+require_relative 'models/metric_card'
+require_relative 'models/table'
+
 require 'pagy'
 require 'axlsx'
 require 'cocoon'
@@ -32,7 +36,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :default_scopes, :comments_tab
+                  :default_sort_datatype, :tables, :default_scopes, :comments_tab
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
@@ -175,27 +179,29 @@ module CmAdmin
       @default_scopes = Array(scopes)
     end
 
-    # Shared between export controller and resource controller
-    def filter_params(params)
-      # OPTIMIZE: Need to check if we can permit the filter_params in a better way
-      date_columns = filters.select { |x| x.filter_type.eql?(:date) }.map(&:db_column_name)
-      range_columns = filters.select { |x| x.filter_type.eql?(:range) }.map(&:db_column_name)
-      single_select_columns = filters.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
-      multi_select_columns = filters.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
-
+    def filter_params(params, action: nil)
+      filter_list = (action&.filters || []).compact
+      date_columns = extract_filter_columns(filter_list, :date)
+      range_columns = extract_filter_columns(filter_list, :range)
+      single_select_columns = extract_filter_columns(filter_list, :single_select)
+      multi_select_columns = extract_multi_select_columns(filter_list)
       if params[:filters]
-        permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns,
-                                                                    multi_select: multi_select_columns)
+        permitted_params = params.require(:filters).permit(:search,
+                                                           date: date_columns,
+                                                           range: range_columns,
+                                                           single_select: single_select_columns,
+                                                           multi_select: multi_select_columns)
       end
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?
 
-      apply_default_filters(permitted_params)
+      apply_default_filters(permitted_params, action:)
     end
 
-    def default_filters
+    def default_filters(action: nil)
+      filter_list = (action&.filters || []).compact
       default_filter_params = {}
-      filters.each do |filter|
+      filter_list.each do |filter|
         next unless filter.default_value.present?
 
         value = filter.default_value.call
@@ -218,8 +224,16 @@ module CmAdmin
 
     private
 
-    def apply_default_filters(permitted_params)
-      defaults = default_filters
+    def extract_filter_columns(filter_list, filter_type)
+      filter_list.select { |x| x.filter_type.eql?(filter_type) }.map(&:db_column_name)
+    end
+
+    def extract_multi_select_columns(filter_list)
+      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| { x.db_column_name.to_s => [] } }
+    end
+
+    def apply_default_filters(permitted_params, action: nil)
+      defaults = default_filters(action:)
       return defaults if permitted_params.blank?
 
       result = permitted_params.dup
@@ -264,7 +278,7 @@ module CmAdmin
 
           def user_not_authorized
             flash[:alert] = 'You are not authorized to perform this action.'
-            redirect_to CmAdmin::Engine.mount_path + '/access-denied'
+            redirect_to "#{CmAdmin::Engine.mount_path}/access-denied"
           end
         end
       end

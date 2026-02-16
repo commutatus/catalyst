@@ -2,6 +2,8 @@ module CmAdmin
   module ViewHelpers
     module FilterHelper
       def generate_filters(filters)
+        return '' if filters.blank?
+
         visible_filters = filters.select { |f| f.display_if.call(@ar_object) }
         search_filter = visible_filters.find { |x| x.filter_type.eql?(:search) }
         other_filters = visible_filters.reject { |x| x.filter_type.eql?(:search) }

@@ -38,17 +38,4 @@
 
           - if @associated_model
             == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
-  .pagination-bar
-    .pagination-content
-      .dropdown.show
-        button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
-          = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
-          i.fa-solid.fa-angle-down
-        .dropdown-menu[aria-labelledby="dropdownMenuLink"]
-          - [10, 20, 50, 100].each do |per_page|
-            a.dropdown-item href="#" data-mount-path="#{CmAdmin::Engine.mount_path}" data-behaviour="cm-per-page" data-ar-model-name="#{@associated_model.name}" data-associated-ar-model-name="#{@model.name}" data-route-name="#{@associated_model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
-              = per_page
-      p.count-text.m-0 Showing #{number_with_delimiter(@associated_ar_object.pagy.from.to_i)} to #{number_with_delimiter(@associated_ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@associated_ar_object.pagy.count.to_i)}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
-
-= export_modal(@model, action_name: @action.name.to_sym, associated_klass: @associated_model)
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
