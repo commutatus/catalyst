@@ -2,9 +2,8 @@ class FileImportProcessorJob < ApplicationJob
   queue_as :default
 
   def perform(file_import)
-    model = CmAdmin::Model.find_by({name: file_import.associated_model_name})
+    model = CmAdmin::Model.find_by({ name: file_import.associated_model_name })
     file_import.update(status: :in_progress)
-    content = file_import.import_file.download
     importer = model.importer.class_name.classify.constantize.new(file_import: file_import)
     case model.importer.importer_type.to_s
     when 'csv_importer'
@@ -12,7 +11,7 @@ class FileImportProcessorJob < ApplicationJob
     when 'custom_importer'
       run_custom_importer(importer, file_import)
     end
-    send_import_email(file_import)
+    send_import_completion_email(file_import)
   end
 
   # All logic are from csv_importer gem
@@ -27,7 +26,8 @@ class FileImportProcessorJob < ApplicationJob
         file_import.update(status: :failed, completed_at: DateTime.now, invalid_row_items: invalid_items_array)
       end
     else
-      file_import.update(status: :failed, completed_at: DateTime.now, invalid_row_items: [[1, 'invalid_header', {invalid_header: importer.report.message}]])
+      file_import.update(status: :failed, completed_at: DateTime.now,
+                         invalid_row_items: [[1, 'invalid_header', { invalid_header: importer.report.message }]])
     end
   end
 
@@ -45,8 +45,8 @@ class FileImportProcessorJob < ApplicationJob
 
   private
 
-  def send_import_email(file_import)
-    return unless file_import.added_by&.respond_to?(:email)
+  def send_import_completion_email(file_import)
+    return unless file_import.added_by.respond_to?(:email)
 
     CmAdmin.send_email(
       to: file_import.added_by.email,
