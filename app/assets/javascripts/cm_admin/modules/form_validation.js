@@ -162,14 +162,34 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         $("lexxy-editor").each(function () {
           const content = $(this).val();
           const name = $(this).attr("name");
-          form.append(
-            `<input type="hidden" name="${name}" value="${content}" />`
-          );
+          if (name && content) {
+            const escapedContent = content.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const escapedName = name.replace(/"/g, '&quot;');
+            form.append(
+              `<input type="hidden" name="${escapedName}" value="${escapedContent}" />`
+            );
+          }
+        });
+        
+        // Handle Action Text attachments for lexxy editors
+        $("lexxy-editor").each(function () {
+          const editorId = $(this).attr('id');
+          if (editorId) {
+            $(`input[name^="${editorId}_attachments_"]`).each(function () {
+              const attachmentName = $(this).attr('name');
+              const attachmentValue = $(this).val();
+              if (attachmentName && attachmentValue) {
+                const escapedName = attachmentName.replace(/"/g, '&quot;');
+                const escapedValue = attachmentValue.replace(/"/g, '&quot;');
+                form.append(`<input type="hidden" name="${escapedName}" value="${escapedValue}" />`);
+              }
+            });
+          }
         });
       }
 
       // Check if form has file uploads and use FormData if needed
-      const isMultipart = form.attr("enctype") === "multipart/form-data";
+      const isMultipart = form.attr("enctype") === "multipart/form-data" || hasLexxyEditor;
       const ajaxOptions = {
         url: form.attr("action") + ".json",
         method: form.attr("method"),
