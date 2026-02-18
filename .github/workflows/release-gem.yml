@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     name: Build gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     permissions:
       id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
@@ -39,7 +39,6 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          bundler-cache: true
           ruby-version: ruby
 
       - name: Install the gem-release
@@ -66,7 +65,7 @@ jobs:
   release:
 
     name: Release gem
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     permissions:
       id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
@@ -82,7 +81,6 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ruby
-          bundler-cache: true
 
       - name: Remove lock on bundle
         run: bundle config set frozen false

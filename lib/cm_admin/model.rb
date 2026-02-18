@@ -15,6 +15,10 @@ require_relative 'models/row'
 require_relative 'models/tab'
 require_relative 'models/dsl_method'
 require_relative 'models/alert'
+require_relative 'models/chart'
+require_relative 'models/metric_card'
+require_relative 'models/table'
+
 require 'pagy'
 require 'axlsx'
 require 'cocoon'
@@ -32,7 +36,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :default_scopes, :comments_tab
+                  :default_sort_datatype, :tables, :default_scopes, :comments_tab
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
@@ -47,7 +51,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [] }
+      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }
       @params = nil
       @override_policy = false
       @filters ||= []
@@ -114,8 +118,38 @@ module CmAdmin
       @comments_tab = config_hash.with_indifferent_access
     end
 
-    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:)
+    def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
+                   page_title: nil, page_description: nil, display_name: nil, &)
+      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+      page_title ||= page_configuration[:title] || "Import #{formatted_name}"
+      page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
+      @submit_button_text ||= page_configuration[:submit_button_text] || 'Import'
+      previous_action = @current_action
+      @current_action = CmAdmin::Models::Action.find_by(self, name: 'import')
+      unless @current_action
+        path = route_type == :collection ? 'import' : ':id/import'
+        @current_action = CmAdmin::Models::Action.new(
+          name: 'import',
+          verb: :get,
+          path:,
+          action_type: :default,
+          model_name: name
+        )
+        @available_actions << @current_action
+      end
+      @current_action.set_values(display_name, page_title, page_description, nil, nil)
+      @current_action.display_if = display_if || ->(_) { true }
+      if block_given?
+        instance_eval(&)
+        @import_form_provided = true
+      end
+      unless @import_form_provided
+        cm_section 'Import Data' do
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          alert_box partial: 'cm_admin/main/default_import_notes'
+        end
+      end
+      @current_action = previous_action
     end
 
     def visible_on_sidebar(visible_option)
@@ -175,27 +209,29 @@ module CmAdmin
       @default_scopes = Array(scopes)
     end
 
-    # Shared between export controller and resource controller
-    def filter_params(params)
-      # OPTIMIZE: Need to check if we can permit the filter_params in a better way
-      date_columns = filters.select { |x| x.filter_type.eql?(:date) }.map(&:db_column_name)
-      range_columns = filters.select { |x| x.filter_type.eql?(:range) }.map(&:db_column_name)
-      single_select_columns = filters.select { |x| x.filter_type.eql?(:single_select) }.map(&:db_column_name)
-      multi_select_columns = filters.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| Hash["#{x.db_column_name}", []] }
-
+    def filter_params(params, action: nil)
+      filter_list = (action&.filters || []).compact
+      date_columns = extract_filter_columns(filter_list, :date)
+      range_columns = extract_filter_columns(filter_list, :range)
+      single_select_columns = extract_filter_columns(filter_list, :single_select)
+      multi_select_columns = extract_multi_select_columns(filter_list)
       if params[:filters]
-        permitted_params = params.require(:filters).permit(:search, date: date_columns, range: range_columns, single_select: single_select_columns,
-                                                                    multi_select: multi_select_columns)
+        permitted_params = params.require(:filters).permit(:search,
+                                                           date: date_columns,
+                                                           range: range_columns,
+                                                           single_select: single_select_columns,
+                                                           multi_select: multi_select_columns)
       end
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?
 
-      apply_default_filters(permitted_params)
+      apply_default_filters(permitted_params, action:)
     end
 
-    def default_filters
+    def default_filters(action: nil)
+      filter_list = (action&.filters || []).compact
       default_filter_params = {}
-      filters.each do |filter|
+      filter_list.each do |filter|
         next unless filter.default_value.present?
 
         value = filter.default_value.call
@@ -218,8 +254,16 @@ module CmAdmin
 
     private
 
-    def apply_default_filters(permitted_params)
-      defaults = default_filters
+    def extract_filter_columns(filter_list, filter_type)
+      filter_list.select { |x| x.filter_type.eql?(filter_type) }.map(&:db_column_name)
+    end
+
+    def extract_multi_select_columns(filter_list)
+      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| { x.db_column_name.to_s => [] } }
+    end
+
+    def apply_default_filters(permitted_params, action: nil)
+      defaults = default_filters(action:)
       return defaults if permitted_params.blank?
 
       result = permitted_params.dup
@@ -264,7 +308,7 @@ module CmAdmin
 
           def user_not_authorized
             flash[:alert] = 'You are not authorized to perform this action.'
-            redirect_to CmAdmin::Engine.mount_path + '/access-denied'
+            redirect_to "#{CmAdmin::Engine.mount_path}/access-denied"
           end
         end
       end

@@ -32,8 +32,4 @@
                     = show_field_value(ar_object, column)
                     - if column.field_type == :drawer
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-  .pagination-bar
-    p.count-text.m-0 Showing #{number_with_delimiter(@associated_ar_object.pagy.from.to_i)} to #{number_with_delimiter(@associated_ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@associated_ar_object.pagy.count.to_i)}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
-
-= export_modal(@model, action_name: @action.name.to_sym, associated_klass: @associated_model)
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }

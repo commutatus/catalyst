@@ -200,6 +200,16 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
+$(document).on("turbo:load", function () {
+  const hash = window.location.hash;
+  if (hash && hash.startsWith("#row-")) {
+    const row = document.querySelector(hash);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+});
+
 // Fix for Select2 in dynamically loaded modals
 $(document).on("shown.bs.modal", ".modal", function (e) {
   const modalElement = $(this);

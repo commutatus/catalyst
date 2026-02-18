@@ -260,6 +260,7 @@ module CmAdmin
           options[:data] = (options[:data] || {}).merge(
             { action: "change->multi-file-upload#inputChanged", 'multi-file-upload-target': 'input' }
           )
+          options[:include_hidden] = false
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end

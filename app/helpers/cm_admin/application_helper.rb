@@ -30,6 +30,8 @@ module CmAdmin
         :edit
       when :create
         :new
+      when :import_form
+        :import
       else
         action_name.to_sym
       end
