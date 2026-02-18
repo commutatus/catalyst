@@ -108,8 +108,8 @@ module CmAdmin
         if action.name == 'destroy'
           action.icon_name = 'fa fa-trash'
           action.confirmation_text = 'Delete'
-          action.page_title = "Delete #{@ar_model.name.singularize}"
-          action.page_description = "Are you sure you want to delete this #{@ar_model.name.singularize}?"
+          action.page_title = "Delete #{@ar_model.name.singularize.titleize}"
+          action.page_description = "Are you sure you want to delete this #{@ar_model.name.singularize.titleize}?"
         end
         @available_actions << action
       end
