@@ -3,7 +3,7 @@ module CmAdmin
     include Pundit::Authorization
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
-    include CmAdmin::ViewHelpers::AuthorizationHelper
+    include CmAdmin::ViewHelpers
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -13,10 +13,9 @@ module CmAdmin
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       @alerts = @current_action.alerts
+      @filters = @current_action.filters
       # Based on the params the filter and pagination object to be set
-      if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
-        authorize @ar_object, policy_class: "CmAdmin::#{controller_name.classify}Policy".constantize
-      end
+      authorize_with_policy(@ar_object)
 
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
@@ -24,7 +23,7 @@ module CmAdmin
 
       assign_user_cm_index_preferences(@model.name) if @model.present?
 
-      @applied_filter_params = @model.filter_params(params)
+      @applied_filter_params = @model.filter_params(params, action: @current_action)
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
         return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
       end
@@ -55,6 +54,32 @@ module CmAdmin
           else
             format.html { render "/cm_admin/main/#{action_name}" }
           end
+        end
+      end
+    end
+
+    def cm_dashboard(params)
+      dashboard_action_name = action_name
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
+      @alerts = @current_action.alerts
+      authorize_with_policy
+
+      @applied_filter_params = @model.filter_params(params, action: @current_action)
+      if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
+        return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+      end
+
+      records = @model.ar_model
+      records = apply_scopes(records) if @current_action.scopes.present?
+      if @current_action.filters.present?
+        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
+      end
+      @ar_object = records
+      respond_to do |format|
+        if request.xhr?
+          format.html { render partial: '/cm_admin/main/dashboard_container' }
+        else
+          format.html { render '/cm_admin/main/dashboard' }
         end
       end
     end
@@ -133,8 +158,9 @@ module CmAdmin
       end
     end
 
-    def import
+    def cm_import(params)
       @model = Model.find_by({ name: controller_name.classify })
+      params[:file_import][:associated_model_name] ||= @model.name
       allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
@@ -149,9 +175,16 @@ module CmAdmin
 
     def import_form
       @model = Model.find_by({ name: controller_name.classify })
-      @ar_object = @model.ar_model.new
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'import')
+      @action = @current_action
+      @model.current_action = @current_action
+      @importer = @model.importer
+      @submit_button_text = @model.instance_variable_get(:@submit_button_text) || 'Import'
+      @ar_object = ::FileImport.new
+      @ar_object.associated_model_name = params[:associated_model_name] || @model&.name
+      @ar_object.associated_model_id = params[:associated_model_id]
       respond_to do |format|
-        format.html { render '/cm_admin/main/import_form' }
+        format.html { render '/cm_admin/main/import' }
       end
     end
 
@@ -288,15 +321,8 @@ module CmAdmin
       @current_action = @action
       records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
-        records = apply_scopes(records)
-        records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
-        @applied_filter_params = @model.filter_params(params)
-        if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
-          redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
-          return
-        end
-
-        @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+        @ar_object = setup_filtered_records(params, records)
+        return if performed?
       else
         resource_identifier
       end
@@ -311,8 +337,6 @@ module CmAdmin
             end
           elsif @action.display_type == :page
             @action.parent == 'index' ? @ar_object.data : @ar_object
-            # TODO: To set a default value for @action.layout, Since it is used in render above,
-            # Need to check and fix it.
             format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
           elsif @action.display_type == :form_page
             @action.parent == 'index' ? @ar_object.data : @ar_object
@@ -348,7 +372,8 @@ module CmAdmin
                   message: success_alert&.dig(:body),
                   icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
                 )
-                format.html { redirect_to redirect_url }
+                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                format.html { redirect_to "#{redirect_url}#{row_anchor}" }
               else
                 parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
                 if parent_action&.display_type == :form_page
@@ -363,7 +388,8 @@ module CmAdmin
                     message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
                     icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
                   )
-                  format.html { redirect_to request.referrer }
+                  row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                  format.html { redirect_to "#{request.referrer}#{row_anchor}" }
                 end
               end
             rescue StandardError => e
@@ -375,7 +401,8 @@ module CmAdmin
                   message: error_alert&.dig(:body) || "<ul><li>#{e.message}</li></ul>",
                   icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
                 )
-                redirect_to request.referrer
+                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+                redirect_to "#{request.referrer}#{row_anchor}"
               end
             end
           end
@@ -396,9 +423,9 @@ module CmAdmin
       search_query = params.delete(:filter)
       params[:filters] = { search: search_query } if search_query.present?
 
-      @applied_filter_params = @model.filter_params(params)
-
-      @ar_object = filter_by(params, records, filter_params: @applied_filter_params)
+      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      @applied_filter_params = @model.filter_params(params, action: index_action)
+      @ar_object = filter_by(params, records, filter_params: @applied_filter_params, filter_definition_list: index_action&.filters)
 
       respond_to do |format|
         format.html { render partial: 'cm_admin/main/mentions_list', collection: @ar_object.data, as: :mention_model_record }
@@ -555,7 +582,9 @@ module CmAdmin
       child_records = apply_scopes(child_records)
       assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
-      @applied_filter_params = @associated_model.filter_params(params)
+      associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+      filter_action = associated_index_action || @current_action
+      @applied_filter_params = @associated_model.filter_params(params, action: filter_action)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
                               else
@@ -572,7 +601,7 @@ module CmAdmin
       records
     end
 
-    def filter_by(params, records, parent_record: nil, filter_params: {}, sort_params: {})
+    def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       db_columns = cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
@@ -582,7 +611,13 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
       records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       records = sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
-      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      filter_definition_list ||= if @associated_model.present?
+        associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+        associated_index_action&.filters || []
+      else
+        @current_action&.filters || []
+      end
+      final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       pagy, records = pagy(final_data)
       filtered_result.data = records
       filtered_result.pagy = pagy
@@ -646,7 +681,8 @@ module CmAdmin
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
-      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, cm_model.filters)
+      filter_definition_list = filter_definitions
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       final_data_without_sort = records
       final_data = if sort_column.present?
                      sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
@@ -695,7 +731,7 @@ module CmAdmin
                  else
                    @model.ar_model
                  end
-      reflection = ar_model.reflections.with_indifferent_access[nested_table_field.field_name.to_s]
+      reflection = ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
       table_name = reflection&.class_name&.constantize&.table_name
       association_name = reflection&.name
 
@@ -777,6 +813,60 @@ module CmAdmin
       CmCurrent.user_permissions = cm_permissions || []
     end
 
+    def setup_filtered_records(params, records)
+      records = prepare_records_with_scopes(records)
+      filter_model, filter_action = setup_filter_configuration
+      @applied_filter_params = filter_model.filter_params(params, action: filter_action)
+      return handle_filter_redirect if should_redirect_with_filters?(params)
+
+      filter_by(params, records, filter_params: @applied_filter_params)
+    end
+
+    def prepare_records_with_scopes(records)
+      records = apply_scopes(records)
+      records = records.includes(@model.eager_load_associations) if @model.eager_load_associations.present?
+      records
+    end
+
+    def setup_filter_configuration
+      return [@model, @current_action] unless @action.tab_action?
+
+      setup_associated_model_filters || [@model, @current_action]
+    end
+
+    def setup_associated_model_filters
+      return unless @current_action.associated_model_name.present?
+
+      @associated_model = CmAdmin::Model.find_by(name: @current_action.associated_model_name)
+      return unless @associated_model
+
+      filter_action = determine_filter_action_for_associated_model
+      @filters = filter_action.filters
+      [@associated_model, filter_action]
+    end
+
+    def determine_filter_action_for_associated_model
+      associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+      if associated_index_action&.filters.present?
+        associated_index_action
+      elsif @current_action.filters.present?
+        @current_action
+      else
+        associated_index_action || @current_action
+      end
+    end
+
+    def should_redirect_with_filters?(params)
+      @applied_filter_params.present? &&
+        params[:filters].blank? &&
+        params[:clear_filters].blank? &&
+        !request.xhr?
+    end
+
+    def handle_filter_redirect
+      redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+    end
+
     def fetch_records_for_show_or_associated_action
       if @current_action.tab_action?
         "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
@@ -818,6 +908,24 @@ module CmAdmin
         when Symbol
           column_names << attr_item
         end
+      end
+    end
+
+    def authorize_with_policy(resource = nil)
+      policy_class_name = "CmAdmin::#{controller_name.classify}Policy"
+      policy_class = policy_class_name.safe_constantize
+      return unless policy_class
+
+      authorize(resource || @model.ar_model, policy_class:)
+    end
+
+    def filter_definitions
+      if @associated_model.present?
+        # For nested/associated routes, always use the associated model's index filters
+        associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+        associated_index_action&.filters || []
+      else
+        @current_action&.filters || []
       end
     end
 

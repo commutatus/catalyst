@@ -1,11 +1,12 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.0.23)
+    cm-admin (6.1.2)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
+      groupdate (>= 5.1.0)
       i18n-active_record (~> 1.4.0)
       importmap-rails
       lexxy (>= 0.1.4.beta)
@@ -13,6 +14,7 @@ PATH
       pagy (~> 4.11.0)
       pundit (~> 2.2.0)
       rails (>= 7.0)
+      rails_charts (~> 1.0)
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
@@ -133,6 +135,8 @@ GEM
       raabro (~> 1.4)
     globalid (1.2.1)
       activesupport (>= 6.1)
+    groupdate (6.7.0)
+      activesupport (>= 7.1)
     htmlentities (4.3.4)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)
@@ -222,6 +226,8 @@ GEM
     rails-html-sanitizer (1.6.2)
       loofah (~> 2.21)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
+    rails_charts (1.0.0)
+      rails
     railties (8.0.2.1)
       actionpack (= 8.0.2.1)
       activesupport (= 8.0.2.1)

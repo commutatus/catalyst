@@ -5,6 +5,8 @@
       .card-body
         - if section.partial.present?
           = render partial: section.partial, locals: { ar_object: @associated_ar_object }
+        - if section.widgets.present?
+          = show_widgets(@associated_ar_object, section.widgets)
         - if section.section_fields.present?
           - section.section_fields.each do |item|
             - next unless item[:type] == :field
