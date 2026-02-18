@@ -90,7 +90,7 @@
           = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
             span
               i.fa-regular.fa-trash-can
-            | #{I18n.t('Delete', default: 'Delete')}
+            | #{I18n.t(destroy_action.first.display_name, default: destroy_action.first.display_name)}
       
       .custom-action-dropdown
         button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
@@ -108,7 +108,7 @@
             li
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
-                | #{I18n.t('Delete', default: 'Delete')}
+                | #{I18n.t(destroy_action.first.display_name, default: destroy_action.first.display_name)}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && display_action?(action: act) }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
