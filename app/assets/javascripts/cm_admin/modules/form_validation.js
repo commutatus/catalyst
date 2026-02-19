@@ -160,8 +160,21 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       const hasLexxyEditor = $("lexxy-editor").length > 0;
       if (hasLexxyEditor) {
         $("lexxy-editor").each(function () {
-          const content = $(this).val();
-          const name = $(this).attr("name");
+          const $el = $(this);
+          let content = $el.val();
+          
+          // Try multiple methods to get lexxy content
+          if (!content) {
+            content = $el.text();
+          }
+          if (!content) {
+            content = $el.html();
+          }
+          if (!content) {
+            content = $el.attr('data-content') || '';
+          }
+          
+          const name = $el.attr("name");          
           if (name && content) {
             const escapedContent = content.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const escapedName = name.replace(/"/g, '&quot;');

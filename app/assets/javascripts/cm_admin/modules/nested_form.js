@@ -37,7 +37,7 @@ $(document).on("click", '[data-section="clone-row-item"]', function (e) {
         );
         $(this).attr("data-association-insertion-template", newTemplate);
       });
-    cloned_el.find("input, select, textarea").each(function () {
+    cloned_el.find("input, select, textarea, lexxy-editor").each(function () {
       const $input_field = $(this);
 
       // Replace name
@@ -87,9 +87,27 @@ $(document).on("click", '[data-section="clone-row-item"]', function (e) {
         el.tomselect.setValue($el.val());
       }
     });
+
+    // Handle lexxy editors in cloned elements
+    const lexxyEls = cloned_el.find("lexxy-editor");
+    lexxyEls.each(function () {
+      const $el = $(this);
+      
+      const currentContent = $el.val();
+      
+      if (currentContent) {
+        $el.attr('value', currentContent);
+        
+        $el.attr('data-content', currentContent);
+      }
+      
+      setTimeout(() => {
+        $el.trigger('lexxy:init');
+        $el.trigger('change');
+      }, 50);
+    });
   }
 });
-
 // Toggle between grid and table view for nested forms
 $(document).on("click", '[data-toggle="nested-form-view"]', function (e) {
   e.preventDefault();
