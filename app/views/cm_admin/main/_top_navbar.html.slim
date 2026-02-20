@@ -80,17 +80,17 @@
                   = custom_action_items(action, 'show')
 
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
-        - destroy_action = available_actions(@model, @ar_object, 'destroy')
+        - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
         - if edit_action && display_action?(action: edit_action)
           = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
             span
               i.fa.fa-edit
             | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
-        - if destroy_action && display_action?(action: destroy_action.first)
+        - if destroy_action && display_action?(action: destroy_action)
           = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
             span
               i.fa-regular.fa-trash-can
-            | #{I18n.t('Delete', default: 'Delete')}
+            | #{I18n.t(destroy_action&.display_name, default: destroy_action&.display_name)}
       
       .custom-action-dropdown
         button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
@@ -103,12 +103,12 @@
               = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
                 i.fa.fa-edit.me-2
                 | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
-          - destroy_action = available_actions(@model, @ar_object, 'destroy')
-          - if destroy_action.present? && display_action?(action: destroy_action.first)
+          - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
+          - if destroy_action.present? && display_action?(action: destroy_action)
             li
               = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
                 i.fa-regular.fa-trash-can.me-2
-                | #{I18n.t('Delete', default: 'Delete')}
+                | #{I18n.t(destroy_action&.display_name, default: destroy_action&.display_name)}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && display_action?(action: act) }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
