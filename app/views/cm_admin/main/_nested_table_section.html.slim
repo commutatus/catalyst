@@ -34,8 +34,11 @@
 
   - else
     - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-      - associated_records.each do |record|
-        = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+      .row
+        - associated_records.each do |record|
+          div class="col-#{nested_field.grid_column_count}"
+            = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
     - elsif associated_records.present?
       - record = associated_records
-      = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+      div class="col-#{nested_field.grid_column_count}"
+        = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
