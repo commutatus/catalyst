@@ -90,6 +90,8 @@ module Exportable
         break unless available_fields.map(&:field_name).include?(column_name.to_sym)
 
         column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
+        next unless column.present?
+
         record_hash[column.field_name] = case column.field_type
                                          when :enum
                                            record.send(column.export_method).to_s.titleize
@@ -106,6 +108,8 @@ module Exportable
 
   def create_workbook(cm_model, records, file_path)
     flattened_records = records.map { |record| CmAdmin::Utils.flatten_hash(record) }
+    return if flattened_records.empty?
+
     columns = exportable_columns(cm_model).select do |column|
       flattened_records.first.keys.include?(column.field_name.to_s)
     end
