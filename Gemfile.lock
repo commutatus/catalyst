@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.1.2)
+    cm-admin (6.1.5)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
@@ -12,7 +12,7 @@ PATH
       lexxy (>= 0.1.4.beta)
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
-      pundit (~> 2.2.0)
+      pundit (~> 2.5.0)
       rails (>= 7.0)
       rails_charts (~> 1.0)
       sidekiq (>= 7.0.0)
@@ -193,7 +193,7 @@ GEM
       racc
     psych (5.2.0)
       stringio
-    pundit (2.2.0)
+    pundit (2.5.2)
       activesupport (>= 3.0.0)
     raabro (1.4.0)
     racc (1.8.1)

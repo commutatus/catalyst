@@ -137,7 +137,13 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      redirect_url = if params[:from_action] == 'show'
+
+      referrer_query = request.referrer.present? ? Rack::Utils.parse_nested_query(URI.parse(request.referrer).query) : {}
+      cm_bc = referrer_query['cm_bc'] || {}
+
+      redirect_url = if cm_bc['model'].present? && cm_bc['id'].present? && cm_bc['associated'].present?
+                       cm_admin.send("cm_#{cm_bc['associated'].pluralize}_#{cm_bc['model']}_path", cm_bc['id'])
+                     elsif params[:from_action] == 'show'
                        cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      else
                        request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
@@ -432,9 +438,6 @@ module CmAdmin
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
       if params[:action_name] == 'destroy'
-        @current_action.page_title ||= "Delete #{@ar_object.class.name.singularize}"
-        @current_action.page_description ||= "Are you sure you want to delete this #{@ar_object.class.name.singularize}?"
-        @current_action.confirmation_text ||= 'Delete'
         render partial: '/layouts/destroy_action_modal',
                locals: { ar_object: @ar_object,
                          from_action: 'custom_action_modal',

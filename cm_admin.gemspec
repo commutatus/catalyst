@@ -38,7 +38,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'i18n-active_record', '~> 1.4.0'
   spec.add_runtime_dependency 'local_time', '~> 3.0.2'
   spec.add_runtime_dependency 'pagy', '~> 4.11.0'
-  spec.add_runtime_dependency 'pundit', '~> 2.2.0'
+  spec.add_runtime_dependency 'pundit', '~> 2.5.0'
   spec.add_runtime_dependency 'rails', '>= 7.0'
   spec.add_runtime_dependency 'rails_charts', '~> 1.0'
   spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
