@@ -4,8 +4,9 @@
     - if @current_action.filters.present? || @model.sort_columns.present?
       .cm-dashboard-page__filters
         == render partial: '/cm_admin/main/filters', locals: { filters: @current_action.filters }
-    = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
 
   .cm-dashboard-page__content-container
     = turbo_frame_tag 'dashboard_records'
+      = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'table-index-alert mb-4 mt-0' }
       == render partial: '/cm_admin/main/dashboard_container'
+
