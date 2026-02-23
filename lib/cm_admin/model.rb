@@ -106,6 +106,7 @@ module CmAdmin
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
         action = CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
         if action.name == 'destroy'
+          action.display_name = 'Delete'
           action.icon_name = 'fa fa-trash'
           action.confirmation_text = 'Delete'
           action.page_title = "Delete #{@ar_model.name.singularize.titleize}"
@@ -201,7 +202,7 @@ module CmAdmin
     end
 
     def formatted_name
-      @display_name != @name ? @display_name : @name.titleize
+      @display_name.presence || @name.titleize
     end
 
     def model_name
