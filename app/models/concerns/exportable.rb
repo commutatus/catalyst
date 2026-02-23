@@ -6,7 +6,6 @@ module Exportable
   include ActionView::Helpers::SanitizeHelper
   include CmAdmin::ViewHelpers
 
-
   def attach_export_file
     file_path = generate_excel
     filename = file_path&.split('/')&.last
@@ -98,22 +97,6 @@ module Exportable
     parent_record = parent_scoped.respond_to?(:friendly) ? parent_scoped.friendly.find(params[:parent_id]) : parent_scoped.find(params[:parent_id])
     child_records = parent_record.send(params[:child_records])
     "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, child_records).resolve
-  end
-
-  def scope_filters_to_dashboard(all_filters, current_action)
-    return {} if all_filters.blank? || current_action.nil?
-    return {} if current_action.filters.blank?
-
-    valid_columns = current_action.filters.map(&:db_column_name).compact.map(&:to_s)
-    scoped = {}
-    %i[multi_select single_select date range].each do |type|
-      next unless all_filters[type].present?
-
-      filtered = all_filters[type].select { |key, _| valid_columns.include?(key.to_s) }
-      scoped[type] = filtered if filtered.present?
-    end
-    scoped[:search] = all_filters[:search] if all_filters[:search].present?
-    scoped
   end
 
   def format_records(records, model, selected_columns, action_name)

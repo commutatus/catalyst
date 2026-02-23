@@ -94,10 +94,10 @@ module CmAdmin
         end
       end
 
-      def scope_filters_to_dashboard(all_filters)
-        return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
+      def scope_filters_to_dashboard(all_filters, current_action = @current_action)
+        return {} if all_filters.blank? || current_action.nil?
 
-        dashboard_filters = @current_action.filters || []
+        dashboard_filters = current_action.filters || []
         return {} if dashboard_filters.empty?
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
