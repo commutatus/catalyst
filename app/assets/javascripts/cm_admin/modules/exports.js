@@ -97,10 +97,10 @@ function getCurrentFilters() {
 }
 
 document.addEventListener("turbo:load", function () {
-  const exportModal = document.querySelector('[data-behaviour="export-modal"]');
-  if (!exportModal) return;
+  const exportModal = $('[data-behaviour="export-modal"]');
+  if (!exportModal.length) return;
 
-  exportModal.addEventListener("hidden.bs.modal", function () {
+  exportModal.on("hidden.bs.modal", function () {
     const exportFormBody = $("[data-behaviour='export-form-container']");
     const exportProcessing = $("[data-behaviour='export-processing']");
     const exportTitle = $("[data-behaviour='export-modal-title']");
