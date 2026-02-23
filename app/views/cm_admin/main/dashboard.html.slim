@@ -1,12 +1,10 @@
 .cm-dashboard-page.cm-page-container
   .sticky-container.page-top-bar
     == render 'cm_admin/main/top_navbar'
-    - if @alerts.present?
-      = create_alerts(@alerts, @ar_object)
-
     - if @current_action.filters.present? || @model.sort_columns.present?
       .cm-dashboard-page__filters
         == render partial: '/cm_admin/main/filters', locals: { filters: @current_action.filters }
+    = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
 
   .cm-dashboard-page__content-container
     = turbo_frame_tag 'dashboard_records'
