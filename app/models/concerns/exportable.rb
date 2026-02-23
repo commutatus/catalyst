@@ -26,22 +26,42 @@ module Exportable
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
-    records = records.includes(current_action.eager_load_associations) if should_eager_load?(records, current_action)
+    if records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
+      records = records.includes(current_action.eager_load_associations)
+    end
 
-    filter_params = JSON.parse(params[:filters] || '{}')
-    filtered_data = if params[:table_source_method].present?
-                      records
-                    else
-                      CmAdmin::Models::Filter.filtered_data(filter_params, records,
-                                                            current_action.filters)
-                    end
-
-    custom_columns = params[:custom_columns].present? ? JSON.parse(params[:custom_columns]) : nil
-    formatted_data = format_records(filtered_data, model, params[:columns] || [], action_name: action_name, custom_columns: custom_columns)
-
+    filtered_data = params[:table_source_method].present? ? records : apply_filters(records, params, current_action)
+    selected_columns = get_selected_columns(params[:class_name], params[:action_name],
+                                            params[:columns], params[:table_source_method])
+    formatted_data = format_records(filtered_data, model, selected_columns, action_name)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
-    create_workbook(model, formatted_data, file_path, custom_columns: custom_columns)
+    create_workbook(model, formatted_data, file_path, selected_columns)
     file_path
+  end
+
+  def get_selected_columns(class_name, action_name, columns, table_source_method)
+    available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+    if table_source_method.present?
+      target_table = available_columns.flat_map do |col|
+        next unless col.is_a?(CmAdmin::Models::Row)
+
+        col.sections.flat_map do |section|
+          section.widgets.select do |widget|
+            widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+          end
+        end
+      end.first
+      table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
+      columns.map { |column_name| table_columns[column_name] }.compact
+    else
+      available_columns&.filter { |col| columns.include?(col.field_name.to_s) }
+    end
+  end
+
+  def apply_filters(records, params, current_action)
+    filters = params[:filters] || '{}'
+    filter_params = filters.is_a?(String) ? JSON.parse(filters) : filters
+    CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
   end
 
   def exportable_columns(klass, action_name: :index)
@@ -65,47 +85,6 @@ module Exportable
   end
 
   private
-
-  def find_dashboard_tables(current_action)
-    return [] unless current_action.respond_to?(:available_fields)
-
-    # Look through available_fields for the action to find tables
-    available_fields = current_action.available_fields[current_action.name.to_sym] || []
-
-    # Find all table objects in the available fields
-    tables = available_fields.select { |field| field.is_a?(CmAdmin::Models::Table) }
-
-    # If no tables found in available_fields, try to find them in the action's structure
-    tables = extract_tables_from_action_structure(current_action) if tables.blank?
-
-    # Return columns from all tables found (for now, we'll use the first one)
-    tables.present? ? tables.first.columns : []
-  end
-
-  def extract_tables_from_action_structure(action)
-    tables = []
-
-    # Try to access tables through the action's internal structure
-    # This might need adjustment based on how cm_admin stores dashboard tables
-    if action.respond_to?(:rows)
-      action.rows.each do |row|
-        next unless row.respond_to?(:sections)
-
-        row.sections.each do |section|
-          tables.concat(section.tables) if section.respond_to?(:tables)
-        end
-      end
-    end
-
-    # Also try to access tables directly from the action if they're stored there
-    tables.concat(action.tables) if action.respond_to?(:tables)
-
-    tables
-  end
-
-  def should_eager_load?(records, current_action)
-    records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
-  end
 
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
@@ -143,60 +122,24 @@ module Exportable
     scoped
   end
 
-  def format_records(records, model, selected_columns, action_name: :index, custom_columns: nil)
-    deserialized = CmAdmin::Utils.deserialize_csv_columns(selected_columns, :as_json_params)
-    fields = build_fields(model, action_name, custom_columns)
-    records_to_process = prepare_records(records, deserialized)
+  def format_records(records, model, selected_columns, action_name)
+    columns = selected_columns.present? ? selected_columns : model.available_fields[action_name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
+    column_names = columns.map(&:field_name).map(&:to_s)
+
+    deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
+    records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
     iterator = records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) ? :find_each : :each
 
     records_to_process.send(iterator).map do |record|
-      build_record_hash(record, selected_columns, fields, model, action_name, custom_columns)
+      columns.each_with_object({}) do |column, hash|
+        value = if record.respond_to?(column.export_method)
+                  record.send(column.export_method)
+                else
+                  (record.respond_to?(column.field_name) ? record.send(column.field_name) : nil)
+                end
+        hash[column.field_name] = format_value(value, column.field_type)
+      end
     end
-  end
-
-  def build_fields(model, action_name, custom_columns)
-    return model.available_fields[action_name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) } unless custom_columns.present?
-
-    custom_columns.map do |col|
-      next col unless col.is_a?(Hash)
-
-      field_name = (col['field_name'] || col[:field_name])&.to_sym
-      field_type = (col['field_type'] || col[:field_type])&.to_sym || :string
-      export_method = (col['export_method'] || col[:export_method] || field_name)&.to_sym
-      CustomField.new(field_name, field_type, export_method)
-    end
-  end
-
-  def prepare_records(records, deserialized)
-    return records unless records.respond_to?(:includes) && !records.is_a?(Array)
-
-    records.includes(deserialized[:include].keys)
-  end
-
-  def build_record_hash(record, selected_columns, fields, model, action_name, custom_columns)
-    selected_columns.each_with_object({}) do |col_name, hash|
-      column = find_column_for_field(col_name, fields, model, action_name, custom_columns)
-      next unless column.present?
-
-      value = extract_value(record, column)
-      hash[column.field_name] = format_value(value, column.field_type)
-    end
-  end
-
-  def find_column_for_field(col_name, fields, model, action_name, custom_columns)
-    # Try to find in custom fields first
-    return fields.find { |f| f.field_name.to_sym == col_name.to_sym } if custom_columns.present?
-
-    # Fall back to model fields
-    model_fields = model.available_fields[action_name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
-    model_fields.find { |f| f.field_name.to_sym == col_name.to_sym }
-  end
-
-  def extract_value(record, column)
-    return record.send(column.export_method) if record.respond_to?(column.export_method)
-    return record.send(column.field_name) if record.respond_to?(column.field_name)
-
-    nil
   end
 
   def format_value(value, field_type)
@@ -207,11 +150,15 @@ module Exportable
     end
   end
 
-  def create_workbook(cm_model, records, file_path, custom_columns: nil)
+  def create_workbook(cm_model, records, file_path, selected_columns)
     flattened = records.map { |r| CmAdmin::Utils.flatten_hash(r) }
     return if flattened.empty?
 
-    columns = build_workbook_columns(cm_model, flattened, custom_columns)
+    columns = if selected_columns.present?
+                selected_columns.compact
+              else
+                exportable_columns(cm_model).select { |c| flattened.first.keys.include?(c.field_name.to_s) }
+              end
 
     xl = Axlsx::Package.new
     xl.workbook.add_worksheet do |sheet|
@@ -220,17 +167,5 @@ module Exportable
       sheet.column_widths(*Array.new(columns.size, 22))
     end
     xl.serialize(file_path)
-  end
-
-  def build_workbook_columns(cm_model, flattened, custom_columns)
-    return exportable_columns(cm_model).select { |c| flattened.first.keys.include?(c.field_name.to_s) } unless custom_columns.present?
-
-    custom_columns.map do |col|
-      next col unless col.is_a?(Hash)
-
-      field_name = (col['field_name'] || col[:field_name])&.to_s
-      header = (col['header'] || col[:header]) || field_name.humanize
-      WorkbookColumn.new(field_name, header)
-    end
   end
 end

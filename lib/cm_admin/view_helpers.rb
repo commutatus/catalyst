@@ -69,18 +69,6 @@ module CmAdmin
             concat hidden_field_tag 'filters', '', data: { behaviour: 'export-filters-input' }
             concat hidden_field_tag 'url', '', data: { behaviour: 'export-url-input' }
 
-            custom_columns_json = if columns.present?
-                                    columns.map do |column|
-                                      {
-                                        field_name: column.field_name,
-                                        header: column.header,
-                                        export_method: column.export_method,
-                                        field_type: column.field_type
-                                      }
-                                    end.to_json
-                                  end
-            concat hidden_field_tag 'custom_columns', custom_columns_json
-
             concat checkbox_row(klass, action_name, columns)
           end)
         end
