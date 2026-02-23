@@ -6,8 +6,6 @@ module Exportable
   include ActionView::Helpers::SanitizeHelper
   include CmAdmin::ViewHelpers
 
-  CustomField = Struct.new(:field_name, :field_type, :export_method)
-  WorkbookColumn = Struct.new(:field_name, :header)
 
   def attach_export_file
     file_path = generate_excel
@@ -30,7 +28,8 @@ module Exportable
       records = records.includes(current_action.eager_load_associations)
     end
 
-    filtered_data = params[:table_source_method].present? ? records : apply_filters(records, params, current_action)
+    filter_params = JSON.parse(params[:filters] || '{}')
+    filtered_data = params[:table_source_method].present? ? records : CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
@@ -41,27 +40,22 @@ module Exportable
 
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
-    if table_source_method.present?
-      target_table = available_columns.flat_map do |col|
-        next unless col.is_a?(CmAdmin::Models::Row)
+    return available_columns&.filter { |col| columns.include?(col.field_name.to_s) } unless table_source_method.present?
 
-        col.sections.flat_map do |section|
-          section.widgets.select do |widget|
-            widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-          end
+    target_table = available_columns.flat_map do |col|
+      next unless col.is_a?(CmAdmin::Models::Row)
+
+      col.sections.flat_map do |section|
+        section.widgets.select do |widget|
+          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
         end
-      end.first
-      table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-      columns.map { |column_name| table_columns[column_name] }.compact
-    else
-      available_columns&.filter { |col| columns.include?(col.field_name.to_s) }
-    end
-  end
+      end
+    end.first
 
-  def apply_filters(records, params, current_action)
-    filters = params[:filters] || '{}'
-    filter_params = filters.is_a?(String) ? JSON.parse(filters) : filters
-    CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+    return [] unless target_table
+
+    table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
+    columns.map { |column_name| table_columns[column_name] }.compact
   end
 
   def exportable_columns(klass, action_name: :index)
@@ -164,7 +158,7 @@ module Exportable
     xl.workbook.add_worksheet do |sheet|
       sheet.add_row columns.map(&:header), b: true
       flattened.each { |record| sheet.add_row(columns.map { |col| record[col.field_name.to_s] }) }
-      sheet.column_widths(*Array.new(columns.size, 22))
+      sheet.column_widths(*[22] * columns.size)
     end
     xl.serialize(file_path)
   end
