@@ -104,7 +104,13 @@ module Exportable
   end
 
   def format_records(records, model, selected_columns, action_name)
-    columns = selected_columns.present? ? selected_columns : model.available_fields[action_name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
+    columns = if selected_columns.present?
+                selected_columns
+              else
+                model.available_fields[action_name.to_sym].select do |f|
+                  f.is_a?(CmAdmin::Models::Column)
+                end
+              end
     column_names = columns.map(&:field_name).map(&:to_s)
 
     deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
