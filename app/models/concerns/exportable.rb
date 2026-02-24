@@ -28,7 +28,11 @@ module Exportable
     end
 
     filter_params = JSON.parse(params[:filters] || '{}')
-    filtered_data = params[:table_source_method].present? ? records : CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+    filtered_data = if params[:table_source_method].present?
+                      records
+                    else
+                      CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+                    end
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
