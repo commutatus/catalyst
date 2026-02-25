@@ -281,6 +281,7 @@ module CmAdmin
       end
 
       def safe_i18n_key?(key)
+        return false unless key.is_a?(String)
         return false if key.blank?
         return false if key.length == 1 && key.match?(/[^\w]/)
         return false if key.include?('.')
