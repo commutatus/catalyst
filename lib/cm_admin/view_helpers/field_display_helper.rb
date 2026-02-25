@@ -109,7 +109,11 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-          I18n.t(field_label, default: field_label) if safe_i18n_key?(field_label)
+          if safe_i18n_key?(field_label)
+            I18n.t(field_label, default: field_label)
+          else
+            field_label
+          end
         end
       end
 
