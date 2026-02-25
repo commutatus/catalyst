@@ -7,12 +7,13 @@ require 'cm_admin/view_helpers'
 module CmAdmin
   class ExportsController < ApplicationController
     include ApplicationHelper
+
     before_action :set_current_user_permission
 
     def send_export_email
       begin
         export_params = params.permit(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
-                                      :action_name, :filters, columns: []).to_h
+                                      :action_name, :table_source_method, :filters, :url, columns: []).to_h
         associated_model_name = params[:associated_class_name].presence || params[:class_name]
         expires_at = DateTime.now + 1.day
         file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params,

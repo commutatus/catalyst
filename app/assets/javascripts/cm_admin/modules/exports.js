@@ -20,9 +20,10 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   const currentFilters = getCurrentFilters();
-  $('[data-behaviour="export-filters-input"]').val(JSON.stringify(currentFilters));
-  $('[data-behaviour="export-url-input"]').val(window.location.pathname + window.location.search);
-  $('[data-behaviour="export-form-submit"]').submit();
+  const $modal = $(this).closest('[data-behaviour="export-modal"]');
+  $modal.find('[data-behaviour="export-filters-input"]').val(JSON.stringify(currentFilters));
+  $modal.find('[data-behaviour="export-url-input"]').val(window.location.pathname + window.location.search);
+  $modal.find('[data-behaviour="export-form-submit"]').submit();
 });
 function getCurrentFilters() {
   const filters = {};
@@ -96,10 +97,10 @@ function getCurrentFilters() {
 }
 
 document.addEventListener("turbo:load", function () {
-  const exportModal = document.querySelector('[data-behaviour="export-modal"]');
-  if (!exportModal) return;
+  const exportModal = $('[data-behaviour="export-modal"]');
+  if (!exportModal.length) return;
 
-  exportModal.addEventListener("hidden.bs.modal", function () {
+  exportModal.on("hidden.bs.modal", function () {
     const exportFormBody = $("[data-behaviour='export-form-container']");
     const exportProcessing = $("[data-behaviour='export-processing']");
     const exportTitle = $("[data-behaviour='export-modal-title']");

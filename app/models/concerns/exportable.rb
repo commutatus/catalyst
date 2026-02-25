@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Exportable
   extend ActiveSupport::Concern
   include ActionView::Helpers::DateHelper
@@ -15,37 +17,48 @@ module Exportable
 
   def generate_excel
     params = self.params.with_indifferent_access
-    klass_name = params[:class_name]
-    associated_klass_name = params[:associated_class_name]
+    klass = params[:class_name].constantize
+    model = CmAdmin::Model.find_by(name: params[:class_name])
     action_name = params[:action_name] || 'index'
-
-    model = CmAdmin::Model.find_by({ name: klass_name })
-    klass = klass_name.constantize
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
-    if associated_klass_name.present? && params[:parent_id].present?
-      parent_scoped_model = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, klass).resolve
-      parent_record = fetch_ar_object(parent_scoped_model, params[:parent_id])
-      child_records = parent_record.send(params[:child_records])
-      child_records = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize
-                                                                                .new(Current.user, child_records)
-                                                                                .resolve
-      parent_model = model
-      model = CmAdmin::Model.find_by({ name: associated_klass_name })
+    records = fetch_export_records(klass, params, model, action_name, current_action)
+    if records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
+      records = records.includes(current_action.eager_load_associations)
     end
-    selected_column_names = params[:columns] || []
-    records = if associated_klass_name.present?
-                child_records
-              else
-                "CmAdmin::#{klass_name}PolicyIndexScope".constantize.new(Current.user, klass).resolve
-              end
-    records.includes(current_action.eager_load_associations) if current_action.eager_load_associations.present?
+
     filter_params = JSON.parse(params[:filters] || '{}')
-    filtered_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
-    formatted_data = format_records(filtered_data, model, selected_column_names, parent_model:, action_name:)
+    filtered_data = if params[:table_source_method].present?
+                      records
+                    else
+                      CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
+                    end
+    selected_columns = get_selected_columns(params[:class_name], params[:action_name],
+                                            params[:columns], params[:table_source_method])
+    formatted_data = format_records(filtered_data, model, selected_columns, action_name)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
-    create_workbook(model, formatted_data, file_path)
+    create_workbook(model, formatted_data, file_path, selected_columns)
     file_path
+  end
+
+  def get_selected_columns(class_name, action_name, columns, table_source_method)
+    available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+    return available_columns&.filter { |col| columns.include?(col.field_name.to_s) } unless table_source_method.present?
+
+    target_table = available_columns.flat_map do |col|
+      next unless col.is_a?(CmAdmin::Models::Row)
+
+      col.sections.flat_map do |section|
+        section.widgets.select do |widget|
+          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+        end
+      end
+    end.first
+
+    return [] unless target_table
+
+    table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
+    columns.map { |column_name| table_columns[column_name] }.compact
   end
 
   def exportable_columns(klass, action_name: :index)
@@ -62,9 +75,7 @@ module Exportable
           <p>
             The download link will expire at <strong>#{expires_at.strftime('%H:%M:%S')} UTC</strong> on <strong>#{expires_at.strftime('%B %d, %Y')}.</strong>
           </p>
-          <p>
-            Make sure to save the file before the link expires.
-          </p>
+          <p>Make sure to save the file before the link expires.</p>
         </div>
       HTML
     end
@@ -72,56 +83,75 @@ module Exportable
 
   private
 
-  def fetch_ar_object(model_object, id)
-    return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
-
-    model_object.find(id)
+  def fetch_export_records(klass, params, model, action_name, current_action)
+    if params[:table_source_method].present?
+      policy_scoped = "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
+      filter_params = JSON.parse(params[:filters] || '{}')
+      scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
+      klass.send(params[:table_source_method], policy_scoped, scoped_filters)
+    elsif params[:associated_class_name].present? && params[:parent_id].present?
+      fetch_child_records(klass, params, model, action_name)
+    else
+      "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
+    end
   end
 
-  def format_records(records, model, selected_column_names, parent_model:, action_name: :index)
-    deserialized_columns = CmAdmin::Utils.deserialize_csv_columns(selected_column_names, :as_json_params)
-    main_model = parent_model || model
-    available_fields = main_model.available_fields[action_name.to_sym]
-    # This includes isn't recursive, a full solution should be recursive
-    records_arr = []
-    records.includes(deserialized_columns[:include].keys).find_each do |record|
-      record_hash = record.as_json({ only: selected_column_names.map(&:to_sym) })
-      selected_column_names.each do |column_name|
-        break unless available_fields.map(&:field_name).include?(column_name.to_sym)
+  def fetch_child_records(klass, params, model, action_name)
+    parent_scoped = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, klass).resolve
+    parent_record = parent_scoped.respond_to?(:friendly) ? parent_scoped.friendly.find(params[:parent_id]) : parent_scoped.find(params[:parent_id])
+    child_records = parent_record.send(params[:child_records])
+    "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, child_records).resolve
+  end
 
-        column = CmAdmin::Models::Column.find_by(model, :index, { name: column_name.to_sym })
-        next unless column.present?
+  def format_records(records, model, selected_columns, action_name)
+    columns = if selected_columns.present?
+                selected_columns
+              else
+                model.available_fields[action_name.to_sym].select do |f|
+                  f.is_a?(CmAdmin::Models::Column)
+                end
+              end
+    column_names = columns.map(&:field_name).map(&:to_s)
 
-        record_hash[column.field_name] = case column.field_type
-                                         when :enum
-                                           record.send(column.export_method).to_s.titleize
-                                         when :datetime || :date
-                                           strip_tags(show_field_value(record, column, for_export: true))
-                                         else
-                                           record.send(column.export_method).to_s
-                                         end
+    deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
+    records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
+    iterator = records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) ? :find_each : :each
+
+    records_to_process.send(iterator).map do |record|
+      columns.each_with_object({}) do |column, hash|
+        value = if record.respond_to?(column.export_method)
+                  record.send(column.export_method)
+                else
+                  (record.respond_to?(column.field_name) ? record.send(column.field_name) : nil)
+                end
+        hash[column.field_name] = format_value(value, column.field_type)
       end
-      records_arr << record_hash
     end
-    records_arr
   end
 
-  def create_workbook(cm_model, records, file_path)
-    flattened_records = records.map { |record| CmAdmin::Utils.flatten_hash(record) }
-    return if flattened_records.empty?
-
-    columns = exportable_columns(cm_model).select do |column|
-      flattened_records.first.keys.include?(column.field_name.to_s)
+  def format_value(value, field_type)
+    case field_type
+    when :enum then value.to_s.titleize
+    when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    else value.to_s
     end
-    size_arr = []
-    columns.size.times { size_arr << 22 }
+  end
+
+  def create_workbook(cm_model, records, file_path, selected_columns)
+    flattened = records.map { |r| CmAdmin::Utils.flatten_hash(r) }
+    return if flattened.empty?
+
+    columns = if selected_columns.present?
+                selected_columns.compact
+              else
+                exportable_columns(cm_model).select { |c| flattened.first.keys.include?(c.field_name.to_s) }
+              end
+
     xl = Axlsx::Package.new
     xl.workbook.add_worksheet do |sheet|
-      sheet.add_row columns&.map(&:header), b: true
-      flattened_records.each do |record|
-        sheet.add_row(columns.map { |column| record[column.field_name.to_s] })
-      end
-      sheet.column_widths(*size_arr)
+      sheet.add_row columns.map(&:header), b: true
+      flattened.each { |record| sheet.add_row(columns.map { |col| record[col.field_name.to_s] }) }
+      sheet.column_widths(*[22] * columns.size)
     end
     xl.serialize(file_path)
   end
