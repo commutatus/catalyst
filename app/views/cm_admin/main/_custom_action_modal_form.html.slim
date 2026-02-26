@@ -2,6 +2,7 @@
   .custom-modal-body
     .modal-info
       - current_model = @associated_model.presence || @model
+      = create_alerts(custom_action.alerts, @ar_object).html_safe    
       - if custom_action.action_type.to_sym == :bulk_action
         - if custom_action.display_type == :form_modal
           - url = cm_admin.send("cm_#{custom_action.name}_#{current_model.ar_model.model_name.singular}_path")
