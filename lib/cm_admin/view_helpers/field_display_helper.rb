@@ -109,7 +109,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-          I18n.t(field_label, default: field_label)
+          safe_i18n_key?(field_label) ? I18n.t(field_label, default: field_label) : field_label
         end
       end
 
@@ -131,9 +131,9 @@ module CmAdmin
           ar_object.send(field.field_name).to_s
         when :decimal
           ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
-        when :string
+        when :string, :text
           value = ar_object.send(field.field_name).presence
-          I18n.t(value, default: value)
+          safe_i18n_key?(value) ? I18n.t(value, default: value) : value
         when :datetime
           field_value = ar_object.send(field.field_name)
           return unless field_value.present?
@@ -149,9 +149,6 @@ module CmAdmin
 
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
-        when :text
-          value = ar_object.send(field.field_name).presence
-          I18n.t(value, default: value)
         when :rich_text
           ar_object.send(field.field_name).to_s.html_safe
         when :money
@@ -281,6 +278,17 @@ module CmAdmin
 
       def has_many_image_attached?(ar_object, field)
         ar_object.send(field.field_name).class.name.include?('Many')
+      end
+
+      def safe_i18n_key?(key)
+        return false unless key.is_a?(String)
+        return false if key.blank?
+        return false if key.length == 1 && key.match?(/[^\w]/)
+        return false if key.include?('.')
+        return false if key.start_with?('_') || key.end_with?('_')
+        return false unless key.match?(/\A[a-zA-Z0-9_]+\z/)
+
+        true
       end
     end
   end

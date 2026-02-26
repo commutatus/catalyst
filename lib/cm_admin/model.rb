@@ -42,7 +42,7 @@ module CmAdmin
 
     def initialize(entity, &block)
       @name = entity.name
-      @display_name = entity.name
+      @display_name = entity.name.titleize
       @ar_model = entity
       @is_visible_on_sidebar = true
       @icon_name = 'fa fa-th-large'
@@ -104,7 +104,15 @@ module CmAdmin
       acts -= ([] << except).flatten if except.present?
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
-        @available_actions << CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
+        action = CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
+        if action.name == 'destroy'
+          action.display_name = 'Delete'
+          action.icon_name = 'fa fa-trash'
+          action.confirmation_text = 'Delete'
+          action.page_title = "Delete #{@ar_model.name.singularize.titleize}"
+          action.page_description = "Are you sure you want to delete this #{@ar_model.name.singularize.titleize}?"
+        end
+        @available_actions << action
       end
       @actions_set = true
     end
@@ -194,7 +202,7 @@ module CmAdmin
     end
 
     def formatted_name
-      @display_name != @name ? @display_name : @name.titleize
+      @display_name.presence || @name.titleize
     end
 
     def model_name

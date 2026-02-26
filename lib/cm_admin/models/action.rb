@@ -89,7 +89,7 @@ module CmAdmin
       end
 
       def formatted_name
-        display_name || name.titleize
+        display_name.presence || name.titleize
       end
 
       def tab_action?

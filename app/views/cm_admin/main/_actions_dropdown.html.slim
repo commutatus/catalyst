@@ -32,7 +32,7 @@
                 .popup-option.text-danger
                   span
                     i.fa.fa-trash
-                  | Delete
+                  | #{I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)}
           - grouped_custom_actions = custom_actions.filter{ |act| display_action?(action: act, record: ar_object) }.group_by(&:group_name)
           - grouped_custom_actions.each do |group_name, actions|
             - if group_name.present?
