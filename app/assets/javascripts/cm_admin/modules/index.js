@@ -10,3 +10,4 @@ import "cm_admin/modules/quick_search";
 import "cm_admin/modules/custom_action";
 import "cm_admin/modules/cm_index_preference";
 import "cm_admin/modules/nested_form";
+import "cm_admin/modules/support_ticket";

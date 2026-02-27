@@ -16,7 +16,7 @@ ActiveSupport.on_load(:active_record) do
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?
 
-        self.include(CmActionTextAttachable)
+        include(CmActionTextAttachable)
         CmAdmin.initialize_model(self, &block)
       end
 
@@ -28,6 +28,14 @@ ActiveSupport.on_load(:active_record) do
       def self.assets_task_running?
         defined?(Rake) && Rake.methods.include?(:application) &&
           Rake.application&.top_level_tasks&.any? { |task| task.include?('assets:') }
+      end
+
+      def cm_display_name
+        return first_name if defined?(:first_name)
+        return full_name if defined?(:full_name)
+        return name if defined?(:name)
+
+        "N/A"
       end
     end
   end
@@ -50,12 +58,12 @@ module CmAdmin
       @config ||= Configuration.new
     end
 
-    def initialize_model(entity, &block)
+    def initialize_model(entity, &)
       return unless entity.is_a?(Class)
 
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
 
-      config.cm_admin_models << CmAdmin::Model.new(entity, &block)
+      config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
 
     # Sends an email using the CmAdmin email system
