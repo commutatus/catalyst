@@ -150,7 +150,7 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :rich_text
-          ar_object.send(field.field_name).to_s.html_safe
+          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: 'lexxy-content')
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
