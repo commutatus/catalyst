@@ -10,7 +10,7 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap
+                    :card_image, :card_footer, :no_wrap, :display_as_local_time
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -35,6 +35,7 @@ module CmAdmin
         end
         self.display_if = ->(_arg) { true } if display_if.nil?
         self.export_method = self.field_name if export_method.nil?
+        self.display_as_local_time = true if display_as_local_time.nil?
 
         validate_kanban_columns
         validation_for_association
