@@ -203,6 +203,9 @@
         display: inline-block;
         max-width: 100%;
         padding-right: 16px;
+        @media screen and (max-width: 991px) {
+          padding-right: 0;
+        }
 
         .cell-copy-btn {
           position: absolute;
@@ -227,6 +230,9 @@
           &:hover {
             color: var(--bs-tertiary-color);
             background: $gray-200;
+          }
+          @media screen and (max-width: 991px) {
+            display: none;
           }
         }
 
