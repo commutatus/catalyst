@@ -139,10 +139,12 @@ module CmAdmin
           return unless field_value.present?
 
           field_value = DateTime.parse(field_value.to_s)
-          if for_export
-            field_value.strftime("%Y-%m-%d %H:%M:%S %Z")
-          else
+          return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
+
+          if field.display_as_local_time
             local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
+          else
+            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
           end
         when :date
           return unless ar_object.send(field.field_name).present?
@@ -150,7 +152,7 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :rich_text
-          ar_object.send(field.field_name).to_s.html_safe
+          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: 'lexxy-content')
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
