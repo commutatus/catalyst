@@ -305,6 +305,7 @@ Create a new tab on the show page.
 | `view_type`             | `Symbol`           | View type: `:table` or `:card`.                               |
 | `show_count`            | `Boolean`          | Whether to show record count. Default: `true`.                |
 | `associated_model_name` | `String`           | Name of associated model if different from class name.        |
+| `allow_create_action` | `Proc`      | Lambda to control whether the Add button is shown. |
 
 ### Example — Creating a Tab
 
