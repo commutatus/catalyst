@@ -31,10 +31,10 @@ export default class extends Controller {
   toggleMobile() {
     if (!this.hasMobileToggleTarget) return;
 
-    const sidebar = this.sidebar;
-    const toggleButton = this.mobileToggleTarget;
-    const barsIcon = toggleButton.querySelector(".fa-bars");
-    const timesIcon = toggleButton.querySelector(".fa-times");
+    const sidebar = this?.sidebar;
+    const toggleButton = this?.mobileToggleTarget;
+    const barsIcon = toggleButton?.querySelector(".fa-bars");
+    const timesIcon = toggleButton?.querySelector(".fa-times");
 
     const isOpen = sidebar.classList.contains("open");
     const leftPosition = isOpen ? "-212px" : "0";
@@ -102,8 +102,8 @@ export default class extends Controller {
     if (!bootstrap?.Popover) return;
 
     this.sidebar
-      .querySelectorAll("[data-sidebar-has-children='true']")
-      .forEach((trigger) => bootstrap.Popover.getInstance(trigger)?.hide());
+      ?.querySelectorAll("[data-sidebar-has-children='true']")
+      ?.forEach((trigger) => bootstrap.Popover.getInstance(trigger)?.hide());
   }
 
   disposeCollapsedPopovers() {
@@ -111,13 +111,13 @@ export default class extends Controller {
     if (!bootstrap?.Popover) return;
 
     this.sidebar
-      .querySelectorAll("[data-sidebar-has-children='true']")
-      .forEach((trigger) => bootstrap.Popover.getInstance(trigger)?.dispose());
+      ?.querySelectorAll("[data-sidebar-has-children='true']")
+      ?.forEach((trigger) => bootstrap.Popover.getInstance(trigger)?.dispose());
   }
 
   handleDocumentClick(event) {
     if (!this.isDesktopCollapsed()) return;
-    if (this.sidebar.contains(event.target)) return;
+    if (this.sidebar?.contains(event.target)) return;
 
     this.hideCollapsedPopovers();
   }
@@ -136,7 +136,7 @@ export default class extends Controller {
     const isCollapsed = localStorage.getItem(this.storageKeyValue) === "true";
     if (isCollapsed) {
       this.sidebar.classList.add("collapsed");
-      this.adminContainer?.classList.add("sidebar-collapsed");
+      this.adminContainer?.classList?.add("sidebar-collapsed");
     }
   }
 
