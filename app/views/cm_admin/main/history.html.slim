@@ -29,6 +29,6 @@
                       - version.changeset.each do |key, value|
                         tr
                           td
-                            strong = key.titleize
+                            strong = format_history_column_name(key)
                           td = format_history_values(@ar_object, key, value[0])
                           td = format_history_values(@ar_object, key, value[1])

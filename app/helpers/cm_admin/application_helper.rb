@@ -93,8 +93,17 @@ module CmAdmin
       end
     end
 
-    def is_show_action_available(model, ar_object)
+    def format_history_column_name(key)
+      if key.end_with?('_ids')
+        key.delete_suffix('_ids').titleize
+      elsif key.end_with?('_id')
+        key.delete_suffix('_id').titleize
+      else
+        key.titleize
+      end
+    end
 
+    def is_show_action_available(model, ar_object)
       model &&
       model.available_actions.map(&:name).include?('show') &&
       has_valid_policy(ar_object, 'show')
