@@ -189,16 +189,18 @@ module CmAdmin
     end
 
     def association_key?(model, key)
-      return false unless key.end_with?('_id') || key == 'id'
+      return false unless key.match?(/_id$|_ids$|id$/)
 
-      association_name = key.delete_suffix('_id').presence || key
+      association_name = key.delete_suffix('_id').delete_suffix('_ids').pluralize(key.end_with?('_ids'))
       model.respond_to?(key) && model.respond_to?(association_name)
     end
 
     def format_association_label(model, key, value)
       return '-' if value.blank?
+      return value.to_s unless key.is_a?(String)
 
-      association_name = key.delete_suffix('_id').presence || key
+      association_name = key.delete_suffix('_id').delete_suffix('_ids').pluralize(key.end_with?('_ids'))
+      return format_array_association_label(model, association_name, value) if value.is_a?(Array) || key.end_with?('_ids')
 
       association_reflection = model.class.reflect_on_association(association_name)
       return value.to_s if association_reflection.nil?
@@ -210,6 +212,22 @@ module CmAdmin
       return value.to_s if historical_record.nil?
 
       find_display_label(historical_record) || fallback_label(historical_record)
+    end
+
+    def format_array_association_label(model, association_name, ids)
+      id_array = ids.is_a?(Array) ? ids : [ids].compact
+      association_class = model.class.reflect_on_association(association_name)&.class_name&.safe_constantize
+
+      if association_class.respond_to?(:where)
+        records = association_class.where(id: id_array)
+        if records.any?
+          records.map { |record| find_display_label(record) || fallback_label(record) }.join(', ')
+        else
+          id_array.join(', ')
+        end
+      else
+        id_array.join(', ')
+      end
     end
 
     def display_name(ar_model)
