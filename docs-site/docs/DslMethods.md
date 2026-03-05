@@ -513,6 +513,9 @@ Create a new custom action for model.
 | `group_name`          | `String` | The group name of the action. All actions with the same group name will be grouped together in a dropdown.                           |
 | `alert_type`          | `Symbol` | The type of success alert to show. Choices are `:flash` and `:banner`. Only applies to success messages.                             |
 
+### Configuration
+After creating a custom action, make sure to update the permissions in the settings page for the respective role.
+
 ### Examples
 
 1. Creating a custom action with modal
