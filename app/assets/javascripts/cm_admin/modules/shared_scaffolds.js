@@ -367,26 +367,6 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).on(
-  "cocoon:after-insert",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-    intlTelInputInitialization();
-  }
-);
-
-$(document).on(
-  "cocoon:after-remove",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-  }
-);
 
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
@@ -414,6 +394,19 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
+  $(document).on("cm-nested-forms:added", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+    intlTelInputInitialization();
+  });
+
+  $(document).on("cm-nested-forms:removed", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  });
+
   $(document).on(
     "click",
     'button[data-behaviour="custom_form_submit"]',
@@ -449,13 +442,6 @@ $(document).on("turbo:load", function () {
   intlTelInputInitialization();
 });
 
-$(document).on(
-  "cocoon:after-insert cocoon:after-remove",
-  ".nested-field-wrapper",
-  function () {
-    updateSerialNumbers($(".nested-field-wrapper"));
-  }
-);
 
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");

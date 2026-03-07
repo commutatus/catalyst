@@ -2,16 +2,17 @@
 
 - if nested_table_field.display_type == :table_with_grid
   tr.nested-fields data-section='draggable' data-controller="fields"
+    = f.hidden_field :id if f.object.persisted?
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle'
-        i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
-        = f.hidden_field :position, class: 'hidden-position'
+        = cm_stimulus_drag_handle
+        = f.hidden_field :position, class: 'hidden-position' if f.object.respond_to?(:position)
     - if nested_table_field.is_deletable.call(f.object)
       td.item-delete-cell data-behaviour='action-icons'
-        = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+        = cm_stimulus_remove_link(f)
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-solid fa-copy btn-ghost'
+        = cm_stimulus_clone_link(display_type: 'table', table_name: table_name)
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
@@ -20,16 +21,17 @@
 
 - elsif nested_table_field.display_type == :table
   tr.nested-fields data-section='draggable' data-controller="fields"
+    = f.hidden_field :id if f.object.persisted?
     - if nested_table_field.is_positionable.call(f.object)
       td data-behaviour='action-icons' class='drag-handle'
-        i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
-        = f.hidden_field :position, class: 'hidden-position'
+        = cm_stimulus_drag_handle
+        = f.hidden_field :position, class: 'hidden-position' if f.object.respond_to?(:position)
     - if nested_table_field.is_deletable.call(f.object)
       td.item-delete-cell data-behaviour='action-icons'
-        = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+        = cm_stimulus_remove_link(f)
     - if nested_table_field.is_clonable.call(f.object)
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
-        i class='fa-regular fa-copy btn-ghost'
+        = cm_stimulus_clone_link(display_type: 'table', table_name: table_name)
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
@@ -39,6 +41,7 @@
 
 - else
   .form-card.nested-fields data-section='draggable'
+    = f.hidden_field :id if f.object.persisted?
     .card-body
       .card-item data-card-name=assoc_name
         - if nested_table_field.is_deletable.call(f.object)
@@ -46,17 +49,17 @@
             .d-flex.align-items-center.gap-1
               - if nested_table_field.is_positionable.call(f.object)
                 .drag-handle
-                  i class='fa-solid fa-grip-dots-vertical btn-ghost cursor-grab'
-                  = f.hidden_field :position, class: 'hidden-position'
+                  = cm_stimulus_drag_handle
+                  = f.hidden_field :position, class: 'hidden-position' if f.object.respond_to?(:position)
               h6.card-title
                 | Title 1
             .d-flex.align-items-center
               - if nested_table_field.is_deletable.call(f.object)
                 .card-delete
-                  = link_to_remove_association "", f, class: 'fa-regular fa-trash-can btn-ghost'
+                  = cm_stimulus_remove_link(f)
               - if nested_table_field.is_clonable.call(f.object)
                 .card-clone data-section='clone-row-item' data-display-type='card' data-table-name="#{table_name}"
-                  i class='fa-regular fa-copy btn-ghost'
+                  = cm_stimulus_clone_link(display_type: 'card', table_name: table_name)
         div
           - nested_table_field.fields.each do |field|
             .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
@@ -67,6 +70,7 @@
               .field-input-wrapper
                 = input_field_for_column(f, field)
                 = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
-      - if nested_table_field.associated_fields.present?
-        - nested_table_field.associated_fields.each do |associated_nested_field|
-          = render partial: '/cm_admin/main/nested_table_form', locals: { f: f, nested_table_field: associated_nested_field }
+        - if nested_table_field.associated_fields.present?
+          - nested_table_field.associated_fields.each do |associated_nested_field|
+            - assoc_name = associated_nested_field.field_name
+            = nested_fields_for(f, assoc_name, associated_nested_field, uniq_no: Random.rand(10_000))

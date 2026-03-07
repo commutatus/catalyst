@@ -13,6 +13,7 @@ module CmAdmin
     include WidgetHelper
     include EnvironmentHelper
     include AuthorizationHelper
+    include NestedFormHelper
 
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
