@@ -5,7 +5,7 @@ module NestedFormHelper
     wrapper_class = options[:wrapper_class] || "nested-fields"
     animate = options[:animate].nil? || options[:animate]
     uniq_no = options[:uniq_no] || Random.rand(10_000)
-    show_existing = options[:show_existing].nil? ? true : options[:show_existing]
+    show_existing = options[:show_existing].nil? || options[:show_existing]
 
     content_tag :div,
                 class: "nested-field-wrapper",
@@ -61,7 +61,7 @@ module NestedFormHelper
     end
 
     output += content_tag(:div, class: "nested-form-table-wrapper") do
-      content_tag(:table, class: "nested-form-table #{nested_table_field.default_view_type.to_s == 'table' ? '' : 'grid-table'}") do
+      content_tag(:table, class: "nested-form-table #{'grid-table' unless nested_table_field.default_view_type.to_s == 'table'}") do
         content_tag(:thead) do
           content_tag(:tr) do
             columns = ""
@@ -73,7 +73,7 @@ module NestedFormHelper
             nested_table_field.fields.each_with_index do |field, index|
               if index.zero?
                 columns += content_tag(:th,
-                                       (nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize),
+                                       nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize,
                                        data: { field_type: field.input_type, action_title_pad: colspan_count },
                                        colspan: colspan_count,
                                        **field.header_html_attrs)
