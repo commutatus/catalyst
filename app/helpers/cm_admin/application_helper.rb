@@ -224,7 +224,7 @@ module CmAdmin
     end
 
     def format_array_association_label(model, association_name, ids)
-      id_array = ids.is_a?(Array) ? ids : [ids].compact
+      id_array = ids.is_a?(Array) ? ids.compact : [ids].compact
       association_class = model.class.reflect_on_association(association_name)&.class_name&.safe_constantize
 
       if association_class.respond_to?(:where)
