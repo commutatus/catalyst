@@ -17,7 +17,8 @@ module NestedFormHelper
                   'cm-nested-forms-animate-value': animate,
                   'cm-nested-forms-association-value': association,
                   'cm-nested-forms-insertion-node-value': ".insert-cm-nested-position-#{uniq_no}",
-                  'cm-nested-forms-insertion-method-value': "append"
+                  'cm-nested-forms-insertion-method-value': "append",
+                  'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table'
                 } do
       output = ""
 
@@ -61,7 +62,7 @@ module NestedFormHelper
     end
 
     output += content_tag(:div, class: "nested-form-table-wrapper") do
-      content_tag(:table, class: "nested-form-table #{'grid-table' unless nested_table_field.default_view_type.to_s == 'table'}") do
+      content_tag(:table, class: "nested-form-table") do
         content_tag(:thead) do
           content_tag(:tr) do
             columns = ""
@@ -128,7 +129,7 @@ module NestedFormHelper
   def render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
     output = content_tag(:div, class: "nested-form-table-wrapper") do
       content_tag(:table, class: "nested-form-table") do
-        content_tag(:thead) do
+        thead_content = content_tag(:thead) do
           content_tag(:tr) do
             columns = ""
             colspan_count = 0
@@ -162,7 +163,7 @@ module NestedFormHelper
           end
         end
 
-        content_tag(:tbody,
+        tbody_content = content_tag(:tbody,
                     class: "insert-cm-nested-position-#{uniq_no}",
                     data: { section: 'nested-form-body' }) do
           if show_existing
@@ -178,6 +179,8 @@ module NestedFormHelper
             ""
           end
         end
+        
+        (thead_content + tbody_content).html_safe
       end
     end
     if form.object._reflections.with_indifferent_access[association.to_s]&.macro == :has_many && nested_table_field.is_creatable.call(form.object)

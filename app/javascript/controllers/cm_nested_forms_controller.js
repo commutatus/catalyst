@@ -14,6 +14,16 @@ export default class extends Controller {
     this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields"
 
     this.hideAlreadyDestroyedFields()
+    this.setInitialView()
+  }
+
+  setInitialView() {
+    const table = this.element.querySelector('.nested-form-table')
+    const defaultView = this.data.get("defaultView")
+    
+    if (defaultView === 'grid') {
+      table.classList.add('grid-table')
+    }
   }
 
   hideAlreadyDestroyedFields() {
