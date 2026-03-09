@@ -1,0 +1,25 @@
+h1 = "#{environment} Cron Job Failed"
+
+strong Attention Required:
+|  A cron job has failed and requires immediate attention.
+div
+  h3 Job Name
+  p
+    strong = cron_job_name
+div
+  h3 Failed At
+  p = failed_at
+div
+  h3 Status
+  p
+    span style="color: #dc3545; font-weight: bold;" Failed
+
+  - if error_message.present?
+    h3 Full Error Details
+    pre style="background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto;" = error_message
+
+  - if log_url.present?
+    div style="text-align: center;"
+      a href=log_url View Full Logs
+
+p Please check your cron job configuration and fix any issues.

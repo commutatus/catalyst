@@ -27,6 +27,7 @@ class CmPlatformSetting < ApplicationRecord
   def self.add_cm_default_settings
     email_category = find_or_create_category('Emails')
     login_page_category = find_or_create_category('Login Page')
+    notification_category = find_or_create_category('Notifications')
     [
       { name: 'Project Name', description: 'The title used to identify your project across the system.',
         value: Rails.application.config.x.project_settings.name },
@@ -41,7 +42,11 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
         value: 'background_image', category_id: login_page_category&.id },
       { name: 'Login Image', description: 'The background or side image for login pages.',
-        category_id: login_page_category&.id }
+        category_id: login_page_category&.id },
+      { name: 'Slack Channel', description: 'The Slack channel for sending cron job failure notifications (e.g., #cron-jobs).',
+        category_id: notification_category&.id },
+      { name: 'Slack Bot Token', description: 'The Slack bot token for sending cron job failure notifications',
+        category_id: notification_category&.id }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
     end
