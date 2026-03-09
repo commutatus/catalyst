@@ -701,7 +701,8 @@ module CmAdmin
       def generate_filter_for_columns(field_name, add_to_filter: true)
         return unless add_to_filter
 
-        return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
+        existing_filters = @current_action&.filters || @filters || []
+        return if existing_filters.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
 
         if ar_model.defined_enums.key?(field_name.to_s)
           options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }
