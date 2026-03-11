@@ -90,10 +90,27 @@ document.addEventListener("turbo:load", function () {
     const toast = new bootstrap.Toast(bsToast);
     toast.show();
   }
-  var el = $("[data-section='nested-form-body']");
-  if (el[0]) {
-    for (var i = 0; i < el.length; i++) {
-      Sortable.create(el[i], {
+  
+  initializeNestedFormSortable();
+});
+
+function initializeNestedFormSortable() {
+  console.log('Initializing nested form sortable...');
+  var el = $('[data-section="nested-form-body"]');
+  console.log('Found', el.length, 'nested form containers');
+  
+  el.each(function(index) {
+    var $container = $(this);
+    
+    // Always destroy existing sortable instance if it exists
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+    
+    var draggableItems = $container.find('[data-section="draggable"]');
+    
+    if (draggableItems.length > 0) {
+      Sortable.create(this, {
         group: "nested",
         handle: ".drag-handle",
         animation: 150,
@@ -128,9 +145,7 @@ document.addEventListener("turbo:load", function () {
           var itemEl = evt.item;
           var container = $(itemEl).parent('[data-section="nested-form-body"]');
 
-          container.find("[data-section='draggable']").each(function (index, el) {
-            $(el).find(".hidden-position").val(index + 1);
-          });
+          updateAllPositions(container);
 
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
@@ -153,13 +168,15 @@ document.addEventListener("turbo:load", function () {
               }
             }
           });
-        }
+        },
       });
     }
-  }
-  var el = document.getElementsByClassName("visible-columns-list");
-  if (el[0]) {
-    Sortable.create(el[0], {
+  });
+  
+  // Handle visible columns list (master section drag-drop)
+  var visibleCols = document.getElementsByClassName("visible-columns-list");
+  if (visibleCols[0]) {
+    Sortable.create(visibleCols[0], {
       handle: ".dragger",
       animation: 150,
       filter: ".fixed",
@@ -173,12 +190,14 @@ document.addEventListener("turbo:load", function () {
       },
       ghostClass: "ghost-class",
       onMove: function (evt) {
-        // Prevent placing anything above the fixed item
         const dragged = evt.dragged;
         const related = evt.related;
         const list = evt.from;
 
-        // If the target position is before the first element
+        if (related && related.classList.contains("fixed")) {
+          return false;
+        }
+
         const isTryingToPlaceBeforeFirst = list.children[0] === related;
         const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
@@ -188,7 +207,141 @@ document.addEventListener("turbo:load", function () {
       }
     });
   }
+}
+
+// Handle position assignment for newly added nested form fields
+$(document).on('click', '[data-action*="cm-nested-forms#add"]', function() {
+  var button = $(this);
+  var container = button.closest('.nested-field-wrapper').find('[data-section="nested-form-body"]');
+  
+  updateAllPositions(container);
 });
+
+// Reinitialize sortable after save_and_continue or any AJAX form submission
+$(document).on('ajax:success', 'form', function(event) {
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+$(document).on('ajax:complete', 'form', function(event) {
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 400);
+});
+
+// Native event listeners for Turbo
+document.addEventListener('turbo:render', function() {
+  // Multiple staggered attempts to ensure initialization
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 50);
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 150);
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+document.addEventListener('turbo:load', function() {
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 100);
+});
+
+// Also handle pageshow event for back/forward navigation and regular page loads
+window.addEventListener('pageshow', function(event) {
+  setTimeout(function() {
+    initializeNestedFormSortable();
+  }, 50);
+});
+
+document.addEventListener('turbo:before-render', function() {
+  $('[data-section="nested-form-body"]').each(function() {
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+  });
+});
+
+// Function to update all positions in a container
+function updateAllPositions(container) {
+  container.find("[data-section='draggable']").each(function (index, el) {
+    $(el).find(".hidden-position").val(index + 1);
+  });
+}
+
+// Also handle when forms are submitted to ensure positions are correct
+$(document).on('submit', 'form', function() {
+  $('[data-section="nested-form-body"]').each(function() {
+    updateAllPositions($(this));
+  });
+});
+
+// Use MutationObserver as backup for any DOM changes
+if (typeof MutationObserver !== 'undefined') {
+  var observer = new MutationObserver(function(mutations) {
+    var needsReinit = false;
+    mutations.forEach(function(mutation) {
+      if (mutation.type === 'childList') {
+        mutation.addedNodes.forEach(function(node) {
+          if (node.nodeType === 1) {
+            // Check if added node is or contains nested form body
+            if ($(node).is('[data-section="nested-form-body"]') || 
+                $(node).find('[data-section="nested-form-body"]').length > 0 ||
+                $(node).hasClass('nested-fields')) {
+              needsReinit = true;
+              var container = $(node).closest('[data-section="nested-form-body"]');
+              if (container.length > 0) {
+                setTimeout(function() {
+                  updateAllPositions(container);
+                }, 150);
+              }
+            }
+          }
+        });
+      }
+    });
+    
+    if (needsReinit) {
+      console.log('MutationObserver detected changes, reinitializing sortable');
+      setTimeout(function() {
+        initializeNestedFormSortable();
+      }, 200);
+    }
+  });
+
+  // Observe the entire document body for changes
+  observer.observe(document.body, { childList: true, subtree: true });
+  console.log('MutationObserver started monitoring document body');
+}
+
+// Aggressive fallback: periodic check to ensure sortable is initialized
+(function checkSortable() {
+  var el = $('[data-section="nested-form-body"]');
+  var needsInit = false;
+  
+  el.each(function() {
+    // Check if this element has draggable children but no sortable instance
+    var $this = $(this);
+    var hasDraggable = $this.find('[data-section="draggable"]').length > 0;
+    var hasSortable = !!this.sortable;
+    
+    if (hasDraggable && !hasSortable) {
+      needsInit = true;
+      console.log('Periodic check found container without sortable, needs initialization');
+    }
+  });
+  
+  if (needsInit) {
+    console.log('Reinitializing sortable from periodic check');
+    initializeNestedFormSortable();
+  }
+  
+  // Check every 2 seconds
+  setTimeout(checkSortable, 2000);
+})();
 
 $(document).on(
   "click",
