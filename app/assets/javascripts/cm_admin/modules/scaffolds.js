@@ -99,18 +99,59 @@ document.addEventListener("turbo:load", function () {
         animation: 150,
         fallbackOnBody: true,
         swapThreshold: 0.65,
+        onStart: function (evt) {
+          $(evt.item).find('.tom-select').each(function () {
+            if (this.tomselect) {
+              $(this).attr('data-original-value', this.tomselect.getValue());
+              this.tomselect.destroy();
+            }
+          });
+        },
+        onEnd: function (evt) {
+          $(evt.item).find('.tom-select').each(function () {
+            if (window.cmSelect && !this.tomselect) {
+              const originalValue = $(this).attr('data-original-value');
+              if (originalValue) {
+                $(this).val(originalValue);
+                $(this).removeAttr('data-original-value');
+              }
+
+              window.cmSelect(this);
+
+              if (originalValue && this.tomselect) {
+                this.tomselect.setValue(originalValue);
+              }
+            }
+          });
+        },
         onUpdate: function (evt) {
           var itemEl = evt.item;
-          $(itemEl)
-            .parent('[data-section="nested-form-body"]')
-            .find("[data-section='draggable']")
-            .each(function (index, el) {
-              $(el)
-                .find(".hidden-position")
-                .val(index + 1);
-            });
+          var container = $(itemEl).parent('[data-section="nested-form-body"]');
+
+          container.find("[data-section='draggable']").each(function (index, el) {
+            $(el).find(".hidden-position").val(index + 1);
+          });
+
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
+          });
+
+          container.find('.tom-select').each(function () {
+            const originalValue = $(this).attr('data-original-value');
+            if (originalValue) {
+              $(this).val(originalValue);
+              $(this).removeAttr('data-original-value');
+
+              if (this.tomselect) {
+                this.tomselect.destroy();
+              }
+              if (window.cmSelect) {
+                window.cmSelect(this);
+                if (this.tomselect) {
+                  this.tomselect.setValue(originalValue);
+                }
+              }
+            }
           });
         }
       });
@@ -356,7 +397,7 @@ document.addEventListener("turbo:load", function () {
 document.addEventListener("turbo:before-cache", function () {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
-  
+
   const disposeTooltip = (el) => {
     const instance = bs.Tooltip.getInstance(el);
     if (instance) instance.dispose();
