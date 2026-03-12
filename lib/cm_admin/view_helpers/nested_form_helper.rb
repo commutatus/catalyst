@@ -278,7 +278,6 @@ module NestedFormHelper
 
   def cm_stimulus_drag_handle(_options = {})
     content_tag(:i, nil,
-                class: 'fa-solid fa-grip-dots-vertical btn-ghost cursor-grab',
-                data: { behaviour: 'action-icons' })
+                class: 'fa-solid fa-grip-dots-vertical btn-ghost cursor-grab')
   end
 end
