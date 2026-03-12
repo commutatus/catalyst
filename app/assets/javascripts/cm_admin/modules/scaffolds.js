@@ -114,8 +114,18 @@ function initializeNestedFormSortable() {
         group: "nested",
         handle: ".drag-handle",
         animation: 150,
-        fallbackOnBody: true,
-        swapThreshold: 0.65,
+        ghostClass: "ghost-class",
+        dragClass: "sortable-drag",
+        chosenClass: "sortable-chosen",
+        forceFallback: true,
+        fallbackClass: "sortable-fallback",
+        fallbackOnBody: false,
+        fallbackTolerance: 0,
+        delay: 0,
+        touchStartThreshold: 0,
+        setData: function (dataTransfer, dragEl) {
+          dataTransfer.effectAllowed = 'move';
+        },
         onStart: function (evt) {
           $(evt.item).find('.tom-select').each(function () {
             if (this.tomselect) {

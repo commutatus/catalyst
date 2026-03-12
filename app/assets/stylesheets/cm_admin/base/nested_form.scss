@@ -101,3 +101,68 @@
     border: 1px solid $btn-group-border-clr;
   }
 }
+
+// Drag and drop visual feedback
+.ghost-class {
+  opacity: 0.4 !important;
+  background-color: var(--bs-primary-bg-subtle, #e7f1ff) !important;
+  border: 2px dashed var(--bs-primary, #0d6efd) !important;
+  transition: none !important;
+  
+  td {
+    background-color: var(--bs-primary-bg-subtle, #e7f1ff) !important;
+  }
+}
+
+// Sortable fallback element - the actual dragged item
+.sortable-fallback {
+  cursor: grabbing !important;
+  background: white;
+  display: table-row !important;
+  table-layout: fixed;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 9999;
+  transition: none !important;
+  
+  td {
+    display: table-cell !important;
+    background: white;
+  }
+}
+
+// Hide the original while dragging
+.sortable-drag {
+  opacity: 0;
+  transition: none !important;
+}
+
+// Prevent flickering on rows during drag
+tbody tr {
+  transition: none !important;
+}
+
+// Smooth transitions for draggable items
+[data-section="draggable"] {
+  transition: background-color 0.15s ease;
+  
+  &:hover {
+    .drag-handle {
+      color: var(--bs-primary, #0d6efd);
+    }
+  }
+}
+
+// Drag handle styling enhancement
+.drag-handle {
+  cursor: grab;
+  transition: color 0.15s ease;
+  
+  &:active {
+    cursor: grabbing;
+  }
+  
+  i {
+    pointer-events: none;
+  }
+}
