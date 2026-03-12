@@ -127,6 +127,7 @@ function initializeNestedFormSortable() {
           dataTransfer.effectAllowed = 'move';
         },
         onStart: function (evt) {
+          evt.from.classList.add('sortable--dragging');
           $(evt.item).find('.tom-select').each(function () {
             if (this.tomselect) {
               $(this).attr('data-original-value', this.tomselect.getValue());
@@ -135,6 +136,8 @@ function initializeNestedFormSortable() {
           });
         },
         onEnd: function (evt) {
+          evt.from.classList.remove('sortable--dragging');
+          evt.to.classList.remove('sortable--dragging');
           $(evt.item).find('.tom-select').each(function () {
             if (window.cmSelect && !this.tomselect) {
               const originalValue = $(this).attr('data-original-value');

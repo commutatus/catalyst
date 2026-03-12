@@ -146,8 +146,6 @@ tbody tr.sortable-fallback {
 
 // Smooth transitions for draggable items
 [data-section="draggable"] {
-  transition: background-color 0.15s ease;
-  
   &:hover {
     .drag-handle {
       color: var(--bs-primary, #0d6efd);
@@ -158,7 +156,6 @@ tbody tr.sortable-fallback {
 // Drag handle styling enhancement
 .drag-handle {
   cursor: grab;
-  transition: color 0.15s ease;
   
   &:active {
     cursor: grabbing;
@@ -167,4 +164,9 @@ tbody tr.sortable-fallback {
   i {
     pointer-events: none;
   }
+}
+
+// Suppress ALL transitions on every row while a drag is in progress
+tbody.sortable--dragging tr {
+  transition: none !important;
 }
