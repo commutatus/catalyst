@@ -137,8 +137,10 @@
   transition: none !important;
 }
 
-// Prevent flickering on rows during drag
-tbody tr {
+// Prevent flickering only on drag-related elements, not during add/delete
+tbody tr.ghost-class,
+tbody tr.sortable-drag,
+tbody tr.sortable-fallback {
   transition: none !important;
 }
 

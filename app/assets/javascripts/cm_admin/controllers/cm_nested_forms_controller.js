@@ -45,7 +45,7 @@ export default class extends Controller {
       }
 
       requestAnimationFrame(() => {
-        wrapper.style.transition = 'all 0.3s ease-out'
+        wrapper.style.transition = 'all 0.1s ease-out'
         wrapper.style.opacity = '1'
         wrapper.style.transform = 'translateY(0)'
       })
@@ -106,26 +106,26 @@ export default class extends Controller {
         })
 
         if (this.animateValue) {
-          wrapper.style.transition = 'all 0.3s ease-out'
+          wrapper.style.transition = 'all 0.2s ease-out'
           wrapper.style.opacity = '0'
           wrapper.style.transform = 'translateY(-10px)'
 
           setTimeout(() => {
             wrapper.style.display = 'none'
-          }, 300)
+          }, 200)
         } else {
           wrapper.style.display = 'none'
         }
       } else {
         console.log('cm-nested-forms: Removing unsaved record from DOM')
         if (this.animateValue) {
-          wrapper.style.transition = 'all 0.3s ease-out'
+          wrapper.style.transition = 'all 0.2s ease-out'
           wrapper.style.opacity = '0'
           wrapper.style.transform = 'translateY(-10px)'
 
           setTimeout(() => {
             wrapper.remove()
-          }, 300)
+          }, 200)
         } else {
           wrapper.remove()
         }
@@ -133,13 +133,13 @@ export default class extends Controller {
     } else {
       console.log('cm-nested-forms: No destroy field found, removing element completely')
       if (this.animateValue) {
-        wrapper.style.transition = 'all 0.3s ease-out'
+        wrapper.style.transition = 'all 0.2s ease-out'
         wrapper.style.opacity = '0'
         wrapper.style.transform = 'translateY(-10px)'
 
         setTimeout(() => {
           wrapper.remove()
-        }, 300)
+        }, 200)
       } else {
         wrapper.remove()
       }
