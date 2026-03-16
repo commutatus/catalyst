@@ -44,25 +44,15 @@ class PermissionsImporter
       role_permissions_map = {}
 
       (2..sheet.last_row).each_with_index do |row_index, index|
-        row_data = [headers, sheet.row(row_index)].transpose.to_h
+        row_values = sheet.row(row_index)
+        row_data = headers.each_with_index.to_h { |header, i| [header, row_values[i]] }
 
-        row_data = row_data.transform_values { |value| value == 'N/A' ? nil : value&.strip }
+        row_data = row_data.transform_values { |value| value == 'N/A' ? nil : value&.to_s&.strip }
 
         begin
-          errors = validate_mandatory_fields(row_data)
-          if errors.any?
-            @invalid_rows << InvalidRow.new(
-              line_number: index + 2,
-              identifier: row_data['role_name'] || '',
-              errors: { error: errors.join(', ') }
-            )
-            next
-          end
-
           role = CmRole.find_or_initialize_by(name: row_data['role_name']&.strip)
 
           if role.new_record?
-            role.rank = row_data['rank']&.to_i || 999
             role.default_redirect_path = row_data['default_redirect_path']&.strip
 
             unless role.valid?
@@ -88,7 +78,13 @@ class PermissionsImporter
             }
           end
         rescue StandardError => e
-          Sentry.capture_exception(e) if defined?(Sentry)
+          Airbrake.notify(
+            error: e,
+            context: {
+              line_number: index + 2,
+              identifier: row_data['role_name'] || ''
+            }
+          )
           @invalid_rows << InvalidRow.new(
             line_number: index + 2,
             identifier: row_data['role_name'] || '',
@@ -198,20 +194,5 @@ class PermissionsImporter
       failed_rows: @invalid_rows.size,
       status: import_status
     }
-  end
-
-  private
-
-  def validate_mandatory_fields(row_data)
-    errors = []
-
-    errors << 'Role Name is required' if row_data['role_name']&.strip.blank?
-
-    if row_data['ar_model_name']&.strip.present? || row_data['action_name']&.strip.present?
-      errors << 'Model Name is required when Action Name is provided' if row_data['ar_model_name']&.strip.blank?
-      errors << 'Action Name is required when Model Name is provided' if row_data['action_name']&.strip.blank?
-    end
-
-    errors
   end
 end
