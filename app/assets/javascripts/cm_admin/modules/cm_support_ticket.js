@@ -3,7 +3,7 @@ $(document).on("turbo:load", function () {
   console.log("Inside turbo load");
   const url = new URL(window.location.href);
 
-  if (!url.pathname.endsWith("/support_tickets/new")) {
+  if (!url.pathname.endsWith("/cm_support_tickets/new")) {
     return;
   }
 

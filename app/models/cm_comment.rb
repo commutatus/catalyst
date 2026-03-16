@@ -1,11 +1,12 @@
 class CmComment < ApplicationRecord
+  include BridgeSync
   has_paper_trail
 
   has_rich_text :content
 
   include CmAdmin::CmComment
 
-  belongs_to :commenter, polymorphic: true
+  belongs_to :commenter, polymorphic: true, optional: true
   belongs_to :commentable, polymorphic: true
 
   has_many :user_mentions, as: :mentionable, dependent: :destroy, class_name: 'CmUserMention'
@@ -13,6 +14,8 @@ class CmComment < ApplicationRecord
   validates :content, presence: true
 
   after_commit :create_user_mentions, on: :create
+
+  before_validation :set_defaults
 
   scope :by_current_user, ->(user = Current.user) { where(commenter: user) }
 
@@ -31,10 +34,16 @@ class CmComment < ApplicationRecord
   private
 
   def create_user_mentions
+    return if commentable.instance_of?(CmSupportTicket)
     return if mentioned_records.blank?
 
     mentioned_records.each do |record|
       ::CmUserMention.find_or_create_by!(mentioned: record, mentionable: self)
     end
+  end
+
+  def set_defaults
+    self.created_by_name ||= Current.user&.cm_display_name || Current.user&.name
+    self.created_by_email ||= Current.user&.email
   end
 end

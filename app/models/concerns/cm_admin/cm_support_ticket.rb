@@ -1,11 +1,12 @@
 module CmAdmin
-  module SupportTicket
+  module CmSupportTicket
     extend ActiveSupport::Concern
 
     included do
       cm_admin do
         actions only: []
         set_icon 'fa fa-life-ring'
+        self.comments_tab = { mentions_model: ::User, position: 1, default_scopes: %i[active] }
 
         cm_index do
           page_title 'Support Tickets'
@@ -19,12 +20,11 @@ module CmAdmin
 
           column :id
           column :name
-          column :created_by_name
+          column :created_by_name, header: 'Created By'
+          column :cm_admin_installation_project_name, header: 'Project', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
           column :cm_admin_version
           column :browser_name
           column :browser_version
-          column :cm_bridge_ticket_id
-          column :platform_ticket_id
           column :created_at, field_type: :date, format: '%d %b, %Y'
         end
 
@@ -38,13 +38,12 @@ module CmAdmin
             end
 
             cm_show_section 'Metadata' do
-              field :created_by_id
-              field :created_by_name
+              field :created_by_email, label: 'Created By Email'
+              field :created_by_name, label: 'Created By'
               field :cm_admin_version
               field :browser_name
               field :browser_version
-              field :cm_bridge_ticket_id
-              field :platform_ticket_id
+              field :platform_ticket_id, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
               field :cm_admin_installation_id
             end
 
@@ -62,6 +61,7 @@ module CmAdmin
             form_field :attachments, input_type: :multi_file_upload
             form_field :browser_name, input_type: :hidden
             form_field :browser_version, input_type: :hidden
+            form_field :cm_admin_version, input_type: :hidden, default_value: proc { CmAdmin::VERSION }
           end
         end
 

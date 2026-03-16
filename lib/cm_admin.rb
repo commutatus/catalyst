@@ -31,9 +31,9 @@ ActiveSupport.on_load(:active_record) do
       end
 
       def cm_display_name
-        return first_name if defined?(:first_name)
-        return full_name if defined?(:full_name)
-        return name if defined?(:name)
+        return first_name if respond_to?(:first_name)
+        return full_name if respond_to?(:full_name)
+        return name if respond_to?(:name)
 
         "N/A"
       end
