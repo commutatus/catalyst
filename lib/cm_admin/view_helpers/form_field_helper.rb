@@ -202,16 +202,19 @@ module CmAdmin
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "single_file_upload",
+          controller: "single-file-upload",
+          action: "dragover->single-file-upload#dragover dragenter->single-file-upload#dragenter dragleave->single-file-upload#dragleave drop->single-file-upload#drop"
+        }
+
         content_tag(
           :div,
-          data: {
-            'field-type': "single_file_upload",
-            controller: "single-file-upload",
-            action: "dragover->single-file-upload#dragover dragenter->single-file-upload#dragenter dragleave->single-file-upload#dragleave drop->single-file-upload#drop"
-          }
+          data: data_attrs
         ) do
           classes = "field-control #{additional_class} hidden"
-          options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action, data_attributes: { 'single-file-upload-target': 'preview' })
           concat(
@@ -233,17 +236,19 @@ module CmAdmin
       end
 
       def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "multi_file_upload",
+          controller: "multi-file-upload",
+          action: "dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop"
+        }
         content_tag(
           :div,
-          data: {
-            'field-type': "multi_file_upload",
-            controller: "multi-file-upload",
-            action: "dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop"
-          }
+          data: data_attrs
         ) do
           classes = "field-control #{additional_class} hidden"
           additional_attributes = { multiple: true }
-          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action, data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
