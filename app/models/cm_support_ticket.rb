@@ -2,24 +2,64 @@ class CmSupportTicket < ApplicationRecord
   include CmAdmin::CmSupportTicket
   include BridgeSync
 
+  has_paper_trail
+
+  after_commit :send_status_update_email
+
+  # Created by is from Application
   belongs_to :created_by, class_name: 'User', foreign_key: 'created_by_id', optional: true
+  # Updated by is from Bridge
+  belongs_to :updated_by, class_name: 'User', foreign_key: 'updated_by_id', optional: true
 
   delegate :project_name, to: :cm_admin_installation, prefix: true, allow_nil: true
+
+  enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
+  enum :bridge_status, { ticket_new: 0, investigating: 1, waiting_for_info: 2, ticket_resolved: 3, ticket_done: 4 }
+  enum :priority, { low: 0, medium: 1, high: 2, critical: 3 }
 
   has_rich_text :description
 
   has_many_attached :attachments
   has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
+  has_many :cm_support_ticket_users, dependent: :destroy
+  has_many :assignees, through: :cm_support_ticket_users, source: :user
 
   validates :name, presence: true
   validates :description, presence: true
 
   before_validation :set_defaults
 
+  scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
+  scope :assigned_to_user, -> { where(assignees: { user_id: Current.user&.id }) }
+
   def cm_admin_installation
     return nil unless defined?(CmAdminInstallation)
 
     CmAdminInstallation.find_by(id: cm_admin_installation_id)
+  end
+
+  def assignee_names
+    assignees.map(&:full_name).join(", ")
+  end
+
+  def cm_link
+    "#{Rails.application.credentials[:be_url]}/cm_admin/cm_support_tickets/#{id}"
+  end
+
+  def move_to_investigating
+    update(bridge_status: :investigating, platform_status: :in_progress, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+  end
+
+  def move_to_waiting_for_info
+    update(bridge_status: :waiting_for_info, platform_status: :waiting_for_response, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+  end
+
+  def move_to_resolved
+    update(bridge_status: :ticket_resolved, platform_status: :resolved, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+  end
+
+  def move_to_done
+    update(bridge_status: :ticket_done, platform_status: :closed, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
   end
 
   private
@@ -30,5 +70,22 @@ class CmSupportTicket < ApplicationRecord
     self.created_by_id ||= Current.user&.id
     self.created_by_name ||= Current.user&.cm_display_name || Current.user&.name
     self.created_by_email ||= Current.user&.email
+  end
+
+  def send_status_update_email
+    return unless saved_change_to_platform_status?
+
+    byebug
+
+    subject = "🔄 Ticket Status Updated: ##{id} → #{platform_status.titleize}"
+
+    CmAdmin.send_email(
+      to: created_by_email,
+      subject: subject,
+      partial_file_path: 'cm_admin/mailers/cm_support_ticket/status_update',
+      partial_locals: { ticket: self },
+      button_text: 'View Ticket',
+      button_link: cm_link
+    )
   end
 end

@@ -14,6 +14,7 @@ class CmComment < ApplicationRecord
   validates :content, presence: true
 
   after_commit :create_user_mentions, on: :create
+  after_commit :send_comment_created_notification, on: :create
 
   before_validation :set_defaults
 
@@ -45,5 +46,24 @@ class CmComment < ApplicationRecord
   def set_defaults
     self.created_by_name ||= Current.user&.cm_display_name || Current.user&.name
     self.created_by_email ||= Current.user&.email
+  end
+
+  def send_comment_created_notification
+    return unless commentable.instance_of?(CmSupportTicket)
+    return if skip_bridge_sync == true
+
+    subject = "💬 New Comment on Support Ticket ##{commentable.id}"
+    user_emails = [commentable.created_by_email]
+    user_emails << commentable.assignees.pluck(:email)
+    user_emails = user_emails.flatten.compact.uniq - [Current.user.email]
+
+    CmAdmin.send_email(
+      to: user_emails,
+      subject: subject,
+      partial_file_path: 'cm_admin/mailers/cm_comment/created_notification',
+      partial_locals: { comment: self },
+      button_text: 'View Comments',
+      button_link: commentable.cm_link
+    )
   end
 end

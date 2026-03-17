@@ -12,6 +12,11 @@ class CreateCmSupportTickets < ActiveRecord::Migration[8.1]
       t.integer :cm_bridge_ticket_id
       t.integer :platform_ticket_id
       t.integer :cm_admin_installation_id
+      t.integer :platform_status, default: 0
+      t.integer :bridge_status, default: 0
+      t.integer :priority, default: 0
+      t.integer :updated_by_id
+      t.string :updated_by_name
 
       t.timestamps
     end

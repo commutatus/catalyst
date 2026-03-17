@@ -1,0 +1,35 @@
+h3 Ticket #{cm_support_ticket.name} Assigned to You
+p A ticket has been assigned to you. Please review the details below and take action as needed.
+
+strong Details:
+
+table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="border-collapse: collapse; border: 1px solid #000; max-width:100%; margin-bottom: 16px;"
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Ticket ID
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = cm_support_ticket.id
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Title
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = cm_support_ticket.name
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Project
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = cm_support_ticket.cm_admin_installation&.project_name
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Status
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = cm_support_ticket.bridge_status.titleize
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; font-weight:700;"
+      | Priority
+    td style="width:70%; padding:8px;"
+      = cm_support_ticket.priority.titleize

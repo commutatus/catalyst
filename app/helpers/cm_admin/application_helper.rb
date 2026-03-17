@@ -4,6 +4,14 @@ module CmAdmin
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
+    def priority_options(_record, _field)
+      ::CmSupportTicket.priorities.keys.map { |key| [key.humanize, key] }
+    end
+
+    def all_users(_record=nil, _field=nil)
+      ::User.all.map { |user| [user.cm_display_name, user.id] }
+    end
+
     def cm_recognize_path(path_helper)
       http_methods = %i[get post patch delete put options]
       cm_admin_path = cm_admin.send(path_helper)
