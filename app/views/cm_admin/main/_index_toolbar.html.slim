@@ -18,10 +18,11 @@
       - view_type = 'kanban'
 
     - if %w[card kanban].include?(view_type)
+      - current_view_type = params[:view_type].presence || 'table'
       .view-modes-group
-        .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
+        .btn.btn-ghost data-behaviour="table-view" class="#{current_view_type == 'table' ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{current_view_type == 'table' ? 'true' : 'false'}"
           i.fa.fa-table
-        .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}"
+        .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{current_view_type == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{current_view_type == view_type ? 'true' : 'false'}"
           i class="#{view_type_to_icon_class[view_type]}"
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple
