@@ -1,70 +1,35 @@
 export class FileSizeValidator {
-  static parseSizeLimit(sizeLimit) {
-    const limit = String(sizeLimit).toLowerCase().trim();
-    const match = limit.match(/^(\d+(?:\.\d+)?)\s*(kb|mb|gb)?$/);
-
-    if (!match) {
-      const value = parseFloat(limit) || 2;
-      return { bytes: value * 1024 * 1024, displayText: `${value}MB` };
+  static formatBytes(bytes) {
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unitIndex = 0;
+    
+    while (size >= 1024 && unitIndex < units.length - 1) {
+      size /= 1024;
+      unitIndex++;
     }
-
-    const value = parseFloat(match[1]);
-    const unit = match[2] || 'mb';
-
-    let bytes;
-    let displayText;
-
-    switch (unit) {
-      case 'kb':
-        bytes = value * 1024;
-        displayText = `${value}KB`;
-        break;
-      case 'gb':
-        bytes = value * 1024 * 1024 * 1024;
-        displayText = `${value}GB`;
-        break;
-      case 'mb':
-      default:
-        bytes = value * 1024 * 1024;
-        displayText = `${value}MB`;
-        break;
-    }
-
-    return { bytes, displayText };
+    
+    return `${size.toFixed(size < 10 ? 1 : 0)}${units[unitIndex]}`;
   }
 
-  static showFileSizeError(displayText, fileCount = 1) {
+  static showFileSizeError(maxSizeBytes, fileCount = 1) {
+    const displayText = this.formatBytes(maxSizeBytes);
     const message = fileCount > 1
-      ? `${fileCount} files exceed the size limit. File size should be less than ${displayText}.`
+      ? `${fileCount} files exceed the size limit. File size should be less than ${displayText}.` 
       : `File size should be less than ${displayText}.`;
     
     alert(message);
   }
 
-  static validateFileSize(file, sizeLimit) {
-    const { bytes, displayText } = this.parseSizeLimit(sizeLimit);
-    const isValid = file.size <= bytes;
-
-    return {
-      isValid,
-      displayText,
-      bytes,
-      error: isValid ? null : `File size should be less than ${displayText}.`
-    };
+  static validateFileSize(file, maxSizeBytes) {
+    return file.size <= maxSizeBytes;
   }
 
-  static validateMultipleFiles(files, sizeLimit) {
-    const { bytes, displayText } = this.parseSizeLimit(sizeLimit);
-    const oversizedFiles = Array.from(files).filter(file => file.size > bytes);
-
+  static validateMultipleFiles(files, maxSizeBytes) {
+    const oversizedFiles = Array.from(files).filter(file => file.size > maxSizeBytes);
     return {
       isValid: oversizedFiles.length === 0,
-      displayText,
-      bytes,
-      oversizedFiles,
-      error: oversizedFiles.length > 0
-        ? `${oversizedFiles.length} files exceed the size limit. File size should be less than ${displayText}.`
-        : null
+      oversizedFiles
     };
   }
 }

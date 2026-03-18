@@ -18,3 +18,4 @@ pin "intl-tel-input-utils", to: 'intlTelInput_25_3_1_utils.js'
 
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'
+pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/utils'), under: 'cm_admin/utils'

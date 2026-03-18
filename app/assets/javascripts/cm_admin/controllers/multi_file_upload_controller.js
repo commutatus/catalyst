@@ -11,7 +11,7 @@ import {
   handleUploadDrop,
   truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
-import { FileSizeValidator } from "../utils/file_size_validator";
+import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
@@ -27,15 +27,12 @@ export default class extends Controller {
       return;
     }
 
-    const sizeLimit = this.inputTarget.dataset.sizeLimit;
-    if (sizeLimit) {
-      const oversizedFiles = Array.from(files).filter(file => {
-        const validation = FileSizeValidator.validateFileSize(file, sizeLimit);
-        return !validation.isValid;
-      });
+    const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
+    if (maxSizeBytes) {
+      const validation = FileSizeValidator.validateMultipleFiles(files, parseInt(maxSizeBytes));
       
-      if (oversizedFiles.length > 0) {
-        FileSizeValidator.showFileSizeError(sizeLimit, oversizedFiles.length);
+      if (!validation.isValid) {
+        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
         this.clearInput();
         this.showLabel();
         return;
