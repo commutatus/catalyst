@@ -38,29 +38,24 @@ jobs:
         working-directory: feature-app
         env:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
-          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           bundle install
           bundle exec appraisal install
 
       - name: Set up database
         working-directory: feature-app
-        env:
-          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:migrate
-          RAILS_ENV=test bundle exec rails db:seed
+          bundle exec appraisal rails-${{ matrix.rails-version }} rails db:create
+          bundle exec appraisal rails-${{ matrix.rails-version }} rails db:migrate
+          bundle exec appraisal rails-${{ matrix.rails-version }} rails db:seed
 
       - name: Precompile assets
         working-directory: feature-app
-        env:
-          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: RAILS_ENV=test bundle exec rails assets:precompile
+        run: |
+          bundle exec appraisal rails-${{ matrix.rails-version }} rails assets:precompile RAILS_ENV=test
 
       - name: Run RSpec tests
         working-directory: feature-app
-        env:
-          RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+        run: |
+          bundle exec appraisal rails-${{ matrix.rails-version }} rspec
