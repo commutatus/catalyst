@@ -63,6 +63,7 @@ module CmAdmin
           column :id
           column :name
           column :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status'
+          column :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR, header: 'Priority'
           column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
           column :cm_admin_installation_project_name, header: 'Project', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
           column :cm_admin_version, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
@@ -82,7 +83,7 @@ module CmAdmin
                 alert_box body: "An email notification will be sent to each assignee",
                           type: :info
                 form_field :assignee_ids, input_type: :multi_select, helper_method: :select_options_for_active_employee,
-                                          label: 'Assignees'
+                                          label: 'Assignees', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
               end
             end
             on_submit do
