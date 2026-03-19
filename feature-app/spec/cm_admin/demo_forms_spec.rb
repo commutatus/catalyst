@@ -23,7 +23,7 @@ RSpec.describe 'DemoForms', type: :system do
       fill_in 'demo_form_name', with: 'John Doe'
       fill_in 'demo_form_age', with: 30
       fill_in 'demo_form_price', with: 100.50
-
+      
       select currency.name, from: 'demo_form_currency_id'
 
       tags.each do |value|
@@ -44,18 +44,18 @@ RSpec.describe 'DemoForms', type: :system do
 
       find("label[for='user_id_#{user.id}']").click
 
-      attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg')
+      attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg'), make_visible: true
       attach_file 'demo_form_documents', [
         Rails.root.join('spec/support/fixtures/download.txt'),
         Rails.root.join('spec/support/fixtures/sample.pdf')
-      ]
+      ], make_visible: true
 
       fill_in 'demo_form_form_url', with: 'https://example.com'
 
       choose('demo_form_preference_option_1')
     end
 
-    click_button 'Save'
+    click_button 'Submit'
 
     sleep(1)
 
