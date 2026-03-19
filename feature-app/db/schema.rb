@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_19_130234) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_19_130235) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -239,6 +239,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_19_130234) do
     t.bigint "user_id", null: false
     t.datetime "verified_at"
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
+  end
+
+  create_table "translations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "interpolations"
+    t.boolean "is_proc", default: false
+    t.string "key"
+    t.string "locale"
+    t.string "scope"
+    t.datetime "updated_at", null: false
+    t.text "value"
   end
 
   create_table "users", force: :cascade do |t|
