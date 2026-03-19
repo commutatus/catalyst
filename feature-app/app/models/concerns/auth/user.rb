@@ -4,18 +4,19 @@ module Auth
 
     included do
       extend Devise::Models
+
       # Include default devise modules. Others available are:
       # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
       devise :database_authenticatable, :registerable,
              :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
       before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
-    
-    # The Following is required for access_token creation
+
+      # The Following is required for access_token creation
       def generate_token(type: 'access')
         exp = type == 'access' ? (Time.now + 2.hours).to_i : (Time.now + 6.month).to_i
         payload = { user_id: id, iat: Time.now.to_i, exp: }
-        secret_token = Rails.application.credentials.dig(:auth, "#{type}_token_secret".to_sym)
+        secret_token = Rails.application.credentials.dig(:auth, :"#{type}_token_secret")
         token = JWT.encode(payload, secret_token)
         api_tokens.create!(token:)
         token
@@ -44,7 +45,7 @@ module Auth
       def can_access_admin_panel?
         true
       end
-      
+
       def remember_me?
         true
       end

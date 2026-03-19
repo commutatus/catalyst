@@ -23,7 +23,7 @@ RSpec.describe 'DemoForms', type: :system do
       fill_in 'demo_form_name', with: 'John Doe'
       fill_in 'demo_form_age', with: 30
       fill_in 'demo_form_price', with: 100.50
-      
+
       select currency.name, from: 'demo_form_currency_id'
 
       tags.each do |value|
