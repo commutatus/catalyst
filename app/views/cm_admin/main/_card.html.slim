@@ -31,11 +31,7 @@
                     - body_columns << column
 
               - if image_column
-                - attachment = ar_object.send(image_column.field_name)
-                - if attachment.attached?
-                  = image_tag(attachment.variant(resize_to_fill: [image_column.width, image_column.height]), height: image_column.height, width: image_column.width, class: "rounded card-img-top")
-                - else
-                  = image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: image_column.height, width: image_column.width, class: "card-img-top")
+                = show_field_value(ar_object, image_column, for_card: true)
               .card-body.kanban-card
                 - body_columns.each_with_index do |column, index|
                   - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
