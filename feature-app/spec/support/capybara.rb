@@ -1,3 +1,6 @@
+require 'capybara/rspec'
+require 'selenium/webdriver'
+
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
 
@@ -11,7 +14,7 @@ Capybara.register_driver :selenium_chrome_headless do |app|
   options.add_argument('--no-default-browser-check')
   options.add_argument('--disable-software-rasterizer')
   options.add_argument('--remote-debugging-port=0')
-  options.add_argument("--user-data-dir=/tmp/chrome-#{SecureRandom.hex(8)}")
+  options.add_argument("--user-data-dir=/tmp/chrome-user-data-#{SecureRandom.hex(8)}")
 
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
 end
