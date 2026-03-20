@@ -1,5 +1,6 @@
 require 'capybara/rspec'
 require 'selenium/webdriver'
+require 'fileutils'
 
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
@@ -20,3 +21,5 @@ Capybara.register_driver :selenium_chrome_headless do |app|
 end
 
 Capybara.default_driver = :selenium_chrome_headless
+Capybara.save_path = "artifacts/screenshots"
+FileUtils.mkdir_p(Capybara.save_path)
