@@ -61,8 +61,11 @@ jobs:
         run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
 
       - name: Upload screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: spec-screenshots-${{ matrix.rails-version }}
           path: feature-app/artifacts/screenshots
           retention-days: 30
+          if-no-files-found: warn
+
