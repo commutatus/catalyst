@@ -23,6 +23,11 @@ module CmAdmin
           column :name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :user_id
+
+          custom_action name: 'publish', route_type: 'member', verb: 'post', path: ':id/publish', display_type: :button, icon_name: 'fa fa-check' do
+            publish = ::DemoForm.find(params[:id])
+            publish.update!(status: :published)
+          end
         end
 
         cm_show page_title: :name do

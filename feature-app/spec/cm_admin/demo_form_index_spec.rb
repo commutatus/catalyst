@@ -8,6 +8,7 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
   let!(:demo_forms) { FactoryBot.create_list(:demo_form, 5, user: user) }
   let!(:published_form) { FactoryBot.create(:demo_form, name: 'Published Form', status: :published, user: user) }
   let!(:draft_form) { FactoryBot.create(:demo_form, name: 'Draft Form', status: :draft, user: user) }
+  let!(:form_to_publish) { FactoryBot.create(:demo_form, name: 'Form to Publish', status: :draft, user: user) }
 
   before do
     login_as(user)
@@ -146,6 +147,20 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
       click_link href: "/cm_admin/demo_forms/#{demo_forms.first.id}"
 
       expect(page).to have_current_path("/cm_admin/demo_forms/#{demo_forms.first.id}")
+    end
+
+    it 'publishes the form when the custom publish button is clicked' do
+      visit '/cm_admin/demo_forms'
+
+      row = find("#row-#{form_to_publish.id}")
+      row.hover
+      within(row) do
+        find('.dropdown-toggle').click
+      end
+
+      find('.table-action-dropdown .popup-option', text: 'Publish').click
+
+      expect(DemoForm.find(form_to_publish.id).status).to eq('published')
     end
   end
 
