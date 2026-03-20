@@ -88,6 +88,24 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     end
   end
 
+  describe 'Index Page Multi Filtering' do
+    it 'filters records using multiple name filters' do
+      visit '/cm_admin/demo_forms?filters[multi_select][name][]=Published Form&filters[multi_select][name][]=Draft Form'
+
+      expect(page).to have_content('Published Form')
+      expect(page).to have_content('Draft Form')
+      expect(page).not_to have_content('Form to Publish')
+    end
+
+    it 'filters records using search and status combination' do
+      visit '/cm_admin/demo_forms?filters[search]=Form&filters[multi_select][status][]=published'
+
+      expect(page).to have_content('Published Form')
+      expect(page).not_to have_content('Draft Form')
+      expect(page).not_to have_content('Form to Publish')
+    end
+  end
+
   describe 'Index Page Pagination' do
     before do
       FactoryBot.create_list(:demo_form, 20, user: user)
