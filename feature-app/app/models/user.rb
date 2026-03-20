@@ -1,7 +1,6 @@
 class User < ApplicationRecord
   has_paper_trail
 
-  extend Devise::Models
   include Auth::User
   include CmAdmin::User
 
