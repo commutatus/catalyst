@@ -68,4 +68,3 @@ jobs:
           path: feature-app/artifacts/screenshots
           retention-days: 30
           if-no-files-found: warn
-

@@ -1,6 +1,5 @@
 require 'capybara/rspec'
 require 'selenium/webdriver'
-require 'fileutils'
 
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
