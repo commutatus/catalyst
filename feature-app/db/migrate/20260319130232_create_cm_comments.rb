@@ -1,4 +1,4 @@
-class CreateCmComments < ActiveRecord::Migration[8.1]
+class CreateCmComments < ActiveRecord::Migration[8.0]
   def change
     create_table :cm_comments do |t|
       t.references :commenter, polymorphic: true
