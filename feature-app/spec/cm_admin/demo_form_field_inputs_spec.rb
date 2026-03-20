@@ -55,6 +55,17 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         expect(demo_form.reload.name).to eq("Updated Form Name")
       end
+
+      it "throws error for empty input string" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        fill_in "demo_form[name]", with: "", fill_options: { clear: :backspace }
+        find('input[value="Submit"]', visible: false).click
+
+        sleep(1)
+
+        expect(page).to have_css("input[name='demo_form[name]'].field-control.required.is-invalid")
+      end
     end
 
     context "URL input field" do
