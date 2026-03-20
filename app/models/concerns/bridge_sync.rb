@@ -24,7 +24,6 @@ module BridgeSync
   end
 
   def should_sync_comment?
-    byebug
     return false if skip_bridge_sync == true
 
     self.class.name == 'CmComment' && commentable_type == 'CmSupportTicket'
@@ -92,6 +91,7 @@ module BridgeSync
         id: id,
         name: name,
         description: (description&.to_s if respond_to?(:description)),
+        priority: (priority if respond_to?(:priority)),
         created_by_id: (created_by_id if respond_to?(:created_by_id)),
         created_by_name: (created_by_name if respond_to?(:created_by_name)),
         created_by_email: (created_by_email if respond_to?(:created_by_email)),

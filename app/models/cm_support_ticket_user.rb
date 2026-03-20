@@ -7,7 +7,7 @@ class CmSupportTicketUser < ApplicationRecord
   def send_email_to_assignee
     return if user.id == Current.user&.id
 
-    subject = "Support Ticket [#{cm_support_ticket.id}] Assigned to You"
+    subject = "📌 Support Ticket [##{cm_support_ticket.id}] Assigned to You"
 
     CmAdmin.send_email(
       to: user.email,

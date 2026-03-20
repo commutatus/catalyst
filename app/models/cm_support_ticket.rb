@@ -5,6 +5,7 @@ class CmSupportTicket < ApplicationRecord
   has_paper_trail
 
   after_commit :send_status_update_email
+  after_commit :set_assignees, on: :create
 
   # Created by is from Application
   belongs_to :created_by, class_name: 'User', foreign_key: 'created_by_id', optional: true
@@ -14,7 +15,7 @@ class CmSupportTicket < ApplicationRecord
   delegate :project_name, to: :cm_admin_installation, prefix: true, allow_nil: true
 
   enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
-  enum :bridge_status, { ticket_new: 0, investigating: 1, waiting_for_info: 2, ticket_resolved: 3, ticket_done: 4 }
+  enum :bridge_status, { new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4 }
   enum :priority, { low: 0, medium: 1, high: 2, critical: 3 }
 
   has_rich_text :description
@@ -23,6 +24,7 @@ class CmSupportTicket < ApplicationRecord
   has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
   has_many :cm_support_ticket_users, dependent: :destroy
   has_many :assignees, through: :cm_support_ticket_users, source: :user
+  has_many :tasks, dependent: :destroy
 
   validates :name, presence: true
   validates :description, presence: true
@@ -31,6 +33,11 @@ class CmSupportTicket < ApplicationRecord
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
   scope :assigned_to_user, -> { where(assignees: { user_id: Current.user&.id }) }
+  scope :assignee_filter, lambda { |assignee_ids|
+    return all if assignee_ids.blank?
+
+    joins(:assignees).where(users: { id: assignee_ids })
+  }
 
   def cm_admin_installation
     return nil unless defined?(CmAdminInstallation)
@@ -51,15 +58,15 @@ class CmSupportTicket < ApplicationRecord
   end
 
   def move_to_waiting_for_info
-    update(bridge_status: :waiting_for_info, platform_status: :waiting_for_response, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(bridge_status: :waiting_for_info, platform_status: :waiting_for_your_response, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
   end
 
   def move_to_resolved
-    update(bridge_status: :ticket_resolved, platform_status: :resolved, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(bridge_status: :resolved_ticket, platform_status: :resolved, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
   end
 
   def move_to_done
-    update(bridge_status: :ticket_done, platform_status: :closed, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(bridge_status: :done, platform_status: :closed, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
   end
 
   private
@@ -72,12 +79,20 @@ class CmSupportTicket < ApplicationRecord
     self.created_by_email ||= Current.user&.email
   end
 
+  def set_assignees
+    return unless cm_admin_installation.present?
+    
+    project = cm_admin_installation.project
+    return unless project
+
+    self.assignee_ids = project.designated_assignee_ids
+    self.save!
+  end
+
   def send_status_update_email
     return unless saved_change_to_platform_status?
 
-    byebug
-
-    subject = "🔄 Ticket Status Updated: ##{id} → #{platform_status.titleize}"
+    subject = "🔄 Ticket Status Updated: [##{id}] → [#{platform_status.titleize}]"
 
     CmAdmin.send_email(
       to: created_by_email,

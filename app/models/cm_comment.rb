@@ -52,7 +52,7 @@ class CmComment < ApplicationRecord
     return unless commentable.instance_of?(CmSupportTicket)
     return if skip_bridge_sync == true
 
-    subject = "💬 New Comment on Support Ticket ##{commentable.id}"
+    subject = "💬 New Comment on Support Ticket [##{commentable.id}]"
     user_emails = [commentable.created_by_email]
     user_emails << commentable.assignees.pluck(:email)
     user_emails = user_emails.flatten.compact.uniq - [Current.user.email]
