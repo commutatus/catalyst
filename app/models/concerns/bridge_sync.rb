@@ -102,7 +102,7 @@ module BridgeSync
         cm_admin_installation_id: (cm_admin_installation_id if respond_to?(:cm_admin_installation_id)),
         attachments: ticket_attachments
       },
-      project_key: '81d5b3adf4ae67a1'
+      project_key: Rails.application.credentials.bridge.dig(:project_key)
     }
   end
 
@@ -115,7 +115,7 @@ module BridgeSync
         created_by_name: created_by_name,
         content: content&.to_s
       },
-      project_key: '81d5b3adf4ae67a1'
+      project_key: Rails.application.credentials.bridge.dig(:project_key)
     }
   end
 

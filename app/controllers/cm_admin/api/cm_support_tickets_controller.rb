@@ -4,7 +4,7 @@ module CmAdmin
     skip_before_action :authenticate_user!
 
     def sync_comment
-      raise "Invalid project key" if params[:project_key] != '81d5b3adf4ae67a1'
+      raise "Invalid project key" if params[:project_key] != Rails.application.credentials.bridge.dig(:project_key)
 
       cm_support_ticket = ::CmSupportTicket.find(cm_comment_params[:cm_support_ticket_id])
       return render json: { success: false }, status: :not_found if cm_support_ticket.blank?
