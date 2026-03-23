@@ -10,9 +10,38 @@ module BridgeSync
     after_create_commit :sync_comment, if: :should_sync_comment?
 
     attr_accessor :skip_bridge_sync
-    
+
     def self.bridge_platform?
       Rails.application.name.include?('bridge')
+    end
+  end
+
+  class_methods do
+    def make_request(url, request_type, payload)
+      uri = URI.parse(url)
+
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = (uri.scheme == 'https')
+
+      request = case request_type
+                when 'POST'
+                  Net::HTTP::Post.new(uri.request_uri, { 'Content-Type' => 'application/json' })
+                when 'GET'
+                  Net::HTTP::Get.new(uri.request_uri, { 'Content-Type' => 'application/json' })
+                else
+                  raise "Unsupported request type: #{request_type}"
+                end
+      request.body = payload.to_json
+
+      response = http.request(request)
+
+      return unless response.is_a?(Net::HTTPSuccess)
+
+      begin
+        JSON.parse(response.body)
+      rescue StandardError
+        {}
+      end
     end
   end
 
@@ -38,20 +67,7 @@ module BridgeSync
   end
 
   def sync_to_bridge(url_path, request_payload)
-    uri = URI.parse(host_url)
-    uri.path = url_path
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = (uri.scheme == 'https')
-
-    request = Net::HTTP::Post.new(uri.request_uri, { 'Content-Type' => 'application/json' })
-    request.body = request_payload.to_json
-
-    response = http.request(request)
-
-    return unless response.is_a?(Net::HTTPSuccess)
-
-    response_json = JSON.parse(response.body) rescue {}
+    response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
     return if bridge_ticket_id.blank?
 
@@ -61,26 +77,13 @@ module BridgeSync
   end
 
   def sync_from_bridge(url_path, request_payload)
-    url = host_url + url_path
-    uri = URI.parse(url)
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = (uri.scheme == 'https')
-
-    request = Net::HTTP::Post.new(uri.request_uri, { 'Content-Type' => 'application/json' })
-    request.body = request_payload.to_json
-
-    response = http.request(request)
-
-    return unless response.is_a?(Net::HTTPSuccess)
-
-    response_json = JSON.parse(response.body) rescue {}
+    response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
     return if bridge_ticket_id.blank?
 
     update_column(:cm_bridge_ticket_id, bridge_ticket_id)
   rescue StandardError => e
-    Rails.logger.error("BridgeSync sync_to_bridge failed for #{self.class.name}##{id}: #{e.class} - #{e.message}")
+    Rails.logger.error("BridgeSync sync_from_bridge failed for #{self.class.name}##{id}: #{e.class} - #{e.message}")
   end
 
   private
@@ -149,7 +152,7 @@ module BridgeSync
     if installation
       installation&.project_url.to_s
     else
-      'http://localhost:3001'
+      Rails.application.credentials.dig(:bridge, :host_url)
     end
   end
 end

@@ -49,25 +49,25 @@ module CmAdmin
 
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
-                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass' do
+                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_investigating
               ticket
             end
             custom_action name: 'waiting_for_info', route_type: 'member', verb: 'post', path: ':id/waiting_for_info',
-                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause' do
+                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_waiting_for_info
               ticket
             end
             custom_action name: 'resolved', route_type: 'member', verb: 'post', path: ':id/resolved',
-                          display_type: :button, icon_name: 'fa-regular fa-circle-check' do
+                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_resolved
               ticket
             end
             custom_action name: 'done', route_type: 'member', verb: 'post', path: ':id/done',
-                          display_type: :button, icon_name: 'fa-solid fa-circle-check' do
+                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_done
               ticket
@@ -82,7 +82,7 @@ module CmAdmin
           column :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR, header: 'Priority'
           column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
           column :assignee_names, header: 'Assignees', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
-          column :cm_admin_installation_project_name, header: 'Project', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+          column :cm_admin_installation_installation_name, header: 'Project', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
           column :created_by_name, header: 'Created By'
           column :created_at, field_type: :date, format: '%d %b, %Y'
         end
@@ -180,6 +180,8 @@ module CmAdmin
             form_field :browser_version, input_type: :hidden
           end
         end
+
+        cm_destroy display_if: ->(_) { false }
       end
     end
   end

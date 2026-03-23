@@ -16,7 +16,7 @@ class CmSupportTicket < ApplicationRecord
   # Updated by is from Bridge
   belongs_to :updated_by, class_name: 'User', foreign_key: 'updated_by_id', optional: true
 
-  delegate :project_name, to: :cm_admin_installation, prefix: true, allow_nil: true
+  delegate :installation_name, to: :cm_admin_installation, prefix: true, allow_nil: true
 
   has_rich_text :description
 
@@ -28,7 +28,7 @@ class CmSupportTicket < ApplicationRecord
 
   validates :name, presence: true
   validates :description, presence: true
-  validate :project_key_presence, unless: -> { self.class.bridge_platform? }
+  validate :bridge_project_key, unless: -> { self.class.bridge_platform? }
 
   before_validation :set_defaults
 
@@ -92,11 +92,24 @@ class CmSupportTicket < ApplicationRecord
 
   private
 
-  def project_key_presence
+  def bridge_project_key
     key = Rails.application.credentials.dig(:bridge, :project_key)
-    return if key.present?
+    errors.add(:base, 'Project key is missing from credentials') if key.blank?
 
-    errors.add(:base, 'Project key is missing from credentials')
+    host_url = Rails.application.credentials.dig(:bridge, :host_url)
+    errors.add(:base, 'Bridge Host URL is missing from credentials') if host_url.blank?
+
+    return if key.blank? || host_url.blank?
+
+    validate_project_key
+  end
+
+  def validate_project_key
+    response_json = CmSupportTicket.make_request(
+      "#{Rails.application.credentials.dig(:bridge, :host_url)}/cm_admin_installations/validate_project_key", 'GET',
+      { project_key: Rails.application.credentials.dig(:bridge, :project_key) }
+    )
+    errors.add(:base, 'Invalid Project key') if response_json.blank? || response_json['valid'] != true
   end
 
   def set_defaults

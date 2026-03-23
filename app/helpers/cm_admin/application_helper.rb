@@ -13,7 +13,7 @@ module CmAdmin
     end
 
     def installation_list_for_select(_record=nil, _field=nil)
-      ::CmAdminInstallation.all.map { |installation| [installation.project_name, installation.id] }
+      ::CmAdminInstallation.all.map { |installation| [installation.installation_name, installation.id] }
     end
 
     def link_to_project(record = nil, _field = nil)
