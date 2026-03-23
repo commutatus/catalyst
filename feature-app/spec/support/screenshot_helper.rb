@@ -2,10 +2,11 @@ require 'fileutils'
 
 RSpec.configure do |config|
   config.after(:each, type: :system) do |spec|
-    date_folder = Time.now.strftime("%d-%m-%Y")
-    branch_name = `git rev-parse --abbrev-ref HEAD`.strip
-    base_path = "#{Capybara.save_path}/#{date_folder}/#{branch_name}"
-    FileUtils.mkdir_p(base_path) unless Dir.exist?(base_path)
+    branch_name = ENV['GITHUB_REF_NAME'] || ENV['GITHUB_HEAD_REF'] || `git rev-parse --abbrev-ref HEAD`.strip
+    branch_name = branch_name.gsub(/[^\^\w\-.]/, '_')
+
+    base_path = "#{Capybara.save_path}/#{branch_name}"
+    FileUtils.mkdir_p(base_path)
 
     test_name = spec.metadata[:full_description].gsub(/[^0-9A-Za-z-]/, '_')
     timestamp = Time.now.strftime("%H-%M-%S")
