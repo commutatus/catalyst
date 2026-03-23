@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (6.1.20)
+    cm-admin (6.1.22)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
@@ -511,6 +511,7 @@ DEPENDENCIES
   factory_bot_rails
   faker
   groupdate
+  i18n-active_record
   image_processing
   importmap-rails
   jbuilder

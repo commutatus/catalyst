@@ -87,7 +87,7 @@ module Users
     def validate_otp
       user = User.find_by(email: params[:email])
       otp = params[:otp]
-      if user.present? && user.verify_otp(otp)
+      if user.present? && user.verify_otp?(otp)
         sign_in(user)
         flash[:success] = 'Success'
         redirect_to session[:user_return_to].presence || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
