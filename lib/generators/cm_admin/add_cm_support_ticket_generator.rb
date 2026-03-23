@@ -7,9 +7,13 @@ module CmAdmin
 
       def add_cm_support_ticket
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/migrate_cm_support_tickets.rb", "db/migrate/#{timestamp}_create_cm_support_tickets.rb"
-        copy_file "migrations/migrate_cm_support_ticket_users.rb", "db/migrate/#{timestamp}_create_cm_support_ticket_users.rb"
-        copy_file "migrations/add_created_by_to_cm_comments.rb", "db/migrate/#{timestamp}_add_created_by_to_cm_comments.rb"
+        template "migrations/migrate_cm_support_tickets.tt", "db/migrate/#{timestamp}_create_cm_support_tickets.rb"
+        sleep(1)
+        timestamp = Time.now.strftime('%Y%m%d%H%M%S')
+        template "migrations/migrate_cm_support_ticket_users.tt", "db/migrate/#{timestamp}_create_cm_support_ticket_users.rb"
+        sleep(1)
+        timestamp = Time.now.strftime('%Y%m%d%H%M%S')
+        template "migrations/add_created_by_to_cm_comments.tt", "db/migrate/#{timestamp}_add_created_by_to_cm_comments.rb"
 
         say "\n✅ Support ticket setup complete!"
         say "👉 Add `CmSupportTicket` to `config.included_models` in `zcm_admin.rb`"

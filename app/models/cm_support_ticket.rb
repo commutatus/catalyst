@@ -1,4 +1,8 @@
 class CmSupportTicket < ApplicationRecord
+  enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
+  enum :bridge_status, { new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4 }
+  enum :priority, { low: 0, medium: 1, high: 2, critical: 3 }
+
   include CmAdmin::CmSupportTicket
   include BridgeSync
 
@@ -14,10 +18,6 @@ class CmSupportTicket < ApplicationRecord
 
   delegate :project_name, to: :cm_admin_installation, prefix: true, allow_nil: true
 
-  enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
-  enum :bridge_status, { new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4 }
-  enum :priority, { low: 0, medium: 1, high: 2, critical: 3 }
-
   has_rich_text :description
 
   has_many_attached :attachments
@@ -28,6 +28,7 @@ class CmSupportTicket < ApplicationRecord
 
   validates :name, presence: true
   validates :description, presence: true
+  validate :project_key_presence, unless: -> { self.class.bridge_platform? }
 
   before_validation :set_defaults
 
@@ -54,22 +55,49 @@ class CmSupportTicket < ApplicationRecord
   end
 
   def move_to_investigating
-    update(bridge_status: :investigating, platform_status: :in_progress, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(
+      bridge_status: :investigating,
+      platform_status: :in_progress,
+      updated_by_id: Current.user&.id,
+      updated_by_name: Current.user&.cm_display_name
+    )
   end
 
   def move_to_waiting_for_info
-    update(bridge_status: :waiting_for_info, platform_status: :waiting_for_your_response, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(
+      bridge_status: :waiting_for_info,
+      platform_status: :waiting_for_your_response,
+      updated_by_id: Current.user&.id,
+      updated_by_name: Current.user&.cm_display_name
+    )
   end
 
   def move_to_resolved
-    update(bridge_status: :resolved_ticket, platform_status: :resolved, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(
+      bridge_status: :resolved_ticket,
+      platform_status: :resolved,
+      updated_by_id: Current.user&.id,
+      updated_by_name: Current.user&.cm_display_name
+    )
   end
 
   def move_to_done
-    update(bridge_status: :done, platform_status: :closed, updated_by_id: Current.user&.id, updated_by_name: Current.user&.cm_display_name)
+    update(
+      bridge_status: :done,
+      platform_status: :closed,
+      updated_by_id: Current.user&.id,
+      updated_by_name: Current.user&.cm_display_name
+    )
   end
 
   private
+
+  def project_key_presence
+    key = Rails.application.credentials.dig(:bridge, :project_key)
+    return if key.present?
+
+    errors.add(:base, 'Project key is missing from credentials')
+  end
 
   def set_defaults
     return if self.class.bridge_platform?
@@ -81,12 +109,12 @@ class CmSupportTicket < ApplicationRecord
 
   def set_assignees
     return unless cm_admin_installation.present?
-    
+
     project = cm_admin_installation.project
     return unless project
 
     self.assignee_ids = project.designated_assignee_ids
-    self.save!
+    save!
   end
 
   def send_status_update_email
