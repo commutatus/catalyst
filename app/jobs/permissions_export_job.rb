@@ -31,8 +31,8 @@ class PermissionsExportJob < ApplicationJob
     package = Axlsx::Package.new do |p|
       p.workbook.add_worksheet(name: 'Permissions Export') do |sheet|
         header_style = sheet.styles.add_style(
-          bg_color: '4F81BD',
-          fg_color: 'FFFFFF',
+          bg_color: 'D3D3D3',
+          fg_color: '000000',
           sz: 12,
           b: true,
           alignment: { horizontal: :center, vertical: :center }
