@@ -25,7 +25,7 @@ class PermissionsImporter
       tempfile.write(@file_content)
       tempfile.rewind
 
-      spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension: extension)
+      spreadsheet = Roo::Spreadsheet.open(tempfile.path, extension:)
       sheet = spreadsheet.sheet(0)
 
       headers = sheet.row(1).map(&:to_s)
