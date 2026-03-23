@@ -109,7 +109,7 @@ class CmSupportTicket < ApplicationRecord
       "#{Rails.application.credentials.dig(:bridge, :host_url)}/cm_admin_installations/validate_project_key", 'GET',
       { project_key: Rails.application.credentials.dig(:bridge, :project_key) }
     )
-    errors.add(:base, 'Invalid Project key') if response_json.blank? || response_json['valid'] != true
+    errors.add(:base, 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.') if response_json.blank? || response_json['valid'] != true
   end
 
   def set_defaults
