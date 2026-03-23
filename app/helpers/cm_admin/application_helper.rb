@@ -111,7 +111,8 @@ module CmAdmin
         model_plural = model.formatted_name.pluralize
         model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
 
-        show_path = if %i[custom tab].include?(model.current_action.action_type) && model.current_action.layout_type != 'cm_association_index'
+        show_path = if %i[custom tab].include?(model.current_action.action_type) &&
+                       model.current_action.layout_type != 'cm_association_index'
                       model.current_action.path
                     else
                       cm_admin.send("cm_show_#{model_name}_path", params[:id])
@@ -123,7 +124,7 @@ module CmAdmin
           bc_assoc     = params.dig(:cm_bc, :associated)
           bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
           bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
-          bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
+          bc_obj       = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
           bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
           links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
@@ -138,8 +139,14 @@ module CmAdmin
           end
           links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
 
-          unless bc_assoc.pluralize == model_name.pluralize
-            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
+          if bc_assoc.pluralize != model_name.pluralize
+            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+                                 bc_assoc.pluralize
+                               else
+                                 bc_assoc
+                               end
+            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            links << { text: "#{bc_assoc.titleize} /", path: path }
           end
 
           show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
@@ -226,6 +233,14 @@ module CmAdmin
 
     def delegated_method?(model, key)
       model.respond_to?(key) && model.method(key).owner != model.class
+    end
+
+    def fetch_model_record(model_object, id)
+      return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
+
+      model_object.find(id)
+    rescue StandardError
+      nil
     end
   end
 end
