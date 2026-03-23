@@ -13,6 +13,7 @@ module CmAdmin
           page_title 'Demo Form'
 
           filter %i[name], :search, placeholder: 'Search'
+          filter :name, :multi_select, helper_method: :select_options_for_demo_form_names
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
           filter :user_id, :single_select, helper_method: :select_options_for_user
           filter :age, :range, placeholder: 'Form Age'

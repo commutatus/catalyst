@@ -26,6 +26,10 @@ module CmAdmin
       ::DemoForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
 
+    def select_options_for_demo_form_names(_ = nil, _ = nil)
+      ::DemoForm.order(:name).pluck(:name).uniq.map { |name| [name, name] }
+    end
+
     def select_options_for_preference(_ = nil, _ = nil)
       [
         ['Option 1', 'option_1'],

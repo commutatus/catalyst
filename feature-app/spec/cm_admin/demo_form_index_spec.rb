@@ -91,7 +91,6 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
   describe 'Index Page Multi Filtering' do
     it 'filters records using multiple name filters' do
       visit '/cm_admin/demo_forms?filters[multi_select][name][]=Published Form&filters[multi_select][name][]=Draft Form'
-
       expect(page).to have_content('Published Form')
       expect(page).to have_content('Draft Form')
       expect(page).not_to have_content('Form to Publish')
@@ -172,11 +171,11 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
 
       row = find("#row-#{form_to_publish.id}")
       row.hover
-      within(row) do
-        find('.dropdown-toggle').click
+      row.find('.dropdown-toggle').click
+      dropdown = row.find('.table-action-dropdown')
+      within(dropdown) do
+        click_button 'Publish'
       end
-
-      find('.table-action-dropdown .popup-option', text: 'Publish').click
 
       expect(DemoForm.find(form_to_publish.id).status).to eq('published')
     end
