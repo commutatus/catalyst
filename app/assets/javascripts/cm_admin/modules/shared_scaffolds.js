@@ -1,5 +1,4 @@
 import { initializeComponents } from "cm_admin/modules/initialize_components";
-import { validateForm } from "cm_admin/modules/form_validation";
 import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
@@ -210,6 +209,15 @@ $(document).on("turbo:load", function () {
   }
 });
 
+$(document).on("hide.bs.modal", ".modal", function () {
+  const errorContainer = $(this).find(
+    '[data-behaviour="modal-error-container"]'
+  );
+  if (errorContainer.length) {
+    errorContainer.addClass("hidden").html("");
+  }
+});
+
 // Fix for Select2 in dynamically loaded modals
 $(document).on("shown.bs.modal", ".modal", function (e) {
   const modalElement = $(this);
@@ -414,37 +422,6 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $(document).on(
-    "click",
-    'button[data-behaviour="custom_form_submit"]',
-    function (e) {
-      e.preventDefault();
-      const form = $(this).closest(".modal").find("form");
-
-      if (!form.length) return;
-
-      const submitButton = $(this);
-      const spinnerButton = submitButton.siblings(
-        'button[data-behaviour="custom_form_submit_spinner"]'
-      );
-
-      const submit = validateForm(form);
-
-      if (submit.length === 0) {
-        submitButton.addClass("visually-hidden");
-        spinnerButton.removeClass("visually-hidden");
-
-        submitButton.closest(".modal").one("hidden.bs.modal", function () {
-          submitButton.removeClass("visually-hidden");
-          spinnerButton.addClass("visually-hidden");
-        });
-
-        form.submit();
-      } else {
-        $(".dropdown-toggle-split").removeClass("visually-hidden");
-      }
-    }
-  );
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
