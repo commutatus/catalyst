@@ -20,9 +20,7 @@ module NestedFormHelper
                   'cm-nested-forms-insertion-method-value': "append",
                   'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table'
                 } do
-      output = ""
-
-      output += case nested_table_field.display_type
+      output = case nested_table_field.display_type
                 when :table_with_grid
                   render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
                 when :table
