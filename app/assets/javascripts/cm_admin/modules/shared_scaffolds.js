@@ -1,5 +1,4 @@
 import { initializeComponents } from "cm_admin/modules/initialize_components";
-import { validateForm } from "cm_admin/modules/form_validation";
 import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
@@ -207,6 +206,15 @@ $(document).on("turbo:load", function () {
     if (row) {
       row.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+  }
+});
+
+$(document).on("hide.bs.modal", ".modal", function () {
+  const errorContainer = $(this).find(
+    '[data-behaviour="modal-error-container"]'
+  );
+  if (errorContainer.length) {
+    errorContainer.addClass("hidden").html("");
   }
 });
 

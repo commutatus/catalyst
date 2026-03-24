@@ -306,6 +306,15 @@ module CmAdmin
         end
         redirect_url.query = URI.encode_www_form(query_params)
         format.html { redirect_to redirect_url.to_s }
+        format.json do
+          if failed_records.present?
+            failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
+            error_message_alert = @action.error_message.call(failed_records).presence
+            render json: { status: 'error', message: error_message_alert&.dig(:body) || "<ul>#{failed_errors}</ul>" }, status: :unprocessable_entity
+          else
+            render json: { status: 'success', redirect_url: redirect_url.to_s }
+          end
+        end
       end
     end
 
@@ -327,87 +336,8 @@ module CmAdmin
         resource_identifier
       end
       @alerts = @current_action.alerts
-      respond_to do |format|
-        if %i[custom tab].include?(@action.action_type)
-          if @action.child_records
-            if request.xhr?
-              format.html { render partial: '/cm_admin/main/associated_table' }
-            else
-              format.html { render @action.layout }
-            end
-          elsif @action.display_type == :page
-            @action.parent == 'index' ? @ar_object.data : @ar_object
-            format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
-          elsif @action.display_type == :form_page
-            @action.parent == 'index' ? @ar_object.data : @ar_object
-            @action.parent_path = if @action.parent == 'index'
-                                    cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
-                                  else
-                                    cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
-                                                  @ar_object.id)
-                                  end
-            format.html { render '/cm_admin/main/new' }
-          else
-            begin
-              response_object = @action.code_block.call(@response_object)
-              if response_object.is_a?(Hash) || response_object.is_a?(Array)
-                format.json { render json: response_object }
-              elsif response_object.errors.empty?
-                redirection_url = if @action.redirect_to.present?
-                                    redirect_to = @action.redirect_to.call(@ar_object)
-                                    CmAdmin::Engine.mount_path + "/#{@model.ar_model.model_name.route_key}/" +
-                                      redirect_to&.gsub(':id', response_object&.id.to_s)&.gsub(
-                                        ':parent_id', @ar_object&.id.to_s
-                                      )
-                                  elsif @action.parent.present?
-                                    CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
-                                  end
-                redirect_url = @model.current_action.redirection_url || @action.redirection_url || redirection_url ||
-                               request.referrer || cm_admin.send("cm_show_#{@model.ar_model.table_name}_path", @response_object.id)
 
-                success_alert = @action.success_message.call(@ar_object).presence
-                set_alert(
-                  type: :success,
-                  header: success_alert&.dig(:header),
-                  message: success_alert&.dig(:body),
-                  icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
-                )
-                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
-                format.html { redirect_to "#{redirect_url}#{row_anchor}" }
-              else
-                parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
-                if parent_action&.display_type == :form_page
-                  @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
-                  format.html { render "/cm_admin/main/new" }
-                else
-                  error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-                  error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
-                  set_alert(
-                    type: :error,
-                    header: error_alert&.dig(:header),
-                    message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
-                    icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
-                  )
-                  row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
-                  format.html { redirect_to "#{request.referrer}#{row_anchor}" }
-                end
-              end
-            rescue StandardError => e
-              format.html do
-                error_alert = @action.error_message.call(@ar_object, e).presence
-                set_alert(
-                  type: :error,
-                  header: error_alert&.dig(:header),
-                  message: error_alert&.dig(:body) || "<ul><li>#{e.message}</li></ul>",
-                  icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
-                )
-                row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
-                redirect_to "#{request.referrer}#{row_anchor}"
-              end
-            end
-          end
-        end
-      end
+      respond_to { |format| respond_for_custom_method(format, params) }
     end
 
     def cm_mentions(params)
@@ -998,6 +928,137 @@ module CmAdmin
         end
       rescue NameError, ActiveRecord::RecordNotFound => e
         Rails.logger.error("Failed to set parent association from drawer: #{field_id} - #{e.message}")
+      end
+    end
+
+    def respond_for_custom_method(format, params)
+      return unless %i[custom tab].include?(@action.action_type)
+
+      if @action.child_records
+        respond_with_child_records(format)
+      elsif @action.display_type == :page
+        respond_with_page(format)
+      elsif @action.display_type == :form_page
+        respond_with_form_page(format)
+      else
+        respond_with_code_block(format, params)
+      end
+    end
+
+    def respond_with_child_records(format)
+      if request.xhr?
+        format.html { render partial: '/cm_admin/main/associated_table' }
+      else
+        format.html { render @action.layout }
+      end
+    end
+
+    def respond_with_page(format)
+      @action.parent == 'index' ? @ar_object.data : @ar_object
+      format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
+    end
+
+    def respond_with_form_page(format)
+      @action.parent == 'index' ? @ar_object.data : @ar_object
+      @action.parent_path = if @action.parent == 'index'
+                              cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
+                            else
+                              cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
+                                            @ar_object.id)
+                            end
+      format.html { render '/cm_admin/main/new' }
+    end
+
+    def respond_with_code_block(format, params)
+      response_object = @action.code_block.call(@response_object)
+
+      return format.json { render json: response_object } if response_object.is_a?(Hash) || response_object.is_a?(Array)
+
+      return respond_for_success_custom_method_block(format, params, response_object) if response_object.errors.empty?
+
+      parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
+      if parent_action&.display_type == :form_page
+        respond_for_failure_custom_method_form_page(format, response_object)
+      else
+        respond_for_failure_custom_method(format, params, response_object)
+      end
+    rescue StandardError => e
+      handle_and_respond_for_custom_method_errors(format, params, e)
+    end
+
+    def respond_for_success_custom_method_block(format, params, response_object)
+      redirection_url = if @action.redirect_to.present?
+                          build_custom_method_redirection_url(response_object)
+                        elsif @action.parent.present?
+                          CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
+                        end
+      redirect_url = @model.current_action.redirection_url.presence ||
+                     @action.redirection_url.presence ||
+                     redirection_url.presence ||
+                     cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id) ||
+                     request.referrer
+
+      success_alert = @action.success_message.call(@ar_object).presence
+      set_alert(
+        type: :success,
+        header: success_alert&.dig(:header),
+        message: success_alert&.dig(:body),
+        icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
+      )
+      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+      format.html { redirect_to "#{redirect_url}#{row_anchor}" }
+      format.json { render json: { status: 'success', redirect_url: "#{redirect_url}#{row_anchor}" } }
+    end
+
+    def respond_for_failure_custom_method_form_page(format, response_object)
+      @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
+      format.html { render "/cm_admin/main/new" }
+      format.json do
+        render json: { status: 'error', message: response_object.errors.full_messages.join(', ') },
+               status: :unprocessable_entity
+      end
+    end
+
+    def respond_for_failure_custom_method(format, params, response_object)
+      error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+      error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
+      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+      set_alert(
+        type: :error,
+        header: error_alert&.dig(:header),
+        message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
+        icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+      )
+      format.html { redirect_to "#{request.referrer}#{row_anchor}" }
+      format.json do
+        render json: { status: 'error', message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>" },
+               status: :unprocessable_entity
+      end
+    end
+
+    def build_custom_method_redirection_url(response_object)
+      redirect_to = @action.redirect_to.call(@ar_object)
+      CmAdmin::Engine.mount_path +
+        "/#{@model.ar_model.model_name.route_key}/" +
+        redirect_to&.gsub(':id', response_object&.id.to_s)
+                   &.gsub(':parent_id', @ar_object&.id.to_s)
+    end
+
+    def handle_and_respond_for_custom_method_errors(format, params, err)
+      error_alert = @action.error_message.call(@ar_object, err).presence
+      error_msg = error_alert&.dig(:body) || err.message
+      format.html do
+        set_alert(
+          type: :error,
+          header: error_alert&.dig(:header),
+          message: "<ul><li>#{error_msg}</li></ul>",
+          icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+        )
+        row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+        redirect_to "#{request.referrer}#{row_anchor}"
+      end
+      format.json do
+        render json: { status: 'error', message: error_msg }, status: :unprocessable_entity
       end
     end
   end
