@@ -13,6 +13,41 @@ module CmAdmin::CmRole
         column :name
         column :created_at, field_type: :date, format: '%d %b, %Y'
         column :updated_at, field_type: :date, format: '%d %b, %Y'
+
+        importable class_name: 'PermissionsImporter',
+                   importer_type: 'custom_importer',
+                   sample_file_path: '/permissions_import_sheet.csv',
+                   display_if: ->(_) { current_action&.name == 'index' }
+
+        bulk_action name: 'export_permissions',
+                    display_name: 'Export Permissions',
+                    display_type: :modal,
+                    success_message: lambda { |_|
+                      {
+                        body: "Your Export Permission request is being processed. " \
+                              "<a href='/cm_admin/file_exports/#{FileExport.last.id}'>View the File Export record for more details.</a>"
+                      }
+                    },
+                    icon_name: 'fa-solid fa-file-excel',
+                    execution_mode: :bulk,
+                    modal_configuration: {
+                      title: 'Export Permissions',
+                      description: 'Export permissions of all selected roles to an Excel file.',
+                      confirmation_text: 'Export'
+                    } do |selected_ids|
+          @roles = ::CmRole.where(id: selected_ids)
+          file_export = FileExport.create!(
+            associated_model_name: 'CmRole',
+            exported_by: Current.user,
+            action_name: 'permissions_export',
+            export_type: :custom_export,
+            params: {
+              user_id: ::Current.user.id,
+              role_ids: @roles.pluck(:id)
+            }
+          )
+          PermissionsExportJob.perform_later(file_export, @roles.pluck(:id))
+        end
       end
 
       cm_show page_title: :name do
