@@ -19,11 +19,11 @@ RSpec.describe 'Exports and Export Modal', type: :system do
   end
   let!(:success_export) do
     FactoryBot.create(:file_export, :success, associated_model_name: 'User',
-                                    exported_by: user, url: '/cm_admin/users', created_at: 2.days.ago)
+                                              exported_by: user, url: '/cm_admin/users', created_at: 2.days.ago)
   end
   let!(:failed_export) do
     FactoryBot.create(:file_export, :failed, associated_model_name: 'DemoForm',
-                                    exported_by: user, url: '/cm_admin/demo_forms', created_at: 3.days.ago)
+                                             exported_by: user, url: '/cm_admin/demo_forms', created_at: 3.days.ago)
   end
   let!(:other_user_export) do
     FactoryBot.create(:file_export, associated_model_name: 'DemoForm',
@@ -122,9 +122,9 @@ RSpec.describe 'Exports and Export Modal', type: :system do
 
     it 'closes the modal when Close button is clicked' do
       within('[data-behaviour="export-modal-footer"]') do
+        sleep 1
         click_button 'Close'
       end
-
       expect(page).not_to have_css('[data-behaviour="export-modal"].show', wait: 5)
     end
 
@@ -477,8 +477,10 @@ RSpec.describe 'Exports and Export Modal', type: :system do
 
       expect(page).to have_content(queued_export.id)
 
+      sleep 1
+
       find('.clear-btn').click
-      
+
       expect(page).to have_css('.clear-btn.hidden', visible: :all, wait: 5)
     end
   end
