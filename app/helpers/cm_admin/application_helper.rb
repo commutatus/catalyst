@@ -79,25 +79,19 @@ module CmAdmin
     end
 
     def format_history_values(ar_object, key, value)
-      case
-      when value.is_a?(ActiveSupport::TimeWithZone)
+      if value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
-      when boolean_or_enum?(ar_object, key, value)
+      elsif boolean_or_enum?(ar_object, key, value)
         value.to_s.titleize
-      when association_key?(ar_object, key)
+      elsif association_key?(ar_object, key)
         format_association_label(ar_object, key, value)
-      when delegated_method?(ar_object, key)
-        ar_object.public_send(key).to_s.presence || '-'
       else
         value.presence || '-'
       end
     end
 
     def is_show_action_available(model, ar_object)
-
-      model &&
-      model.available_actions.map(&:name).include?('show') &&
-      has_valid_policy(ar_object, 'show')
+      model && model.available_actions.map(&:name).include?('show') && has_valid_policy(ar_object, 'show')
     end
 
     def actions_filter(model, ar_object, action_type)
@@ -229,10 +223,6 @@ module CmAdmin
 
     def fallback_label(ar_model)
       "#{ar_model.class.name.titleize} ##{ar_model.id}"
-    end
-
-    def delegated_method?(model, key)
-      model.respond_to?(key) && model.method(key).owner != model.class
     end
 
     def fetch_model_record(model_object, id)
