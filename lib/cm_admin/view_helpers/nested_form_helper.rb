@@ -1,5 +1,5 @@
 module NestedFormHelper
-  def nested_fields_for(form, association, nested_table_field, options = {})
+  def nested_fields_for(form:, association:, nested_table_field:, options: {})
     reflection = form.object._reflections.with_indifferent_access[association]
     table_name = reflection&.name || association
     wrapper_class = options[:wrapper_class] || "nested-fields"
@@ -20,9 +20,7 @@ module NestedFormHelper
                   'cm-nested-forms-insertion-method-value': "append",
                   'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table'
                 } do
-      output = ""
-
-      output += case nested_table_field.display_type
+      output = case nested_table_field.display_type
                 when :table_with_grid
                   render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
                 when :table
@@ -38,8 +36,7 @@ module NestedFormHelper
   private
 
   def render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-    output = ""
-    output += content_tag(:div, class: "toggle-btns-section") do
+    content_tag(:div, class: "toggle-btns-section") do
       content_tag(:div, class: "btn-group toggle-btn-group", role: "group", 'aria-label': "Nested Form Toggle") do
         buttons = ""
         if nested_table_field.default_view_type == :table
