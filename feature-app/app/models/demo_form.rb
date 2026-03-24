@@ -29,4 +29,10 @@ class DemoForm < ApplicationRecord
   def category_names
     Constant.where(id: category_ids).order(:id).map(&:name).join(', ')
   end
+
+  scope :age_range, ->(from, to) { 
+    from.present? && to.present? ? where('age BETWEEN ? AND ?', from.to_i, to.to_i) :
+    from.present? ? where('age >= ?', from.to_i) :
+    to.present? ? where('age <= ?', to.to_i) : all
+  }
 end

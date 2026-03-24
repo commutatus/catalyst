@@ -15,7 +15,7 @@ module CmAdmin
           filter %i[name], :search, placeholder: 'Search'
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
           filter :user_id, :single_select, helper_method: :select_options_for_user
-          filter :age, :range, placeholder: 'Form Age'
+          filter :age, :range, placeholder: 'Form Age', filter_with: :age_range
           filter :created_at, :date, placeholder: 'Created at'
           filter :updated_at, :date, placeholder: 'Updated at'
 

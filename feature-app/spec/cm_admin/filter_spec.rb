@@ -274,4 +274,22 @@ RSpec.describe 'DemoForm Filters', type: :system do
       expect(page).to have_content('Demo Form')
     end
   end
+
+  describe 'filter_with custom scope' do
+    it 'filters age range using custom scope with filter_with' do
+      visit "/cm_admin/demo_forms?filters[range][age]=20+to+30"
+
+      expect(page).to have_content('Alpha Record')
+      expect(page).not_to have_content('Beta Record')
+      expect(page).not_to have_content('Gamma Record')
+    end
+
+    it 'handles partial age range using custom scope' do
+      visit "/cm_admin/demo_forms?filters[range][age]=30+to+"
+
+      expect(page).not_to have_content('Alpha Record')
+      expect(page).to have_content('Beta Record')
+      expect(page).to have_content('Gamma Record')
+    end
+  end
 end
