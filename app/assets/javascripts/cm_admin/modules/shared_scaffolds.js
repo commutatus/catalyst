@@ -415,37 +415,6 @@ $(document).on("turbo:load", function () {
     updateSerialNumbers($(this));
   });
 
-  $(document).on(
-    "click",
-    'button[data-behaviour="custom_form_submit"]',
-    function (e) {
-      e.preventDefault();
-      const form = $(this).closest(".modal").find("form");
-
-      if (!form.length) return;
-
-      const submitButton = $(this);
-      const spinnerButton = submitButton.siblings(
-        'button[data-behaviour="custom_form_submit_spinner"]'
-      );
-
-      const submit = validateForm(form);
-
-      if (submit.length === 0) {
-        submitButton.addClass("visually-hidden");
-        spinnerButton.removeClass("visually-hidden");
-
-        submitButton.closest(".modal").one("hidden.bs.modal", function () {
-          submitButton.removeClass("visually-hidden");
-          spinnerButton.addClass("visually-hidden");
-        });
-
-        form.submit();
-      } else {
-        $(".dropdown-toggle-split").removeClass("visually-hidden");
-      }
-    }
-  );
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
