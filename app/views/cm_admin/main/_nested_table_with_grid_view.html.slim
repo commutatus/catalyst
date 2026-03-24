@@ -28,7 +28,7 @@
             th data-field-type="#{field.input_type}" *field.header_html_attrs
               = I18n.t(field.label.to_s, default: field.label.to_s)
     
-    tbody.grid-template-column-#{nested_table_field.grid_column_count}.insert-cm-nested-position-#{uniq_no} data-section="nested-form-body"
+    tbody class="grid-template-column-#{nested_table_field.grid_column_count} insert-cm-nested-position-#{uniq_no}" data-section="nested-form-body"
       - if show_existing
         - nested_objects = form.object.send(table_name)
         - nested_objects.each do |nested_object|

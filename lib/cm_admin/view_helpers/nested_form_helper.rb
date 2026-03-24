@@ -26,7 +26,7 @@ module NestedFormHelper
                 when :table
                   render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
                 else
-                  render_card_view(form, association, nested_table_field, table_name, reflection, show_existing)
+                  render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
                 end
 
       output.html_safe
@@ -61,13 +61,14 @@ module NestedFormHelper
            }
   end
 
-  def render_card_view(form, association, nested_table_field, table_name, reflection, show_existing)
+  def render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
     render partial: '/cm_admin/main/nested_card_view',
            locals: {
              form: form,
              association: association,
              nested_table_field: nested_table_field,
              table_name: table_name,
+             uniq_no: uniq_no,
              reflection: reflection,
              show_existing: show_existing
            }

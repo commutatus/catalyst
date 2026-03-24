@@ -29,7 +29,7 @@
                 span class=("#{'required-label' if is_required}")
                   = header_label
     
-    tbody.insert-cm-nested-position-#{uniq_no} data-section="nested-form-body"
+    tbody class="insert-cm-nested-position-#{uniq_no}" data-section="nested-form-body"
       - if show_existing
         - nested_objects = form.object.send(table_name)
         - nested_objects.each do |nested_object|

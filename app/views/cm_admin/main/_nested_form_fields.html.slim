@@ -1,6 +1,6 @@
-- view_type = local_assigns[:view_type] || (nested_table_field.display_type == :table ? 'table' : 'card')
+- view_type = local_assigns[:view_type] || nested_table_field.display_type
 
-- if nested_table_field.display_type == :table_with_grid
+- if view_type == :table_with_grid
   tr.nested-fields data-section='draggable' data-controller="fields"
     = f.hidden_field :id if f.object.persisted?
     - if nested_table_field.is_positionable.call(f.object)
@@ -19,7 +19,7 @@
       td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
         = input_field_for_column(f, field)
 
-- elsif nested_table_field.display_type == :table
+- elsif view_type == :table
   tr.nested-fields data-section='draggable' data-controller="fields"
     = f.hidden_field :id if f.object.persisted?
     - if nested_table_field.is_positionable.call(f.object)
