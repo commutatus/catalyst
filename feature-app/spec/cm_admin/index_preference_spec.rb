@@ -261,7 +261,7 @@ RSpec.describe 'DemoForm Index Preference', type: :system do
         click_button 'Save'
       end
 
-      expect(page).to have_content('Your preferences have been saved!', visible: :all)
+      expect(page).to have_content('Your preferences have been saved!')
     end
 
     it 'persists column visibility after saving preferences' do
@@ -273,7 +273,7 @@ RSpec.describe 'DemoForm Index Preference', type: :system do
         click_button 'Save'
       end
 
-      expect(page).to have_content('Your preferences have been saved!', visible: :all)
+      expect(page).to have_content('Your preferences have been saved!')
 
       within('thead') do
         expect(page).to have_content('ID')
@@ -291,7 +291,7 @@ RSpec.describe 'DemoForm Index Preference', type: :system do
         click_button 'Save'
       end
 
-      expect(page).to have_content('Your preferences have been saved!', visible: :all)
+      expect(page).to have_content('Your preferences have been saved!')
       preference = CmIndexPreference.find_by(user_id: user.id, ar_model_name: 'DemoForm')
       expect(preference).to be_present
       expect(preference.hidden_columns).to include('status')
