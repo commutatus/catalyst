@@ -25,12 +25,6 @@ RSpec.describe 'DemoForm Filters', type: :system do
     login_as(user)
   end
 
-  def fill_in_search_field(text)
-    fill_in_search_box = find('[data-behaviour="input-search"]')
-    fill_in_search_box.set(text)
-    fill_in_search_box.send_keys(:return)
-  end
-
   describe 'Filter UI elements' do
     it 'displays the search input on the index page' do
       visit '/cm_admin/demo_forms'
