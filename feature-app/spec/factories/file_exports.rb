@@ -1,0 +1,27 @@
+FactoryBot.define do
+  factory :file_export do
+    associated_model_name { 'DemoForm' }
+    action_name { 'export' }
+    status { :queued }
+    association :exported_by, factory: :admin_user
+    expires_at { 1.day.from_now }
+    params { {} }
+    url { '/cm_admin/demo_forms' }
+    export_type { :custom_export }
+
+    trait :in_progress do
+      status { :in_progress }
+    end
+
+    trait :success do
+      status { :success }
+      completed_at { Time.current }
+    end
+
+    trait :failed do
+      status { :failed }
+      completed_at { Time.current }
+      error_report { { 'error_message' => 'Something went wrong' } }
+    end
+  end
+end
