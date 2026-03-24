@@ -122,7 +122,7 @@ module CmAdmin
         end
       end
 
-      def show_field_value(ar_object, field, for_export: false)
+      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
         field_type = field.field_type || :string
         case field_type
         when :boolean
@@ -207,10 +207,10 @@ module CmAdmin
           content_tag(:div, class: 'd-flex') do
             if attachment.attached?
               if has_one_image_attached?(ar_object, field)
-                attachment_with_preview(attachment, field)
+                attachment_with_preview(attachment, field, for_card_index:)
               elsif has_many_image_attached?(ar_object, field)
                 attachment.map do |asset|
-                  attachment_with_preview(asset, field, 'mr-1')
+                  attachment_with_preview(asset, field, 'mr-1', for_card_index:)
                 end.join("\n").html_safe
               end
             else
@@ -236,17 +236,18 @@ module CmAdmin
         end
       end
 
-      def attachment_with_preview(attachment, field, custom_class = nil)
-        content_tag :a, href: attachment.url, target: '_blank', data: { turbo_frame: "_top" } do
-          if attachment.content_type.include?('image')
-            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height,
-                                                                                       width: field.width,
-                                                                                       class: "rounded #{custom_class}")
-          else
-            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
-                                                                                                                width: field.width,
-                                                                                                                class: "rounded #{custom_class}")
-          end
+      def attachment_with_preview(attachment, field, custom_class = nil, for_card_index: false)
+        image_content = if attachment.content_type.include?('image')
+                          image_tag(attachment.variant(resize_to_fill: [field.width, field.height]),
+                                    height: field.height, width: field.width, class: "rounded #{custom_class}")
+                        else
+                          image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png',
+                                    height: field.height, width: field.width, class: "rounded #{custom_class}")
+                        end
+        if for_card_index
+          image_content
+        else
+          content_tag(:a, image_content, href: attachment.url, target: '_blank', data: { turbo_frame: "_top" })
         end
       end
 
