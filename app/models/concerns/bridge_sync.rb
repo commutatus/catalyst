@@ -78,10 +78,7 @@ module BridgeSync
 
   def sync_from_bridge(url_path, request_payload)
     response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
-    bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
-    return if bridge_ticket_id.blank?
-
-    update_column(:cm_bridge_ticket_id, bridge_ticket_id)
+    raise "Sync from Bridge failed for #{request_payload}" if response_json.blank?
   rescue StandardError => e
     Rails.logger.error("BridgeSync sync_from_bridge failed for #{self.class.name}##{id}: #{e.class} - #{e.message}")
   end
@@ -118,7 +115,7 @@ module BridgeSync
         created_by_name: created_by_name,
         content: content&.to_s
       },
-      project_key: Rails.application.credentials.dig(:bridge, :project_key)
+      project_key: self.class.bridge_platform? ? installation.project_key : Rails.application.credentials.dig(:bridge, :project_key)
     }
   end
 
@@ -142,13 +139,15 @@ module BridgeSync
     end
   end
 
-  def host_url
-    installation = if respond_to?(:cm_admin_installation)
-                     cm_admin_installation
-                   elsif respond_to?(:commentable)
-                     commentable&.cm_admin_installation
-                   end
+  def installation
+    if respond_to?(:cm_admin_installation)
+      cm_admin_installation
+    elsif respond_to?(:commentable)
+      commentable&.cm_admin_installation
+    end
+  end
 
+  def host_url
     if installation
       installation&.project_url.to_s
     else
