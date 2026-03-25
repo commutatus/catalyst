@@ -1,6 +1,9 @@
 # Changelog
 ## [Unreleased]
 
+## v6.1.24 (2026-03-25)
+
+
 ### feat: Add permissions import/export functionality for CmRole (#1192)
 
 <!-- Categorize the changes made in this PR -->
@@ -9,7 +12,6 @@
 **Merged:** 2026-03-24
 
 ---
-
 
 ## v5.7.8 (2026-01-01)
 
