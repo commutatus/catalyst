@@ -94,19 +94,22 @@ module CmAdmin
         end
       end
 
-      def scope_filters_to_dashboard(all_filters)
-        return {} if all_filters.blank? || !defined?(@current_action) || @current_action.nil?
+      def scope_filters_to_dashboard(all_filters, current_action = @current_action)
+        return {} unless all_filters.present? && current_action.present?
 
-        dashboard_filters = @current_action.filters || []
-        return {} if dashboard_filters.empty?
+        permitted_filters = all_filters.respond_to?(:permit!) ? all_filters.permit! : all_filters
+        all_filters = permitted_filters.to_h.with_indifferent_access.deep_symbolize_keys
+        dashboard_filters = current_action.filters || []
+        return {} unless dashboard_filters.present?
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-        scoped_filters = {}
-        %i[multi_select single_select date range].each do |filter_type|
+        scoped_filters = %i[multi_select single_select date range].each_with_object({}) do |filter_type, hash|
           next unless all_filters[filter_type].present?
 
-          scoped = all_filters[filter_type].select { |key, _value| valid_filter_columns.include?(key.to_s) }
-          scoped_filters[filter_type] = scoped if scoped.present?
+          filter_data = all_filters[filter_type].respond_to?(:permit!) ? all_filters[filter_type].permit! : all_filters[filter_type]
+          hash[filter_type] = filter_data.select do |key, _value|
+            valid_filter_columns.include?(key.to_s)
+          end
         end
         scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
         scoped_filters

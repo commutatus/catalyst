@@ -1,7 +1,8 @@
 .card.mb-3  data-table-name="#{nested_field.field_name}"
   .card-body
-    .card-info
-      .card-info__title = nested_section_title(record, nested_field)
+    - if nested_field.label
+      .card-info
+        .card-info__title = nested_section_title(record, nested_field)
     - nested_field.fields.each do |field|
       = show_field(record, field)  
 

@@ -109,7 +109,7 @@ module CmAdmin
                         else
                           field.field_name.to_s.titleize
                         end
-          I18n.t(field_label, default: field_label)
+          safe_i18n_key?(field_label) ? I18n.t(field_label, default: field_label) : field_label
         end
       end
 
@@ -122,38 +122,37 @@ module CmAdmin
         end
       end
 
-      def show_field_value(ar_object, field, for_export: false)
+      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
         field_type = field.field_type || :string
         case field_type
         when :boolean
-          ar_object.send(field.field_name).present? ? 'Yes' : 'No'
+          format_boolean_value(ar_object.send(field.field_name))
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
           ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
-        when :string
+        when :string, :text
           value = ar_object.send(field.field_name).presence
-          I18n.t(value, default: value)
+          safe_i18n_key?(value) ? I18n.t(value, default: value) : value
         when :datetime
           field_value = ar_object.send(field.field_name)
           return unless field_value.present?
 
           field_value = DateTime.parse(field_value.to_s)
-          if for_export
-            field_value.strftime("%Y-%m-%d %H:%M:%S %Z")
-          else
+          return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
+
+          if field.display_as_local_time
             local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
+          else
+            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
           end
         when :date
           return unless ar_object.send(field.field_name).present?
 
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
-        when :text
-          value = ar_object.send(field.field_name).presence
-          I18n.t(value, default: value)
         when :rich_text
-          ar_object.send(field.field_name).to_s.html_safe
+          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: 'lexxy-content')
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
@@ -208,10 +207,10 @@ module CmAdmin
           content_tag(:div, class: 'd-flex') do
             if attachment.attached?
               if has_one_image_attached?(ar_object, field)
-                attachment_with_preview(attachment, field)
+                attachment_with_preview(attachment, field, for_card_index:)
               elsif has_many_image_attached?(ar_object, field)
                 attachment.map do |asset|
-                  attachment_with_preview(asset, field, 'mr-1')
+                  attachment_with_preview(asset, field, 'mr-1', for_card_index:)
                 end.join("\n").html_safe
               end
             else
@@ -237,17 +236,18 @@ module CmAdmin
         end
       end
 
-      def attachment_with_preview(attachment, field, custom_class = nil)
-        content_tag :a, href: attachment.url, target: '_blank', data: { turbo_frame: "_top" } do
-          if attachment.content_type.include?('image')
-            image_tag(attachment.variant(resize_to_fill: [field.width, field.height]), height: field.height,
-                                                                                       width: field.width,
-                                                                                       class: "rounded #{custom_class}")
-          else
-            image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
-                                                                                                                width: field.width,
-                                                                                                                class: "rounded #{custom_class}")
-          end
+      def attachment_with_preview(attachment, field, custom_class = nil, for_card_index: false)
+        image_content = if attachment.content_type.include?('image')
+                          image_tag(attachment.variant(resize_to_fill: [field.width, field.height]),
+                                    height: field.height, width: field.width, class: "rounded #{custom_class}")
+                        else
+                          image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png',
+                                    height: field.height, width: field.width, class: "rounded #{custom_class}")
+                        end
+        if for_card_index
+          image_content
+        else
+          content_tag(:a, image_content, href: attachment.url, target: '_blank', data: { turbo_frame: "_top" })
         end
       end
 
@@ -281,6 +281,22 @@ module CmAdmin
 
       def has_many_image_attached?(ar_object, field)
         ar_object.send(field.field_name).class.name.include?('Many')
+      end
+
+      def safe_i18n_key?(key)
+        return false unless key.is_a?(String)
+        return false if key.blank?
+        return false if key.length == 1 && key.match?(/[^\w]/)
+        return false if key.include?('.')
+        return false if key.start_with?('_') || key.end_with?('_')
+        return false unless key.match?(/\A[a-zA-Z0-9_]+\z/)
+
+        true
+      end
+
+      def format_boolean_value(value)
+        return nil if value.nil?
+        value ? 'Yes' : 'No'
       end
     end
   end

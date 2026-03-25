@@ -1,7 +1,7 @@
 class OtpRequest < ApplicationRecord
   include Auth::OtpRequest
 
-  after_commit :send_otp_email, on: :create
+  after_create :send_otp_email
   belongs_to :user
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
 
@@ -14,7 +14,7 @@ class OtpRequest < ApplicationRecord
     HTML
     CmAdmin.send_email(
       to: user.email,
-      subject: 'OTP Email',
+      subject: "Your #{Rails.configuration.x.project_settings.name} OTP is #{otp}",
       body:
     )
   end

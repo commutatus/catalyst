@@ -232,6 +232,17 @@
 .lexxy-editor__toolbar-dropdown-content {
   max-inline-size: max-content !important;
 }
+.lexxy-editor__content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+}
 summary {
   align-content: center;
   text-align: center;
@@ -241,6 +252,15 @@ summary {
 .lexxy-editor,
 lexxy-editor,
 .lexxy-content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
