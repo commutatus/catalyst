@@ -72,18 +72,15 @@ FactoryBot.define do
       with_tags
       with_categories
       with_content
-      with_image
-      with_documents
     end
 
-  end
+    factory :user_form, parent: :demo_form, class: 'UserForm' do
+    end
 
-  factory :demo_form_filter_with, parent: :demo_form, class: 'DemoFormFilterWith' do
-  end
+    factory :demo_form_default, parent: :demo_form, class: 'DemoFormDefault' do
+    end
 
-  factory :demo_form_default, parent: :demo_form, class: 'DemoFormDefault' do
-  end
-
-  factory :demo_form_default_filter_with, parent: :demo_form, class: 'DemoFormDefaultFilterWith' do
+    factory :demo_form_default_filter_with, parent: :demo_form, class: 'DemoFormDefaultFilterWith' do
+    end
   end
 end
