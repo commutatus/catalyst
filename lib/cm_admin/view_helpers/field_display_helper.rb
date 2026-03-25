@@ -295,13 +295,8 @@ module CmAdmin
       end
 
       def format_boolean_value(value)
-        if value.nil?
-          nil
-        elsif value
-          'Yes'
-        else
-          'No'
-        end
+        return nil if value.nil?
+        value ? 'Yes' : 'No'
       end
     end
   end
