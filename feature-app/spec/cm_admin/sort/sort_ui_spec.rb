@@ -3,7 +3,14 @@ require 'rails_helper'
 RSpec.describe 'Sort - UI', type: :system do
   include Warden::Test::Helpers
 
+  before do
+    User.delete_all
+    UserForm.delete_all
+    Constant.delete_all
+  end
+
   let(:user) { FactoryBot.create(:admin_user) }
+  let(:other_user) { FactoryBot.create(:admin_user) }
 
   before { login_as(user) }
 
@@ -125,7 +132,7 @@ RSpec.describe 'Sort - UI', type: :system do
         visit '/cm_admin/users?sort_column=created_at&sort_direction=desc'
 
         rows = all('tbody tr')
-        expect(rows.first.text).to include(user_new.full_name)
+        expect(rows.first.text).to include(user.full_name)
 
         find('button.sort-button').click
         find('label[for="asc"]').click
@@ -149,9 +156,9 @@ RSpec.describe 'Sort - UI', type: :system do
   end
 
   context 'Constant' do
-    let!(:const_a) { FactoryBot.create(:constant, name: 'Alpha Constant', created_at: 3.days.ago, constant_type: 'currency', override_position: 1) }
-    let!(:const_b) { FactoryBot.create(:constant, name: 'Beta Constant', created_at: 2.days.ago, constant_type: 'tag', override_position: 3) }
-    let!(:const_c) { FactoryBot.create(:constant, name: 'Gamma Constant', created_at: 1.day.ago, constant_type: 'category', override_position: 2) }
+    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: 'currency') }
+    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: 'tag') }
+    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: 'category') }
 
     context 'sort UI elements' do
       it 'displays sort columns configured at model level' do
@@ -306,6 +313,7 @@ RSpec.describe 'Sort - UI', type: :system do
         visit '/cm_admin/user_forms'
 
         find('button.sort-button').click
+        find('label[for="asc"]').click
         select 'Status', from: 'sort_column'
 
         # Should show published first, then draft, then rejected

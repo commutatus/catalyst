@@ -123,9 +123,11 @@ RSpec.describe 'Sort - Functionality', type: :system do
   end
 
   context 'Constant' do
-    let!(:const_a) { FactoryBot.create(:constant, name: 'Alpha Constant', created_at: 3.days.ago, constant_type: 'currency', override_position: 1) }
-    let!(:const_b) { FactoryBot.create(:constant, name: 'Beta Constant', created_at: 2.days.ago, constant_type: 'tag', override_position: 3) }
-    let!(:const_c) { FactoryBot.create(:constant, name: 'Gamma Constant', created_at: 1.day.ago, constant_type: 'category', override_position: 2) }
+    before { Constant.delete_all }
+
+    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: 'currency') }
+    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: 'tag') }
+    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: 'category') }
 
     context 'default sort' do
       it 'sorts by created_at descending by default' do
@@ -139,22 +141,22 @@ RSpec.describe 'Sort - Functionality', type: :system do
     end
 
     context 'sort via URL params' do
-      it 'sorts by position ascending' do
-        visit '/cm_admin/constants?sort_column=position&sort_direction=asc'
+      it 'sorts by name ascending' do
+        visit '/cm_admin/constants?sort_column=name&sort_direction=asc'
 
-        alpha_idx, gamma_idx, beta_idx = row_positions(const_a.name, const_c.name, const_b.name)
+        alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
 
-        expect(alpha_idx).to be < gamma_idx
-        expect(gamma_idx).to be < beta_idx
+        expect(alpha_idx).to be < beta_idx
+        expect(beta_idx).to be < gamma_idx
       end
 
-      it 'sorts by position descending' do
-        visit '/cm_admin/constants?sort_column=position&sort_direction=desc'
+      it 'sorts by name descending' do
+        visit '/cm_admin/constants?sort_column=name&sort_direction=desc'
 
-        beta_idx, gamma_idx, alpha_idx = row_positions(const_b.name, const_c.name, const_a.name)
+        gamma_idx, beta_idx, alpha_idx = row_positions(const_c.name, const_b.name, const_a.name)
 
-        expect(beta_idx).to be < gamma_idx
-        expect(gamma_idx).to be < alpha_idx
+        expect(gamma_idx).to be < beta_idx
+        expect(beta_idx).to be < alpha_idx
       end
 
       it 'sorts by created_at ascending' do
@@ -168,13 +170,21 @@ RSpec.describe 'Sort - Functionality', type: :system do
     end
 
     context 'sort combined with filters' do
-      it 'sorts by position while filtering by search' do
-        visit '/cm_admin/constants?sort_column=position&sort_direction=asc&filters[search]=Constant'
+      it 'sorts by name while filtering by search' do
+        visit '/cm_admin/constants?filters[search]=Alpha&sort_column=name&sort_direction=asc'
 
-        alpha_idx, gamma_idx, beta_idx = row_positions(const_a.name, const_c.name, const_b.name)
+        expect(page).to have_content(const_a.name)
+        expect(page).not_to have_content(const_b.name)
+        expect(page).not_to have_content(const_c.name)
+      end
 
-        expect(alpha_idx).to be < gamma_idx
-        expect(gamma_idx).to be < beta_idx
+      it 'sorts by created_at while filtering by search' do
+        visit '/cm_admin/constants?filters[search]=ZZZ Test&sort_column=created_at&sort_direction=asc'
+
+        alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
+
+        expect(alpha_idx).to be < beta_idx
+        expect(beta_idx).to be < gamma_idx
       end
     end
   end

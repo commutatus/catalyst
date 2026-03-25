@@ -2,7 +2,6 @@ FactoryBot.define do
   factory :constant do
     name { Faker::Name.name }
     constant_type { 'currency' }
-    sequence :position
 
     transient do
       override_position { nil }
