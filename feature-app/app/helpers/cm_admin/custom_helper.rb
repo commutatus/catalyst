@@ -38,6 +38,10 @@ module CmAdmin
       ::DemoFormDefaultFilterWith.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
 
+    def select_options_for_is_active(_ = nil, _ = nil)
+      [['Active', 'true'], ['Inactive', 'false']]
+    end
+
     def select_options_for_preference(_ = nil, _ = nil)
       [
         ['Option 1', 'option_1'],

@@ -24,6 +24,10 @@ module CustomFilterScopes
       end
     }
 
+    scope :custom_is_active_filter, lambda { |value|
+      where(is_active: value)
+    }
+
     scope :custom_created_at_range, lambda { |from, to|
       if from.present? && to.present?
         where(created_at: from..to)

@@ -13,11 +13,11 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
   context 'without filter_with (DemoFormDefault)' do
     let!(:alpha_form) do
       FactoryBot.create(:demo_form_default, name: 'Alpha Record', status: :published, age: 25,
-                                            user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
+                                            user: user, is_active: true, created_at: 1.day.ago, updated_at: 1.day.ago)
     end
     let!(:beta_form) do
       FactoryBot.create(:demo_form_default, name: 'Beta Record', status: :draft, age: 70,
-                                            user: other_user, created_at: 1.year.ago, updated_at: 1.year.ago)
+                                            user: other_user, is_active: false, created_at: 1.year.ago, updated_at: 1.year.ago)
     end
     let!(:gamma_form) do
       FactoryBot.create(:demo_form_default, name: 'Gamma Record', status: :rejected, age: 40,
@@ -59,7 +59,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
     end
 
     context 'single_select filter (active_by_default)' do
-      it 'shows only records matching the default user on initial load' do
+      it 'shows only active records matching the default is_active on initial load' do
         visit '/cm_admin/demo_form_defaults'
 
         expect(page).to have_content('Alpha Record')
@@ -70,7 +70,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
         visit '/cm_admin/demo_form_defaults'
 
         expect(page).to have_css('.filter-chip')
-        expect(page).to have_content('User')
+        expect(page).to have_content('Is Active')
       end
     end
 
@@ -111,11 +111,11 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
   context 'with filter_with (DemoFormDefaultFilterWith)' do
     let!(:alpha_form) do
       FactoryBot.create(:demo_form_default_filter_with, name: 'Alpha Record', status: :published, age: 25,
-                                                        user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
+                                                        user: user, is_active: true, created_at: 1.day.ago, updated_at: 1.day.ago)
     end
     let!(:beta_form) do
       FactoryBot.create(:demo_form_default_filter_with, name: 'Beta Record', status: :draft, age: 70,
-                                                        user: other_user, created_at: 1.year.ago, updated_at: 1.year.ago)
+                                                        user: other_user, is_active: false, created_at: 1.year.ago, updated_at: 1.year.ago)
     end
     let!(:gamma_form) do
       FactoryBot.create(:demo_form_default_filter_with, name: 'Gamma Record', status: :rejected, age: 40,
@@ -157,7 +157,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
     end
 
     context 'single_select filter (active_by_default + filter_with)' do
-      it 'shows only records matching default user via custom scope on initial load' do
+      it 'shows only active records matching default is_active via custom scope on initial load' do
         visit '/cm_admin/demo_form_default_filter_withs'
 
         expect(page).to have_content('Alpha Record')
@@ -168,7 +168,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
         visit '/cm_admin/demo_form_default_filter_withs'
 
         expect(page).to have_css('.filter-chip')
-        expect(page).to have_content('User')
+        expect(page).to have_content('Is Active')
       end
     end
 
