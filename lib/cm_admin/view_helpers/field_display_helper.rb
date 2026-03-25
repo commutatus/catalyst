@@ -126,7 +126,8 @@ module CmAdmin
         field_type = field.field_type || :string
         case field_type
         when :boolean
-          ar_object.send(field.field_name).present? ? 'Yes' : 'No'
+          value = ar_object.send(field.field_name)
+          value.nil? ? nil : (value ? 'Yes' : 'No')
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
