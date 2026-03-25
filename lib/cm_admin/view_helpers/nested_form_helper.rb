@@ -85,7 +85,7 @@ module NestedFormHelper
            }
   end
 
-  def cm_stimulus_remove_link(form_builder, _text = "", options = {})
+  def nested_form_remove_link(form_builder, _text = "", options = {})
     output = form_builder.hidden_field(:_destroy,
                                        value: "0",
                                        class: "destroy-field",
@@ -102,7 +102,7 @@ module NestedFormHelper
              end
   end
 
-  def cm_stimulus_clone_link(options = {})
+  def nested_form_clone_link(options = {})
     content_tag(:i, nil,
                 class: options[:class] || "fa-solid fa-copy btn-ghost",
                 data: {
@@ -113,7 +113,7 @@ module NestedFormHelper
                 })
   end
 
-  def cm_stimulus_drag_handle(_options = {})
+  def nested_form_positionable_drag_handle(_options = {})
     content_tag(:i, nil,
                 class: 'fa-solid fa-grip-dots-vertical btn-ghost cursor-grab')
   end
