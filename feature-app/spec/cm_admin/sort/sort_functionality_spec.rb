@@ -123,21 +123,9 @@ RSpec.describe 'Sort - Functionality', type: :system do
   end
 
   context 'Constant' do
-    let!(:const_a) do
-      constant = FactoryBot.create(:constant, name: 'Alpha Constant', created_at: 3.days.ago, constant_type: 'currency')
-      constant.update_column(:position, 1)
-      constant
-    end
-    let!(:const_b) do
-      constant = FactoryBot.create(:constant, name: 'Beta Constant', created_at: 2.days.ago, constant_type: 'tag')
-      constant.update_column(:position, 3)
-      constant
-    end
-    let!(:const_c) do
-      constant = FactoryBot.create(:constant, name: 'Gamma Constant', created_at: 1.day.ago, constant_type: 'category')
-      constant.update_column(:position, 2)
-      constant
-    end
+    let!(:const_a) { FactoryBot.create(:constant, name: 'Alpha Constant', created_at: 3.days.ago, constant_type: 'currency', override_position: 1) }
+    let!(:const_b) { FactoryBot.create(:constant, name: 'Beta Constant', created_at: 2.days.ago, constant_type: 'tag', override_position: 3) }
+    let!(:const_c) { FactoryBot.create(:constant, name: 'Gamma Constant', created_at: 1.day.ago, constant_type: 'category', override_position: 2) }
 
     context 'default sort' do
       it 'sorts by created_at descending by default' do
