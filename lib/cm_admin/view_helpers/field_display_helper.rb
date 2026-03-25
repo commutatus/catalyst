@@ -126,8 +126,7 @@ module CmAdmin
         field_type = field.field_type || :string
         case field_type
         when :boolean
-          value = ar_object.send(field.field_name)
-          value.nil? ? nil : (value ? 'Yes' : 'No')
+          format_boolean_value(ar_object.send(field.field_name))
         when :integer
           ar_object.send(field.field_name).to_s
         when :decimal
@@ -293,6 +292,16 @@ module CmAdmin
         return false unless key.match?(/\A[a-zA-Z0-9_]+\z/)
 
         true
+      end
+
+      def format_boolean_value(value)
+        if value.nil?
+          nil
+        elsif value
+          'Yes'
+        else
+          'No'
+        end
       end
     end
   end
