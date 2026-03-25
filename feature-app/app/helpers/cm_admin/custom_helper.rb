@@ -39,7 +39,7 @@ module CmAdmin
     end
 
     def select_options_for_is_active(_ = nil, _ = nil)
-      [['Active', 'true'], ['Inactive', 'false']]
+      [%w[Active true], %w[Inactive false]]
     end
 
     def select_options_for_preference(_ = nil, _ = nil)
