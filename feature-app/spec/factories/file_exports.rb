@@ -7,7 +7,7 @@ FactoryBot.define do
     expires_at { 1.day.from_now }
     params { {} }
     url { '/cm_admin/demo_forms' }
-    export_type { :custom_export }
+    export_type { :default_export }
 
     trait :in_progress do
       status { :in_progress }
@@ -16,6 +16,10 @@ FactoryBot.define do
     trait :success do
       status { :success }
       completed_at { Time.current }
+    end
+
+    trait :default_export do
+      export_type { :default_export }
     end
 
     trait :failed do
