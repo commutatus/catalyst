@@ -108,13 +108,11 @@ module BridgeSync
 
   def comment_payload
     {
-      cm_comment: {
-        id: id,
-        cm_support_ticket_id: self.class.bridge_platform? ? commentable.platform_ticket_id : commentable_id,
-        created_by_email: created_by_email,
-        created_by_name: created_by_name,
-        content: content&.to_s
-      },
+      id: id,
+      cm_support_ticket_id: self.class.bridge_platform? ? commentable.platform_ticket_id : commentable_id,
+      created_by_email: created_by_email,
+      created_by_name: created_by_name,
+      content: content&.to_s,
       project_key: self.class.bridge_platform? ? installation.project_key : Rails.application.credentials.dig(:bridge, :project_key)
     }
   end

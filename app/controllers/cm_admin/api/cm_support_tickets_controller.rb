@@ -4,31 +4,22 @@ module CmAdmin
     skip_before_action :authenticate_user!
 
     def sync_comment
-      raise "Invalid project key" if params[:project_key] != Rails.application.credentials.dig(:bridge, :project_key)
+      comment_contract = ::CmApi::Contracts::CmComments::CreateContract.new
+      result = comment_contract.call(params.as_json)
+      raise "Invalid params - #{result.errors.to_h}" if result.failure?
 
-      cm_support_ticket = ::CmSupportTicket.find_by(id: cm_comment_params[:cm_support_ticket_id])
-      raise "Invalid Support ticket ID - #{cm_comment_params[:cm_support_ticket_id]}" if cm_support_ticket.blank?
+      cm_support_ticket = ::CmSupportTicket.find_by(id: result[:cm_support_ticket_id])
+      raise "Invalid Support ticket ID - #{result[:cm_support_ticket_id]}" if cm_support_ticket.blank?
 
       comment = cm_support_ticket.comments.new(
-        content: cm_comment_params[:content],
-        created_by_name: cm_comment_params[:created_by_name],
-        created_by_email: cm_comment_params[:created_by_email]
+        content: result[:content],
+        created_by_name: result[:created_by_name],
+        created_by_email: result[:created_by_email]
       )
       comment.skip_bridge_sync = true
       comment.save!
-    end
 
-    private
-
-    def cm_comment_params
-      params.require(:cm_comment).permit(
-        :id,
-        :content,
-        :cm_support_ticket_id,
-        :created_by_id,
-        :created_by_name,
-        :created_by_email
-      )
+      render json: { success: true }
     end
   end
 end

@@ -4,9 +4,29 @@ require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
 
+module CmApi
+end
+
 module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
+
+    initializer 'cm_admin.zeitwerk_cm_api', before: :set_autoload_paths do |app|
+      api_path = root.join('app/cm_api')
+
+      # Ensure app/cm_api is treated as CmApi/* rather than a top-level autoload root.
+      Rails.autoloaders.main.push_dir(api_path, namespace: ::CmApi)
+
+      app.config.eager_load_paths << api_path
+    end
+
+    initializer 'cm_admin.dry_validation_macros' do
+      require 'dry/validation'
+
+      Dir[root.join('app/cm_api/contracts/macros/**/*.rb')].each do |macro_file|
+        require macro_file
+      end
+    end
 
     initializer 'RailsAdmin precompile hook', group: :all do |app|
       app.config.assets.precompile += %w[

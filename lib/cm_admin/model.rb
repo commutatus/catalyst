@@ -25,6 +25,7 @@ require 'cocoon'
 require 'pundit'
 require 'local_time'
 require 'csv_importer'
+require 'dry-validation'
 
 module CmAdmin
   class Model
@@ -40,7 +41,7 @@ module CmAdmin
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
-    def initialize(entity, &block)
+    def initialize(entity, &)
       @name = entity.name
       @display_name = entity.name.titleize
       @ar_model = entity
@@ -61,7 +62,7 @@ module CmAdmin
       @comments_tab ||= {}
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      instance_eval(&block) if block_given?
+      instance_eval(&) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
@@ -328,7 +329,7 @@ module CmAdmin
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
           $available_actions.each do |action|
-            define_method "#{action.name}?".to_sym do
+            define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
               return false if CmCurrent.user_permissions.empty?
