@@ -1,4 +1,4 @@
-class CreateTranslations < ActiveRecord::Migration[8.1]
+class CreateTranslations < ActiveRecord::Migration[8.0]
   def change
     create_table :translations do |t|
       t.string :scope
