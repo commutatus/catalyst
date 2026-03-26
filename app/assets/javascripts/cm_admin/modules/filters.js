@@ -678,6 +678,33 @@ $(document).on("click", '[data-behaviour="selected-chip"]', function (e) {
     selectElement.parent().siblings(":first").removeClass("active");
     selectElement.parent().siblings(":last").removeClass("active");
   }
+  
+  var filterValueTextArray = [];
+  selectElement
+    .find('[data-behaviour="multi-select-filter-checkbox"]')
+    .filter(":checked")
+    .each(function () {
+      filterValueTextArray.push($(this).parent().text());
+    });
+  
+  var filterInputElement = selectElement.parents(":nth(4)").children(":first");
+  if (filterValue.length > 0) {
+    var truncatedFilterValue = filterValueTextArray[0];
+    if (filterValue.length > 1) {
+      truncatedFilterValue += " + " + (filterValue.length - 1);
+    }
+    filterInputElement.children(":nth(1)").text(truncatedFilterValue);
+    filterInputElement.children(":last").removeClass("hidden");
+  } else {
+    filterInputElement.children(":nth(1)").text("");
+    filterInputElement.children(":last").addClass("hidden");
+  }
+  
+  if (filterValue.length > 0) {
+    getFilteredData(filterType, filterValue, filterColumn);
+  } else {
+    getFilteredData(filterType, [], filterColumn);
+  }
 });
 
 $(document).on(
