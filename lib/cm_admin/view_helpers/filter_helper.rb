@@ -90,7 +90,7 @@ module CmAdmin
         end
 
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
-          concat tag.span "#{filter.display_name} ", class: 'filter-name'
+          concat tag.span "#{filter.display_name}#{value && filter.filter_type.to_s.in?(%w[multi_select]) ? ' is ' : ' '} ", class: 'filter-name'
           concat tag.span (filter.filter_type.to_s.in?(%w[multi_select date]) ? truncated_value : value).to_s
           concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
@@ -285,6 +285,7 @@ module CmAdmin
                          end
 
         if empty_option_allowed?(filter) && !select_options.frozen?
+          select_options.unshift(['Select All', 'cm_select_all'])
           select_options.unshift(['(Empty)', 'cm_empty'])
           select_options.uniq!
         end
