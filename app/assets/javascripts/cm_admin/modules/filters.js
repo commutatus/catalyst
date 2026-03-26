@@ -104,8 +104,10 @@ var getFilteredData = function (
 
     if (isValueEmpty(filterValue)) {
       if (!filterName.data("appended")) {
-        filterName.html(`${filterName.text()} is `);
-        filterName.data("appended", true);
+        if (!filterName.text().includes(" is ")) {
+          filterName.html(`${filterName.text()} is `);
+          filterName.data("appended", true);
+        }
       }
     } else {
       filterName.html(filterName.text().replace(/\s*is $/, ""));
@@ -366,6 +368,46 @@ $(document).on(
         $(this).prop("checked", isChecked);
       });
       
+      parentOption.trigger("click");
+      return;
+    }
+    
+    var allCheckboxes = parentOption.parent().find('[data-behaviour="multi-select-filter-checkbox"]');
+    var selectAllCheckbox = allCheckboxes.filter(function() {
+      return $(this).parent().data("value") === "cm_select_all";
+    });
+    var otherCheckboxes = allCheckboxes.not(selectAllCheckbox);
+    
+    var allChecked = otherCheckboxes.length > 0 && otherCheckboxes.filter(":checked").length === otherCheckboxes.length;
+    var noneChecked = otherCheckboxes.filter(":checked").length === 0;
+    
+    if (allChecked) {
+      selectAllCheckbox.prop("checked", true);
+      selectAllCheckbox.prop("indeterminate", false);
+    } else if (noneChecked) {
+      selectAllCheckbox.prop("checked", false);
+      selectAllCheckbox.prop("indeterminate", false);
+    } else {
+      selectAllCheckbox.prop("checked", false);
+      selectAllCheckbox.prop("indeterminate", true);
+    }
+    
+    var parentOption = $(this).parent();
+    var filterValue = parentOption.data("value");
+    
+    if (filterValue === "cm_select_all") {
+      var isChecked = $(this).prop("checked");
+      var allCheckboxes = parentOption.parent().find('[data-behaviour="multi-select-filter-checkbox"]');
+      var selectAllCheckbox = allCheckboxes.filter(function() {
+        return $(this).parent().data("value") === "cm_select_all";
+      });
+      
+      var otherCheckboxes = allCheckboxes.not(selectAllCheckbox);
+      
+      otherCheckboxes.each(function() {
+        $(this).prop("checked", isChecked);
+      });
+      
       var allChecked = otherCheckboxes.length > 0 && otherCheckboxes.filter(":checked").length === otherCheckboxes.length;
       var noneChecked = otherCheckboxes.filter(":checked").length === 0;
       
@@ -517,7 +559,7 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
         var parentValue = $(this).parent().data("value");
         if (parentValue !== "cm_select_all") {
           filterValue.push(parentValue);
-          filterValueText.push($(this).parent().text());
+        filterValueText.push($(this).parent().text());
         }
       });
 
