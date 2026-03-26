@@ -483,8 +483,6 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
         $(this).parent().siblings(":last").removeClass("active");
       }
       
-      unhideClearFilterBtn(filterValueArray);
-      getFilteredData("multi_select", filterValueArray, filterColumn);
       return;
     }
     
@@ -551,8 +549,6 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
       .children(":last");
     searchInputElement.val("");
     CmFilter.dropdown_search(searchInputElement);
-    unhideClearFilterBtn(filterValue);
-    getFilteredData(filterType, filterValue, filterColumn);
   }
 });
 
@@ -640,8 +636,6 @@ $(document).on("click", '[data-behaviour="selected-chip"]', function (e) {
     selectElement.parent().siblings(":first").removeClass("active");
     selectElement.parent().siblings(":last").removeClass("active");
   }
-  unhideClearFilterBtn(filterValue);
-  getFilteredData(filterType, filterValue, filterColumn);
 });
 
 $(document).on(
@@ -687,16 +681,46 @@ $(document).on(
   "click",
   '[data-behaviour="multi-select-filter-apply"]',
   function (e) {
-    $(this).parent();
-    $(this)
-      .closest('[data-behaviour="multi-select-filter-dropdown"]')
-      .removeClass("show");
-    $(this)
-      .closest('[data-behaviour="multi-select-filter-wrapper"]')
-      .find('[data-behaviour="filter-input"]')
-      .removeClass("show");
+    const dropdown = $(this).closest(
+      '[data-behaviour="multi-select-filter-dropdown"]'
+    );
+    
+    var filterValue = [];
+    dropdown.find('[data-behaviour="multi-select-filter-checkbox"]:checked').each(function () {
+      var parentValue = $(this).parent().data("value");
+      if (parentValue !== "cm_select_all") {
+        filterValue.push(parentValue);
+      }
+    });
+    
+    const filter_element = dropdown.prev();
+    const db_column = filter_element.attr("data-db-column");
+    
+    unhideClearFilterBtn(filterValue);
+    getFilteredData("multi_select", filterValue, db_column);
+    
+    $(this).closest('[data-behaviour="multi-select-filter-dropdown"]').removeClass("show");
+    $(this).closest('[data-behaviour="multi-select-filter-wrapper"]').find('[data-behaviour="filter-input"]').removeClass("show");
   }
 );
+
+$(document).on("hidden.bs.dropdown", '[data-behaviour="multi-select-filter-dropdown"]', function (e) {
+  const dropdown = $(this);
+  
+  var filterValue = [];
+  dropdown.find('[data-behaviour="multi-select-filter-checkbox"]:checked').each(function () {
+    var parentValue = $(this).parent().data("value");
+    if (parentValue !== "cm_select_all") {
+      filterValue.push(parentValue);
+    }
+  });
+  
+  const filter_element = dropdown.prev();
+  const db_column = filter_element.attr("data-db-column");
+  
+  unhideClearFilterBtn(filterValue);
+  getFilteredData("multi_select", filterValue, db_column);
+});
 
 $(document).on(
   "click",
@@ -733,9 +757,6 @@ $(document).on(
     );
     chipsArea.removeClass("active");
 
-    const filter_element = dropdown.prev();
-    const db_column = filter_element.attr("data-db-column");
-    getFilteredData(filter_element.attr("data-filter-type"), [], db_column);
   }
 );
 
