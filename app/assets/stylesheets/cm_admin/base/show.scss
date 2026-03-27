@@ -85,6 +85,24 @@
               border-radius: 4px;
             }
           }
+          .cell-copy-btn {
+            width: 24px;
+            height: 24px;
+            margin-left: 8px;
+            vertical-align: middle;
+            border: none;
+            border-radius: $radius-4;
+            background: $white;
+            color: $ink-lighter-clr;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            &:hover {
+              color: var(--bs-tertiary-color);
+              background: $gray-200;
+            }
+          }
         }
       }
     }
