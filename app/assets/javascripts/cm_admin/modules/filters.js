@@ -57,6 +57,9 @@ var buildMultiSelectFilterValues = function (selectElement) {
 var updateMultiSelectDisplay = function (selectElement, filterValueText, filterValue, filterColumn) {
   var parentChip = selectElement.parent().siblings(":first");
   var filterInputElement = selectElement.parents(":nth(4)").children(":first");
+  var filterName = filterInputElement.children(":first");
+  var valueSpan = filterInputElement.children(":nth(1)");
+  var originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
   var checkedCount = filterValue.length;
 
   if (checkedCount > 0) {
@@ -73,10 +76,12 @@ var updateMultiSelectDisplay = function (selectElement, filterValueText, filterV
   }
 
   if (filterValue.length > 0) {
-    filterInputElement.children(":nth(1)").text(truncatedFilterValue);
+    filterName.text(originalName + " is ");
+    valueSpan.text(truncatedFilterValue);
     filterInputElement.children(":last").removeClass("hidden");
   } else {
-    filterInputElement.children(":nth(1)").text("");
+    filterName.text(originalName + " ");
+    valueSpan.text("");
     filterInputElement.children(":last").addClass("hidden");
   }
 };
@@ -434,6 +439,9 @@ var updateMultiSelectChipsPreview = function (dropdown) {
 
   var selectedData = buildMultiSelectFilterValues(listArea);
   var filterInputElement = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]').children(":first");
+  var filterName = filterInputElement.children(":first");
+  var valueSpan = filterInputElement.children(":nth(1)");
+  var originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
   
   var truncatedFilterValue = selectedData.texts[0] || "";
   if (selectedData.values.length > 1) {
@@ -441,10 +449,12 @@ var updateMultiSelectChipsPreview = function (dropdown) {
   }
 
   if (selectedData.values.length > 0) {
-    filterInputElement.children(":nth(1)").text(truncatedFilterValue);
+    filterName.text(originalName + " is ");
+    valueSpan.text(truncatedFilterValue);
     filterInputElement.children(":last").removeClass("hidden");
   } else {
-    filterInputElement.children(":nth(1)").text("");
+    filterName.text(originalName + " ");
+    valueSpan.text("");
     filterInputElement.children(":last").addClass("hidden");
   }
 };
