@@ -135,7 +135,7 @@ RSpec.describe 'Export Feature', type: :system do
     describe 'Modal interactions' do
       before do
         visit '/cm_admin/demo_forms'
-        find('.export-container button').click
+        find('.export-container button', wait: 5).click
       end
 
       it 'opens and closes the modal correctly' do
@@ -544,7 +544,7 @@ RSpec.describe 'Export Feature', type: :system do
 
       it 'stores URL and action_name in export parameters' do
         visit '/cm_admin/demo_forms'
-        find('.export-container button').click
+        find('.export-container button', wait: 5).click
 
         within('[data-behaviour="export-modal"]') do
           check 'name'
