@@ -115,10 +115,16 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: "card-info__description") do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper') do
           concat field.prefix
           concat value
           concat field.suffix
+          concat(content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                                      data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                              bs_placement: 'top', bs_title: 'Copy text' },
+                                      'aria-label': 'Copy text') do
+            content_tag(:i, '', class: 'fa-regular fa-copy')
+          end)
         end
       end
 
