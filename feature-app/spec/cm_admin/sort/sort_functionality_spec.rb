@@ -262,15 +262,15 @@ RSpec.describe 'Sort - Functionality', type: :system do
   context 'UserForm' do
     let!(:form_with_null_age) do
       FactoryBot.create(:user_form, name: 'Null Age Form', user: user, age: nil,
-                                                created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
+                                    created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
     end
     let!(:form_with_age) do
       FactoryBot.create(:user_form, name: 'With Age Form', user: user, age: 25,
-                                                created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
+                                    created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
     end
     let!(:form_with_high_age) do
       FactoryBot.create(:user_form, name: 'High Age Form', user: user, age: 50,
-                                                created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
+                                    created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
     end
 
     context 'sort_with custom scopes' do
@@ -295,7 +295,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       it 'sorts by user full name using custom scope' do
         user_z = FactoryBot.create(:admin_user, first_name: 'Zoe', last_name: 'Zebra')
         user_a = FactoryBot.create(:admin_user, first_name: 'Alice', last_name: 'Apple')
-        
+
         form_z = FactoryBot.create(:user_form, name: 'Z User Form', user: user_z, age: 30)
         form_a = FactoryBot.create(:user_form, name: 'A User Form', user: user_a, age: 35)
 

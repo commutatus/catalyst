@@ -260,15 +260,15 @@ RSpec.describe 'Sort - UI', type: :system do
   context 'UserForm' do
     let!(:form_with_null_age) do
       FactoryBot.create(:user_form, name: 'Null Age Form', user: user, age: nil,
-                                                created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
+                                    created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
     end
     let!(:form_with_age) do
       FactoryBot.create(:user_form, name: 'With Age Form', user: user, age: 25,
-                                                created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
+                                    created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
     end
     let!(:form_with_high_age) do
       FactoryBot.create(:user_form, name: 'High Age Form', user: user, age: 50,
-                                                created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
+                                    created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
     end
 
     context 'sort_with UI elements' do

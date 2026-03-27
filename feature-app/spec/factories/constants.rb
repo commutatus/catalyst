@@ -8,15 +8,11 @@ FactoryBot.define do
     end
 
     after(:build) do |constant, evaluator|
-      if evaluator.override_position.present?
-        constant.position = evaluator.override_position
-      end
+      constant.position = evaluator.override_position if evaluator.override_position.present?
     end
 
     after(:create) do |constant, evaluator|
-      if evaluator.override_position.present?
-        constant.update_column(:position, evaluator.override_position)
-      end
+      constant.update_column(:position, evaluator.override_position) if evaluator.override_position.present?
     end
 
     trait :currency do
