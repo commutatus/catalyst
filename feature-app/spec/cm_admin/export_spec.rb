@@ -142,8 +142,7 @@ RSpec.describe 'Export Feature', type: :system do
         expect(page).to have_css('[data-behaviour="export-modal"].show', wait: 5)
         
         within('[data-behaviour="export-modal-footer"]') do
-          sleep 1
-          click_button 'Close'
+          find('button', text: 'Close', wait: 5).click
         end
         expect(page).not_to have_css('[data-behaviour="export-modal"].show', wait: 5)
       end
@@ -353,8 +352,7 @@ RSpec.describe 'Export Feature', type: :system do
           it 'clears all filters when clear all button is clicked' do
             visit "/cm_admin/file_exports?filters[search]=#{queued_export.id}"
             expect(page).to have_content(queued_export.id)
-            sleep 1
-            find('.clear-btn').click
+            find('.clear-btn', wait: 5).click
             expect(page).to have_css('.clear-btn.hidden', visible: :all, wait: 5)
           end
         end
@@ -369,7 +367,12 @@ RSpec.describe 'Export Feature', type: :system do
         end
 
         it 'shows only current user exports when scope is only_current_user' do
-          user.cm_role.cm_permissions.where(action_name: 'index', ar_model_name: 'FileExport').update_all(scope_name: 'only_current_user')
+          role = user.cm_role&.reload || FactoryBot.create(:cm_role, user: user)
+          permission = role.cm_permissions.find_or_create_by(
+            action_name: 'index',
+            ar_model_name: 'FileExport'
+          )
+          permission.update(scope_name: 'only_current_user')
           visit '/cm_admin/file_exports'
           expect(page).to have_content(queued_export.id)
           expect(page).to have_content(success_export.id)
@@ -473,9 +476,7 @@ RSpec.describe 'Export Feature', type: :system do
   end
 
   context 'Export Functionality with Mocked Backend' do
-    let(:mock_file_export) { double('FileExport', id: 999, persisted?: true) }
     let(:mock_excel_content) { 'fake excel content' }
-    let(:mock_file_path) { '/tmp/test_export.xlsx' }
 
     before do
       allow(GenerateExportFileJob).to receive(:perform_later) do |file_export|
