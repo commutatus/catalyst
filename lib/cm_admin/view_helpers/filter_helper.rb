@@ -72,7 +72,7 @@ module CmAdmin
       end
 
       def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name }
+        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name, original_filter_name: filter.display_name }
         data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
         if value.present? && filter.filter_type.to_s.eql?('multi_select')
