@@ -147,8 +147,8 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
         find("input[data-behaviour='manage-column-checkbox'][value='status']").click
         click_button 'Save'
       end
-      sleep 5
-      expect(page).to have_content('Your preferences have been saved!')
+
+      expect(page).to have_content('Your preferences have been saved!', wait: 5)
       preference = CmIndexPreference.find_by(user_id: user.id, ar_model_name: 'DemoForm')
       expect(preference).to be_present
       expect(preference.hidden_columns).to include('status')
