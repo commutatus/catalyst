@@ -149,6 +149,10 @@ RSpec.describe 'Sort - UI', type: :system do
         fill_in_search_field('example.com')
 
         expect(page).to have_content(user_old.full_name)
+
+        rows = all('tbody tr')
+        expect(rows.first.text).to include(user_old.full_name)
+        expect(page).to have_content(user_old.full_name)
         expect(page).to have_content(user_mid.full_name)
         expect(page).to have_content(user_new.full_name)
       end

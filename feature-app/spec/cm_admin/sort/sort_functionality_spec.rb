@@ -3,6 +3,10 @@ require 'rails_helper'
 RSpec.describe 'Sort - Functionality', type: :system do
   include Warden::Test::Helpers
 
+  before do
+    User.delete_all
+  end
+
   let(:user) { FactoryBot.create(:admin_user) }
   let(:other_user) { FactoryBot.create(:admin_user) }
 
@@ -112,12 +116,12 @@ RSpec.describe 'Sort - Functionality', type: :system do
         expect(page).to have_content(user_new.full_name)
       end
 
-      it 'handles sort params with no records' do
-        User.destroy_all
+      it 'maintains sort with only the authenticated user' do
+        [user_old, user_mid, user_new, other_user].each(&:destroy)
 
         visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
 
-        expect(page).to have_content('0 users found')
+        expect(page).to have_content('1 user found')
       end
     end
   end
