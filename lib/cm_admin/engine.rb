@@ -4,26 +4,34 @@ require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
 
-module CmApi
+module Contracts
+end
+
+module Blueprints
 end
 
 module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
+    paths.add 'app/contracts', eager_load: true
+    paths.add 'app/blueprints', eager_load: true
+
     initializer 'cm_admin.zeitwerk_cm_api', before: :set_autoload_paths do |app|
-      api_path = root.join('app/cm_api')
+      contracts_path = root.join('app/contracts')
+      blueprints_path = root.join('app/blueprints')
 
-      # Ensure app/cm_api is treated as CmApi/* rather than a top-level autoload root.
-      Rails.autoloaders.main.push_dir(api_path, namespace: ::CmApi)
+      Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
+      Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
 
-      app.config.eager_load_paths << api_path
+      app.config.eager_load_paths << contracts_path
+      app.config.eager_load_paths << blueprints_path
     end
 
     initializer 'cm_admin.dry_validation_macros' do
       require 'dry/validation'
 
-      Dir[root.join('app/cm_api/contracts/macros/**/*.rb')].each do |macro_file|
+      Dir[root.join('app/contracts/cm_api/macros/**/*.rb')].each do |macro_file|
         require macro_file
       end
     end

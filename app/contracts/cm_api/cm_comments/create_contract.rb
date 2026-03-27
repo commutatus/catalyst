@@ -1,5 +1,5 @@
-module CmApi
-  module Contracts
+module Contracts
+  module CmApi
     module CmComments
       class CreateContract < Dry::Validation::Contract
         params do

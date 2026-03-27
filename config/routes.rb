@@ -8,15 +8,9 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
-  namespace :api do
-    resources :cm_support_tickets, only: [] do
-      collection do
-        post 'sync_ticket'
-      end
-      member do
-        post 'sync_comment'
-      end
-    end
+  scope :cm_api, as: :cm_api do
+    post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
+    post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
   end
 
   # Custom routes for specific controllers
