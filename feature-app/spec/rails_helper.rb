@@ -1,8 +1,9 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'spec_helper'
 require 'capybara/rspec'
-require_relative './support/flatpickr_helpers'
-require_relative './support/capybara'
+require_relative 'support/flatpickr_helpers'
+require_relative 'support/capybara'
+require_relative 'support/cm_admin_helpers'
 
 ENV['RAILS_ENV'] ||= 'test'
 require_relative '../config/environment'
@@ -44,6 +45,7 @@ RSpec.configure do |config|
 
   config.include FlatpickrHelpers, type: :feature
   config.include FlatpickrHelpers, type: :system
+  config.include CmAdminHelpers, type: :system
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false
