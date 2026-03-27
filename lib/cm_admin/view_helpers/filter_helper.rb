@@ -72,7 +72,8 @@ module CmAdmin
       end
 
       def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name, original_filter_name: filter.display_name }
+        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name,
+                      original_filter_name: filter.display_name }
         data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
         if value.present? && filter.filter_type.to_s.eql?('multi_select')
@@ -89,11 +90,11 @@ module CmAdmin
 
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
           display_text = if filter.filter_type.to_s.in?(%w[multi_select date])
-                          truncated_value
-                        else
-                          value.to_s
-                        end
-          concat tag.span "#{filter.display_name}#{(value.present? && display_text.present?) ? ' is ' : ' '} ", class: 'filter-name'
+                           truncated_value
+                         else
+                           value.to_s
+                         end
+          concat tag.span "#{filter.display_name}#{value.present? && display_text.present? ? ' is ' : ' '} ", class: 'filter-name'
           concat tag.span display_text.to_s
           concat(content_tag(:div, class: "filter-chip-remove #{value.present? ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
