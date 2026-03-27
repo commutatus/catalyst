@@ -2,9 +2,10 @@ require 'open-uri'
 
 class CmAdminMailer < ApplicationMailer
   include EnvironmentHelper
+  helper CmAdmin::ApplicationHelper
 
-  def cm_admin_mail(to:, subject:, body:, from: nil, from_name: nil, template: nil, partial_file_path: nil,
-                    partial_locals: nil, button_text: nil, button_link: nil, file_attachments:, cc: nil,
+  def cm_admin_mail(to:, subject:, body:, file_attachments:, from: nil, from_name: nil, template: nil, partial_file_path: nil,
+                    partial_locals: nil, button_text: nil, button_link: nil, cc: nil,
                     bcc: nil, reply_to: nil, button_background_color: nil, message_id: nil, in_reply_to: nil,
                     references: nil, delivery_method_options: {}, logo_url: nil, email_template_settings: {})
     @from_email = from
