@@ -171,6 +171,7 @@ module CmAdmin
       alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
         partial: 'cm_admin/main/alert_banner',
+        formats: [:html],
         locals: { alert:, icon_class: icon, alert_wrapper: true }
       )
     end
