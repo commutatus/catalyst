@@ -142,7 +142,7 @@ document.addEventListener("turbo:load", function () {
         const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
-          return false; // Cancel move
+          return false;
         }
       },
     });

@@ -9,10 +9,15 @@
   @media screen and (max-width: 991px) {
     position: absolute;
     top: 0;
-    left: -212px;
+    left: 0;
+    transform: translateX(-95%);
     bottom: 0;
     z-index: 10;
-    transition: left cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
+    transition: transform cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
+
+    &.open {
+      transform: translateX(0);
+    }
   }
   &__logo-header {
     padding: 16px;
@@ -97,7 +102,7 @@
   &__menu-wrapper {
     height: calc(100vh - 180px);
     padding: 16px 0;
-    overflow-y: overlay;
+    overflow-y: auto;
     .menu-item {
       @include font($size: $t4-text, $color: $ink-lightest-clr);
       @include flex($align: center);
