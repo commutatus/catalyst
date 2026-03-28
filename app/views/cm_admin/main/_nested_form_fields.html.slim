@@ -73,4 +73,4 @@
         - if nested_table_field.associated_fields.present?
           - nested_table_field.associated_fields.each do |associated_nested_field|
             - assoc_name = associated_nested_field.field_name
-            = nested_fields_for(form: f, association: assoc_name, nested_table_field: associated_nested_field, uniq_no: Random.rand(10_000))
+            = nested_fields_for(form: f, association: assoc_name, nested_table_field: associated_nested_field, options: { uniq_no: Random.rand(10_000) })
