@@ -15,23 +15,23 @@ RSpec.describe 'Export Feature', type: :system do
 
   let!(:queued_export) do
     FactoryBot.create(:file_export, :custom_export, associated_model_name: 'DemoForm', status: :queued,
-                                    exported_by: user, url: '/cm_admin/demo_forms', created_at: 1.day.ago)
+                                                    exported_by: user, url: '/cm_admin/demo_forms', created_at: 1.day.ago)
   end
   let!(:success_export) do
     FactoryBot.create(:file_export, :success, :custom_export, associated_model_name: 'User',
-                                              exported_by: user, url: '/cm_admin/users', created_at: 2.days.ago)
+                                                              exported_by: user, url: '/cm_admin/users', created_at: 2.days.ago)
   end
   let!(:failed_export) do
     FactoryBot.create(:file_export, :failed, :custom_export, associated_model_name: 'DemoForm',
-                                             exported_by: user, url: '/cm_admin/demo_forms', created_at: 3.days.ago)
+                                                             exported_by: user, url: '/cm_admin/demo_forms', created_at: 3.days.ago)
   end
   let!(:other_user_export) do
     FactoryBot.create(:file_export, :custom_export, associated_model_name: 'DemoForm',
-                                    exported_by: other_user, url: '/cm_admin/demo_forms', created_at: 4.days.ago)
+                                                    exported_by: other_user, url: '/cm_admin/demo_forms', created_at: 4.days.ago)
   end
   let!(:in_progress_export) do
     FactoryBot.create(:file_export, :in_progress, :custom_export, associated_model_name: 'DemoForm',
-                                    exported_by: user, url: '/cm_admin/demo_forms', created_at: 2.hours.ago)
+                                                                  exported_by: user, url: '/cm_admin/demo_forms', created_at: 2.hours.ago)
   end
 
   before do
@@ -139,7 +139,6 @@ RSpec.describe 'Export Feature', type: :system do
       end
 
       it 'opens and closes the modal correctly' do
-        
         within('[data-behaviour="export-modal-footer"]') do
           sleep 5
           find('button', text: 'Close').click
@@ -188,7 +187,7 @@ RSpec.describe 'Export Feature', type: :system do
             select_all = find('[data-behaviour="export-select-all"]')
             select_all.click
             expect(select_all).to be_checked
-            
+
             first_checkbox = all('[data-behaviour="export-checkbox"]').first
             first_checkbox.click
             expect(select_all).not_to be_checked
@@ -212,12 +211,12 @@ RSpec.describe 'Export Feature', type: :system do
         expect(page).to have_css('.alert.alert-success')
         expect(page).to have_content('Export Queued')
         expect(page).to have_content('You\'ll receive the exported file in the File Exports tab and your email shortly')
-        
+
         expect(page).to have_link('View the File Export record.')
-        
+
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         click_link 'View the File Export record.'
-        
+
         expect(page).to have_current_path("/cm_admin/file_exports/#{latest_export.id}")
         expect(page).to have_content('Export Details')
         expect(page).to have_content('Log Details')
@@ -254,7 +253,7 @@ RSpec.describe 'Export Feature', type: :system do
         expect(page).to have_content(success_export.id)
         expect(page).to have_content(failed_export.id)
         expect(page).to have_content(in_progress_export.id)
-        
+
         expect(page).to have_content('QUEUED')
         expect(page).to have_content('IN PROGRESS')
         expect(page).to have_content('SUCCESS')
@@ -506,17 +505,17 @@ RSpec.describe 'Export Feature', type: :system do
         end
 
         expect(page).to have_content('Export Queued', wait: 10)
-        
+
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export.associated_model_name).to eq('DemoForm')
         expect(latest_export.exported_by).to eq(user)
         expect(latest_export.action_name).to eq('export')
         expect(latest_export.persisted?).to be true
-        
+
         columns = latest_export.params['columns']
         expect(columns).to include('name', 'status') if columns.present?
-        
+
         expect(latest_export.params['class_name']).to eq('DemoForm') if latest_export.params['class_name'].present?
       end
 
@@ -531,7 +530,7 @@ RSpec.describe 'Export Feature', type: :system do
         end
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
-        
+
         filters_str = latest_export.params['filters'] || '{}'
         filters = JSON.parse(filters_str)
         if filters.any?
@@ -555,9 +554,9 @@ RSpec.describe 'Export Feature', type: :system do
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export.persisted?).to be true
-        
+
         expect(latest_export.params['url']).to eq('/cm_admin/demo_forms') if latest_export.params['url'].present?
-        
+
         expect(latest_export.params['action_name']).to eq('index') if latest_export.params['action_name'].present?
       end
     end
@@ -573,10 +572,10 @@ RSpec.describe 'Export Feature', type: :system do
         end
 
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
-        
+
         expect(latest_export).not_to be_nil
         expect(latest_export.persisted?).to be true
-        
+
         if latest_export.status == 'success'
           expect(latest_export.completed_at).not_to be_nil
           expect(GenerateExportFileJob).to have_received(:perform_later).at_least(:once).with(latest_export)
