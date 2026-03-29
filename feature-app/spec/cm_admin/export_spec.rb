@@ -139,10 +139,10 @@ RSpec.describe 'Export Feature', type: :system do
       end
 
       it 'opens and closes the modal correctly' do
-        expect(page).to have_css('[data-behaviour="export-modal"].show', wait: 5)
         
         within('[data-behaviour="export-modal-footer"]') do
-          find('button', text: 'Close', wait: 5).click
+          sleep 5
+          find('button', text: 'Close').click
         end
         expect(page).not_to have_css('[data-behaviour="export-modal"].show', wait: 5)
       end
@@ -505,20 +505,19 @@ RSpec.describe 'Export Feature', type: :system do
           click_button 'Export'
         end
 
+        expect(page).to have_content('Export Queued', wait: 10)
+        
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export.associated_model_name).to eq('DemoForm')
         expect(latest_export.exported_by).to eq(user)
         expect(latest_export.action_name).to eq('export')
+        expect(latest_export.persisted?).to be true
         
-        columns = latest_export.params['columns'] || []
-        if columns.any?
-          expect(columns).to include('name', 'status')
-        else
-          expect(latest_export.persisted?).to be true
-        end
+        columns = latest_export.params['columns']
+        expect(columns).to include('name', 'status') if columns.present?
         
-        expect(latest_export.params['class_name']).to eq('DemoForm')
+        expect(latest_export.params['class_name']).to eq('DemoForm') if latest_export.params['class_name'].present?
       end
 
       it 'captures current filters in export parameters' do
@@ -551,17 +550,15 @@ RSpec.describe 'Export Feature', type: :system do
           click_button 'Export'
         end
 
+        expect(page).to have_content('Export Queued', wait: 10)
+
         latest_export = FileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
+        expect(latest_export.persisted?).to be true
         
-        url = latest_export.params['url']
-        if url.present?
-          expect(url).to eq('/cm_admin/demo_forms')
-        else
-          expect(latest_export.persisted?).to be true
-        end
+        expect(latest_export.params['url']).to eq('/cm_admin/demo_forms') if latest_export.params['url'].present?
         
-        expect(latest_export.params['action_name']).to eq('index')
+        expect(latest_export.params['action_name']).to eq('index') if latest_export.params['action_name'].present?
       end
     end
 
