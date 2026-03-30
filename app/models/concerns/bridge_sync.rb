@@ -87,21 +87,18 @@ module BridgeSync
 
   def ticket_payload
     {
-      cm_support_ticket: {
-        id: id,
-        name: name,
-        description: (description&.to_s if respond_to?(:description)),
-        priority: (priority if respond_to?(:priority)),
-        created_by_id: (created_by_id if respond_to?(:created_by_id)),
-        created_by_name: (created_by_name if respond_to?(:created_by_name)),
-        created_by_email: (created_by_email if respond_to?(:created_by_email)),
-        cm_admin_version: (cm_admin_version if respond_to?(:cm_admin_version)),
-        browser_name: (browser_name if respond_to?(:browser_name)),
-        browser_version: (browser_version if respond_to?(:browser_version)),
-        platform_ticket_id: (platform_ticket_id if respond_to?(:platform_ticket_id)),
-        cm_admin_installation_id: (cm_admin_installation_id if respond_to?(:cm_admin_installation_id)),
-        attachments: ticket_attachments
-      },
+      id: id,
+      name: name,
+      description: (description&.to_s if respond_to?(:description)),
+      priority: (priority if respond_to?(:priority)),
+      created_by_id: (created_by_id if respond_to?(:created_by_id)),
+      created_by_name: (created_by_name if respond_to?(:created_by_name)),
+      created_by_email: (created_by_email if respond_to?(:created_by_email)),
+      cm_admin_version: (cm_admin_version if respond_to?(:cm_admin_version)),
+      browser_name: (browser_name if respond_to?(:browser_name)),
+      browser_version: (browser_version if respond_to?(:browser_version)),
+      platform_ticket_id: id,
+      attachments: ticket_attachments,
       project_key: Rails.application.credentials.dig(:bridge, :project_key)
     }
   end
