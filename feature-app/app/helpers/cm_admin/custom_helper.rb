@@ -26,8 +26,8 @@ module CmAdmin
       ::DemoForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
 
-    def select_options_for_demo_form_filter_with_status(_ = nil, _ = nil)
-      ::DemoFormFilterWith.statuses.keys.map { |status| [status.to_s.titleize, status] }
+    def select_options_for_user_form_status(_ = nil, _ = nil)
+      ::UserForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
 
     def select_options_for_demo_form_default_status(_ = nil, _ = nil)

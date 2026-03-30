@@ -221,23 +221,23 @@ RSpec.describe 'Filters - Functionality', type: :system do
     end
   end
 
-  context 'with filter_with (DemoFormFilterWith)' do
+  context 'with filter_with (UserForm)' do
     let!(:alpha_form) do
-      FactoryBot.create(:demo_form_filter_with, name: 'Alpha Record', status: :published, age: 25,
-                                                user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
+      FactoryBot.create(:user_form, name: 'Alpha Record', status: :published, age: 25,
+                                    user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
     end
     let!(:beta_form) do
-      FactoryBot.create(:demo_form_filter_with, name: 'Beta Record', status: :draft, age: 70,
-                                                user: other_user, created_at: 1.year.ago, updated_at: 1.year.ago)
+      FactoryBot.create(:user_form, name: 'Beta Record', status: :draft, age: 70,
+                                    user: other_user, created_at: 1.year.ago, updated_at: 1.year.ago)
     end
     let!(:gamma_form) do
-      FactoryBot.create(:demo_form_filter_with, name: 'Gamma Record', status: :rejected, age: 40,
-                                                user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
+      FactoryBot.create(:user_form, name: 'Gamma Record', status: :rejected, age: 40,
+                                    user: user, created_at: 1.day.ago, updated_at: 1.day.ago)
     end
 
     context 'search filter (custom scope)' do
       it 'filters using custom search scope via URL' do
-        visit '/cm_admin/demo_form_filter_withs?filters[search]=Alpha'
+        visit '/cm_admin/user_forms?filters[search]=Alpha'
 
         expect(page).to have_content('Alpha Record')
         expect(page).not_to have_content('Beta Record')
@@ -245,15 +245,15 @@ RSpec.describe 'Filters - Functionality', type: :system do
       end
 
       it 'returns no results for non-matching search via custom scope' do
-        visit '/cm_admin/demo_form_filter_withs?filters[search]=NonExistentXYZ'
+        visit '/cm_admin/user_forms?filters[search]=NonExistentXYZ'
 
-        expect(page).to have_content('0 demo form filter withs found')
+        expect(page).to have_content('0 user forms found')
       end
     end
 
     context 'multi_select filter (custom scope)' do
       it 'filters single value via custom scope' do
-        visit '/cm_admin/demo_form_filter_withs?filters[multi_select][status][]=draft'
+        visit '/cm_admin/user_forms?filters[multi_select][status][]=draft'
 
         expect(page).to have_content('Beta Record')
         expect(page).not_to have_content('Alpha Record')
@@ -261,7 +261,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
       end
 
       it 'filters multiple values via custom scope' do
-        visit '/cm_admin/demo_form_filter_withs?filters[multi_select][status][]=draft&filters[multi_select][status][]=rejected'
+        visit '/cm_admin/user_forms?filters[multi_select][status][]=draft&filters[multi_select][status][]=rejected'
 
         expect(page).to have_content('Beta Record')
         expect(page).to have_content('Gamma Record')
@@ -271,7 +271,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
 
     context 'single_select filter (custom scope)' do
       it 'filters using custom scope via URL' do
-        visit "/cm_admin/demo_form_filter_withs?filters[single_select][user_id]=#{user.id}"
+        visit "/cm_admin/user_forms?filters[single_select][user_id]=#{user.id}"
 
         expect(page).to have_content('Alpha Record')
         expect(page).to have_content('Gamma Record')
@@ -281,7 +281,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
 
     context 'range filter (custom scope)' do
       it 'filters using custom age range scope via URL' do
-        visit '/cm_admin/demo_form_filter_withs?filters[range][age]=20+to+30'
+        visit '/cm_admin/user_forms?filters[range][age]=20+to+30'
 
         expect(page).to have_content('Alpha Record')
         expect(page).not_to have_content('Beta Record')
@@ -289,7 +289,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
       end
 
       it 'handles partial range using custom scope' do
-        visit '/cm_admin/demo_form_filter_withs?filters[range][age]=30+to+'
+        visit '/cm_admin/user_forms?filters[range][age]=30+to+'
 
         expect(page).not_to have_content('Alpha Record')
         expect(page).to have_content('Beta Record')
@@ -299,7 +299,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
 
     context 'date filter (custom scope)' do
       it 'filters using custom created_at scope via URL' do
-        visit "/cm_admin/demo_form_filter_withs?filters[date][created_at]=#{from_date}+to+#{to_date}"
+        visit "/cm_admin/user_forms?filters[date][created_at]=#{from_date}+to+#{to_date}"
 
         expect(page).to have_content('Alpha Record')
         expect(page).to have_content('Gamma Record')
