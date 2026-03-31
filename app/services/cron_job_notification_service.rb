@@ -19,7 +19,7 @@ class CronJobNotificationService
 
   def build_failure_payload(cron_job_name, error_message, log_url, channel)
     {
-      channel: channel,
+      channel:,
       blocks: [
         {
           type: 'header',
@@ -34,7 +34,7 @@ class CronJobNotificationService
           elements: [
             {
               type: 'mrkdwn',
-              text: "*Time:* #{Time.current.strftime('%Y-%m-%d %H:%M:%S')}"
+              text: "*Time:* #{Time.current.strftime('%Y-%m-%d %H:%M:%S %Z')}"
             }
           ]
         },
@@ -120,10 +120,10 @@ class CronJobNotificationService
       subject: "🚨 #{Rails.env.upcase} Cron Job Failed: #{cron_job_name}",
       partial_file_path: 'layouts/email_templates/cron_job_alerts/failure_alert',
       partial_locals: {
-        cron_job_name: cron_job_name,
-        error_message: error_message,
+        cron_job_name:,
+        error_message:,
         environment: EnvironmentHelper.env_prefix,
-        log_url: log_url,
+        log_url:,
         failed_at: Time.current.strftime('%Y-%m-%d %H:%M:%S')
       },
       button_text: 'View Full Logs',
