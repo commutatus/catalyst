@@ -23,7 +23,7 @@ window.cmSelect = function (element, options = {}) {
   const modal = el.closest(".modal");
   const offcanvas = el.closest(".offcanvas");
   if (modal) {
-    settings.dropdownParent = modal.querySelector(".modal-body");
+    settings.dropdownParent = modal;
   } else if (offcanvas) {
     settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
   } else {
