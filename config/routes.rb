@@ -1,6 +1,6 @@
 CmAdmin::Engine.routes.draw do
   controller 'static' do
-    get '/', action: 'dashboard'
+    get '/', action: 'index'
     get '/access-denied', action: 'error_403'
   end
 
