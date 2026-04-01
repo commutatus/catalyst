@@ -69,7 +69,7 @@ module CmAdmin
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
             elsif entity.instance_of?(CmAdmin::Models::Section)
-              next unless entity.display_if.call(form_obj.object)
+              next unless call_display_if(entity.display_if, form_obj.object, params)
 
               concat(content_tag(:div, class: 'row', **entity.html_attrs) do
                 concat create_sections(resource, form_obj, entity)
@@ -82,7 +82,7 @@ module CmAdmin
       def create_rows(resource, form_obj, row)
         content_tag :div, class: 'row', **row.html_attrs do
           row.sections.each do |section|
-            next unless section.display_if.call(form_obj.object)
+            next unless call_display_if(section.display_if, form_obj.object, params)
 
             concat create_sections(resource, form_obj, section)
           end
@@ -155,7 +155,7 @@ module CmAdmin
       end
 
       def set_form_field(resource, form_obj, field)
-        return unless field.display_if.call(form_obj.object)
+        return unless call_display_if(field.display_if, form_obj.object, params)
         return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
         is_required = is_field_presence_validated?(form_obj, field)
@@ -206,7 +206,7 @@ module CmAdmin
         return if nested_sections.blank?
 
         nested_sections.each do |nested_section|
-          next unless nested_section.display_if.call(form_obj.object)
+          next unless call_display_if(nested_section.display_if, form_obj.object, params)
 
           concat create_sections(resource, form_obj, nested_section)
         end
