@@ -17,6 +17,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`cm_section`](#cm_section)                           | Define a layout section for forms/pages.                   |
 | [`cm_show`](#cm_show)                                 | Create the detail/show page.                               |
 | [`cm_show_section`](#cm_show_section)                 | **⚠️ Deprecated** — use `cm_section` instead.              |
+| [`cm_dashboard`](#cm_dashboard)                       | Create the dashboard page with widgets, filters, and widgets.           |  
 | [`column`](#column)                                   | Create a new column for index layout.                      |
 | [`custom_action`](#custom_action)                     | Define a custom action beyond CRUD.                        |
 | [`eager_load_associations`](#eager_load_associations) | Preload associations to avoid N+1 queries.                 |
@@ -304,6 +305,7 @@ Create a new tab on the show page.
 | `view_type`             | `Symbol`           | View type: `:table` or `:card`.                               |
 | `show_count`            | `Boolean`          | Whether to show record count. Default: `true`.                |
 | `associated_model_name` | `String`           | Name of associated model if different from class name.        |
+| `allow_create_action` | `Proc`      | Lambda to control whether the Add button is shown. |
 
 ### Example — Creating a Tab
 
@@ -380,6 +382,49 @@ cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partia
 ## `cm_show_section` **(Deprecated)**
 
 Use `cm_section` instead.
+
+---
+
+## `cm_dashboard`
+
+Create a dashboard page with widgets, filters, and sortable columns.
+
+### Parameters
+
+| Name               | Type     | Description                                         |
+| ------------------ | -------- | --------------------------------------------------- |
+| `name`             | `Symbol` | The unique name of the dashboard action.            |
+| `display_name`     | `String` | The display name of the page.                       |
+| `icon_name`        | `String` | The icon name for the dashboard link.               |
+| `page_title`       | `String` | The title of the page.                              |
+| `page_description` | `String` | The description of the page.                        |
+| `partial`          | `String` | The partial path to render for the page.            |
+
+### Example — Single dashboard page
+
+```ruby
+cm_dashboard :my_dashboard, display_name: 'User Dashboard' do
+  page_title 'User Dashboard'
+  filter %i[email first_name], :search, placeholder: 'Search'
+
+  sortable_columns [
+    { column: 'updated_at', display_name: 'Last Updated At' },
+    { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
+  ]
+
+  row do
+    cm_section 'Charts' do
+      chart :chart_data, chart_type: :pie_chart
+    end
+  end
+end
+```
+
+### Method Signature
+
+```ruby
+cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+```
 
 ---
 
