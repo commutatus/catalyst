@@ -10,7 +10,8 @@ module CmAdmin
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
-        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.options_url)
+        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
+             cm_field.options_url)
       end
 
       def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
