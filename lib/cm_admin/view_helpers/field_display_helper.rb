@@ -7,6 +7,32 @@ module CmAdmin
         success: 'fa fa-circle-check'
       }.freeze
 
+      def should_show_copy_button?(field, ar_object)
+        return false unless copyable_enabled?(field, ar_object)
+
+        field_value = get_field_value(ar_object, field)
+        field_value.present? && !field_value.to_s.strip.empty?
+      end
+
+      private
+
+      def copyable_enabled?(field, ar_object)
+        return false if field.copyable == false
+        return true if field.copyable == true
+        return field.copyable.call(ar_object) if field.copyable.respond_to?(:call)
+
+        false
+      end
+
+      def get_field_value(ar_object, field)
+        case field.field_type
+        when :association
+          ar_object.send(field.association_name)
+        else
+          ar_object.send(field.field_name)
+        end
+      end
+
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
@@ -119,12 +145,14 @@ module CmAdmin
           concat field.prefix
           concat value
           concat field.suffix
-          concat(content_tag(:button, class: 'cell-copy-btn', type: 'button',
-                                      data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
-                                              bs_placement: 'top', bs_title: 'Copy text' },
-                                      'aria-label': 'Copy text') do
-            content_tag(:i, '', class: 'fa-regular fa-copy')
-          end)
+          if should_show_copy_button?(field, ar_object)
+            concat(content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                                        data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                                bs_placement: 'top', bs_title: 'Copy text' },
+                                        'aria-label': 'Copy text') do
+              content_tag(:i, '', class: 'fa-regular fa-copy')
+            end)
+          end
         end
       end
 
