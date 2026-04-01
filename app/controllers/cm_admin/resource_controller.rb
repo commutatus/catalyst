@@ -991,12 +991,14 @@ module CmAdmin
                         elsif @action.parent.present?
                           CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                         end
+      show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
+                    cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
+                  end
       redirect_url = @model.current_action.redirection_url.presence ||
                      @action.redirection_url.presence ||
                      redirection_url.presence ||
-                     cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id) ||
-                     request.referrer
-
+                     request.referrer ||
+                     show_path
       success_alert = @action.success_message.call(@ar_object).presence
       set_alert(
         type: :success,
