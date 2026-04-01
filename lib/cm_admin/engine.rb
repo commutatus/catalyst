@@ -17,6 +17,22 @@ module CmAdmin
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
 
+    initializer 'cm_admin.api_docs_routes' do |app|
+      app.routes.prepend do
+        get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
+
+        mount Rswag::Ui::Engine => '/api-docs' if defined?(Rswag::Ui)
+      end
+    end
+
+    initializer 'cm_admin.rswag_ui' do
+      next unless defined?(Rswag::Ui)
+
+      Rswag::Ui.configure do |c|
+        c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+      end
+    end
+
     initializer 'cm_admin.zeitwerk_cm_api', before: :set_autoload_paths do |app|
       contracts_path = root.join('app/contracts')
       blueprints_path = root.join('app/blueprints')
