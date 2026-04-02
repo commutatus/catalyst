@@ -146,7 +146,8 @@ var getFilteredData = function (
   const queryParams = jQuery.param(queryString);
   const filterUrl = url + "?" + queryParams;  
   const isDashboard = $(".cm-dashboard-page").length > 0;
-  const frameName = isDashboard ? "dashboard_records" : "index_records";
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+  const frameName = isDashboard ? "dashboard_records" : isAssociatedTab ? "associated_records" : "index_records";
   Turbo.visit(filterUrl, { frame: frameName });
   window.history.pushState({}, "", filterUrl);
 };
