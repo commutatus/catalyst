@@ -1,7 +1,7 @@
 module CmAdmin
   module CopyableHelper
     COPYABLE_FIELD_TYPES = %w[
-      string text integer decimal 
+      string text integer decimal
       link link_to_phone link_to_email
     ].freeze
 
