@@ -1,6 +1,8 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
+      include CmAdmin::CopyableHelper
+
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
         danger: 'fa fa-exclamation-circle',
@@ -11,7 +13,7 @@ module CmAdmin
         return false unless copyable_enabled?(field, ar_object)
 
         field_value = get_field_value(ar_object, field)
-        field_value.present? && !field_value.to_s.strip.empty?
+        has_content_to_copy?(field_value)
       end
 
       private
