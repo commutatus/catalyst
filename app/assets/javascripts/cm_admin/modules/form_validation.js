@@ -278,6 +278,15 @@ $(document).on("turbo:submit-end", function (e) {
   return $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
 });
 
+window.addEventListener("pageshow", function (event) {
+  if (event.persisted) {
+    $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
+    $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
+    $(".dropdown-toggle-split").removeClass("visually-hidden");
+    $('input[type="submit"]').prop("disabled", false);
+  }
+});
+
 $(document).on("input", "input, textarea, select", function () {
   hasUnsavedChanges = true;
 });
