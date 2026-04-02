@@ -7,8 +7,8 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development"
-  }
+    NODE_ENV: "development",
+  },
 };
 
 import "moment";
@@ -45,7 +45,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        }
+        },
       });
     });
   document
@@ -64,11 +64,11 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        }
+        },
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range"
+    mode: "range",
   });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
@@ -112,7 +112,7 @@ document.addEventListener("turbo:load", function () {
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
-        }
+        },
       });
     }
   }
@@ -142,9 +142,9 @@ document.addEventListener("turbo:load", function () {
         const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
-          return false; // Cancel move
+          return false;
         }
-      }
+      },
     });
   }
 });
@@ -155,7 +155,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  }
+  },
 );
 
 $(document).on("click", function (e) {
@@ -189,7 +189,7 @@ $(document).on(
         .find('[data-behaviour="permission-check-all"]')
         .prop("checked", false);
     }
-  }
+  },
 );
 
 $(document).on(
@@ -208,7 +208,7 @@ $(document).on(
         .prop("checked", false);
       form_field.find(".cm-select-tag").addClass("hidden");
     }
-  }
+  },
 );
 
 $(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
@@ -250,39 +250,17 @@ $(document).on("input", '[data-behaviour="permission-search"]', function () {
 
 window.addEventListener("popstate", (e) => window.location.reload());
 
-// sidebar_toggle
-document.addEventListener("turbo:load", function () {
-  var $sidebar = $('[data-section="sidebar"]');
-  var $toggleButton = $('[data-action="toggle-sidebar"]');
-
-  $toggleButton.on("click", function () {
-    var leftPosition = $sidebar.hasClass("open") ? "-212px" : "0";
-
-    $sidebar.animate({ left: leftPosition }, 300, function () {
-      $sidebar.toggleClass("open");
-
-      if ($sidebar.hasClass("open")) {
-        $toggleButton.find(".fa-bars").addClass("hidden");
-        $toggleButton.find(".fa-times").removeClass("hidden");
-      } else {
-        $toggleButton.find(".fa-bars").removeClass("hidden");
-        $toggleButton.find(".fa-times").addClass("hidden");
-      }
-    });
-  });
-});
-
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='dropdown']"
+    ".cm-filters-v2 [data-bs-toggle='dropdown']",
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed"
-      })
+        strategy: "fixed",
+      }),
     });
   });
 });
@@ -298,7 +276,7 @@ document.addEventListener("turbo:load", () => {
       if (view_type === "kanban") url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
       window.location.replace(url.toString());
-    }
+    },
   );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
@@ -317,7 +295,7 @@ document.addEventListener("turbo:load", function () {
     activeTab.scrollIntoView({
       behavior: "instant",
       inline: "center",
-      block: "nearest"
+      block: "nearest",
     });
   }
 });
@@ -356,13 +334,17 @@ document.addEventListener("turbo:load", function () {
 document.addEventListener("turbo:before-cache", function () {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
-  
+
   const disposeTooltip = (el) => {
     const instance = bs.Tooltip.getInstance(el);
     if (instance) instance.dispose();
   };
 
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(disposeTooltip);
+  document
+    .querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach(disposeTooltip);
 
-  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach(disposeTooltip);
+  document
+    .querySelectorAll('[data-overflow-tooltip="true"]')
+    .forEach(disposeTooltip);
 });
