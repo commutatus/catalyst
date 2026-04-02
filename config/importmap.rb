@@ -20,3 +20,4 @@ pin '@hotwired/turbo-rails', to: 'https://ga.jspm.io/npm:@hotwired/turbo-rails@8
 
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'
+pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/utils'), under: 'cm_admin/utils'
