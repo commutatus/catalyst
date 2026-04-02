@@ -38,7 +38,7 @@
                 img src="#{@logo_url}" alt="logo" style="height: 50px; width: auto;"
             tr
               td
-                div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
+                div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px; text-align: left;"
                   - if @partial_file_path.present?
                     = render partial: @partial_file_path, locals: @partial_locals
                   - elsif @body.present?
