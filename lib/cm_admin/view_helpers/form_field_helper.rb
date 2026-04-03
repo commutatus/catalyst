@@ -2,7 +2,7 @@ module CmAdmin
   module ViewHelpers
     module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
-        return unless cm_field.display_if.call(form_obj.object)
+        return unless call_display_if(cm_field.display_if, form_obj.object, params)
 
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
@@ -202,22 +202,31 @@ module CmAdmin
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "single_file_upload",
+          controller: "single-file-upload",
+          action: "dragover->single-file-upload#dragover 
+          dragenter->single-file-upload#dragenter 
+          dragleave->single-file-upload#dragleave 
+          drop->single-file-upload#drop"
+        }
+
         content_tag(
           :div,
-          data: {
-            'field-type': "single_file_upload",
-            controller: "single-file-upload",
-            action: "dragover->single-file-upload#dragover dragenter->single-file-upload#dragenter dragleave->single-file-upload#dragleave drop->single-file-upload#drop"
-          }
+          data: data_attrs
         ) do
           classes = "field-control #{additional_class} hidden"
-          options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action, data_attributes: { 'single-file-upload-target': 'preview' })
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'single-file-upload-target': 'preview' })
+          is_attached = form_obj.object.send(cm_field.field_name).attached?
+          is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              class: "cm-file-upload-label #{additional_class} #{is_attached ? 'hidden' : ''} #{is_disabled ? 'disabled' : ''}",
               for: form_obj.field_id(cm_field.field_name),
               data: { 'single-file-upload-target': 'label' }
             ) do
@@ -233,19 +242,25 @@ module CmAdmin
       end
 
       def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "multi_file_upload",
+          controller: "multi-file-upload",
+          action: "dragover->multi-file-upload#dragover 
+          dragenter->multi-file-upload#dragenter 
+          dragleave->multi-file-upload#dragleave 
+          drop->multi-file-upload#drop"
+        }
         content_tag(
           :div,
-          data: {
-            'field-type': "multi_file_upload",
-            controller: "multi-file-upload",
-            action: "dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop"
-          }
+          data: data_attrs
         ) do
           classes = "field-control #{additional_class} hidden"
           additional_attributes = { multiple: true }
-          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action, data_attributes: { 'multi-file-upload-target': 'preview' })
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
             label_tag(
               cm_field.field_name,
@@ -514,6 +529,16 @@ module CmAdmin
           end
         else
           options
+        end
+      end
+
+      private
+
+      def call_display_if(display_if_proc, record, params)
+        if display_if_proc.parameters.length >= 2
+          display_if_proc.call(record, params)
+        else
+          display_if_proc.call(record)
         end
       end
     end

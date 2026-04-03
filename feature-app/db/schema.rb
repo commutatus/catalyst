@@ -273,6 +273,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_120149) do
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
   end
 
+  create_table "translations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "interpolations"
+    t.boolean "is_proc", default: false
+    t.string "key"
+    t.string "locale"
+    t.string "scope"
+    t.datetime "updated_at", null: false
+    t.text "value"
+  end
+
   create_table "users", force: :cascade do |t|
     t.bigint "cm_role_id"
     t.datetime "created_at", null: false

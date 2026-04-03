@@ -123,7 +123,9 @@ module CmAdmin
       in_reply_to: nil,
       references: nil,
       delivery_method_options: {},
-      attachments: []
+      attachments: [],
+      email_template_settings: {},
+      logo_url: nil
     )
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -144,7 +146,9 @@ module CmAdmin
         message_id: message_id,
         in_reply_to: in_reply_to,
         references: references,
-        delivery_method_options: delivery_method_options
+        delivery_method_options: delivery_method_options,
+        email_template_settings: email_template_settings,
+        logo_url: logo_url
       )
     end
   end

@@ -9,7 +9,7 @@ jobs:
 
     strategy:
       matrix:
-        rails-version: ["7.2", "8.0"]
+        rails-version: ["8.0", "8.1"]
 
     services:
       postgres:
@@ -22,17 +22,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y chromium-browser xvfb
 
       - name: Install dependencies
         working-directory: feature-app
@@ -64,3 +59,12 @@ jobs:
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+
+      - name: Upload screenshots
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spec-screenshots-${{ matrix.rails-version }}
+          path: feature-app/artifacts/screenshots
+          retention-days: 30
+          if-no-files-found: warn

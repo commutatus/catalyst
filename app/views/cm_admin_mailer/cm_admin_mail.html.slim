@@ -4,7 +4,7 @@
   table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0 24px; border-collapse: separate;"
     tr
       td colspan="3" style="text-align: center;"
-        img src="#{Rails.configuration.x.project_settings.logo_url}" alt="logo" style="height: 50px; width: auto;"
+        img src="#{@logo_url}" alt="logo" style="height: 50px; width: auto;"
     tr style="width: fit-content;"
       td
         div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
@@ -21,9 +21,9 @@
                       = @button_text
     tr
       td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
-        - if CmAdmin.config.email_template_settings[:show_copyright]
+        - if @show_copyright
           = "© #{Time.current.year} "
-        - if CmAdmin.config.email_template_settings[:footer_content].present?
-          = raw CmAdmin.config.email_template_settings[:footer_content]
+        - if @footer_content.present?
+          = raw @footer_content
         - else
           = Rails.configuration.x.project_settings.name

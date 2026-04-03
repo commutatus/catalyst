@@ -16,7 +16,7 @@
           - if assoc.polymorphic?
             - assoc.foreign_type == "#{@associated_model.name.underscore}_type"
           - else
-            - assoc.table_name == @associated_model.name.tableize
+            - assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         - foreign_key = association&.foreign_key
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
