@@ -26,8 +26,7 @@ require 'pundit'
 require 'local_time'
 require 'csv_importer'
 require 'dry-validation'
-require 'dry/swagger'
-require 'rswag'
+require 'blueprinter'
 
 module CmAdmin
   class Model

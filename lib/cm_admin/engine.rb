@@ -3,6 +3,7 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
+require 'rswag/ui'
 
 module Contracts
 end
@@ -21,13 +22,11 @@ module CmAdmin
       app.routes.prepend do
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
 
-        mount Rswag::Ui::Engine => '/api-docs' if defined?(Rswag::Ui)
+        mount Rswag::Ui::Engine => '/api-docs'
       end
     end
 
     initializer 'cm_admin.rswag_ui' do
-      next unless defined?(Rswag::Ui)
-
       Rswag::Ui.configure do |c|
         c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
       end
