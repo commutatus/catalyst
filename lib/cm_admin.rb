@@ -119,7 +119,7 @@ module CmAdmin
       attachments: [],
       email_template_settings: {},
       logo_url: nil,
-      full_width: true
+      full_width: false
     )
       SendCmAdminEmailJob.perform_later(
         to: to,

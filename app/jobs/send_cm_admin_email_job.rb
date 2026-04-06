@@ -5,7 +5,7 @@ class SendCmAdminEmailJob < ApplicationJob
               template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil,
               button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
               in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
-              logo_url: nil, full_width: true)
+              logo_url: nil, full_width: false)
     CmAdminMailer.cm_admin_mail(
       to: to, cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
       body: body, from: from, from_name: from_name, template: template,
