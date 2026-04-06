@@ -78,7 +78,7 @@ module CmAdmin
     # @param message_id [String, nil] Custom Message-ID header
     # @param in_reply_to [String, nil] In-Reply-To header for threading
     # @param references [String, nil] References header for threading
-    # @param full_width [Boolean] Whether to use full-width layout (true) or contained 620px centered layout (false). Default: true
+    # @param full_width [Boolean] Whether to use full-width layout (true) or contained 620px centered layout (false). Default: false
     #
     # @example Basic email
     #   CmAdmin.send_email(
