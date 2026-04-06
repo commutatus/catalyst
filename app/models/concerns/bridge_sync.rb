@@ -35,8 +35,6 @@ module BridgeSync
 
       response = http.request(request)
 
-      return unless response.is_a?(Net::HTTPSuccess)
-
       begin
         JSON.parse(response.body)
       rescue StandardError
@@ -68,15 +66,19 @@ module BridgeSync
 
   def sync_to_bridge(url_path, request_payload)
     response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
+
+    raise "Sync failed: empty response for #{request_payload}" if response_json.blank?
+    raise "Sync failed for ticket #{response_json['errors']}" if response_json['errors'].present?
+
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
-    raise "Sync to Bridge failed for #{request_payload}" if bridge_ticket_id.blank?
+    raise "Sync failed for missing ticket #{request_payload}" if bridge_ticket_id.blank?
 
     update_column(:cm_bridge_ticket_id, bridge_ticket_id)
   end
 
   def sync_from_bridge(url_path, request_payload)
     response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
-    raise "Sync from Bridge failed for #{request_payload}" if response_json.blank?
+    raise "Sync failed: #{response_json['errors']}" if response_json.blank? || response_json['errors'].present?
   end
 
   private
@@ -84,7 +86,7 @@ module BridgeSync
   def ticket_payload
     {
       id: id,
-      name: name,
+      name: (name if respond_to?(:name)),
       description: (description&.to_s if respond_to?(:description)),
       priority: (priority if respond_to?(:priority)),
       created_by_id: (created_by_id if respond_to?(:created_by_id)),

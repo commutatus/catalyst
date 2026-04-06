@@ -5,7 +5,7 @@ module CmApi
     def sync_comment
       comment_contract = ::Contracts::CmApi::CmComments::CreateContract.new
       result = comment_contract.call(params.as_json)
-      raise "Invalid params - #{result.errors.to_h}" if result.failure?
+      return render_error(format_contract_errors(result.errors.to_h), status: :unprocessable_entity) if result.failure?
 
       comment = ::CmComments::Create.call(result.to_h)
 
