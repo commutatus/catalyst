@@ -545,18 +545,20 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     window.history.pushState("", "", resetUrl);
     checkSelectedIds();
   } else {
-    $.ajax({
-      type: "POST",
-      url: url + "/reset_sort_columns",
-      success: function (data) {
-        window.history.pushState("", "", url + "?" + queryParam);
-        window.location.reload();
-        checkSelectedIds();
-      },
-      error: function (jqxhr, textStatus, errorThrown) {
-        console.log(errorThrown, textStatus);
+    fetch(url + "/reset_sort_columns", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "",
+        "Accept": "application/json"
       }
-    });
+    })
+    .then(response => {
+      if (!response.ok) throw new Error(response.statusText);
+      window.history.pushState("", "", url + "?" + queryParam);
+      window.location.reload();
+      checkSelectedIds();
+    })
+    .catch(error => console.log(error));
   }
 });
 
