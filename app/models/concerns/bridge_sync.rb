@@ -69,18 +69,14 @@ module BridgeSync
   def sync_to_bridge(url_path, request_payload)
     response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
-    return if bridge_ticket_id.blank?
+    raise "Sync to Bridge failed for #{request_payload}" if bridge_ticket_id.blank?
 
     update_column(:cm_bridge_ticket_id, bridge_ticket_id)
-  rescue StandardError => e
-    Rails.logger.error("BridgeSync sync_to_bridge failed for #{self.class.name}##{id}: #{e.class} - #{e.message}")
   end
 
   def sync_from_bridge(url_path, request_payload)
     response_json = self.class.make_request(host_url + url_path, 'POST', request_payload)
     raise "Sync from Bridge failed for #{request_payload}" if response_json.blank?
-  rescue StandardError => e
-    Rails.logger.error("BridgeSync sync_from_bridge failed for #{self.class.name}##{id}: #{e.class} - #{e.message}")
   end
 
   private
