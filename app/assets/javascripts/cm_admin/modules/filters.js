@@ -537,18 +537,27 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   delete queryString["sort_column"];
   delete queryString["sort_direction"];
   let queryParam = jQuery.param(queryString);
-  $.ajax({
-    type: "POST",
-    url: url + "/reset_sort_columns",
-    success: function (data) {
-      window.history.pushState("", "", url + "?" + queryParam);
-      window.location.reload();
-      checkSelectedIds();
-    },
-    error: function (jqxhr, textStatus, errorThrown) {
-      console.log(errorThrown, textStatus);
-    }
-  });
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+
+  if (isAssociatedTab) {
+    const resetUrl = url + (queryParam ? "?" + queryParam : "");
+    Turbo.visit(resetUrl, { frame: "associated_records" });
+    window.history.pushState("", "", resetUrl);
+    checkSelectedIds();
+  } else {
+    $.ajax({
+      type: "POST",
+      url: url + "/reset_sort_columns",
+      success: function (data) {
+        window.history.pushState("", "", url + "?" + queryParam);
+        window.location.reload();
+        checkSelectedIds();
+      },
+      error: function (jqxhr, textStatus, errorThrown) {
+        console.log(errorThrown, textStatus);
+      }
+    });
+  }
 });
 
 $(document).on(
