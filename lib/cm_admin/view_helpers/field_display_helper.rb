@@ -1,7 +1,7 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
-      include CmAdmin::CopyableHelper
+      include CmAdmin::Models::Utils::CopyableHelper
 
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
@@ -9,11 +9,11 @@ module CmAdmin
         success: 'fa fa-circle-check'
       }.freeze
 
-      def should_show_copy_button?(field, ar_object)
+      def show_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
         field_value = get_field_value(ar_object, field)
-        has_content_to_copy?(field_value)
+        content_to_copy?(field_value)
       end
 
       private
@@ -147,7 +147,7 @@ module CmAdmin
           concat field.prefix
           concat value
           concat field.suffix
-          if should_show_copy_button?(field, ar_object)
+          if show_copy_button?(field, ar_object)
             concat(content_tag(:button, class: 'cell-copy-btn', type: 'button',
                                         data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
                                                 bs_placement: 'top', bs_title: 'Copy text' },

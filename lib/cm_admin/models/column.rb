@@ -1,13 +1,13 @@
 require_relative 'utils/associations'
 require_relative 'utils/field_type_validation'
-require_relative '../copyable_helper'
+require_relative 'utils/copyable_helper'
 
 module CmAdmin
   module Models
     class Column
       include Utils::Associations
       include Utils::FieldTypeValidation
-      include CopyableHelper
+      include Utils::CopyableHelper
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
