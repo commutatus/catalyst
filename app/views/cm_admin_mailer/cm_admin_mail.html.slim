@@ -2,26 +2,26 @@
   = raw(@body)
 - else
   - if @full_width
-    table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0 24px; border-collapse: separate;"
+    table.email-wrapper.email-wrapper--full
       tr
-        td colspan="3" style="text-align: center;"
-          img src="#{@logo_url}" alt="logo" style="height: 50px; width: auto;"
-      tr style="width: fit-content;"
+        td.email-center colspan="3"
+          img.email-logo src="#{@logo_url}" alt="logo"
+      tr
         td
-          div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px;"
+          div.email-content
             - if @partial_file_path.present?
               = render partial: @partial_file_path, locals: @partial_locals
             - elsif @body.present?
               = raw(@body)
             - if @button_link.present? && @button_link.present?
               table width="100%" border="0" cellspacing="0" cellpadding="0"
-                tr 
+                tr
                   td
-                    a style="text-decoration: none; color: #fff;" href="#{@button_link}"
-                      div style="border: none; background: #{@button_background_color}; padding: 16px 32px; width: fit-content; border-radius: 5px;"
+                    a.email-btn-link href="#{@button_link}"
+                      div.email-btn style="background: #{@button_background_color};"
                         = @button_text
       tr
-        td colspan="3" style="text-align: center; color: #5F6166; font-size: 12px;"
+        td.email-footer colspan="3"
           - if @show_copyright
             = "© #{Time.current.year} "
           - if @footer_content.present?
@@ -29,29 +29,29 @@
           - else
             = Rails.configuration.x.project_settings.name
   - else
-    table style="background: #F2F4F6; padding: 56px 0px; width: 100%; border-spacing: 0; border-collapse: separate;"
+    table.email-wrapper.email-wrapper--constrained
       tr
-        td style="text-align: center; padding: 0;"
-          table align="center" style="max-width: 620px; width: 100%; border-spacing: 0 24px; border-collapse: separate; margin: 0 auto;"
+        td.email-inner-wrap
+          table.email-inner-table align="center"
             tr
-              td style="text-align: center;"
-                img src="#{@logo_url}" alt="logo" style="height: 50px; width: auto;"
+              td.email-center
+                img.email-logo src="#{@logo_url}" alt="logo"
             tr
               td
-                div style="padding: 40px; background: #fff; border-radius: 5px; margin: 0px 24px; text-align: left;"
+                div.email-content.email-content--constrained
                   - if @partial_file_path.present?
                     = render partial: @partial_file_path, locals: @partial_locals
                   - elsif @body.present?
                     = raw(@body)
                   - if @button_link.present? && @button_link.present?
                     table width="100%" border="0" cellspacing="0" cellpadding="0"
-                      tr 
+                      tr
                         td
-                          a style="text-decoration: none; color: #fff;" href="#{@button_link}"
-                            div style="border: none; background: #{@button_background_color}; padding: 16px 32px; width: fit-content; border-radius: 5px;"
+                          a.email-btn-link href="#{@button_link}"
+                            div.email-btn style="background: #{@button_background_color};"
                               = @button_text
             tr
-              td style="text-align: center; color: #5F6166; font-size: 12px;"
+              td.email-footer
                 - if @show_copyright
                   = "© #{Time.current.year} "
                 - if @footer_content.present?
