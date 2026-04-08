@@ -1,1 +1,131 @@
+// Flowbite CSS for cm-admin UI V2
 @import url("https://cdn.jsdelivr.net/npm/flowbite@2.3.0/dist/flowbite.min.css");
+
+// Test class to verify Flowbite is loading
+.flowbite-test {
+  background-color: red !important;
+  color: white !important;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+// Toggle switch styles
+.toggle-bar {
+  transition: background-color 0.2s;
+}
+
+input[type="checkbox"][role="switch"]:checked + .toggle-bar {
+  background-color: #3b82f6 !important;
+}
+
+.toggle-circle {
+  top: 2px !important;
+  left: 2px !important;
+}
+
+// Custom toggle switches
+.cm-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background-color: #e5e7eb;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
+
+  &.checked {
+    background-color: #3b82f6;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 9999px;
+    transition: transform 0.2s;
+    border: 1px solid #d1d5db;
+  }
+
+  &.checked::after {
+    transform: translateX(20px);
+  }
+}
+
+// Custom Flowbite overrides for cm-admin
+.permission-form {
+  // Custom spacing and layout for permissions page
+  .permission-search-wrapper {
+    max-width: 400px;
+    padding: 24px 24px 0;
+    @media screen and (max-width: 767px) {
+      max-width: 100%;
+    }
+  }
+
+  .form-section-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: start;
+    @media screen and (max-width: 991px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media screen and (max-width: 767px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-container {
+    margin-bottom: 0 !important;
+    padding: 16px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .form-container__inner {
+    margin-top: 16px;
+    padding: 16px !important;
+    background-color: #f3f4f6;
+    border-radius: 6px;
+  }
+
+  .form-title-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .permission-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    margin-bottom: 8px !important;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #ffffff;
+    }
+  }
+
+  .cm-checkbox-label {
+    min-width: 70px;
+    .action-name {
+      font-size: 14px;
+      margin-right: 8px;
+    }
+  }
+
+  .cm-select-tag {
+    min-width: 145px !important;
+  }
+}
