@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (6.1.21)
+    cm-admin (6.1.22)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
@@ -15,6 +15,7 @@ PATH
       pundit (~> 2.5.0)
       rails (>= 7.0)
       rails_charts (~> 1.0)
+      roo (>= 2.10.0)
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
@@ -370,6 +371,12 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
     rexml (3.4.4)
+    roo (3.0.0)
+      base64 (~> 0.2)
+      csv (~> 3)
+      logger (~> 1)
+      nokogiri (~> 1)
+      rubyzip (>= 3.0.0, < 4.0.0)
     rspec-core (3.13.6)
       rspec-support (~> 3.13.0)
     rspec-expectations (3.13.5)
@@ -511,6 +518,7 @@ DEPENDENCIES
   factory_bot_rails
   faker
   groupdate
+  i18n-active_record
   image_processing
   importmap-rails
   jbuilder

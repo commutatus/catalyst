@@ -11,6 +11,7 @@ import {
   handleUploadDrop,
   truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
+import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
@@ -24,6 +25,18 @@ export default class extends Controller {
     if (!files || files.length === 0) {
       this.showLabel();
       return;
+    }
+
+    const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
+    if (maxSizeBytes) {
+      const validation = FileSizeValidator.validateMultipleFiles(files, parseInt(maxSizeBytes));
+      
+      if (!validation.isValid) {
+        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
+        this.clearInput();
+        this.showLabel();
+        return;
+      }
     }
 
     const elementId = this.inputTarget.getAttribute("id") || "";
@@ -119,5 +132,10 @@ export default class extends Controller {
 
   showLabel() {
     this.labelTarget?.classList.remove("hidden");
+  }
+
+  clearInput() {
+    if (!this.hasInputTarget) return;
+    this.inputTarget.value = "";
   }
 }
