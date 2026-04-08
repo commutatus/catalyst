@@ -15,6 +15,7 @@ module CmAdmin
     include AuthorizationHelper
 
     # Included Rails view helper
+    include ActionView::Helpers::AssetTagHelper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::NumberHelper

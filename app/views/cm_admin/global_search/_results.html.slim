@@ -1,0 +1,13 @@
+- results.each do |group|
+  - group[:records].each do |record|
+    .global-search__result-container.list-group-item.list-group-item-action.px-3 role="button" data-action="click->global-search#navigateResult" data-url=record[:url]
+      .d-flex.align-items-center.flex-wrap.gap-2
+        span.global-search__result-title = record[:title]
+        span.global-search__result-badge.badge.rounded-pill.bg-light.text-secondary.border
+          i class="#{record[:icon]} me-1"
+          = group[:model_name].singularize
+      small.global-search__result-meta.d-block.mt-1
+        - record[:subtitle_fields]&.each do |field|
+          span.me-2
+            span.fw-semibold.text-muted = "#{field[:field_name]}: "
+            span == field[:field_value]
