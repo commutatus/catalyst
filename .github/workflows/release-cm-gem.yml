@@ -98,72 +98,41 @@ jobs:
           VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Update CHANGELOG.md
-        id: changelog_update
+      - name: Generate release notes from pr_state.json
+        id: release_notes
         run: |
           VERSION="v${{ steps.version.outputs.version }}"
-          DATE=$(date +%Y-%m-%d)
-          FILE="CHANGELOG.md"
+          FILE=".github/pr_state.json"
 
           if [ ! -f "$FILE" ]; then
-            echo "⚠️ No CHANGELOG.md found. Skipping changelog update."
+            echo "notes=Release $VERSION" >> $GITHUB_OUTPUT
             echo "skipped=true" >> $GITHUB_OUTPUT
             exit 0
           fi
 
-          # Extract Unreleased content
-          CONTENT=$(awk '/^## \[Unreleased\]/{flag=1;next}/^## /{flag=0}flag' "$FILE")
+          # Extract content from pr_state.json
+          CONTENT=$(cat "$FILE" | jq -r '.[].processed_data.markdown_content // empty' | sed '/^$/d')
+          SLACK_CONTENT=$(cat "$FILE" | jq -r '.[].processed_data.slack_message // empty' | sed '/^$/d')
 
           if [ -z "$CONTENT" ]; then
-            echo "⚠️ No Unreleased content found. Skipping changelog update."
+            echo "notes=Release $VERSION" >> $GITHUB_OUTPUT
             echo "skipped=true" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          # Set local variable to track skipping state
-          SKIPPED="false"
-          echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
-
-          # Prepare new changelog section
-          NEW_ENTRY="## $VERSION ($DATE)\n\n$CONTENT\n"
-
-          # Rewrite file: replace Unreleased with empty, add new version, and skip existing content under Unreleased
-          awk -v new_entry="$NEW_ENTRY" '
-            BEGIN { unreleased=0 }
-            /^## \[Unreleased\]/ {
-              print "## [Unreleased]\n"
-              unreleased=1
-              print new_entry
-              next
-            }
-            /^## / {
-              unreleased=0
-              print
-              next
-            }
-            !unreleased {
-              print
-            }
-          ' "$FILE" > tmp && mv tmp "$FILE"
-
-          echo "notes<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          if [ "$SKIPPED" != "true" ]; then
-            git config --global user.email "marvin-bot@users.noreply.github.com"
-            git config --global user.name "marvin-bot"
-            git add "$FILE"
-            git commit -m "Update CHANGELOG.md for $VERSION"
-            git push origin main
-
-            echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
-            echo "$CONTENT" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
           else
-            echo "Skipped CHANGELOG.md update. No changes committed."
-            echo "NOTIFICATION_MESSAGE=Release v${{ steps.version.outputs.version }}" >> $GITHUB_OUTPUT
+            echo "notes<<EOF" >> $GITHUB_OUTPUT
+            echo "## $VERSION\n\n$CONTENT" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+            echo "skipped=false" >> $GITHUB_OUTPUT
+            echo "slack_content<<EOF" >> $GITHUB_OUTPUT
+            echo "$SLACK_CONTENT" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
           fi
+
+      - name: Clear pr_state.json after release
+        if: steps.release_notes.outputs.skipped == 'false'
+        run: |
+          echo "[]" > .github/pr_state.json
+          git add .github/pr_state.json
+          git commit -m "Clear pr_state.json after v${{ steps.version.outputs.version }} release" && git push
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
@@ -171,7 +140,7 @@ jobs:
           tag_name: v${{ steps.version.outputs.version }}
           name: Release v${{ steps.version.outputs.version }}
           body: |
-            ${{ steps.changelog_update.outputs.skipped == 'true' && 'New release version' || steps.changelog_update.outputs.notes }}
+            ${{ steps.release_notes.outputs.skipped == 'true' && 'New release version' || steps.release_notes.outputs.notes }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
@@ -188,9 +157,9 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           chmod +x .github/scripts/notify_slack_release.sh
-          if [ "${{ steps.changelog_update.outputs.skipped }}" == "true" ]; then
+          if [ "${{ steps.release_notes.outputs.skipped }}" == "true" ]; then
             echo "New release: v${{ steps.version.outputs.version }}" > /tmp/notification_content.txt
           else
-            echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
+            echo "${{ steps.release_notes.outputs.slack_content }}" > /tmp/notification_content.txt
           fi
           .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$(cat /tmp/notification_content.txt)"

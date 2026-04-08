@@ -1,0 +1,85 @@
+name: Process PR Data
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  process-pr-data:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure git
+        run: |
+          git config user.email "github-actions@github.com"
+          git config user.name "github-actions"
+
+      - name: Extract PR info
+        id: pr
+        run: |
+          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
+          echo "author=${{ github.event.pull_request.user.login }}" >> $GITHUB_OUTPUT
+          echo "date=$(date +%Y-%m-%d)" >> $GITHUB_OUTPUT
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          echo "${{ github.event.pull_request.body }}" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Process with OpenRouter
+        id: ai
+        env:
+          API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL_NAME: ${{ vars.OPENROUTER_MODEL_NAME }}
+        run: |
+          chmod +x .github/scripts/process-pr-with-ai.sh
+          DATA=$(./.github/scripts/process-pr-with-ai.sh "${{ steps.pr.outputs.title }}" "${{ steps.pr.outputs.body }}" "$API_KEY" "$MODEL_NAME")
+          echo "data<<EOF" >> $GITHUB_OUTPUT
+          echo "$DATA" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Update JSON state
+        run: |
+          FILE=.github/pr_state.json
+
+          NEW_ENTRY=$(jq -n \
+            --arg num "${{ steps.pr.outputs.number }}" \
+            --arg title "${{ steps.pr.outputs.title }}" \
+            --arg author "${{ steps.pr.outputs.author }}" \
+            --arg date "${{ steps.pr.outputs.date }}" \
+            --argjson processed '${{ steps.ai.outputs.data }}' \
+            '{
+              pr_number: ($num | tonumber),
+              title: $title,
+              author: $author,
+              merge_date: $date,
+              processed_data: $processed,
+              processed_at: now | todate
+            }')
+
+          if [ -f "$FILE" ]; then
+            UPDATED=$(jq --argjson entry "$NEW_ENTRY" '
+              if map(.pr_number) | index($entry.pr_number)
+              then map(if .pr_number == $entry.pr_number then $entry else . end)
+              else . + [$entry]
+              end
+            ' "$FILE")
+          else
+            UPDATED=$(jq -n --argjson entry "$NEW_ENTRY" '[ $entry ]')
+          fi
+
+          echo "$UPDATED" | jq . > $FILE
+
+      - name: Commit & push
+        run: |
+          git add .github/pr_state.json
+          git diff --staged --quiet || git commit -m "Update PR state for #${{ steps.pr.outputs.number }}" && git push
