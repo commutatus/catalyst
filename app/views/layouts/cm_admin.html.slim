@@ -71,3 +71,4 @@ html
     - if @associated_model && has_valid_policy(@associated_ar_object, :export)
       = export_modal(@model, action_name: :associated, associated_klass: @associated_model, columns: @selected_columns, modal_id: 'exportModalAssociated')
     = render 'layouts/custom_action_modals'
+    = render 'layouts/global_search'
