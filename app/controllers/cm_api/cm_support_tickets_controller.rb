@@ -10,7 +10,7 @@ module CmApi
       comment = ::CmComments::Create.call(result.to_h)
 
       if comment.errors.empty?
-        render_success(::Blueprints::CmApi::CmCommentBlueprint.render_as_hash(comment))
+        render_success(::Blueprints::CmApi::CmCommentBlueprint.render_as_hash(comment, view: :extended))
       else
         render_error(comment.errors.full_messages.join(', '))
       end

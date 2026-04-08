@@ -151,5 +151,17 @@ module CmAdmin
         logo_url: logo_url
       )
     end
+
+    def bridge_platform?
+      Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
+    end
+
+    def bridge_project_key
+      if Rails.env.development?
+        Rails.application.credentials.dig(:bridge, :project_key)
+      else
+        ENV.fetch('BRIDGE_PROJECT_KEY', nil)
+      end
+    end
   end
 end

@@ -1,3 +1,5 @@
+require 'useragent'
+
 class CmSupportTicket < ApplicationRecord
   enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
   enum :bridge_status, { new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4 }
@@ -28,7 +30,7 @@ class CmSupportTicket < ApplicationRecord
 
   validates :name, presence: true
   validates :description, presence: true
-  validate :bridge_project_key, unless: -> { self.class.bridge_platform? }
+  validate :bridge_project_key, unless: -> { CmAdmin.bridge_platform? }
 
   before_validation :set_defaults
 
@@ -92,8 +94,9 @@ class CmSupportTicket < ApplicationRecord
 
   private
 
+  # For project other than bridge platform, Ensure project key is valid
   def bridge_project_key
-    key = Rails.application.credentials.dig(:bridge, :project_key)
+    key = CmAdmin.bridge_project_key
     errors.add(:base, 'Project key is missing from credentials') if key.blank?
 
     host_url = Rails.application.credentials.dig(:bridge, :host_url)
@@ -107,14 +110,17 @@ class CmSupportTicket < ApplicationRecord
   def validate_project_key
     response_json = CmSupportTicket.make_request(
       "#{Rails.application.credentials.dig(:bridge, :host_url)}/cm_admin_installations/validate_project_key", 'GET',
-      { project_key: Rails.application.credentials.dig(:bridge, :project_key) }
+      { project_key: CmAdmin.bridge_project_key }
     )
     errors.add(:base, 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.') if response_json.blank? || response_json['valid'] != true
   end
 
   def set_defaults
-    return if self.class.bridge_platform?
+    return if CmAdmin.bridge_platform?
 
+    parsed_ua = ::UserAgent.parse(CmCurrent.request.user_agent)
+    self.browser_name ||= parsed_ua.browser
+    self.browser_version ||= parsed_ua.version.to_s
     self.created_by_id ||= Current.user&.id
     self.created_by_name ||= Current.user&.cm_display_name || Current.user&.name
     self.created_by_email ||= Current.user&.email

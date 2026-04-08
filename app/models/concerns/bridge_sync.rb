@@ -10,10 +10,6 @@ module BridgeSync
     after_create_commit :sync_comment, if: :should_sync_comment?
 
     attr_accessor :skip_bridge_sync
-
-    def self.bridge_platform?
-      Rails.application.name.include?('bridge')
-    end
   end
 
   class_methods do
@@ -44,7 +40,7 @@ module BridgeSync
   end
 
   def should_sync_ticket?
-    return false if self.class.bridge_platform?
+    return false if CmAdmin.bridge_platform?
     return false if skip_bridge_sync
 
     self.class.name == 'CmSupportTicket'
@@ -82,55 +78,6 @@ module BridgeSync
   end
 
   private
-
-  def ticket_payload
-    {
-      id: id,
-      name: (name if respond_to?(:name)),
-      description: (description&.to_s if respond_to?(:description)),
-      priority: (priority if respond_to?(:priority)),
-      created_by_id: (created_by_id if respond_to?(:created_by_id)),
-      created_by_name: (created_by_name if respond_to?(:created_by_name)),
-      created_by_email: (created_by_email if respond_to?(:created_by_email)),
-      cm_admin_version: (cm_admin_version if respond_to?(:cm_admin_version)),
-      browser_name: (browser_name if respond_to?(:browser_name)),
-      browser_version: (browser_version if respond_to?(:browser_version)),
-      platform_ticket_id: id,
-      attachments: ticket_attachments,
-      project_key: Rails.application.credentials.dig(:bridge, :project_key)
-    }
-  end
-
-  def comment_payload
-    {
-      id: id,
-      cm_support_ticket_id: self.class.bridge_platform? ? commentable.platform_ticket_id : commentable_id,
-      created_by_email: created_by_email,
-      created_by_name: created_by_name,
-      content: content&.to_s,
-      project_key: self.class.bridge_platform? ? installation.project_key : Rails.application.credentials.dig(:bridge, :project_key)
-    }
-  end
-
-  def ticket_attachments
-    return [] unless respond_to?(:attachments)
-    return [] unless attachments.respond_to?(:attachments)
-
-    attachments.attachments.map do |attachment|
-      base64_content = begin
-        Base64.strict_encode64(attachment.blob.download)
-      rescue StandardError
-        nil
-      end
-
-      {
-        filename: attachment.filename.to_s,
-        content_type: attachment.content_type,
-        byte_size: attachment.byte_size,
-        content_base64: base64_content
-      }
-    end
-  end
 
   def installation
     if respond_to?(:cm_admin_installation)

@@ -34,14 +34,14 @@ module CmAdmin
                                             collection: [%w[Low low], %w[Medium medium], %w[High high], %w[Critical critical]]
           filter :assignee_filter, :multi_select, display_name: 'Assignees', helper_method: :employee_list_for_select,
                                                   filter_with: :assignee_filter, active_by_default: true, display_if: lambda { |obj|
-                                                                                                            ::CmSupportTicket.bridge_platform?
+                                                                                                            ::CmAdmin.bridge_platform?
           }
           filter :project_filter, :multi_select, display_name: 'Projects', helper_method: :installation_list_for_select,
                                                  filter_with: :project_filter, active_by_default: true, display_if: lambda { |obj|
-                                                                                                            ::CmSupportTicket.bridge_platform?
+                                                                                                            ::CmAdmin.bridge_platform?
           }
           filter :created_by_id, :single_select, placeholder: 'Created by',
-                                                 helper_method: :all_users, display_if: ->(obj) { ::CmSupportTicket.bridge_platform? == false }
+                                                 helper_method: :all_users, display_if: ->(obj) { ::CmAdmin.bridge_platform? == false }
           filter :updated_at, :date, placeholder: 'Updated at'
 
           sort_column :created_at
@@ -49,25 +49,25 @@ module CmAdmin
 
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
-                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_investigating
               ticket
             end
             custom_action name: 'waiting_for_info', route_type: 'member', verb: 'post', path: ':id/waiting_for_info',
-                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_waiting_for_info
               ticket
             end
             custom_action name: 'resolved', route_type: 'member', verb: 'post', path: ':id/resolved',
-                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_resolved
               ticket
             end
             custom_action name: 'done', route_type: 'member', verb: 'post', path: ':id/done',
-                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmSupportTicket.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_done
               ticket
@@ -77,12 +77,12 @@ module CmAdmin
           column :id
           column :name
           column :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status', display_if: lambda { |_|
-            ::CmSupportTicket.bridge_platform? == false
+            ::CmAdmin.bridge_platform? == false
           }
           column :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR, header: 'Priority'
-          column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
-          column :assignee_names, header: 'Assignees', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
-          column :cm_admin_installation_installation_name, header: 'Project', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+          column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmAdmin.bridge_platform? }
+          column :assignee_names, header: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
+          column :cm_admin_installation_installation_name, header: 'Project', display_if: ->(_) { ::CmAdmin.bridge_platform? }
           column :created_by_name, header: 'Created By'
           column :created_at, field_type: :date, format: '%d %b, %Y'
         end
@@ -90,14 +90,14 @@ module CmAdmin
         cm_show page_title: :name do
           custom_action name: 'assignee_update', display_name: 'Assignee', verb: 'post', route_type: 'member',
                         icon_name: 'fa-regular fa-user', display_type: :form_modal, path: ':id/assignee_update',
-                        display_if: ->(record) { ::CmSupportTicket.bridge_platform? },
+                        display_if: ->(record) { ::CmAdmin.bridge_platform? },
                         modal_configuration: { title: 'Select Assignees', confirmation_text: 'Submit' } do
             form do
               cm_section '' do
                 alert_box body: "An email notification will be sent to each assignee",
                           type: :info
                 form_field :assignee_ids, input_type: :multi_select, helper_method: :select_options_for_active_employee,
-                                          label: 'Assignees', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+                                          label: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
               end
             end
             on_submit do
@@ -111,10 +111,10 @@ module CmAdmin
               field :id
               field :name
               field :description
-              field :project, field_type: :custom, helper_method: :link_to_project, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
-              field :assignee_names, label: 'Assignees', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+              field :project, field_type: :custom, helper_method: :link_to_project, display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :assignee_names, label: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR
-              field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+              field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR
               field :attachments, field_type: :attachment
             end
@@ -123,19 +123,19 @@ module CmAdmin
               field :cm_admin_version
               field :browser_name
               field :browser_version
-              field :platform_ticket_id, field_type: :custom, helper_method: :link_to_platform_ticket, label: 'Platform Ticket', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
-              field :installation_name, field_type: :association, association_name: 'cm_admin_installation', association_type: 'belongs_to', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+              field :platform_ticket_id, field_type: :custom, helper_method: :link_to_platform_ticket, label: 'Platform Ticket', display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :installation_name, field_type: :association, association_name: 'cm_admin_installation', association_type: 'belongs_to', display_if: ->(_) { ::CmAdmin.bridge_platform? }
             end
 
             cm_show_section 'Log Details' do
-              field :created_by_email, label: 'Created By Email', display_if: ->(_) { ::CmSupportTicket.bridge_platform? }
+              field :created_by_email, label: 'Created By Email', display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :created_by_name, label: 'Created By'
               field :created_at, field_type: :date, format: '%d %b, %Y'
               field :updated_by_name, label: 'Updated By'
               field :updated_at, field_type: :date, format: '%d %b, %Y'
             end
           end
-          tab :tasks, 'tasks', associated_model: 'tasks', layout_type: 'cm_association_index', display_if: ->(_) { ::CmSupportTicket.bridge_platform? } do
+          tab :tasks, 'tasks', associated_model: 'tasks', layout_type: 'cm_association_index', display_if: ->(_) { ::CmAdmin.bridge_platform? } do
             column :formatted_id, header: 'ID'
             column :title, no_wrap: true
             column :task_type, field_type: :enum
@@ -165,8 +165,6 @@ module CmAdmin
             form_field :description, input_type: :rich_text
             form_field :priority, input_type: :single_select, helper_method: :priority_options
             form_field :attachments, input_type: :multi_file_upload
-            form_field :browser_name, input_type: :hidden
-            form_field :browser_version, input_type: :hidden
             form_field :cm_admin_version, input_type: :hidden, default_value: proc { CmAdmin::VERSION }
           end
         end
@@ -176,8 +174,6 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :description, input_type: :rich_text
             form_field :attachments, input_type: :multi_file_upload
-            form_field :browser_name, input_type: :hidden
-            form_field :browser_version, input_type: :hidden
           end
         end
 
