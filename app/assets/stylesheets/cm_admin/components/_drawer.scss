@@ -14,6 +14,14 @@
   font-size: $t3-text !important;
 }
 
+.nested-drawer-btn-container {
+  display: flex;
+  align-items: center;
+  .drawer-btn {
+    font-size: $t4-text !important;
+  }
+}
+
 .drawer-btn-group {
   @extend .d-flex, .flex-column, .gap-2;
   position: absolute;

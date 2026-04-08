@@ -70,14 +70,15 @@
                 - header_label = I18n.t(field.label.presence, default: field.label.to_s)
 
               th data-field-type="#{field.input_type}" *field.header_html_attrs
-                span class=("required-label" if is_required)
-                  = header_label
-                - if field.can_create_new_entity.present?
-                  - model_name = find_model_name(f, field)
-                  - drawer_fetch_url = build_drawer_fetch_url(f, field, model_name)
-                  div.drawer-btn data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
-                    i.fa-solid.fa-plus
-                    |  Add
+                div class="#{field.can_create_new_entity.present? ? 'nested-drawer-btn-container' : ''}"
+                  span class=("required-label" if is_required)
+                    = header_label
+                  - if field.can_create_new_entity.present?
+                    - model_name = find_model_name(f, field)
+                    - drawer_fetch_url = build_drawer_fetch_url(f, field, model_name)
+                    div.drawer-btn data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
+                      i.fa-solid.fa-plus
+                      |  Add
 
         tbody class="insert-cocoon-position-#{uniq_no}" data-section='nested-form-body'
           = f.fields_for table_name do |record|
