@@ -2,12 +2,11 @@
 
 class CronJobNotificationService
   def send_cron_job_failure(cron_job:, error_message:, log_url: nil)
-    slack_token = CmPlatformSetting.find_by(slug: 'slack-bot-token')&.value
-    slack_channel = CmPlatformSetting.find_by(slug: 'slack-channel')&.value
+    slack_webhook_url = CmPlatformSetting.find_by(slug: 'slack-webhook-url')&.value
 
-    if slack_token.present? && slack_channel.present?
-      payload = build_failure_payload(cron_job.name, error_message, log_url, slack_channel)
-      send_to_slack(slack_token, payload)
+    if slack_webhook_url.present?
+      payload = build_failure_payload(cron_job.name, error_message, log_url)
+      send_to_slack(slack_webhook_url, payload)
     end
 
     send_email_notification(cron_job.name, error_message, log_url, cron_job.notification_emails)
@@ -17,9 +16,8 @@ class CronJobNotificationService
 
   private
 
-  def build_failure_payload(cron_job_name, error_message, log_url, channel)
+  def build_failure_payload(cron_job_name, error_message, log_url)
     {
-      channel:,
       blocks: [
         {
           type: 'header',
@@ -91,14 +89,13 @@ class CronJobNotificationService
     end
   end
 
-  def send_to_slack(bot_token, payload)
-    uri = URI.parse('https://slack.com/api/chat.postMessage')
+  def send_to_slack(webhook_url, payload)
+    uri = URI.parse(webhook_url)
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
 
     request = Net::HTTP::Post.new(uri.request_uri)
     request['Content-Type'] = 'application/json'
-    request['Authorization'] = "Bearer #{bot_token}"
     request.body = payload.to_json
 
     response = http.request(request)

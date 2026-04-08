@@ -43,10 +43,8 @@ class CmPlatformSetting < ApplicationRecord
         value: 'background_image', category_id: login_page_category&.id },
       { name: 'Login Image', description: 'The background or side image for login pages.',
         category_id: login_page_category&.id },
-      { name: 'Slack Channel', description: 'The Slack channel for sending cron job failure notifications (e.g., #cron-jobs).',
+      { name: 'Slack Webhook URL', description: 'The Slack webhook URL for sending cron job failure notifications.',
         category_id: notification_category&.id },
-      { name: 'Slack Bot Token', description: 'The Slack bot token for sending cron job failure notifications',
-        category_id: notification_category&.id }
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
     end
