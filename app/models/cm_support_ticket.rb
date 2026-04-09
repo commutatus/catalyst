@@ -42,6 +42,16 @@ class CmSupportTicket < ApplicationRecord
     joins(:assignees).where(users: { id: assignee_ids })
   }
 
+  scope :search_query, lambda { |query|
+    return all if query.blank?
+ 
+    joins(:created_by).where(
+      "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
+      "OR users.first_name ILIKE :q OR users.last_name ILIKE :q OR users.email ILIKE :q",
+      q: "%#{query}%"
+    )
+  }
+
   def cm_admin_installation
     return nil unless CmAdmin.bridge_platform?
 
