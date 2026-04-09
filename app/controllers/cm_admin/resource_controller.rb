@@ -739,7 +739,6 @@ module CmAdmin
       CmCurrent.ip_address = request.remote_ip
       CmCurrent.request_id = request.request_id
       CmCurrent.referrer = request.referer
-      CmCurrent.request = request
     end
 
     def set_current_user_permission
