@@ -27,7 +27,7 @@
                     - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                     - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
                     - path += "&cm_bc[associated]=#{@action.child_records.to_s.singularize}" if is_self_associated
-                    a href=path = show_field_value(ar_object, column)
+                    a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)
                     - if column.field_type == :drawer
