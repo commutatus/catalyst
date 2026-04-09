@@ -29,14 +29,6 @@ ActiveSupport.on_load(:active_record) do
         defined?(Rake) && Rake.methods.include?(:application) &&
           Rake.application&.top_level_tasks&.any? { |task| task.include?('assets:') }
       end
-
-      def cm_display_name
-        return first_name if respond_to?(:first_name)
-        return full_name if respond_to?(:full_name)
-        return name if respond_to?(:name)
-
-        "N/A"
-      end
     end
   end
 end

@@ -26,8 +26,8 @@ module CmAdmin
 
         cm_index do
           page_title 'Support Tickets'
-
-          filter %i[id name], :search, placeholder: 'Search'
+          valid_user_columns = User.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
+          filter %i[id name, created_by: valid_user_columns], :search, placeholder: 'Search'
           filter :assignee_filter, :multi_select, display_name: 'Assignees', helper_method: :employee_list_for_select,
                                                   filter_with: :assignee_filter, active_by_default: true, display_if: lambda { |obj|
                                                                                                             ::CmAdmin.bridge_platform?
@@ -36,8 +36,6 @@ module CmAdmin
                                                  filter_with: :project_filter, active_by_default: true, display_if: lambda { |obj|
                                                                                                             ::CmAdmin.bridge_platform?
           }
-          filter :created_by_id, :single_select, placeholder: 'Created by',
-                                                 helper_method: :all_users, display_if: ->(obj) { ::CmAdmin.bridge_platform? == false }
           filter :updated_at, :date, placeholder: 'Updated at'
 
           sort_column :created_at
