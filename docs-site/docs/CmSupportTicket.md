@@ -7,6 +7,21 @@ CmSupportTicket is a feature that allows users to create and manage support tick
 
 ## Usage
 
+As mentioned above, this feature two applications running in parallel.
+App1 - Eg DRE - Running on port 3000
+App2 - Eg Bridge - Running on port 3001
+
+Bridge development setup:
+- Create a project for DRE in the bridge application, where tasks can be created.
+- Create a CmAdmin installation and associate the project.
+- Once created, copy the project key and add it to the DRE credentials file. It will look like this:
+  
+  ```yaml
+  bridge:
+    project_key: PROJECT_KEY
+    host_url: http://localhost:3001
+  ```
+
 ### Adding migration
 
 Run the following command to add necessary tables and columns
@@ -38,10 +53,23 @@ end
 
 ### Credentials
 
-Make sure the project_key is added to the credentials file. Example format:
+For development set the project key in credentials file along with host_url
 
 ```yaml
 bridge:
   project_key: your_project_key_here
+  host_url: BRIDGE_APP_URL
 ```
+
+For staging and production, set only the host_url in the credentials file. Project key will already be present on the environment variable named `BUNDLE_CM___GEMS__COMMUTATUS__COM` in hatchbox/other services needed for the bridge integration.
+
+```yaml
+bridge:
+  host_url: BRIDGE_APP_URL
+```
+
+
+Note:
+While running sidekiq, Run sidekiq on one application only, not on both. If we run in parallel, Jobs can run on other application and cause confusion. We need to fix this.
+
 
