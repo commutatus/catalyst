@@ -118,7 +118,7 @@ class CmSupportTicket < ApplicationRecord
   def set_defaults
     return if CmAdmin.bridge_platform?
 
-    parsed_ua = ::UserAgent.parse(CmCurrent.request.user_agent)
+    parsed_ua = ::UserAgent.parse(CmCurrent.user_agent)
     self.browser_name ||= parsed_ua.browser
     self.browser_version ||= parsed_ua.version.to_s
     self.created_by_id ||= Current.user&.id
