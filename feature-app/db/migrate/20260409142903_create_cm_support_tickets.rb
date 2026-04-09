@@ -3,7 +3,7 @@ class CreateCmSupportTickets < ActiveRecord::Migration[8.1]
     create_table :cm_support_tickets do |t|
       t.string :name
       t.text :description
-      t.integer :created_by_id
+      t.references :created_by, foreign_key: { to_table: :users }
       t.string :created_by_name
       t.string :created_by_email
       t.string :cm_admin_version
@@ -15,7 +15,7 @@ class CreateCmSupportTickets < ActiveRecord::Migration[8.1]
       t.integer :platform_status, default: 0
       t.integer :bridge_status, default: 0
       t.integer :priority, default: 0
-      t.integer :updated_by_id
+      t.references :updated_by, foreign_key: { to_table: :users }
       t.string :updated_by_name
 
       t.timestamps
