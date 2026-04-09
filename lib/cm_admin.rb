@@ -158,7 +158,8 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        Rails.application.credentials.dig(:bridge, :project_key)
+        #TODO figure out a way to define this at once, for both bundle and CM Support
+        Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
       end
