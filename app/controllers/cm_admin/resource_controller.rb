@@ -946,7 +946,7 @@ module CmAdmin
     end
 
     def respond_with_child_records(format)
-      if request.xhr?
+      if turbo_frame_request? || request.xhr?
         format.html { render partial: '/cm_admin/main/associated_table' }
       else
         format.html { render @action.layout }
