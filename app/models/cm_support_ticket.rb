@@ -45,9 +45,10 @@ class CmSupportTicket < ApplicationRecord
   scope :search_query, lambda { |query|
     return all if query.blank?
  
+    user_columns = User.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
     joins(:created_by).where(
       "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
-      "OR users.first_name ILIKE :q OR users.last_name ILIKE :q OR users.email ILIKE :q",
+      "#{user_columns.map { |col| "OR users.#{col} ILIKE :q" }.join(' ')}",
       q: "%#{query}%"
     )
   }
