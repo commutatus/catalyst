@@ -1,5 +1,5 @@
 Dry::Validation.register_macro(:validate_project_key) do
-  if defined?(CmAdminInstallation)
+  if CmAdmin.bridge_platform?
     project = CmAdminInstallation.find_by(project_key: result[:project_key])
     key.failure('invalid project key') unless project.present?
   else

@@ -28,10 +28,6 @@ module CmAdmin
           page_title 'Support Tickets'
 
           filter %i[id name], :search, placeholder: 'Search'
-          filter :platform_status, :single_select, placeholder: 'Status',
-                                                   collection: [['Submitted', 'submitted'], ['In Progress', 'in_progress'], ['Waiting for Response', 'waiting_for_your_response'], ['Resolved', 'resolved'], ['Closed', 'closed']]
-          filter :priority, :single_select, placeholder: 'Priority',
-                                            collection: [%w[Low low], %w[Medium medium], %w[High high], %w[Critical critical]]
           filter :assignee_filter, :multi_select, display_name: 'Assignees', helper_method: :employee_list_for_select,
                                                   filter_with: :assignee_filter, active_by_default: true, display_if: lambda { |obj|
                                                                                                             ::CmAdmin.bridge_platform?

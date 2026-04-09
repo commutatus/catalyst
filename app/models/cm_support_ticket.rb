@@ -43,7 +43,7 @@ class CmSupportTicket < ApplicationRecord
   }
 
   def cm_admin_installation
-    return nil unless defined?(CmAdminInstallation)
+    return nil unless CmAdmin.bridge_platform?
 
     CmAdminInstallation.find_by(id: cm_admin_installation_id)
   end

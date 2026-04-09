@@ -10,6 +10,8 @@ module CmApi
       render json: { data: nil, errors: }, status: status
     end
 
+    protected
+
     def format_contract_errors(errors_hash)
       lines = []
       errors_hash.each do |key, value|

@@ -160,7 +160,7 @@ module CmAdmin
       if Rails.env.development?
         Rails.application.credentials.dig(:bridge, :project_key)
       else
-        ENV.fetch('BRIDGE_PROJECT_KEY', nil)
+        ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
       end
     end
   end
