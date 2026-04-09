@@ -86,7 +86,8 @@
   }
   &__logo {
     img {
-      height: 50px;
+      width: 100%;
+      height: 32px;
       object-fit: contain;
       &:first-child {
         display: block;
