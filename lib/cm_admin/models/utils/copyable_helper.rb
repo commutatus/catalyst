@@ -9,7 +9,7 @@ module CmAdmin
         end
 
         def content_to_copy?(value)
-          value.present? && !value.to_s.strip.empty?
+          value.present? && value.to_s.strip.present?
         end
       end
     end
