@@ -263,18 +263,30 @@ function handleDrawerFormSubmission(drawerForm) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
-        const fromFieldId = $("[data-behavior='cm-drawer'").attr(
-          "data-from-field-id"
-        );
+        const drawerEl = $("[data-behavior='cm-drawer']");
+        const fromFieldId = drawerEl.attr("data-from-field-id");
+        const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
           response?.message || "Form was successfully submitted"
         );
         if (fromFieldId) {
-          const fromField = $(`#${fromFieldId}`);
-          fromField.append(
-            `<option value="${response?.data?.id}">${response?.data?.name}</option>`
-          );
-          fromField.val(response?.data?.id).change();
+          let fromFields = $(`#${fromFieldId}`);
+          if (!fromFields.length && fromFieldName) {
+            fromFields = $(`select[id$="_${fromFieldName}"]`);
+          }
+          fromFields.each(function () {
+            const el = this;
+            if (el.tomselect) {
+              const ts = el.tomselect;
+              const valueField = ts.settings.valueField;
+              const labelField = ts.settings.labelField;
+              ts.addOption({
+                [valueField]: response?.data?.id,
+                [labelField]: response?.data?.name
+              });
+              ts.refreshOptions(false);
+            }
+          });
         }
       },
       error: function (error) {

@@ -43,6 +43,13 @@ export default class extends Controller {
         "X-CSRF-Token": csrfToken
       };
 
+      form.querySelectorAll('[data-converted-time="true"]').forEach((el) => {
+        const utcValue = el.getAttribute("data-utc-value");
+        if (utcValue) {
+          el.value = utcValue;
+        }
+      });
+
       let body;
       if (isMultipart) {
         body = new FormData(form);

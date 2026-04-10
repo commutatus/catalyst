@@ -31,7 +31,7 @@
                     - body_columns << column
 
               - if image_column
-                = show_field_value(ar_object, image_column, for_card: true)
+                = show_field_value(ar_object, image_column, for_card_index: true)
               .card-body.kanban-card
                 - body_columns.each_with_index do |column, index|
                   - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
