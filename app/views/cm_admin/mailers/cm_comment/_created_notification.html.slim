@@ -17,11 +17,12 @@ table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600"
     td style="width:70%; padding:8px; border-bottom:1px solid #000;"
       = comment.commentable.name
 
-  tr
-    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
-      | Project
-    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
-      = comment.commentable.cm_admin_installation.installation_name
+  - if CmAdmin.bridge_platform?
+    tr
+      td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+        | Project
+      td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+        = comment.commentable.cm_admin_installation.installation_name
   tr
     td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
       | Priority

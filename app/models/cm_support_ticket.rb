@@ -110,7 +110,7 @@ class CmSupportTicket < ApplicationRecord
     key = CmAdmin.bridge_project_key
     errors.add(:base, 'Project key is missing from credentials') if key.blank?
 
-    host_url = Rails.application.credentials.dig(:bridge, :host_url)
+    host_url = Rails.application.credentials.dig(:cm_admin, :bridge_app_url)
     errors.add(:base, 'Bridge Host URL is missing from credentials') if host_url.blank?
 
     return if key.blank? || host_url.blank?
@@ -120,7 +120,7 @@ class CmSupportTicket < ApplicationRecord
 
   def validate_project_key
     response_json = CmSupportTicket.make_request(
-      "#{Rails.application.credentials.dig(:bridge, :host_url)}/cm_admin_installations/validate_project_key", 'GET',
+      "#{Rails.application.credentials.dig(:cm_admin, :bridge_app_url)}/cm_admin_installations/validate_project_key", 'GET',
       { project_key: CmAdmin.bridge_project_key }
     )
     errors.add(:base, 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.') if response_json.blank? || response_json['valid'] != true

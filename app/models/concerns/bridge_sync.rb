@@ -66,6 +66,8 @@ module BridgeSync
     raise "Sync failed: empty response for #{request_payload}" if response_json.blank?
     raise "Sync failed for ticket #{response_json['errors']}" if response_json['errors'].present?
 
+    return unless self.class.name == 'CmSupportTicket'
+
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
     raise "Sync failed for missing ticket #{request_payload}" if bridge_ticket_id.blank?
 
@@ -91,7 +93,7 @@ module BridgeSync
     if installation
       installation&.project_url.to_s
     else
-      Rails.application.credentials.dig(:bridge, :host_url)
+      Rails.application.credentials.dig(:cm_admin, :bridge_app_url)
     end
   end
 end

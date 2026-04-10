@@ -50,20 +50,26 @@ class CmComment < ApplicationRecord
 
   def send_comment_created_notification
     return unless commentable.instance_of?(CmSupportTicket)
-    return if skip_bridge_sync == true
+    return unless CmAdmin.bridge_platform?
 
-    subject = "💬 New Comment on Support Ticket [##{commentable.id}]"
-    user_emails = [commentable.created_by_email]
-    user_emails << commentable.assignees.pluck(:email)
-    user_emails = user_emails.flatten.compact.uniq - [Current.user.email]
-
-    CmAdmin.send_email(
-      to: user_emails,
+    subject        = "💬 New Comment on Support Ticket [##{commentable.platform_ticket_id}]"
+    bridge_app_url = Rails.application.routes.default_url_options[:host]
+    bridge_link    = "#{bridge_app_url}/cm_admin/cm_support_tickets/#{commentable.id}"
+    email_base     = {
       subject: subject,
       partial_file_path: 'cm_admin/mailers/cm_comment/created_notification',
       partial_locals: { comment: self },
-      button_text: 'View Comments',
-      button_link: commentable.cm_link
-    )
+      button_text: 'View Comments'
+    }
+
+    if skip_bridge_sync
+      CmAdmin.send_email(**email_base, to: commentable.assignees.pluck(:email).uniq, button_link: bridge_link)
+    else
+      platform_link = "#{commentable.cm_admin_installation.project_url}/cm_admin/cm_support_tickets/#{commentable.platform_ticket_id}"
+      CmAdmin.send_email(**email_base, to: [commentable.created_by_email], button_link: platform_link)
+
+      other_assignees = commentable.assignees.pluck(:email).uniq - [Current.user.email]
+      CmAdmin.send_email(**email_base, to: other_assignees, button_link: bridge_link) if other_assignees.any?
+    end
   end
 end
