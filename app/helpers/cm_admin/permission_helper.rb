@@ -1,11 +1,10 @@
 module CmAdmin
   module PermissionHelper
-    # Used in mode.rb while creating policies.
+    # Used in model.rb while creating policies.
     def has_access_to?(ar_model, action)
       find_permission_by(ar_model, action).present?
     end
 
-    # Checks if the current user permission has access to the specified model and action
     def find_permission_by(ar_model, action, scope = nil)
       if scope.present?
         search_hash = { ar_model_name: ar_model.name, action_name: action.name }
