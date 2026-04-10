@@ -67,7 +67,7 @@ html
     = render 'layouts/cm_flash_message'
     div data-behaviour="export-modal-container"
     - if @model && has_valid_policy(@ar_object, :export)
-      = export_modal(@model, modal_id: 'exportModalIndex')
+      = export_modal(@model, columns: @selected_columns,modal_id: 'exportModalIndex')
     - if @associated_model && has_valid_policy(@associated_ar_object, :export)
       = export_modal(@model, action_name: :associated, associated_klass: @associated_model, columns: @selected_columns, modal_id: 'exportModalAssociated')
     = render 'layouts/custom_action_modals'
