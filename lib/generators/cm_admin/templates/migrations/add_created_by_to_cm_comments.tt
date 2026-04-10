@@ -1,6 +1,6 @@
 class AddCreatedByToCmComments < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
   def change
     add_column :cm_comments, :created_by_name, :string
-    add_column :cm_comments, :created_by_email, :string
+    add_column :cm_comments, :created_by_email, :citext
   end
 end
