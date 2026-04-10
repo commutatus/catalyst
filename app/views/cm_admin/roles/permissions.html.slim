@@ -31,7 +31,7 @@
                       | All
               - model.available_actions.each do |action|
                 - permission = (all_permissions[model.name] || []).find { |p| p.action_name == action.name }
-                - unless unused_actions.include?(action.name)
+                - if unused_actions.exclude?(action.name) && action.display_on_permission_page?
                   .permission-check
                     .permission-form__checkbox-wrapper
                       input.form-check-input[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]" data-behaviour="permission-check-box"]

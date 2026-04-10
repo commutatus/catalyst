@@ -25,6 +25,8 @@ CmAdmin::Engine.routes.draw do
       end
 
       model.available_actions.sort_by(&:name).each do |act|
+        next if act.action_type.to_s == 'tab_scoped'
+
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
         elsif act.name == 'import'
