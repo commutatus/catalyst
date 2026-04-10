@@ -692,6 +692,7 @@ module CmAdmin
           error_message:,
           action_type: :custom,
           parent: name,
+          display_type: :route,
           &block
         )
 
