@@ -13,6 +13,8 @@ module CmAdmin
     end
 
     def link_to_project(record = nil, _field = nil)
+      return "Link Project with Installation" if record.cm_admin_installation.project.nil?
+
       link_to record.cm_admin_installation.project.name, cm_admin.cm_show_project_path(record.cm_admin_installation.project)
     end
 
