@@ -544,18 +544,19 @@ module CmAdmin
 
       def build_lexxy_prompt_html
         templates = ::CmPlatformSetting.lexxy_templates.select { |t| t[:value].present? }
-        return ''.html_safe if templates.empty?
-
-        items = templates.map { |t| build_lexxy_item(t) }.join
-        %(<lexxy-prompt trigger="/" name="template" insert-editable-text>#{items}</lexxy-prompt>).html_safe
+        template_items = templates.map { |t| build_lexxy_item(t) }.join
+        %(<lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>).html_safe
       rescue StandardError
         ''.html_safe
       end
 
       def build_lexxy_item(template)
-        name = ERB::Util.html_escape(template[:name])
+        label = ERB::Util.html_escape(template[:slug])
         value = template[:value]
-        %(<lexxy-prompt-item search="#{name}"><template type="menu">#{name}</template><template type="editor">#{value}</template></lexxy-prompt-item>)
+        %(<lexxy-prompt-item search="#{label}">
+          <template type="menu">#{label}</template>
+          <template type="editor">#{value}</template>
+        </lexxy-prompt-item>)
       end
     end
   end
