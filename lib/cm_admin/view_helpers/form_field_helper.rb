@@ -198,8 +198,7 @@ module CmAdmin
       def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
-
-        form_obj.rich_text_area cm_field.field_name, options
+        form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt_html }
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
@@ -541,6 +540,22 @@ module CmAdmin
         else
           display_if_proc.call(record)
         end
+      end
+
+      def build_lexxy_prompt_html
+        templates = ::CmPlatformSetting.lexxy_templates.select { |t| t[:value].present? }
+        return ''.html_safe if templates.empty?
+
+        items = templates.map { |t| build_lexxy_item(t) }.join
+        %(<lexxy-prompt trigger="/" name="template" insert-editable-text>#{items}</lexxy-prompt>).html_safe
+      rescue StandardError
+        ''.html_safe
+      end
+
+      def build_lexxy_item(template)
+        name = ERB::Util.html_escape(template[:name])
+        value = template[:value]
+        %(<lexxy-prompt-item search="#{name}"><template type="menu">#{name}</template><template type="editor">#{value}</template></lexxy-prompt-item>)
       end
     end
   end

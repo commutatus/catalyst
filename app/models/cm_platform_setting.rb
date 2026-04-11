@@ -27,6 +27,7 @@ class CmPlatformSetting < ApplicationRecord
   def self.add_cm_default_settings
     email_category = find_or_create_category('Emails')
     login_page_category = find_or_create_category('Login Page')
+    rich_text_category = find_or_create_category('RichText Templates')
     [
       { name: 'Project Name', description: 'The title used to identify your project across the system.',
         value: Rails.application.config.x.project_settings.name },
@@ -41,7 +42,13 @@ class CmPlatformSetting < ApplicationRecord
       { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
         value: 'background_image', category_id: login_page_category&.id },
       { name: 'Login Image', description: 'The background or side image for login pages.',
-        category_id: login_page_category&.id }
+        category_id: login_page_category&.id },
+      { name: 'Lexxy Template 1', description: 'The first Lexxy template.',
+        category_id: rich_text_category&.id },
+      { name: 'Lexxy Template 2', description: 'The second Lexxy template.',
+        category_id: rich_text_category&.id },
+      { name: 'Lexxy Template 3', description: 'The third Lexxy template.',
+        category_id: rich_text_category&.id },
     ].each do |setting|
       CmPlatformSetting.find_or_create_by(setting)
     end
@@ -53,6 +60,20 @@ class CmPlatformSetting < ApplicationRecord
     return nil unless ::Constant.respond_to?(:setting_category)
 
     ::Constant.setting_category.find_or_create_by(name: name)
+  end
+
+  def self.lexxy_templates
+    lexxy_category = find_or_create_category('RichText Templates')
+    return [] unless lexxy_category
+
+    where(category_id: lexxy_category.id).map do |setting|
+      {
+        slug: setting.slug,
+        name: setting.name,
+        value: setting.value,
+        description: setting.description
+      }
+    end
   end
 
   def update_slug

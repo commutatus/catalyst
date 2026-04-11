@@ -44,7 +44,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
   spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
   spec.add_runtime_dependency 'slim', '>= 4.1.0'
-  spec.add_runtime_dependency 'lexxy', '>= 0.1.4.beta'
+  spec.add_runtime_dependency 'lexxy', '~> 0.8.0.beta'
   spec.add_runtime_dependency 'roo', '>= 2.10.0'
   spec.add_runtime_dependency 'importmap-rails'
 end
