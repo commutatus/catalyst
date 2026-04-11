@@ -198,7 +198,7 @@ module CmAdmin
       def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
-        form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt_html }
+        form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
@@ -542,7 +542,7 @@ module CmAdmin
         end
       end
 
-      def build_lexxy_prompt_html
+      def build_lexxy_prompt
         templates = ::CmPlatformSetting.lexxy_templates.select { |t| t[:value].present? }
         template_items = templates.map { |t| build_lexxy_item(t) }.join
         %(<lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>).html_safe
