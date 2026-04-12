@@ -78,6 +78,10 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
+
+      if defined?(::CmPlatformSetting) && ::CmPlatformSetting.table_exists?
+        ::CmPlatformSetting.sync_project_settings_to_config
+      end
     end
   end
 end
