@@ -6,6 +6,8 @@ export default class extends Controller {
 
   connect() {
     this.timer = null;
+    this.activeIndex = -1;
+    this.abortController = null;
   }
 
   onKeydown(event) {
@@ -23,14 +25,17 @@ export default class extends Controller {
 
   open() {
     this.element.style.display = "block";
+    this.activeIndex = -1;
     requestAnimationFrame(() => this.inputTarget.focus());
   }
 
   close() {
     clearTimeout(this.timer);
+    this.abortController?.abort();
     this.element.style.display = "none";
     this.inputTarget.value = "";
     this.resultsTarget.innerHTML = "";
+    this.activeIndex = -1;
     this.showStatus("Start typing to search across all entities...");
   }
 
@@ -39,6 +44,7 @@ export default class extends Controller {
     const searchQuery = this.inputTarget.value.trim();
     if (searchQuery.length < 2) {
       this.resultsTarget.innerHTML = "";
+      this.activeIndex = -1;
       this.showStatus("Start typing to search across all entities...");
       return;
     }
@@ -48,11 +54,15 @@ export default class extends Controller {
   }
 
   async search(searchQuery) {
+    this.abortController?.abort();
+    this.abortController = new AbortController();
+
     try {
       const res = await fetch(
         `${this.urlValue}?q=${encodeURIComponent(searchQuery)}`,
         {
-          headers: { Accept: "text/vnd.turbo-stream.html" }
+          headers: { Accept: "text/vnd.turbo-stream.html" },
+          signal: this.abortController.signal
         }
       );
 
@@ -62,15 +72,11 @@ export default class extends Controller {
 
       const html = await res.text();
       Turbo.renderStreamMessage(html);
-
-      setTimeout(() => {
-        if (this.resultsTarget.textContent.trim() === "") {
-          this.showStatus("No results found");
-        } else {
-          this.hideStatus();
-        }
-      }, 100);
+      this.activeIndex = -1;
+      this.hideStatus();
     } catch (e) {
+      if (e.name === "AbortError") return;
+
       this.showStatus("Search failed");
     }
   }
@@ -84,6 +90,54 @@ export default class extends Controller {
   hideStatus() {
     this.resultsTarget.style.display = "flex";
     this.statusTarget.style.display = "none";
+  }
+
+  onInputKeydown(event) {
+    const items = this.resultItems;
+    if (items.length === 0) return;
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        this.activeIndex = Math.min(this.activeIndex + 1, items.length - 1);
+        this.highlightActiveItem();
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        this.activeIndex = Math.max(this.activeIndex - 1, -1);
+        this.highlightActiveItem();
+        break;
+      case "Enter":
+        event.preventDefault();
+        if (this.activeIndex >= 0 && this.activeIndex < items.length) {
+          const url = items[this.activeIndex].dataset.url;
+          if (url) {
+            this.close();
+            Turbo.visit(url);
+          }
+        }
+        break;
+    }
+  }
+
+  get resultItems() {
+    return this.resultsTarget.querySelectorAll(
+      ".global-search__result-container"
+    );
+  }
+
+  highlightActiveItem() {
+    const items = this.resultItems;
+    items.forEach((item, index) => {
+      item.classList.toggle(
+        "global-search__result-container--active",
+        index === this.activeIndex
+      );
+    });
+
+    if (this.activeIndex >= 0 && items[this.activeIndex]) {
+      items[this.activeIndex].scrollIntoView({ block: "nearest" });
+    }
   }
 
   navigateResult(event) {
