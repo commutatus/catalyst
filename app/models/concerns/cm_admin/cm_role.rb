@@ -4,6 +4,7 @@ module CmAdmin::CmRole
     cm_admin do
       actions only: []
       set_icon 'fa fa-database'
+      set_policy_scopes [{ scope_name: 'user_role_filter', display_name: 'User Role' }]
       cm_index do
         page_title 'Roles & Permissions'
         set_display_name 'Role'
