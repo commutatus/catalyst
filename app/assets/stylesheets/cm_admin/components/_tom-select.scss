@@ -58,7 +58,7 @@
     z-index: 2;
     font-size: $t4-text;
     font-weight: 400;
-    color: $black;
+    color: $floating-label-color;
     line-height: 1;
     pointer-events: none;
     transform: translateY(-50%);
@@ -92,7 +92,7 @@
       top: 8px;
       font-size: 11px;
       transform: translateY(0);
-      color: $input-placeholder-color;
+      color: $floating-label-color;
     }
   }
   .clear-button {

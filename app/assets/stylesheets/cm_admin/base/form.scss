@@ -286,3 +286,9 @@
   font-size: $t4-text;
   font-weight: 600;
 }
+
+.form-floating {
+  label {
+    color: $floating-label-color !important; 
+  }
+}
