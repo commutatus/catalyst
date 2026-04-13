@@ -129,3 +129,30 @@
     text-decoration: underline !important;
   }
 }
+
+/* View Transition Styles */
+html[data-turbo-visit-direction="forward"]::view-transition-old(root) {
+  animation: slide-out 0.25s;
+}
+
+html[data-turbo-visit-direction="forward"]::view-transition-new(root) {
+  animation: slide-in 0.25s;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
