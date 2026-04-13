@@ -79,7 +79,8 @@ module CmAdmin
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
 
-      if defined?(::CmPlatformSetting) && ::CmPlatformSetting.table_exists?
+      if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
+
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
