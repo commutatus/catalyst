@@ -54,7 +54,8 @@ module CmAdmin
             form_field UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
                       input_type: input_type,
                       collection: setting&.dig(:collection)
-          }
+          } do
+          end
         end
       end
     end
