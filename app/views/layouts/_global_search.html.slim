@@ -3,12 +3,12 @@
 
 #globalSearchModal.global-search[data-controller="global-search" data-global-search-url-value="#{cm_admin.global_search_path}" data-action="keydown@window->global-search#onKeydown"]
   .global-search__backdrop[data-action="click->global-search#close"]
-  .global-search__dialog.card.border-0
-    .global-search__header.d-flex.align-items-center.gap-3.border-bottom
-      span.global-search__icon.text-secondary
+  .global-search__dialog
+    .global-search__header
+      span.global-search__icon
         i.fa-solid.fa-magnifying-glass
-      input.global-search__input.form-control.bg-transparent.border-0.shadow-none.p-0[type="text" placeholder="Search #{placeholder}..." autocomplete="off" data-global-search-target="input" data-action="input->global-search#onInput"]
-      span.global-search__shortcut.badge.rounded-pill.bg-light.text-secondary.border ESC
+      input.global-search__input[type="text" placeholder="Search #{placeholder}..." autocomplete="off" data-global-search-target="input" data-action="input->global-search#onInput"]
+      span.global-search__shortcut ESC
     .global-search__body
-      #global_search_results.global-search__results.list-group.list-group-flush[data-global-search-target="results"]
+      #global_search_results.global-search__results[data-global-search-target="results"]
       p.global-search__status[data-global-search-target="status"] Start typing to search across all entities...
