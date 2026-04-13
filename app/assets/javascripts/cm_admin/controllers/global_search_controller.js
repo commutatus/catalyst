@@ -36,22 +36,25 @@ export default class extends Controller {
 
   onInput() {
     clearTimeout(this.timer);
-    const q = this.inputTarget.value.trim();
-    if (q.length < 2) {
+    const searchQuery = this.inputTarget.value.trim();
+    if (searchQuery.length < 2) {
       this.resultsTarget.innerHTML = "";
       this.showStatus("Start typing to search across all entities...");
       return;
     }
 
     this.showStatus("Searching...");
-    this.timer = setTimeout(() => this.search(q), 300);
+    this.timer = setTimeout(() => this.search(searchQuery), 300);
   }
 
-  async search(q) {
+  async search(searchQuery) {
     try {
-      const res = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, {
-        headers: { Accept: "text/vnd.turbo-stream.html" }
-      });
+      const res = await fetch(
+        `${this.urlValue}?q=${encodeURIComponent(searchQuery)}`,
+        {
+          headers: { Accept: "text/vnd.turbo-stream.html" }
+        }
+      );
 
       if (!res.ok) {
         throw new Error("Search failed");

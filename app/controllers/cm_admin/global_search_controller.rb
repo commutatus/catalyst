@@ -11,28 +11,46 @@ module CmAdmin
       query = params[:q].to_s.strip
 
       results = []
-      CmAdmin.config.global_search_models.each do |model|
-        cm_admin_model = CmAdmin::Model.find_by(name: model.name)
-        next unless searchable?(cm_admin_model)
+      results_mutex = Mutex.new
+      threads = []
+      current_user = Current.user
+      current_permissions = CmCurrent.user_permissions
 
-        records = scoped_records(cm_admin_model)
-        filters = CmAdmin::Models::Action.find_by(cm_admin_model, name: 'index').filters
-        records = CmAdmin::Models::Filter.cm_search_filter(query, records, filters)
-        records = records.limit(5)
-        next if records.empty?
+      CmAdmin.config.global_search_models.each_with_index do |model, index|
+        threads << Thread.new do
+          Current.user = current_user
+          CmCurrent.user_permissions = current_permissions
 
-        results << {
-          model_name: cm_admin_model.formatted_name.pluralize,
-          records: records.map do |record| 
-            {
-              title: format_record_title(record, cm_admin_model),
-              subtitle_fields: format_subtitle_fields(record, cm_admin_model),
-              url: record_path(cm_admin_model, record), 
-              icon: cm_admin_model.icon_name
+          ActiveRecord::Base.connection_pool.with_connection do
+            cm_admin_model = CmAdmin::Model.find_by(name: model.name)
+            next unless searchable?(cm_admin_model)
+
+            records = scoped_records(cm_admin_model)
+            filters = CmAdmin::Models::Action.find_by(cm_admin_model, name: 'index').filters
+            records = CmAdmin::Models::Filter.cm_search_filter(query, records, filters)
+            records = records.limit(5)
+            next if records.empty?
+
+            result = {
+              model_name: cm_admin_model.formatted_name.pluralize,
+              records: records.map do |record|
+                {
+                  title: format_record_title(record, cm_admin_model),
+                  subtitle_fields: format_subtitle_fields(record, cm_admin_model),
+                  url: record_path(cm_admin_model, record),
+                  icon: cm_admin_model.icon_name
+                }
+              end,
+              order_index: index
             }
+
+            results_mutex.synchronize { results << result }
           end
-        }
+        end
       end
+
+      threads.each(&:join)
+      results.sort_by! { |result| result[:order_index] }
 
       render turbo_stream: turbo_stream.update(
         'global_search_results',
