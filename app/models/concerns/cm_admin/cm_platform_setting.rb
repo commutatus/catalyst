@@ -45,17 +45,15 @@ module CmAdmin
         end
 
         cm_edit page_title: 'Edit Setting', page_description: 'Enter all details to edit Setting' do
-          cm_section 'Setting Details', dynamic_fields: ->(record, _) {
+          cm_section 'Setting Details', dynamic_fields: lambda { |record, _|
             setting = ::CmPlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
             input_type = setting&.dig(:input_type) || :text
-            UPLOAD_FILE_TYPES = %i[single_file_upload multi_file_upload]
-            
+
             form_field :description, input_type: :text
-            form_field UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
-                      input_type: input_type,
-                      collection: setting&.dig(:collection)
-          } do
-          end
+            form_field ::CmPlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
+                       input_type: input_type,
+                       collection: setting&.dig(:collection)
+          }
         end
       end
     end
