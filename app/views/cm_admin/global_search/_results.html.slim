@@ -1,3 +1,5 @@
+- if results.blank?
+  p.global-search__status No results found
 - results.each do |group|
   - group[:records].each do |record|
     .global-search__result-container role="button" data-action="click->global-search#navigateResult" data-url=record[:url]

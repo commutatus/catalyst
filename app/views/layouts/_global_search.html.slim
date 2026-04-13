@@ -7,7 +7,7 @@
     .global-search__header
       span.global-search__icon
         i.fa-solid.fa-magnifying-glass
-      input.global-search__input[type="text" placeholder="Search #{placeholder}..." autocomplete="off" data-global-search-target="input" data-action="input->global-search#onInput"]
+      input.global-search__input[type="text" placeholder="Search #{placeholder}..." autocomplete="off" data-global-search-target="input" data-action="input->global-search#onInput keydown->global-search#onInputKeydown"]
       span.global-search__shortcut ESC
     .global-search__body
       #global_search_results.global-search__results[data-global-search-target="results"]

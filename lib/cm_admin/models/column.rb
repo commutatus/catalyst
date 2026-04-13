@@ -82,9 +82,9 @@ module CmAdmin
 
       def set_field_identifier
         return field_identifier if field_identifier.present?
-        
+
         if field_type == :association
-          "#{association_name}_#{field_name}".to_sym
+          :"#{association_name}_#{field_name}"
         else
           field_name
         end
