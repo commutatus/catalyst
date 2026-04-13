@@ -76,7 +76,7 @@
                   - if field.can_create_new_entity.present?
                     - model_name = find_model_name(f, field)
                     - drawer_fetch_url = build_drawer_fetch_url(f, field, model_name)
-                    div.drawer-btn data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
+                    div.drawer-btn.p-0 data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
                       i.fa-solid.fa-plus
                       |  Add
 
