@@ -10,7 +10,7 @@ module CmAdmin
         template "migrations/migrate_cm_support_tickets.tt", "db/migrate/#{timestamp}_create_cm_support_tickets.rb"
         sleep(1)
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        template "migrations/migrate_cm_support_ticket_users.tt", "db/migrate/#{timestamp}_create_cm_support_ticket_users.rb"
+        template "migrations/migrate_cm_support_ticket_employees.tt", "db/migrate/#{timestamp}_create_cm_support_ticket_employees.rb"
         sleep(1)
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         template "migrations/add_created_by_to_cm_comments.tt", "db/migrate/#{timestamp}_add_created_by_to_cm_comments.rb"

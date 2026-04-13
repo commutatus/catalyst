@@ -24,8 +24,8 @@ class CmSupportTicket < ApplicationRecord
 
   has_many_attached :attachments
   has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
-  has_many :cm_support_ticket_users, dependent: :destroy
-  has_many :assignees, through: :cm_support_ticket_users, source: :user
+  has_many :cm_support_ticket_employees, dependent: :destroy
+  has_many :assignees, through: :cm_support_ticket_employees, source: :employee
   has_many :tasks, dependent: :destroy
 
   validates :name, presence: true
@@ -35,11 +35,11 @@ class CmSupportTicket < ApplicationRecord
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
-  scope :assigned_to_user, -> { where(assignees: { user_id: Current.user&.id }) }
+  scope :assigned_to_employee, -> { where(assignees: { employee_id: Current.user&.id }) }
   scope :assignee_filter, lambda { |assignee_ids|
     return all if assignee_ids.blank?
 
-    joins(:assignees).where(users: { id: assignee_ids })
+    joins(:assignees).where(employees: { id: assignee_ids })
   }
 
   scope :search_query, lambda { |query|

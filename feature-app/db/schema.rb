@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_09_142905) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_133256) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -68,7 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_142905) do
     t.bigint "commenter_id"
     t.string "commenter_type"
     t.datetime "created_at", null: false
-    t.string "created_by_email"
+    t.citext "created_by_email"
     t.string "created_by_name"
     t.datetime "updated_at", null: false
     t.index ["commentable_type", "commentable_id"], name: "index_cm_comments_on_commentable"
@@ -147,13 +147,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_142905) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "cm_support_ticket_users", force: :cascade do |t|
+  create_table "cm_support_ticket_employees", force: :cascade do |t|
     t.bigint "cm_support_ticket_id", null: false
     t.datetime "created_at", null: false
+    t.integer "employee_id", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["cm_support_ticket_id"], name: "index_cm_support_ticket_users_on_cm_support_ticket_id"
-    t.index ["user_id"], name: "index_cm_support_ticket_users_on_user_id"
+    t.index ["cm_support_ticket_id"], name: "index_cm_support_ticket_employees_on_cm_support_ticket_id"
   end
 
   create_table "cm_support_tickets", force: :cascade do |t|
@@ -164,7 +163,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_142905) do
     t.string "cm_admin_version"
     t.integer "cm_bridge_ticket_id"
     t.datetime "created_at", null: false
-    t.string "created_by_email"
+    t.citext "created_by_email"
     t.bigint "created_by_id"
     t.string "created_by_name"
     t.text "description"
@@ -319,8 +318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_142905) do
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
-  add_foreign_key "cm_support_ticket_users", "cm_support_tickets"
-  add_foreign_key "cm_support_ticket_users", "users"
+  add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
   add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
   add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"
   add_foreign_key "constant_maps", "constants"

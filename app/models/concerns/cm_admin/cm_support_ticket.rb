@@ -21,7 +21,7 @@ module CmAdmin
 
         set_policy_scopes [
           { scope_name: 'by_current_user', display_name: 'User Only' },
-          { scope_name: 'assigned_to_user', display_name: 'Assignee Only' }
+          { scope_name: 'assigned_to_employee', display_name: 'Assignee Only' }
         ]
 
         cm_index do

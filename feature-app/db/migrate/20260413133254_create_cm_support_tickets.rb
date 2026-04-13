@@ -5,7 +5,7 @@ class CreateCmSupportTickets < ActiveRecord::Migration[8.1]
       t.text :description
       t.references :created_by, foreign_key: { to_table: :users }
       t.string :created_by_name
-      t.string :created_by_email
+      t.citext :created_by_email
       t.string :cm_admin_version
       t.string :browser_name
       t.string :browser_version
