@@ -70,6 +70,7 @@ module CmAdmin
             concat hidden_field_tag 'table_source_method', table_source_method if table_source_method.present?
             concat hidden_field_tag 'filters', '', data: { behaviour: 'export-filters-input' }
             concat hidden_field_tag 'url', '', data: { behaviour: 'export-url-input' }
+            concat hidden_field_tag 'selected_ids', '', data: { behaviour: 'export-selected-ids-input' }
 
             concat checkbox_row(klass, action_name, columns)
           end)
