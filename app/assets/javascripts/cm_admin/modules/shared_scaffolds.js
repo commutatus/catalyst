@@ -540,6 +540,23 @@ const intlTelInputInitialization = () => {
       iti.setNumber(originalValue);
     }
 
+    const phoneFloatingWrapper = input.closest(".nested-phone-floating");
+    if (phoneFloatingWrapper) {
+      const togglePhoneLabel = () => {
+        if (input.value.trim().length > 0) {
+          phoneFloatingWrapper.classList.add("active");
+        } else {
+          phoneFloatingWrapper.classList.remove("active");
+        }
+      };
+      togglePhoneLabel();
+      input.addEventListener("focus", () =>
+        phoneFloatingWrapper.classList.add("active"),
+      );
+      input.addEventListener("blur", togglePhoneLabel);
+      input.addEventListener("input", togglePhoneLabel);
+    }
+    
     const updateMaxLength = () => {
       input.setAttribute("maxlength", 15);
     };
