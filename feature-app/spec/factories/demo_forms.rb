@@ -9,6 +9,9 @@ FactoryBot.define do
     birth_date { Faker::Date.birthday(min_age: 18, max_age: 100) }
     last_login_at { Faker::Time.between(from: 2.days.ago, to: Time.now) }
     form_url { Faker::Internet.url }
+    email { Faker::Internet.email }
+    phone { Faker::PhoneNumber.phone_number }
+    theme_color { Faker::Color.hex_color }
     preference { Faker::Lorem.word }
     association :user
     currency_id { Constant.currency.all.sample&.id }
