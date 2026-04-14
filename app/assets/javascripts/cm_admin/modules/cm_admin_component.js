@@ -5,6 +5,7 @@ window.cmSelect = function (element, options = {}) {
     onSuccess,
     onError,
     reinitializeSelect = true,
+    disableLocalSearch = false
   } = options;
 
   const el =
@@ -46,7 +47,12 @@ window.cmSelect = function (element, options = {}) {
     this._cmDropdownSyncHandler = (e) => {
       if (!this.isOpen) return;
 
-      if (e && this.dropdown && this.dropdown.contains(e.target)) {
+      if (
+        e &&
+        this.dropdown &&
+        this.dropdown.parentNode &&
+        this.dropdown.contains(e.target)
+      ) {
         return;
       }
 
@@ -118,6 +124,14 @@ window.cmSelect = function (element, options = {}) {
           callback();
         });
     };
+
+    if (disableLocalSearch) {
+      settings.score = function () {
+        return function () {
+          return 1;
+        };
+      };
+    }
   }
 
   const floatingWrapper = el.closest(".nested-tom-floating");
