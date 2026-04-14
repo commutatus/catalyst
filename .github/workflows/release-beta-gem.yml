@@ -16,6 +16,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check if running on beta branch
+        run: |
+          if [[ "${GITHUB_REF}" != "refs/heads/beta" ]]; then
+            echo "❌ This workflow must run on beta branch"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
