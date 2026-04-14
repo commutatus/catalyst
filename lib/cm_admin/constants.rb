@@ -42,6 +42,10 @@ module CmAdmin
     mentions: {
       verb: :get,
       path: 'mentions'
+    },
+    templates: {
+      verb: :get,
+      path: 'templates'
     }
   }.freeze
   REJECTABLE_FIELDS = %w[id created_at updated_at].freeze

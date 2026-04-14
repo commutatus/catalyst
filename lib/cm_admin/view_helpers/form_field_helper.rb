@@ -543,7 +543,8 @@ module CmAdmin
       end
 
       def build_lexxy_prompt
-        templates = ::CmPlatformSetting.lexxy_templates.select { |t| t[:value].present? }
+        policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyTemplateScope"
+        templates = policy_scope_name.constantize.new(Current.user, ::CmPrompt).resolve
         template_items = templates.map { |t| build_lexxy_item(t) }.join
         %(<lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>).html_safe
       rescue StandardError
@@ -551,9 +552,9 @@ module CmAdmin
       end
 
       def build_lexxy_item(template)
-        label = ERB::Util.html_escape(template[:slug])
-        value = template[:value]
-        %(<lexxy-prompt-item search="#{label}">
+        label = ERB::Util.html_escape(template.slug)
+        value = template.prompt
+        %(<lexxy-prompt-item search="#{label}" data-template-id="#{template.id}" data-template-slug="#{template.slug}">
           <template type="menu">#{label}</template>
           <template type="editor">#{value}</template>
         </lexxy-prompt-item>)
