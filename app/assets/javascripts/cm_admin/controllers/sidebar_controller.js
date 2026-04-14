@@ -15,7 +15,7 @@ export default class extends Controller {
     this.handleDocumentClick = this.handleDocumentClick.bind(this);
     document.addEventListener("click", this.handleDocumentClick);
     this.attachCollapseListeners();
-    setTimeout(() => this.saveCurrentExpandedState(), 100);
+    this.saveCurrentExpandedState();
   }
 
   disconnect() {

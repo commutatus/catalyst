@@ -236,13 +236,10 @@ module CmAdmin
         current_query = request.query_parameters.except('page')
         current_url = current_query.present? ? "#{request.path}?#{current_query.to_query}" : request.path
 
-        # Exact URL match (handles filtered index pages)
         return true if item_url == current_url
 
-        # If item has query params, only match exact URL
         return false if item[:query].present?
 
-        # No query params: match exact path or detail pages
         return true if item_base_path == request.path
 
         return true if request.path.start_with?("#{item_base_path}/")
@@ -252,8 +249,13 @@ module CmAdmin
       def current_path_belongs_to_item?(item)
         return false unless item[:path].present? && item[:path].start_with?('cm_')
 
-        item_base_path = cm_admin.send(item[:path].to_sym)
-        request.path.start_with?(item_base_path)
+        begin
+          item_base_path = cm_admin.send(item[:path].to_sym)
+          request.path.start_with?(item_base_path)
+        rescue StandardError => e
+          Rails.logger.warn("Navigation helper error for #{item[:path]}: #{e.message}")
+          false
+        end
       end
 
       def translate_name(name)
