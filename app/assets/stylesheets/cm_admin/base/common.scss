@@ -276,3 +276,55 @@ lexxy-editor,
     transition: all 0.1s ease-in-out;
   }
 }
+
+
+//Floating label style for intelInput
+.nested-phone-floating {
+  position: relative;
+  // Hide the placeholder in idle state — label acts as placeholder
+  .iti input::placeholder {
+    color: transparent;
+  }
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 46px;
+    z-index: 2;
+    font-size: $t4-text;
+    font-weight: 400;
+    color: $floating-label-color;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition:
+      top 0.15s ease,
+      font-size 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+    background: $white;
+    padding: 0 4px;
+  }
+
+  .iti {
+    width: 100%;
+
+    input {
+      min-height: 56px;
+      padding-top: 22px;
+      padding-bottom: 6px;
+      width: 100%;
+    }
+  }
+
+  &.active {
+    .iti input::placeholder {
+      color: $floating-label-color;
+    }
+
+    .nested-phone-floating__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+  }
+}
