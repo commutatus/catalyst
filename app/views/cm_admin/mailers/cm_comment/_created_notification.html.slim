@@ -1,0 +1,41 @@
+h3 New Comment on Support Ticket [#{comment.commentable.id}]
+p 
+  | A new comment has been added to the support ticket 
+  strong = "[#{comment.commentable.id}]. "
+  | Please review the details below.
+
+table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="border-collapse: collapse; border: 1px solid #000; max-width:100%; margin-bottom: 16px;"
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Ticket ID
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = comment.commentable.id
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Title
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = comment.commentable.name
+
+  - if CmAdmin.bridge_platform?
+    tr
+      td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+        | Project
+      td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+        = comment.commentable.cm_admin_installation.installation_name
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Priority
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = comment.commentable.priority.titleize
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; border-bottom:1px solid #000; font-weight:700;"
+      | Comment
+    td style="width:70%; padding:8px; border-bottom:1px solid #000;"
+      = comment.content.body.to_s.html_safe
+
+  tr
+    td style="width:30%; padding:8px; background:#f2f2f2; border-right:1px solid #000; font-weight:700;"
+      | Commented By
+    td style="width:70%; padding:8px;"
+      = comment.created_by_name

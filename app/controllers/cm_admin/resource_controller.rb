@@ -9,6 +9,7 @@ module CmAdmin
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
+    before_action :set_current_request_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -733,6 +734,14 @@ module CmAdmin
     end
 
     private
+
+    def set_current_request_context
+      CmCurrent.user_agent = request.user_agent
+      CmCurrent.ip_address = request.remote_ip
+      CmCurrent.request_id = request.request_id
+      CmCurrent.referrer = request.referer
+      CmCurrent.request_params = request.params
+    end
 
     def set_current_user_permission
       cm_role = Current.user.cm_role
