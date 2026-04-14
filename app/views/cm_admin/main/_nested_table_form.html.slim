@@ -57,7 +57,7 @@
             - if nested_table_field.is_clonable.call(f.object)
               - colspan_count +=1
             - if colspan_count > 0
-                th data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
+                th data-behaviour='action-icons' data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
             - if nested_table_field.show_serial_numbers.call(f.object)
               th data-behaviour="action-icons" Sl No.
             - nested_table_field.fields.each_with_index do |field, index|
