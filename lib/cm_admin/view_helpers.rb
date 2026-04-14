@@ -101,6 +101,7 @@ module CmAdmin
             concat create_custom_checkbox(field_name, label)
           end
         else
+          concat create_custom_checkbox('_record_url', 'URL')
           klass.available_fields[action_name].select(&:exportable).each do |column|
             concat create_checkbox(column)
           end

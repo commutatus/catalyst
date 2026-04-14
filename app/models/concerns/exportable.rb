@@ -43,22 +43,31 @@ module Exportable
 
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
-    return available_columns&.filter { |col| columns.include?(col.field_name.to_s) } unless table_source_method.present?
 
-    target_table = available_columns.flat_map do |col|
-      next unless col.is_a?(CmAdmin::Models::Row)
+    url_column = if columns&.include?('_record_url')
+                   CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string)
+                 end
 
-      col.sections.flat_map do |section|
-        section.widgets.select do |widget|
-          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-        end
-      end
-    end.first
+    selected = if table_source_method.present?
+                 target_table = available_columns.flat_map do |col|
+                   next unless col.is_a?(CmAdmin::Models::Row)
 
-    return [] unless target_table
+                   col.sections.flat_map do |section|
+                     section.widgets.select do |widget|
+                       widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+                     end
+                   end
+                 end.first
 
-    table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-    columns.map { |column_name| table_columns[column_name] }.compact
+                 return [] unless target_table
+
+                 table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
+                 columns.map { |column_name| table_columns[column_name] }.compact
+               else
+                 available_columns&.filter { |col| columns.include?(col.field_name.to_s) }
+               end
+
+    url_column ? [url_column] + (selected || []) : selected
   end
 
   def exportable_columns(klass, action_name: :index)
@@ -119,6 +128,11 @@ module Exportable
 
     records_to_process.send(iterator).map do |record|
       columns.each_with_object({}) do |column, hash|
+        if column.field_name.to_s == '_record_url'
+          hash[column.field_name] = generate_record_url(record, model)
+          next
+        end
+
         value = if record.respond_to?(column.export_method)
                   record.send(column.export_method)
                 else
@@ -137,6 +151,26 @@ module Exportable
     end
   end
 
+  def generate_record_url(record, model)
+    be_url = Rails.application.credentials[:be_url]
+    return nil unless be_url.present?
+
+    model_name = model.name.underscore
+    record_id = record_identifier(record)
+    path = CmAdmin::Engine.routes.url_helpers.send("cm_show_#{model_name}_path", record_id)
+    "#{be_url}#{path}"
+  rescue StandardError
+    nil
+  end
+
+  def record_identifier(record)
+    if record.respond_to?(:formatted_id) && record.formatted_id.present?
+      record.formatted_id
+    else
+      record.to_param
+    end
+  end
+
   def create_workbook(cm_model, records, file_path, selected_columns)
     flattened = records.map { |r| CmAdmin::Utils.flatten_hash(r) }
     return if flattened.empty?
@@ -147,10 +181,20 @@ module Exportable
                 exportable_columns(cm_model).select { |c| flattened.first.keys.include?(c.field_name.to_s) }
               end
 
+    url_column_index = columns.index { |col| col.field_name.to_s == '_record_url' }
+
     xl = Axlsx::Package.new
     xl.workbook.add_worksheet do |sheet|
       sheet.add_row columns.map(&:header), b: true
-      flattened.each { |record| sheet.add_row(columns.map { |col| record[col.field_name.to_s] }) }
+      flattened.each do |record|
+        row_data = columns.map { |col| record[col.field_name.to_s] }
+        sheet.add_row(row_data)
+
+        if url_column_index && row_data[url_column_index].present?
+          cell = sheet.rows.last.cells[url_column_index]
+          sheet.add_hyperlink(location: row_data[url_column_index], ref: cell)
+        end
+      end
       sheet.column_widths(*[22] * columns.size)
     end
     xl.serialize(file_path)
