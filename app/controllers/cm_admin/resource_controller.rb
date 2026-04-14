@@ -386,6 +386,25 @@ module CmAdmin
       @model.default_sort_datatype = 'STRING'
     end
 
+    def reset_index_preference
+      @model = Model.find_by({ name: controller_name.classify })
+      ar_model_name         = params[:ar_model_name]
+      associated_model_name = params[:associated_ar_model_name].presence
+
+      scope = { user_id: Current.user.id, associated_ar_model_name: nil }
+      if associated_model_name.present?
+        scope[:ar_model_name]             = associated_model_name
+        scope[:associated_ar_model_name]  = ar_model_name
+      else
+        scope[:ar_model_name] = ar_model_name
+      end
+      preference = CmIndexPreference.find_by(scope)
+
+      preference&.destroy
+      redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"),
+                   notice: 'Column preferences have been reset to default.'
+    end
+
     def fetch_drawer
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?

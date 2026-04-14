@@ -82,6 +82,17 @@ associated_ar_model_name: @model.name).first
       def index_preference_footer(form_obj)
         concat(content_tag(:div, class: 'modal-footer') do
           concat tag.button 'Close', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
+          concat tag.button 'Reset', type: 'button', class: 'btn-danger',
+                                     data: {
+                                       behaviour: 'reset-index-preference',
+                                       url: cm_admin.send("cm_reset_index_preference_#{@model.name.underscore}_path"),
+                                       ar_model_name: @associated_model.present? ? @associated_model.name : @model.name,
+                                       associated_ar_model_name: @associated_model.present? ? @model.name : nil
+                                     }
+          concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'index_preference_reset_spinner' }, disabled: true) do
+            concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
+            concat ' Resetting...'
+          end)
           concat form_obj.submit 'Save', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "cm_index_preference_form" }
           concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
             concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')

@@ -58,6 +58,31 @@ $(document).on("turbo:load", function() {
     });
   })
   
+  $(document).on('click', '[data-behaviour="reset-index-preference"]', function () {
+    const btn = $(this);
+    const url = btn.data('url');
+    const arModelName = btn.data('ar-model-name');
+    const associatedArModelName = btn.data('associated-ar-model-name');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    $('[data-behaviour="index_preference_reset_spinner"]').removeClass("visually-hidden");
+    $('[data-behaviour="reset-index-preference"]').addClass("visually-hidden");
+
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken
+      },
+      body: JSON.stringify({ ar_model_name: arModelName, associated_ar_model_name: associatedArModelName })
+    })
+    .then(function (response) {
+      Turbo.visit(response.url, { action: 'replace' });
+    })
+    .catch(function (error) {
+      console.error('Reset index preference failed:', error);
+    });
+  });
+
   $('#manage-column-search').on('input', function () {
     const searchText = this.value.toLowerCase();
     const wrapper = $('[data-section="cm-index-preference-items-wrapper"]');
