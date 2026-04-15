@@ -17,6 +17,7 @@ module CmAdmin
       cm_admin do
         actions only: []
         set_icon 'fa fa-life-ring'
+        set_display_name 'Support Ticket'
         self.comments_tab = { mentions_model: ::User, position: 1, default_scopes: %i[active] }
 
         set_policy_scopes [
@@ -42,25 +43,25 @@ module CmAdmin
 
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
-                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'investigating' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_investigating
               ticket
             end
             custom_action name: 'waiting_for_info', route_type: 'member', verb: 'post', path: ':id/waiting_for_info',
-                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'waiting_for_info' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_waiting_for_info
               ticket
             end
             custom_action name: 'resolved', route_type: 'member', verb: 'post', path: ':id/resolved',
-                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'resolved' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_resolved
               ticket
             end
             custom_action name: 'done', route_type: 'member', verb: 'post', path: ':id/done',
-                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? } do
+                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'done' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_done
               ticket
@@ -102,14 +103,13 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'Support Ticket Details' do
               field :id
-              field :name
-              field :description
               field :project, field_type: :custom, helper_method: :link_to_project, display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :assignee_names, label: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR
               field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR
               field :attachments, field_type: :attachment
+              field :description
             end
 
             cm_show_section 'Metadata' do

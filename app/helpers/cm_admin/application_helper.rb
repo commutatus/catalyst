@@ -185,6 +185,13 @@ module CmAdmin
       end
     end
 
+    def email_safe_html(content)
+      html = content.body.to_s
+      html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
+      html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
+      html.html_safe
+    end
+
     private
 
     def boolean_or_enum?(model, key, value)

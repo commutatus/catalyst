@@ -35,16 +35,16 @@ class CmSupportTicket < ApplicationRecord
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
-  scope :assigned_to_employee, -> { where(assignees: { employee_id: Current.user&.id }) }
+  scope :assigned_to_employee, -> { joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.id }) }
   scope :assignee_filter, lambda { |assignee_ids|
     return all if assignee_ids.blank?
 
-    joins(:assignees).where(employees: { id: assignee_ids })
+    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })
   }
 
   scope :search_query, lambda { |query|
     return all if query.blank?
- 
+
     user_columns = User.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
     joins(:created_by).where(
       "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
@@ -123,7 +123,10 @@ class CmSupportTicket < ApplicationRecord
       "#{Rails.application.credentials.dig(:cm_admin, :bridge_app_url)}/cm_admin_installations/validate_project_key", 'GET',
       { project_key: CmAdmin.bridge_project_key }
     )
-    errors.add(:base, 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.') if response_json.blank? || response_json['valid'] != true
+    return unless response_json.blank? || response_json['valid'] != true
+
+      errors.add(:base,
+                 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.')
   end
 
   def set_defaults
