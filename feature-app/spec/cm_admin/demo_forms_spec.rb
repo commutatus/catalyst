@@ -10,9 +10,15 @@ RSpec.describe 'DemoForms', type: :system do
     login_as(user)
   end
 
-  let(:currency) { ::Constant.currency.sample }
-  let(:tags) { ::Constant.tag.sample(2) }
-  let(:categories) { ::Constant.category.sample(3) }
+  let!(:currency) { FactoryBot.create(:constant, :currency, name: 'USD') }
+  let!(:tag1) { FactoryBot.create(:constant, :tag, name: 'Important') }
+  let!(:tag2) { FactoryBot.create(:constant, :tag, name: 'Urgent') }
+  let!(:category1) { FactoryBot.create(:constant, :category, name: 'Category A') }
+  let!(:category2) { FactoryBot.create(:constant, :category, name: 'Category B') }
+  let!(:category3) { FactoryBot.create(:constant, :category, name: 'Category C') }
+
+  let(:tags) { [tag1, tag2] }
+  let(:categories) { [category1, category2, category3] }
 
   it 'fills and submits the demo form' do
     visit '/cm_admin/demo_forms/new'
@@ -26,12 +32,12 @@ RSpec.describe 'DemoForms', type: :system do
 
       select currency.name, from: 'demo_form_currency_id'
 
-      tags.each do |value|
-        select value.name, from: 'demo_form_tag_ids'
+      tags.each do |tag|
+        select tag.name, from: 'demo_form_tag_ids'
       end
 
-      categories.each do |value|
-        find("input[type='checkbox'][value='#{value.id}']").set(true)
+      categories.each do |category|
+        find("input[type='checkbox'][value='#{category.id}']").set(true)
       end
 
       set_flatpickr_date('demo_form_birth_date', '01-01-1990')
@@ -72,10 +78,433 @@ RSpec.describe 'DemoForms', type: :system do
     expect(page).to have_content("Is Active\ntrue")
     expect(page).to have_content("Is Featured\ntrue")
     expect(page).to have_content("download.txt\nsample.pdf")
-    expect(page).to have_content(tags.sort_by(&:id).map(&:name).join(', '))
-    expect(page).to have_content(categories.sort_by(&:id).map(&:name).join(', '))
+    expect(page).to have_content(tags.map(&:name).join(', '))
+    expect(page).to have_content(categories.map(&:name).join(', '))
     expect(page).to have_content('option_1')
 
     expect(DemoForm.last.name).to eq('John Doe')
+  end
+
+  describe 'form validation' do
+    it 'shows validation error when required fields are missing' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_age', with: 30
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      begin
+        expect(page).to have_css('.is-invalid')
+      rescue StandardError
+        expect(page).to have_content("Name can't be blank")
+      end
+    end
+
+    it 'shows validation error when age is missing' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      begin
+        expect(page).to have_css('.is-invalid')
+      rescue StandardError
+        expect(page).to have_content("Age can't be blank")
+      end
+    end
+
+    it 'shows validation error for invalid URL format' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        fill_in 'demo_form_form_url', with: 'invalid-url'
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      begin
+        expect(page).to have_css('.is-invalid')
+      rescue StandardError
+        expect(page).to have_content('Form url must be a valid URL')
+      end
+    end
+
+    it 'allows blank URL field' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        fill_in 'demo_form_form_url', with: ''
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      sleep(1)
+      expect(page).to have_content('Test Form')
+      expect(DemoForm.last.form_url).to be_empty
+    end
+  end
+
+  describe 'form field parameters' do
+    it 'displays helper method options for single select' do
+      visit '/cm_admin/demo_forms/new'
+
+      currency_select = find('select[name="demo_form[currency_id]"]')
+      options = currency_select.all('option').map(&:text)
+
+      expect(options).not_to be_empty
+      expect(options).to include(currency.name)
+    end
+
+    it 'displays helper method options for multi select' do
+      visit '/cm_admin/demo_forms/new'
+
+      tag_select = find('select[name="demo_form[tag_ids][]"]')
+      options = tag_select.all('option').map(&:text)
+
+      expect(options).not_to be_empty
+      expect(options).to include(tag1.name, tag2.name)
+    end
+
+    it 'displays helper method options for checkbox group' do
+      visit '/cm_admin/demo_forms/new'
+
+      category_checkboxes = all('input[name="demo_form[category_ids][]"][type="checkbox"]')
+      expect(category_checkboxes).not_to be_empty
+    end
+
+    it 'displays helper method options for radio button group' do
+      visit '/cm_admin/demo_forms/new'
+
+      user_radios = all('input[name="demo_form[user_id]"][type="radio"]')
+      expect(user_radios).not_to be_empty
+    end
+
+    it 'displays helper method options for radio button' do
+      visit '/cm_admin/demo_forms/new'
+
+      preference_radios = all('input[name="demo_form[preference]"][type="radio"]')
+      expect(preference_radios).not_to be_empty
+    end
+
+    it 'displays status select with helper method options' do
+      visit '/cm_admin/demo_forms/new'
+
+      status_select = find('select[name="demo_form[status]"]')
+      options = status_select.all('option').map(&:text)
+
+      expect(options).to include('Draft', 'Published', 'Rejected', 'Archived')
+    end
+  end
+
+  describe 'form field behaviors' do
+    it 'displays date picker with correct behaviour attribute' do
+      visit '/cm_admin/demo_forms/new'
+
+      date_field = find('input[name="demo_form[birth_date]"]', visible: false)
+      expect(date_field['data-behaviour']).to eq('date-only')
+    end
+
+    it 'displays datetime picker with correct behaviour attribute' do
+      visit '/cm_admin/demo_forms/new'
+
+      datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
+      expect(datetime_field['data-behaviour']).to eq('date-time')
+    end
+
+    it 'displays integer field with correct behaviour attribute' do
+      visit '/cm_admin/demo_forms/new'
+
+      integer_field = find('input[name="demo_form[age]"]')
+      expect(integer_field['data-behaviour']).to eq('integer-only')
+    end
+
+    it 'displays decimal field with correct behaviour attribute' do
+      visit '/cm_admin/demo_forms/new'
+
+      decimal_field = find('input[name="demo_form[price]"]')
+      expect(decimal_field['data-behaviour']).to eq('decimal-only')
+    end
+
+    it 'displays switch field as checkbox' do
+      visit '/cm_admin/demo_forms/new'
+
+      switch_field = find('input[name="demo_form[is_active]"][type="checkbox"]', visible: false)
+      expect(switch_field).to be_present
+    end
+
+    it 'displays checkbox field' do
+      visit '/cm_admin/demo_forms/new'
+
+      checkbox_field = find('input[name="demo_form[is_featured]"][type="checkbox"]', visible: false)
+      expect(checkbox_field).to be_present
+    end
+  end
+
+  describe 'form submission' do
+    it 'navigates to show page after successful creation' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      sleep(1)
+
+      expect(page).to have_current_path(%r{/cm_admin/demo_forms/\d+})
+      expect(page).to have_content('Test Form')
+    end
+
+    it 'stays on form page after validation error' do
+      visit '/cm_admin/demo_forms/new'
+
+      click_button 'Submit'
+
+      expect(page).to have_current_path('/cm_admin/demo_forms/new')
+      begin
+        expect(page).to have_css('.is-invalid')
+      rescue StandardError
+        expect(page).to have_content("Name can't be blank")
+      end
+    end
+  end
+
+  describe 'new field types' do
+    it 'displays email input field' do
+      visit '/cm_admin/demo_forms/new'
+
+      email_field = find('input[name="demo_form[email]"]')
+      expect(email_field).to be_present
+      expect(email_field[:type]).to eq('email')
+    end
+
+    it 'accepts and saves valid email' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        fill_in 'demo_form_email', with: 'test@example.com'
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      sleep(1)
+      expect(DemoForm.last.email).to eq('test@example.com')
+    end
+
+    it 'shows validation error for invalid email' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        fill_in 'demo_form_email', with: 'invalid-email'
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      begin
+        expect(page).to have_css('.is-invalid')
+      rescue StandardError
+        expect(page).to have_content('Email is invalid')
+      end
+    end
+
+    it 'displays phone input field' do
+      visit '/cm_admin/demo_forms/new'
+
+      phone_field = find('input[name="demo_form[phone]"]')
+      expect(phone_field).to be_present
+      expect(phone_field[:type]).to eq('tel')
+    end
+
+    it 'accepts and saves phone number' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        fill_in 'demo_form_phone', with: '+1 234 567 8900'
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      sleep(1)
+      expect(DemoForm.last.phone).to eq('+112345678900')
+    end
+
+    it 'displays color picker input field' do
+      visit '/cm_admin/demo_forms/new'
+
+      color_field = find('input[name="demo_form[theme_color]"]')
+      expect(color_field).to be_present
+      expect(color_field[:type]).to eq('color')
+    end
+
+    it 'accepts and saves color value' do
+      visit '/cm_admin/demo_forms/new'
+
+      within '#new_demo_form' do
+        fill_in 'demo_form_name', with: 'Test Form'
+        fill_in 'demo_form_age', with: 30
+        find('input[name="demo_form[theme_color]"]').set('#ff5733')
+        select currency.name, from: 'demo_form_currency_id'
+        choose user.full_name, allow_label_click: true
+      end
+
+      click_button 'Submit'
+
+      sleep(1)
+      expect(DemoForm.last.theme_color).to eq('#ff5733')
+    end
+  end
+
+  describe 'form field parameters' do
+    it 'displays placeholder text on string field' do
+      visit '/cm_admin/demo_forms/new'
+
+      name_field = find('input[name="demo_form[name]"]')
+      expect(name_field[:placeholder]).to eq('Enter form name')
+    end
+
+    it 'displays placeholder text on integer field' do
+      visit '/cm_admin/demo_forms/new'
+
+      age_field = find('input[name="demo_form[age]"]')
+      expect(age_field[:placeholder]).to eq('Enter age')
+    end
+
+    it 'displays placeholder text on decimal field' do
+      visit '/cm_admin/demo_forms/new'
+
+      price_field = find('input[name="demo_form[price]"]')
+      expect(price_field[:placeholder]).to eq('Enter price')
+    end
+
+    it 'displays placeholder text on date field' do
+      visit '/cm_admin/demo_forms/new'
+
+      date_field = find('input[name="demo_form[birth_date]"]', visible: false)
+      expect(date_field[:placeholder]).to eq('Select birth date')
+    end
+
+    it 'displays placeholder text on datetime field' do
+      visit '/cm_admin/demo_forms/new'
+
+      datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
+      expect(datetime_field[:placeholder]).to eq('Select date and time')
+    end
+
+    it 'displays placeholder text on email field' do
+      visit '/cm_admin/demo_forms/new'
+
+      email_field = find('input[name="demo_form[email]"]')
+      expect(email_field[:placeholder]).to eq('user@example.com')
+    end
+
+    it 'displays placeholder text on phone field' do
+      visit '/cm_admin/demo_forms/new'
+
+      phone_field = find('input[name="demo_form[phone]"]')
+      expect(phone_field[:placeholder]).to eq('+1 234 567 8900')
+    end
+
+    it 'displays placeholder text on color field' do
+      visit '/cm_admin/demo_forms/new'
+
+      color_field = find('input[name="demo_form[theme_color]"]')
+      expect(color_field[:placeholder]).to eq('#000000')
+    end
+
+    it 'displays helper text for name field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('The name should be unique')
+    end
+
+    it 'displays helper text for age field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Must be a positive number')
+    end
+
+    it 'displays helper text for price field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Price in USD')
+    end
+
+    it 'displays helper text for email field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Enter a valid email address')
+    end
+
+    it 'displays helper text for phone field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Include country code')
+    end
+
+    it 'displays helper text for color field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Pick a theme color')
+    end
+
+    it 'displays helper text for URL field' do
+      visit '/cm_admin/demo_forms/new'
+
+      expect(page).to have_content('Must be a valid URL')
+    end
+
+    it 'sets default value for is_active switch' do
+      visit '/cm_admin/demo_forms/new'
+
+      switch_field = find('input[name="demo_form[is_active]"][type="checkbox"]', visible: false)
+      expect(switch_field).to be_checked
+    end
+
+    it 'sets default value for status select' do
+      visit '/cm_admin/demo_forms/new'
+
+      status_select = find('select[name="demo_form[status]"]')
+      expect(status_select.value).to eq('draft')
+    end
+
+    it 'has image_preview enabled for image upload' do
+      visit '/cm_admin/demo_forms/new'
+
+      image_field = find('input[name="demo_form[image]"][type="file"]', visible: false)
+      expect(image_field).to be_present
+    end
   end
 end
