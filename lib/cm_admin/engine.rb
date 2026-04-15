@@ -50,7 +50,6 @@ module CmAdmin
 
       # Ensure cm-admin JS assets are in the load path before importmap builds pins
       app.config.assets.paths << root.join('app/assets/javascripts')
-      app.config.assets.paths << root.join('app/assets')
 
       # NOTE: something about cache; I did not look into it.
       # https://github.com/rails/importmap-rails#sweeping-the-cache-in-development-and-test
