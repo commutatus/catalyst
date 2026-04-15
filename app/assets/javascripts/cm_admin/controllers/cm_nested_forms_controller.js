@@ -98,13 +98,6 @@ export default class extends Controller {
         destroyField.setAttribute('value', '1')
         destroyField.disabled = false
         destroyField.removeAttribute('disabled')
-        
-        console.log('cm-nested-forms: Marked persisted record for destruction', {
-          fieldName: destroyField.name,
-          recordId: idField.value,
-          wrapper: wrapper
-        })
-
         if (this.animateValue) {
           wrapper.style.transition = 'all 0.2s ease-out'
           wrapper.style.opacity = '0'
@@ -117,7 +110,6 @@ export default class extends Controller {
           wrapper.style.display = 'none'
         }
       } else {
-        console.log('cm-nested-forms: Removing unsaved record from DOM')
         if (this.animateValue) {
           wrapper.style.transition = 'all 0.2s ease-out'
           wrapper.style.opacity = '0'
@@ -131,7 +123,6 @@ export default class extends Controller {
         }
       }
     } else {
-      console.log('cm-nested-forms: No destroy field found, removing element completely')
       if (this.animateValue) {
         wrapper.style.transition = 'all 0.2s ease-out'
         wrapper.style.opacity = '0'
