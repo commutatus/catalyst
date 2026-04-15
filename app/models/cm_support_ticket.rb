@@ -35,7 +35,7 @@ class CmSupportTicket < ApplicationRecord
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
-  scope :assigned_to_employee, -> { joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.id }) }
+  scope :assigned_to_employee, -> { joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_idid }) }
   scope :assignee_filter, lambda { |assignee_ids|
     return all if assignee_ids.blank?
 
