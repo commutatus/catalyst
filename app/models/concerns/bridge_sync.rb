@@ -40,7 +40,6 @@ module BridgeSync
   end
 
   def should_sync_ticket?
-    return false if CmAdmin.bridge_platform?
     return false if skip_bridge_sync
 
     self.class.name == 'CmSupportTicket'
