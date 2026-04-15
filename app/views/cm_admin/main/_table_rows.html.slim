@@ -1,20 +1,24 @@
 tbody
   - if records.any?
     - records.each do |ar_object|
-      tr.body-row
+      tr.body-row id="row-#{ar_object.id}"
         - if local_assigns[:bulk_actions].present?
           td.check-box-space
             input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
         - columns.each_with_index do |column, index|
           - if column.display_if.call(Current.user) && column.viewable
-            td data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-              - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
-              - else
-                = show_field_value(ar_object, column)
-                - if column.field_type == :drawer
-                  = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+            td
+              span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
+                - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                  - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                  = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
+                - else
+                  = show_field_value(ar_object, column)
+                  - if column.field_type == :drawer
+                    = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+                - if show_copy_button?(column, ar_object)
+                  button.cell-copy-btn type="button" data-controller="copy" data-action="click->copy#copy" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy text" aria-label="Copy text"
+                    i.fa-regular.fa-copy
         - if local_assigns[:model]
           == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: local_assigns[:model], ar_object: ar_object, is_kanban_view: false }
   - else
