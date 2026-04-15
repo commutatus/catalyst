@@ -188,11 +188,12 @@ export default class extends Controller {
   }
 
   saveCurrentExpandedState() {
-    // Save all currently expanded menus to localStorage (including server-expanded ones)
+    const expandedMenus = this.getExpandedMenus();
     this.sidebar?.querySelectorAll('[data-cm-nav-id].show')?.forEach((collapseElement) => {
-      const menuId = '#' + collapseElement.id;
-      this.saveExpandedMenu(menuId, true);
+      if (!collapseElement.id) return;
+      expandedMenus.add('#' + collapseElement.id);
     });
+    localStorage.setItem(this.expansionKeyValue, JSON.stringify(Array.from(expandedMenus)));
   }
 
   restoreExpandedMenus() {
