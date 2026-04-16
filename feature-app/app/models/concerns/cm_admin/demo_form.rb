@@ -149,7 +149,7 @@ module CmAdmin
 
         custom_action name: 'quick_view', display_name: 'Quick View', route_type: 'member', verb: 'get',
                        icon_name: 'fa-regular fa-eye', path: ':id/quick_view',
-                       display_type: :icon_only do
+                       display_type: :button do
           demo_form = ::DemoForm.find(params[:id])
           demo_form
         end
@@ -183,7 +183,7 @@ module CmAdmin
           end
           on_submit do |ids|
             @demo_forms = ::DemoForm.where(id: ids)
-            @demo_forms.update!(status: params.dig(:demo_form, :status))
+            @demo_forms.update_all(status: params.dig(:demo_form, :status))
             @demo_forms
           end
         end

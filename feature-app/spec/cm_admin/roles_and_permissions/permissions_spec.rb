@@ -187,8 +187,6 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
       end
 
       it 'removes permission when individual action checkbox is unchecked' do
-        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
-
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link 'Permissions'
 
@@ -239,6 +237,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           select_field = find('#policy-scope-User-index')
           options = select_field.all('option').map(&:text)
           expect(options).to include('Full Access')
+          expect(options).to include('Admin Role Only')
         end
       end
 
@@ -293,8 +292,6 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
       end
 
       it 'updates scope when existing permission scope is changed' do
-        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
-
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link 'Permissions'
 

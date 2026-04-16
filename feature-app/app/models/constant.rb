@@ -22,8 +22,4 @@ class Constant < ApplicationRecord
 
     where(constant_type: constant_types)
   }
-
-  scope :currency, -> { where(constant_type: 'currency') }
-  scope :tag, -> { where(constant_type: 'tag') }
-  scope :category, -> { where(constant_type: 'category') }
 end
