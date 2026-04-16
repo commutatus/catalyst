@@ -319,6 +319,9 @@ end
 tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, &block)
 ```
 
+### Configuration
+After creating a tab, make sure to update the permissions for the respective role in the Permissions tab.
+
 ---
 
 ## `row`
@@ -514,7 +517,7 @@ Create a new custom action for model.
 | `alert_type`          | `Symbol` | The type of success alert to show. Choices are `:flash` and `:banner`. Only applies to success messages.                             |
 
 ### Configuration
-After creating a custom action, make sure to update the permissions in the settings page for the respective role.
+After creating a custom action, make sure to update the permissions for the respective role in the Permissions tab.
 
 ### Examples
 
