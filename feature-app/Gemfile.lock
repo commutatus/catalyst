@@ -1,11 +1,10 @@
 PATH
   remote: ..
   specs:
-    cm-admin (6.1.40)
+    cm-admin (6.1.44)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
-      cssbundling-rails (>= 1.1.0)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
       dry-swagger
