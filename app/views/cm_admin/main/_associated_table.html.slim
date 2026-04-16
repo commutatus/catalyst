@@ -36,9 +36,7 @@
                       = show_field_value(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-                  - if show_copy_button?(column, ar_object)
-                    button.cell-copy-btn type="button" data-controller="copy" data-action="click->copy#copy" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy text" aria-label="Copy text"
-                      i.fa-regular.fa-copy
+                  = copy_to_clipboard_button if show_copy_button?(column, ar_object)
 
             - if @associated_model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }

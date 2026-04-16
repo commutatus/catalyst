@@ -73,6 +73,11 @@
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
           word-break: break-word;
+          position: relative;
+          display: inline-block;
+          max-width: 100%;
+          padding-right: 16px;
+
           .color-shade-box {
             width: 48px;
             height: 38px;
@@ -97,11 +102,21 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
 
             &:hover {
               color: var(--bs-tertiary-color);
               background: $gray-200;
             }
+          }
+
+          &:hover .cell-copy-btn {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
           }
         }
       }
