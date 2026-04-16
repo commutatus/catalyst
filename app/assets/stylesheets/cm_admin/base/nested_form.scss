@@ -25,6 +25,18 @@
         border: none;
         background: transparent;
         max-width: none;
+        min-width: 0;
+        width: 100%;
+        input,
+        textarea,
+        select,
+        .cm-file-upload-label,
+        .ts-wrapper .ts-control,
+        .field-control {
+          width: 100%;
+          max-width: 100%;
+          min-width: auto;
+        }
       }
       .drag-handle {
         position: absolute;
@@ -47,7 +59,8 @@
       .order-2 {
         order: 2;
       }
-      .order-2, .order-3 {
+      .order-2,
+      .order-3 {
         padding-top: 0px !important;
       }
       .cm-file-upload-label {
