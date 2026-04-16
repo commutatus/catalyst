@@ -53,6 +53,17 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
           expect(page).to have_button('Export')
         end
 
+        it 'opens export permissions modal when Export is clicked' do
+          visit '/cm_admin/cm_roles'
+
+          first('input[data-behaviour="bulk-action-checkbox"]').check
+          find('.bulk-action-bar .dropdown-toggle').click
+          find('.bulk-action-item', text: 'Export Permissions').click
+
+          expect(page).to have_content('Export Permissions')
+          expect(page).to have_content('Export permissions of all selected roles to an Excel file.')
+        end
+
         it 'displays Import button' do
           visit '/cm_admin/cm_roles'
 
