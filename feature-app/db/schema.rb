@@ -92,6 +92,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_133256) do
     t.string "cron_string", null: false
     t.datetime "last_run_at"
     t.string "name", null: false
+    t.text "notification_emails"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
   end
@@ -292,6 +293,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_133256) do
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
     t.string "last_name"
+    t.string "locale", default: "en"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
