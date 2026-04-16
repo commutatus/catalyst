@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.1.40)
+    cm-admin (6.1.43)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
@@ -93,7 +93,7 @@ GEM
       i18n (>= 1.6, < 2)
       json
       logger (>= 1.4.2)
-      minitest (>= 5.1)
+      minitest (>= 5.1, < 6)
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
