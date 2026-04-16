@@ -48,7 +48,7 @@ RSpec.describe 'DemoForms', type: :system do
       check 'demo_form_is_active'
       check 'demo_form_is_featured'
 
-      find("label[for='user_id_#{user.id}']").click
+      choose user.full_name, allow_label_click: true
 
       attach_file 'demo_form_image', Rails.root.join('spec/support/fixtures/Image1.jpg'), make_visible: true
       attach_file 'demo_form_documents', [
@@ -192,7 +192,7 @@ RSpec.describe 'DemoForms', type: :system do
     it 'displays helper method options for radio button group' do
       visit '/cm_admin/demo_forms/new'
 
-      user_radios = all('input[name="demo_form[user_id]"][type="radio"]')
+      user_radios = page.all('input[name="demo_form[user_id]"][type="radio"]')
       expect(user_radios).not_to be_empty
     end
 
@@ -493,6 +493,13 @@ RSpec.describe 'DemoForms', type: :system do
       expect(switch_field).to be_checked
     end
 
+    it 'sets default value for is_featured checkbox to unchecked' do
+      visit '/cm_admin/demo_forms/new'
+
+      checkbox_field = find('input[name="demo_form[is_featured]"][type="checkbox"]', visible: false)
+      expect(checkbox_field).not_to be_checked
+    end
+
     it 'sets default value for status select' do
       visit '/cm_admin/demo_forms/new'
 
@@ -505,6 +512,84 @@ RSpec.describe 'DemoForms', type: :system do
 
       image_field = find('input[name="demo_form[image]"][type="file"]', visible: false)
       expect(image_field).to be_present
+    end
+  end
+
+  describe 'index page' do
+    let!(:demo_form1) { FactoryBot.create(:demo_form, name: 'Test Form One', age: 25, currency: currency, user: user) }
+    let!(:demo_form2) { FactoryBot.create(:demo_form, name: 'Test Form Two', age: 30, currency: currency, user: user) }
+    let!(:demo_form3) { FactoryBot.create(:demo_form, name: 'Another Form', age: 35, currency: currency, user: user) }
+
+    def fill_in_search_field(text)
+      fill_in_search_box = find('[data-behaviour="input-search"]')
+      fill_in_search_box.set(text)
+      fill_in_search_box.send_keys(:return)
+    end
+
+    it 'displays search input with correct placeholder' do
+      visit '/cm_admin/demo_forms'
+
+      search_input = find('[data-behaviour="input-search"]')
+      expect(search_input).to be_present
+      expect(search_input[:placeholder]).to eq('Search')
+    end
+
+    it 'filters demo forms by name using search input' do
+      visit '/cm_admin/demo_forms'
+
+      fill_in_search_field('Test Form')
+      sleep(1)
+
+      expect(page).to have_content('Test Form One')
+      expect(page).to have_content('Test Form Two')
+      expect(page).not_to have_content('Another Form')
+    end
+
+    it 'shows all demo forms when search input is cleared' do
+      visit '/cm_admin/demo_forms'
+
+      fill_in_search_field('Test Form')
+      sleep(1)
+
+      fill_in_search_field('')
+      sleep(1)
+
+      expect(page).to have_content('Test Form One')
+      expect(page).to have_content('Test Form Two')
+      expect(page).to have_content('Another Form')
+    end
+
+    it 'displays no results when search term does not match any demo form' do
+      visit '/cm_admin/demo_forms'
+
+      fill_in_search_field('NonExistent')
+      sleep(1)
+
+      expect(page).not_to have_content('Test Form One')
+      expect(page).not_to have_content('Test Form Two')
+      expect(page).not_to have_content('Another Form')
+    end
+
+    it 'filters demo forms case-insensitively' do
+      visit '/cm_admin/demo_forms'
+
+      fill_in_search_field('test form')
+      sleep(1)
+
+      expect(page).to have_content('Test Form One')
+      expect(page).to have_content('Test Form Two')
+      expect(page).not_to have_content('Another Form')
+    end
+
+    it 'filters demo forms with partial match' do
+      visit '/cm_admin/demo_forms'
+
+      fill_in_search_field('One')
+      sleep(1)
+
+      expect(page).to have_content('Test Form One')
+      expect(page).not_to have_content('Test Form Two')
+      expect(page).not_to have_content('Another Form')
     end
   end
 end
