@@ -6,7 +6,6 @@ gem 'appraisal'
 gem 'aws-sdk-s3', '>= 1.104'
 gem 'bootsnap', require: false
 gem 'cm-admin', path: '../'
-gem 'cssbundling-rails'
 gem 'devise'
 gem 'groupdate'
 gem 'image_processing'
