@@ -54,20 +54,19 @@ var buildMultiSelectFilterValues = function (selectElement) {
   return { values: filterValue, texts: filterValueText };
 };
 
-var updateMultiSelectDisplay = function (selectElement, filterValueText, filterValue, filterColumn) {
-  var parentChip = selectElement.parent().siblings(":first");
-  var filterInputElement = selectElement.parents(":nth(4)").children(":first");
+var updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue, filterColumn) {
+  var filterInputElement = wrapper.children(":first");
   var filterName = filterInputElement.children(":first");
   var valueSpan = filterInputElement.children(":nth(1)");
   var originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
-  var checkedCount = filterValue.length;
+  var dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
 
-  if (checkedCount > 0) {
-    parentChip.addClass("active");
-    selectElement.parents(":nth(1)").children(":last").addClass("active");
+  if (filterValue.length > 0) {
+    filterInputElement.addClass("active");
+    dropdown.siblings(":last").addClass("active");
   } else {
-    parentChip.removeClass("active");
-    selectElement.parents(":nth(1)").children(":last").removeClass("active");
+    filterInputElement.removeClass("active");
+    dropdown.siblings(":last").removeClass("active");
   }
 
   var truncatedFilterValue = filterValueText[0] || "";
@@ -146,7 +145,7 @@ var getFilteredData = function (
     var queryString = getParamsAsObject(availableParams);
   }
 
-  if (filterColumn) {
+  if (filterColumn && filterType !== "multi_select") {
     const filterChip = $(`[data-db-column="${filterColumn}"]`);
     const filterName = filterChip.find(".filter-name");
 
@@ -591,30 +590,53 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   }
 });
 
+var applyMultiSelectFilter = function (wrapper) {
+  var dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
+  var filterChip = wrapper.find('.filter-chip');
+  var filterType = filterChip.data("filter-type");
+  var filterColumn = filterChip.data("db-column");
+  var listArea = dropdown.find('.list-area');
+
+  var selectedData = buildMultiSelectFilterValues(listArea);
+  var filterValue = selectedData.values;
+  var filterValueText = selectedData.texts;
+
+  updateMultiSelectDisplay(wrapper, filterValueText, filterValue, filterColumn);
+  unhideClearFilterBtn(filterValue);
+  getFilteredData(filterType, filterValue, filterColumn);
+};
+
 $(document).on(
   "click",
   '[data-behaviour="multi-select-filter-apply"]',
   function (e) {
     e.preventDefault();
     var dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
-    var filterChip = dropdown.prev('.filter-chip');
-    var filterType = filterChip.data("filter-type");
-    var filterColumn = filterChip.data("db-column");
-    var listArea = dropdown.find('.list-area');
+    var wrapper = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]');
 
-    var selectedData = buildMultiSelectFilterValues(listArea);
-    var filterValue = selectedData.values;
-    var filterValueText = selectedData.texts;
+    wrapper.data("skip-hidden-apply", true);
 
-    updateMultiSelectDisplay(listArea, filterValueText, filterValue, filterColumn);
-    unhideClearFilterBtn(filterValue);
+    var toggleEl = wrapper.find('[data-bs-toggle="dropdown"]')[0];
+    if (toggleEl) {
+      var bsDropdown = bootstrap.Dropdown.getInstance(toggleEl) || new bootstrap.Dropdown(toggleEl);
+      bsDropdown.hide();
+    }
 
-    dropdown.removeClass("show");
-    dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]')
-      .find('[data-behaviour="filter-input"]')
-      .removeClass("show");
+    applyMultiSelectFilter(wrapper);
+  }
+);
 
-    getFilteredData(filterType, filterValue, filterColumn);
+$(document).on(
+  "hidden.bs.dropdown",
+  '[data-behaviour="multi-select-filter-wrapper"]',
+  function (e) {
+    var wrapper = $(this);
+    if (wrapper.data("skip-hidden-apply")) {
+      wrapper.removeData("skip-hidden-apply");
+      return;
+    }
+
+    applyMultiSelectFilter(wrapper);
   }
 );
 
@@ -657,7 +679,7 @@ const initializeFilterLabels = function (filterParams) {
       const filterName = filterChip.find(".filter-name");
 
       // Append "is" to indicate active filter
-      if (filterName.length && !filterName.text().endsWith("is")) {
+      if (filterName.length && !filterName.text().trim().endsWith("is")) {
         filterName.html(`${filterName.text()} is `);
         filterName.data("appended", true);
       }
