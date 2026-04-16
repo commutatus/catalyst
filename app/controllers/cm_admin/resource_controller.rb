@@ -408,7 +408,8 @@ module CmAdmin
         @ar_object = @model.ar_model.new
         # Auto-set parent association if drawer opened from a parent form
         set_parent_association_from_drawer if @drawer_parent_id.present?
-        render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
+        render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id],
+                                                         field_name: params[:field_name] }
       end
     end
 
@@ -945,7 +946,7 @@ module CmAdmin
     end
 
     def respond_with_child_records(format)
-      if request.xhr?
+      if turbo_frame_request? || request.xhr?
         format.html { render partial: '/cm_admin/main/associated_table' }
       else
         format.html { render @action.layout }

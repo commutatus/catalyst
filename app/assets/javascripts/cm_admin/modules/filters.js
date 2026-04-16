@@ -29,6 +29,15 @@ var CmFilter = {
   }
 };
 
+var getFilterFrameName = function () {
+  const isDashboard = $(".cm-dashboard-page").length > 0;
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+  
+  if (isDashboard) return "dashboard_records";
+  if (isAssociatedTab) return "associated_records";
+  return "index_records";
+};
+
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
 var getFilteredData = function (
@@ -145,8 +154,7 @@ var getFilteredData = function (
 
   const queryParams = jQuery.param(queryString);
   const filterUrl = url + "?" + queryParams;  
-  const isDashboard = $(".cm-dashboard-page").length > 0;
-  const frameName = isDashboard ? "dashboard_records" : "index_records";
+  const frameName = getFilterFrameName();
   Turbo.visit(filterUrl, { frame: frameName });
   window.history.pushState({}, "", filterUrl);
 };
@@ -529,18 +537,29 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   delete queryString["sort_column"];
   delete queryString["sort_direction"];
   let queryParam = jQuery.param(queryString);
-  $.ajax({
-    type: "POST",
-    url: url + "/reset_sort_columns",
-    success: function (data) {
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+
+  if (isAssociatedTab) {
+    const resetUrl = url + (queryParam ? "?" + queryParam : "");
+    Turbo.visit(resetUrl, { frame: "associated_records" });
+    window.history.pushState("", "", resetUrl);
+    checkSelectedIds();
+  } else {
+    fetch(url + "/reset_sort_columns", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "",
+        "Accept": "application/json"
+      }
+    })
+    .then(response => {
+      if (!response.ok) throw new Error(response.statusText);
       window.history.pushState("", "", url + "?" + queryParam);
       window.location.reload();
       checkSelectedIds();
-    },
-    error: function (jqxhr, textStatus, errorThrown) {
-      console.log(errorThrown, textStatus);
-    }
-  });
+    })
+    .catch(error => console.log(error));
+  }
 });
 
 $(document).on(

@@ -1,41 +1,42 @@
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 == render partial: 'cm_admin/main/actions_associated', locals: { bulk_actions: bulk_actions }
 == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
-.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
-  table.index-table data-bulk-actions=(bulk_actions.present? && "present")
-    thead.cm-table__header
-      tr.header-row
-        - if bulk_actions.present?
-          th.check-box-space
-            span
-              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
-        - @selected_columns.each do |column|
-          - if column.display_if.call(Current.user) && column.viewable 
-            th = I18n.t(column.header, default: column.header)
-        - if row_action_available?(@associated_model, @associated_ar_object)
-          th data-field-type='action-cell-th'
-    tbody.cm-table__body
-      - @associated_ar_object.data.each do |ar_object|
-        tr.body-row id="row-#{ar_object.id}"
+= turbo_frame_tag 'associated_records'
+  .table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
+    table.index-table data-bulk-actions=(bulk_actions.present? && "present")
+      thead.cm-table__header
+        tr.header-row
           - if bulk_actions.present?
-            td.check-box-space
+            th.check-box-space
               span
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
-          - @selected_columns.each_with_index do |column, index|
-            - if column.display_if.call(Current.user) && column.viewable
-              td class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-                span class="#{column.field_type.to_s} #{column.cm_css_class} "
-                  - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                    - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
-                    - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
-                    - path += "&cm_bc[associated]=#{@action.name.to_s}"
-                    - path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
-                    a href=path = show_field_value(ar_object, column)
-                  - else
-                    = show_field_value(ar_object, column)
-                    - if column.field_type == :drawer
-                      = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+                input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
+          - @selected_columns.each do |column|
+            - if column.display_if.call(Current.user) && column.viewable 
+              th = I18n.t(column.header, default: column.header)
+          - if row_action_available?(@associated_model, @associated_ar_object)
+            th data-field-type='action-cell-th'
+      tbody.cm-table__body
+        - @associated_ar_object.data.each do |ar_object|
+          tr.body-row id="row-#{ar_object.id}"
+            - if bulk_actions.present?
+              td.check-box-space
+                span
+                  input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+            - @selected_columns.each_with_index do |column, index|
+              - if column.display_if.call(Current.user) && column.viewable
+                td class="#{column.no_wrap ? '' : 'text-ellipsis'}"
+                  span class="#{column.field_type.to_s} #{column.cm_css_class} "
+                    - if index == 0 && is_show_action_available(@associated_model, ar_object)
+                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
+                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
+                      - path += "&cm_bc[associated]=#{@action.name.to_s}"
+                      - path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
+                      a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
+                    - else
+                      = show_field_value(ar_object, column)
+                      - if column.field_type == :drawer
+                        = render partial: column.drawer_partial, locals: { ar_object: ar_object }
 
-          - if @associated_model
-            == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
-  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
+            - if @associated_model
+              == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
+    == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
