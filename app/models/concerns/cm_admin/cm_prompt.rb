@@ -16,7 +16,7 @@ module CmAdmin
           page_title 'Prompts'
 
           filter %i[name slug], :search, placeholder: 'Search'
-          filter :category_ids, :multi_select, helper_method: :select_options_for_prompt_category,
+          filter :category_ids, :multi_select, helper_method: :select_options_for_cm_prompt_category,
                                                active_by_default: true
 
           sortable_columns [{ column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc' }]
@@ -51,7 +51,7 @@ module CmAdmin
                               helper_text: 'Enter a slug (e.g., prompt-name) to use as a slash command identifier like /prompt-name'
             form_field :prompt, input_type: :rich_text
             form_field :category_ids, input_type: :multi_select,
-                                      helper_method: :select_options_for_prompt_category,
+                                      helper_method: :select_options_for_cm_prompt_category,
                                       can_create_new_entity: { model: 'Constant' },
                                       placeholder: 'Select categories',
                                       label: 'Categories'
@@ -65,7 +65,7 @@ module CmAdmin
                               helper_text: 'Enter a slug (e.g., prompt-name) to use as a slash command identifier like /prompt-name'
             form_field :prompt, input_type: :rich_text
             form_field :category_ids, input_type: :multi_select,
-                                      helper_method: :select_options_for_prompt_category,
+                                      helper_method: :select_options_for_cm_prompt_category,
                                       can_create_new_entity: { model: 'Constant' },
                                       placeholder: 'Select categories',
                                       label: 'Categories'

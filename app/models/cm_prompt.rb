@@ -6,8 +6,8 @@ class CmPrompt < ApplicationRecord
 
   has_rich_text :prompt
 
-  has_many :constant_maps, as: :mappable, dependent: :destroy
-  has_many :constants, through: :constant_maps
+  has_many :categories, as: :mappable, dependent: :destroy, class_name: 'ConstantMap'
+  has_many :constants, through: :categories
 
   validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
 
@@ -15,12 +15,12 @@ class CmPrompt < ApplicationRecord
   after_save :create_category_associations
 
   scope :with_category, lambda { |category_name|
-    category = ::Constant.prompt_category.find_by(name: category_name)
+    category = ::Constant.cm_prompt_category.find_by(name: category_name)
     return none unless category.present?
 
-    joins(:constant_maps)
+    joins(:categories)
       .joins(:constants)
-      .where(constant_maps: { constant: category })
+      .where(categories: { constant: category })
       .distinct
   }
 
@@ -39,17 +39,15 @@ class CmPrompt < ApplicationRecord
   end
 
   def category_names
-    constants.prompt_category.order(:name).map(&:name).join(', ')
+    constants.cm_prompt_category.order(:name).map(&:name).join(', ')
   end
 
   def category_ids
-    constant_maps.joins(:constant)
-                 .merge(::Constant.prompt_category)
-                 .pluck(:constant_id)
+    categories.pluck(:constant_id)
   end
 
   def category_ids=(ids)
-    @category_ids = Array(ids).reject(&:blank?)
+    @category_ids = ids
   end
 
   private
@@ -59,12 +57,11 @@ class CmPrompt < ApplicationRecord
   end
 
   def create_category_associations
-    return unless @category_ids.present?
-
-    prompt_category_constants = ::Constant.prompt_category.where(id: @category_ids)
-    prompt_category_constants.each do |constant|
-      constant_maps.find_or_create_by(constant: constant)
+    return if @category_ids.blank?
+    
+    categories.destroy_all
+    @category_ids.each do |category_id|
+      categories.create(constant_id: category_id)
     end
-    @category_ids = nil
   end
 end
