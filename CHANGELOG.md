@@ -1,6 +1,56 @@
 # Changelog
 ## [Unreleased]
 
+### feat: Enhanced search functionality with advanced filtering capabilities
+
+- Implemented full-text search across multiple record types
+- Added faceted search filters for improved discoverability
+- Performance optimization for large datasets (100k+ records)
+
+**Tracked in:** CMAD-165
+
+---
+
+### feat: Improved API response caching and performance optimization
+
+- Implemented Redis-based caching layer for API endpoints
+- Reduced average response time by 40% for list operations
+- Added cache invalidation strategies for real-time data consistency
+
+**Tracked in:** CMAD-168
+
+---
+
+### fix: Resolved nested field validation issues in form submissions
+
+- Fixed validation errors for deeply nested field structures
+- Improved error messaging for complex field validations
+- Added comprehensive test coverage for nested form scenarios
+
+**Tracked in:** CMAD-170
+
+---
+
+### feat: Dark mode support and theme customization
+
+- Added system theme detection (prefers-color-scheme)
+- Implemented user theme preference persistence
+- Created customizable color palette for organizations
+
+**Tracked in:** CMAD-172
+
+---
+
+### docs: Enhanced API documentation and developer guides
+
+- Added OpenAPI 3.0 specification for all public endpoints
+- Created migration guide from v5 to v6
+- Added best practices guide for field configuration
+
+**Tracked in:** CMAD-174
+
+---
+
 ## v6.1.24 (2026-03-25)
 
 
