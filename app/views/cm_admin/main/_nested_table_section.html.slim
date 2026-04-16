@@ -24,21 +24,17 @@
                       = index
                   - nested_field.fields.each do |field|
                     td data-field-type="#{field.field_type}" *field.header_html_attrs
-                      span.cell-content-wrapper class="#{field.field_type.to_s} #{field.cm_css_class} "
+                      span.cell-content-wrapper class="#{field.field_type.to_s} "
                         = show_field_value(record, field)
-                        - if show_copy_button?(field, record)
-                          button.cell-copy-btn type="button" data-controller="copy" data-action="click->copy#copy" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy text" aria-label="Copy text"
-                            i.fa-regular.fa-copy
+                        = copy_to_clipboard_button if show_copy_button?(field, record)
             - elsif associated_records.present?
               - record = associated_records
               tr
                 - nested_field.fields.each do |field|
                   td data-field-type="#{field.field_type}" *field.header_html_attrs
-                    span.cell-content-wrapper class="#{field.field_type.to_s} #{field.cm_css_class} "
+                    span.cell-content-wrapper class="#{field.field_type.to_s} "
                       = show_field_value(record, field)
-                      - if show_copy_button?(field, record)
-                        button.cell-copy-btn type="button" data-controller="copy" data-action="click->copy#copy" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy text" aria-label="Copy text"
-                          i.fa-regular.fa-copy
+                      = copy_to_clipboard_button if show_copy_button?(field, record)
 
   - else
     - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)

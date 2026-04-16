@@ -16,6 +16,15 @@ module CmAdmin
         content_to_copy?(field_value)
       end
 
+      def copy_to_clipboard_button
+        content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                             data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                     bs_placement: 'top', bs_title: 'Copy text' },
+                             'aria-label': 'Copy text') do
+          content_tag(:i, '', class: 'fa-regular fa-copy')
+        end
+      end
+
       private
 
       def copyable_enabled?(field, ar_object)
@@ -147,14 +156,7 @@ module CmAdmin
           concat field.prefix
           concat value
           concat field.suffix
-          if show_copy_button?(field, ar_object)
-            concat(content_tag(:button, class: 'cell-copy-btn', type: 'button',
-                                        data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
-                                                bs_placement: 'top', bs_title: 'Copy text' },
-                                        'aria-label': 'Copy text') do
-              content_tag(:i, '', class: 'fa-regular fa-copy')
-            end)
-          end
+          concat copy_to_clipboard_button if show_copy_button?(field, ar_object)
         end
       end
 
