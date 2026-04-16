@@ -228,55 +228,10 @@
   background-color: $scrollbar-thumb-hover-clr;
 }
 
-// Lexxy editor overrides
-.lexxy-editor__toolbar-dropdown-content {
-  max-inline-size: max-content !important;
-}
-.lexxy-editor__content {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p {
-    margin: 0;
-  }
-}
 summary {
   align-content: center;
   text-align: center;
 }
-
-// Lexxy editor table styles
-.lexxy-editor,
-lexxy-editor,
-.lexxy-content {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p {
-    margin: 0;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    border-spacing: 0;
-    border: 1px solid var(--bs-border-color);
-  }
-  th,
-  td {
-    border: 1px solid var(--bs-border-color);
-    padding: 8px;
-    vertical-align: top;
-    position: relative;
-    transition: all 0.1s ease-in-out;
-  }
-}
-
 
 //Floating label style for intelInput
 .nested-phone-floating {
