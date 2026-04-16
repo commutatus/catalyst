@@ -44,6 +44,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'lexxy', '>= 0.1.4.beta'
   spec.add_dependency 'local_time', '~> 3.0.2'
   spec.add_dependency 'pagy', '~> 4.11.0'
+  spec.add_dependency 'propshaft', '>= 0.6.0'
   spec.add_dependency 'pundit', '~> 2.5.0'
   spec.add_dependency 'rails', '>= 7.0'
   spec.add_dependency 'rails_charts', '~> 1.0'
