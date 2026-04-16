@@ -20,7 +20,7 @@ class CmPlatformSetting < ApplicationRecord
     { name: 'Login Image', description: 'The background or side image for login pages.',
       category: 'Login Page', input_type: :single_file_upload },
     { name: 'Slack Webhook URL', description: 'The Slack webhook URL for sending cron job failure notifications.',
-      category_id: notification_category&.id }
+      category: 'Notifications' }
   ].freeze
 
   PROJECT_SETTINGS_SLUG_MAP = {
