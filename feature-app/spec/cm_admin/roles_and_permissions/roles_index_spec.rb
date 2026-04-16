@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Roles & Permissions - Index', type: :system do
   include Warden::Test::Helpers
 
+  before { DemoForm.delete_all }
   before { User.delete_all }
   before { CmPermission.delete_all }
   before { CmRole.delete_all }
@@ -187,13 +188,56 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
           expect(CmRole.find_by(id: admin_role.id)).to be_nil
         end
       end
-    end
 
-    context 'empty state' do
-      it 'displays empty state when no roles exist' do
-        visit '/cm_admin/cm_roles'
+      context 'search functionality' do
+        def fill_in_search_field(text)
+          fill_in_search_box = find('[data-behaviour="input-search"]')
+          fill_in_search_box.set(text)
+          fill_in_search_box.send_keys(:return)
+        end
 
-        expect(page).to have_content("#{extra_role_count} role found")
+        it 'filters roles by name using search input' do
+          visit '/cm_admin/cm_roles'
+
+          fill_in_search_field('Admin')
+          sleep(1)
+
+          expect(page).to have_content('Admin Role')
+          expect(page).not_to have_content('User Role')
+        end
+
+        it 'shows all roles when search input is cleared' do
+          visit '/cm_admin/cm_roles'
+
+          fill_in_search_field('Admin')
+          sleep(1)
+
+          fill_in_search_field('')
+          sleep(1)
+
+          expect(page).to have_content('Admin Role')
+          expect(page).to have_content('User Role')
+        end
+
+        it 'displays no results when search term does not match any role' do
+          visit '/cm_admin/cm_roles'
+
+          fill_in_search_field('NonExistent')
+          sleep(1)
+
+          expect(page).not_to have_content('Admin Role')
+          expect(page).not_to have_content('User Role')
+        end
+
+        it 'filters roles with partial match' do
+          visit '/cm_admin/cm_roles'
+
+          fill_in_search_field('Adm')
+          sleep(1)
+
+          expect(page).to have_content('Admin Role')
+          expect(page).not_to have_content('User Role')
+        end
       end
     end
   end

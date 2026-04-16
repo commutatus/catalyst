@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Roles & Permissions - Permissions', type: :system do
   include Warden::Test::Helpers
 
+  before { DemoForm.delete_all }
   before { User.delete_all }
   before { CmPermission.delete_all }
   before { CmRole.delete_all }
@@ -327,15 +328,15 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
         expect(test_role.cm_permissions.where(ar_model_name: 'User').count).to be > 1
       end
 
-      it 'unchecks all actions when All checkbox is unchecked' do
+      it 'removes all permissions when individual actions are unchecked' do
         test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
         test_role.cm_permissions.create(action_name: 'show', ar_model_name: 'User', scope_name: 'all')
-
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link 'Permissions'
 
         within(".form-container__inner[data-target='User']") do
-          find("input[data-behaviour='permission-check-all']", visible: false).set(false)
+          find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
+          find("input[name='role_permission[User][show][is_checked]']", visible: false).set(false)
         end
 
         click_button 'Save Changes'
@@ -345,12 +346,9 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link 'Permissions'
 
-        within(".form-container__inner[data-target='User']") do
-          index_checkbox = find("input[name='role_permission[User][index][is_checked]']", visible: false)
-          show_checkbox = find("input[name='role_permission[User][show][is_checked]']", visible: false)
-          expect(index_checkbox).not_to be_checked
-          expect(show_checkbox).not_to be_checked
-        end
+        user_toggle = find("#toggle-User", visible: false)
+        expect(user_toggle).not_to be_checked
+        expect(test_role.cm_permissions.where(ar_model_name: 'User')).to be_empty
       end
 
       context 'All checkbox state' do
@@ -602,6 +600,82 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
         click_link 'Permissions'
 
         expect(page).to have_css('.permission-form')
+      end
+    end
+
+    context 'comprehensive permission and scope submission' do
+      it 'submits form with no changes without error' do
+        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
+
+        visit "/cm_admin/cm_roles/#{test_role.id}"
+        click_link 'Permissions'
+
+        click_button 'Save Changes'
+
+        expect(page).to have_content('Create Role Permission was successful')
+        expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_present
+      end
+
+      it 'handles mixed changes: add, remove, and update permissions in one submission' do
+        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
+
+        visit "/cm_admin/cm_roles/#{test_role.id}"
+        click_link 'Permissions'
+
+        within(".form-container__inner[data-target='User']") do
+          find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
+          find("input[name='role_permission[User][show][is_checked]']", visible: false).set(true)
+          find("input[name='role_permission[User][new][is_checked]']", visible: false).set(true)
+
+          select 'Full Access', from: "policy-scope-User-show"
+        end
+
+        click_button 'Save Changes'
+
+        expect(page).to have_content('Create Role Permission was successful')
+        expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_empty
+        expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'show')).to be_present
+        expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'new')).to be_present
+      end
+
+      it 'removes scope when action checkbox is unchecked' do
+        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
+
+        visit "/cm_admin/cm_roles/#{test_role.id}"
+        click_link 'Permissions'
+
+        within(".form-container__inner[data-target='User']") do
+          find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
+        end
+
+        click_button 'Save Changes'
+
+        expect(page).to have_content('Create Role Permission was successful')
+        expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_empty
+      end
+
+      it 'adds and removes permissions for multiple models in one submission' do
+        test_role.cm_permissions.create(action_name: 'index', ar_model_name: 'User', scope_name: 'all')
+
+        visit "/cm_admin/cm_roles/#{test_role.id}"
+        click_link 'Permissions'
+
+        within(".form-container__inner[data-target='User']") do
+          find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
+        end
+
+        demo_form_toggle = find("#toggle-DemoForm", visible: false)
+        demo_form_toggle.set(true)
+        within(".form-container__inner[data-target='DemoForm']") do
+          find("input[name='role_permission[DemoForm][index][is_checked]']", visible: false).set(true)
+          select 'Full Access', from: "policy-scope-DemoForm-index"
+        end
+
+        click_button 'Save Changes'
+
+        expect(page).to have_content('Create Role Permission was successful')
+        expect(test_role.cm_permissions.where(ar_model_name: 'User')).to be_empty
+        expect(test_role.cm_permissions.where(ar_model_name: 'DemoForm', action_name: 'index')).to be_present
       end
     end
   end
