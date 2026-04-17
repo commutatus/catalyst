@@ -10,7 +10,7 @@ module CmAdmin
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
                     :partial, :widgets, :dynamic_fields
 
-      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
+      def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &)
         @section_fields = []
         @rows = []
         @widgets = []
@@ -26,7 +26,7 @@ module CmAdmin
         @parent_section = nil
         @partial = partial || nil
         @dynamic_fields = dynamic_fields.presence
-        instance_eval(&block) if block_given?
+        instance_eval(&) if block_given?
       end
 
       def field(field_name, options = {})
