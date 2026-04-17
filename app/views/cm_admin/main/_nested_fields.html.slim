@@ -15,8 +15,30 @@
     - nested_table_field.fields.each do |field|
       - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
+      - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
+      - tom_select_types = %i[single_select multi_select]
+      - use_floating = floating_label_types.include?(field.input_type.to_sym)
+      - use_tom_floating = tom_select_types.include?(field.input_type.to_sym)
+      - use_phone_floating = field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
-        = input_field_for_column(f, field)
+        - if use_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          .form-floating
+            = input_field_for_column(f, field)
+            label for=field_input_id = field_label_text
+        - elsif use_tom_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          .nested-tom-floating
+            label.nested-tom-floating__label = field_label_text
+            = input_field_for_column(f, field)
+        - elsif use_phone_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          .nested-phone-floating
+            label.nested-phone-floating__label = field_label_text
+            = input_field_for_column(f, field)
+        - else
+          = input_field_for_column(f, field)
 
 - elsif nested_table_field.display_type == :table
   tr.nested-fields data-section='draggable' data-controller="fields"
@@ -33,9 +55,31 @@
     - if nested_table_field.show_serial_numbers.call(f.object)
       td data-cm-header="cm_serial_no" data-field-type="custom_string"
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
+    - floating_label_types = %i[string integer decimal date date_time text_area]
+    - tom_select_types = %i[single_select multi_select]
     - nested_table_field.fields.each do |field|
+      - use_floating = floating_label_types.include?(field.input_type.to_sym)
+      - use_tom_floating = tom_select_types.include?(field.input_type.to_sym)
+      - use_phone_floating = field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs
-        = input_field_for_column(f, field)
+        - if use_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          .form-floating
+            = input_field_for_column(f, field)
+            label for=field_input_id = field_label_text
+        - elsif use_tom_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          .nested-tom-floating
+            label.nested-tom-floating__label = field_label_text
+            = input_field_for_column(f, field)
+        - elsif use_phone_floating
+          - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
+          .nested-phone-floating
+            label.nested-phone-floating__label = field_label_text
+            = input_field_for_column(f, field)
+        - else
+          = input_field_for_column(f, field)
 
 - else
   .form-card.nested-fields data-section='draggable'

@@ -1,6 +1,34 @@
 class CmPlatformSetting < ApplicationRecord
   has_paper_trail
 
+  UPLOAD_FILE_TYPES = %i[single_file_upload multi_file_upload].freeze
+
+  DEFAULT_SETTINGS = [
+    { name: 'Project Name', description: 'The title used to identify your project across the system.',
+      value: Rails.application.config.x.project_settings.name },
+    { name: 'Project Slug', description: 'The slug used to identify your project across the system.',
+      value: Rails.application.config.x.project_settings.slug },
+    { name: 'Logo URL', description: 'The URL of the logo which is applied in the sidebar.',
+      value: Rails.application.config.x.project_settings.logo_url },
+    { name: 'Favicon URL', description: 'The URL of the favicon.',
+      value: Rails.application.config.x.project_settings.favicon_url },
+    { name: 'Default Email', description: 'The primary email address used for notifications and communication.',
+      value: Rails.application.config.x.project_settings.default_from_email, category: 'Emails' },
+    { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
+      value: 'background_image', category: 'Login Page', input_type: :single_select,
+      collection: %w[background_image split_screen] },
+    { name: 'Login Image', description: 'The background or side image for login pages.',
+      category: 'Login Page', input_type: :single_file_upload }
+  ].freeze
+
+  PROJECT_SETTINGS_SLUG_MAP = {
+    'project-name' => :name,
+    'project-slug' => :slug,
+    'logo-url' => :logo_url,
+    'favicon-url' => :favicon_url,
+    'default-email' => :default_from_email
+  }.freeze
+
   include CmAdmin::CmPlatformSetting
 
   has_one_attached :file
@@ -14,6 +42,7 @@ class CmPlatformSetting < ApplicationRecord
   before_validation :update_slug
   after_create :set_created_by, :set_updated_by
   after_update :set_updated_by
+  after_commit :sync_project_setting_to_config
   delegate :name, to: :category, allow_nil: true, prefix: true
 
   def created_by_name
@@ -27,23 +56,15 @@ class CmPlatformSetting < ApplicationRecord
   def self.add_cm_default_settings
     email_category = find_or_create_category('Emails')
     login_page_category = find_or_create_category('Login Page')
-    [
-      { name: 'Project Name', description: 'The title used to identify your project across the system.',
-        value: Rails.application.config.x.project_settings.name },
-      { name: 'Project Slug', description: 'The slug used to identify your project across the system.',
-        value: Rails.application.config.x.project_settings.slug },
-      { name: 'Logo URL', description: 'The URL of the logo which is applied in the sidebar.',
-        value: Rails.application.config.x.project_settings.logo_url },
-      { name: 'Favicon URL', description: 'The URL of the favicon.',
-        value: Rails.application.config.x.project_settings.favicon_url },
-      { name: 'Default Email', description: 'The primary email address used for notifications and communication.',
-        value: Rails.application.config.x.project_settings.default_from_email, category_id: email_category&.id },
-      { name: 'Login Layout', description: 'The layout style for login pages (Background Image or Split Screen).',
-        value: 'background_image', category_id: login_page_category&.id },
-      { name: 'Login Image', description: 'The background or side image for login pages.',
-        category_id: login_page_category&.id }
-    ].each do |setting|
-      CmPlatformSetting.find_or_create_by(setting)
+
+    DEFAULT_SETTINGS.each do |setting|
+      CmPlatformSetting.find_or_create_by(
+        name: setting[:name],
+        description: setting[:description],
+        value: setting[:value],
+        category: setting[:category] ? find_or_create_category(setting[:category]) : nil,
+        input_type: setting[:input_type]
+      )
     end
   rescue StandardError => e
     Rails.logger.error "Failed to add default settings: #{e.message}"
@@ -68,5 +89,25 @@ class CmPlatformSetting < ApplicationRecord
 
   def set_updated_by
     update_columns(updated_by_id: Current.user&.id, updated_by_type: Current.user&.class&.name)
+  end
+
+  def self.sync_project_settings_to_config
+    PROJECT_SETTINGS_SLUG_MAP.each do |setting_slug, config_key|
+      record = find_by(slug: setting_slug)
+      next unless record&.value.present?
+
+      Rails.application.config.x.project_settings.public_send(:"#{config_key}=", record.value)
+    end
+  rescue StandardError => e
+    Rails.logger.error "Failed to sync project settings to config: #{e.message}"
+  end
+
+  private
+
+  def sync_project_setting_to_config
+    config_key = PROJECT_SETTINGS_SLUG_MAP[slug]
+    return unless config_key
+
+    Rails.application.config.x.project_settings.public_send(:"#{config_key}=", value.presence)
   end
 end
