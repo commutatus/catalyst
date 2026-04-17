@@ -51,6 +51,15 @@ module CmAdmin
       end
     end
 
+    initializer 'RailsAdmin precompile hook', group: :all do |app|
+      app.config.assets.precompile += %w[
+        cm_admin/cm_admin.css
+        cm_admin/cm_session.css
+        cm_admin/custom.js
+        cm_admin/custom.css
+      ]
+    end
+
     initializer 'field_error_proc' do |_app|
       ActionView::Base.field_error_proc = proc do |html_tag, _instance|
         html_tag.html_safe
@@ -88,24 +97,18 @@ module CmAdmin
       # https://github.com/rails/importmap-rails#composing-import-maps
       app.config.importmap.paths << root.join('config/importmap.rb')
 
-      # Ensure cm-admin JS assets are in the load path before importmap builds pins
-      app.config.assets.paths << root.join('app/assets/javascripts')
-
       # NOTE: something about cache; I did not look into it.
       # https://github.com/rails/importmap-rails#sweeping-the-cache-in-development-and-test
       app.config.importmap.cache_sweepers << root.join('app/assets/javascripts')
       app.config.importmap.cache_sweepers << root.join('vendor/javascript')
     end
 
-    # Propshaft configuration: add common asset paths
-    initializer 'cm_admin.propshaft_paths', after: 'propshaft' do |app|
-      app.config.assets.paths << root.join('vendor/javascript') if root.join('vendor/javascript').exist?
-      app.config.assets.paths << Rails.root.join('app/assets/builds') if Rails.root.join('app/assets/builds').exist?
-      app.config.assets.paths << Rails.root.join('public/assets') if Rails.root.join('public/assets').exist?
+    # NOTE: add engine manifest to precompile assets in production
+    initializer 'cm_admin.assets' do |app|
+      app.config.assets.paths << root.join('vendor/javascript')
+      app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
     end
-
-    # Propshaft automatically includes assets from engine paths
-    # No additional configuration needed for asset loading
 
     initializer 'cm_admin.action_text' do
       ActiveSupport.on_load(:action_text_content) do

@@ -8,8 +8,6 @@
 tmp/
 node_modules/
 public/cm-admin-packs/
-/app/assets/builds/*
-/yarn.lock
 # rspec failure tracking
 .rspec_status
 .rubocop-*
