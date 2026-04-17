@@ -31,8 +31,6 @@
 !/tmp/storage/.keep
 
 /public/assets
-/app/assets/builds/*
-/yarn.lock
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key

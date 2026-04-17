@@ -15,7 +15,6 @@ PATH
       lexxy (>= 0.1.4.beta)
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
-      propshaft (>= 0.6.0)
       pundit (~> 2.5.0)
       rails (>= 7.0)
       rails_charts (~> 1.0)
@@ -171,8 +170,6 @@ GEM
     cronex (0.15.0)
       tzinfo
       unicode (>= 0.4.4.5)
-    cssbundling-rails (1.4.3)
-      railties (>= 6.0.0)
     csv (3.3.5)
     csv-importer (0.8.2)
       virtus
@@ -281,7 +278,7 @@ GEM
     jwt (3.1.2)
       base64
     language_server-protocol (3.17.0.5)
-    lexxy (0.7.0.beta)
+    lexxy (0.1.24.beta)
       rails (>= 8.0.2)
     lint_roller (1.1.0)
     local_time (3.0.3)
@@ -353,10 +350,6 @@ GEM
       prettyprint
     prettyprint (0.2.0)
     prism (1.6.0)
-    propshaft (1.3.1)
-      actionpack (>= 7.0.0)
-      activesupport (>= 7.0.0)
-      rack
     psych (5.2.6)
       date
       stringio
@@ -479,6 +472,14 @@ GEM
       ffi (~> 1.12)
       logger
     rubyzip (3.2.2)
+    sassc (2.4.0)
+      ffi (~> 1.9)
+    sassc-rails (2.1.2)
+      railties (>= 4.0.0)
+      sassc (>= 2.0)
+      sprockets (> 3.0)
+      sprockets-rails
+      tilt
     scout_apm (5.8.0)
       parser
     securerandom (0.4.1)
@@ -505,6 +506,14 @@ GEM
     slim (5.2.1)
       temple (~> 0.10.0)
       tilt (>= 2.1.0)
+    sprockets (4.2.2)
+      concurrent-ruby (~> 1.0)
+      logger
+      rack (>= 2.2.4, < 4)
+    sprockets-rails (3.5.2)
+      actionpack (>= 6.1)
+      activesupport (>= 6.1)
+      sprockets (>= 3.0.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
     stringio (3.1.8)
@@ -561,7 +570,6 @@ DEPENDENCIES
   byebug
   capybara
   cm-admin!
-  cssbundling-rails
   devise
   factory_bot_rails
   faker
@@ -576,7 +584,6 @@ DEPENDENCIES
   pg
   positioning
   postmark-rails
-  propshaft
   puma
   rails
   rails-controller-testing
@@ -585,11 +592,13 @@ DEPENDENCIES
   rspec-rails
   rubocop
   rubocop-rspec
+  sassc-rails
   scout_apm
   selenium-webdriver
   sidekiq
   simple_form
   slim
+  sprockets-rails
   stimulus-rails
   turbo-rails
   tzinfo-data
