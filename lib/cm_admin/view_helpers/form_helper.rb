@@ -137,7 +137,8 @@ module CmAdmin
               concat set_form_field(resource, form_obj, field_item[:object])
             end)
           when :nested_field
-            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: field_item[:object] }))
+            assoc_name = field_item[:object].field_name
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: field_item[:object], options: { uniq_no: Random.rand(10_000) }))
           when :nested_section
             concat create_sections(resource, form_obj, field_item[:object])
           end
@@ -211,7 +212,8 @@ module CmAdmin
       def set_nested_form_fields(form_obj, section)
         content_tag(:div) do
           section.nested_table_fields.each do |nested_table_field|
-            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: }))
+            assoc_name = nested_table_field.field_name
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: nested_table_field, uniq_no: Random.rand(10_000)))
           end
         end
       end
