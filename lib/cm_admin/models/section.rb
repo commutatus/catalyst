@@ -26,7 +26,7 @@ module CmAdmin
         @parent_section = nil
         @partial = partial || nil
         @dynamic_fields = dynamic_fields.presence
-        instance_eval(&block)
+        instance_eval(&block) if block_given?
       end
 
       def field(field_name, options = {})
