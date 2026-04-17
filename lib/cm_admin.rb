@@ -7,6 +7,7 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
@@ -77,6 +78,7 @@ module CmAdmin
     # @param message_id [String, nil] Custom Message-ID header
     # @param in_reply_to [String, nil] In-Reply-To header for threading
     # @param references [String, nil] References header for threading
+    # @param full_width [Boolean] Whether to use full-width layout (true) or contained 620px centered layout (false). Default: false
     #
     # @example Basic email
     #   CmAdmin.send_email(
@@ -114,7 +116,10 @@ module CmAdmin
       in_reply_to: nil,
       references: nil,
       delivery_method_options: {},
-      attachments: []
+      attachments: [],
+      email_template_settings: {},
+      logo_url: nil,
+      full_width: false
     )
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -135,7 +140,10 @@ module CmAdmin
         message_id: message_id,
         in_reply_to: in_reply_to,
         references: references,
-        delivery_method_options: delivery_method_options
+        delivery_method_options: delivery_method_options,
+        email_template_settings: email_template_settings,
+        logo_url: logo_url,
+        full_width: full_width
       )
     end
   end

@@ -2,6 +2,8 @@ module CmAdmin
   module ViewHelpers
     module FilterHelper
       def generate_filters(filters)
+        return '' if filters.blank?
+
         visible_filters = filters.select { |f| f.display_if.call(@ar_object) }
         search_filter = visible_filters.find { |x| x.filter_type.eql?(:search) }
         other_filters = visible_filters.reject { |x| x.filter_type.eql?(:search) }
@@ -32,10 +34,11 @@ module CmAdmin
               end)
               concat(content_tag(:div, class: 'list-area') do
                 filters.each do |filter|
-                  concat(content_tag(:div, class: 'pointer list-item',
-                                           data: { behaviour: 'filter-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }) do
-                    tag.span filter.display_name.to_s
-                  end)
+                  concat(content_tag(:div, class: 'pointer list-item', data: { behaviour: 'filter-option',
+                                                                               filter_type: filter.filter_type,
+                                                                               db_column: filter.db_column_name }) do
+                           tag.span filter.display_name.to_s
+                         end)
                 end
               end)
             end)
@@ -69,9 +72,8 @@ module CmAdmin
       end
 
       def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
-        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select
-                                                                                range].include?(filter.filter_type.to_s)
+        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name }
+        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
         if value && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
@@ -83,8 +85,8 @@ module CmAdmin
 
           value = value.split(' to ')
           start_date = Date.parse(value[0])
-          end_date = Date.parse(value[1])
-          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date.strftime('%b %-d, %Y')}"
+          end_date = value[1].present? ? Date.parse(value[1]) : nil
+          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
         end
 
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
@@ -103,8 +105,8 @@ module CmAdmin
             concat(content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s, placeholder: filter.placeholder.to_s,
-                             data: { behaviour: 'input-search' }
+            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s,
+                             placeholder: filter.placeholder, data: { behaviour: 'input-search' }
           end)
         end
       end
@@ -119,10 +121,14 @@ module CmAdmin
             concat(content_tag(:div, class: 'popup-base') do
               concat(content_tag(:div, class: 'popup-inner') do
                 concat(content_tag(:div, class: 'range-container') do
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: (value ? value.split(' to ')[0] : '').to_s,
-                                   placeholder: 'From', data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: (value ? value.split(' to ')[1] : '').to_s,
-                                   placeholder: 'To', data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
+                  from_value = value ? value.split(' to ')[0] : ''
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: from_value,
+                                   placeholder: 'From', data: { behaviour: 'filter', filter_type: filter.filter_type,
+                                                                db_column: filter.db_column_name }
+                  to_value = value ? value.split(' to ')[1] : ''
+                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: to_value,
+                                   placeholder: 'To', data: { behaviour: 'filter', filter_type: filter.filter_type,
+                                                              db_column: filter.db_column_name }
                 end)
               end)
             end)
@@ -138,8 +144,8 @@ module CmAdmin
           concat filter_chip(value, filter)
 
           concat(content_tag(:div, class: 'date-filter-wrapper w-100') do
-            concat tag.input class: 'w-100 pb-1', value: (value || '').to_s,
-                             data: { behaviour: 'filter', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s }
+            concat tag.input class: 'w-100 pb-1', value: value || '',
+                             data: { behaviour: 'filter', filter_type: filter.filter_type, db_column: filter.db_column_name }
           end)
         end)
         nil
@@ -162,7 +168,7 @@ module CmAdmin
         select_options = get_select_filter_options(filter)
 
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          selected_value_text = if value && select_options[0].instance_of?(Array)
+          selected_value_text = if value && select_options.first.instance_of?(Array) && select_options.second.instance_of?(Array)
                                   select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
                                 else
                                   value
@@ -184,9 +190,10 @@ module CmAdmin
                       filter_value = filter_text = val
                     end
                     concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}",
-                                             data: { behaviour: 'select-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s, value: filter_value }) do
-                      concat tag.span filter_text.to_s
-                    end)
+                                             data: { behaviour: 'select-option', filter_type: filter.filter_type,
+                                                     db_column: filter.db_column_name, value: filter_value }) do
+                             concat tag.span filter_text.to_s
+                           end)
                   end
                 end)
               end)
@@ -239,12 +246,15 @@ module CmAdmin
                     elsif val.instance_of?(String)
                       filter_value = filter_text = val
                     end
-                    concat(content_tag(:div, class: "list-item pointer",
-                                             data: { behaviour: 'select-option', filter_type: filter.filter_type.to_s, db_column: filter.db_column_name.to_s, value: filter_value }) do
-                      concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
-                                       checked: value ? value.include?(filter_value.to_s) : false, data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
-                      concat tag.label filter_text.to_s, class: 'form-check-label pointer'
-                    end)
+                    concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option',
+                                                                                 filter_type: filter.filter_type,
+                                                                                 db_column: filter.db_column_name,
+                                                                                 value: filter_value }) do
+                             concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
+                                              checked: value ? value.include?(filter_value.to_s) : false,
+                                              data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
+                             concat tag.label filter_text.to_s, class: 'form-check-label pointer'
+                           end)
                   end
                 end)
                 concat(content_tag(:div, class: 'popup-footer') do

@@ -1,4 +1,5 @@
 class User < ApplicationRecord
+  has_paper_trail
   extend Devise::Models
   include Auth::User
   include CmAdmin::User
@@ -14,31 +15,51 @@ class User < ApplicationRecord
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
 
+  validate :password_match, if: -> { password.present? }
+  validate :password_complexity, if: -> { password.present? }
+
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
+
+  # Example scopes for table widget
+  scope :recent, -> { where('created_at >= ?', 30.days.ago) }
+  scope :with_role, -> { joins(:cm_role) }
 
   def full_name
     "#{first_name} #{last_name}"
   end
 
   def send_user_invite
-    User::InviteToPortalJob.perform_later(id)
+    update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
+    button_link = if ::CmAdmin.config.auth_method == :password
+                    "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
+                  else
+                    "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
+                  end
+    body = <<~HTML
+      <p>Hi,</p>
+      <p>Feature App has invited you to collaborate with them on their Portal. Use the button below to get started:</p>
+    HTML
+    CmAdmin.send_email(
+      to: email,
+      subject: 'Invitation to Feature App',
+      body:,
+      button_text: 'View Account',
+      button_link:
+    )
   end
 
-  def remember_me
-    true
+  def self.chart_data(scope = nil)
+    scope ||= all
+    scope.group_by_month(:created_at, format: '%B %Y').count
   end
 
-  protected
-
-  def password_required?
-    return false if CmAdmin.config.auth_method == :otp
-
-    true
+  def self.summary_data_two(scope = nil)
+    scope ||= all
+    ModelSummaryService.new(self, scope).summary[:new_this_week]
   end
 
-  def assign_random_password
-    generated_password = Devise.friendly_token.first(12)
-    self.password = generated_password
-    self.password_confirmation = generated_password
+  def self.summary_data(scope = nil)
+    scope ||= all
+    ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
 end

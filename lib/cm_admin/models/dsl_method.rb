@@ -20,8 +20,73 @@ module CmAdmin
       # rdoc-image:/public/examples/cm_index.png
       def cm_index(display_name: nil, page_title: nil, page_description: nil, partial: nil, view_type: :table)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
-        page_title ||= formatted_name.pluralize
-        @current_action.set_values(display_name, page_title, page_description, partial, view_type)
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
+        yield
+      end
+
+      # Create a dashboard page with widgets, filters, and sortable columns
+      #
+      # @param name [Symbol, String] the name of the dashboard action (default: 'dashboard')
+      # @param display_name [String] the display name of page
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param partial [String] the partial path of page
+      #
+      # @example Single dashboard page
+      #  cm_dashboard do
+      #    page_title 'User Dashboard'
+      #    filter %i[email first_name last_name], :search, placeholder: 'Search'
+      #    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
+      #
+      #    sortable_columns [
+      #      { column: 'updated_at', display_name: 'Last Updated At' },
+      #      { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
+      #    ]
+      #
+      #    row do
+      #      cm_section 'Charts' do
+      #        chart :chart_data, chart_type: :pie_chart
+      #      end
+      #      cm_section 'Metrics' do
+      #        metric_card :summary_data, title: 'Summary'
+      #      end
+      #    end
+      #
+      #    row do
+      #      cm_section 'Tables' do
+      #        table 'Recent Activity', associated_model_name: 'User' do
+      #          column :full_name
+      #          column :email
+      #        end
+      #      end
+      #    end
+      #  end
+      #
+      # @example Multiple named dashboards
+      #  cm_dashboard :dashboard_user, display_name: 'User Dashboard' do
+      #    # ... dashboard configuration
+      #  end
+      #
+      #  cm_dashboard :dashboard_admin, display_name: 'Admin Dashboard' do
+      #    # ... dashboard configuration
+      #  end
+      def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+        @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
+
+        unless @current_action
+          # Create new dashboard action
+          @current_action = CmAdmin::Models::Action.new(
+            name: name.to_s,
+            verb: :get,
+            path: name.to_s,
+            action_type: :dashboard,
+            icon_name:
+          )
+          @available_actions << @current_action
+        end
+
+        page_title ||= display_name || "#{ar_model.model_name.plural.titleize} Dashboard"
+        @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
 
@@ -45,7 +110,6 @@ module CmAdmin
       #   end
       def cm_show(display_name: nil, page_title: nil, page_description: nil, partial: nil)
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-        page_title ||= formatted_name.pluralize
         @current_action.set_values(display_name, page_title, page_description, partial)
         yield
       end
@@ -74,8 +138,7 @@ module CmAdmin
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{formatted_name.pluralize}"
-        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
-        @current_action.display_if = display_if
+        @current_action.set_values(display_name, page_title, page_description, partial, redirect_to, :table, display_if:)
         yield
       end
 
@@ -103,10 +166,23 @@ module CmAdmin
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
-        page_title ||= "Add #{formatted_name.pluralize}"
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
         @current_action.allow_create_action = allow_create_action
         yield
+      end
+
+      # Configure destroy action
+      # @param display_name [String] the display/button name of action
+      # @param page_title [String] the title of page
+      # @param page_description [String] the description of page
+      # @param confirmation_text [String] the confirmation button text
+      # @param partial [String] the partial path of page
+      # @param display_if [Proc] A lambda that takes the current object and return true or false
+      # @example Configure destroy action
+      #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
+      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
+        @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
+        @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
 
       # Set page title for current action
@@ -235,19 +311,15 @@ module CmAdmin
         return unless @current_action.instance_of?(CmAdmin::Models::Action)
 
         @available_fields[@current_action.name.to_sym] ||= []
-        if @available_fields[@current_action.name.to_sym].select(&:lockable).size.positive? && options[:lockable]
-          raise 'Only one column can be locked in a table.'
+        # Filter only Column objects before checking attributes to avoid errors with Section objects
+        existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
+        if @current_action.name == 'index'
+          raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
+          raise 'Only one column can be card image in a card view.' if existing_columns.select(&:card_image).size.positive? && options[:card_image]
+          raise 'Only two columns can be card footer in a card view.' if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
         end
 
-        if @available_fields[@current_action.name.to_sym].select(&:kanban_image).size.positive? && options[:kanban_image]
-          raise 'Only one column can be kanban image in a card view.'
-        end
-
-        if @available_fields[@current_action.name.to_sym].select(&:kanban_footer).size >= 2 && options[:kanban_footer]
-          raise 'Only two columns can be kanban footer in a card view.'
-        end
-
-        duplicate_columns = @available_fields[@current_action.name.to_sym].filter do |x|
+        duplicate_columns = existing_columns.filter do |x|
           !x.field_name.is_a?(Array) && x.field_name.to_sym == field_name
         end
         terminate = false
@@ -365,7 +437,7 @@ module CmAdmin
           parent: current_action.name, display_type:, display_if:,
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
-          model_name: self.name, url_params:, group_name:, alert_type:,
+          model_name: self.name, url_params:, alert_type:,
           success_message:, error_message:, &block
         )
 
@@ -471,7 +543,14 @@ module CmAdmin
       #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
-        @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        # Add filter to current action instead of model
+        if @current_action
+          @current_action.filters ||= []
+          @current_action.filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        else
+          # Fallback to model level for backward compatibility
+          @filters << CmAdmin::Models::Filter.new(db_column_name:, filter_type:, options:)
+        end
       end
 
       # @deprecated: use {#sortable_columns} instead of this method
@@ -613,6 +692,7 @@ module CmAdmin
           error_message:,
           action_type: :custom,
           parent: name,
+          display_type: :route,
           &block
         )
 
@@ -622,7 +702,8 @@ module CmAdmin
       def generate_filter_for_columns(field_name, add_to_filter: true)
         return unless add_to_filter
 
-        return if @filters&.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
+        existing_filters = @current_action&.filters || @filters || []
+        return if existing_filters.find { |filter| filter.db_column_name.to_s == field_name.to_s }.present?
 
         if ar_model.defined_enums.key?(field_name.to_s)
           options = ar_model.defined_enums[field_name.to_s].keys.map { |enum_name| [enum_name.titleize, enum_name] }

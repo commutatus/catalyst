@@ -28,7 +28,7 @@ module CmAdmin::FileImport
 
       cm_show page_title: :display_title do
         tab :profile, '' do
-          cm_show_section 'Import details' do
+          cm_section 'Import Details' do
             field :id, label: 'Import ID'
             field :import_file, label: 'File', field_type: :attachment
             field :created_at, label: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
@@ -39,7 +39,7 @@ module CmAdmin::FileImport
             field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           end
-          cm_show_section 'Errors' do
+          cm_section 'Errors', display_if: ->(record) { record.invalid_row_items.present? } do
             field :invalid_row_items, field_type: :custom, helper_method: :formatted_error_message
           end
         end

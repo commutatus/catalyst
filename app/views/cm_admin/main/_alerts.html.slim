@@ -1,12 +1,14 @@
 - if @alerts.present?
   == create_alerts(@alerts, @ar_object, alert_class: alert_class).html_safe    
+
 - if flash[:custom_action_error].present?
   .alert.alert-danger class=alert_class role="alert"
     = flash[:custom_action_error].html_safe
 - if flash[:custom_action_success].present?
   .alert.alert-success class=alert_class role="alert"
     = flash[:custom_action_success].html_safe
-- if @ar_object.errors.present?
+
+- if @ar_object.respond_to?(:errors) && @ar_object.errors.present?
   .flag-alert class=alert_class
     p.alert-header
       span

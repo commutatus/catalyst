@@ -1,15 +1,15 @@
 .modal-body data-section="cm-custom-action"
+  .alert.alert-danger.hidden data-behaviour="modal-error-container"
   .custom-modal-body
     .modal-info
-      - @alerts = custom_action.alerts
       - current_model = @associated_model.presence || @model
-      = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-3' }
+      = create_alerts(custom_action.alerts, @ar_object)&.html_safe    
       - if custom_action.action_type.to_sym == :bulk_action
         - if custom_action.display_type == :form_modal
           - url = cm_admin.send("cm_#{custom_action.name}_#{current_model.ar_model.model_name.singular}_path")
 
           .div data-section="cm-bulk-action"
-            = form_for(current_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form' }) do |f|
+            = form_for(current_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form', data: { controller: 'fields' } }) do |f|
               = split_form_into_section(current_model.ar_model.new, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
         - elsif custom_action.display_type == :modal
           - current_model = @associated_model || @model
@@ -29,7 +29,7 @@
           - else
             - url = cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id)
 
-          = form_for(ar_object, url: url, method: custom_action.verb) do |f|
+          = form_for(ar_object, url: url, method: custom_action.verb, html: { data: { controller: 'fields' } }) do |f|
             = split_form_into_section(ar_object, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
         - else
           = custom_action.modal_configuration[:description] if custom_action.modal_configuration[:description]
@@ -39,7 +39,7 @@
           - else
             = form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
 .modal-footer
-  = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn-cta"), data: { behaviour: "custom_form_submit" }
+  = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn-cta"), data: { controller: "custom-form-submit", action: "custom-form-submit#submit" }
   = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'custom_form_submit_spinner' }, disabled: true) do
     = content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
     = ' Submitting...'

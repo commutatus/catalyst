@@ -1,4 +1,5 @@
 pin 'cm_admin/application'
+pin 'cm_admin/custom'
 pin 'jquery', to: 'https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js', preload: true
 pin 'bootstrap', to: 'https://ga.jspm.io/npm:bootstrap@5.1.3/dist/js/bootstrap.esm.js', preload: true
 pin '@popperjs/core', to: 'https://ga.jspm.io/npm:@popperjs/core@2.11.5/lib/index.js', preload: true
@@ -9,11 +10,14 @@ pin '@rails/actiontext', to: 'https://ga.jspm.io/npm:@rails/actiontext@8.1.100/a
 pin '@rails/activestorage', to: 'https://ga.jspm.io/npm:@rails/activestorage@8.1.100/app/assets/javascripts/activestorage.esm.js'
 pin 'daterangepicker', to: 'https://ga.jspm.io/npm:daterangepicker@3.1.0/daterangepicker.js'
 pin '@nathanvda/cocoon', to: 'https://ga.jspm.io/npm:@nathanvda/cocoon@1.2.14/cocoon.js'
-pin 'select2', to: 'https://ga.jspm.io/npm:select2@4.1.0-rc.0/dist/js/select2.js'
 pin "local-time", to: 'https://ga.jspm.io/npm:local-time@3.0.2/app/assets/javascripts/local-time.es2017-esm.js'
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
-pin "intl-tel-input", to: "https://ga.jspm.io/npm:intl-tel-input@25.3.1/build/js/intlTelInput.js"
+pin "intl-tel-input", to: 'intlTelInput.js'
+pin "intl-tel-input-utils", to: 'intlTelInput_25_3_1_utils.js'
+pin '@hotwired/turbo', to: 'https://ga.jspm.io/npm:@hotwired/turbo@8.0.4/dist/turbo.es2017-esm.js'
+pin '@hotwired/turbo-rails', to: 'https://ga.jspm.io/npm:@hotwired/turbo-rails@8.0.4/app/javascript/turbo/index.js'
 
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/modules'), under: 'cm_admin/modules'
 pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/controllers'), under: 'cm_admin/controllers'
+pin_all_from CmAdmin::Engine.root.join('app/assets/javascripts/cm_admin/utils'), under: 'cm_admin/utils'

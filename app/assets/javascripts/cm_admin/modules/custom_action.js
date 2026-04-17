@@ -25,11 +25,11 @@ export function handleFetchModalClick() {
       },
       error: function (error) {
         console.error("Error:", error);
-      },
+      }
     });
   });
 }
 
-document.addEventListener("turbo:load", function () {
-  handleFetchModalClick();
+["turbo:load", "turbo:frame-load"].forEach((event) => {
+  document.addEventListener(event, handleFetchModalClick);
 });

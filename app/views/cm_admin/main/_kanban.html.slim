@@ -1,32 +1,18 @@
-.table-top
-  p.table-top__total-count
-  .table-top__column-action
-    .view-modes-group
-      .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
-        i.fa.fa-table
-      .btn.btn-ghost data-behaviour="kanban-view" class="#{params[:view_type] == 'kanban' ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == 'kanban' ? 'true' : 'false'}"
-        i.fa.fa-grid
-    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
-      i.fa-solid.fa-sliders-simple
-    - if @model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+= turbo_frame_tag 'index_records'
+  - if flash[:custom_action_success].present?
+    .alert.alert-success.me-4 role="success"
+      = flash[:custom_action_success].html_safe
+  - if flash[:custom_action_error].present?
+    .alert.alert-danger.me-4 role="alert"
+      = flash[:custom_action_error].html_safe
 
-- if flash[:custom_action_success].present?
-  .alert.alert-success.me-4 role="success"
-    = flash[:custom_action_success].html_safe
-- if flash[:custom_action_error].present?
-  .alert.alert-danger.me-4 role="alert"
-    = flash[:custom_action_error].html_safe
-
-.kanban-container data-model-url="#{cm_admin.send("cm_index_#{@model.name.underscore}_path", view_type: params[:view_type])}" data-page='1' data-fetched-all-records='false'
-  - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
-  = hidden_field_tag :kanban_column_names, column_names
-  - column_names.each do |column_name|
-    .kanban-list class="#{column_name}"
-      .kanban-list__header
-          p = column_name.to_s.titleize
-          p.counter = @ar_object.column_count[column_name].to_i
-      .cards data-section='kanban-cards'
-        = @ar_object.data[column_name]
-
-= export_modal(@model)
+  .kanban-container data-controller="kanban" data-model-url="#{cm_admin.send("cm_index_#{@model.name.underscore}_path", view_type: params[:view_type])}"
+    - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
+    = hidden_field_tag :kanban_column_names, column_names
+    - column_names.each do |column_name|
+      .kanban-list class="#{column_name}-status-field"
+        .kanban-list__header
+            p = column_name.to_s.titleize
+            p.counter = @ar_object.column_count[column_name].to_i
+        .cards data-kanban-target="cards" id="kanban-cards-#{column_name}" data-column-name="#{column_name}" data-page='1'
+          = @ar_object.data[column_name]

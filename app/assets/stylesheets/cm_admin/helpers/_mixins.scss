@@ -15,10 +15,21 @@
 }
 
 @mixin transition-linear {
-  transition: all .2s linear;
+  transition: all 0.2s linear;
 }
 
-@mixin white-rgba($opacity: 0.3) { 
-  background: rgba(255, 255, 255, $opacity); 
+@mixin white-rgba($opacity: 0.3) {
+  background: rgba(255, 255, 255, $opacity);
 }
 
+@mixin fixed-column-shadow-after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: calc(-1 * 1px);
+  width: 8px;
+  transition: box-shadow 0.3s;
+  content: "";
+  pointer-events: none;
+  box-shadow: none;
+}

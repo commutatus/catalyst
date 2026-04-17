@@ -1,6 +1,6 @@
 module CmAdmin
   module ViewHelpers
-    Dir[File.expand_path('view_helpers', __dir__) + '/*.rb'].each { |f| require f }
+    Dir["#{File.expand_path('view_helpers', __dir__)}/*.rb"].each { |f| require f }
     require_relative '../../app/helpers/environment_helper'
 
     include ActionDropdownHelper
@@ -10,45 +10,50 @@ module CmAdmin
     include IndexPreferencePopupHelper
     include NavigationHelper
     include PageInfoHelper
+    include WidgetHelper
     include EnvironmentHelper
+    include AuthorizationHelper
 
     # Included Rails view helper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::NumberHelper
 
-    def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil)
+    def export_modal(klass, action_name: :index, associated_klass: nil, required_filters: nil, columns: nil, modal_id: nil, table_source_method: nil)
       has_default_email = Rails.configuration.x.project_settings.default_from_email.present?
-      tag.div class: 'modal fade form-modal', id: 'exportModal', role: 'dialog', data: { behaviour: 'export-modal' },  aria: { labelledby: 'exportModalLabel' } do
+      tag.div class: 'modal fade form-modal', id: modal_id, role: 'dialog', data: { behaviour: 'export-modal' }, aria: { labelledby: modal_id } do
         tag.div class: 'modal-dialog modal-dialog-centered modal-dialog-scrollable', role: 'document' do
-          tag.div class: "#{has_default_email ? 'export-modal-content' : 'modal-content'}", data: { behaviour: 'export-modal-content' } do
+          tag.div class: (has_default_email ? 'export-modal-content' : 'modal-content').to_s, data: { behaviour: 'export-modal-content' } do
             if has_default_email
-              modal_content(klass, action_name, associated_klass, required_filters)
+              modal_content(klass, action_name, associated_klass, required_filters, columns, modal_id, table_source_method)
             else
-              modal_content_with_error
+              modal_content_with_error(modal_id)
             end
           end
         end
       end
     end
 
-    def modal_content(klass, action_name, associated_klass, required_filters)
-      concat modal_header
-      concat modal_body(klass, action_name, associated_klass)
+    def modal_content(klass, action_name, associated_klass, _required_filters, columns = nil, modal_id = 'exportModalLabel',
+                      table_source_method = nil)
+      concat modal_header(modal_id)
+      concat modal_body(klass, action_name, associated_klass, columns, table_source_method)
       concat modal_footer
     end
 
-    def modal_header
+    def modal_header(modal_id = 'exportModalLabel')
       tag.div class: 'modal-header' do
-        concat tag.h5 'Export Data', class: 'modal-title', id: 'exportModalLabel', data: { behaviour: 'export-modal-title' }
+        concat tag.h5 'Export Data', class: 'modal-title', id: modal_id, data: { behaviour: 'export-modal-title' }
         concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
       end
     end
 
-    def modal_body(klass, action_name, associated_klass)
+    def modal_body(klass, action_name, associated_klass, columns = nil, table_source_method = nil)
+      form_id = "export-to-file-form-#{action_name.to_s.gsub(/[^a-zA-Z0-9]/, '')}"
       tag.div class: 'modal-body', data: { behaviour: 'export-modal-body-form' } do
-        form_tag cm_admin.send('send_export_email_path'), id: 'export-to-file-form', style: 'width: 100%;', class: 'cm-admin-csv-export-form', data: { turbo: false, behaviour: 'export-form-submit' } do
-          concat tag.p 'You’ll receive the exported file in your email soon.', class: 'hidden', data: { behaviour: 'export-processing' }
+        form_tag cm_admin.send('send_export_email_path'), id: form_id, style: 'width: 100%;', class: 'cm-admin-csv-export-form',
+                                                          data: { turbo: false, behaviour: 'export-form-submit' } do
+          concat tag.p "You'll receive the exported file in your email soon.", class: 'hidden', data: { behaviour: 'export-processing' }
           concat(content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do
             concat tag.label 'Select columns to export', class: 'required-label mb-2'
             concat(content_tag(:div, class: 'column export-select-container') do
@@ -58,11 +63,13 @@ module CmAdmin
             concat hidden_field_tag 'class_name', klass.name.to_s
             concat hidden_field_tag 'associated_class_name', associated_klass&.name.to_s.presence
             concat hidden_field_tag 'parent_id', params[:id]
-            concat hidden_field_tag 'child_records', @current_action.child_records
-            concat hidden_field_tag 'action_name', @current_action.name
-            concat hidden_field_tag 'filters', params[:filters].to_json
-            concat hidden_field_tag 'url', request.url
-            concat checkbox_row(klass, action_name)
+            concat hidden_field_tag 'child_records', @current_action&.child_records
+            concat hidden_field_tag 'action_name', @current_action&.name
+            concat hidden_field_tag 'table_source_method', table_source_method if table_source_method.present?
+            concat hidden_field_tag 'filters', '', data: { behaviour: 'export-filters-input' }
+            concat hidden_field_tag 'url', '', data: { behaviour: 'export-url-input' }
+
+            concat checkbox_row(klass, action_name, columns)
           end)
         end
       end
@@ -75,9 +82,9 @@ module CmAdmin
       end
     end
 
-    def modal_content_with_error
+    def modal_content_with_error(modal_id = 'exportModalLabel')
       concat(content_tag(:div, class: 'modal-header') do
-        concat tag.h5 'Export Data', class: 'modal-title', id: 'exportModalLabel', data: { behaviour: 'export-modal-title' }
+        concat tag.h5 'Export Data', class: 'modal-title', id: modal_id, data: { behaviour: 'export-modal-title' }
         concat tag.button type: 'button', class: 'btn-close', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' }
       end)
       concat(content_tag(:div, class: 'modal-body') do
@@ -85,18 +92,35 @@ module CmAdmin
       end)
     end
 
-    def checkbox_row(klass, action_name)
+    def checkbox_row(klass, action_name, columns = nil)
       tag.div class: 'row' do
-        CmAdmin::Models::Export.exportable_columns(klass, action_name:).each do |column|
-          concat create_checkbox(column)
+        if columns.present?
+          columns.each do |column|
+            field_name = column.is_a?(Hash) ? column[:field] : column.field_name
+            label = column.is_a?(Hash) ? column[:label] : column.header
+            concat create_custom_checkbox(field_name, label)
+          end
+        else
+          klass.available_fields[action_name].select(&:exportable).each do |column|
+            concat create_checkbox(column)
+          end
         end
       end
     end
 
     def create_checkbox(column)
       tag.div do
-        concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input', data: { behaviour: 'export-checkbox' })
+        concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input',
+                                                                    data: { behaviour: 'export-checkbox' })
         concat " #{column.header.to_s.gsub('/', '_').humanize}"
+      end
+    end
+
+    def create_custom_checkbox(field_name, label)
+      tag.div do
+        concat check_box_tag('columns[]', field_name, false, id: field_name.to_s.gsub('/', '-'), class: 'form-check-input',
+                                                             data: { behaviour: 'export-checkbox' })
+        concat " #{label.to_s.gsub('/', '_').humanize}"
       end
     end
 
@@ -111,7 +135,8 @@ module CmAdmin
         tag.div class: "toast #{toast_color}", role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true', data: { behaviour: 'toast' } do
           tag.div class: 'd-flex' do
             concat tag.div message.html_safe, class: 'toast-body'
-            concat tag.button '', type: 'button', class: "btn-close me-2 m-auto #{toast_type == 'alert' ? 'btn-close-white' : ''}", data: { 'bs-dismiss': 'toast' }, 'aria-label': 'Close'
+            concat tag.button '', type: 'button', class: "btn-close me-2 m-auto #{'btn-close-white' if toast_type == 'alert'}",
+                                  data: { 'bs-dismiss': 'toast' }, 'aria-label': 'Close'
           end
         end
       end

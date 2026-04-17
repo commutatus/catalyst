@@ -1,7 +1,69 @@
 let hasUnsavedChanges = false;
 
+function buildE164Number(iti, nationalNumber) {
+  const countryData = iti.getSelectedCountryData();
+  const dialCode = countryData.dialCode;
+  // Remove all non-digit characters from national number
+  const cleanNational = nationalNumber.replace(/\D/g, "").replace(/^0+/, "");
+  return `+${dialCode}${cleanNational}`;
+}
+
 export function validateForm(form) {
   let submit = [];
+  const phoneInputs = document.querySelectorAll('input[type="tel"]');
+  phoneInputs.forEach((phoneInput) => {
+    const iti = phoneInput.itiInstance;
+    if (!iti) return;
+
+    const nationalNumber = phoneInput?.value?.trim?.();
+
+    // Get unformatted E.164 format (digits only with + prefix)
+    // This removes all formatting like spaces, parentheses, dashes
+    let unformattedNumber;
+
+    if (nationalNumber) {
+      // Try to get E.164 format if utils available
+      try {
+        if (window.intlTelInputUtils) {
+          // E.164 format: +[country code][number] with no spaces or formatting
+          unformattedNumber = iti.getNumber(
+            window.intlTelInputUtils.numberFormat.E164
+          );
+        } else {
+          // Manual fallback: get country data and build E.164 format
+          unformattedNumber = buildE164Number(iti, nationalNumber);
+        }
+      } catch (e) {
+        // Fallback to manual formatting
+        unformattedNumber = buildE164Number(iti, nationalNumber);
+      }
+    } else {
+      unformattedNumber = "";
+    }
+
+    const inputName =
+      phoneInput.getAttribute("name") ||
+      phoneInput.getAttribute("data-original-name");
+
+    // Find or create hidden input to store the unformatted phone number
+    let hiddenInput = phoneInput.parentElement.querySelector(
+      `input[name="${inputName}"][type="hidden"]`
+    );
+
+    if (!hiddenInput) {
+      hiddenInput = document.createElement("input");
+      hiddenInput.type = "hidden";
+      hiddenInput.name = inputName;
+      phoneInput.parentElement.appendChild(hiddenInput);
+
+      // Remove name from visible input to prevent duplicate submission
+      phoneInput.removeAttribute("name");
+      phoneInput.setAttribute("data-original-name", inputName);
+    }
+
+    // Store unformatted E.164 number (e.g., +14155552671)
+    hiddenInput.value = unformattedNumber;
+  });
 
   if (!form) return submit;
 
@@ -34,7 +96,10 @@ export function validateForm(form) {
       selected_value = selected_value.trim();
     }
     if (selected_value.length === 0) {
-      $(this).parent().find("select").addClass("is-invalid");
+      $(this)
+        .siblings(".ts-wrapper")
+        .find(".ts-control")
+        .addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
     }
@@ -92,8 +157,39 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
       $(".dropdown-toggle-split").addClass("visually-hidden");
 
+      const hasLexxyEditor = $("lexxy-editor").length > 0;
+      if (hasLexxyEditor) {
+        $("lexxy-editor").each(function () {
+          const content = $(this).val();
+          const name = $(this).attr("name");
+          if (name && content) {
+            const escapedContent = content.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const escapedName = name.replace(/"/g, '&quot;');
+            form.append(
+              `<input type="hidden" name="${escapedName}" value="${escapedContent}" />`
+            );
+          }
+        });
+        
+        // Handle Action Text attachments for lexxy editors
+        $("lexxy-editor").each(function () {
+          const editorId = $(this).attr('id');
+          if (editorId) {
+            $(`input[name^="${editorId}_attachments_"]`).each(function () {
+              const attachmentName = $(this).attr('name');
+              const attachmentValue = $(this).val();
+              if (attachmentName && attachmentValue) {
+                const escapedName = attachmentName.replace(/"/g, '&quot;');
+                const escapedValue = attachmentValue.replace(/"/g, '&quot;');
+                form.append(`<input type="hidden" name="${escapedName}" value="${escapedValue}" />`);
+              }
+            });
+          }
+        });
+      }
+
       // Check if form has file uploads and use FormData if needed
-      const isMultipart = form.attr("enctype") === "multipart/form-data";
+      const isMultipart = form.attr("enctype") === "multipart/form-data" || hasLexxyEditor;
       const ajaxOptions = {
         url: form.attr("action") + ".json",
         method: form.attr("method"),
@@ -164,6 +260,14 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   e.preventDefault();
   const form = $(this).closest("form");
+  if (hasUnsavedChanges) {
+    let confirmLeave = confirm(
+      "You have unsaved changes. Are you sure you want to discard them?"
+    );
+    if (!confirmLeave) {
+      return;
+    }
+  }
   form[0].reset();
   hasUnsavedChanges = false;
   window.history.back();
@@ -189,5 +293,21 @@ $(document).on("turbo:load", function () {
         return confirmationMessage; // Webkit, Safari, Chrome etc.
       }
     };
+  }
+});
+
+document.addEventListener("turbo:before-visit", function (event) {
+  if ($(document).find(".form-page").length > 0) {
+    if (!hasUnsavedChanges) return;
+
+    const confirmLeave = confirm(
+      "You have unsaved changes. Are you sure you want to leave this page?"
+    );
+
+    if (!confirmLeave) {
+      event.preventDefault();
+    }
+
+    hasUnsavedChanges = false;
   }
 });

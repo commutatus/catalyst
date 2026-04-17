@@ -8,11 +8,12 @@ module CmAdmin
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
                     :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
-                    :partial, :dynamic_fields
+                    :partial, :widgets, :dynamic_fields
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &block)
         @section_fields = []
         @rows = []
+        @widgets = []
         @nested_table_fields = []
         @col_size = col_size
         @section_name = section_name.presence
@@ -40,6 +41,18 @@ module CmAdmin
       def alert_box(options = {})
         alert_obj = CmAdmin::Models::Alert.new(options)
         @section_fields << { type: :field, object: alert_obj }
+      end
+
+      def chart(field_name, options = {})
+        @widgets << CmAdmin::Models::Chart.new(field_name, options)
+      end
+
+      def metric_card(field_name, options = {}, &block)
+        @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &block)
+      end
+
+      def table(source_method, options = {}, &block)
+        @widgets << CmAdmin::Models::Table.new(source_method, @current_action.name, options, &block)
       end
 
       def form_field(field_name, options = {}, arg = nil)

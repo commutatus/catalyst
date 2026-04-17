@@ -2,7 +2,7 @@ module CmAdmin
   module ViewHelpers
     module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
-        return unless cm_field.display_if.call(form_obj.object)
+        return unless call_display_if(cm_field.display_if, form_obj.object, params)
 
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
@@ -10,10 +10,11 @@ module CmAdmin
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
-        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.ajax_url)
+        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
+             cm_field.options_url)
       end
 
-      def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         data_attributes = { behaviour: "integer-only" }
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, value:)
@@ -21,7 +22,7 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_decimal_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_decimal_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         data_attributes = { behaviour: "decimal-only" }
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, value:)
@@ -29,14 +30,14 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_string_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_color_picker_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_color_picker_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control form-control-color #{additional_class}"
         additional_attributes = { type: "color" }
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, value:)
@@ -44,14 +45,14 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_phone_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_phone_field(form_obj, cm_field, value, required_class, _target_action, _options_url)
         classes = "field-control #{required_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
         form_obj.telephone_field cm_field.field_name, options
       end
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         content_tag :div, class: "form-check form-switch" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           classes = "field-control form-check-input #{additional_class}"
@@ -67,7 +68,7 @@ module CmAdmin
         end
       end
 
-      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_custom_string_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
@@ -75,16 +76,18 @@ module CmAdmin
         text_field_tag field_name, value, options
       end
 
-      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, ajax_url)
-        class_name = ajax_url.present? ? "select-2-ajax" : "select-2"
+      def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, options_url)
+        class_name = options_url.present? ? "tom-select-fetch" : "tom-select"
         classes = "field-control #{additional_class} #{class_name}"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
-          ajax_url: ajax_url,
-          cm_helper_method: cm_field.helper_method&.to_s
+          select_options_url_value: options_url,
+          cm_helper_method: cm_field.helper_method&.to_s,
+          controller: "select",
+          tom_select_placeholder: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -95,9 +98,9 @@ module CmAdmin
                         options
       end
 
-      def cm_custom_single_select_field(form_obj, cm_field, _value, additional_class, target_action, _ajax_url)
+      def cm_custom_single_select_field(form_obj, cm_field, _value, additional_class, target_action, _options_url)
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        classes = "field-control #{additional_class} select-2"
+        classes = "field-control #{additional_class} tom-select"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
@@ -113,13 +116,18 @@ module CmAdmin
                    options
       end
 
-      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
-        classes = "field-control #{additional_class} select-2"
+      def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
+        classes = "field-control #{additional_class} tom-select"
 
         additional_attributes = { multiple: true }
-        data_attributes = { cm_helper_method: cm_field.helper_method&.to_s }
+        data_attributes = {
+          cm_helper_method: cm_field.helper_method&.to_s,
+          select_options_url_value: options_url,
+          controller: "select"
+        }
 
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, add_placeholder: false)
+        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
+                                         add_placeholder: true)
 
         form_obj.select cm_field.field_name,
                         options_for_select(select_collection_value(form_obj.object, cm_field), value),
@@ -127,7 +135,7 @@ module CmAdmin
                         options
       end
 
-      def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         formatted_value = value.instance_of?(String) ? DateTime.parse(value).strftime("%d-%m-%Y") : value&.strftime("%d-%m-%Y")
 
@@ -143,7 +151,7 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
         formatted_value = value&.strftime("%d-%m-%Y")
@@ -160,7 +168,7 @@ module CmAdmin
         text_field_tag field_name, formatted_value, options
       end
 
-      def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         parsed_value = if value.present? && value.instance_of?(String)
                          DateTime.parse(value)
@@ -180,63 +188,101 @@ module CmAdmin
         form_obj.text_field cm_field.field_name, options
       end
 
-      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
         form_obj.text_area cm_field.field_name, options
       end
 
-      def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
         form_obj.rich_text_area cm_field.field_name, options
       end
 
-      def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
-        content_tag(:div, data: { 'field-type': "single_file_upload" }) do
-          classes = "field-control #{additional_class} hidden"
-          options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
+      def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "single_file_upload",
+          controller: "single-file-upload",
+          action: "dragover->single-file-upload#dragover 
+          dragenter->single-file-upload#dragenter 
+          dragleave->single-file-upload#dragleave 
+          drop->single-file-upload#drop"
+        }
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+        content_tag(
+          :div,
+          data: data_attrs
+        ) do
+          classes = "field-control #{additional_class} hidden"
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
+
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'single-file-upload-target': 'preview' })
+          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
-              for: form_obj.field_id(cm_field.field_name)
+              class: "cm-file-upload-label #{additional_class} #{is_attached ? 'hidden' : ''} #{is_disabled ? 'disabled' : ''}",
+              for: form_obj.field_id(cm_field.field_name),
+              data: { 'single-file-upload-target': 'label' }
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
+          )
+          options[:data] = (options[:data] || {}).merge(
+            { action: "change->single-file-upload#inputChanged", 'single-file-upload-target': 'input' }
           )
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end
 
-      def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _ajax_url)
-        content_tag(:div, data: { 'field-type': "multi_file_upload" }) do
+      def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+        data_attrs = {
+          'field-type': "multi_file_upload",
+          controller: "multi-file-upload",
+          action: "dragover->multi-file-upload#dragover 
+          dragenter->multi-file-upload#dragenter 
+          dragleave->multi-file-upload#dragleave 
+          drop->multi-file-upload#drop"
+        }
+        content_tag(
+          :div,
+          data: data_attrs
+        ) do
           classes = "field-control #{additional_class} hidden"
           additional_attributes = { multiple: true }
-          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
-              for: form_obj.field_id(cm_field.field_name)
+              class: "cm-file-upload-label #{additional_class} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              for: form_obj.field_id(cm_field.field_name),
+              data: { 'multi-file-upload-target': 'label' }
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
+          options[:data] = (options[:data] || {}).merge(
+            { action: "change->multi-file-upload#inputChanged", 'multi-file-upload-target': 'input' }
+          )
+          options[:include_hidden] = false
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
-      def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _ajax_url)
+      def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         content_tag :div, class: "form-check" do
           checkbox_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           linked_class = target_action.present? ? 'linked-field-request' : ''
@@ -259,7 +305,7 @@ module CmAdmin
         end
       end
 
-      def cm_checkbox_group_field(form_obj, cm_field, value, additional_class, _target_action, _ajax_url)
+      def cm_checkbox_group_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         checkbox_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
           concat form_obj.text_field cm_field.field_name, name: "#{@model.name.underscore}[#{cm_field.field_name}][]",
@@ -271,7 +317,7 @@ module CmAdmin
         end
       end
 
-      def cm_radio_button_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
+      def cm_radio_button_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
         radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div do
           radio_button_options.each do |option_key, option_value|
@@ -280,7 +326,7 @@ module CmAdmin
         end
       end
 
-      def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
+      def cm_radio_button_group_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
         radio_button_options = select_collection_value(form_obj.object, cm_field)
         content_tag :div, class: "btn-group", role: "group" do
           radio_button_options.each do |option_key, option_value|
@@ -289,7 +335,7 @@ module CmAdmin
         end
       end
 
-      def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _ajax_url)
+      def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
         additional_attributes = {
           name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]"
         }
@@ -298,7 +344,7 @@ module CmAdmin
         form_obj.hidden_field cm_field.field_name, options
       end
 
-      def cm_email_field(form_obj, cm_field, value, required_class, _target_action, _ajax_url)
+      def cm_email_field(form_obj, cm_field, value, required_class, _target_action, _options_url)
         classes = "field-control #{required_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
 
@@ -360,17 +406,17 @@ module CmAdmin
         end
       end
 
-      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action)
+      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action, data_attributes: {})
         attached = form_obj.object.send(cm_field.field_name)
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
-        content_tag(:div, data: { section: "image-preview" }) do
+        content_tag(:div, data: { section: "image-preview" }.merge(data_attributes)) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached.attached?
+          elsif attached&.attached?
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
@@ -378,9 +424,18 @@ module CmAdmin
 
       def attachment_with_icon(cm_field, attachment, attachment_name:)
         content_tag(:div, data: { section: "destroy-attachment", ar_id: attachment.id, attachment_name: }) do
-          if cm_field.image_preview
-            concat(content_tag(:a, href: attachment.url, target: "_blank") do
-              image_tag(attachment.url, height: 50, width: 50, class: "rounded") if attachment.content_type.include?("image")
+          show_thumbnail = cm_field.image_preview || %i[single_file_upload multi_file_upload].include?(cm_field.input_type)
+          if show_thumbnail
+            attachment_url = attachment.respond_to?(:url) ? attachment.url : url_for(attachment)
+            attachment_content_type = if attachment.respond_to?(:blob) && attachment.blob
+                                        attachment.blob.content_type
+                                      elsif attachment.respond_to?(:content_type)
+                                        attachment.content_type
+                                      end
+
+            thumbnail_src = attachment_content_type&.include?("image") ? attachment_url : "/assets/preview_unavailable.png"
+            concat(content_tag(:a, href: attachment_url, target: "_blank") do
+              image_tag(thumbnail_src, height: 50, width: 50, class: "rounded")
             end)
           end
 
@@ -388,7 +443,11 @@ module CmAdmin
           truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost") do
+            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->single-file-upload#removeAttachment" }) do
+              concat tag.i(class: "fa-regular fa-xmark")
+            end)
+          elsif cm_field.input_type == :multi_file_upload
+            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->multi-file-upload#removeAttachment" }) do
               concat tag.i(class: "fa-regular fa-xmark")
             end)
           end
@@ -471,6 +530,16 @@ module CmAdmin
           end
         else
           options
+        end
+      end
+
+      private
+
+      def call_display_if(display_if_proc, record, params)
+        if display_if_proc.parameters.length >= 2
+          display_if_proc.call(record, params)
+        else
+          display_if_proc.call(record)
         end
       end
     end

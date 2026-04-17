@@ -1,6 +1,6 @@
 CmAdmin::Engine.routes.draw do
   controller 'static' do
-    get '/', action: 'dashboard'
+    get '/', action: 'index'
     get '/access-denied', action: 'error_403'
   end
 
@@ -24,15 +24,12 @@ CmAdmin::Engine.routes.draw do
         send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "cm_reset_sort_columns_#{model.name.underscore}")
       end
 
-      if model.importer
-        send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
-        send(:post, 'import', to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
-      end
-
       model.available_actions.sort_by(&:name).each do |act|
-        # Define route only when action trail related field is present
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
+        elsif act.name == 'import'
+          send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
+          send(:post, 'import', to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")

@@ -1,7 +1,7 @@
 .comments-wrapper data-behaviour="comments-wrapper"
   .comment-list
     - @ar_object.comments.order(created_at: :asc).each do |comment|
-      - commenter_name = comment.commenter.respond_to?(:cm_display_name) ? comment.commenter.cm_display_name : comment.commenter.full_name
+      - commenter_name = display_name(comment.commenter)
       .comment-card id="comment-#{comment.id}"
         .card-body
           .comment
@@ -11,13 +11,17 @@
                 = commenter_name + ' '
                 span.timing
                   = time_ago_in_words(comment.created_at) + ' ago'
-              p.comment-text = comment.content
+              .lexxy-content
+                p.comment-text = comment.content
         .comment-actions
-          = button_to cm_admin.send("cm_destroy_cm_comment_path", comment, from_action: nil), method: :delete, class: "btn btn-danger" do
-            i.fa-regular.fa-trash-can
+          - model = ::CmAdmin::Model.find_by(name: 'CmComment')
+          - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
+          - if display_action?(action: delete_action, record: comment, model: model)
+            = button_to cm_admin.send("cm_destroy_cm_comment_path", comment, from_action: nil), method: :delete, class: "btn btn-danger" do
+              i.fa-regular.fa-trash-can
 
   .comment-input-card
-    = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post) do |f|
+    = simple_form_for(CmComment.new(commentable: @ar_object), url: "/cm_admin/cm_comments/create", method: :post, html: { data: { controller: "comment" } }) do |f|
       .input-wrapper
         - comment_model = @model.comments_tab&.dig(:mentions_model).to_s.tableize
         - src_url = "#{CmAdmin::Engine.mount_path}/#{comment_model}/mentions"
@@ -25,4 +29,4 @@
           lexxy-prompt trigger="@" name="mention" src="#{src_url}" remote-filtering='' supports-space-in-searches=''
         = f.input :commentable_type, input_html: { value: @ar_object.class.name }, as: :hidden
         = f.input :commentable_id, input_html: { value: @ar_object.id }, as: :hidden
-      = f.button :submit, 'Add Comment', class: "btn-cta mt-3"
+      = f.button :submit, 'Add Comment', class: "btn-cta mt-3", data: { comment_target: "submit", action: "click->comment#resetChanges" }

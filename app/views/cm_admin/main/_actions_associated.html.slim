@@ -2,7 +2,12 @@
   - if @associated_model.filters.present? && @action.partial.nil?
     .cm-index-page__filters
       == render partial: 'cm_admin/main/filters', locals: { filters: @associated_model.filters }
-  p.table-top__total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+  div.d-flex.gap-2
+    p.table-total-count 
+      = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+    - if bulk_actions.present?
+      .bulk-action-bar.hidden data-section="cm-bulk-action"
+        = bulk_action_items(bulk_actions, 'index')
   .actions-section
     .table-top__column-action
       - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call
@@ -11,7 +16,7 @@
           - if assoc.polymorphic?
             - assoc.foreign_type == "#{@associated_model.name.underscore}_type"
           - else
-            - assoc.table_name == @associated_model.name.tableize
+            - assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         - foreign_key = association&.foreign_key
         a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"

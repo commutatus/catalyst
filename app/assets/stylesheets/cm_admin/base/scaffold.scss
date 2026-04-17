@@ -23,9 +23,23 @@ body {
     margin-left: 225px;
     height: 100vh;
     overflow-y: auto;
+    @media screen and (min-width: 992px) {
+      transition:
+        margin-left 0.3s ease,
+        width 0.3s ease;
+    }
     @media screen and (max-width: 991px) {
       width: calc(100% - 12px);
       margin-left: 12px;
+    }
+  }
+
+  &.sidebar-collapsed {
+    @media screen and (min-width: 992px) {
+      .panel-area {
+        width: calc(100% - 60px);
+        margin-left: 60px;
+      }
     }
   }
 
@@ -85,22 +99,9 @@ a {
 .input-wrapper {
   margin-bottom: 24px;
   input,
-  select,
-  .select2 {
-    width: 320px;
-  }
+  select, 
   textarea {
     width: 480px;
-  }
-}
-
-// TODO: Check and remove the input-wrapper styles later
-.input-wrapper.disabled {
-  input:disabled {
-    background-color: $grey-lightest-clr;
-  }
-  label {
-    color: $ink-lightest-clr;
   }
 }
 
@@ -124,21 +125,6 @@ a {
   top: 0;
   opacity: 0;
   z-index: -1;
-}
-
-//select 2 styles
-.select2-container--bootstrap-5 .select2-selection--single {
-  padding: 6px 30px 6px 12px !important;
-  background-position: right 12px center !important;
-  font-size: 14px !important;
-}
-
-.select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option {
-  font-size: $t4-text !important;
-}
-
-.select2-selection__choice__display {
-  font-size: $t4-text !important;
 }
 
 .cm-toast-container {
@@ -165,13 +151,15 @@ td[data-cm-header="cm_serial_no"] {
   min-width: 30px !important;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-size: $t4-text;
   &::placeholder {
     font-size: $t4-text;
   }
 }
-  
+
 .form-text {
   font-size: $t6-text !important;
 }

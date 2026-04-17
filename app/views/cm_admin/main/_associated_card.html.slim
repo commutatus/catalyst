@@ -1,10 +1,6 @@
+- bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
 .card-list-container
-  == render partial: 'cm_admin/main/actions_associated', locals: { cm_model: @model }
-  - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
-  - if bulk_actions.present?
-    .bulk-action-bar.hidden data-section="cm-bulk-action"
-      - bulk_actions.each do |action|
-        = custom_action_items(action, 'index')
+  == render partial: 'cm_admin/main/actions_associated', locals: { cm_model: @model, bulk_actions: bulk_actions }
   .card-grid
     - @associated_ar_object.data.each do |ar_object|
       .col
@@ -31,13 +27,9 @@
                     - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                     - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
                     - path += "&cm_bc[associated]=#{@action.child_records.to_s.singularize}" if is_self_associated
-                    a href=path = show_field_value(ar_object, column)
+                    a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                   - else
                     = show_field_value(ar_object, column)
                     - if column.field_type == :drawer
                       = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-  .pagination-bar
-    p.count-text.m-0 Showing #{number_with_delimiter(@associated_ar_object.pagy.from.to_i)} to #{number_with_delimiter(@associated_ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@associated_ar_object.pagy.count.to_i)}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @associated_ar_object.pagy }
-
-= export_modal(@model, action_name: @action.name.to_sym, associated_klass: @associated_model)
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }

@@ -1,7 +1,8 @@
 class CmRole < ApplicationRecord
   include CmAdmin::CmRole
 
-  has_many :cm_permissions
+  has_many :cm_permissions, dependent: :destroy
+  has_many :users, dependent: :nullify
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path

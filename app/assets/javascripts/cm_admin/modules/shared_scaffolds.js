@@ -1,5 +1,4 @@
 import { initializeComponents } from "cm_admin/modules/initialize_components";
-import { validateForm } from "cm_admin/modules/form_validation";
 import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
@@ -192,12 +191,6 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
-      $("#cm-drawer .select-2").select2({
-        theme: "bootstrap-5",
-        dropdownParent: "#cm-drawer",
-        closeOnSelect: !$("#cm-drawer .select-2").prop("multiple")
-      });
-
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
@@ -206,17 +199,23 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   });
 });
 
-// Select2 search input focus on open
-$(document).on("select2:open", function () {
-  // Find the search input inside the Select2 dropdown and focus it
-  setTimeout(() => {
-    const searchInput = document.querySelector(
-      ".select2-container--open .select2-search__field"
-    );
-    if (searchInput) {
-      searchInput.focus();
+$(document).on("turbo:load", function () {
+  const hash = window.location.hash;
+  if (hash && hash.startsWith("#row-")) {
+    const row = document.querySelector(hash);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, 100);
+  }
+});
+
+$(document).on("hide.bs.modal", ".modal", function () {
+  const errorContainer = $(this).find(
+    '[data-behaviour="modal-error-container"]'
+  );
+  if (errorContainer.length) {
+    errorContainer.addClass("hidden").html("");
+  }
 });
 
 // Fix for Select2 in dynamically loaded modals
@@ -264,18 +263,30 @@ function handleDrawerFormSubmission(drawerForm) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
-        const fromFieldId = $("[data-behavior='cm-drawer'").attr(
-          "data-from-field-id"
-        );
+        const drawerEl = $("[data-behavior='cm-drawer']");
+        const fromFieldId = drawerEl.attr("data-from-field-id");
+        const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
           response?.message || "Form was successfully submitted"
         );
         if (fromFieldId) {
-          const fromField = $(`#${fromFieldId}`);
-          fromField.append(
-            `<option value="${response?.data?.id}">${response?.data?.name}</option>`
-          );
-          fromField.val(response?.data?.id).change();
+          let fromFields = $(`#${fromFieldId}`);
+          if (!fromFields.length && fromFieldName) {
+            fromFields = $(`select[id$="_${fromFieldName}"]`);
+          }
+          fromFields.each(function () {
+            const el = this;
+            if (el.tomselect) {
+              const ts = el.tomselect;
+              const valueField = ts.settings.valueField;
+              const labelField = ts.settings.labelField;
+              ts.addOption({
+                [valueField]: response?.data?.id,
+                [labelField]: response?.data?.name
+              });
+              ts.refreshOptions(false);
+            }
+          });
         }
       },
       error: function (error) {
@@ -296,6 +307,8 @@ function handleDrawerFormSubmission(drawerForm) {
 }
 
 window.toastMessage = function (message, type = "success") {
+  if (!message) return;
+
   const toastClass =
     type === "error" ? "text-white bg-danger" : "text-white bg-success";
   const toastHtml = ` 
@@ -417,53 +430,10 @@ var replaceAccordionTitle = function (element) {
         .attr("data-bs-target", "#" + accordion_id);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
-  const dropdownParent = $("#cm-drawer").length > 0 ? "#cm-drawer" : null;
-  initializeComponents(dropdownParent);
+  initializeComponents(false);
 };
 
 $(document).on("turbo:load", function () {
-  $('[data-section="cm-custom-action"], [data-section="cm-bulk-action"]')
-    .find(".select-2")
-    .each(function () {
-      const modalParent = $(this).closest(".modal");
-      $(this).select2({
-        theme: "bootstrap-5",
-        dropdownParent: modalParent.length > 0 ? modalParent : $(this).parent(),
-        closeOnSelect: !$(this).prop("multiple")
-      });
-    });
-
-  $(document).on(
-    "click",
-    'button[data-behaviour="custom_form_submit"]',
-    function (e) {
-      e.preventDefault();
-      const form = $(this).closest(".modal").find("form");
-
-      if (!form.length) return;
-
-      const submitButton = $(this);
-      const spinnerButton = submitButton.siblings(
-        'button[data-behaviour="custom_form_submit_spinner"]'
-      );
-
-      const submit = validateForm(form);
-
-      if (submit.length === 0) {
-        submitButton.addClass("visually-hidden");
-        spinnerButton.removeClass("visually-hidden");
-
-        submitButton.closest(".modal").one("hidden.bs.modal", function () {
-          submitButton.removeClass("visually-hidden");
-          spinnerButton.addClass("visually-hidden");
-        });
-
-        form.submit();
-      } else {
-        $(".dropdown-toggle-split").removeClass("visually-hidden");
-      }
-    }
-  );
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
@@ -486,30 +456,114 @@ const updateSerialNumbers = (wrapper) => {
   });
 };
 
+$(document).on("submit", "[data-behaviour='change-password']", function (e) {
+  e.preventDefault();
+  const form = $(this);
+  const password = form.find("input[name='password']").val();
+  const password_confirmation = form
+    .find("input[name='password_confirmation']")
+    .val();
+  const current_password = form.find("input[name='current_password']").val();
+  $.ajaxSetup({
+    headers: {
+      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
+    }
+  });
+  if (!password || !password_confirmation) {
+    $("[data-behaviour='change-password-error']")
+      .removeClass("hidden")
+      .html("Passwords are required");
+    return;
+  }
+  $.ajax({
+    url: "/update_password",
+    method: "POST",
+    data: {
+      current_password,
+      password,
+      password_confirmation
+    },
+    success: function (response) {
+      const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
+      modal.hide();
+      toastMessage(response?.message, "success");
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    },
+    error: function (error) {
+      $("[data-behaviour='change-password-error']")
+        .removeClass("hidden")
+        .html(error?.responseJSON?.message);
+    }
+  });
+});
+
 const intlTelInputInitialization = () => {
   const telInputs = document.querySelectorAll("[type=tel]");
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
-    intlTelInput(input, {
+    const nationalMode = $(input).data("national-mode") || true;
+    const formatAsYouType = $(input).data("format-as-you-type") || true;
+    const formatOnDisplay = $(input).data("format-on-display") || true;
+    const separateDialCode = $(input).data("separate-dial-code") || false;
+    const initialCountry = $(input).data("initial-country") || "auto";
+    const onlyCountries = $(input).data("only-countries") || [];
+    const excludeCountries = $(input).data("exclude-countries") || [];
+    // Store the original value if it exists (from database, includes country code)
+    const originalValue = input.value;
+
+    const iti = intlTelInput(input, {
       dropdownContainer: document.body,
-      formatAsYouType: false,
-      formatOnDisplay: false,
+      formatAsYouType: [true, "true"].includes(formatAsYouType),
+      formatOnDisplay: [true, "true"].includes(formatOnDisplay),
       strictMode: true,
-      nationalMode: true,
+      nationalMode: [true, "true"].includes(nationalMode),
       geoIpLookup: (callback) => {
         fetch("https://ipapi.co/json")
           .then((res) => res.json())
           .then((data) => callback(data.country_code))
           .catch(() => callback("us"));
       },
-      loadUtils: () =>
-        import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"),
-      initialCountry: $(input).data("initial-country") || "auto",
-      separateDialCode: $(input).data("separate-dial-code") || false,
-      onlyCountries: $(input).data("only-countries") || [],
-      excludeCountries: $(input).data("exclude-countries") || []
+      loadUtils: () => import("intl-tel-input-utils"),
+      initialCountry: initialCountry,
+      separateDialCode: [true, "true"].includes(separateDialCode),
+      onlyCountries: onlyCountries,
+      excludeCountries: excludeCountries
     });
+
+    input.itiInstance = iti;
+
+    // If there was an original value with country code, set it and display national format
+    if (originalValue?.startsWith?.("+")) {
+      iti.setNumber(originalValue);
+    }
+
+    const phoneFloatingWrapper = input.closest(".nested-phone-floating");
+    if (phoneFloatingWrapper) {
+      const togglePhoneLabel = () => {
+        if (input.value.trim().length > 0) {
+          phoneFloatingWrapper.classList.add("active");
+        } else {
+          phoneFloatingWrapper.classList.remove("active");
+        }
+      };
+      togglePhoneLabel();
+      input.addEventListener("focus", () =>
+        phoneFloatingWrapper.classList.add("active"),
+      );
+      input.addEventListener("blur", togglePhoneLabel);
+      input.addEventListener("input", togglePhoneLabel);
+    }
+    
+    const updateMaxLength = () => {
+      input.setAttribute("maxlength", 15);
+    };
+
+    input.addEventListener("countrychange", updateMaxLength);
+
+    updateMaxLength();
   });
 
   // Handle scroll on panel-area containers to close dropdown

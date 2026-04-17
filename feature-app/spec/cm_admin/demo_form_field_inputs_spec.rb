@@ -49,7 +49,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[name]", with: "Updated Form Name", fill_options: { clear: :backspace }
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1) # Wait for the form to save
 
@@ -70,7 +70,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: { clear: :backspace }
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -95,7 +95,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[age]", with: "30", fill_options: { clear: :backspace }
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -117,7 +117,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[price]", with: "149.50", fill_options: { clear: :backspace }
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -141,7 +141,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         select "EUR", from: "demo_form[currency_id]"
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -165,7 +165,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         select "Important", from: "demo_form[tag_ids][]"
         select "Urgent", from: "demo_form[tag_ids][]"
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -191,7 +191,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         check "Category B"
 
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -216,7 +216,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         # everything below is out of view port
         choose other_user.full_name, allow_label_click: true, exact: true
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -239,7 +239,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         choose "Option 2", allow_label_click: true, exact: true
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -263,7 +263,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         # Find and click the switch label or wrapper
         find("label", text: "Is Active").click
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -284,7 +284,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         check "Is Featured"
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -333,7 +333,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[description]", with: "Updated long description text", fill_options: { clear: :backspace }
-        find('input[type="submit"]', visible: false).click
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
@@ -348,21 +348,21 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         # Rich text editor uses trix-editor
-        rich_text_editor = find("trix-editor[input=\"demo_form_content_trix_input_demo_form_#{demo_form.id}\"]", visible: false)
+        rich_text_editor = find("lexxy-editor[input=\"demo_form_content_trix_input_demo_form_#{demo_form.id}\"]", visible: false)
         expect(rich_text_editor).to be_present
       end
 
       it "accepts and saves rich text content" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
-
         # Fill in the hidden input that trix uses
-        find("trix-editor[input=\"demo_form_content_trix_input_demo_form_#{demo_form.id}\"]", visible: false).click.set("Rich formatted content")
-
-        find('input[type="submit"]', visible: false).click
+        editor = find("lexxy-editor .lexxy-editor__content[contenteditable='true']", visible: false)
+        editor.click
+        editor.set("Rich formatted content")
+        find('input[value="Submit"]', visible: false).click
 
         sleep(1)
 
-        expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<div>Rich formatted content</div>"))
+        expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>"))
       end
     end
   end

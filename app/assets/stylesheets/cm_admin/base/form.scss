@@ -6,7 +6,8 @@
   @return map-get($font-weight, $weight);
 }
 
-.form-page, .modal-body {
+.form-page,
+.modal-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -72,8 +73,14 @@
     right: 0;
     border-top: 1px solid $gray-300;
     z-index: 5;
+    transition: left 0.3s ease;
     @media screen and (max-width: 991px) {
       left: 0;
+    }
+    .sidebar-collapsed & {
+      @media screen and (min-width: 992px) {
+        left: 60px;
+      }
     }
   }
 }
@@ -81,10 +88,6 @@
 //form field styles
 .form-field {
   @extend .mb-4;
-
-  select + .select2-container--bootstrap-5 {
-    width: 100% !important;
-  }
 }
 
 .field-label {
@@ -158,6 +161,7 @@
     }
     .btn-ghost {
       color: $red-regular-clr;
+      border: none;
     }
   }
 }
@@ -206,7 +210,7 @@
     float: right;
     @extend .mt-3;
   }
-  .select-2 {
+  .tom-select {
     appearance: auto;
     @extend .form-control;
   }
@@ -281,4 +285,10 @@
 .cm-switch-label {
   font-size: $t4-text;
   font-weight: 600;
+}
+
+.form-floating {
+  label {
+    color: $floating-label-color !important; 
+  }
 }

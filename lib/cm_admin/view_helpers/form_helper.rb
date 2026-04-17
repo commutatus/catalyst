@@ -6,16 +6,19 @@ module CmAdmin
   module ViewHelpers
     module FormHelper
       include FormFieldHelper
-      REJECTABLE = %w[id created_at updated_at]
+      REJECTABLE = %w[id created_at updated_at].freeze
       attr_accessor :is_drawer_form
 
-      def generate_form(resource, cm_model, is_drawer_form: false)
+      def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: 'Submit')
         @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
                                                                          name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
         end
-        if resource.new_record?
+        if cm_model.current_action.name == 'import'
+          action = :import
+          method = :post
+        elsif resource.new_record?
           action = :new
           method = :post
         elsif @has_get_custom_action || @has_post_custom_action
@@ -28,6 +31,7 @@ module CmAdmin
           method = :patch
         end
         @is_drawer_form = is_drawer_form
+        @submit_button_text = submit_button_text
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
         form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
@@ -43,7 +47,14 @@ module CmAdmin
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
         table_name = resource.model_name.collection
-        if action.display_type == :form_page
+        if @model.current_action.name == 'import'
+          model_table_name = @model.name.underscore.pluralize
+          url = if action.route_type == :member && resource.associated_model_id.present?
+                  CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
+                else
+                  CmAdmin::Engine.mount_path + "/#{model_table_name}/import"
+                end
+        elsif action.display_type == :form_page
           path = action.path.gsub(':id', resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else
@@ -58,7 +69,7 @@ module CmAdmin
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
             elsif entity.instance_of?(CmAdmin::Models::Section)
-              next unless entity.display_if.call(form_obj.object)
+              next unless call_display_if(entity.display_if, form_obj.object, params)
 
               concat(content_tag(:div, class: 'row', **entity.html_attrs) do
                 concat create_sections(resource, form_obj, entity)
@@ -71,7 +82,7 @@ module CmAdmin
       def create_rows(resource, form_obj, row)
         content_tag :div, class: 'row', **row.html_attrs do
           row.sections.each do |section|
-            next unless section.display_if.call(form_obj.object)
+            next unless call_display_if(section.display_if, form_obj.object, params)
 
             concat create_sections(resource, form_obj, section)
           end
@@ -79,7 +90,7 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        content_tag :div, class: "#{section.col_size ? 'col-' + section.col_size.to_s : 'col'} form-container" do
+        content_tag :div, class: "#{section.col_size ? "col-#{section.col_size}" : 'col'} form-container" do
           return render partial: section.partial, locals: { form_obj: } if section.partial
 
           translated_section_name = I18n.t(section.section_name, default: section.section_name)
@@ -144,7 +155,7 @@ module CmAdmin
       end
 
       def set_form_field(resource, form_obj, field)
-        return unless field.display_if.call(form_obj.object)
+        return unless call_display_if(field.display_if, form_obj.object, params)
         return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
         is_required = is_field_presence_validated?(form_obj, field)
@@ -153,7 +164,7 @@ module CmAdmin
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            concat(content_tag(:div, class: "form-field #{field.disabled ? 'disabled' : ''}") do
+            concat(content_tag(:div, class: "form-field #{field.disabled.call(form_obj.object) ? 'disabled' : ''}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
@@ -181,13 +192,8 @@ module CmAdmin
         ar_object = model_name.constantize.new if model_name.present?
         return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
 
-        entity_formatted_name = if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
-                                  field.can_create_new_entity[:display_name]
-                                else
-                                  CmAdmin::Model.find_by(name: model_name)&.formatted_name
-                                end
-        field_id = form_obj.field_id(field.field_name.to_sym)
-        drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}"
+        entity_formatted_name = drawer_entity_name(field, model_name)
+        drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
         tag.div "New #{entity_formatted_name}", class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
@@ -195,7 +201,7 @@ module CmAdmin
         return if nested_sections.blank?
 
         nested_sections.each do |nested_section|
-          next unless nested_section.display_if.call(form_obj.object)
+          next unless call_display_if(nested_section.display_if, form_obj.object, params)
 
           concat create_sections(resource, form_obj, nested_section)
         end
@@ -229,28 +235,31 @@ module CmAdmin
           concat(content_tag(:div, class: 'form-submit-button-container') do
             # Hidden field to store the commit action
             concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+            show_dropdown = @model&.current_action&.name != 'import'
 
             concat(content_tag(:div, class: 'btn-group dropup') do
-              concat form_obj.submit 'Submit', class: 'btn-cta',
-                                               data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
-              concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                          data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
-                content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
-              end)
-              concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
-                if form_obj.object.persisted?
-                  concat(content_tag(:li) do
-                    concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
-                                                                  data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
-                  end)
-                end
-                if form_obj.object.new_record?
-                  concat(content_tag(:li) do
-                    concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
-                                                                     data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
-                  end)
-                end
-              end)
+              concat form_obj.submit @submit_button_text, class: 'btn-cta',
+                                                          data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
+              if show_dropdown
+                concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
+                                            data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
+                  content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
+                end)
+                concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
+                  if form_obj.object.persisted?
+                    concat(content_tag(:li) do
+                      concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
+                                                                    data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
+                    end)
+                  end
+                  if form_obj.object.new_record?
+                    concat(content_tag(:li) do
+                      concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
+                                                                       data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
+                    end)
+                  end
+                end)
+              end
             end)
             concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
@@ -263,14 +272,14 @@ module CmAdmin
 
       def extract_query_params(url)
         query_params = {}
-        return unless params[:polymorphic_name].present? || params[:associated_id].present? && params[:associated_class].present?
+        return unless params[:polymorphic_name].present? || (params[:associated_id].present? && params[:associated_class].present?)
 
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
 
-        url + '?' + query_params.to_query unless query_params.empty?
+        "#{url}?#{query_params.to_query}" unless query_params.empty?
       end
 
       def is_field_presence_validated?(form_obj, field)
@@ -298,6 +307,21 @@ module CmAdmin
           "#{association.name}_id" == field.field_name.to_s
         end
         associated_field&.klass&.name
+      end
+
+      def drawer_entity_name(field, model_name)
+        return if model_name.blank?
+
+        if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
+          field.can_create_new_entity[:display_name]
+        else
+          CmAdmin::Model.find_by(name: model_name)&.formatted_name
+        end
+      end
+
+      def build_drawer_fetch_url(form_obj, field, model_name)
+        field_id = form_obj.field_id(field.field_name.to_sym)
+        "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}&field_name=#{field.field_name}"
       end
     end
   end

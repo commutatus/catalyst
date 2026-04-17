@@ -227,3 +227,104 @@
 ::-webkit-scrollbar-thumb:hover {
   background-color: $scrollbar-thumb-hover-clr;
 }
+
+// Lexxy editor overrides
+.lexxy-editor__toolbar-dropdown-content {
+  max-inline-size: max-content !important;
+}
+.lexxy-editor__content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+}
+summary {
+  align-content: center;
+  text-align: center;
+}
+
+// Lexxy editor table styles
+.lexxy-editor,
+lexxy-editor,
+.lexxy-content {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    border: 1px solid var(--bs-border-color);
+  }
+  th,
+  td {
+    border: 1px solid var(--bs-border-color);
+    padding: 8px;
+    vertical-align: top;
+    position: relative;
+    transition: all 0.1s ease-in-out;
+  }
+}
+
+
+//Floating label style for intelInput
+.nested-phone-floating {
+  position: relative;
+  // Hide the placeholder in idle state — label acts as placeholder
+  .iti input::placeholder {
+    color: transparent;
+  }
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 46px;
+    z-index: 2;
+    font-size: $t4-text;
+    font-weight: 400;
+    color: $floating-label-color;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition:
+      top 0.15s ease,
+      font-size 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+    background: $white;
+    padding: 0 4px;
+  }
+
+  .iti {
+    width: 100%;
+
+    input {
+      min-height: 56px;
+      padding-top: 22px;
+      padding-bottom: 6px;
+      width: 100%;
+    }
+  }
+
+  &.active {
+    .iti input::placeholder {
+      color: $floating-label-color;
+    }
+
+    .nested-phone-floating__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+  }
+}
