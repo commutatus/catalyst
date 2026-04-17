@@ -64,8 +64,7 @@ class CmPlatformSetting < ApplicationRecord
         name: setting[:name],
         description: setting[:description],
         value: setting[:value],
-        category: setting[:category] ? find_or_create_category(setting[:category]) : nil,
-        input_type: setting[:input_type]
+        category: setting[:category] ? find_or_create_category(setting[:category]) : nil
       )
     end
   rescue StandardError => e
