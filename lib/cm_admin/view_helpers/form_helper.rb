@@ -190,7 +190,7 @@ module CmAdmin
       def set_drawer_form_button(field, form_obj)
         model_name = find_model_name(form_obj, field)
         ar_object = model_name.constantize.new if model_name.present?
-        return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
+        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && has_valid_policy(ar_object, 'new')
 
         entity_formatted_name = drawer_entity_name(field, model_name)
         drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
