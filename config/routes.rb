@@ -11,6 +11,7 @@ CmAdmin::Engine.routes.draw do
   controller 'global_search' do
     get '/global_search', action: 'search', as: 'global_search'
   end
+
   scope :cm_api, as: :cm_api do
     post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
     post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'

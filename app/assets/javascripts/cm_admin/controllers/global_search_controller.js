@@ -8,6 +8,19 @@ export default class extends Controller {
     this.timer = null;
     this.activeIndex = -1;
     this.abortController = null;
+    this.outsideClickHandler = this.handleOutsideClick.bind(this);
+    document.addEventListener("click", this.outsideClickHandler);
+  }
+
+  disconnect() {
+    document.removeEventListener("click", this.outsideClickHandler);
+  }
+
+  handleOutsideClick(event) {
+    if (event.target.closest('[data-open-global-search="true"]')) {
+      event.preventDefault();
+      this.open();
+    }
   }
 
   onKeydown(event) {
@@ -24,9 +37,18 @@ export default class extends Controller {
   }
 
   open() {
+    if (this.isAnotherModalOpen()) return;
+
     this.element.style.display = "block";
     this.activeIndex = -1;
     requestAnimationFrame(() => this.inputTarget.focus());
+  }
+
+  isAnotherModalOpen() {
+    const openModals = document.querySelectorAll(
+      '.modal.show, .modal[style*="display: block"]'
+    );
+    return openModals.length > 0;
   }
 
   close() {

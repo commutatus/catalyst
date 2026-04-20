@@ -52,10 +52,12 @@ module CmAdmin
 
       results.sort_by! { |result| result[:order_index] }
 
+      model_suggestions = find_matching_models(query)
+
       render turbo_stream: turbo_stream.update(
         'global_search_results',
         partial: 'cm_admin/global_search/results',
-        locals: { results: results }
+        locals: { results: results, model_suggestions: model_suggestions }
       )
     end
 
@@ -64,11 +66,8 @@ module CmAdmin
     def searchable?(model)
       return false if model.blank?
 
-      policy = "CmAdmin::#{model.name}Policy".safe_constantize
-      return false unless policy
-
       action = CmAdmin::Models::Action.find_by(model, name: 'index')
-      policy.new(Current.user, model.ar_model).index? && action&.filters&.any? { |f| f.filter_type == :search }
+      has_valid_policy(model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
     rescue StandardError
       false
     end
@@ -94,8 +93,12 @@ module CmAdmin
 
       helper_context = view_context
 
-      model.available_fields[:index]&.filter_map do |column|
-        next unless display_column?(model, column)
+      available_columns = model.available_fields[:index]&.group_by(&:field_identifier)&.with_indifferent_access
+      available_column_identifiers = available_columns.keys.map(&:to_s)
+
+      model.global_search_fields&.filter_map do |column|
+        column = available_columns[column.to_s]&.first
+        next unless display_column?(column, available_column_identifiers)
 
         {
           field_name: column.header,
@@ -118,11 +121,31 @@ module CmAdmin
       CmCurrent.user_permissions = cm_permissions || []
     end
 
-    def display_column?(model, column)
-      field_identifier = column.field_identifier.to_s
+    def display_column?(column, available_fields)
+      field_identifier = column&.field_identifier.to_s
       return false if field_identifier.blank?
 
-      column.display_if.call(Current.user) && field_identifier.in?(model.global_search_fields.map(&:to_s))
+      column.display_if.call(Current.user) && field_identifier.in?(available_fields)
+    end
+
+    def find_matching_models(query)
+      global_search_model_names = CmAdmin.config.global_search_models.map(&:name)
+
+      CmAdmin.config.cm_admin_models.filter_map do |model|
+        next if global_search_model_names.include?(model.name)
+        next unless model.is_visible_on_sidebar
+
+        searchable_name = model.formatted_name.downcase
+        next unless searchable_name.include?(query.downcase)
+
+        next unless has_valid_policy(model.ar_model.new, :index)
+
+        {
+          model_name: model.formatted_name.pluralize,
+          url: "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}",
+          icon: model.icon_name
+        }
+      end
     end
   end
 end
