@@ -129,10 +129,7 @@ module CmAdmin
     end
 
     def find_matching_models(query)
-      global_search_model_names = CmAdmin.config.global_search_models.map(&:name)
-
       CmAdmin.config.cm_admin_models.filter_map do |model|
-        next if global_search_model_names.include?(model.name)
         next unless model.is_visible_on_sidebar
 
         searchable_name = model.formatted_name.downcase
