@@ -12,6 +12,12 @@ CmAdmin::Engine.routes.draw do
     get '/global_search', action: 'search', as: 'global_search'
   end
 
+  scope :cm_api, as: :cm_api do
+    post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
+    post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
+    post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
+  end
+
   # Custom routes for specific controllers
   scope 'requests' do
     get 'options', to: 'requests#options', as: 'requests_options'
@@ -22,7 +28,8 @@ CmAdmin::Engine.routes.draw do
     scope model.name.tableize do
       send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
-      send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal", as: "cm_custom_action_modal_#{model.name.underscore}")
+      send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
+                                                         as: "cm_custom_action_modal_#{model.name.underscore}")
 
       if model.sort_columns.present?
         send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "cm_reset_sort_columns_#{model.name.underscore}")
