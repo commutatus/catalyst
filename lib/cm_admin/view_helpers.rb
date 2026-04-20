@@ -113,7 +113,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                                     data: { behaviour: 'export-checkbox' })
-        concat " #{column.header.to_s.gsub('/', '_').humanize}"
+        concat " #{column.header.to_s.gsub('/', '_')}"
       end
     end
 
@@ -121,7 +121,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', field_name, false, id: field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                              data: { behaviour: 'export-checkbox' })
-        concat " #{label.to_s.gsub('/', '_').humanize}"
+        concat " #{label.to_s.gsub('/', '_')}"
       end
     end
 
