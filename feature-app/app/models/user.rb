@@ -55,4 +55,8 @@ class User < ApplicationRecord
     scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
+
+  def cm_display_name
+    full_name
+  end
 end

@@ -4,7 +4,7 @@ class CronJobWorker
   include Sidekiq::Worker
   require 'open3'
 
-  sidekiq_options queue: :cm_cron
+  sidekiq_options queue: :cm_cron, retry: false
 
   def perform(cron_job_id)
     cron_job = CmCronJob.find(cron_job_id)
@@ -33,10 +33,31 @@ class CronJobWorker
 
       Sidekiq.logger.error "CronJobWorker failed: #{e.message}"
       Sidekiq.logger.error stack_trace
+      send_failure_notification(cron_job:, cron_job_log:, error: e)
     end
   end
 
   private
+
+  def send_failure_notification(cron_job:, cron_job_log:, error:)
+    log_url = build_log_url(cron_job_log)
+    error_message = error.message
+
+    CronJobNotificationService.new.send_cron_job_failure(
+      cron_job:,
+      error_message:,
+      log_url:
+    )
+  rescue StandardError => e
+    Sidekiq.logger.error "Failed to send cron job notification: #{e.message}"
+  end
+
+  def build_log_url(cron_job_log)
+    base_url = Rails.application.credentials[:be_url]
+    return nil unless base_url.present?
+
+    "#{base_url}/cm_admin/cm_cron_job_logs/#{cron_job_log.id}"
+  end
 
   def execute_command(command)
     logs = []

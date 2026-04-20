@@ -1,6 +1,6 @@
 class CreateTranslations < ActiveRecord::Migration[8.0]
   def change
-    create_table :translations do |t|
+    create_table :translations, if_not_exists: true do |t|
       t.string :scope
       t.string :locale
       t.string :key
