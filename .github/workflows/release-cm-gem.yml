@@ -12,6 +12,10 @@ on:
           - minor
           - major
 
+concurrency:
+  group: release-cm-gem
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build gem
@@ -24,13 +28,10 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
 
-      - name: set git config
-        env:
-          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+      - name: Configure git
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
-          git config -l
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -40,29 +41,18 @@ jobs:
       - name: Install the gem-release
         run: gem install gem-release
 
-      - name: Pull latest changes
-        run: |
-          git fetch origin main
-          git checkout main
-          git pull origin main
+      - name: Pull latest
+        run: git pull origin main
 
       - name: Bump the gem
         run: gem bump --version ${{ github.event.inputs.bump_type }}
 
-      - name: Remove lock on bundle
-        run: bundle config set frozen false
-
-      - name: Bundle Install
-        run: bundle install
-
-      - name: Git Add files
-        run: git add Gemfile.lock
-
-      - name: Git Commit
-        run: git commit -m "Add bundle files"
-
-      - name: Push the new version
+      - name: Bundle and commit
         run: |
+          bundle config set frozen false
+          bundle install
+          git add Gemfile.lock
+          git diff --staged --quiet || git commit -m "Update Gemfile.lock"
           git push origin main
 
   release:
@@ -76,8 +66,8 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.MARVIN_GH_PAT }}
 
-      - name: Git Pull
-        run: git pull
+      - name: Pull latest
+        run: git pull origin main
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -85,14 +75,10 @@ jobs:
           ruby-version: 3.4
           bundler-cache: true
 
-      - name: Remove lock on bundle
-        run: bundle config set frozen false
-
       - name: Build gem
         run: |
+          bundle config set frozen false
           gem build cm_admin.gemspec
-          GEM_FILE=$(ls *.gem | tail -n 1)
-          echo "GEM_FILE=$GEM_FILE" >> $GITHUB_ENV
 
       - name: Get version from gem
         id: version
@@ -100,99 +86,67 @@ jobs:
           VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Update CHANGELOG.md
-        id: changelog_update
-        run: |
-          VERSION="v${{ steps.version.outputs.version }}"
-          DATE=$(date +%Y-%m-%d)
-          FILE="CHANGELOG.md"
 
-          if [ ! -f "$FILE" ]; then
-            echo "⚠️ No CHANGELOG.md found. Skipping changelog update."
-            echo "skipped=true" >> $GITHUB_OUTPUT
+      - name: Update CHANGELOG.md
+        id: changelog
+        env:
+          VERSION: v${{ steps.version.outputs.version }}
+        run: |
+          if [ ! -f CHANGELOG.md ]; then
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # Extract Unreleased content
-          CONTENT=$(awk '/^## \[Unreleased\]/{flag=1;next}/^## /{flag=0}flag' "$FILE")
+          # Extract unreleased content
+          CONTENT=$(sed -n '/^## \[Unreleased\]/,/^## /p' CHANGELOG.md | tail -n +2 | head -n -1 | sed 's/<!--.*-->//g')
 
           if [ -z "$CONTENT" ]; then
-            echo "⚠️ No Unreleased content found. Skipping changelog update."
-            echo "skipped=true" >> $GITHUB_OUTPUT
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # Set local variable to track skipping state
-          SKIPPED="false"
-          echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
+          # Update changelog
+          DATE=$(date +%Y-%m-%d)
+          sed -i "s/^## \[Unreleased\]/## [Unreleased]\n\n## $VERSION ($DATE)/" CHANGELOG.md
 
-          # Prepare new changelog section
-          NEW_ENTRY="## $VERSION ($DATE)\n\n$CONTENT\n"
+          {
+            echo 'notes<<EOF'
+            echo "$CONTENT"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
 
-          # Rewrite file: replace Unreleased with empty, add new version, and skip existing content under Unreleased
-          awk -v new_entry="$NEW_ENTRY" '
-            BEGIN { unreleased=0 }
-            /^## \[Unreleased\]/ {
-              print "## [Unreleased]\n"
-              unreleased=1
-              print new_entry
-              next
-            }
-            /^## / {
-              unreleased=0
-              print
-              next
-            }
-            !unreleased {
-              print
-            }
-          ' "$FILE" > tmp && mv tmp "$FILE"
+      - name: Commit, tag and push
+        env:
+          VERSION: v${{ steps.version.outputs.version }}
+        run: |
+          git add lib/cm_admin/version.rb Gemfile.lock CHANGELOG.md 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "chore: release ${VERSION}"
+          git tag -f "$VERSION"
+          git push origin main --tags
 
-          echo "notes<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          if [ "$SKIPPED" != "true" ]; then
-            git config --global user.email "marvin-bot@users.noreply.github.com"
-            git config --global user.name "marvin-bot"
-            git add "$FILE"
-            git commit -m "Update CHANGELOG.md for $VERSION"
-            git push origin main
-
-            echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
-            echo "$CONTENT" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-          else
-            echo "Skipped CHANGELOG.md update. No changes committed."
-            echo "NOTIFICATION_MESSAGE=Release v${{ steps.version.outputs.version }}" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Create Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: Release v${{ steps.version.outputs.version }}
-          body: |
-            ${{ steps.changelog_update.outputs.skipped == 'true' && 'New release version' || steps.changelog_update.outputs.notes }}
+          generate_release_notes: ${{ steps.changelog.outputs.skipped == 'true' }}
+          body: ${{ steps.changelog.outputs.notes }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Push gem
+      - name: Push gem to CM Gems
         env:
           CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
           CM_GEMS_HOST: ${{ vars.CM_GEMS_HOST }}
-        run: |
-          ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
+        run: ./upload.sh "$CM_GEMS_PASSWORD" "$CM_GEMS_HOST"
 
-      - name: Send Slack Release Notification
+      - name: Notify on Slack
         if: success()
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          VERSION: v${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+          NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           chmod +x .github/scripts/notify_slack_release.sh
-          if [ "${{ steps.changelog_update.outputs.skipped }}" == "true" ]; then
-            echo "New release: v${{ steps.version.outputs.version }}" > /tmp/notification_content.txt
-          else
-            echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
-          fi
-          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$(cat /tmp/notification_content.txt)"
+          .github/scripts/notify_slack_release.sh "$VERSION" "$REPO" "$SLACK_WEBHOOK_URL" "$NOTES"
