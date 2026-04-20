@@ -18,9 +18,9 @@
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
       - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
       - tom_select_types = %i[single_select multi_select]
-      - use_floating = floating_label_types.include?(field.input_type.to_sym)
-      - use_tom_floating = tom_select_types.include?(field.input_type.to_sym)
-      - use_phone_floating = field.input_type.to_sym == :phone
+      - use_floating = nested_table_field.floating_labels && floating_label_types.include?(field.input_type.to_sym)
+      - use_tom_floating = nested_table_field.floating_labels && tom_select_types.include?(field.input_type.to_sym)
+      - use_phone_floating = nested_table_field.floating_labels && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
@@ -60,9 +60,9 @@
     - floating_label_types = %i[string integer decimal date date_time text_area]
     - tom_select_types = %i[single_select multi_select]
     - nested_table_field.fields.each do |field|
-      - use_floating = floating_label_types.include?(field.input_type.to_sym)
-      - use_tom_floating = tom_select_types.include?(field.input_type.to_sym)
-      - use_phone_floating = field.input_type.to_sym == :phone
+      - use_floating = nested_table_field.floating_labels && floating_label_types.include?(field.input_type.to_sym)
+      - use_tom_floating = nested_table_field.floating_labels && tom_select_types.include?(field.input_type.to_sym)
+      - use_phone_floating = nested_table_field.floating_labels && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
