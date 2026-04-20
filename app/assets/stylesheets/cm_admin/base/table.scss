@@ -417,19 +417,20 @@
     font-size: $t4-text;
   }
   [data-behaviour="action-icons"] {
-    min-width: 48px;
-    max-width: 48px;
+    min-width: 48px !important;
+    max-width: 48px !important;
     text-align: center;
   }
   [data-section="action-icon-header"] {
-    min-width: 48px;
-    max-width: 48px;
+    min-width: 48px !important;
+    max-width: 48px !important;
   }
   [data-action-title-pad="3"] {
     padding-left: 101px !important;
   }
   th,
   td {
+    vertical-align: middle;
     min-width: 240px;
     max-width: 240px;
   }

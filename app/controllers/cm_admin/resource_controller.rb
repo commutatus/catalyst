@@ -474,7 +474,8 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          format.json { render json: { message: success, data: { id: @ar_object&.id, name: } }, status: :ok }
+          reload_url =  cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object) if params['commit_action'] == 'save_and_continue'
+          format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
@@ -946,7 +947,7 @@ module CmAdmin
     end
 
     def respond_with_child_records(format)
-      if request.xhr?
+      if turbo_frame_request? || request.xhr?
         format.html { render partial: '/cm_admin/main/associated_table' }
       else
         format.html { render @action.layout }
