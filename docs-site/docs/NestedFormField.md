@@ -1,8 +1,8 @@
-# Adding Alert Feature ⚠️
+# Nested Form Field Feature
 
 ## Overview
 
-The Nested Form Field feature on cm-admin which uses cocoon form on the backend. It provides ability to add and remove fields dynamically in different views. 
+The Nested Form Field feature in cm-admin uses Stimulus.js for modern, performant dynamic form handling. It provides ability to add, remove, clone, and reorder fields dynamically in different views with smooth animations and enhanced user experience. 
 
 ## Views
 
