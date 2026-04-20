@@ -80,47 +80,44 @@ jobs:
           bundle config set frozen false
           gem build cm_admin.gemspec
 
-      - name: Get version from gem
+      - name: Get version info
         id: version
         run: |
-          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          CURRENT=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          echo "current=$CURRENT" >> $GITHUB_OUTPUT
+          
+          # Get previous tag
+          PREVIOUS=$(git describe --tags --abbrev=0 HEAD~1 2>/dev/null || echo "")
+          echo "previous=$PREVIOUS" >> $GITHUB_OUTPUT
 
-
-      - name: Update CHANGELOG.md
-        id: changelog
+      - name: Generate AI release notes
+        id: notes
         env:
-          VERSION: v${{ steps.version.outputs.version }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          if [ ! -f CHANGELOG.md ]; then
-            echo "skipped=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Extract unreleased content
-          CONTENT=$(sed -n '/^## \[Unreleased\]/,/^## /p' CHANGELOG.md | tail -n +2 | head -n -1 | sed 's/<!--.*-->//g')
-
-          if [ -z "$CONTENT" ]; then
-            echo "skipped=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Update changelog
-          DATE=$(date +%Y-%m-%d)
-          sed -i "s/^## \[Unreleased\]/## [Unreleased]\n\n## $VERSION ($DATE)/" CHANGELOG.md
-
+          chmod +x .github/scripts/generate_release_notes.rb
+          JSON_OUTPUT=$(ruby .github/scripts/generate_release_notes.rb "v${{ steps.version.outputs.current }}" "${{ steps.version.outputs.previous }}")
+          
+          # Parse JSON and set outputs
+          FULL_NOTES=$(echo "$JSON_OUTPUT" | ruby -rjson -e 'puts JSON.parse(STDIN.read)["full"]')
+          SLACK_NOTES=$(echo "$JSON_OUTPUT" | ruby -rjson -e 'puts JSON.parse(STDIN.read)["slack"]')
+          
           {
-            echo 'notes<<EOF'
-            echo "$CONTENT"
+            echo 'release_notes<<EOF'
+            echo "$FULL_NOTES"
+            echo 'EOF'
+            echo 'slack_notes<<EOF'
+            echo "$SLACK_NOTES"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
-          echo "skipped=false" >> "$GITHUB_OUTPUT"
 
       - name: Commit, tag and push
         env:
-          VERSION: v${{ steps.version.outputs.version }}
+          VERSION: v${{ steps.version.outputs.current }}
         run: |
-          git add lib/cm_admin/version.rb Gemfile.lock CHANGELOG.md 2>/dev/null || true
+          git add lib/cm_admin/version.rb Gemfile.lock 2>/dev/null || true
           git diff --staged --quiet || git commit -m "chore: release ${VERSION}"
           git tag -f "$VERSION"
           git push origin main --tags
@@ -128,9 +125,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          generate_release_notes: ${{ steps.changelog.outputs.skipped == 'true' }}
-          body: ${{ steps.changelog.outputs.notes }}
+          tag_name: v${{ steps.version.outputs.current }}
+          body: ${{ steps.notes.outputs.release_notes }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
@@ -144,9 +140,9 @@ jobs:
         if: success()
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          VERSION: v${{ steps.version.outputs.version }}
+          VERSION: v${{ steps.version.outputs.current }}
           REPO: ${{ github.repository }}
-          NOTES: ${{ steps.changelog.outputs.notes }}
+          NOTES: ${{ steps.notes.outputs.slack_notes }}
         run: |
           chmod +x .github/scripts/notify_slack_release.sh
           .github/scripts/notify_slack_release.sh "$VERSION" "$REPO" "$SLACK_WEBHOOK_URL" "$NOTES"
