@@ -33,5 +33,5 @@
                       = show_field_value(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-                    = copy_to_clipboard_button if show_copy_button?(column, ar_object)
+                    = copy_to_clipboard_button if display_copy_button?(column, ar_object)
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }

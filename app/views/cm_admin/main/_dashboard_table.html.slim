@@ -33,7 +33,7 @@
               td
                 span.cell-content-wrapper data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
                   = show_field_value(record, column)
-                  = copy_to_clipboard_button if column.is_a?(CmAdmin::Models::Field) && show_copy_button?(column, record)
+                  = copy_to_clipboard_button if column.is_a?(CmAdmin::Models::Field) && display_copy_button?(column, record)
       - else
         tr
           td colspan="#{table.columns&.size || 1}" class="text-center" No records found

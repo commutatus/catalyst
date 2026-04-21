@@ -26,7 +26,7 @@
                     td data-field-type="#{field.field_type}" *field.header_html_attrs
                       span.cell-content-wrapper class="#{field.field_type.to_s} "
                         = show_field_value(record, field)
-                        = copy_to_clipboard_button if show_copy_button?(field, record)
+                        = copy_to_clipboard_button if display_copy_button?(field, record)
             - elsif associated_records.present?
               - record = associated_records
               tr
@@ -34,7 +34,7 @@
                   td data-field-type="#{field.field_type}" *field.header_html_attrs
                     span.cell-content-wrapper class="#{field.field_type.to_s} "
                       = show_field_value(record, field)
-                      = copy_to_clipboard_button if show_copy_button?(field, record)
+                      = copy_to_clipboard_button if display_copy_button?(field, record)
 
   - else
     - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
