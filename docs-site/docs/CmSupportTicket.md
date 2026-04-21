@@ -19,7 +19,6 @@ Bridge development setup:
   ```yaml
   cm_admin:
     project_access_key: PROJECT_KEY
-    bridge_app_url: http://localhost:3001
   ```
 
 ### Adding migration
@@ -58,15 +57,9 @@ For development set the project key in credentials file along with host_url
 ```yaml
 cm_admin:
   project_access_key: your_project_key_here
-  bridge_app_url: BRIDGE_APP_URL
 ```
 
-For staging and production, set only the host_url in the credentials file. Project key will already be present on the environment variable named `BUNDLE_CM___GEMS__COMMUTATUS__COM` in hatchbox/other services needed for the bridge integration.
-
-```yaml
-cm_admin:
-  bridge_app_url: BRIDGE_APP_URL
-```
+For staging and production, Project key will already be present on the environment variable named `BUNDLE_CM___GEMS__COMMUTATUS__COM` in hatchbox/other services needed for the bridge integration.
 
 
 Note:
