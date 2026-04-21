@@ -33,7 +33,7 @@
                       = show_field_value(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-                    = copy_to_clipboard_button if show_copy_button?(column, ar_object)
+                    = copy_to_clipboard_button if display_copy_button?(column, ar_object)
             - if @model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
     == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.name.underscore.pluralize }

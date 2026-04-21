@@ -9,7 +9,7 @@ module CmAdmin
         success: 'fa fa-circle-check'
       }.freeze
 
-      def show_copy_button?(field, ar_object)
+      def display_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
         field_value = get_field_value(ar_object, field)
@@ -156,7 +156,7 @@ module CmAdmin
           concat field.prefix
           concat value
           concat field.suffix
-          concat copy_to_clipboard_button if show_copy_button?(field, ar_object)
+          concat copy_to_clipboard_button if display_copy_button?(field, ar_object)
         end
       end
 
