@@ -239,7 +239,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
         search_input.set('')
 
         visible_items = all('[data-section="cm-index-preference-item"]', visible: true)
-        expect(visible_items.size).to eq(4)
+        expect(visible_items.size).to eq(5)
       end
     end
   end
