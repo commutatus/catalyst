@@ -18,9 +18,7 @@ class CmPlatformSetting < ApplicationRecord
       value: 'background_image', category: 'Login Page', input_type: :single_select,
       collection: %w[background_image split_screen] },
     { name: 'Login Image', description: 'The background or side image for login pages.',
-      category: 'Login Page', input_type: :single_file_upload },
-    { name: 'Slack Webhook URL', description: 'The Slack webhook URL for sending cron job failure notifications.',
-      category: 'Notifications' }
+      category: 'Login Page', input_type: :single_file_upload }
   ].freeze
 
   PROJECT_SETTINGS_SLUG_MAP = {

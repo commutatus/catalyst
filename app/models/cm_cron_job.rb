@@ -85,8 +85,8 @@ class CmCronJob < ApplicationRecord
   def notification_emails_format
     return if notification_emails.blank?
 
-    emails = notification_emails.split(',').map(&:strip)
-    return false unless emails.all? { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }
+    return false unless notification_emails.is_a?(Array)
+    return false unless notification_emails.all? { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }
 
     true
   end

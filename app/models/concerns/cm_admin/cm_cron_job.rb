@@ -63,6 +63,7 @@ module CmAdmin
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
               field :notification_emails, label: 'Notification Emails'
+              field :webhook_url, label: 'Slack Webhook URL'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
@@ -90,7 +91,9 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
+            form_field :notification_emails, input_type: :multi_select, label: 'Notification Emails',
+                       placeholder: 'Select email addresses for notifications'
+            form_field :webhook_url, input_type: :string, label: 'Slack Webhook URL'
           end
         end
 
@@ -99,7 +102,9 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
+            form_field :notification_emails, input_type: :multi_select, label: 'Notification Emails',
+                       placeholder: 'Select email addresses for notifications'
+            form_field :webhook_url, input_type: :string, label: 'Slack Webhook URL'
           end
         end
       end

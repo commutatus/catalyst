@@ -2,11 +2,9 @@
 
 class CronJobNotificationService
   def send_cron_job_failure(cron_job:, error_message:, log_url: nil)
-    slack_webhook_url = CmPlatformSetting.find_by(slug: 'slack-webhook-url')&.value
-
-    if slack_webhook_url.present?
-      payload = build_failure_payload(cron_job.name, error_message, log_url)
-      send_to_slack(slack_webhook_url, payload)
+    if cron_job.webhook_url.present?
+      payload = cron_failure_slack_payload(cron_job.name, error_message, log_url)
+      SlackService.send_notification(cron_job.webhook_url, payload)
     end
 
     send_email_notification(cron_job.name, error_message, log_url, cron_job.notification_emails)
@@ -16,7 +14,7 @@ class CronJobNotificationService
 
   private
 
-  def build_failure_payload(cron_job_name, error_message, log_url)
+  def cron_failure_slack_payload(cron_job_name, error_message, log_url)
     {
       blocks: [
         {
@@ -89,39 +87,22 @@ class CronJobNotificationService
     end
   end
 
-  def send_to_slack(webhook_url, payload)
-    uri = URI.parse(webhook_url)
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-
-    request = Net::HTTP::Post.new(uri.request_uri)
-    request['Content-Type'] = 'application/json'
-    request.body = payload.to_json
-
-    response = http.request(request)
-
-    Rails.logger.error "Slack notification failed with status #{response.code}: #{response.body}" unless response.code == '200'
-    Rails.logger.info "Slack notification response: #{response.code} - #{response.body}" if response.code == '200'
-
-    response
-  end
-
   def send_email_notification(cron_job_name, error_message, log_url, notification_emails)
     return unless notification_emails.present?
 
-    email_list = notification_emails.split(',').map(&:strip).reject(&:blank?)
+    email_list = notification_emails.is_a?(Array) ? notification_emails : notification_emails.split(',').map(&:strip).reject(&:blank?)
     return unless email_list.any?
 
     email_data = {
       to: email_list,
-      subject: "🚨 #{Rails.env.upcase} Cron Job Failed: #{cron_job_name}",
+      subject: "🚨 #{EnvironmentHelper.env_prefix} Cron Job Failed: #{cron_job_name}",
       partial_file_path: 'layouts/email_templates/cron_job_alerts/failure_alert',
       partial_locals: {
         cron_job_name:,
         error_message:,
         environment: EnvironmentHelper.env_prefix,
         log_url:,
-        failed_at: Time.current.strftime('%Y-%m-%d %H:%M:%S')
+        failed_at: Time.current.strftime('%Y-%m-%d %H:%M:%S %Z')
       },
       button_text: 'View Full Logs',
       button_link: log_url
