@@ -67,7 +67,9 @@ module Exportable
                  available_columns&.filter { |col| columns.include?(col.field_name.to_s) }
                end
 
-    url_column ? [url_column] + (selected || []) : selected
+    export_columns = Array(selected)
+    export_columns.unshift(url_column) if url_column.present?
+    export_columns
   end
 
   def exportable_columns(klass, action_name: :index)
