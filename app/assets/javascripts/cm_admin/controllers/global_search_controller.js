@@ -8,6 +8,7 @@ export default class extends Controller {
     this.timer = null;
     this.activeIndex = -1;
     this.abortController = null;
+    this.defaultStatusHtml = this.statusTarget.innerHTML;
     this.outsideClickHandler = this.handleOutsideClick.bind(this);
     document.addEventListener("click", this.outsideClickHandler);
   }
@@ -58,7 +59,7 @@ export default class extends Controller {
     this.inputTarget.value = "";
     this.resultsTarget.innerHTML = "";
     this.activeIndex = -1;
-    this.showStatus("Start typing to search across all entities...");
+    this.resetStatus();
   }
 
   onInput() {
@@ -67,7 +68,7 @@ export default class extends Controller {
     if (searchQuery.length < 2) {
       this.resultsTarget.innerHTML = "";
       this.activeIndex = -1;
-      this.showStatus("Start typing to search across all entities...");
+      this.resetStatus();
       return;
     }
 
@@ -103,10 +104,16 @@ export default class extends Controller {
     }
   }
 
+  resetStatus() {
+    this.statusTarget.innerHTML = this.defaultStatusHtml;
+    this.resultsTarget.style.display = "none";
+    this.statusTarget.style.display = "block";
+  }
+
   showStatus(message) {
     this.statusTarget.textContent = message;
     this.resultsTarget.style.display = "none";
-    this.statusTarget.style.display = "flex";
+    this.statusTarget.style.display = "block";
   }
 
   hideStatus() {
