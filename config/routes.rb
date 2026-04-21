@@ -8,6 +8,10 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
+  controller 'global_search' do
+    get '/global_search', action: 'search', as: 'global_search'
+  end
+
   # Custom routes for specific controllers
   scope 'requests' do
     get 'options', to: 'requests#options', as: 'requests_options'
