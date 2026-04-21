@@ -1,7 +1,4 @@
----
-name: code-review
-description: Guidelines for performing thorough code reviews to identify bugs, security issues, and improvements
----
+# Code Review Guidelines
 
 ## Code Review Focus Areas
 
@@ -53,7 +50,7 @@ When a comment is from an AI reviewer (e.g. GitHub Copilot, automated review bot
 3. Review respective test files (if available) to validate the AI's feedback against expected behavior
 4. Propose a final change only after establishing full context of the implementation
 
-## Guidelines
+## General Guidelines
 
 1. Call multiple tools in parallel for efficiency when exploring the codebase
 2. Report pre-existing bugs in touched code to maintain code quality

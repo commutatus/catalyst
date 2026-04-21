@@ -18,25 +18,38 @@ Generate the title using conventional commit format:
 Use the following company PR template. Remove any sections that are not relevant.
 
 ```markdown
+- **Bridge Ticket:** If the branch name matches the pattern `^[A-Za-z0-9]+-[0-9]+$` (e.g. `DRE-234`), prepend the following line to the top of the PR description:
+
+Bridge Ticket: https://bridge.commutatus.com/cm_admin/tasks/{{branch_name}}
+
+Replace `{{branch_name}}` with the actual current branch name.
+
 ## What does this change do?
+
 <!-- Summarize the net change in clear prose -->
 
 ## Why is this change needed?
+
 <!-- Explain the engineering goal and business objective -->
 
 ## How were the changes done?
+
 <!-- Highlight significant design decisions -->
 
 ## How was testing done?
+
 <!-- Describe test approach and results -->
 
 ## Screenshots/Recording (optional)
+
 <!-- Before/after screenshots or flow recordings -->
 
 ## AI Code Review Summary
+
 <!-- Auto-generated from pre-push code review -->
 
 ## Anything Else?
+
 <!-- Architecture changes, technical debt, challenges, optimizations -->
 ```
 
