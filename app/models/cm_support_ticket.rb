@@ -31,7 +31,7 @@ class CmSupportTicket < ApplicationRecord
   validates :name, presence: true
   validates :description, presence: true
   validate :bridge_project_key, unless: -> { CmAdmin.bridge_platform? }
-  validate :platform_ticket_id, presence: true, uniqueness: true, if: -> { CmAdmin.bridge_platform? }
+  validates :platform_ticket_id, presence: true, uniqueness: true, if: -> { CmAdmin.bridge_platform? }
 
   before_validation :set_defaults
 
@@ -111,17 +111,14 @@ class CmSupportTicket < ApplicationRecord
     key = CmAdmin.bridge_project_key
     errors.add(:base, 'Project key is missing from credentials') if key.blank?
 
-    host_url = Rails.application.credentials.dig(:cm_admin, :bridge_app_url)
-    errors.add(:base, 'Bridge Host URL is missing from credentials') if host_url.blank?
-
-    return if key.blank? || host_url.blank?
+    return if key.blank?
 
     validate_project_key
   end
 
   def validate_project_key
     response_json = CmSupportTicket.make_request(
-      "#{Rails.application.credentials.dig(:cm_admin, :bridge_app_url)}/cm_admin_installations/validate_project_key", 'GET',
+      "#{BRIDGE_APP_URL}/cm_admin_installations/validate_project_key", 'GET',
       { project_key: CmAdmin.bridge_project_key }
     )
     return unless response_json.blank? || response_json['valid'] != true

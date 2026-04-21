@@ -92,7 +92,7 @@ module BridgeSync
     if installation
       installation&.project_url.to_s
     else
-      Rails.application.credentials.dig(:cm_admin, :bridge_app_url)
+      BRIDGE_APP_URL
     end
   end
 end
