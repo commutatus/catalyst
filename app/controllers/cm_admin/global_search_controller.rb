@@ -138,7 +138,7 @@ module CmAdmin
         next unless has_valid_policy(model.ar_model.new, :index)
 
         {
-          model_name: model.formatted_name.pluralize,
+          model_name: model.formatted_name,
           url: "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}",
           icon: model.icon_name
         }
