@@ -2,6 +2,8 @@
   .comment-list
     - @ar_object.comments.order(created_at: :asc).each do |comment|
       - commenter_name = comment.created_by_name.presence || display_name(comment.commenter)
+      - model = ::CmAdmin::Model.find_by(name: 'CmComment')
+      - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
       .comment-card id="comment-#{comment.id}"
         .card-body
           .comment
@@ -13,10 +15,8 @@
                   = local_time_ago(comment.created_at)
               = comment_content_with_downloads(comment.content)
         .comment-actions
-          - model = ::CmAdmin::Model.find_by(name: 'CmComment')
-          - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
           - if display_action?(action: delete_action, record: comment, model: model)
-            = button_to cm_admin.send("cm_destroy_cm_comment_path", comment, from_action: nil), method: :delete, class: "btn btn-danger" do
+            = button_to cm_admin.send("cm_destroy_#{model.name.underscore}_path", comment), method: :delete, class: 'btn btn-danger', data: { turbo_confirm: "Are you sure you want to delete this comment?" } do
               i.fa-regular.fa-trash-can
 
   .comment-input-card

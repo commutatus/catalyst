@@ -8,6 +8,7 @@ class User < ApplicationRecord
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
   has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: 'ApiToken', foreign_key: 'user_id', dependent: :destroy, inverse_of: :user
+  has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
 
   validate :password_match, if: -> { password.present? }
   validate :password_complexity, if: -> { password.present? }
