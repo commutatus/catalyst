@@ -31,6 +31,7 @@ class CmSupportTicket < ApplicationRecord
   validates :name, presence: true
   validates :description, presence: true
   validate :bridge_project_key, unless: -> { CmAdmin.bridge_platform? }
+  validate :platform_ticket_id, presence: true, uniqueness: true, if: -> { CmAdmin.bridge_platform? }
 
   before_validation :set_defaults
 
