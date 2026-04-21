@@ -54,6 +54,7 @@ class CmComment < ApplicationRecord
   def notify_comment_created_to_assignees
     return unless CmAdmin.bridge_platform?
     return unless commentable.instance_of?(CmSupportTicket)
+    return unless skip_bridge_sync == true
 
     email_base, bridge_link = comment_created_notification_base
     other_assignees = commentable.assignees.pluck(:email).uniq
@@ -64,6 +65,7 @@ class CmComment < ApplicationRecord
   def notify_comment_created_to_creator
     return if CmAdmin.bridge_platform?
     return unless commentable.instance_of?(CmSupportTicket)
+    return unless skip_bridge_sync == true
 
     email_base, bridge_link = comment_created_notification_base
     CmAdmin.send_email(**email_base, to: [commentable.created_by_email], button_link: bridge_link)
