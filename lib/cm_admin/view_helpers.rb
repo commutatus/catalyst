@@ -16,6 +16,7 @@ module CmAdmin
     include NestedFormHelper
 
     # Included Rails view helper
+    include ActionView::Helpers::AssetTagHelper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::NumberHelper
