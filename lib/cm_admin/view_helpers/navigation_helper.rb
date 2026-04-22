@@ -24,12 +24,21 @@ module CmAdmin
 
           if policy([:cm_admin, model.name.classify.constantize]).index?
             if navigation_type == 'sidebar'
+              translated_name = translate_name(model.formatted_name.pluralize)
+              icon_class = extract_icon_class(model.icon_name)
+              current_path_class = request.path == path ? 'selected-item' : ''
+              menu_item_attrs = { class: "menu-item #{current_path_class}" }
+              menu_icon_attrs = {
+                class: 'menu-icon',
+                'data-bs-toggle': 'tooltip',
+                'data-bs-placement': 'right',
+                'data-bs-offset': '0,14',
+                'data-bs-title': translated_name
+              }
               content_tag(:a, href: path) do
-                content_tag(:div, class: 'menu-item') do
-                  content_tag(:span, class: 'menu-icon') do
-                    concat tag.i class: model.icon_name.to_s
-                  end +
-                    I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
+                content_tag(:div, menu_item_attrs) do
+                  content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
+                    content_tag(:span, translated_name, class: 'menu-name', title: translated_name) + content_tag(:span, ''.html_safe, class: 'list-arrow')
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -40,7 +49,7 @@ module CmAdmin
                       concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
-                        I18n.t(model.formatted_name.pluralize, default: model.formatted_name.pluralize)
+                        translate_name(model.formatted_name.pluralize)
                       end
                   end
                 end

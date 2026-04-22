@@ -103,6 +103,7 @@ module CmAdmin
             concat create_custom_checkbox(field_name, label)
           end
         else
+          concat create_custom_checkbox('_record_url', 'URL')
           klass.available_fields[action_name].select(&:exportable).each do |column|
             concat create_checkbox(column)
           end
@@ -114,7 +115,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                                     data: { behaviour: 'export-checkbox' })
-        concat " #{column.header.to_s.gsub('/', '_').humanize}"
+        concat " #{column.header.to_s.gsub('/', '_')}"
       end
     end
 
@@ -122,7 +123,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', field_name, false, id: field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                              data: { behaviour: 'export-checkbox' })
-        concat " #{label.to_s.gsub('/', '_').humanize}"
+        concat " #{label.to_s.gsub('/', '_')}"
       end
     end
 

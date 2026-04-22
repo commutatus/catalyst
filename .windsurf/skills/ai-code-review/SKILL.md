@@ -8,6 +8,7 @@ description: Review code changes for bugs and issues, present findings interacti
 Get the diff of changes to review. The caller should provide the diff, but if not available:
 
 // turbo
+
 ```bash
 git diff origin/$(git branch --show-current)..HEAD
 ```
@@ -15,13 +16,16 @@ git diff origin/$(git branch --show-current)..HEAD
 For uncommitted changes:
 
 // turbo
+
 ```bash
 git diff
 ```
 
 ## Step 2: Review Changes
 
-Invoke the `code-review` skill for review guidelines and severity levels.
+Follow the code review rubric from:
+
+`/.windsurf/skills/ai-code-review/code-review-guidelines.md`
 
 For each changed file, read the file and analyze the changes based on the skill's focus areas and guidelines.
 
@@ -39,6 +43,7 @@ For each issue found:
    - **Skip**: Skip this issue (user must provide a reason)
 
 If user selects **Address**:
+
 1. Write the code fix
 2. Ask the user to **Accept** or **Reject** the suggestion
 3. If rejected, let the user work on it themselves
@@ -59,10 +64,10 @@ Use a human-readable timestamp format with timezone, e.g. `Apr 12, 2026 at 6:58p
 
 ## Issues
 
-| # | Severity | File | Description | Status | Notes |
-|---|----------|------|-------------|--------|-------|
-| 1 | 🔴 Critical | `file.rb:10` | Description | ✅ Fixed | |
-| 2 | 🟠 Major | `file.rb:25` | Description | ⏭️ Skipped | Reason provided |
+| #   | Severity    | File         | Description | Status     | Notes           |
+| --- | ----------- | ------------ | ----------- | ---------- | --------------- |
+| 1   | 🔴 Critical | `file.rb:10` | Description | ✅ Fixed   |                 |
+| 2   | 🟠 Major    | `file.rb:25` | Description | ⏭️ Skipped | Reason provided |
 
 ## Summary
 

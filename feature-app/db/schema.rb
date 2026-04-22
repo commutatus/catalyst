@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_133256) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -219,15 +219,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_133256) do
     t.datetime "created_at", null: false
     t.bigint "currency_id"
     t.text "description"
+    t.string "email"
     t.string "form_url"
     t.boolean "is_active"
     t.boolean "is_featured"
     t.datetime "last_login_at"
     t.string "name"
+    t.string "phone"
     t.string "preference"
     t.decimal "price"
     t.integer "status", default: 0
     t.bigint "tag_ids", default: [], array: true
+    t.string "theme_color"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
