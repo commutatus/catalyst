@@ -31,6 +31,14 @@ export default class extends Controller {
       return;
     }
 
+    if (!this.hasOptionsUrlValue) {
+      if (window.cmSelect) {
+        window.cmSelect(this.element);
+        this.tomSelectInstance = this.element.tomselect;
+      }
+      return;
+    }
+
     if (this.hasOptionsUrlValue) {
       if (!this.optionsUrlValue || typeof this.optionsUrlValue !== "string") {
         return;
@@ -76,6 +84,7 @@ export default class extends Controller {
             }
           }
         });
+        this.tomSelectInstance = this.element.tomselect;
       } catch (error) {
         this.showErrorMessage("Failed to initialize select dropdown");
         this.clearSelectValue();

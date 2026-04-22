@@ -16,6 +16,7 @@ class User < ApplicationRecord
   # Example scopes for table widget
   scope :recent, -> { where('created_at >= ?', 30.days.ago) }
   scope :with_role, -> { joins(:cm_role) }
+  scope :admin_role, -> { joins(:cm_role).where(cm_roles: { name: 'Admin' }) }
 
   def full_name
     "#{first_name} #{last_name}"

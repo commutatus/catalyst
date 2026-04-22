@@ -1,11 +1,48 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
+      include CmAdmin::Models::Utils::CopyableHelper
+
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
         danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
+
+      def display_copy_button?(field, ar_object)
+        return false unless copyable_enabled?(field, ar_object)
+
+        field_value = get_field_value(ar_object, field)
+        content_to_copy?(field_value)
+      end
+
+      def copy_to_clipboard_button
+        content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                             data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                     bs_placement: 'top', bs_title: 'Copy text' },
+                             'aria-label': 'Copy text') do
+          content_tag(:i, '', class: 'fa-regular fa-copy')
+        end
+      end
+
+      private
+
+      def copyable_enabled?(field, ar_object)
+        return false if field.copyable == false
+        return true if field.copyable == true
+        return field.copyable.call(ar_object) if field.copyable.respond_to?(:call)
+
+        false
+      end
+
+      def get_field_value(ar_object, field)
+        case field.field_type
+        when :association
+          ar_object.send(field.association_name)
+        else
+          ar_object.send(field.field_name)
+        end
+      end
 
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
@@ -115,10 +152,11 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: "card-info__description") do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper') do
           concat field.prefix
           concat value
           concat field.suffix
+          concat copy_to_clipboard_button if display_copy_button?(field, ar_object)
         end
       end
 

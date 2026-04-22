@@ -12,7 +12,7 @@
         = link_to "Resend OTP", send_reset_password_otp_path(email: @email), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
       - if flash['success'].present?
         = toast_message(flash['success'].to_s, 'success')
-    = password_field_tag :otp, nil, class: 'form-control', placeholder: 'Enter the OTP'
+    = password_field_tag :otp, nil, class: 'form-control', placeholder: 'Enter the OTP', inputmode: 'numeric'
   .form-actions
     - if used_for == 'sign_in'
       = submit_tag "Log in", class: 'btn-cta auth-btn-cta'
