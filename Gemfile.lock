@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.1.49)
+    cm-admin (6.1.50)
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
