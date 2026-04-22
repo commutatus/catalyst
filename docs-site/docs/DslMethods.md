@@ -321,6 +321,9 @@ end
 tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, &block)
 ```
 
+### Configuration
+After creating a tab, make sure to update the permissions for the respective role in the Permissions tab.
+
 ---
 
 ## `row`
@@ -557,6 +560,9 @@ Create a new custom action for model.
 | `icon_style`          | `String` | The icon style of the action, following Font Awesome style. Example: `"--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"` |
 | `group_name`          | `String` | The group name of the action. All actions with the same group name will be grouped together in a dropdown.                           |
 | `alert_type`          | `Symbol` | The type of success alert to show. Choices are `:flash` and `:banner`. Only applies to success messages.                             |
+
+### Configuration
+After creating a custom action, make sure to update the permissions for the respective role in the Permissions tab.
 
 ### Examples
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class CmCronJob < ApplicationRecord
+  has_paper_trail
   include CmAdmin::CmCronJob
   enum :status, %i[disabled active]
 

@@ -11,7 +11,7 @@ module CmAdmin
         set_display_name 'Cron Job'
         set_icon 'fa-regular fa-clock'
         cm_index do
-          filter %i[name], :search, placeholder: 'Search'
+          filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Active active], %w[Disabled disabled]]
           filter :last_run_at, :date, placeholder: 'Last Run At'

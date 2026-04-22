@@ -1,0 +1,17 @@
+- model_names = CmAdmin.config.global_search_models.first(3).map { |model| CmAdmin::Model.find_by(name: model.name)&.formatted_name }
+- placeholder = model_names.join(', ')
+
+#globalSearchModal.global-search[data-controller="global-search" data-global-search-url-value="#{cm_admin.global_search_path}" data-action="keydown@window->global-search#onKeydown"]
+  .global-search__backdrop[data-action="click->global-search#close"]
+  .global-search__dialog
+    .global-search__header
+      span.global-search__icon
+        i.fa-solid.fa-magnifying-glass
+      input.global-search__input[type="text" placeholder="Search #{placeholder}..." autocomplete="off" data-global-search-target="input" data-action="input->global-search#onInput keydown->global-search#onInputKeydown"]
+      span.global-search__shortcut ESC
+    .global-search__body
+      #global_search_results.global-search__results[data-global-search-target="results"]
+      div.global-search__status[data-global-search-target="status"]
+        p Search pages or configured content. For configuration changes, contact your system admin.
+        i.fa-solid.fa-lightbulb.me-1
+        span Tip: Press ⌘ + K on Mac or Ctrl + K on Windows to open search from anywhere on the platform.

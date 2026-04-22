@@ -6,6 +6,7 @@ module CmAdmin
       cm_admin do
         actions only: []
         set_icon 'fa fa-user'
+        set_policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
         cm_index do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
