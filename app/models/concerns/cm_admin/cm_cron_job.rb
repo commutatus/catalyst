@@ -101,7 +101,7 @@ module CmAdmin
           end
           cm_section 'Webhook URLs' do
             nested_form_field :webhooks do
-              form_field :url, input_type: :string
+              form_field :url, label: 'Webhook URL'
             end
           end
         end
@@ -116,7 +116,7 @@ module CmAdmin
           end
           cm_section 'Webhook URLs' do
             nested_form_field :webhooks do
-              form_field :url
+              form_field :url, label: 'Webhook URL'
             end
           end
         end
