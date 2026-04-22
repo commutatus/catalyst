@@ -14,11 +14,11 @@ module Trackable
     private
 
     def set_created_by
-      update_column(:created_by_id, Current.user&.id)
+      update_column(:created_by_id, Current.user&.id) if Current.user.present?
     end
 
     def set_updated_by
-      update_column(:updated_by_id, Current.user&.id)
+      update_column(:updated_by_id, Current.user&.id) if Current.user.present?
     end
   end
 end
