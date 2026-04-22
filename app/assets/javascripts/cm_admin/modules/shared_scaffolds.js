@@ -263,18 +263,30 @@ function handleDrawerFormSubmission(drawerForm) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
-        const fromFieldId = $("[data-behavior='cm-drawer'").attr(
-          "data-from-field-id"
-        );
+        const drawerEl = $("[data-behavior='cm-drawer']");
+        const fromFieldId = drawerEl.attr("data-from-field-id");
+        const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
           response?.message || "Form was successfully submitted"
         );
         if (fromFieldId) {
-          const fromField = $(`#${fromFieldId}`);
-          fromField.append(
-            `<option value="${response?.data?.id}">${response?.data?.name}</option>`
-          );
-          fromField.val(response?.data?.id).change();
+          let fromFields = $(`#${fromFieldId}`);
+          if (!fromFields.length && fromFieldName) {
+            fromFields = $(`select[id$="_${fromFieldName}"]`);
+          }
+          fromFields.each(function () {
+            const el = this;
+            if (el.tomselect) {
+              const ts = el.tomselect;
+              const valueField = ts.settings.valueField;
+              const labelField = ts.settings.labelField;
+              ts.addOption({
+                [valueField]: response?.data?.id,
+                [labelField]: response?.data?.name
+              });
+              ts.refreshOptions(false);
+            }
+          });
         }
       },
       error: function (error) {
@@ -375,26 +387,6 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).on(
-  "cocoon:after-insert",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-    intlTelInputInitialization();
-  }
-);
-
-$(document).on(
-  "cocoon:after-remove",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-  }
-);
 
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
@@ -422,17 +414,23 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
+  $(document).on("cm-nested-forms:added", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+    intlTelInputInitialization();
+  });
+
+  $(document).on("cm-nested-forms:removed", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
+    e.stopPropagation();
+    replaceAccordionTitle($(this));
+    updateSerialNumbers($(this));
+  });
+
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
 
-$(document).on(
-  "cocoon:after-insert cocoon:after-remove",
-  ".nested-field-wrapper",
-  function () {
-    updateSerialNumbers($(".nested-field-wrapper"));
-  }
-);
 
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
@@ -528,6 +526,23 @@ const intlTelInputInitialization = () => {
       iti.setNumber(originalValue);
     }
 
+    const phoneFloatingWrapper = input.closest(".nested-phone-floating");
+    if (phoneFloatingWrapper) {
+      const togglePhoneLabel = () => {
+        if (input.value.trim().length > 0) {
+          phoneFloatingWrapper.classList.add("active");
+        } else {
+          phoneFloatingWrapper.classList.remove("active");
+        }
+      };
+      togglePhoneLabel();
+      input.addEventListener("focus", () =>
+        phoneFloatingWrapper.classList.add("active"),
+      );
+      input.addEventListener("blur", togglePhoneLabel);
+      input.addEventListener("input", togglePhoneLabel);
+    }
+    
     const updateMaxLength = () => {
       input.setAttribute("maxlength", 15);
     };

@@ -19,7 +19,7 @@ module CmAdmin
             { column: 'created_at', display_name: 'Created At' }
           ]
 
-          filter %i[name], :search, placeholder: 'Search'
+          filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
           filter :completed_at, :date, placeholder: 'Completed At'

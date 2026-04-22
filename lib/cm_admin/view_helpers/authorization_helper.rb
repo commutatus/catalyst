@@ -13,10 +13,11 @@ module CmAdmin
           policy_instance.send(:"#{action_name}?")
         else
           policy_object = ar_object.instance_of?(OpenStruct) ? @model.name.classify.constantize : ar_object
+          policy_action_name = :"#{action_name}?"
 
-          return true unless policy([:cm_admin, policy_object]).methods.include?(:"#{action_name}?")
+          return false if policy([:cm_admin, policy_object]).methods.exclude?(policy_action_name)
 
-          policy([:cm_admin, policy_object]).send(:"#{action_name}?")
+          policy([:cm_admin, policy_object]).send(policy_action_name)
         end
       end
 
@@ -24,7 +25,7 @@ module CmAdmin
         model_name = model&.name.presence || @associated_model&.name.presence || @model.name
         return false if action.blank?
 
-        policy_action_name = "#{action.name}?".to_sym
+        policy_action_name = :"#{action.name}?"
         policy_object = policy([:cm_admin, model_name.classify.constantize])
         current_record = record.presence || @ar_object # @ar_object is used for index/show/collection actions
 

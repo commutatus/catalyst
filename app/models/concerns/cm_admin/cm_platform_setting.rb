@@ -45,11 +45,15 @@ module CmAdmin
         end
 
         cm_edit page_title: 'Edit Setting', page_description: 'Enter all details to edit Setting' do
-          cm_section 'Setting Details' do
+          cm_section 'Setting Details', dynamic_fields: lambda { |record, _|
+            setting = ::CmPlatformSetting::DEFAULT_SETTINGS.find { |s| s[:name] == record.name }
+            input_type = setting&.dig(:input_type) || :text
+
             form_field :description, input_type: :text
-            form_field :value, input_type: :text, helper_text: 'For Login Layout, use "background_image" or "split_screen"'
-            form_field :file, input_type: :single_file_upload
-          end
+            form_field ::CmPlatformSetting::UPLOAD_FILE_TYPES.include?(input_type) ? :file : :value,
+                       input_type: input_type,
+                       collection: setting&.dig(:collection)
+          }
         end
       end
     end
