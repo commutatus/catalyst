@@ -205,9 +205,9 @@ module CmAdmin
         data_attrs = {
           'field-type': "single_file_upload",
           controller: "single-file-upload",
-          action: "dragover->single-file-upload#dragover 
-          dragenter->single-file-upload#dragenter 
-          dragleave->single-file-upload#dragleave 
+          action: "dragover->single-file-upload#dragover
+          dragenter->single-file-upload#dragenter
+          dragleave->single-file-upload#dragleave
           drop->single-file-upload#drop"
         }
 
@@ -245,9 +245,9 @@ module CmAdmin
         data_attrs = {
           'field-type': "multi_file_upload",
           controller: "multi-file-upload",
-          action: "dragover->multi-file-upload#dragover 
-          dragenter->multi-file-upload#dragenter 
-          dragleave->multi-file-upload#dragleave 
+          action: "dragover->multi-file-upload#dragover
+          dragenter->multi-file-upload#dragenter
+          dragleave->multi-file-upload#dragleave
           drop->multi-file-upload#drop"
         }
         content_tag(

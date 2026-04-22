@@ -25,7 +25,7 @@ class CmPrompt < ApplicationRecord
   }
 
   # Handle dynamic scope methods for cm_prompt_category filtering (e.g., estimation_only)
-  def self.method_missing(method_name, *args, &block)
+  def self.method_missing(method_name, *args, &)
     if method_name.to_s.end_with?('_only')
       category_name = method_name.to_s.gsub('_only', '').titleize
       with_category(category_name)
@@ -46,9 +46,7 @@ class CmPrompt < ApplicationRecord
     categories.pluck(:constant_id)
   end
 
-  def category_ids=(ids)
-    @category_ids = ids
-  end
+  attr_writer :category_ids
 
   private
 
@@ -58,7 +56,7 @@ class CmPrompt < ApplicationRecord
 
   def create_category_associations
     return if @category_ids.blank?
-    
+
     categories.destroy_all
     @category_ids.each do |category_id|
       categories.create(constant_id: category_id)

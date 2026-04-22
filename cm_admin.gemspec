@@ -8,7 +8,8 @@ Gem::Specification.new do |spec|
                         'mahaveer@commutatus.com', 'austin@commutatus.com']
 
   spec.summary       = 'CmAdmin is a robust gem designed to assist in creating admin panels for Rails applications'
-  spec.description   = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease.'
+  spec.description = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. ' \
+                     'Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease.'
   spec.homepage      = 'https://github.com/commutatus/cm-admin'
   spec.license       = 'MIT'
   spec.required_ruby_version = '>= 3.3.0'
@@ -18,7 +19,8 @@ Gem::Specification.new do |spec|
   spec.metadata = {
     'homepage_uri' => spec.homepage,
     'source_code_uri' => 'https://github.com/commutatus/cm-admin',
-    'github_repo' => 'ssh://github.com/commutatus/cm-admin'
+    'github_repo' => 'ssh://github.com/commutatus/cm-admin',
+    'rubygems_mfa_required' => 'true'
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
@@ -30,21 +32,21 @@ Gem::Specification.new do |spec|
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
-  spec.add_runtime_dependency 'caxlsx_rails'
-  spec.add_runtime_dependency 'cocoon', '~> 1.2.15'
-  spec.add_runtime_dependency 'csv', '>= 3.3.0'
-  spec.add_runtime_dependency 'csv-importer', '>= 0.8.2'
-  spec.add_runtime_dependency 'groupdate', '>= 5.1.0'
-  spec.add_runtime_dependency 'i18n-active_record', '~> 1.4.0'
-  spec.add_runtime_dependency 'local_time', '~> 3.0.2'
-  spec.add_runtime_dependency 'pagy', '~> 4.11.0'
-  spec.add_runtime_dependency 'pundit', '~> 2.5.0'
-  spec.add_runtime_dependency 'rails', '>= 7.0'
-  spec.add_runtime_dependency 'rails_charts', '~> 1.0'
-  spec.add_runtime_dependency 'sidekiq', '>= 7.0.0'
-  spec.add_runtime_dependency 'sidekiq-cron', '>= 1.8.0'
-  spec.add_runtime_dependency 'slim', '>= 4.1.0'
-  spec.add_runtime_dependency 'lexxy', '~> 0.8.0.beta'
-  spec.add_runtime_dependency 'roo', '>= 2.10.0'
-  spec.add_runtime_dependency 'importmap-rails'
+  spec.add_dependency 'caxlsx_rails'
+  spec.add_dependency 'cocoon', '~> 1.2.15'
+  spec.add_dependency 'csv', '>= 3.3.0'
+  spec.add_dependency 'csv-importer', '>= 0.8.2'
+  spec.add_dependency 'groupdate', '>= 5.1.0'
+  spec.add_dependency 'i18n-active_record', '~> 1.4.0'
+  spec.add_dependency 'importmap-rails'
+  spec.add_dependency 'lexxy', '~> 0.8'
+  spec.add_dependency 'local_time', '~> 3.0.2'
+  spec.add_dependency 'pagy', '~> 4.11.0'
+  spec.add_dependency 'pundit', '~> 2.5.0'
+  spec.add_dependency 'rails', '>= 7.0'
+  spec.add_dependency 'rails_charts', '~> 1.0'
+  spec.add_dependency 'roo', '>= 2.10.0'
+  spec.add_dependency 'sidekiq', '>= 7.0.0'
+  spec.add_dependency 'sidekiq-cron', '>= 1.8.0'
+  spec.add_dependency 'slim', '>= 4.1.0'
 end
