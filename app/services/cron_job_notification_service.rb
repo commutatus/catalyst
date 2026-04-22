@@ -23,7 +23,7 @@ class CronJobNotificationService
           type: 'header',
           text: {
             type: 'plain_text',
-            text: ":rotating_light: #{EnvironmentHelper.env_prefix} ALERT: Cron Job Failed",
+            text: ":rotating_light: #{EnvironmentHelper.env_prefix}ALERT: Cron Job Failed",
             emoji: true
           }
         },
@@ -97,7 +97,7 @@ class CronJobNotificationService
 
     email_data = {
       to: email_list,
-      subject: "🚨 #{EnvironmentHelper.env_prefix} Cron Job Failed: #{cron_job_name}",
+      subject: "🚨 #{EnvironmentHelper.env_prefix}Cron Job Failed: #{cron_job_name}",
       partial_file_path: 'layouts/email_templates/cron_job_alerts/failure_alert',
       partial_locals: {
         cron_job_name:,
