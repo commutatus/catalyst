@@ -29,7 +29,7 @@ var CmFilter = {
   }
 };
 
-var getFilterFrameName = function () {
+const getFilterFrameName = function () {
   const isDashboard = $(".cm-dashboard-page").length > 0;
   const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
 
@@ -38,7 +38,7 @@ var getFilterFrameName = function () {
   return "index_records";
 };
 
-var buildMultiSelectFilterValues = function (selectElement) {
+const buildMultiSelectFilterValues = function (selectElement) {
   var filterValue = [];
   var filterValueText = [];
   selectElement
@@ -54,7 +54,19 @@ var buildMultiSelectFilterValues = function (selectElement) {
   return { values: filterValue, texts: filterValueText };
 };
 
-var updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue, filterColumn) {
+const updateFilterDisplayState = function (filterName, valueSpan, filterInputElement, originalName, truncatedValue, hasValues) {
+  if (hasValues) {
+    filterName.text(originalName + " is ");
+    valueSpan.text(truncatedValue);
+    filterInputElement.children(":last").removeClass("hidden");
+  } else {
+    filterName.text(originalName + " ");
+    valueSpan.text("");
+    filterInputElement.children(":last").addClass("hidden");
+  }
+};
+
+const updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue, filterColumn) {
   var filterInputElement = wrapper.children(":first");
   var filterName = filterInputElement.children(":first");
   var valueSpan = filterInputElement.children(":nth(1)");
@@ -74,15 +86,7 @@ var updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue, 
     truncatedFilterValue += " + " + (filterValue.length - 1);
   }
 
-  if (filterValue.length > 0) {
-    filterName.text(originalName + " is ");
-    valueSpan.text(truncatedFilterValue);
-    filterInputElement.children(":last").removeClass("hidden");
-  } else {
-    filterName.text(originalName + " ");
-    valueSpan.text("");
-    filterInputElement.children(":last").addClass("hidden");
-  }
+  updateFilterDisplayState(filterName, valueSpan, filterInputElement, originalName, truncatedFilterValue, filterValue.length > 0);
 };
 
 // Main method which will structure the existing filter values with the newly
@@ -447,15 +451,7 @@ var updateMultiSelectChipsPreview = function (dropdown) {
     truncatedFilterValue += " + " + (selectedData.values.length - 1);
   }
 
-  if (selectedData.values.length > 0) {
-    filterName.text(originalName + " is ");
-    valueSpan.text(truncatedFilterValue);
-    filterInputElement.children(":last").removeClass("hidden");
-  } else {
-    filterName.text(originalName + " ");
-    valueSpan.text("");
-    filterInputElement.children(":last").addClass("hidden");
-  }
+  updateFilterDisplayState(filterName, valueSpan, filterInputElement, originalName, truncatedFilterValue, selectedData.values.length > 0);
 };
 
 // Selecting options for single and multi select filters
