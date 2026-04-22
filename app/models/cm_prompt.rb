@@ -24,7 +24,7 @@ class CmPrompt < ApplicationRecord
       .distinct
   }
 
-  # Handle dynamic scope methods for prompt_category filtering (e.g., estimation_only)
+  # Handle dynamic scope methods for cm_prompt_category filtering (e.g., estimation_only)
   def self.method_missing(method_name, *args, &block)
     if method_name.to_s.end_with?('_only')
       category_name = method_name.to_s.gsub('_only', '').titleize
