@@ -6,6 +6,7 @@ class CmCronJob < ApplicationRecord
   enum :status, %i[disabled active]
 
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
+  has_many :webhooks, as: :webhookable, dependent: :destroy, class_name: 'CmWebhook'
 
   PREDEFINED_CRON_STRING = {
     '@hourly' => '0 * * * *',
@@ -22,6 +23,7 @@ class CmCronJob < ApplicationRecord
   validate :notification_emails_format
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
+  accepts_nested_attributes_for :webhooks, allow_destroy: true
 
   after_save_commit :schedule_job
 

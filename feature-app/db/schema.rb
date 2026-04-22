@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_22_050000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -60,6 +60,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "cm_ai_conversations", force: :cascade do |t|
+    t.bigint "conversable_id", null: false
+    t.string "conversable_type", null: false
+    t.datetime "created_at", null: false
+    t.bigint "creator_id"
+    t.string "creator_type"
+    t.datetime "updated_at", null: false
+    t.index ["conversable_type", "conversable_id"], name: "index_cm_ai_conversations_on_conversable"
+    t.index ["creator_type", "creator_id"], name: "index_cm_ai_conversations_on_creator"
+  end
+
+  create_table "cm_ai_messages", force: :cascade do |t|
+    t.bigint "cm_ai_conversation_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.string "role", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cm_ai_conversation_id"], name: "index_cm_ai_messages_on_cm_ai_conversation_id"
   end
 
   create_table "cm_comments", force: :cascade do |t|
@@ -139,6 +159,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.index ["updated_by_type", "updated_by_id"], name: "index_cm_platform_settings_on_updated_by"
   end
 
+  create_table "cm_prompts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.string "created_by_type"
+    t.string "name", null: false
+    t.citext "slug", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.string "updated_by_type"
+    t.index ["created_by_type", "created_by_id"], name: "index_cm_prompts_on_created_by"
+    t.index ["name"], name: "index_cm_prompts_on_name", unique: true
+    t.index ["slug"], name: "index_cm_prompts_on_slug", unique: true
+    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_prompts_on_updated_by"
+  end
+
   create_table "cm_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "default_redirect_path", default: "/cm_admin/users"
@@ -155,6 +190,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.datetime "updated_at", null: false
     t.index ["mentionable_type", "mentionable_id"], name: "index_cm_user_mentions_on_mentionable"
     t.index ["mentioned_type", "mentioned_id"], name: "index_cm_user_mentions_on_mentioned"
+  end
+
+  create_table "cm_webhooks", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "url", null: false
+    t.bigint "webhookable_id", null: false
+    t.string "webhookable_type", null: false
+    t.index ["status"], name: "index_cm_webhooks_on_status"
+    t.index ["webhookable_type", "webhookable_id"], name: "index_cm_webhooks_on_webhookable"
   end
 
   create_table "constant_maps", force: :cascade do |t|
@@ -287,6 +333,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "cm_ai_messages", "cm_ai_conversations"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"

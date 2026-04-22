@@ -63,12 +63,17 @@ module CmAdmin
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
               field :notification_emails, label: 'Notification Emails'
-              field :webhook_url, label: 'Slack Webhook URL'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
               }
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
+            end
+
+            cm_section 'Webhooks', display_if: lambda { |record| record.webhooks.present? } do
+              nested_form_field :webhooks do
+                field :url, field_type: :link
+              end
             end
 
             cm_show_section 'Log Details' do
@@ -91,9 +96,13 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :multi_select, label: 'Notification Emails',
-                       placeholder: 'Select email addresses for notifications'
-            form_field :webhook_url, input_type: :string, label: 'Slack Webhook URL'
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
+                       helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
+          end
+          cm_section 'Webhook URLs' do
+            nested_form_field :webhooks do
+              form_field :url, input_type: :string
+            end
           end
         end
 
@@ -102,9 +111,13 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :multi_select, label: 'Notification Emails',
-                       placeholder: 'Select email addresses for notifications'
-            form_field :webhook_url, input_type: :string, label: 'Slack Webhook URL'
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
+                       helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
+          end
+          cm_section 'Webhook URLs' do
+            nested_form_field :webhooks do
+              form_field :url
+            end
           end
         end
       end
