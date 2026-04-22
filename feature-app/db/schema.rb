@@ -68,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.bigint "commenter_id"
     t.string "commenter_type"
     t.datetime "created_at", null: false
+    t.citext "created_by_email"
+    t.string "created_by_name"
     t.datetime "updated_at", null: false
     t.index ["commentable_type", "commentable_id"], name: "index_cm_comments_on_commentable"
     t.index ["commenter_type", "commenter_id"], name: "index_cm_comments_on_commenter"
@@ -90,6 +92,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.string "cron_string", null: false
     t.datetime "last_run_at"
     t.string "name", null: false
+    t.text "notification_emails"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
   end
@@ -143,6 +146,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.string "default_redirect_path", default: "/cm_admin/users"
     t.string "name"
     t.datetime "updated_at", null: false
+  end
+
+  create_table "cm_support_ticket_employees", force: :cascade do |t|
+    t.bigint "cm_support_ticket_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "employee_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cm_support_ticket_id"], name: "index_cm_support_ticket_employees_on_cm_support_ticket_id"
+  end
+
+  create_table "cm_support_tickets", force: :cascade do |t|
+    t.integer "bridge_status", default: 0
+    t.string "browser_name"
+    t.string "browser_version"
+    t.integer "cm_admin_installation_id"
+    t.string "cm_admin_version"
+    t.integer "cm_bridge_ticket_id"
+    t.datetime "created_at", null: false
+    t.citext "created_by_email"
+    t.bigint "created_by_id"
+    t.string "created_by_name"
+    t.text "description"
+    t.string "name"
+    t.integer "platform_status", default: 0
+    t.integer "platform_ticket_id"
+    t.integer "priority", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.string "updated_by_name"
+    t.index ["created_by_id"], name: "index_cm_support_tickets_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_cm_support_tickets_on_updated_by_id"
   end
 
   create_table "cm_user_mentions", force: :cascade do |t|
@@ -262,6 +296,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
     t.string "last_name"
+    t.string "locale", default: "en"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
@@ -288,6 +323,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
+  add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
+  add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
+  add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
