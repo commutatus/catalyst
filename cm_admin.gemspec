@@ -31,9 +31,12 @@ Gem::Specification.new do |spec|
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
+  spec.add_dependency 'blueprinter'
   spec.add_dependency 'caxlsx_rails'
   spec.add_dependency 'csv', '>= 3.3.0'
   spec.add_dependency 'csv-importer', '>= 0.8.2'
+  spec.add_dependency 'dry-swagger'
+  spec.add_dependency 'dry-validation'
   spec.add_dependency 'groupdate', '>= 5.1.0'
   spec.add_dependency 'i18n-active_record', '~> 1.4.0'
   spec.add_dependency 'importmap-rails'
@@ -44,6 +47,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'rails', '>= 7.0'
   spec.add_dependency 'rails_charts', '~> 1.0'
   spec.add_dependency 'roo', '>= 2.10.0'
+  spec.add_dependency 'rswag-ui', '~> 2.17.0'
   spec.add_dependency 'sidekiq', '>= 7.0.0'
   spec.add_dependency 'sidekiq-cron', '>= 1.8.0'
   spec.add_dependency 'slim', '>= 4.1.0'
