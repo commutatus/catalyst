@@ -2,7 +2,7 @@
 
 class CronJobNotificationService
   def send_cron_job_failure(cron_job:, error_message:, log_url: nil)
-    cron_job.webhooks.active.each do |webhook|
+    cron_job.webhooks.each do |webhook|
       payload = cron_failure_slack_payload(cron_job.name, error_message, log_url)
       SlackService.send_notification(webhook.url, payload)
     rescue StandardError => e

@@ -194,12 +194,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_050000) do
 
   create_table "cm_webhooks", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.string "url", null: false
     t.bigint "webhookable_id", null: false
     t.string "webhookable_type", null: false
-    t.index ["status"], name: "index_cm_webhooks_on_status"
     t.index ["webhookable_type", "webhookable_id"], name: "index_cm_webhooks_on_webhookable"
   end
 
