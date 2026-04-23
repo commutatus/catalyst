@@ -21,7 +21,6 @@ require_relative 'models/table'
 
 require 'pagy'
 require 'axlsx'
-require 'cocoon'
 require 'pundit'
 require 'local_time'
 require 'csv_importer'
