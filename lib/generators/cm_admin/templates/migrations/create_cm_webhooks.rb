@@ -6,8 +6,8 @@ class CreateCmWebhooks < ActiveRecord::Migration[8.1]
       t.references :webhookable, polymorphic: true, null: false
       t.timestamps
     end
-    
-    add_index :cm_webhooks, [:webhookable_type, :webhookable_id], name: "index_cm_webhooks_on_webhookable"
+
+    add_index :cm_webhooks, %i[webhookable_type webhookable_id], name: "index_cm_webhooks_on_webhookable"
     add_index :cm_webhooks, :status
   end
 end
