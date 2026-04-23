@@ -6,7 +6,7 @@ class CmCronJob < ApplicationRecord
   enum :status, %i[disabled active]
 
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
-  has_many :webhooks, as: :webhookable, dependent: :destroy, class_name: 'CmWebhook'
+  has_many :notifiables, as: :notifiable, dependent: :destroy, class_name: 'CmNotifiable'
 
   PREDEFINED_CRON_STRING = {
     '@hourly' => '0 * * * *',
@@ -20,10 +20,9 @@ class CmCronJob < ApplicationRecord
 
   validates :cron_string, :command, presence: true
   validates :name, presence: true, uniqueness: true
-  validate :notification_emails_format
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
-  accepts_nested_attributes_for :webhooks, allow_destroy: true
+  accepts_nested_attributes_for :notifiables, allow_destroy: true
 
   after_save_commit :schedule_job
 
@@ -81,16 +80,5 @@ class CmCronJob < ApplicationRecord
 
   def last_run_output
     last_run_log&.execution_log&.truncate(1000)
-  end
-
-  private
-
-  def notification_emails_format
-    return if notification_emails.blank?
-
-    return false unless notification_emails.is_a?(Array)
-    return false unless notification_emails.all? { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }
-
-    true
   end
 end

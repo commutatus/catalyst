@@ -62,7 +62,6 @@ module CmAdmin
               field :cron_string
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
-              field :notification_emails, label: 'Notification Emails'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
@@ -70,9 +69,10 @@ module CmAdmin
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
             end
 
-            cm_section 'Webhooks', display_if: lambda { |record| record.webhooks.present? } do
-              nested_form_field :webhooks do
-                field :url, field_type: :link
+            cm_section 'Notifications', display_if: ->(record) { record.notifiables.present? } do
+              nested_form_field :notifiables do
+                field :notification_type, field_type: :enum
+                field :value, field_type: :link
               end
             end
 
@@ -97,11 +97,12 @@ module CmAdmin
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
             form_field :notification_emails, input_type: :text, label: 'Notification Emails',
-                       helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
+                                             helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
           end
-          cm_section 'Webhook URLs' do
-            nested_form_field :webhooks do
-              form_field :url, label: 'Webhook URL'
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
             end
           end
         end
@@ -111,12 +112,11 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
-                       helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
           end
-          cm_section 'Webhook URLs' do
-            nested_form_field :webhooks do
-              form_field :url, label: 'Webhook URL'
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
             end
           end
         end

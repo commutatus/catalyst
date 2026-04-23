@@ -2,14 +2,16 @@
 
 class CronJobNotificationService
   def send_cron_job_failure(cron_job:, error_message:, log_url: nil)
-    cron_job.webhooks.each do |webhook|
-      payload = cron_failure_slack_payload(cron_job.name, error_message, log_url)
-      SlackService.send_notification(webhook.url, payload)
+    cron_job.notifiables.each do |notifiable|
+      if notifiable.webhook_url?
+        payload = cron_failure_slack_payload(cron_job.name, error_message, log_url)
+        SlackService.send_notification(notifiable.value, payload)
+      elsif notifiable.email?
+        send_email_notification(cron_job.name, error_message, log_url, [notifiable.value])
+      end
     rescue StandardError => e
-      Rails.logger.error "Failed to send webhook notification to #{webhook.url}: #{e.message}"
+      Rails.logger.error "Failed to send #{notifiable.notification_type} notification to #{notifiable.value}: #{e.message}"
     end
-
-    send_email_notification(cron_job.name, error_message, log_url, cron_job.notification_emails)
   rescue StandardError => e
     Rails.logger.error "Failed to send cron job notification: #{e.message}"
   end
@@ -89,10 +91,8 @@ class CronJobNotificationService
     end
   end
 
-  def send_email_notification(cron_job_name, error_message, log_url, notification_emails)
-    return unless notification_emails.present?
-
-    email_list = notification_emails.is_a?(Array) ? notification_emails : notification_emails.split(',').map(&:strip).reject(&:blank?)
+  def send_email_notification(cron_job_name, error_message, log_url, email_list)
+    return unless email_list.present?
     return unless email_list.any?
 
     email_data = {

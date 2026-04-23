@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_22_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_23_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -129,6 +129,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_050000) do
     t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
   end
 
+  create_table "cm_notifiables", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "notifiable_type", null: false
+    t.integer "notification_type", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "value", null: false
+    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifiables_on_notifiable"
+    t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_display_name"
     t.string "action_name"
@@ -190,15 +201,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_050000) do
     t.datetime "updated_at", null: false
     t.index ["mentionable_type", "mentionable_id"], name: "index_cm_user_mentions_on_mentionable"
     t.index ["mentioned_type", "mentioned_id"], name: "index_cm_user_mentions_on_mentioned"
-  end
-
-  create_table "cm_webhooks", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "url", null: false
-    t.bigint "webhookable_id", null: false
-    t.string "webhookable_type", null: false
-    t.index ["webhookable_type", "webhookable_id"], name: "index_cm_webhooks_on_webhookable"
   end
 
   create_table "constant_maps", force: :cascade do |t|
