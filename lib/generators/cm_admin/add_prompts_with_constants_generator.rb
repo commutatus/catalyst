@@ -7,10 +7,10 @@ module CmAdmin
 
       def add_migrations
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/create_cm_prompts.rb", "db/migrate/#{timestamp}_create_cm_prompts.rb"
+        template "migrations/create_cm_prompts.rb.tt", "db/migrate/#{timestamp}_create_cm_prompts.rb"
         sleep(2)
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/create_constant_maps.rb", "db/migrate/#{timestamp}_create_constant_maps.rb"
+        template "migrations/create_constant_maps.rb.tt", "db/migrate/#{timestamp}_create_constant_maps.rb"
 
         puts "\n✅ Migration complete!"
 

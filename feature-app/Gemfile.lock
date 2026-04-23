@@ -9,7 +9,7 @@ PATH
       groupdate (>= 5.1.0)
       i18n-active_record (~> 1.4.0)
       importmap-rails
-      lexxy (~> 0.8.0.beta)
+      lexxy (~> 0.8)
       local_time (~> 3.0.2)
       pagy (~> 4.11.0)
       pundit (~> 2.5.0)

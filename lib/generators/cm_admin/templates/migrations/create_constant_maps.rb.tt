@@ -1,5 +1,7 @@
-class CreateConstantMaps < ActiveRecord::Migration[8.1]
+class CreateConstantMaps < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
+    return if table_exists?(:constant_maps)
+
     create_table :constant_maps do |t|
       t.references :constant, null: false
       t.references :mappable, polymorphic: true, null: false
