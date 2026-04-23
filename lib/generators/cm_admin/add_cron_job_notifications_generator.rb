@@ -9,8 +9,8 @@ module CmAdmin
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         copy_file "migrations/add_notification_emails_to_cm_cron_jobs.rb", "db/migrate/#{timestamp}_add_notification_emails_to_cm_cron_jobs.rb"
         sleep(1)
-        copy_file "migrations/create_cm_webhooks.rb", "db/migrate/#{Time.now.strftime('%Y%m%d%H%M%S')}_create_cm_webhooks.rb"
-
+        timestamp = (timestamp.to_i + 1).to_s
+        copy_file "migrations/create_cm_webhooks.rb", "db/migrate/#{timestamp}_create_cm_webhooks.rb"
         say "\n"
         say "Email notifications and webhook support added successfully!"
         say "Cron jobs can now send notifications via email and webhooks."
