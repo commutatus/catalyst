@@ -55,6 +55,7 @@ module CmAdmin
       tag.div class: 'modal-body', data: { behaviour: 'export-modal-body-form' } do
         form_tag cm_admin.send('send_export_email_path'), id: form_id, style: 'width: 100%;', class: 'cm-admin-csv-export-form',
                                                           data: { turbo: false, behaviour: 'export-form-submit' } do
+          concat export_scope_alert
           concat tag.p "You'll receive the exported file in your email soon.", class: 'hidden', data: { behaviour: 'export-processing' }
           concat(content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do
             concat tag.label 'Select columns to export', class: 'required-label mb-2'
@@ -164,6 +165,24 @@ module CmAdmin
       classes = auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
       classes += ' no-image' if auth_layout == 'background_image' && login_image_url.blank?
       classes
+    end
+
+    def export_scope_alert
+      body_content = <<~HTML
+        <ul class="mb-0 ps-3">
+          <li>Selected rows: Exports only the rows selected on the current page.</li>
+          <li>Filtered view (no rows selected): Exports only records matching the applied filters.</li>
+          <li>No selection or filters: Exports all records in this module.</li>
+        </ul>
+      HTML
+      alert = CmAdmin::Models::Alert.new(
+        header: 'Export Scope',
+        body: body_content,
+        type: :info,
+        html_attrs: { class: 'mb-3' }
+      )
+      icon_class = 'fa fa-circle-info'
+      render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
     end
 
     def cm_auth_style_for(required_layout)
