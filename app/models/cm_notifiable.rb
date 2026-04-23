@@ -14,7 +14,7 @@ class CmNotifiable < ApplicationRecord
     case notification_type
     when 'email'
       errors.add(:value, 'must be a valid email address') unless value.match?(URI::MailTo::EMAIL_REGEXP)
-    when 'webhook'
+    when 'webhook_url'
       errors.add(:value, 'must be a valid URL starting with http:// or https://') unless value.match?(%r{\Ahttps?://})
     end
   end
