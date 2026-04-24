@@ -1,210 +1,209 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["template", "container", "wrapper"]
+  static targets = ["template", "container", "wrapper"];
   static values = {
     wrapperClass: { type: String, default: "nested-fields" },
     animate: { type: Boolean, default: true },
     association: { type: String },
     insertionNode: { type: String },
     insertionMethod: { type: String, default: "append" }
-  }
+  };
 
   connect() {
-    this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields"
+    this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields";
   }
 
   add(event) {
-    event.preventDefault()
+    event.preventDefault();
 
-    const templateElement = this.templateTarget.content.firstElementChild
-    const wrapper = templateElement.cloneNode(true)
+    const templateElement = this.templateTarget.content.firstElementChild;
+    const wrapper = templateElement.cloneNode(true);
 
-    const timestamp = new Date().getTime()
-    wrapper.innerHTML = wrapper.innerHTML.replace(/NEW_RECORD/g, timestamp)
+    const timestamp = new Date().getTime();
+    wrapper.innerHTML = wrapper.innerHTML.replace(/NEW_RECORD/g, timestamp);
 
-    wrapper.querySelectorAll('[id], [name], [for]').forEach(element => {
-      if (element.id) element.id = element.id.replace(/NEW_RECORD/g, timestamp)
-      if (element.name) element.name = element.name.replace(/NEW_RECORD/g, timestamp)
-      if (element.htmlFor) element.htmlFor = element.htmlFor.replace(/NEW_RECORD/g, timestamp)
-    })
+    wrapper.querySelectorAll("[id], [name], [for]").forEach((element) => {
+      if (element.id) element.id = element.id.replace(/NEW_RECORD/g, timestamp);
+      if (element.name)
+        element.name = element.name.replace(/NEW_RECORD/g, timestamp);
+      if (element.htmlFor)
+        element.htmlFor = element.htmlFor.replace(/NEW_RECORD/g, timestamp);
+    });
 
-    let insertionNode = this.containerTarget
+    let insertionNode = this.containerTarget;
     if (this.insertionNodeValue) {
-      insertionNode = document.querySelector(this.insertionNodeValue)
+      insertionNode = document.querySelector(this.insertionNodeValue);
     }
 
     if (this.animateValue) {
-      wrapper.style.opacity = '0'
-      wrapper.style.transform = 'translateY(-10px)'
+      wrapper.style.opacity = "0";
+      wrapper.style.transform = "translateY(-10px)";
 
-      if (this.insertionMethodValue === 'append') {
-        insertionNode.appendChild(wrapper)
+      if (this.insertionMethodValue === "append") {
+        insertionNode.appendChild(wrapper);
       } else {
-        insertionNode.insertBefore(wrapper, insertionNode.firstChild)
+        insertionNode.insertBefore(wrapper, insertionNode.firstChild);
       }
 
       requestAnimationFrame(() => {
-        wrapper.style.transition = 'all 0.1s ease-out'
-        wrapper.style.opacity = '1'
-        wrapper.style.transform = 'translateY(0)'
-      })
+        wrapper.style.transition = "all 0.1s ease-out";
+        wrapper.style.opacity = "1";
+        wrapper.style.transform = "translateY(0)";
+      });
     } else {
-      if (this.insertionMethodValue === 'append') {
-        insertionNode.appendChild(wrapper)
+      if (this.insertionMethodValue === "append") {
+        insertionNode.appendChild(wrapper);
       } else {
-        insertionNode.insertBefore(wrapper, insertionNode.firstChild)
+        insertionNode.insertBefore(wrapper, insertionNode.firstChild);
       }
     }
 
-    const firstInput = wrapper.querySelector('input, select, textarea')
+    const firstInput = wrapper.querySelector("input, select, textarea");
     if (firstInput) {
-      firstInput.focus()
+      firstInput.focus();
     }
 
-    this.dispatch('added', { detail: { wrapper } })
-
-    requestAnimationFrame(() => {
-      const selectElements = wrapper.querySelectorAll('select.tom-select, select[data-controller="select"]')
-      selectElements.forEach(selectElement => {
-        if (window.cmSelect) {
-          window.cmSelect(selectElement)
-        }
-      })
-    })
+    this.dispatch("added", { detail: { wrapper } });
   }
 
   remove(event) {
-    event.preventDefault()
+    event.preventDefault();
 
-    const wrapper = event.target.closest('tr.nested-fields') ||
-      event.target.closest('div.nested-fields') ||
-      event.target.closest(`.${this.wrapperClassValue}`)
+    const wrapper =
+      event.target.closest("tr.nested-fields") ||
+      event.target.closest("div.nested-fields") ||
+      event.target.closest(`.${this.wrapperClassValue}`);
     if (!wrapper) {
-      console.warn('cm-nested-forms: No wrapper found for remove action')
-      return
+      console.warn("cm-nested-forms: No wrapper found for remove action");
+      return;
     }
 
-    const destroyField = wrapper.querySelector('[data-nested-destroy-field]') ||
+    const destroyField =
+      wrapper.querySelector("[data-nested-destroy-field]") ||
       wrapper.querySelector('input[name*="_destroy"]') ||
-      wrapper.querySelector('.destroy-field')
+      wrapper.querySelector(".destroy-field");
 
-    const idField = wrapper.querySelector('input[name*="[id]"]')
-    const isPersisted = idField && idField.value && idField.value !== ''
+    const idField = wrapper.querySelector('input[name*="[id]"]');
+    const isPersisted = idField && idField.value && idField.value !== "";
 
     if (destroyField) {
       if (isPersisted) {
-        destroyField.value = '1'
-        destroyField.setAttribute('value', '1')
-        destroyField.disabled = false
-        destroyField.removeAttribute('disabled')
+        destroyField.value = "1";
+        destroyField.setAttribute("value", "1");
+        destroyField.disabled = false;
+        destroyField.removeAttribute("disabled");
         if (this.animateValue) {
-          wrapper.style.transition = 'all 0.2s ease-out'
-          wrapper.style.opacity = '0'
-          wrapper.style.transform = 'translateY(-10px)'
+          wrapper.style.transition = "all 0.2s ease-out";
+          wrapper.style.opacity = "0";
+          wrapper.style.transform = "translateY(-10px)";
 
           setTimeout(() => {
-            wrapper.style.display = 'none'
-          }, 200)
+            wrapper.style.display = "none";
+          }, 200);
         } else {
-          wrapper.style.display = 'none'
+          wrapper.style.display = "none";
         }
       } else {
         if (this.animateValue) {
-          wrapper.style.transition = 'all 0.2s ease-out'
-          wrapper.style.opacity = '0'
-          wrapper.style.transform = 'translateY(-10px)'
+          wrapper.style.transition = "all 0.2s ease-out";
+          wrapper.style.opacity = "0";
+          wrapper.style.transform = "translateY(-10px)";
 
           setTimeout(() => {
-            wrapper.remove()
-          }, 200)
+            wrapper.remove();
+          }, 200);
         } else {
-          wrapper.remove()
+          wrapper.remove();
         }
       }
     } else {
       if (this.animateValue) {
-        wrapper.style.transition = 'all 0.2s ease-out'
-        wrapper.style.opacity = '0'
-        wrapper.style.transform = 'translateY(-10px)'
+        wrapper.style.transition = "all 0.2s ease-out";
+        wrapper.style.opacity = "0";
+        wrapper.style.transform = "translateY(-10px)";
 
         setTimeout(() => {
-          wrapper.remove()
-        }, 200)
+          wrapper.remove();
+        }, 200);
       } else {
-        wrapper.remove()
+        wrapper.remove();
       }
     }
 
     // Dispatch event for any listeners
-    this.dispatch('removed', { detail: { wrapper } })
+    this.dispatch("removed", { detail: { wrapper } });
   }
 
   clone(event) {
-    event.preventDefault()
+    event.preventDefault();
 
-    const wrapper = event.target.closest(`.${this.wrapperClassValue}`)
-    if (!wrapper) return
+    const wrapper = event.target.closest(`.${this.wrapperClassValue}`);
+    if (!wrapper) return;
 
-    const clone = wrapper.cloneNode(true)
+    const clone = wrapper.cloneNode(true);
 
-    clone.querySelectorAll('input, select, textarea').forEach(field => {
-      if (field.type === 'checkbox' || field.type === 'radio') {
-        field.checked = false
-      } else if (field.type !== 'hidden') {
-        field.value = ''
+    clone.querySelectorAll("input, select, textarea").forEach((field) => {
+      if (field.type === "checkbox" || field.type === "radio") {
+        field.checked = false;
+      } else if (field.type !== "hidden") {
+        field.value = "";
       }
-    })
+    });
 
-    const destroyField = clone.querySelector('input[name*="_destroy"]')
+    const destroyField = clone.querySelector('input[name*="_destroy"]');
     if (destroyField) {
-      destroyField.value = 'false'
+      destroyField.value = "false";
     }
 
-    const timestamp = new Date().getTime()
-    clone.querySelectorAll('[id], [name]').forEach(field => {
+    const timestamp = new Date().getTime();
+    clone.querySelectorAll("[id], [name]").forEach((field) => {
       if (field.id) {
-        field.id = field.id.replace(/\d+/, timestamp)
+        field.id = field.id.replace(/\d+/, timestamp);
       }
       if (field.name) {
-        field.name = field.name.replace(/\d+/, timestamp)
+        field.name = field.name.replace(/\d+/, timestamp);
       }
-    })
+    });
 
-    wrapper.parentNode.insertBefore(clone, wrapper.nextSibling)
+    wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
 
-    const firstInput = clone.querySelector('input, select, textarea')
+    const firstInput = clone.querySelector("input, select, textarea");
     if (firstInput) {
-      firstInput.focus()
+      firstInput.focus();
     }
 
-    this.dispatch('cloned', { detail: { original: wrapper, clone } })
+    this.dispatch("cloned", { detail: { original: wrapper, clone } });
   }
 
   reorder(event) {
-    const wrappers = this.containerTarget.querySelectorAll(`.${this.wrapperClassValue}`)
+    const wrappers = this.containerTarget.querySelectorAll(
+      `.${this.wrapperClassValue}`
+    );
     wrappers.forEach((wrapper, index) => {
-      const positionField = wrapper.querySelector('input[name*="position"]')
+      const positionField = wrapper.querySelector('input[name*="position"]');
       if (positionField) {
-        positionField.value = index
+        positionField.value = index;
       }
-    })
+    });
   }
 
   toggleView(event) {
-    event.preventDefault()
-    const view = event.currentTarget.dataset.view
-    const table = this.element.querySelector('.nested-form-table')
+    event.preventDefault();
+    const view = event.currentTarget.dataset.view;
+    const table = this.element.querySelector(".nested-form-table");
 
-    if (view === 'grid') {
-      table.classList.add('grid-table')
+    if (view === "grid") {
+      table.classList.add("grid-table");
     } else {
-      table.classList.remove('grid-table')
+      table.classList.remove("grid-table");
     }
 
-    this.element.querySelectorAll('[data-toggle="nested-form-view"]').forEach(btn => {
-      btn.classList.remove('active')
-    })
-    event.currentTarget.classList.add('active')
+    this.element
+      .querySelectorAll('[data-toggle="nested-form-view"]')
+      .forEach((btn) => {
+        btn.classList.remove("active");
+      });
+    event.currentTarget.classList.add("active");
   }
 }

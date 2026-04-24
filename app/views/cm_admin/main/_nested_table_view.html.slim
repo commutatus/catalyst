@@ -6,14 +6,14 @@
         - colspan_count += 1 if nested_table_field.is_positionable.call(form.object)
         - colspan_count += 1 if nested_table_field.is_deletable.call(form.object)
         - colspan_count += 1 if nested_table_field.is_clonable.call(form.object)
-        
+
         - if colspan_count.positive?
           th data-behaviour='action-icons' data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}"
         
         - if nested_table_field.show_serial_numbers.call(form.object)
           th data-behaviour="action-icons"
             | Sl No.
-        
+
         - nested_table_field.fields.each_with_index do |field, index|
           - is_required = nested_field_presence_validated?(association, field)
           - if index.zero?
@@ -28,12 +28,12 @@
               span class=("required-label" if is_required)
                 = header_label
               - if field.can_create_new_entity.present?
-                - model_name = find_model_name(f, field)
-                - drawer_fetch_url = build_drawer_fetch_url(f, field, model_name)
+                - model_name = find_model_name(form, field)
+                - drawer_fetch_url = build_drawer_fetch_url(form, field, model_name)
                 div.drawer-btn.p-0 data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
                   i.fa-solid.fa-plus
                   |  Add
-    
+
     tbody class="insert-cm-nested-position-#{uniq_no}" data-section="nested-form-body"
       - if show_existing
         - nested_objects = form.object.send(table_name)

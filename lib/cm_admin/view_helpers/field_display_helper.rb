@@ -1,124 +1,27 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
+      include CmAdmin::Models::Utils::CopyableHelper
+
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
         danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
 
-      def show_field(ar_object, field)
-        return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
-        return unless field.display_if.call(ar_object)
+      def display_copy_button?(field, ar_object)
+        return false unless copyable_enabled?(field, ar_object)
 
-        content_tag(:div, class: 'card-info') do
-          concat show_field_label(ar_object, field) if field.label
-          concat value_with_prefix_and_suffix(ar_object, field)
-        end
+        field_value = get_field_value(ar_object, field)
+        content_to_copy?(field_value)
       end
 
-      def show_widget(ar_object, field)
-        return unless field.display_if.call(ar_object)
-
-        case field
-        when CmAdmin::Models::Alert
-          create_alerts([field], ar_object)
-        when CmAdmin::Models::MetricCard
-          render_metric(ar_object, field.field_name, field.title, field.description)
-        when CmAdmin::Models::Chart
-          render_chart(ar_object, field.field_name, field.title, field.description, field.chart_type, field.chart_attrs)
-        when CmAdmin::Models::Table
-          render_table(ar_object, field)
-        end
-      end
-
-      def show_widgets(ar_object, widgets)
-        widgets.map do |widget|
-          next unless widget.display_if.call(ar_object)
-
-          content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
-            content_tag(:div, class: 'card-info') do
-              show_widget(ar_object, widget)
-            end
-          end
-        end.compact.join.html_safe
-      end
-
-      def show_rows(ar_object, rows, col_size: nil)
-        rows.map do |row|
-          if row.widgets.present?
-            show_row_widgets(ar_object, row)
-          else
-            show_row_fields(ar_object, row, col_size:)
-          end
-        end.join.html_safe
-      end
-
-      def show_row_fields(ar_object, row, col_size: nil)
-        content_tag(:div, class: 'row mb-2 gap-2') do
-          row.row_fields.map do |field|
-            next unless field.display_if.call(ar_object)
-
-            content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
-              content_tag(:div, class: 'card-info') do
-                concat show_field_label(ar_object, field) if field.label
-                concat value_with_prefix_and_suffix(ar_object, field)
-              end
-            end
-          end.compact.join.html_safe
-        end
-      end
-
-      def show_row_widgets(ar_object, row)
-        content_tag(:div, class: 'row mb-2') do
-          row.widgets.map do |widget|
-            next unless widget.display_if.call(ar_object)
-
-            content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
-              content_tag(:div, class: 'card-info') do
-                concat(show_widget(ar_object, widget))
-              end
-            end
-          end.compact.join.html_safe
-        end
-      end
-
-      def create_alerts(alerts, ar_object, alert_class: nil)
-        content_tag(:div, class: "cm-alert #{alert_class}") do
-          safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
-        end
-      end
-
-      def create_alert(alert, ar_object)
-        return unless alert.display_if.call(ar_object)
-
-        return render partial: alert.partial if alert.partial
-
-        icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, 'fa fa-circle-info')
-        render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
-      end
-
-      def show_field_label(ar_object, field)
-        content_tag(:div, class: "card-info__label") do
-          field_label = if field.label_method.present?
-                          send(field.label_method, ar_object, field.field_name).to_s
-                        elsif field.label.present?
-                          field.label.to_s
-                        elsif field.association_type.to_s == "polymorphic"
-                          ar_object.send(field.association_name).class.to_s.titleize
-                        else
-                          field.field_name.to_s.titleize
-                        end
-          safe_i18n_key?(field_label) ? I18n.t(field_label, default: field_label) : field_label
-        end
-      end
-
-      def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field)
-        content_tag(:div, class: "card-info__description") do
-          concat field.prefix
-          concat value
-          concat field.suffix
+      def copy_to_clipboard_button
+        content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                             data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                     bs_placement: 'top', bs_title: 'Copy text' },
+                             'aria-label': 'Copy text') do
+          content_tag(:i, '', class: 'fa-regular fa-copy')
         end
       end
 
@@ -233,6 +136,141 @@ module CmAdmin
           link_to(associated_record.send(field_name),
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
+        end
+      end
+
+      private
+
+      def copyable_enabled?(field, ar_object)
+        return false if field.copyable == false
+        return true if field.copyable == true
+        return field.copyable.call(ar_object) if field.copyable.respond_to?(:call)
+
+        false
+      end
+
+      def get_field_value(ar_object, field)
+        case field.field_type
+        when :association
+          ar_object.send(field.association_name)
+        else
+          ar_object.send(field.field_name)
+        end
+      end
+
+      def show_field(ar_object, field)
+        return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
+        return unless field.display_if.call(ar_object)
+
+        content_tag(:div, class: 'card-info') do
+          concat show_field_label(ar_object, field) if field.label
+          concat value_with_prefix_and_suffix(ar_object, field)
+        end
+      end
+
+      def show_widget(ar_object, field)
+        return unless field.display_if.call(ar_object)
+
+        case field
+        when CmAdmin::Models::Alert
+          create_alerts([field], ar_object)
+        when CmAdmin::Models::MetricCard
+          render_metric(ar_object, field.field_name, field.title, field.description)
+        when CmAdmin::Models::Chart
+          render_chart(ar_object, field.field_name, field.title, field.description, field.chart_type, field.chart_attrs)
+        when CmAdmin::Models::Table
+          render_table(ar_object, field)
+        end
+      end
+
+      def show_widgets(ar_object, widgets)
+        widgets.map do |widget|
+          next unless widget.display_if.call(ar_object)
+
+          content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
+            content_tag(:div, class: 'card-info') do
+              show_widget(ar_object, widget)
+            end
+          end
+        end.compact.join.html_safe
+      end
+
+      def show_rows(ar_object, rows, col_size: nil)
+        rows.map do |row|
+          if row.widgets.present?
+            show_row_widgets(ar_object, row)
+          else
+            show_row_fields(ar_object, row, col_size:)
+          end
+        end.join.html_safe
+      end
+
+      def show_row_fields(ar_object, row, col_size: nil)
+        content_tag(:div, class: 'row mb-2 gap-2') do
+          row.row_fields.map do |field|
+            next unless field.display_if.call(ar_object)
+
+            content_tag(:div, class: col_size.present? ? "col-#{field.col_size}" : 'col') do
+              content_tag(:div, class: 'card-info') do
+                concat show_field_label(ar_object, field) if field.label
+                concat value_with_prefix_and_suffix(ar_object, field)
+              end
+            end
+          end.compact.join.html_safe
+        end
+      end
+
+      def show_row_widgets(ar_object, row)
+        content_tag(:div, class: 'row mb-2') do
+          row.widgets.map do |widget|
+            next unless widget.display_if.call(ar_object)
+
+            content_tag(:div, class: widget.try(:col_size).present? ? "col-#{widget.col_size}" : 'col') do
+              content_tag(:div, class: 'card-info') do
+                concat(show_widget(ar_object, widget))
+              end
+            end
+          end.compact.join.html_safe
+        end
+      end
+
+      def create_alerts(alerts, ar_object, alert_class: nil)
+        content_tag(:div, class: "cm-alert #{alert_class}") do
+          safe_join(alerts.map { |alert| create_alert(alert, ar_object) })
+        end
+      end
+
+      def create_alert(alert, ar_object)
+        return unless alert.display_if.call(ar_object)
+
+        return render partial: alert.partial if alert.partial
+
+        icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, 'fa fa-circle-info')
+        render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
+      end
+
+      def show_field_label(ar_object, field)
+        content_tag(:div, class: "card-info__label") do
+          field_label = if field.label_method.present?
+                          send(field.label_method, ar_object, field.field_name).to_s
+                        elsif field.label.present?
+                          field.label.to_s
+                        elsif field.association_type.to_s == "polymorphic"
+                          ar_object.send(field.association_name).class.to_s.titleize
+                        else
+                          field.field_name.to_s.titleize
+                        end
+          safe_i18n_key?(field_label) ? I18n.t(field_label, default: field_label) : field_label
+        end
+      end
+
+      def value_with_prefix_and_suffix(ar_object, field)
+        value = show_field_value(ar_object, field)
+        content_tag(:div, class: 'card-info__description cell-content-wrapper') do
+          concat field.prefix
+          concat value
+          concat field.suffix
+          concat copy_to_clipboard_button if display_copy_button?(field, ar_object)
         end
       end
 

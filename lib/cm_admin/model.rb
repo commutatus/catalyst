@@ -21,7 +21,6 @@ require_relative 'models/table'
 
 require 'pagy'
 require 'axlsx'
-require 'cocoon'
 require 'pundit'
 require 'local_time'
 require 'csv_importer'
@@ -36,7 +35,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes, :comments_tab
+                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
@@ -59,6 +58,7 @@ module CmAdmin
       @default_scopes ||= []
       @sort_columns ||= []
       @comments_tab ||= {}
+      @global_search_fields ||= %i[id created_at updated_at]
       default_sort_columns
       @default_sort_direction ||= 'desc'
       instance_eval(&block) if block_given?
