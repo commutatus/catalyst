@@ -3,10 +3,10 @@
 class CronJobNotificationService
   def send_cron_job_failure(cron_job:, error_message:, log_url: nil)
     cron_job.notifiables.each do |notifiable|
-      if notifiable.webhook_url?
+      if notifiable.webhook_notification?
         payload = cron_failure_slack_payload(cron_job.name, error_message, log_url)
         SlackService.send_notification(notifiable.value, payload)
-      elsif notifiable.email?
+      elsif notifiable.email_notification?
         send_email_notification(cron_job.name, error_message, log_url, [notifiable.value])
       end
     rescue StandardError => e
