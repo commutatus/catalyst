@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.1.54)
+    cm-admin (6.1.55)
       caxlsx_rails
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
