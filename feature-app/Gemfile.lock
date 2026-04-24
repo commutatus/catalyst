@@ -1,7 +1,8 @@
 PATH
   remote: ..
   specs:
-    cm-admin (6.1.49)
+    cm-admin (6.1.50.beta1)
+      blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
@@ -531,7 +532,6 @@ DEPENDENCIES
   puma
   rails
   rails-controller-testing
-  rails_charts
   redis
   rspec-rails
   rubocop
