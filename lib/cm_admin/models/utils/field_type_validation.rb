@@ -22,6 +22,7 @@ module CmAdmin
                                money
                                money_with_symbol
                                rich_text
+                               secret
                                string
                                tag
                                text].freeze

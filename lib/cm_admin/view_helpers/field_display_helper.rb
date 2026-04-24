@@ -136,6 +136,18 @@ module CmAdmin
           link_to(associated_record.send(field_name),
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
+        when :secret
+          value = ar_object.send(field.field_name).to_s
+          return '' if value.blank?
+
+          visible_length = field.visible_length
+          mask_char = '*'
+
+          if visible_length.positive?
+            value[0...visible_length] + (mask_char * (value.length - visible_length))
+          else
+            mask_char * value.length
+          end
         end
       end
 
@@ -334,6 +346,7 @@ module CmAdmin
 
       def format_boolean_value(value)
         return nil if value.nil?
+
         value ? 'Yes' : 'No'
       end
     end

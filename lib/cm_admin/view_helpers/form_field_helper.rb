@@ -351,6 +351,23 @@ module CmAdmin
         form_obj.email_field cm_field.field_name, options
       end
 
+      def cm_secret_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+        classes = "field-control #{additional_class}"
+        field_id = "#{form_obj.object_name}_#{cm_field.field_name}"
+        data_attributes = {
+          'password-field-target': 'input'
+        }
+        additional_attributes = { id: field_id, type: 'password', value: value.to_s }
+        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes)
+        content_tag :div, class: 'password-field-wrapper', data: { controller: 'password-field' } do
+          concat form_obj.password_field cm_field.field_name, options
+          concat(content_tag(:button, '', class: 'btn-ghost btn-sm toggle-password', type: 'button',
+                                          data: { action: 'click->password-field#toggle' }) do
+            concat content_tag(:i, '', class: 'fa-regular fa-eye', data: { 'password-field-target': 'icon' })
+          end)
+        end
+      end
+
       ### HELPER METHOD ###
 
       def build_field_data_attributes(cm_field, extra_attributes = {})

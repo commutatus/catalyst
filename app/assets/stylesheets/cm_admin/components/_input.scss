@@ -272,3 +272,35 @@ input.cm-radio[type="radio"] {
     border-radius: $circle;
   }
 }
+
+.password-field-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+
+  input[type="text"] {
+    flex: 1;
+    padding-right: 40px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: $ink-lighter-clr;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: $primary-text-clr;
+    }
+
+    i {
+      font-size: 14px;
+    }
+  }
+}

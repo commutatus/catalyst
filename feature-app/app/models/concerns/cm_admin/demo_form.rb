@@ -34,6 +34,7 @@ module CmAdmin
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
               field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
+              field :api_token, field_type: :secret, label: 'API Token', visible_length: 7
               field :currency_name
               field :tag_names
               field :category_names
@@ -66,6 +67,7 @@ module CmAdmin
             form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
             form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
             form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+            form_field :api_token, input_type: :secret, label: 'API Token', placeholder: 'Enter API token'
             form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
             form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
             form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
@@ -92,6 +94,7 @@ module CmAdmin
             form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
             form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
             form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+            form_field :api_token, input_type: :secret, label: 'API Token', placeholder: 'Enter API token'
             form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
             form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
             form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
