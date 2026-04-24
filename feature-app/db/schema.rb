@@ -121,25 +121,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
   end
 
   create_table "cm_platform_settings", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "slug", null: false
     t.bigint "category_id"
-    t.text "description"
-    t.text "value"
-    t.string "created_by_type"
-    t.bigint "created_by_id"
-    t.string "updated_by_type"
-    t.bigint "updated_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["category_id"], name: "index_cm_platform_settings_on_category_id"
-    t.index ["created_by_type", "created_by_id"], name: "index_cm_platform_settings_on_created_by"
-    t.index ["slug"], name: "index_cm_platform_settings_on_slug"
-    t.index ["updated_by_type", "updated_by_id"], name: "index_cm_platform_settings_on_updated_by"
-  end
-
-  create_table "cm_roles", force: :cascade do |t|
-    t.string "name"
     t.datetime "created_at", null: false
     t.bigint "created_by_id"
     t.string "created_by_type"
