@@ -20,7 +20,6 @@ gem 'positioning'
 gem 'postmark-rails'
 gem 'puma'
 gem 'rails'
-gem "rails_charts"
 gem 'redis'
 gem 'sassc-rails'
 gem 'scout_apm'

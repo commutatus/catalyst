@@ -5,13 +5,17 @@ export default class extends Controller {
   static targets = ["mobileToggle", "desktopToggle"];
   static values = {
     storageKey: { type: String, default: "cm_sidebar_collapsed" },
+    expansionKey: { type: String, default: "cm_sidebar_expanded" },
   };
 
   connect() {
     this.restoreDesktopState();
+    this.restoreExpandedMenus();
     this.updateDesktopToggleMeta();
     this.handleDocumentClick = this.handleDocumentClick.bind(this);
     document.addEventListener("click", this.handleDocumentClick);
+    this.attachCollapseListeners();
+    this.saveCurrentExpandedState();
   }
 
   disconnect() {
@@ -143,5 +147,69 @@ export default class extends Controller {
 
     this.desktopToggleTarget.setAttribute("title", label);
     this.desktopToggleTarget.setAttribute("aria-label", label);
+  }
+
+  // Persist expanded parent menus across page loads
+  attachCollapseListeners() {
+    this.sidebar?.querySelectorAll('[data-bs-toggle="collapse"]')?.forEach((trigger) => {
+      const collapseId = trigger.getAttribute('data-cm-nav-id');
+      const collapseElement = document.querySelector(collapseId);
+      
+      if (collapseElement) {
+        collapseElement.addEventListener('shown.bs.collapse', () => {
+          this.saveExpandedMenu(collapseId, true);
+        });
+        
+        collapseElement.addEventListener('hidden.bs.collapse', () => {
+          this.saveExpandedMenu(collapseId, false);
+        });
+      }
+    });
+  }
+
+  saveExpandedMenu(menuId, isExpanded) {
+    const expandedMenus = this.getExpandedMenus();
+    
+    if (isExpanded) {
+      expandedMenus.add(menuId);
+    } else {
+      expandedMenus.delete(menuId);
+    }
+    
+    localStorage.setItem(
+      this.expansionKeyValue,
+      JSON.stringify(Array.from(expandedMenus))
+    );
+  }
+
+  getExpandedMenus() {
+    const stored = localStorage.getItem(this.expansionKeyValue);
+    return new Set(stored ? JSON.parse(stored) : []);
+  }
+
+  saveCurrentExpandedState() {
+    const expandedMenus = this.getExpandedMenus();
+    this.sidebar?.querySelectorAll('[data-cm-nav-id].show')?.forEach((collapseElement) => {
+      if (!collapseElement.id) return;
+      expandedMenus.add('#' + collapseElement.id);
+    });
+    localStorage.setItem(this.expansionKeyValue, JSON.stringify(Array.from(expandedMenus)));
+  }
+
+  restoreExpandedMenus() {
+    const expandedMenus = this.getExpandedMenus();
+    const bootstrap = window.bootstrap;
+    
+    if (!bootstrap?.Collapse) return;
+    
+    expandedMenus.forEach((menuId) => {
+      const collapseElement = document.querySelector(menuId);
+      if (collapseElement && !collapseElement.classList.contains('show')) {
+        const collapseInstance = new bootstrap.Collapse(collapseElement, {
+          toggle: false
+        });
+        collapseInstance.show();
+      }
+    });
   }
 }
