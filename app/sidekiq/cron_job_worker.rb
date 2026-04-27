@@ -53,8 +53,6 @@ class CronJobWorker
   end
 
   def build_log_url(cron_job_log)
-    # Note: This follows the standard pattern used across the codebase (see cm_comment.rb, exportable.rb, file_import.rb, generate_export_file_job.rb)
-    # A dedicated URL builder helper could be created in a future PR for consistency
     base_url = Rails.application.credentials[:be_url]
     return nil unless base_url.present?
 
