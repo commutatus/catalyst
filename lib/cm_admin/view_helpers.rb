@@ -169,11 +169,12 @@ module CmAdmin
 
     def export_scope_alert
       body_content = <<~HTML
-        <ul class="mb-0 ps-3">
-          <li>Selected rows: Exports only the rows selected on the current page.</li>
-          <li>Filtered view (no rows selected): Exports only records matching the applied filters.</li>
-          <li>No selection or filters: Exports all records in this module.</li>
+        <ul>
+          <li><strong>Selected rows:</strong> Exports only the rows selected on the current page.</li>
+          <li><strong>Filtered view (no rows selected):</strong> Exports only records matching the applied filters.</li>
+          <li><strong>No selection or filters:</strong> Exports all records in this module.</li>
         </ul>
+        <p><strong>Note:</strong> If both filters and record selections are used, only the selected records from the current page will be exported.</p>
       HTML
       alert = CmAdmin::Models::Alert.new(
         header: 'Export Scope',
