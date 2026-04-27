@@ -15,7 +15,7 @@ class CmNotifiable < ApplicationRecord
     when 'email'
       errors.add(:value, 'must be a valid email address') unless value.match?(URI::MailTo::EMAIL_REGEXP)
     when 'slack_webhook'
-      errors.add(:value, 'must be a valid URL starting with http:// or https://') unless valid_webhook_url?
+      errors.add(:value, 'must be a valid Slack webhook URL (https://hooks.slack.com/services/...)') unless valid_webhook_url?
     end
   end
 
