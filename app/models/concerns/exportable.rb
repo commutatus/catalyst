@@ -140,15 +140,29 @@ module Exportable
                 else
                   (record.respond_to?(column.field_name) ? record.send(column.field_name) : nil)
                 end
-        hash[column.field_name] = format_value(value, column.field_type)
+        hash[column.field_name] = format_value(value, column)
       end
     end
   end
 
-  def format_value(value, field_type)
+  def format_value(value, column)
+    field_type = column.is_a?(CmAdmin::Models::Column) ? column.field_type : column
+
     case field_type
     when :enum then value.to_s.titleize
     when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    when :secret
+      value_str = value.to_s
+      return '' if value_str.blank?
+
+      visible_length = column.is_a?(CmAdmin::Models::Column) ? column.visible_length : 0
+      mask_char = '*'
+
+      if visible_length.positive?
+        value_str[0...visible_length] + (mask_char * (value_str.length - visible_length))
+      else
+        mask_char * value_str.length
+      end
     else value.to_s
     end
   end
