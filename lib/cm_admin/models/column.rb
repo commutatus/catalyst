@@ -12,7 +12,7 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable
+                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :visible_length
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -68,6 +68,7 @@ module CmAdmin
         self.card_footer = false
         self.add_to_filter = true
         self.no_wrap = false
+        self.visible_length = 0
       end
 
       def validate_kanban_columns

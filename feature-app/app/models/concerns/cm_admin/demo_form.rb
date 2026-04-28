@@ -23,6 +23,7 @@ module CmAdmin
           column :name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :email
+          column :api_token, field_type: :secret, visible_length: 7
           column :user_id
         end
 
