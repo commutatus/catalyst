@@ -18,6 +18,7 @@ PATH
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
+      tailwindcss-rails (>= 4.4.0)
 
 GEM
   remote: https://rubygems.org/
@@ -299,6 +300,12 @@ GEM
       temple (>= 0.7.6, < 0.9)
       tilt (>= 2.0.6, < 2.1)
     stringio (3.1.2)
+    tailwindcss-rails (4.4.0)
+      railties (>= 7.0.0)
+      tailwindcss-ruby (~> 4.0)
+    tailwindcss-ruby (4.2.2)
+    tailwindcss-ruby (4.2.2-arm64-darwin)
+    tailwindcss-ruby (4.2.2-x86_64-linux-gnu)
     temple (0.8.2)
     thor (1.4.0)
     thread_safe (0.3.6)
@@ -337,6 +344,7 @@ DEPENDENCIES
   rubocop-performance
   rubocop-rails
   slim
+  tailwindcss-rails (>= 4.4.0)
 
 BUNDLED WITH
    2.5.9

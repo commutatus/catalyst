@@ -3,17 +3,24 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
+require 'tailwindcss-rails'
 
 module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
+    rake_tasks do
+      load 'tasks/cm_admin_tailwindcss.rake'
+    end
+
     initializer 'RailsAdmin precompile hook', group: :all do |app|
       app.config.assets.precompile += %w[
         cm_admin/cm_admin.css
         cm_admin/cm_session.css
+        cm_admin/flowbite.css
         cm_admin/custom.js
         cm_admin/custom.css
+        tailwind/cm_admin.css
       ]
     end
 
@@ -64,7 +71,7 @@ module CmAdmin
     initializer 'cm_admin.assets' do |app|
       app.config.assets.paths << root.join('vendor/javascript')
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js flowbite.js flowbite-datepicker.js]
     end
 
     initializer 'cm_admin.action_text' do
@@ -80,7 +87,6 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
 
       if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
-
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end

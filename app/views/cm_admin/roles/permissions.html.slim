@@ -2,9 +2,6 @@
   - content_for :page_styles do
     = stylesheet_link_tag 'cm_admin/flowbite', media: 'all', 'data-turbo-track': 'reload'
 
-  - content_for :page_scripts do
-    = javascript_include_tag 'https://cdn.jsdelivr.net/npm/flowbite@2.3.0/dist/flowbite.min.js', 'data-turbo-track': 'reload'
-
   .form-page.permission-form
     // UI Version Switcher for testing
     .mb-4.rounded-lg.bg-blue-50.p-4.text-sm.text-blue-800[role="alert"]
