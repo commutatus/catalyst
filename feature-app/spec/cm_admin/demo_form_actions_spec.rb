@@ -309,7 +309,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
 
       form_row.hover
       form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit').click
+      find('.popup-option', text: 'Quick Edit', match: :first).click
 
       expect(page).to have_content('Quick Edit Form')
     end
@@ -322,7 +322,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
 
       form_row.hover
       form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit').click
+      find('.popup-option', text: 'Quick Edit', match: :first).click
 
       expect(page).to have_content('Quickly edit form details')
     end
@@ -372,6 +372,117 @@ RSpec.describe 'DemoForm Actions', type: :system do
       featured_row.find('.btn-ghost.dropdown-toggle').click
 
       expect(page).not_to have_selector('.popup-option', text: 'Toggle Favorite')
+    end
+  end
+
+  describe 'display_type :page with partial' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays page when accessing via direct URL' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('Demo Form Details')
+    end
+
+    it 'displays page_description on page' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('View detailed information about this demo form')
+    end
+
+    it 'displays custom partial content' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('Test Form')
+      expect(page).to have_content('28')
+    end
+  end
+
+  describe 'display_type :form_modal with alert_box' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays form modal when custom action with form_modal is executed' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quick Edit Form')
+    end
+
+    it 'displays alert_box in form modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quickly edit form details')
+    end
+
+    it 'displays form fields in form modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_field('demo_form[name]')
+      expect(page).to have_field('demo_form[status]')
+    end
+
+    it 'submits form and updates record' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      fill_in 'demo_form[name]', with: 'Updated Form Name'
+      select 'Published', from: 'demo_form[status]'
+      click_button 'Update'
+
+      sleep(1)
+      expect(form.reload.name).to eq('Updated Form Name')
+      expect(form.reload.status).to eq('published')
+    end
+  end
+
+  describe 'alert_type :banner with bulk action' do
+    before do
+      FactoryBot.create_list(:demo_form, 2, :draft, currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays banner alert when bulk action with alert_type is executed' do
+      visit '/cm_admin/demo_forms'
+
+      first('input[data-behaviour="bulk-action-checkbox"]').check
+      expect(page).to have_selector('.bulk-action-bar:not(.hidden)')
+
+      find('.bulk-action-bar .dropdown-toggle').click
+      find('.bulk-action-item', text: 'Bulk Publish with Banner').click
+
+      sleep(1)
+      expect(page).to have_selector('.alert-banner-body')
     end
   end
 

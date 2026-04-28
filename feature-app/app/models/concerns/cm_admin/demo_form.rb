@@ -124,7 +124,7 @@ module CmAdmin
 
         custom_action name: 'activate', display_name: 'Activate', route_type: 'member', verb: 'post',
                       icon_name: 'fa-regular fa-power-off', path: ':id/activate',
-                      display_type: :button, display_if: lambda { |df| !df.is_active? } do
+                      display_type: :button, display_if: ->(df) { !df.is_active? } do
           demo_form = ::DemoForm.find(params[:id])
           demo_form.update!(is_active: true)
           demo_form
@@ -220,6 +220,47 @@ module CmAdmin
                       path: ':id/styled_action', display_type: :button do
           demo_form = ::DemoForm.find(params[:id])
           demo_form
+        end
+
+        custom_action name: 'detailed_view_page', display_name: 'Detailed View Page', page_title: 'Demo Form Details',
+                      page_description: 'View detailed information about this demo form',
+                      route_type: 'member', verb: 'get',
+                      icon_name: 'fa-regular fa-file-lines', path: ':id/detailed_view_page',
+                      display_type: :page, partial: 'cm_admin/demo_form/detailed_view' do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form
+        end
+
+        custom_action name: 'quick_edit_page', display_name: 'Quick Edit Page', page_title: 'Quick Edit Form',
+                      page_description: 'Quickly edit form details',
+                      route_type: 'member', verb: 'post',
+                      icon_name: 'fa-regular fa-pen-to-square', path: ':id/quick_edit_page',
+                      display_type: :form_modal,
+                      modal_configuration: { title: 'Quick Edit Form', confirmation_text: 'Update' } do
+          form do
+            cm_section '' do
+              alert_box body: 'Quickly edit form details', type: :info
+              form_field :name, input_type: :string, label: 'Form Name'
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, label: 'Status'
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.update!(name: params.dig(:demo_form, :name), status: params.dig(:demo_form, :status))
+            @demo_form
+          end
+        end
+
+        bulk_action name: 'bulk_publish_with_banner', display_name: 'Bulk Publish with Banner',
+                    redirection_url: '/cm_admin/demo_forms', icon_name: 'fa-regular fa-paper-plane',
+                    verb: :post, display_type: :button, alert_type: :banner,
+                    success_message: lambda { |_records|
+                                      { header: 'Bulk Publish Successful',
+                                        body: 'Draft demo forms have been published successfully',
+                                        icon: 'fa fa-check-circle' }
+                                    } do
+          ::DemoForm.where(status: :draft).update_all(status: :published)
+          ::DemoForm.all
         end
 
         bulk_action name: 'bulk_approve', display_name: 'Approve',

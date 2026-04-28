@@ -1,0 +1,37 @@
+<div class="cm-page-content">
+  <div class="page-header">
+    <h1>Demo Form Details</h1>
+    <p class="page-description">View detailed information about this demo form</p>
+  </div>
+
+  <div class="page-body">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Name:</label>
+          <p><%= @ar_object.name %></p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Age:</label>
+          <p><%= @ar_object.age %></p>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Status:</label>
+          <p><%= @ar_object.status %></p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Is Featured:</label>
+          <p><%= @ar_object.is_featured ? 'Yes' : 'No' %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
