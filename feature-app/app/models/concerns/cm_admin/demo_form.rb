@@ -114,26 +114,26 @@ module CmAdmin
         end
 
         custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',
-                       icon_name: 'fa-regular fa-circle-check', path: ':id/approve',
-                       display_type: :modal, display_if: lambda(&:draft?),
-                       modal_configuration: { title: 'Approve Demo Form', description: 'Are you sure you want to approve this demo form?', confirmation_text: 'Approve' } do
+                      icon_name: 'fa-regular fa-circle-check', path: ':id/approve',
+                      display_type: :modal, display_if: lambda(&:draft?),
+                      modal_configuration: { title: 'Approve Demo Form', description: 'Are you sure you want to approve this demo form?', confirmation_text: 'Approve' } do
           demo_form = ::DemoForm.find(params[:id])
           demo_form.update!(status: :published)
           demo_form
         end
 
         custom_action name: 'activate', display_name: 'Activate', route_type: 'member', verb: 'post',
-                       icon_name: 'fa-regular fa-power-off', path: ':id/activate',
-                       display_type: :button, display_if: lambda { |df| !df.is_active? } do
+                      icon_name: 'fa-regular fa-power-off', path: ':id/activate',
+                      display_type: :button, display_if: lambda { |df| !df.is_active? } do
           demo_form = ::DemoForm.find(params[:id])
           demo_form.update!(is_active: true)
           demo_form
         end
 
         custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', route_type: 'member',
-                       icon_name: 'fa-regular fa-user', display_type: :form_modal,
-                       path: ':id/assign_user',
-                       modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
+                      icon_name: 'fa-regular fa-user', display_type: :form_modal,
+                      path: ':id/assign_user',
+                      modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
           form do
             cm_section '' do
               alert_box body: 'This will assign a new user to the demo form.', type: :info
@@ -148,18 +148,79 @@ module CmAdmin
         end
 
         custom_action name: 'quick_view', display_name: 'Quick View', route_type: 'member', verb: 'get',
-                       icon_name: 'fa-regular fa-eye', path: ':id/quick_view',
-                       display_type: :button do
+                      icon_name: 'fa-regular fa-eye', path: ':id/quick_view',
+                      display_type: :button do
           demo_form = ::DemoForm.find(params[:id])
           demo_form
         end
 
         custom_action name: 'export_all', display_name: 'Export All', route_type: 'collection', verb: 'get',
-                       icon_name: 'fa-regular fa-download', path: 'export_all',
-                       display_type: :button do
+                      icon_name: 'fa-regular fa-download', path: 'export_all',
+                      display_type: :button do
           ::DemoForm.all
         end
 
+        custom_action name: 'archive', display_name: 'Archive', route_type: 'member', verb: 'put',
+                      icon_name: 'fa-regular fa-box-archive', path: ':id/archive',
+                      display_type: :modal, display_if: lambda(&:published?),
+                      modal_configuration: { title: 'Archive Demo Form', description: 'Are you sure you want to archive this demo form?', confirmation_text: 'Archive' } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form.update!(status: :archived)
+          demo_form
+        end
+
+        custom_action name: 'soft_delete', display_name: 'Soft Delete', route_type: 'member', verb: 'delete',
+                      icon_name: 'fa-regular fa-trash', path: ':id/soft_delete',
+                      display_type: :modal,
+                      modal_configuration: { title: 'Soft Delete Demo Form', description: 'This will mark the form as deleted', confirmation_text: 'Delete' } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form.update!(is_active: false)
+          demo_form
+        end
+
+        custom_action name: 'detailed_view', display_name: 'Detailed View',
+                      route_type: 'member', verb: 'get',
+                      icon_name: 'fa-regular fa-file-lines', path: ':id/detailed_view',
+                      display_type: :modal,
+                      modal_configuration: { title: 'Demo Form Details', confirmation_text: 'Close' } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form
+        end
+
+        custom_action name: 'quick_edit', display_name: 'Quick Edit',
+                      route_type: 'member', verb: 'post',
+                      icon_name: 'fa-regular fa-pen-to-square', path: ':id/quick_edit',
+                      display_type: :form_modal,
+                      modal_configuration: { title: 'Quick Edit Form', confirmation_text: 'Update' } do
+          form do
+            cm_section '' do
+              alert_box body: 'Quickly edit form details', type: :info
+              form_field :name, input_type: :string, label: 'Form Name'
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, label: 'Status'
+              form_field :description, input_type: :text, label: 'Description'
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.update!(name: params.dig(:demo_form, :name), status: params.dig(:demo_form, :status))
+            @demo_form
+          end
+        end
+
+        custom_action name: 'toggle_favorite', display_name: 'Toggle Favorite', route_type: 'member', verb: 'post',
+                      icon_name: 'fa-regular fa-star', path: ':id/toggle_favorite',
+                      display_type: :button, display_if: ->(df) { !df.is_featured? } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form.update!(is_featured: true)
+          demo_form
+        end
+
+        custom_action name: 'styled_action', display_name: 'Styled Action', route_type: 'member', verb: 'post',
+                      icon_name: 'fa-regular fa-palette', icon_style: '--fa-primary-color: #ff6b6b; --fa-secondary-color: #4ecdc4;',
+                      path: ':id/styled_action', display_type: :button do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form
+        end
 
         bulk_action name: 'bulk_approve', display_name: 'Approve',
                     redirection_url: '/cm_admin/demo_forms', icon_name: 'fa-regular fa-circle-check',
@@ -177,7 +238,8 @@ module CmAdmin
                     modal_configuration: { title: 'Select Status', confirmation_text: 'Submit' } do
           form do
             cm_section '' do
-              alert_box body: 'You are updating the status for multiple demo forms. The selected status will be applied to all chosen demo forms.', type: :warning
+              alert_box body: 'You are updating the status for multiple demo forms. The selected status will be applied to all chosen demo forms.',
+                        type: :warning
               form_field :status, input_type: :single_select, is_required: true, helper_method: :select_options_for_demo_form_status
             end
           end
