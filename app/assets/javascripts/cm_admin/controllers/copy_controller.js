@@ -22,6 +22,9 @@ export default class extends Controller {
     const wrapper = this.element.closest(".cell-content-wrapper");
     if (!wrapper) return "";
 
+    const anchor = wrapper.querySelector("a");
+    if (anchor) return anchor.href;
+    
     const content = wrapper.cloneNode(true);
     content
       .querySelectorAll(".cell-copy-btn")
