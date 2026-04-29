@@ -1,12 +1,5 @@
 module CmAdmin
   module Mcp
-    # Mirrors cm-admin's existing permission pattern:
-    #   - Reads use CmAdmin::{Model}PolicyIndexScope (the same scope used
-    #     by the index/export actions, so MCP cannot leak rows the user
-    #     would not otherwise see).
-    #   - Per-record actions use CmAdmin::{Model}Policy via Pundit.authorize.
-    # Falls back to all/no-op when policy classes are missing so models that
-    # have not been wired up to Pundit still work.
     module Authorization
       module_function
 

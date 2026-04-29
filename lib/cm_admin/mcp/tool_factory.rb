@@ -66,15 +66,23 @@ module CmAdmin
           input_schema: input_schema,
           annotations: annotations
         ) do |server_context: nil, **args|
+          response = lambda do |data, error: false|
+            ::MCP::Tool::Response.new(
+              [{ type: 'text', text: data.to_json }],
+              error:,
+              structured_content: error ? nil : data
+            )
+          end
+
           result = block.call(args.transform_keys(&:to_s), server_context)
-          success_response(result)
+          response.call(result)
         rescue ActiveRecord::RecordNotFound => e
-          error_response('Record not found', e.message)
+          response.call({ error: 'Record not found', message: e.message }, error: true)
         rescue ::Pundit::NotAuthorizedError => e
-          error_response('Forbidden', e.message)
+          response.call({ error: 'Forbidden', message: e.message }, error: true)
         rescue StandardError => e
           Rails.logger.error "[mcp] tool #{name} error: #{e.class}: #{e.message}"
-          error_response(e.class.to_s, e.message)
+          response.call({ error: e.class.to_s, message: e.message }, error: true)
         end
       end
 
@@ -100,20 +108,6 @@ module CmAdmin
         per_page = [(args['per_page'] || 20).to_i, 1].max.clamp(1, 100)
         page = [(args['page'] || 1).to_i, 1].max
         records.limit(per_page).offset((page - 1) * per_page).as_json
-      end
-
-      def success_response(result)
-        ::MCP::Tool::Response.new(
-          [{ type: 'text', text: result.to_json }],
-          structured_content: result
-        )
-      end
-
-      def error_response(error, message)
-        ::MCP::Tool::Response.new(
-          [{ type: 'text', text: { error:, message: }.to_json }],
-          error: true
-        )
       end
     end
   end
