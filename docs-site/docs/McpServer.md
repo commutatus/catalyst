@@ -1,0 +1,348 @@
+# MCP Server
+
+cm-admin ships with a built-in [Model Context Protocol](https://modelcontextprotocol.io)
+server that exposes your admin-registered models to MCP-compatible AI clients
+(Claude Desktop, Cursor, Windsurf, GitHub Copilot Chat, etc.) over JSON-RPC.
+
+The current release (**v1**) is intentionally minimal and read-only: every
+cm-admin model gets two tools — `<model>_list` and `<model>_show` — plus a
+global `list_models` discovery tool. Authentication is done with Bearer
+Personal Access Tokens (PATs), and every tool call goes through the same
+Pundit policy scopes that gate the cm-admin web UI, so MCP cannot leak rows
+that the user could not otherwise see.
+
+---
+
+## What you get
+
+| Tool | Description |
+| --- | --- |
+| `list_models` | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery. |
+| `<model>_list` | Paginated, sortable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`. |
+| `<model>_show` | Full record by ID, including nested-field associations and tab data. Honors `CmAdmin::<Model>Policy#show?`. |
+
+Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
+`ApiToken` → `api_token_show`). Names longer than 64 characters are truncated
+while preserving the action suffix.
+
+---
+
+## Setup
+
+### 1. Enable MCP globally
+
+```ruby
+# config/initializers/cm_admin.rb
+CmAdmin.configure do |config|
+  # ...your existing config...
+  config.mcp_enabled = true
+end
+```
+
+When `mcp_enabled` is `true`:
+
+- A Rack endpoint is mounted at `<cm_admin_engine_mount_path>/mcp` (e.g.
+  `/cm_admin/mcp` if you mount cm-admin at `/cm_admin`).
+- Every cm-admin model is automatically MCP-enabled with `list` + `show`.
+
+When `mcp_enabled` is `false` (default), the route is not drawn and no MCP
+endpoint is exposed.
+
+### 2. Configure server identity
+
+The MCP server reports itself using your Rails project settings so different
+apps mounting cm-admin can be distinguished by clients:
+
+```ruby
+# config/application.rb
+config.x.project_settings.name = 'My Cool App'   # → MCP server title
+config.x.project_settings.slug = 'my_cool_app'   # → MCP server name
+```
+
+Falls back to `CmAdmin` / `cm_admin` when not set.
+
+### 3. Wire up Personal Access Tokens (PATs)
+
+The auth middleware looks up tokens against your host app's `ApiToken`
+model. The model needs a `token_type` enum (with at least a `pat` value) and
+an `expires_at` column.
+
+#### Migration
+
+```ruby
+class AddTokenTypeToApiTokens < ActiveRecord::Migration[8.1]
+  def change
+    add_column :api_tokens, :token_type, :integer, default: 0, null: false
+    add_column :api_tokens, :expires_at, :datetime
+  end
+end
+```
+
+#### Model
+
+```ruby
+class ApiToken < ApplicationRecord
+  belongs_to :user
+
+  enum :status, %i[live expired]
+  enum :token_type, %i[access refresh pat]
+
+  validates :token, presence: true
+  validates :token_type, presence: true
+
+  before_validation :generate_token, on: :create
+
+  private
+
+  def generate_token
+    self.token ||= SecureRandom.hex(32)
+  end
+end
+```
+
+#### Current attributes
+
+```ruby
+# app/models/current.rb
+class Current < ActiveSupport::CurrentAttributes
+  attribute :user, :api_token   # ...plus your own attrs
+end
+```
+
+> The middleware also sets `CmCurrent.user_permissions` (cached on
+> `cm_role.cache_key_with_version`) so `CmAdmin::PermissionHelper` and
+> `Pundit::<Model>Policy` work exactly as they do for web requests.
+
+### 4. (Optional) Manage PATs from the cm-admin UI
+
+Register `ApiToken` like any other admin model. A ready-made concern is
+included with cm-admin — just `include` it and add the model to
+`config.included_models`:
+
+```ruby
+# app/models/api_token.rb
+class ApiToken < ApplicationRecord
+  include CmAdmin::ApiToken
+  # ...rest of the model...
+end
+```
+
+```ruby
+# config/initializers/cm_admin.rb
+config.included_models = [..., ApiToken]
+```
+
+Now there's an "API Tokens" sidebar entry where users can create PATs.
+
+---
+
+## Usage
+
+### Client config
+
+The exact JSON shape varies by client; the universal fields are `serverUrl`
+(or `url`) and an `Authorization: Bearer <pat>` header.
+
+```json
+{
+  "mcpServers": {
+    "my_cool_app": {
+      "serverUrl": "https://my-cool-app.example.com/cm_admin/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_PAT_HERE"
+      }
+    }
+  }
+}
+```
+
+> The key (`my_cool_app` above) should match `config.x.project_settings.slug`
+> so the connection is obvious in the client UI.
+
+### Generating a PAT
+
+Either through the cm-admin UI (**API Tokens → Add API Token**, set
+`token_type = pat`) or in a console:
+
+```ruby
+user.api_tokens.create!(token_type: :pat, status: :live, expires_at: 30.days.from_now)
+```
+
+### Calling tools manually (debugging)
+
+```bash
+PAT=...   # your token
+HOST=http://localhost:3000
+
+# Discovery
+curl -s -X POST "$HOST/cm_admin/mcp" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H "Authorization: Bearer $PAT" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# List the first 5 users
+curl -s -X POST "$HOST/cm_admin/mcp" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H "Authorization: Bearer $PAT" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
+       "params":{"name":"user_list","arguments":{"per_page":5}}}'
+
+# Show a single record
+curl -s -X POST "$HOST/cm_admin/mcp" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H "Authorization: Bearer $PAT" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call",
+       "params":{"name":"user_show","arguments":{"id":1}}}'
+```
+
+---
+
+## Tool reference
+
+### `list_models`
+
+```json
+{ "type": "object", "properties": {} }
+```
+
+Returns:
+
+```json
+{ "models": [
+  { "name": "User", "slug": "user", "actions": ["list", "show"] }
+]}
+```
+
+### `<model>_list`
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` | integer | 1 | 1-indexed page number |
+| `per_page` | integer | 20 | Records per page (max 100) |
+| `sort_column` | string | — | Column to sort by (validated against `column_names`) |
+| `sort_direction` | string | `asc` | `asc` or `desc` |
+
+Records are filtered through `CmAdmin::<Model>PolicyIndexScope` — the same
+scope used by the cm-admin index page and exports.
+
+### `<model>_show`
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | integer | — | Required. Record ID. |
+| `per_tab` | integer | 50 | Max records returned per tab association (max 200) |
+
+Returns the record's `as_json`, plus:
+
+```json
+{
+  "...": "...record fields...",
+  "nested_fields": {
+    "<association_name>": [
+      { "id": 1, "<field>": "..." }
+    ]
+  },
+  "tabs": [
+    { "name": "Profile", "action": "" },
+    { "name": "Tokens",  "action": "tokens", "records": [ ... ] }
+  ]
+}
+```
+
+- `nested_fields` — every `nested_form_field` declared inside a `cm_section`
+  under `cm_show`, with the fields you declared in the DSL.
+- `tabs` — every `tab` declared in `cm_show`. Tabs that map to an
+  association (via `associated_model:` or a matching action name) include
+  `records` policy-scoped through that association's policy.
+
+---
+
+## Per-model control
+
+By default all MCP-enabled actions are exposed. Use `mcp_actions` inside the
+`cm_admin` block to narrow or disable:
+
+```ruby
+class Article < ApplicationRecord
+  cm_admin do
+    mcp_actions only: %i[list]      # list only, no show
+    # mcp_actions except: %i[show]  # everything except show
+    # mcp_actions enabled: false    # opt this model out entirely
+  end
+end
+```
+
+---
+
+## Permissions
+
+The MCP server respects the same policy classes used by the web UI:
+
+| Action | Policy hook |
+| --- | --- |
+| `<model>_list` | `CmAdmin::<Model>PolicyIndexScope#resolve` |
+| `<model>_show` | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
+| Tab association records | `CmAdmin::<AssocModel>PolicyIndexScope#resolve` |
+
+If a policy class is missing, the call falls back to `Model.all` (matches
+cm-admin's existing `authorize_with_policy` behavior). If
+`Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
+error to the client (not a 500).
+
+---
+
+## Error responses
+
+Errors are returned as MCP tool errors with a JSON-encoded body:
+
+| Scenario | HTTP status | Body |
+| --- | --- | --- |
+| Missing `Authorization` header | 401 | `{ "error": "Authorization token required" }` |
+| Unknown / expired PAT | 401 | `{ "error": "Invalid or expired token" }` |
+| `ActiveRecord::RecordNotFound` | 200 (tool error) | `{ "error": "Record not found", "message": "..." }` |
+| `Pundit::NotAuthorizedError` | 200 (tool error) | `{ "error": "Forbidden", "message": "..." }` |
+| Other `StandardError` | 200 (tool error) | `{ "error": "<class>", "message": "..." }` and a `Rails.logger.error` entry |
+
+---
+
+## Architecture (for the curious)
+
+```
+HTTP POST /cm_admin/mcp
+       │
+       ▼
+CmAdmin::Mcp::Middleware::Auth          ← validates Bearer PAT, sets Current/CmCurrent
+       │
+       ▼
+MCP::Server::Transports::StreamableHTTPTransport (stateless)
+       │
+       ▼
+MCP::Server  ───────  Tools registered by CmAdmin::Mcp::ToolFactory
+                      └── per-model list / show
+                      list_models tool
+```
+
+Source files:
+
+- `lib/cm_admin/mcp/server.rb` — builds `MCP::Server` instance
+- `lib/cm_admin/mcp/rack_app.rb` — lazy Rack composition
+- `lib/cm_admin/mcp/middleware/auth.rb` — Bearer PAT auth
+- `lib/cm_admin/mcp/authorization.rb` — Pundit `policy_scope` / `authorize!`
+- `lib/cm_admin/mcp/tool_factory.rb` — per-model tool generation
+- `lib/cm_admin/mcp/show_serializer.rb` — nested_fields + tabs for show
+- `lib/cm_admin/mcp/tools/list_models_tool.rb` — discovery tool
+
+---
+
+## Roadmap (out of scope for v1)
+
+- Mutations (`create`, `update`, `delete`)
+- Filter schema generation from `cm_index` filters
+- Rate limiting and audit logging
+- `fetch_options` helper for select-input collections
+- Per-token scopes (read vs read-write)
+
+If you need any of these now, open an issue or ping the cm-admin team.
