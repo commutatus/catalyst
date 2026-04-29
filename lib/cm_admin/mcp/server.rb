@@ -1,9 +1,9 @@
 module CmAdmin
   module Mcp
-    # Builds the MCP::Server with per-model list/show tools and the global
-    # list_models tool.
     module Server
       module_function
+
+      GLOBAL_TOOLS = [Tools::ListModelsTool, Tools::FetchOptionsTool].freeze
 
       def build
         project = Rails.application.config.x.project_settings
@@ -17,14 +17,11 @@ module CmAdmin
       end
 
       def build_tools
-        tools = []
-        ModelResolver.mcp_models.each do |model|
-          tools.concat(ToolFactory.build(model))
-        rescue StandardError => e
-          Rails.logger.error "[mcp] failed to build tools for #{model.name}: #{e.class}: #{e.message}"
-        end
-        tools << Tools::ListModelsTool.build
-        tools
+        tool_builders = [
+          ModelResolver.mcp_models.flat_map { |model| ToolFactory.build(model) },
+          GLOBAL_TOOLS.map(&:build)
+        ]
+        tool_builders.flatten
       end
     end
   end
