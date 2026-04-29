@@ -22,7 +22,8 @@ module CmAdmin
             return if @transport
 
             server = ::CmAdmin::Mcp::Server.build
-            @transport = ::MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true)
+            transport = ::MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true)
+            @transport = ::CmAdmin::Mcp::Middleware::Auth.new(transport)
           end
         end
       end

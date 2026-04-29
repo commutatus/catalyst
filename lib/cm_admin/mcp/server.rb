@@ -7,14 +7,11 @@ module CmAdmin
 
       def build
         project = Rails.application.config.x.project_settings
-        slug = project.slug.presence || 'cm_admin'
-        name = project.name.presence || 'CmAdmin'
-
         ::MCP::Server.new(
-          name: slug,
-          title: name,
+          name: project.slug,
+          title: project.name,
           version: ::CmAdmin::VERSION,
-          instructions: "Use these tools to read #{name} records (list and show only).",
+          instructions: "Use these tools to read #{project.name} records (list and show only).",
           tools: build_tools
         )
       end

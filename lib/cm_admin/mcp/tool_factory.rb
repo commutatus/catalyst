@@ -31,9 +31,9 @@ module CmAdmin
           input_schema: { 'type' => 'object', 'properties' => properties },
           annotations: { read_only_hint: true, idempotent_hint: true }
         ) do |args, _ctx|
-          per_page = [[(args['per_page'] || 20).to_i, 1].max, 100].min
+          per_page = [(args['per_page'] || 20).to_i, 1].max.clamp(1, 100)
           page = [(args['page'] || 1).to_i, 1].max
-          records = ar_model.all
+          records = Authorization.policy_scope(ar_model)
           records = ModelResolver.safe_order(records, ar_model, args['sort_column'], args['sort_direction'] || 'asc') if args['sort_column']
           records.limit(per_page).offset((page - 1) * per_page).as_json
         end
@@ -50,7 +50,9 @@ module CmAdmin
           },
           annotations: { read_only_hint: true, idempotent_hint: true }
         ) do |args, _ctx|
-          ar_model.find(args['id']).as_json
+          record = Authorization.policy_scope(ar_model).find(args['id'])
+          Authorization.authorize!(ar_model, record, :show)
+          record.as_json
         end
       end
 
@@ -78,6 +80,11 @@ module CmAdmin
         rescue ActiveRecord::RecordNotFound => e
           ::MCP::Tool::Response.new(
             [{ type: 'text', text: { error: 'Record not found', message: e.message }.to_json }],
+            error: true
+          )
+        rescue ::Pundit::NotAuthorizedError => e
+          ::MCP::Tool::Response.new(
+            [{ type: 'text', text: { error: 'Forbidden', message: e.message }.to_json }],
             error: true
           )
         rescue StandardError => e
