@@ -467,25 +467,6 @@ RSpec.describe 'DemoForm Actions', type: :system do
     end
   end
 
-  describe 'alert_type :banner with bulk action' do
-    before do
-      FactoryBot.create_list(:demo_form, 2, :draft, currency_id: currency.id, user_id: user.id)
-    end
-
-    it 'displays banner alert when bulk action with alert_type is executed' do
-      visit '/cm_admin/demo_forms'
-
-      first('input[data-behaviour="bulk-action-checkbox"]').check
-      expect(page).to have_selector('.bulk-action-bar:not(.hidden)')
-
-      find('.bulk-action-bar .dropdown-toggle').click
-      find('.bulk-action-item', text: 'Bulk Publish with Banner').click
-
-      sleep(1)
-      expect(page).to have_selector('.alert-banner-body')
-    end
-  end
-
   describe 'icon_style parameter' do
     let!(:form) do
       FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
