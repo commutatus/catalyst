@@ -6,7 +6,8 @@
 }
 
 // New buttons with bootstrap button styles
-.cm-admin .btn-cta {
+.cm-admin .btn-cta,
+.custom-modal-body .btn-cta {
   --bs-btn-color: var(--bs-white) !important;
   --bs-btn-bg: var(--bs-primary) !important;
   --bs-btn-border-color: var(--bs-primary);
@@ -20,25 +21,30 @@
   }
 }
 
-.cm-admin .btn-cta.show {
+.cm-admin .btn-cta.show,
+.custom-modal-body .btn-cta.show {
   color: var(--bs-white);
   background-color: #{shade-color($primary, 10%)};
   border-color: var(--bs-primary);
   @extend .btn, .btn-sm, .btn-icon-spacing;
 }
-.cm-admin .btn-primary {
+.cm-admin .btn-primary,
+.custom-modal-body .btn-primary {
   @extend .btn, .btn-outline-primary, .btn-sm, .btn-icon-spacing;
 }
 
-.cm-admin .btn-secondary {
+.cm-admin .btn-secondary,
+.custom-modal-body .btn-secondary {
   @extend .btn, .btn-outline-dark, .btn-sm, .btn-icon-spacing;
 }
 
-.cm-admin .btn-ghost {
+.cm-admin .btn-ghost,
+.custom-modal-body .btn-ghost {
   @extend .btn, .btn-light, .btn-sm, .btn-icon-spacing;
 }
 
-.cm-admin .btn-transparent {
+.cm-admin .btn-transparent,
+.custom-modal-body .btn-transparent {
   @extend .btn;
   background-color: transparent;
   border-color: transparent;
@@ -47,16 +53,19 @@
   }
 }
 
-.cm-admin .btn-danger {
+.cm-admin .btn-danger,
+.custom-modal-body .btn-danger {
   @extend .btn, .btn-outline-danger, .btn-sm, .btn-icon-spacing;
 }
 
-.cm-admin .btn-link {
+.cm-admin .btn-link,
+.custom-modal-body .btn-link {
   @extend .btn, .btn-link, .btn-sm, .btn-icon-spacing;
   text-decoration: underline;
 }
 
-.cm-admin .btn-loading {
+.cm-admin .btn-loading,
+.custom-modal-body .btn-loading {
   @extend .btn, .btn-primary, .btn-sm, .btn-icon-spacing, .disabled;
   &:disabled {
     background-color: #{shade-color($primary, 10%)} !important;
@@ -65,7 +74,8 @@
   }
 }
 
-.cm-admin .btn-dark {
+.cm-admin .btn-dark,
+.custom-modal-body .btn-dark {
   @extend .btn, .btn-outline-dark, .btn-sm;
 }
 
