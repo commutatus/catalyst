@@ -15,8 +15,6 @@ module CmAdmin
         self
       end
 
-      private
-
       def build_transport
         @lock.synchronize do
           @build_transport ||= begin
