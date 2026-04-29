@@ -159,27 +159,27 @@ export default class extends Controller {
 
         if (!collapseElement) return;
 
-        const updateArrow = (isExpanded) => {
-          const arrowIcon = trigger.querySelector(".sidebar-dropdown-svg");
-          if (arrowIcon) {
-            arrowIcon.classList.toggle("fa-chevron-down", isExpanded);
-            arrowIcon.classList.toggle("fa-chevron-right", !isExpanded);
-          }
-        };
-
         collapseElement.addEventListener("shown.bs.collapse", () => {
           this.saveExpandedMenu(collapseId, true);
-          updateArrow(true);
+          this.updateArrow(trigger, true);
         });
 
         collapseElement.addEventListener("hidden.bs.collapse", () => {
           this.saveExpandedMenu(collapseId, false);
-          updateArrow(false);
+          this.updateArrow(trigger, false);
         });
 
         // Set initial arrow state
-        updateArrow(collapseElement.classList.contains("show"));
+        this.updateArrow(trigger, collapseElement.classList.contains("show"));
       });
+  }
+
+  updateArrow(trigger, isExpanded) {
+    const arrowIcon = trigger.querySelector(".sidebar-dropdown-svg");
+    if (arrowIcon) {
+      arrowIcon.classList.toggle("fa-chevron-down", isExpanded);
+      arrowIcon.classList.toggle("fa-chevron-right", !isExpanded);
+    }
   }
 
   saveExpandedMenu(menuId, isExpanded) {
