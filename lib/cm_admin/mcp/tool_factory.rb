@@ -42,17 +42,21 @@ module CmAdmin
       def show_tool(model, ar_model)
         define_tool(
           name: tool_name(ar_model, 'show'),
-          description: "Show a single #{model.name} record by ID.",
+          description: "Show a single #{model.name} record by ID, including nested fields and tab data.",
           input_schema: {
             'type' => 'object',
-            'properties' => { 'id' => { 'type' => 'integer', 'description' => 'Record ID' } },
+            'properties' => {
+              'id' => { 'type' => 'integer', 'description' => 'Record ID' },
+              'per_tab' => { 'type' => 'integer', 'description' => 'Max records per associated tab (default: 50, max: 200)' }
+            },
             'required' => ['id']
           },
           annotations: { read_only_hint: true, idempotent_hint: true }
         ) do |args, _ctx|
           record = Authorization.policy_scope(ar_model).find(args['id'])
           Authorization.authorize!(ar_model, record, :show)
-          record.as_json
+          per_tab = [[(args['per_tab'] || ShowSerializer::DEFAULT_PER_TAB).to_i, 1].max, 200].min
+          ShowSerializer.serialize(model, record, per_tab: per_tab)
         end
       end
 
