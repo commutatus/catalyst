@@ -18,7 +18,8 @@ that the user could not otherwise see.
 | Tool | Description |
 | --- | --- |
 | `list_models` | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery. |
-| `<model>_list` | Paginated, sortable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`. |
+| `fetch_options` | Fetches options for select filters given a helper method name. |
+| `<model>_list` | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`. |
 | `<model>_show` | Full record by ID, including nested-field associations and tab data. Honors `CmAdmin::<Model>Policy#show?`. |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
@@ -216,6 +217,26 @@ Returns:
 ]}
 ```
 
+### `fetch_options`
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `helper_method` | string | — | Required. The helper method name (e.g., `select_options_for_currency`) |
+| `model_name` | string | — | Optional. Model name (e.g., `User`, `DemoForm`) |
+| `context` | object | — | Optional. Record-like context for parent-dependent helpers |
+
+Returns:
+
+```json
+{
+  "helper_method": "select_options_for_currency",
+  "options": [
+    { "label": "USD", "value": "usd" },
+    { "label": "EUR", "value": "eur" }
+  ]
+}
+```
+
 ### `<model>_list`
 
 | Argument | Type | Default | Description |
@@ -224,9 +245,16 @@ Returns:
 | `per_page` | integer | 20 | Records per page (max 100) |
 | `sort_column` | string | — | Column to sort by (validated against `column_names`) |
 | `sort_direction` | string | `asc` | `asc` or `desc` |
+| `filters` | object | `{}` | Filter parameters based on cm_index filters |
 
 Records are filtered through `CmAdmin::<Model>PolicyIndexScope` — the same
 scope used by the cm-admin index page and exports.
+
+#### Filter schema
+
+The `filters` parameter accepts key-value pairs based on the model's `cm_index` filters.
+For select filters using `helper_method`, the filter schema includes an `enum` field
+with the actual options. Use `fetch_options` to retrieve options for select filters dynamically.
 
 ### `<model>_show`
 
@@ -336,15 +364,5 @@ Source files:
 - `lib/cm_admin/mcp/tool_factory.rb` — per-model tool generation
 - `lib/cm_admin/mcp/show_serializer.rb` — nested_fields + tabs for show
 - `lib/cm_admin/mcp/tools/list_models_tool.rb` — discovery tool
-
----
-
-## Roadmap (out of scope for v1)
-
-- Mutations (`create`, `update`, `delete`)
-- Filter schema generation from `cm_index` filters
-- Rate limiting and audit logging
-- `fetch_options` helper for select-input collections
-- Per-token scopes (read vs read-write)
-
-If you need any of these now, open an issue or ping the cm-admin team.
+- `lib/cm_admin/mcp/tools/fetch_options_tool.rb` — select filter options fetcher
+- `lib/cm_admin/mcp/model_resolver.rb` — filter schema generation and option lookup
