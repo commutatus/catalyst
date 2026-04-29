@@ -31,6 +31,7 @@ module CmAdmin
     include Models::Blocks
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
+    MCP_ALL_ACTIONS = %i[list show].freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
@@ -160,15 +161,8 @@ module CmAdmin
       @current_action = previous_action
     end
 
-    MCP_ALL_ACTIONS = %i[list show].freeze
-
-    # Declares which MCP actions to expose for this model. Implicitly enables
-    # MCP for the model. v1 supports only :list and :show.
-    #
-    #   mcp_actions                    # both list and show
-    #   mcp_actions only: %i[list]     # list only
     def mcp_actions(only: nil, except: nil)
-      @mcp_enabled = true
+      @mcp_disabled = false
       acts = MCP_ALL_ACTIONS.dup
       acts &= Array(only).map(&:to_sym) if only
       acts -= Array(except).map(&:to_sym) if except
@@ -180,7 +174,7 @@ module CmAdmin
     end
 
     def mcp_enabled?
-      @mcp_enabled && CmAdmin.config.mcp_enabled
+      CmAdmin.config.mcp_enabled && !@mcp_disabled
     end
 
     def visible_on_sidebar(visible_option)
