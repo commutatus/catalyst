@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+require 'mcp'
+
+require_relative 'mcp/model_resolver'
+require_relative 'mcp/tools/list_models_tool'
+require_relative 'mcp/tool_factory'
+require_relative 'mcp/server'
+require_relative 'mcp/rack_app'

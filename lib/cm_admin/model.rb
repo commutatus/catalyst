@@ -39,7 +39,7 @@ module CmAdmin
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
-    def initialize(entity, &block)
+    def initialize(entity, &)
       @name = entity.name
       @display_name = entity.name.titleize
       @ar_model = entity
@@ -61,7 +61,7 @@ module CmAdmin
       @global_search_fields ||= %i[id created_at updated_at]
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      instance_eval(&block) if block_given?
+      instance_eval(&) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
@@ -158,6 +158,29 @@ module CmAdmin
         end
       end
       @current_action = previous_action
+    end
+
+    MCP_ALL_ACTIONS = %i[list show].freeze
+
+    # Declares which MCP actions to expose for this model. Implicitly enables
+    # MCP for the model. v1 supports only :list and :show.
+    #
+    #   mcp_actions                    # both list and show
+    #   mcp_actions only: %i[list]     # list only
+    def mcp_actions(only: nil, except: nil)
+      @mcp_enabled = true
+      acts = MCP_ALL_ACTIONS.dup
+      acts &= Array(only).map(&:to_sym) if only
+      acts -= Array(except).map(&:to_sym) if except
+      @mcp_action_list = acts
+    end
+
+    def mcp_action_list
+      @mcp_action_list ||= MCP_ALL_ACTIONS
+    end
+
+    def mcp_enabled?
+      @mcp_enabled && CmAdmin.config.mcp_enabled
     end
 
     def visible_on_sidebar(visible_option)
@@ -328,7 +351,7 @@ module CmAdmin
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
           $available_actions.each do |action|
-            define_method "#{action.name}?".to_sym do
+            define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
               return false if CmCurrent.user_permissions.empty?

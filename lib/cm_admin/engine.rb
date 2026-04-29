@@ -3,6 +3,7 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
+require_relative 'cm_mcp'
 
 module CmAdmin
   class Engine < Rails::Engine
