@@ -3,11 +3,54 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
+require 'rswag/ui'
 require_relative 'cm_mcp'
+
+module Contracts
+end
+
+module Blueprints
+end
 
 module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
+
+    paths.add 'app/contracts', eager_load: true
+    paths.add 'app/blueprints', eager_load: true
+
+    initializer 'cm_admin.api_docs_routes' do |app|
+      app.routes.prepend do
+        get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
+
+        mount Rswag::Ui::Engine => '/api-docs'
+      end
+    end
+
+    initializer 'cm_admin.rswag_ui' do
+      Rswag::Ui.configure do |c|
+        c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+      end
+    end
+
+    initializer 'cm_admin.zeitwerk_cm_api', before: :set_autoload_paths do |app|
+      contracts_path = root.join('app/contracts')
+      blueprints_path = root.join('app/blueprints')
+
+      Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
+      Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
+
+      app.config.eager_load_paths << contracts_path
+      app.config.eager_load_paths << blueprints_path
+    end
+
+    initializer 'cm_admin.dry_validation_macros' do
+      require 'dry/validation'
+
+      Dir[root.join('app/contracts/cm_api/macros/**/*.rb')].each do |macro_file|
+        require macro_file
+      end
+    end
 
     initializer 'RailsAdmin precompile hook', group: :all do |app|
       app.config.assets.precompile += %w[
