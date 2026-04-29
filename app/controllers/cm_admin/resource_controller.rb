@@ -9,6 +9,7 @@ module CmAdmin
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
+    before_action :set_current_request_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -474,7 +475,8 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          format.json { render json: { message: success, data: { id: @ar_object&.id, name: } }, status: :ok }
+          reload_url =  cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object) if params['commit_action'] == 'save_and_continue'
+          format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
@@ -733,6 +735,14 @@ module CmAdmin
     end
 
     private
+
+    def set_current_request_context
+      CmCurrent.user_agent = request.user_agent
+      CmCurrent.ip_address = request.remote_ip
+      CmCurrent.request_id = request.request_id
+      CmCurrent.referrer = request.referer
+      CmCurrent.request_params = request.params
+    end
 
     def set_current_user_permission
       cm_role = Current.user.cm_role

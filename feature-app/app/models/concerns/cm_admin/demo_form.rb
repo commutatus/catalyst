@@ -22,6 +22,7 @@ module CmAdmin
           column :id
           column :name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+          column :email
           column :user_id
         end
 
@@ -46,6 +47,9 @@ module CmAdmin
               field :documents, field_type: :attachment
               field :preference
               field :form_url, field_type: :link, link_text: 'View Form'
+              field :email
+              field :phone
+              field :theme_color
             end
 
             cm_section 'Active Section', display_if: ->(demo_form) { demo_form.is_active? } do
@@ -59,48 +63,138 @@ module CmAdmin
 
         cm_new page_title: 'Add Demo Form', page_description: 'Enter all details to add Demo Form' do
           cm_section 'Details' do
-            form_field :name, input_type: :string
-            form_field :age, input_type: :integer
-            form_field :price, input_type: :decimal
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag
+            form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
+            form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
+            form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
             form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date
-            form_field :last_login_at, input_type: :date_time
-            form_field :description, input_type: :text
-            form_field :is_active, input_type: :switch
+            form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
+            form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
+            form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
+            form_field :is_active, input_type: :switch, default_value: true
             form_field :is_featured, input_type: :check_box
             form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text
-            form_field :image, input_type: :single_file_upload
+            form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
+            form_field :image, input_type: :single_file_upload, image_preview: true
             form_field :documents, input_type: :multi_file_upload
-            form_field :form_url
+            form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
+            form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
+            form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
+            form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
           end
         end
 
         cm_edit page_title: 'Edit Demo Form', page_description: 'Enter all details to edit Demo Form' do
           cm_section 'Details' do
-            form_field :name, input_type: :string
-            form_field :age, input_type: :integer
-            form_field :price, input_type: :decimal
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag
+            form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
+            form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
+            form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
             form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date
-            form_field :last_login_at, input_type: :date_time
+            form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
+            form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
             form_field :is_active, input_type: :switch
             form_field :is_featured, input_type: :check_box
             form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text
-            form_field :image, input_type: :single_file_upload
+            form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
+            form_field :image, input_type: :single_file_upload, image_preview: true
             form_field :documents, input_type: :multi_file_upload
-            form_field :form_url
+            form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
+            form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
+            form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
+            form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
             form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
             form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
           end
+        end
+
+        custom_action name: 'approve', display_name: 'Approve', route_type: 'member', verb: 'patch',
+                       icon_name: 'fa-regular fa-circle-check', path: ':id/approve',
+                       display_type: :modal, display_if: lambda(&:draft?),
+                       modal_configuration: { title: 'Approve Demo Form', description: 'Are you sure you want to approve this demo form?', confirmation_text: 'Approve' } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form.update!(status: :published)
+          demo_form
+        end
+
+        custom_action name: 'activate', display_name: 'Activate', route_type: 'member', verb: 'post',
+                       icon_name: 'fa-regular fa-power-off', path: ':id/activate',
+                       display_type: :button, display_if: lambda { |df| !df.is_active? } do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form.update!(is_active: true)
+          demo_form
+        end
+
+        custom_action name: 'assign_user', display_name: 'Assign User', verb: 'post', route_type: 'member',
+                       icon_name: 'fa-regular fa-user', display_type: :form_modal,
+                       path: ':id/assign_user',
+                       modal_configuration: { title: 'Select User', confirmation_text: 'Assign' } do
+          form do
+            cm_section '' do
+              alert_box body: 'This will assign a new user to the demo form.', type: :info
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user, label: 'User'
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.update!(user_id: params.dig(:demo_form, :user_id))
+            @demo_form
+          end
+        end
+
+        custom_action name: 'quick_view', display_name: 'Quick View', route_type: 'member', verb: 'get',
+                       icon_name: 'fa-regular fa-eye', path: ':id/quick_view',
+                       display_type: :button do
+          demo_form = ::DemoForm.find(params[:id])
+          demo_form
+        end
+
+        custom_action name: 'export_all', display_name: 'Export All', route_type: 'collection', verb: 'get',
+                       icon_name: 'fa-regular fa-download', path: 'export_all',
+                       display_type: :button do
+          ::DemoForm.all
+        end
+
+
+        bulk_action name: 'bulk_approve', display_name: 'Approve',
+                    redirection_url: '/cm_admin/demo_forms', icon_name: 'fa-regular fa-circle-check',
+                    verb: :patch, display_type: :modal,
+                    modal_configuration: { title: 'Approve Demo Forms', description: 'Are you sure you want to approve these demo forms?', confirmation_text: 'Approve' },
+                    execution_mode: :individual do
+          demo_forms = ::DemoForm.where(id: params[:ids])
+          demo_forms.each { |df| df.update!(status: :published) }
+          demo_forms
+        end
+
+        bulk_action name: 'bulk_status_update', display_name: 'Update Status',
+                    icon_name: 'fa-light fa-arrow-progress', display_type: :form_modal,
+                    execution_mode: :bulk,
+                    modal_configuration: { title: 'Select Status', confirmation_text: 'Submit' } do
+          form do
+            cm_section '' do
+              alert_box body: 'You are updating the status for multiple demo forms. The selected status will be applied to all chosen demo forms.', type: :warning
+              form_field :status, input_type: :single_select, is_required: true, helper_method: :select_options_for_demo_form_status
+            end
+          end
+          on_submit do |ids|
+            @demo_forms = ::DemoForm.where(id: ids)
+            @demo_forms.update_all(status: params.dig(:demo_form, :status))
+            @demo_forms
+          end
+        end
+
+        bulk_action name: 'bulk_delete', display_name: 'Delete',
+                    icon_name: 'fa-regular fa-trash', verb: :delete,
+                    display_type: :button, execution_mode: :individual,
+                    modal_configuration: { title: 'Delete Demo Forms', description: 'Are you sure you want to delete these demo forms?', confirmation_text: 'Delete' } do
+          demo_forms = ::DemoForm.where(id: params[:ids])
+          demo_forms.each(&:destroy)
+          demo_forms
         end
       end
     end

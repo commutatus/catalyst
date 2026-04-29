@@ -23,6 +23,7 @@ class User < ApplicationRecord
   # Example scopes for table widget
   scope :recent, -> { where('created_at >= ?', 30.days.ago) }
   scope :with_role, -> { joins(:cm_role) }
+  scope :admin_role, -> { joins(:cm_role).where(cm_roles: { name: 'Admin' }) }
 
   def full_name
     "#{first_name} #{last_name}"
@@ -61,5 +62,9 @@ class User < ApplicationRecord
   def self.summary_data(scope = nil)
     scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_month]
+  end
+
+  def cm_display_name
+    full_name
   end
 end

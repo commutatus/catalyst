@@ -30,8 +30,10 @@
               - field = column.is_a?(Hash) ? column[:field] : column.field_name 
               - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
               - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : false
-              td data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
-                = show_field_value(record, column)
+              td
+                span.cell-content-wrapper data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
+                  = show_field_value(record, column)
+                  = copy_to_clipboard_button if column.is_a?(CmAdmin::Models::Field) && display_copy_button?(column, record)
       - else
         tr
           td colspan="#{table.columns&.size || 1}" class="text-center" No records found

@@ -6,7 +6,7 @@ module CmAdmin
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
                     :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
                     :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields, 
-                    :grid_column_count, :default_view_type
+                    :grid_column_count, :default_view_type, :enable_floating_label
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -31,6 +31,7 @@ module CmAdmin
         self.allowed_grid_fields = []
         self.grid_column_count = 6
         self.default_view_type = :table
+        self.enable_floating_label = true
       end
 
       private

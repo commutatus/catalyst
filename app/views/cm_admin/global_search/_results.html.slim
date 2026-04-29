@@ -1,0 +1,22 @@
+- if results.blank?
+  p.global-search__status No results found
+- results.each do |group|
+  - group[:records].each do |record|
+    .global-search__result-container role="button" data-action="click->global-search#navigateResult" data-url=record[:url]
+      .global-search__result-row
+        a.global-search__result-title href=record[:url] = record[:title]
+        span.global-search__result-badge
+          i.global-search__result-badge-icon class=record[:icon]
+          = group[:model_name].singularize
+      small.global-search__result-meta
+        - record[:subtitle_fields]&.each do |field|
+          span.global-search__result-field
+            span.global-search__result-field-name = "#{field[:field_name]}: "
+            span == field[:field_value]
+- if model_suggestions.present?
+  .global-search__suggestion-section
+    - model_suggestions.each do |suggestion|
+      a.global-search__result-container.global-search__suggestion href=suggestion[:url]
+        .global-search__result-row
+          i.global-search__result-badge-icon class=suggestion[:icon]
+          span.global-search__result-title = suggestion[:model_name]

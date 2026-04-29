@@ -76,6 +76,7 @@ export default class extends Controller {
             }
           }
         });
+        this.tomSelectInstance = this.element.tomselect;
       } catch (error) {
         this.showErrorMessage("Failed to initialize select dropdown");
         this.clearSelectValue();
