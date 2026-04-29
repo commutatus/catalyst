@@ -45,9 +45,11 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   var $form = $modal.find('[data-behaviour="export-form-submit"]');
   $form.find('input[name="sort_column"], input[name="sort_direction"], input[name="sort_datatype"]').remove();
   if (sortColumn) {
-    $form.append($('<input>', { type: 'hidden', name: 'sort_column', value: sortColumn }));
-    $form.append($('<input>', { type: 'hidden', name: 'sort_direction', value: sortDirection }));
-    $form.append($('<input>', { type: 'hidden', name: 'sort_datatype', value: sortDatatype }));
+    $form.append(
+      $('<input>', { type: 'hidden', name: 'sort_column', value: sortColumn }),
+      $('<input>', { type: 'hidden', name: 'sort_direction', value: sortDirection }),
+      $('<input>', { type: 'hidden', name: 'sort_datatype', value: sortDatatype })
+    );
   }
 
   $form.submit();
