@@ -69,7 +69,7 @@ module CmAdmin
 
       def serialize_tab(model, tab, ar_object, per_tab)
         action = tab.action_name.to_s.empty? ? nil : ::CmAdmin::Models::Action.find_by(model, name: tab.action_name.to_s)
-        payload = { name: tab.nav_item_name.to_s, action: tab.action_name.to_s }
+        payload = { name: tab.nav_item_name.to_s, action: tab.action_name.to_s, type: action&.layout_type }
 
         association_name = action&.child_records || tab.action_name.presence
         return payload unless association_name && ar_object.respond_to?(association_name)

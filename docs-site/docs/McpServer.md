@@ -246,17 +246,19 @@ Returns the record's `as_json`, plus:
     ]
   },
   "tabs": [
-    { "name": "Profile", "action": "" },
-    { "name": "Tokens",  "action": "tokens", "records": [ ... ] }
+    { "name": "Profile", "action": "", "type": null },
+    { "name": "Tokens", "action": "tokens", "type": "associated_index", "records": [ ... ] }
   ]
 }
 ```
 
 - `nested_fields` — every `nested_form_field` declared inside a `cm_section`
   under `cm_show`, with the fields you declared in the DSL.
-- `tabs` — every `tab` declared in `cm_show`. Tabs that map to an
-  association (via `associated_model:` or a matching action name) include
-  `records` policy-scoped through that association's policy.
+- `tabs` — every `tab` declared in `cm_show`. Each tab includes:
+  - `name` — the tab's nav label
+  - `action` — the action name (empty string for the default tab)
+  - `type` — the layout type (`associated_index`, `associated_show`, or `null`)
+  - `records` — present only when the tab maps to an association; policy-scoped
 
 ---
 
