@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (6.1.47)
+    cm-admin (6.1.56)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -387,7 +387,6 @@ PLATFORMS
 
 DEPENDENCIES
   cm-admin!
-  cocoon
   pagy (~> 4.11.0)
   pundit
   rake (~> 12.0)
