@@ -1,14 +1,5 @@
 module CmAdmin
   module Mcp
-    # Builds the JSON payload returned by <model>_show MCP tools, enriched
-    # with two pieces of context that mirror the cm-admin show page:
-    #   * nested_fields  — associations declared via `nested_form_field`
-    #     inside any cm_section under `cm_show`. Each is returned as an
-    #     array of records limited to the fields declared in the DSL.
-    #   * tabs           — non-default tabs declared via `tab name, action_name`.
-    #     Tabs that target an association (`associated_model`/`child_records`)
-    #     return the associated records (policy-scoped). Static tabs return
-    #     just their metadata.
     module ShowSerializer
       module_function
 
@@ -20,8 +11,6 @@ module CmAdmin
           tabs: tabs_for(model, ar_object, per_tab: per_tab)
         )
       end
-
-      # ---- nested fields --------------------------------------------------
 
       def nested_fields_for(model, ar_object)
         result = {}
@@ -57,7 +46,6 @@ module CmAdmin
         records.map { |r| record_subset(r, attrs) }
       end
 
-      # ---- tabs -----------------------------------------------------------
 
       def tabs_for(model, ar_object, per_tab:)
         Array(model.available_tabs).filter_map do |tab|
@@ -91,8 +79,6 @@ module CmAdmin
       rescue StandardError
         relation.limit(per_tab)
       end
-
-      # ---- helpers --------------------------------------------------------
 
       def section_visible?(section, ar_object)
         section.display_if.respond_to?(:call) ? section.display_if.call(ar_object) : true

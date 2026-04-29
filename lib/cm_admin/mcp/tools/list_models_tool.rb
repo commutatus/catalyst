@@ -1,8 +1,6 @@
 module CmAdmin
   module Mcp
     module Tools
-      # Tool returning the list of MCP-enabled CmAdmin models with their
-      # exposed actions. Useful for discovery by MCP clients.
       module ListModelsTool
         module_function
 
