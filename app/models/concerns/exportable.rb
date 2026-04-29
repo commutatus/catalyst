@@ -41,6 +41,10 @@ module Exportable
                     else
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
+    if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
+      filtered_data = sort_export_records(model, filtered_data, params[:sort_column], params[:sort_direction],
+                                          params[:sort_datatype])
+    end
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
@@ -100,6 +104,63 @@ module Exportable
 
   private
 
+  def sort_export_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+    sort_direction = sort_direction.to_s.downcase
+    sort_direction = 'asc' unless %w[asc desc].include?(sort_direction)
+
+    sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
+    return records unless sort_config
+
+    if sort_config[:sort_with].present?
+      return records.send(sort_config[:sort_with], sort_direction)
+    end
+
+    sort_datatype = sort_datatype.to_s.upcase
+    sort_datatype = 'STRING' unless %w[STRING INTEGER NUMERIC DATE TIMESTAMP].include?(sort_datatype)
+
+    jsonb_column = find_export_jsonb_column(cm_model, sort_column)
+    if jsonb_column.present?
+      return records.order(
+        Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
+      )
+    end
+
+    reflection = find_export_sortable_association(cm_model, sort_column)
+    if reflection.present?
+      assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
+      records = records.joins(reflection.name)
+      assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
+      assoc_jsonb = find_export_jsonb_column(assoc_cm_model, assoc_column)
+      if assoc_jsonb.present?
+        return records.order(
+          Arel.sql("CAST(#{reflection.table_name}.#{assoc_jsonb}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
+        )
+      end
+
+      if reflection.macro == :has_many
+        records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{assoc_column}")
+      end
+
+      return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+    end
+
+    records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+  end
+
+  def find_export_jsonb_column(cm_model, column_name)
+    return unless cm_model.ar_model.column_for_attribute(column_name).present?
+
+    cm_model.ar_model.columns.find do |col|
+      col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(column_name.to_sym)
+    end&.name
+  end
+
+  def find_export_sortable_association(cm_model, sort_column)
+    cm_model.ar_model.reflect_on_all_associations.find do |assoc|
+      assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
+    end
+  end
+
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
       policy_scoped = "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
@@ -132,7 +193,12 @@ module Exportable
 
     deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
     records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
-    iterator = records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) ? :find_each : :each
+    has_custom_order = records_to_process.respond_to?(:order_values) && records_to_process.order_values.present?
+    iterator = if records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) && !has_custom_order
+                 :find_each
+               else
+                 :each
+               end
 
     records_to_process.send(iterator).map do |record|
       columns.each_with_object({}) do |column, hash|

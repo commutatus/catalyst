@@ -21,23 +21,36 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   const currentFilters = getCurrentFilters();
   const $modal = $(this).closest('[data-behaviour="export-modal"]');
-  $modal
-    .find('[data-behaviour="export-filters-input"]')
-    .val(JSON.stringify(currentFilters));
-  $modal
-    .find('[data-behaviour="export-url-input"]')
-    .val(window.location.pathname + window.location.search);
+  $modal.find('[data-behaviour="export-filters-input"]').val(JSON.stringify(currentFilters));
+  $modal.find('[data-behaviour="export-url-input"]').val(window.location.pathname + window.location.search);
 
   const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
     .map(function () {
       return $(this).data("ar-object-id");
     })
     .get();
-  $modal
-    .find('[data-behaviour="export-selected-ids-input"]')
-    .val(selectedIds.join(","));
+  $modal.find('[data-behaviour="export-selected-ids-input"]').val(selectedIds.join(","));
 
-  $modal.find('[data-behaviour="export-form-submit"]').submit();
+  let sortColumn = $('[data-behaviour="sort-column"]').val() || '';
+  let sortDirection = $('[data-behaviour="sort-direction"]:checked').val() || '';
+  let sortDatatype = $('[data-behaviour="sort-column"] option:selected').data("sortDatatype") || '';
+
+  if (!sortColumn) {
+    const urlParams = new URLSearchParams(window.location.search);
+    sortColumn = urlParams.get('sort_column') || '';
+    sortDirection = urlParams.get('sort_direction') || '';
+    sortDatatype = urlParams.get('sort_datatype') || '';
+  }
+
+  var $form = $modal.find('[data-behaviour="export-form-submit"]');
+  $form.find('input[name="sort_column"], input[name="sort_direction"], input[name="sort_datatype"]').remove();
+  if (sortColumn) {
+    $form.append($('<input>', { type: 'hidden', name: 'sort_column', value: sortColumn }));
+    $form.append($('<input>', { type: 'hidden', name: 'sort_direction', value: sortDirection }));
+    $form.append($('<input>', { type: 'hidden', name: 'sort_datatype', value: sortDatatype }));
+  }
+
+  $form.submit();
 });
 function getCurrentFilters() {
   const filters = {};
