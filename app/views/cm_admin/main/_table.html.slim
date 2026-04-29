@@ -1,5 +1,7 @@
 = turbo_frame_tag 'index_records'
   - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+  - has_export = has_valid_policy(@ar_object, :export)
+  - show_checkboxes = bulk_actions.present? || has_export
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
     - if bulk_actions.present?
@@ -9,7 +11,7 @@
     table.index-table data-bulk-actions=(bulk_actions.present? && "present")
       thead
         tr
-          - if bulk_actions.present?
+          - if show_checkboxes
             th.check-box-space
               input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
           - @selected_columns.each do |column|
@@ -19,7 +21,7 @@
       tbody
         - @ar_object.data.each do |ar_object|
           tr.body-row id="row-#{ar_object.id}"
-            - if bulk_actions.present?
+            - if show_checkboxes
               td.check-box-space
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
             - @selected_columns.each_with_index do |column, index|
