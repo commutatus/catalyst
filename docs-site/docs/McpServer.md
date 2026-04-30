@@ -148,7 +148,7 @@ The exact JSON shape varies by client; the universal fields are `serverUrl`
 {
   "mcpServers": {
     "feature_test_app": {
-      "serverUrl": "https://my-cool-app.example.com/cm_admin/mcp",
+      "serverUrl": "https://feature-test-app.commutatus.com/cm_admin/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_PAT_HERE"
       }
