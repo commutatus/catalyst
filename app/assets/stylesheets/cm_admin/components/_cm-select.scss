@@ -1,0 +1,275 @@
+@import "../helpers/index.scss";
+
+.cm-select-wrapper {
+  position: relative;
+  width: 100%;
+
+  // ── Trigger ────────────────────────────────────────────────────────────────
+  .cm-select-trigger {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    background-color: $white;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-4;
+    cursor: pointer;
+    user-select: none;
+    gap: 6px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+      outline: none;
+      border-color: $brand-color;
+      box-shadow: 0 0 0 3px rgba($brand-color, 0.15);
+    }
+
+    .cm-select-display {
+      flex: 1;
+      @include font($size: $t4-text, $color: $primary-text-clr);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &.cm-select-placeholder {
+        color: $ink-lightest-clr;
+      }
+    }
+
+    .cm-select-clear {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      background: none;
+      border: none;
+      border-radius: $circle;
+      color: $ink-lightest-clr;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+
+      &:hover {
+        background-color: $grey-lighter-clr;
+        color: $error-clr;
+      }
+    }
+
+    .cm-select-chevron {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      color: $ink-lightest-clr;
+      transition: transform 0.2s ease;
+    }
+  }
+
+  &.open .cm-select-trigger {
+    border-color: $brand-color;
+    box-shadow: 0 0 0 3px rgba($brand-color, 0.15);
+
+    .cm-select-chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  // ── is-invalid state ───────────────────────────────────────────────────────
+  &.is-invalid .cm-select-trigger {
+    border-color: var(--bs-form-invalid-border-color);
+  }
+}
+
+// ── Dropdown (body-mounted, position:fixed set by JS) ─────────────────────────
+.cm-select-dropdown {
+  z-index: 1060;
+  min-width: 200px;
+  background-color: $white;
+  border: 1px solid $dropdown-border-clr;
+  border-radius: $radius-4;
+  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
+
+  &.hidden {
+    display: none;
+  }
+
+  // ── Search ───────────────────────────────────────────────────────────────
+  .cm-select-search {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 1px solid $dropdown-border-clr;
+    border-radius: $radius-4 $radius-4 0 0;
+    @include font($size: $t4-text, $color: $primary-text-clr);
+    background-color: $white;
+    outline: none;
+
+    &::placeholder {
+      color: $ink-lightest-clr;
+    }
+
+    &:focus {
+      background-color: $grey-lightest-clr;
+    }
+  }
+
+  // ── Chips (multi-select) ──────────────────────────────────────────────────
+  .cm-select-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px;
+    border-bottom: 1px solid $dropdown-border-clr;
+    max-height: 100px;
+    overflow-y: auto;
+
+    &.hidden {
+      display: none;
+    }
+
+    .cm-select-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background-color: $grey-lighter-clr;
+      border-radius: $radius-4;
+
+      span:first-child {
+        @include font($size: $t6-text, $color: $primary-text-clr);
+        line-height: 20px;
+      }
+
+      .cm-select-chip-remove {
+        @include font($size: $t6-text, $color: $ink-lightest-clr);
+        cursor: pointer;
+        line-height: 1;
+
+        &:hover {
+          color: $error-clr;
+        }
+      }
+    }
+  }
+
+  // ── List ─────────────────────────────────────────────────────────────────
+  .cm-select-list {
+    max-height: 240px;
+    overflow-y: auto;
+
+    .cm-select-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      @include font($size: $t4-text, $color: $primary-text-clr);
+      cursor: pointer;
+
+      label {
+        margin: 0;
+        cursor: pointer;
+        pointer-events: none;
+      }
+
+      &:hover {
+        background-color: $grey-lighter-clr;
+      }
+
+      &.selected {
+        color: $brand-color;
+        font-weight: 500;
+      }
+
+      &:last-child {
+        border-radius: 0 0 $radius-4 $radius-4;
+      }
+
+      // ── Item content layouts ──────────────────────────────────────────────
+
+      .cm-select-item-content {
+        flex: 1;
+        min-width: 0;
+
+        &--rich {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+        }
+      }
+
+      // Avatar
+      .cm-select-item-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: $circle;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      // Icon (FontAwesome or similar)
+      .cm-select-item-icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        @include font($size: $t3-text, $color: $ink-lighter-clr);
+      }
+
+      // Text block (label + subtitle stacked)
+      .cm-select-item-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .cm-select-item-label {
+        @include font($size: $t4-text, $color: $primary-text-clr);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cm-select-item-subtitle {
+        @include font($size: $t6-text, $color: $ink-lightest-clr);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      // Badge
+      .cm-select-item-badge {
+        flex-shrink: 0;
+        padding: 1px 6px;
+        border-radius: $radius-4;
+        @include font($size: $t6-text);
+        font-weight: 500;
+
+        &--grey  { background: $grey-lighter-clr;   color: $ink-lighter-clr; }
+        &--green { background: $green-lightest-clr;  color: $green-regular-clr; }
+        &--red   { background: $red-lightest-clr;    color: $red-regular-clr; }
+        &--blue  { background: $blue-lightest-clr;   color: $blue-regular-clr; }
+        &--yellow{ background: $yellow-lightest-clr; color: $yellow-regular-clr; }
+      }
+    }
+  }
+
+  // ── Footer (multi-select) ─────────────────────────────────────────────────
+  .cm-select-footer {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid $dropdown-border-clr;
+    background-color: $grey-lightest-clr;
+    border-radius: 0 0 $radius-4 $radius-4;
+  }
+}
