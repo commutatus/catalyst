@@ -29,6 +29,9 @@
 .lexxy-editor__content ul {
   list-style-type: disc;
 }
+.lexxy-editor__content ul ul {
+  list-style-type: circle;
+}
 .lexxy-editor__content ol {
   list-style-type: decimal;
 }
@@ -73,6 +76,12 @@
 
     & > li.lexxy-nested-listitem::before {
       content: none;
+    }
+
+    ul {
+      & > li:not(.lexxy-nested-listitem)::before {
+        content: "◦ ";
+      }
     }
   }
 }
