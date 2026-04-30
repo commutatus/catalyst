@@ -18,6 +18,8 @@ CmAdmin::Engine.routes.draw do
     post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
   end
 
+  mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled
+
   # Custom routes for specific controllers
   scope 'requests' do
     get 'options', to: 'requests#options', as: 'requests_options'

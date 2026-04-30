@@ -18,7 +18,7 @@ module Auth
         payload = { user_id: id, iat: Time.now.to_i, exp: }
         secret_token = Rails.application.credentials.dig(:auth, :"#{type}_token_secret")
         token = JWT.encode(payload, secret_token)
-        api_tokens.create!(token:)
+        api_tokens.create!(token:, token_type: type, expires_at: Time.zone.at(exp))
         token
       end
 

@@ -4,6 +4,7 @@ require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
 require 'rswag/ui'
+require_relative 'cm_mcp'
 
 module Contracts
 end
