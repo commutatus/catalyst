@@ -18,6 +18,8 @@ CmAdmin::Engine.routes.draw do
     get '/global_search', action: 'search', as: 'global_search'
   end
 
+  mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled
+
   # Custom routes for specific controllers
   scope 'requests' do
     get 'options', to: 'requests#options', as: 'requests_options'

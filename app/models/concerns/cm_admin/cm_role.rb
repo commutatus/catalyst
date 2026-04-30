@@ -3,6 +3,7 @@ module CmAdmin::CmRole
   included do
     cm_admin do
       actions only: []
+      mcp_actions
       set_icon 'fa fa-database'
       cm_index do
         page_title 'Roles & Permissions'
