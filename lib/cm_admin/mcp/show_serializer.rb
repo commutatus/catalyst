@@ -11,6 +11,17 @@ module CmAdmin
           base_data['friendly_id'] =
             ar_object.try(:friendly_id) || ar_object.try(:formatted_id)
         end
+
+        if ar_object.class.respond_to?(:rich_text_association_names)
+          ar_object.class.rich_text_association_names.each do |association_name|
+            field_name = association_name.to_s.sub(/^rich_text_/, '')
+            if ar_object.respond_to?(field_name)
+              rich_text = ar_object.send(field_name)
+              base_data[field_name] = rich_text&.body&.to_s
+            end
+          end
+        end
+
         base_data.merge(
           nested_fields: nested_fields_for(model, ar_object),
           tabs: tabs_for(model, ar_object, per_tab: per_tab)
