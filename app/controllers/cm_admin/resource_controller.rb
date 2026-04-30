@@ -154,7 +154,8 @@ module CmAdmin
         if @ar_object.destroy
           format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
         else
-          format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
+          error_message = @ar_object.errors.full_messages.any? ? @ar_object.errors.full_messages.join(', ') : "#{@model.formatted_name} could not be deleted"
+          format.html { redirect_to redirect_url, alert: error_message }
         end
       end
     end
