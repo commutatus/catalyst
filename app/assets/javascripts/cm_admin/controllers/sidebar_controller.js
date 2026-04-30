@@ -16,11 +16,16 @@ export default class extends Controller {
     document.addEventListener("click", this.handleDocumentClick);
     this.attachCollapseListeners();
     this.saveCurrentExpandedState();
+    this.initMenuScroll();
   }
 
   disconnect() {
     document.removeEventListener("click", this.handleDocumentClick);
     this.disposeCollapsedPopovers();
+    clearTimeout(this._scrollRestoreTimer);
+    if (this._menuScrollHandler) {
+      this._menuWrapper?.removeEventListener('scroll', this._menuScrollHandler);
+    }
   }
 
   get sidebar() {
@@ -194,6 +199,21 @@ export default class extends Controller {
       expandedMenus.add('#' + collapseElement.id);
     });
     localStorage.setItem(this.expansionKeyValue, JSON.stringify(Array.from(expandedMenus)));
+  }
+
+  initMenuScroll() {
+    this._menuWrapper = this.element.querySelector('.cm-sidebar__menu-wrapper');
+    if (!this._menuWrapper) return;
+
+    const saved = sessionStorage.getItem('cm_sidebar_scroll');
+    if (saved) {
+      const pos = parseInt(saved, 10);
+      this._menuWrapper.scrollTop = pos;
+      this._scrollRestoreTimer = setTimeout(() => { this._menuWrapper.scrollTop = pos; }, 300);
+    }
+
+    this._menuScrollHandler = () => sessionStorage.setItem('cm_sidebar_scroll', this._menuWrapper.scrollTop);
+    this._menuWrapper.addEventListener('scroll', this._menuScrollHandler, { passive: true });
   }
 
   restoreExpandedMenus() {
