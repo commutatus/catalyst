@@ -76,7 +76,7 @@ module Exportable
                  end
                end
 
-    id_columns = build_id_columns(ar_model, columns)
+    id_columns = build_id_columns(ar_model, columns, available_columns)
     export_columns = id_columns + Array(selected)
     export_columns.unshift(url_column) if url_column.present?
     export_columns
@@ -104,17 +104,26 @@ module Exportable
 
   private
 
-  def build_id_columns(ar_model, columns)
+  def build_id_columns(ar_model, columns, available_columns)
     return [] if columns.blank?
 
     has_formatted_id = ar_model.column_names.include?('formatted_id')
     result = []
 
+    formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
+    id_column = available_columns.find { |col| col.field_name == :id }
     if has_formatted_id
-      result << CmAdmin::Models::Column.new(:formatted_id, header: 'ID', exportable: true, field_type: :string) if columns.include?('formatted_id')
-      result << CmAdmin::Models::Column.new(:id, header: 'System ID', exportable: true, field_type: :integer) if columns.include?('id')
+      if columns.include?('formatted_id')
+        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || 'ID', exportable: true,
+                                                             field_type: :string)
+      end
+      if columns.include?('id')
+        result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                   field_type: :integer)
+      end
     elsif columns.include?('id')
-      result << CmAdmin::Models::Column.new(:id, header: 'ID', exportable: true, field_type: :integer)
+      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                 field_type: id_column&.field_type || :integer)
     end
 
     result
