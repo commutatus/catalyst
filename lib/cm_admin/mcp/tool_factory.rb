@@ -87,10 +87,16 @@ module CmAdmin
       end
 
       def build_list_properties(model)
+        ar_model = model.name.constantize
+        sort_columns = model.sort_columns.map { |sc| sc[:column] }
         properties = {
           'page' => { 'type' => 'integer', 'description' => 'Page number (default: 1)' },
           'per_page' => { 'type' => 'integer', 'description' => 'Records per page (default: 20, max: 100)' },
-          'sort_column' => { 'type' => 'string', 'description' => 'Column to sort by' },
+          'sort_column' => {
+            'type' => 'string',
+            'description' => 'Column to sort by',
+            'enum' => sort_columns
+          },
           'sort_direction' => { 'type' => 'string', 'enum' => %w[asc desc], 'description' => 'Sort direction' }
         }
         filter_schema = ModelResolver.filter_schema(model)

@@ -38,7 +38,7 @@ module CmAdmin
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields
+                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields, :mcp_enabled
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
@@ -62,6 +62,7 @@ module CmAdmin
       @sort_columns ||= []
       @comments_tab ||= {}
       @global_search_fields ||= %i[id created_at updated_at]
+      @mcp_enabled = false
       default_sort_columns
       @default_sort_direction ||= 'desc'
       instance_eval(&) if block_given?
@@ -164,7 +165,7 @@ module CmAdmin
     end
 
     def mcp_actions(only: nil, except: nil)
-      @mcp_disabled = false
+      @mcp_enabled = true
       acts = MCP_ALL_ACTIONS.dup
       acts &= Array(only).map(&:to_sym) if only
       acts -= Array(except).map(&:to_sym) if except
@@ -176,7 +177,7 @@ module CmAdmin
     end
 
     def mcp_enabled?
-      CmAdmin.config.mcp_enabled && !@mcp_disabled
+      CmAdmin.config.mcp_enabled && @mcp_enabled
     end
 
     def visible_on_sidebar(visible_option)

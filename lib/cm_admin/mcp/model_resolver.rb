@@ -30,7 +30,12 @@ module CmAdmin
 
           filter_type = filter_def.filter_type.to_s
           value = Array(value) if SELECT_INPUT_TYPES.map(&:to_s).include?(filter_type)
-          (acc[filter_type] ||= {})[column_name] = value
+
+          if filter_type == 'search'
+            acc[filter_type] = value
+          else
+            (acc[filter_type] ||= {})[column_name] = value
+          end
         end
       end
 
@@ -67,7 +72,8 @@ module CmAdmin
         return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
         if filter.helper_method
-          schema['enum'] = lookup_options(filter.helper_method, model_name).map { |opt| opt.is_a?(Array) ? opt.last : opt }
+          schema['x-helper-method'] = filter.helper_method.to_s
+          schema['x-model-name'] = model_name
         elsif filter.collection.present?
           schema['x-collection'] = filter.collection.to_s
         end
