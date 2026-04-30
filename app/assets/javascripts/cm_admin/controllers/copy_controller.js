@@ -21,8 +21,9 @@ export default class extends Controller {
   copyableText() {
     const wrapper = this.element.closest(".cell-content-wrapper");
     if (!wrapper) return "";
-
-    if (wrapper.dataset.fieldType === "link") {
+    
+    const fieldType = wrapper.dataset.fieldType;
+    if (fieldType === "link" || fieldType === "custom") {
       const anchor = wrapper.querySelector("a");
       if (anchor) return anchor.href;
     }
