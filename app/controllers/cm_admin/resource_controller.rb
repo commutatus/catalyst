@@ -709,6 +709,8 @@ module CmAdmin
     def fetch_ar_object(model_object, id)
       return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 
+      return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?('formatted_id')
+      
       model_object.find(id)
     end
 

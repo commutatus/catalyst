@@ -99,6 +99,7 @@ module CmAdmin
     def checkbox_row(klass, action_name, columns = nil)
       tag.div class: 'row' do
         if columns.present?
+          concat id_export_checkboxes(columns)
           columns.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
@@ -107,9 +108,20 @@ module CmAdmin
         else
           concat create_custom_checkbox('_record_url', 'URL')
           klass.available_fields[action_name].select(&:exportable).each do |column|
+            next if %i[id formatted_id].include?(column.field_name.to_sym)
+
             concat create_checkbox(column)
           end
         end
+      end
+    end
+
+    def id_export_checkboxes(columns)
+      has_formatted_id = columns.map(&:field_name)&.include?(:formatted_id)
+      if has_formatted_id || columns.map(&:field_name).exclude?(:id)
+        safe_join([
+          create_custom_checkbox('id', 'System ID')
+        ])
       end
     end
 
