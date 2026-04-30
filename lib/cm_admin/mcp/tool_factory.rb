@@ -32,18 +32,23 @@ module CmAdmin
       def show_tool(model, ar_model)
         define_tool(
           name: tool_name(ar_model, 'show'),
-          description: "Show a single #{model.name} record by ID, including nested fields and tab data.",
+          description: "Show a single #{model.name} record by ID or friendly ID, including nested fields and tab data.",
           input_schema: {
             'type' => 'object',
             'properties' => {
-              'id' => { 'type' => 'integer', 'description' => 'Record ID' },
+              'id' => { 'type' => 'string', 'description' => 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' },
               'per_tab' => { 'type' => 'integer', 'description' => 'Max records per associated tab (default: 50, max: 200)' }
             },
             'required' => ['id']
           },
           annotations: { read_only_hint: true, idempotent_hint: true }
         ) do |args, _ctx|
-          record = Authorization.policy_scope(ar_model).find(args['id'])
+          policy_scope = Authorization.policy_scope(ar_model)
+          record = if ar_model.respond_to?(:friendly)
+                     policy_scope.friendly.find(args['id'])
+                   else
+                     policy_scope.find(args['id'])
+                   end
           Authorization.authorize!(ar_model, record, :show)
           per_tab = [(args['per_tab'] || ShowSerializer::DEFAULT_PER_TAB).to_i, 1].max.clamp(1, 200)
           ShowSerializer.serialize(model, record, per_tab: per_tab)
@@ -87,7 +92,6 @@ module CmAdmin
       end
 
       def build_list_properties(model)
-        ar_model = model.name.constantize
         sort_columns = model.sort_columns.map { |sc| sc[:column] }
         properties = {
           'page' => { 'type' => 'integer', 'description' => 'Page number (default: 1)' },
