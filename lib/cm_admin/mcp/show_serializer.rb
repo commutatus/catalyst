@@ -6,7 +6,12 @@ module CmAdmin
       DEFAULT_PER_TAB = 50
 
       def serialize(model, ar_object, per_tab: DEFAULT_PER_TAB)
-        ar_object.as_json.merge(
+        base_data = ar_object.as_json
+        if ar_object.respond_to?(:friendly_id) || ar_object.respond_to?(:formatted_id)
+          base_data['friendly_id'] =
+            ar_object.try(:friendly_id) || ar_object.try(:formatted_id)
+        end
+        base_data.merge(
           nested_fields: nested_fields_for(model, ar_object),
           tabs: tabs_for(model, ar_object, per_tab: per_tab)
         )
@@ -45,7 +50,6 @@ module CmAdmin
         attrs = nested_field.fields.map { |f| f.field_name.to_s }
         records.map { |r| record_subset(r, attrs) }
       end
-
 
       def tabs_for(model, ar_object, per_tab:)
         Array(model.available_tabs).filter_map do |tab|

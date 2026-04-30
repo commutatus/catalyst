@@ -147,8 +147,8 @@ The exact JSON shape varies by client; the universal fields are `serverUrl`
 ```json
 {
   "mcpServers": {
-    "my_cool_app": {
-      "serverUrl": "https://my-cool-app.example.com/cm_admin/mcp",
+    "feature_test_app": {
+      "serverUrl": "https://feature-test-app.commutatus.com/cm_admin/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_PAT_HERE"
       }
@@ -157,7 +157,7 @@ The exact JSON shape varies by client; the universal fields are `serverUrl`
 }
 ```
 
-> The key (`my_cool_app` above) should match `config.x.project_settings.slug`
+> The key (`feature_test_app` above) should match `config.x.project_settings.slug`
 > so the connection is obvious in the client UI.
 
 ### Generating a PAT
@@ -285,7 +285,7 @@ always fresh.
 
 | Argument | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | integer | — | Required. Record ID. |
+| `id` | string | — | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
 | `per_tab` | integer | 50 | Max records returned per tab association (max 200) |
 
 Returns the record's `as_json`, plus:
@@ -293,6 +293,7 @@ Returns the record's `as_json`, plus:
 ```json
 {
   "...": "...record fields...",
+  "friendly_id": "CMAD-123",
   "nested_fields": {
     "<association_name>": [
       { "id": 1, "<field>": "..." }
@@ -305,6 +306,7 @@ Returns the record's `as_json`, plus:
 }
 ```
 
+- `friendly_id` — the friendly ID or formatted ID (only present if the model supports friendly_id)
 - `nested_fields` — every `nested_form_field` declared inside a `cm_section`
   under `cm_show`, with the fields you declared in the DSL.
 - `tabs` — every `tab` declared in `cm_show`. Each tab includes:
