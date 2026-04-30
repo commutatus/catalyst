@@ -44,7 +44,7 @@ When `mcp_enabled` is `true`:
 
 - A Rack endpoint is mounted at `<cm_admin_engine_mount_path>/mcp` (e.g.
   `/cm_admin/mcp` if you mount cm-admin at `/cm_admin`).
-- Every cm-admin model is automatically MCP-enabled with `list` + `show`.
+- Models with `mcp_actions` explicitly called in their cm_admin block are MCP-enabled with `list` + `show`.
 
 When `mcp_enabled` is `false` (default), the route is not drawn and no MCP
 endpoint is exposed.
@@ -243,18 +243,43 @@ Returns:
 | --- | --- | --- | --- |
 | `page` | integer | 1 | 1-indexed page number |
 | `per_page` | integer | 20 | Records per page (max 100) |
-| `sort_column` | string | — | Column to sort by (validated against `column_names`) |
+| `sort_column` | string | — | Column to sort by (enum of model's `sortable_columns`) |
 | `sort_direction` | string | `asc` | `asc` or `desc` |
 | `filters` | object | `{}` | Filter parameters based on cm_index filters |
 
 Records are filtered through `CmAdmin::<Model>PolicyIndexScope` — the same
 scope used by the cm-admin index page and exports.
 
+#### Response structure
+
+```json
+{
+  "data": [...],
+  "pagination": {
+    "current_page": 1,
+    "per_page": 20,
+    "total_count": 100,
+    "total_pages": 5,
+    "has_more": true
+  }
+}
+```
+
+- `data` — Array of records for the current page
+- `pagination` — Metadata for pagination:
+  - `current_page` — Current page number
+  - `per_page` — Records per page
+  - `total_count` — Total number of records matching the query
+  - `total_pages` — Total number of pages
+  - `has_more` — Whether there are more pages available
+
 #### Filter schema
 
 The `filters` parameter accepts key-value pairs based on the model's `cm_index` filters.
-For select filters using `helper_method`, the filter schema includes an `enum` field
-with the actual options. Use `fetch_options` to retrieve options for select filters dynamically.
+For select filters using `helper_method`, the filter schema includes `x-helper-method` and
+`x-model-name` metadata. Use the `fetch_options` tool with these values to retrieve
+the current options dynamically. This keeps the schema small and ensures options are
+always fresh.
 
 ### `<model>_show`
 
@@ -292,15 +317,15 @@ Returns the record's `as_json`, plus:
 
 ## Per-model control
 
-By default all MCP-enabled actions are exposed. Use `mcp_actions` inside the
-`cm_admin` block to narrow or disable:
+By default, models are **not** MCP-enabled. You must explicitly call `mcp_actions`
+inside the `cm_admin` block to enable MCP for a model:
 
 ```ruby
 class Article < ApplicationRecord
   cm_admin do
-    mcp_actions only: %i[list]      # list only, no show
+    mcp_actions                    # enables list + show
+    # mcp_actions only: %i[list]  # list only, no show
     # mcp_actions except: %i[show]  # everything except show
-    # mcp_actions enabled: false    # opt this model out entirely
   end
 end
 ```

@@ -113,7 +113,19 @@ module CmAdmin
       def paginate(records, args)
         per_page = [(args['per_page'] || 20).to_i, 1].max.clamp(1, 100)
         page = [(args['page'] || 1).to_i, 1].max
-        records.limit(per_page).offset((page - 1) * per_page).as_json
+        total_count = records.count
+        total_pages = (total_count.to_f / per_page).ceil
+
+        {
+          'data' => records.limit(per_page).offset((page - 1) * per_page).as_json,
+          'pagination' => {
+            'current_page' => page,
+            'per_page' => per_page,
+            'total_count' => total_count,
+            'total_pages' => total_pages,
+            'has_more' => page < total_pages
+          }
+        }
       end
     end
   end
