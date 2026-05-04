@@ -139,13 +139,11 @@ export function validateForm(form) {
     }
   });
 
-  // Validate required lexxy editors
   $("lexxy-editor.required")
     .not("template lexxy-editor")
     .filter(filterActiveLexxyEditors)
     .each(function () {
       const content = $(this).val();
-      // Normalize content by stripping HTML tags and checking if result is empty
       const strippedContent = content.replace(/<[^>]*>/g, "").trim();
       const isEmpty =
         !content ||
