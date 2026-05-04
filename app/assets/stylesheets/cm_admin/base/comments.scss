@@ -110,28 +110,28 @@
       max-height: 350px;
       height: auto !important;
       overflow-y: auto;
-      border: 1px solid transparent;
-      border-radius: 6px;
       transition: all 0.2s ease;
       margin-top: 4px;
       @media screen and (max-width: 991px) {
         max-height: 200px;
       }
-      &:focus {
-        outline: none;
-        border-color: $primary;
-        box-shadow: 0 0 0 2px rgba($primary, 0.1);
-      }
-      
+
       &:empty:before {
         content: attr(data-placeholder);
         color: $gray-500;
         pointer-events: none;
       }
     }
-    lexxy-toolbar {
+    .lexxy-toolbar {
       @media screen and (max-width: 768px) {
         overflow-x: auto;
+      }
+    }
+    
+    &:focus-within {
+      .field-control {
+        border-color: $primary;
+        box-shadow: 0 0 0 2px rgba($primary, 0.1);
       }
     }
   }
