@@ -2,7 +2,9 @@ let hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
-  const $nestedField = $editor.closest(".nested-fields");
+  // Ensure $editor is a jQuery object
+  const $el = $($editor);
+  const $nestedField = $el.closest(".nested-fields");
   if ($nestedField.length > 0) {
     const destroyField = $nestedField.find(".destroy-field");
     if (destroyField.length > 0 && destroyField.val() === "1") {
@@ -138,27 +140,30 @@ export function validateForm(form) {
   });
 
   // Validate required lexxy editors
-  const lexxyEditors = $("lexxy-editor.required")
+  $("lexxy-editor.required")
     .not("template lexxy-editor")
-    .filter(filterActiveLexxyEditors);
-  console.log(
-    "[Validation] Found required lexxy editors:",
-    lexxyEditors.length,
-  );
-  lexxyEditors.each(function () {
-    const content = $(this).val();
-    console.log("[Validation] Lexxy editor content:", content);
-    const isEmpty =
-      !content || content.trim().length === 0 || content === "<div></div>";
-    console.log("[Validation] Is empty:", isEmpty);
-    if (isEmpty) {
-      $(this).addClass("is-invalid");
-      $(this)[0].scrollIntoView(true);
-      submit.push(true);
-    } else {
-      $(this).removeClass("is-invalid");
-    }
-  });
+    .filter(filterActiveLexxyEditors)
+    .each(function () {
+      const content = $(this).val();
+      // Normalize content by stripping HTML tags and checking if result is empty
+      const strippedContent = content.replace(/<[^>]*>/g, "").trim();
+      const isEmpty =
+        !content ||
+        content.trim().length === 0 ||
+        content === "<div></div>" ||
+        content === "<p><br></p>" ||
+        content === "<p></p>" ||
+        content === "<div><br></div>" ||
+        content === "<br>" ||
+        strippedContent.length === 0;
+      if (isEmpty) {
+        $(this).addClass("is-invalid");
+        $(this)[0].scrollIntoView(true);
+        submit.push(true);
+      } else {
+        $(this).removeClass("is-invalid");
+      }
+    });
 
   return submit;
 }
