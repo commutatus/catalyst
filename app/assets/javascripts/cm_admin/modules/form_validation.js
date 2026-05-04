@@ -2,7 +2,6 @@ let hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
-  // Ensure $editor is a jQuery object
   const $el = $($editor);
   const $nestedField = $el.closest(".nested-fields");
   if ($nestedField.length > 0) {
