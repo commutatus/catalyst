@@ -126,7 +126,7 @@ module CmAdmin
                                            layout_type: 'cm_association_index', action_type: :tab, display_type: :page,
                                            model_name: name, associated_model_name: 'CmComment')
       @available_actions << action
-      @available_tabs << CmAdmin::Models::Tab.new(config_hash[:tab_name] || 'Comments', 'comments', nil, true)
+      @available_tabs << CmAdmin::Models::Tab.new(config_hash[:tab_name].presence || 'Comments', 'comments', nil, true)
       @comments_tab = config_hash.with_indifferent_access
     end
 
