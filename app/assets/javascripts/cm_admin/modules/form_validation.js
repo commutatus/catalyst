@@ -138,21 +138,27 @@ export function validateForm(form) {
   });
 
   // Validate required lexxy editors
-  $("lexxy-editor.required")
+  const lexxyEditors = $("lexxy-editor.required")
     .not("template lexxy-editor")
-    .filter(filterActiveLexxyEditors)
-    .each(function () {
-      const content = $(this).val();
-      const isEmpty =
-        !content || content.trim().length === 0 || content === "<div></div>";
-      if (isEmpty) {
-        $(this).addClass("is-invalid");
-        $(this)[0].scrollIntoView(true);
-        submit.push(true);
-      } else {
-        $(this).removeClass("is-invalid");
-      }
-    });
+    .filter(filterActiveLexxyEditors);
+  console.log(
+    "[Validation] Found required lexxy editors:",
+    lexxyEditors.length,
+  );
+  lexxyEditors.each(function () {
+    const content = $(this).val();
+    console.log("[Validation] Lexxy editor content:", content);
+    const isEmpty =
+      !content || content.trim().length === 0 || content === "<div></div>";
+    console.log("[Validation] Is empty:", isEmpty);
+    if (isEmpty) {
+      $(this).addClass("is-invalid");
+      $(this)[0].scrollIntoView(true);
+      submit.push(true);
+    } else {
+      $(this).removeClass("is-invalid");
+    }
+  });
 
   return submit;
 }
