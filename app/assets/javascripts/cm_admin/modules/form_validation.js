@@ -137,6 +137,23 @@ export function validateForm(form) {
     }
   });
 
+  // Validate required lexxy editors
+  $("lexxy-editor.required")
+    .not("template lexxy-editor")
+    .filter(filterActiveLexxyEditors)
+    .each(function () {
+      const content = $(this).val();
+      const isEmpty =
+        !content || content.trim().length === 0 || content === "<div></div>";
+      if (isEmpty) {
+        $(this).addClass("is-invalid");
+        $(this)[0].scrollIntoView(true);
+        submit.push(true);
+      } else {
+        $(this).removeClass("is-invalid");
+      }
+    });
+
   return submit;
 }
 
