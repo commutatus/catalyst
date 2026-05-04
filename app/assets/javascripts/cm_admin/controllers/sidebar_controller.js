@@ -25,6 +25,7 @@ export default class extends Controller {
     clearTimeout(this._scrollRestoreTimer);
     if (this._menuScrollHandler) {
       this._menuWrapper?.removeEventListener('scroll', this._menuScrollHandler);
+      this._menuScrollHandler = null;
     }
   }
 
@@ -208,8 +209,12 @@ export default class extends Controller {
     const saved = sessionStorage.getItem('cm_sidebar_scroll');
     if (saved) {
       const pos = parseInt(saved, 10);
+      if (isNaN(pos)) return;
       this._menuWrapper.scrollTop = pos;
-      this._scrollRestoreTimer = setTimeout(() => { this._menuWrapper.scrollTop = pos; }, 300);
+      // Re-apply after Bootstrap collapse animation (300ms) in case scrollHeight increased
+      this._scrollRestoreTimer = setTimeout(() => {
+        if (this._menuWrapper.scrollTop !== pos) this._menuWrapper.scrollTop = pos;
+      }, 300);
     }
 
     this._menuScrollHandler = () => sessionStorage.setItem('cm_sidebar_scroll', this._menuWrapper.scrollTop);
