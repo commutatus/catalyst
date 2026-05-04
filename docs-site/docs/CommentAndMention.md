@@ -54,11 +54,12 @@ end
 | `mentions_model` | `Class`   | **Yes**  | -       | The model class for @mentions (e.g., `::User`) |
 | `position`       | `Integer` | No       | `1`     | Tab position on the show page                  |
 | `default_scopes` | `Array`   | No       | `[]`    | Scopes to apply on mentions_model query        |
+| `tab_name` | `String`   | No       | `Comments`    | To rename the tab name        |
 
 ### Example with All Options
 
 ```ruby
-self.comments_tab = { mentions_model: ::User, position: 2, default_scopes: %i[active verified] }
+self.comments_tab = { tab_name: 'Comments & Mentions', mentions_model: ::User, position: 2, default_scopes: %i[active verified] }
 ```
 
 ---
