@@ -21,11 +21,19 @@ export default class extends Controller {
   copyableText() {
     const wrapper = this.element.closest(".cell-content-wrapper");
     if (!wrapper) return "";
-    
+
+    const copyFormat = wrapper.dataset.copyFormat;
     const fieldType = wrapper.dataset.fieldType;
+
     if (fieldType === "link" || fieldType === "custom") {
       const anchor = wrapper.querySelector("a");
-      if (anchor) return anchor.href;
+      if (anchor) {
+        if (copyFormat === "markdown_link") {
+          const text = anchor.textContent.replace(/\s+/g, " ").trim();
+          return `[${text}](${anchor.href})`;
+        }
+        return anchor.href;
+      }
     }
 
     const content = wrapper.cloneNode(true);
