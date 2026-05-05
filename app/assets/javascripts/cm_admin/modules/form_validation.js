@@ -2,6 +2,7 @@ let hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
+  // Ensure $editor is a jQuery object
   const $el = $($editor);
   const $nestedField = $el.closest(".nested-fields");
   if ($nestedField.length > 0) {
@@ -142,23 +143,26 @@ export function validateForm(form) {
     .not("template lexxy-editor")
     .filter(filterActiveLexxyEditors)
     .each(function () {
-      const content = $(this).val();
+      const $editor = $(this);
+      const content = $editor.val();
       const strippedContent = content.replace(/<[^>]*>/g, "").trim();
       const isEmpty =
         !content ||
         content.trim().length === 0 ||
-        content === "<div></div>" ||
-        content === "<p><br></p>" ||
-        content === "<p></p>" ||
-        content === "<div><br></div>" ||
-        content === "<br>" ||
+        [
+          "<div></div>",
+          "<p><br></p>",
+          "<p></p>",
+          "<div><br></div>",
+          "<br>",
+        ].includes(content) ||
         strippedContent.length === 0;
       if (isEmpty) {
-        $(this).addClass("is-invalid");
-        $(this)[0].scrollIntoView(true);
+        $editor.addClass("is-invalid");
+        $editor[0].scrollIntoView(true);
         submit.push(true);
       } else {
-        $(this).removeClass("is-invalid");
+        $editor.removeClass("is-invalid");
       }
     });
 
