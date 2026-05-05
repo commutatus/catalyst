@@ -131,8 +131,16 @@ module CmAdmin
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
-                   page_title: nil, page_description: nil, display_name: nil, &)
-      @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
+                   page_title: nil, page_description: nil, display_name: nil, acceptable_format: '.csv,.xlsx', &)
+      @importer = CmAdmin::Models::Importer.new(
+        class_name:,
+        importer_type:,
+        sample_file_path:,
+        route_type:,
+        display_if:,
+        page_configuration:,
+        acceptable_format:
+      )
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || 'Import files by uploading a CSV or Excel file.'
       @submit_button_text ||= page_configuration[:submit_button_text] || 'Import'
@@ -157,7 +165,8 @@ module CmAdmin
       end
       unless @import_form_provided
         cm_section 'Import Data' do
-          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          form_field :import_file, input_type: :single_file_upload, label: false, is_required: true,
+                                   html_attrs: { accept: @importer.acceptable_format }
           alert_box partial: 'cm_admin/main/default_import_notes'
         end
       end

@@ -12,5 +12,5 @@
             | Download this 
             a href="#{@model.importer.sample_file_path}" template file
           li Add your data on the file without changing the format
-          li Save the file as a csv
+          li Save the file as a #{@model.importer.acceptable_format.join(' or ') || 'CSV'}
           li Upload the file in the field above

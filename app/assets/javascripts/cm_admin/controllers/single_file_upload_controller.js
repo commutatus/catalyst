@@ -12,6 +12,7 @@ import {
   truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
+import { FileFormatValidator } from "cm_admin/utils/file_format_validator";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
@@ -27,9 +28,23 @@ export default class extends Controller {
       return;
     }
 
+    const isFormatValid = FileFormatValidator.validateFileFormat(
+      file,
+      this.inputTarget,
+    );
+    if (!isFormatValid) {
+      FileFormatValidator.showFormatError([file]);
+      this.clearInput();
+      this.showLabel();
+      return;
+    }
+
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
-      const isValid = FileSizeValidator.validateFileSize(file, parseInt(maxSizeBytes));
+      const isValid = FileSizeValidator.validateFileSize(
+        file,
+        parseInt(maxSizeBytes),
+      );
       if (!isValid) {
         FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), 1);
         this.clearInput();
@@ -110,7 +125,18 @@ export default class extends Controller {
       labelTarget: this.labelTarget,
       inputTarget: this.inputTarget,
       maxFiles: 1,
-      onFilesSet: () => this.inputChanged(),
+      onFilesSet: (files) => {
+        const file = files[0];
+        const isFormatValid = FileFormatValidator.validateFileFormat(
+          file,
+          this.inputTarget,
+        );
+        if (!isFormatValid) {
+          FileFormatValidator.showFormatError([file]);
+          return;
+        }
+        this.inputChanged();
+      },
     });
   }
 

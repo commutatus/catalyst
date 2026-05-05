@@ -12,6 +12,7 @@ import {
   truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
+import { FileFormatValidator } from "cm_admin/utils/file_format_validator";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
@@ -27,12 +28,29 @@ export default class extends Controller {
       return;
     }
 
+    const formatValidation = FileFormatValidator.validateMultipleFiles(
+      files,
+      this.inputTarget,
+    );
+    if (!formatValidation.isValid) {
+      FileFormatValidator.showFormatError(formatValidation.invalidFiles);
+      this.clearInput();
+      this.showLabel();
+      return;
+    }
+
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
-      const validation = FileSizeValidator.validateMultipleFiles(files, parseInt(maxSizeBytes));
-      
+      const validation = FileSizeValidator.validateMultipleFiles(
+        files,
+        parseInt(maxSizeBytes),
+      );
+
       if (!validation.isValid) {
-        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
+        FileSizeValidator.showFileSizeError(
+          parseInt(maxSizeBytes),
+          validation.oversizedFiles.length,
+        );
         this.clearInput();
         this.showLabel();
         return;
@@ -122,7 +140,17 @@ export default class extends Controller {
       element: this.element,
       labelTarget: this.labelTarget,
       inputTarget: this.inputTarget,
-      onFilesSet: () => this.inputChanged(),
+      onFilesSet: (files) => {
+        const formatValidation = FileFormatValidator.validateMultipleFiles(
+          files,
+          this.inputTarget,
+        );
+        if (!formatValidation.isValid) {
+          FileFormatValidator.showFormatError(formatValidation.invalidFiles);
+          return;
+        }
+        this.inputChanged();
+      },
     });
   }
 
