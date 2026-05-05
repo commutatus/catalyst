@@ -5,9 +5,11 @@
 
 // Lexxy editor content area
 .lexxy-editor__content {
+  max-height: 400px;
+  overflow-y: auto;
   h1,
   h2,
-  h3,
+  h3, 
   h4,
   h5,
   h6,
@@ -114,5 +116,8 @@ lexxy-editor,
     vertical-align: top;
     position: relative;
     transition: all 0.1s ease-in-out;
+  }
+  pre {
+    white-space: break-spaces !important;
   }
 }
