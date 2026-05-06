@@ -26,7 +26,9 @@ class CmPlatformSetting < ApplicationRecord
     'project-slug' => :slug,
     'logo-url' => :logo_url,
     'favicon-url' => :favicon_url,
-    'default-email' => :default_from_email
+    'default-email' => :default_from_email,
+    'login-layout' => :login_layout,
+    'login-image' => :login_image
   }.freeze
 
   include CmAdmin::CmPlatformSetting
@@ -54,16 +56,12 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.add_cm_default_settings
-    email_category = find_or_create_category('Emails')
-    login_page_category = find_or_create_category('Login Page')
-
     DEFAULT_SETTINGS.each do |setting|
       CmPlatformSetting.find_or_create_by(
         name: setting[:name],
         description: setting[:description],
         value: setting[:value],
-        category: setting[:category] ? find_or_create_category(setting[:category]) : nil,
-        input_type: setting[:input_type]
+        category: setting[:category] ? find_or_create_category(setting[:category]) : nil
       )
     end
   rescue StandardError => e
@@ -94,12 +92,35 @@ class CmPlatformSetting < ApplicationRecord
   def self.sync_project_settings_to_config
     PROJECT_SETTINGS_SLUG_MAP.each do |setting_slug, config_key|
       record = find_by(slug: setting_slug)
-      next unless record&.value.present?
+      next unless record&.present?
 
-      Rails.application.config.x.project_settings.public_send(:"#{config_key}=", record.value)
+      if record.file.attached?
+        Rails.application.config.x.project_settings.public_send(:"#{config_key}=", -> { record.file.url })
+      else
+        Rails.application.config.x.project_settings.public_send(:"#{config_key}=", record.value)
+      end
     end
   rescue StandardError => e
     Rails.logger.error "Failed to sync project settings to config: #{e.message}"
+  end
+
+  def self.platform_setting(slug)
+    return nil unless ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+                      defined?(::CmPlatformSetting)
+
+    @platform_settings_cache ||= {}
+    return @platform_settings_cache[slug] if @platform_settings_cache.key?(slug)
+
+    setting = find_by(slug: slug)
+    return nil unless setting.present?
+
+    value = if setting.file.attached?
+              setting.file.url
+            else
+              setting.value
+            end
+
+    @platform_settings_cache[slug] = value
   end
 
   private
@@ -108,6 +129,10 @@ class CmPlatformSetting < ApplicationRecord
     config_key = PROJECT_SETTINGS_SLUG_MAP[slug]
     return unless config_key
 
-    Rails.application.config.x.project_settings.public_send(:"#{config_key}=", value.presence)
+    if file.attached?
+      Rails.application.config.x.project_settings.public_send(:"#{config_key}=", -> { file.url })
+    else
+      Rails.application.config.x.project_settings.public_send(:"#{config_key}=", value.presence)
+    end
   end
 end
