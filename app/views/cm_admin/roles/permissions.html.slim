@@ -23,9 +23,7 @@
               .title-switch
                 - unused_actions = ['custom_action_modal', 'custom_action', 'create', 'update']
                 - has_permissions = all_permissions[model.name].present? && all_permissions[model.name].reject {|action| unused_actions.include?(action.action_name)}.count > 0
-                label.inline-flex.cursor-pointer.items-center
-                  input.sr-only.peer[type="checkbox" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions]
-                  div class="relative h-5 w-9 rounded-full bg-gray-200 peer-checked:bg-violet-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-violet-300 after:content-[''] after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"
+                = render 'cm_admin/components/toggle', id: "toggle-#{model.name}", checked: has_permissions, data: { behaviour: 'permission-toggle' }
               p.form-title.text-sm.font-semibold.text-gray-900[data-section="permission-model-name"]
                 = model.formatted_name
             .form-container__inner.rounded-md.border.border-gray-100.bg-gray-50.p-4 class="#{has_permissions ? '' : 'hidden'}" data-target="#{model.name}"

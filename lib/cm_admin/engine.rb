@@ -3,7 +3,6 @@ require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
-require 'tailwindcss-rails'
 
 module CmAdmin
   class Engine < Rails::Engine
@@ -17,7 +16,6 @@ module CmAdmin
       app.config.assets.precompile += %w[
         cm_admin/cm_admin.css
         cm_admin/cm_session.css
-        cm_admin/flowbite.css
         cm_admin/custom.js
         cm_admin/custom.css
         tailwind/cm_admin.css

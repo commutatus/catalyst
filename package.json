@@ -1,0 +1,9 @@
+{
+  "name": "cm-admin",
+  "private": true,
+  "dependencies": {
+    "tailwindcss": "^4.2.4",
+    "@tailwindcss/cli": "^4.2.4",
+    "flowbite": "^4.0.1"
+  }
+}

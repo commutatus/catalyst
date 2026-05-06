@@ -1,0 +1,12 @@
+- id = local_assigns.fetch(:id, nil)
+- name = local_assigns.fetch(:name, nil)
+- checked = local_assigns.fetch(:checked, false)
+- label = local_assigns.fetch(:label, nil)
+- disabled = local_assigns.fetch(:disabled, false)
+- data = local_assigns.fetch(:data, {})
+
+label.inline-flex.cursor-pointer.items-center class=(disabled ? 'opacity-50 pointer-events-none' : '')
+  input.sr-only.peer type="checkbox" id=id name=name checked=checked disabled=disabled data=data
+  div class="relative h-5 w-9 rounded-full bg-gray-200 peer-checked:bg-violet-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-violet-300 after:content-[''] after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"
+  - if label
+    span.ms-3.text-sm.font-medium.text-gray-900 = label
