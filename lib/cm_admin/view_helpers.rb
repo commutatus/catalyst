@@ -156,8 +156,8 @@ module CmAdmin
     end
 
     def cm_auth_layout_class
-      auth_layout = CmPlatformSetting.platform_setting('login-layout') || 'background_image'
-      login_image_url = CmPlatformSetting.platform_setting('login-image')
+      auth_layout = Rails.configuration.x.project_settings.login_layout || 'background_image'
+      login_image_url = Rails.configuration.x.project_settings.login_image&.call
       classes = auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
       classes += ' no-image' if auth_layout == 'background_image' && login_image_url.blank?
       classes
@@ -183,8 +183,8 @@ module CmAdmin
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = CmPlatformSetting.platform_setting('login-layout') || 'background_image'
-      login_image_url = CmPlatformSetting.platform_setting('login-image')
+      auth_layout = Rails.configuration.x.project_settings.login_layout || 'background_image'
+      login_image_url = Rails.configuration.x.project_settings.login_image&.call
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?

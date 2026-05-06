@@ -104,25 +104,6 @@ class CmPlatformSetting < ApplicationRecord
     Rails.logger.error "Failed to sync project settings to config: #{e.message}"
   end
 
-  def self.platform_setting(slug)
-    return nil unless ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-                      defined?(::CmPlatformSetting)
-
-    @platform_settings_cache ||= {}
-    return @platform_settings_cache[slug] if @platform_settings_cache.key?(slug)
-
-    setting = find_by(slug: slug)
-    return nil unless setting.present?
-
-    value = if setting.file.attached?
-              setting.file.url
-            else
-              setting.value
-            end
-
-    @platform_settings_cache[slug] = value
-  end
-
   private
 
   def sync_project_setting_to_config
