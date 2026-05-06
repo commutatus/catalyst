@@ -155,13 +155,28 @@ module CmAdmin
       "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
     end
 
+    def platform_setting(slug)
+      return nil unless ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+                        defined?(::CmPlatformSetting)
+
+      @platform_settings_cache ||= {}
+      return @platform_settings_cache[slug] if @platform_settings_cache.key?(slug)
+
+      setting = ::CmPlatformSetting.find_by(slug: slug)
+      return nil unless setting.present?
+
+      value = if setting.file.attached?
+                setting.file.url
+              else
+                setting.value
+              end
+
+      @platform_settings_cache[slug] = value
+    end
+
     def cm_auth_layout_class
-      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
-      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
-                          PLATFORM_SETTINGS['login-image'].call
-                        else
-                          PLATFORM_SETTINGS['login-image']
-                        end
+      auth_layout = platform_setting('login-layout') || 'background_image'
+      login_image_url = platform_setting('login-image')
       classes = auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
       classes += ' no-image' if auth_layout == 'background_image' && login_image_url.blank?
       classes
@@ -187,12 +202,8 @@ module CmAdmin
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'
-      login_image_url = if PLATFORM_SETTINGS['login-image'].respond_to?(:call)
-                          PLATFORM_SETTINGS['login-image'].call
-                        else
-                          PLATFORM_SETTINGS['login-image']
-                        end
+      auth_layout = platform_setting('login-layout') || 'background_image'
+      login_image_url = platform_setting('login-image')
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?
