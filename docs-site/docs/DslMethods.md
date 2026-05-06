@@ -892,7 +892,7 @@ Add a field to the show page to display model data.
 | Name                    | Type               | Description                                                                                                                                                                                                                                                        |
 | ----------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `field_name`            | `Symbol`           | The name of the field (usually a model attribute or method).                                                                                                                                                                                                       |
-| `field_type`            | `Symbol`           | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`. |
+| `field_type`            | `Symbol`           | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:link_to_email`, `:link_to_phone`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`. |
 | `label`                 | `String`           | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                      |
 | `label_method`          | `Symbol`           | Method to call on the association for displaying the label.                                                                                                                                                                                                        |
 | `format`                | `String`           | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                                          |
@@ -938,19 +938,26 @@ field :amount, field_type: :custom, helper_method: :format_currency
 field :avatar, field_type: :image
 ```
 
-5. Field with prefix and suffix
+5. Email and phone fields (adds a copy-to-clipboard button)
+
+```ruby
+field :email, field_type: :link_to_email
+field :phone, field_type: :link_to_phone
+```
+
+6. Field with prefix and suffix
 
 ```ruby
 field :price, prefix: '$', suffix: 'USD'
 ```
 
-6. Conditional field display
+7. Conditional field display
 
 ```ruby
 field :admin_notes, display_if: ->(record) { record.admin_visible? }
 ```
 
-7. Field with Association
+8. Field with Association
 
 a. Belongs to association (works for `:belongs_to` and `:has_one`)
 

@@ -3,6 +3,12 @@
   max-inline-size: max-content !important;
 }
 
+// Lexxy editor validation state
+.lexxy-editor.is-invalid {
+  border: 1px solid var(--bs-danger);
+  border-radius: 6px;
+}
+
 // Lexxy editor content area
 .lexxy-editor__content {
   h1,
@@ -28,6 +34,9 @@
 }
 .lexxy-editor__content ul {
   list-style-type: disc;
+}
+.lexxy-editor__content ul ul {
+  list-style-type: circle;
 }
 .lexxy-editor__content ol {
   list-style-type: decimal;
@@ -73,6 +82,12 @@
 
     & > li.lexxy-nested-listitem::before {
       content: none;
+    }
+
+    ul {
+      & > li:not(.lexxy-nested-listitem)::before {
+        content: "◦ ";
+      }
     }
   }
 }

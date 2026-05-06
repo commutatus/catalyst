@@ -1,4 +1,6 @@
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
+- has_export = has_valid_policy(@associated_ar_object, :export)
+- show_checkboxes = bulk_actions.present? || has_export
 == render partial: 'cm_admin/main/actions_associated', locals: { bulk_actions: bulk_actions }
 == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 = turbo_frame_tag 'associated_records'
@@ -6,7 +8,7 @@
     table.index-table data-bulk-actions=(bulk_actions.present? && "present")
       thead.cm-table__header
         tr.header-row
-          - if bulk_actions.present?
+          - if show_checkboxes
             th.check-box-space
               span
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
@@ -18,7 +20,7 @@
       tbody.cm-table__body
         - @associated_ar_object.data.each do |ar_object|
           tr.body-row id="row-#{ar_object.id}"
-            - if bulk_actions.present?
+            - if show_checkboxes
               td.check-box-space
                 span
                   input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"

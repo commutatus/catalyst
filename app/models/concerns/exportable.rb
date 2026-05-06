@@ -23,6 +23,14 @@ module Exportable
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
+    if params[:selected_ids].present?
+      ids = params[:selected_ids].split(',').map(&:strip).reject(&:blank?)
+      records = if records.respond_to?(:where)
+                  records.where(id: ids)
+                else
+                  records.select { |r| ids.include?(r.id.to_s) }
+                end
+    end
     if records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
       records = records.includes(current_action.eager_load_associations)
     end
