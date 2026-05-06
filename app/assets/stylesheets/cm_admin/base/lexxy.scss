@@ -3,6 +3,12 @@
   max-inline-size: max-content !important;
 }
 
+// Lexxy editor validation state
+.lexxy-editor.is-invalid {
+  border: 1px solid var(--bs-danger);
+  border-radius: 6px;
+}
+
 // Lexxy editor content area
 .lexxy-editor__content {
   h1,
