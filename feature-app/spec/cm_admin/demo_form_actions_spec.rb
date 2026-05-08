@@ -301,7 +301,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
                                     currency_id: currency.id, user_id: user.id)
     end
 
-    it 'displays form modal when custom action with form_modal is executed' do
+    it 'displays form modal when quick_edit custom action is executed' do
       visit '/cm_admin/demo_forms'
 
       rows = all('tbody tr')
@@ -314,7 +314,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
       expect(page).to have_content('Quick Edit Form')
     end
 
-    it 'displays alert_box in form modal' do
+    it 'displays alert_box in quick_edit custom action modal' do
       visit '/cm_admin/demo_forms'
 
       rows = all('tbody tr')
@@ -325,6 +325,65 @@ RSpec.describe 'DemoForm Actions', type: :system do
       find('.popup-option', text: 'Quick Edit', match: :first).click
 
       expect(page).to have_content('Quickly edit form details')
+    end
+
+    it 'displays form modal when quick_edit_page custom action is executed' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quick Edit Form')
+    end
+
+    it 'displays alert_box in quick_edit_page custom action modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quickly edit form details')
+    end
+
+    it 'displays form fields in quick_edit_page custom action modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_field('demo_form[name]')
+      expect(page).to have_field('demo_form[status]')
+    end
+
+    it 'submits quick_edit_page custom action form and updates record' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      fill_in 'demo_form[name]', with: 'Updated Form Name'
+      select 'Published', from: 'demo_form[status]'
+      click_button 'Update'
+
+      sleep(1)
+      expect(form.reload.name).to eq('Updated Form Name')
+      expect(form.reload.status).to eq('published')
     end
   end
 
@@ -398,72 +457,6 @@ RSpec.describe 'DemoForm Actions', type: :system do
 
       expect(page).to have_content('Test Form')
       expect(page).to have_content('28')
-    end
-  end
-
-  describe 'display_type :form_modal with alert_box' do
-    let!(:form) do
-      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
-                                    currency_id: currency.id, user_id: user.id)
-    end
-
-    it 'displays form modal when custom action with form_modal is executed' do
-      visit '/cm_admin/demo_forms'
-
-      rows = all('tbody tr')
-      form_row = rows.find { |row| row.text.include?('Test Form') }
-
-      form_row.hover
-      form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit Page').click
-
-      expect(page).to have_content('Quick Edit Form')
-    end
-
-    it 'displays alert_box in form modal' do
-      visit '/cm_admin/demo_forms'
-
-      rows = all('tbody tr')
-      form_row = rows.find { |row| row.text.include?('Test Form') }
-
-      form_row.hover
-      form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit Page').click
-
-      expect(page).to have_content('Quickly edit form details')
-    end
-
-    it 'displays form fields in form modal' do
-      visit '/cm_admin/demo_forms'
-
-      rows = all('tbody tr')
-      form_row = rows.find { |row| row.text.include?('Test Form') }
-
-      form_row.hover
-      form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit Page').click
-
-      expect(page).to have_field('demo_form[name]')
-      expect(page).to have_field('demo_form[status]')
-    end
-
-    it 'submits form and updates record' do
-      visit '/cm_admin/demo_forms'
-
-      rows = all('tbody tr')
-      form_row = rows.find { |row| row.text.include?('Test Form') }
-
-      form_row.hover
-      form_row.find('.btn-ghost.dropdown-toggle').click
-      find('.popup-option', text: 'Quick Edit Page').click
-
-      fill_in 'demo_form[name]', with: 'Updated Form Name'
-      select 'Published', from: 'demo_form[status]'
-      click_button 'Update'
-
-      sleep(1)
-      expect(form.reload.name).to eq('Updated Form Name')
-      expect(form.reload.status).to eq('published')
     end
   end
 
