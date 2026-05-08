@@ -2,8 +2,7 @@ let hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
-  const $el = $($editor);
-  const $nestedField = $el.closest(".nested-fields");
+  const $nestedField = $editor.closest(".nested-fields");
   if ($nestedField.length > 0) {
     const destroyField = $nestedField.find(".destroy-field");
     if (destroyField.length > 0 && destroyField.val() === "1") {
@@ -137,33 +136,6 @@ export function validateForm(form) {
       submit.push(true);
     }
   });
-
-  $("lexxy-editor.required")
-    .not("template lexxy-editor")
-    .filter(filterActiveLexxyEditors)
-    .each(function () {
-      const $editor = $(this);
-      const content = $editor.val();
-      const strippedContent = content.replace(/<[^>]*>/g, "").trim();
-      const isEmpty =
-        !content ||
-        content.trim().length === 0 ||
-        [
-          "<div></div>",
-          "<p><br></p>",
-          "<p></p>",
-          "<div><br></div>",
-          "<br>",
-        ].includes(content) ||
-        strippedContent.length === 0;
-      if (isEmpty) {
-        $editor.addClass("is-invalid");
-        $editor[0].scrollIntoView(true);
-        submit.push(true);
-      } else {
-        $editor.removeClass("is-invalid");
-      }
-    });
 
   return submit;
 }
