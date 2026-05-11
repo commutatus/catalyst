@@ -1,16 +1,18 @@
 require_relative 'utils/associations'
 require_relative 'utils/field_type_validation'
+require_relative 'utils/copyable_helper'
 
 module CmAdmin
   module Models
     class Column
       include Utils::Associations
       include Utils::FieldTypeValidation
+      include Utils::CopyableHelper
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :display_as_local_time
+                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -36,6 +38,8 @@ module CmAdmin
         self.display_if = ->(_arg) { true } if display_if.nil?
         self.export_method = self.field_name if export_method.nil?
         self.display_as_local_time = true if display_as_local_time.nil?
+        self.field_identifier = set_field_identifier
+        self.copyable = copyable_by_default?(field_type) if copyable.nil?
 
         validate_kanban_columns
         validation_for_association
@@ -74,6 +78,18 @@ module CmAdmin
       class << self
         def find_by(model, action_name, search_hash)
           model.available_fields[action_name].find { |column| column.field_name == search_hash[:name] }
+        end
+      end
+
+      private
+
+      def set_field_identifier
+        return field_identifier if field_identifier.present?
+
+        if field_type == :association
+          :"#{association_name}_#{field_name}"
+        else
+          field_name
         end
       end
     end

@@ -10,10 +10,10 @@
     .cm-sidebar__desktop-toggle data-sidebar-target="desktopToggle" data-action="click->sidebar#toggleDesktop" aria-label="Collapse sidebar"
       i.fa-solid.fa-sidebar
 
-  .cm-sidebar__quick-search data-bs-target="#quickSearchModal" data-bs-toggle="modal"
-    span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Quick Links"
+  .cm-sidebar__quick-search data-open-global-search="true"
+    span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Global Search"
       i.fa.fa-search.pointer
-    input type="text" placeholder="Quick Links" aria-label="Quick links"
+    input type="text" placeholder="Search..." aria-label="Global search" readonly="readonly"
 
   .cm-sidebar__menu-wrapper
     = navigation_links('sidebar')
@@ -43,7 +43,6 @@
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
-= render 'layouts/quick_links'
 
 #changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
   .modal-dialog role="document"

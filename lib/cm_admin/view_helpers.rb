@@ -16,6 +16,7 @@ module CmAdmin
     include NestedFormHelper
 
     # Included Rails view helper
+    include ActionView::Helpers::AssetTagHelper
     include ActionView::Helpers::FormTagHelper
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::NumberHelper
@@ -54,6 +55,7 @@ module CmAdmin
       tag.div class: 'modal-body', data: { behaviour: 'export-modal-body-form' } do
         form_tag cm_admin.send('send_export_email_path'), id: form_id, style: 'width: 100%;', class: 'cm-admin-csv-export-form',
                                                           data: { turbo: false, behaviour: 'export-form-submit' } do
+          concat export_scope_alert
           concat tag.p "You'll receive the exported file in your email soon.", class: 'hidden', data: { behaviour: 'export-processing' }
           concat(content_tag(:div, class: 'export-form-container', data: { behaviour: 'export-form-container' }) do
             concat tag.label 'Select columns to export', class: 'required-label mb-2'
@@ -69,6 +71,7 @@ module CmAdmin
             concat hidden_field_tag 'table_source_method', table_source_method if table_source_method.present?
             concat hidden_field_tag 'filters', '', data: { behaviour: 'export-filters-input' }
             concat hidden_field_tag 'url', '', data: { behaviour: 'export-url-input' }
+            concat hidden_field_tag 'selected_ids', '', data: { behaviour: 'export-selected-ids-input' }
 
             concat checkbox_row(klass, action_name, columns)
           end)
@@ -96,12 +99,14 @@ module CmAdmin
     def checkbox_row(klass, action_name, columns = nil)
       tag.div class: 'row' do
         if columns.present?
-          columns.each do |column|
+          columns_to_render = [{ field: '_record_url', label: 'URL ' }] + columns
+          columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
             concat create_custom_checkbox(field_name, label)
           end
         else
+          concat create_custom_checkbox('_record_url', 'URL')
           klass.available_fields[action_name].select(&:exportable).each do |column|
             concat create_checkbox(column)
           end
@@ -113,7 +118,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', column.field_name, false, id: column.field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                                     data: { behaviour: 'export-checkbox' })
-        concat " #{column.header.to_s.gsub('/', '_').humanize}"
+        concat " #{column.header.to_s.gsub('/', '_')}"
       end
     end
 
@@ -121,7 +126,7 @@ module CmAdmin
       tag.div do
         concat check_box_tag('columns[]', field_name, false, id: field_name.to_s.gsub('/', '-'), class: 'form-check-input',
                                                              data: { behaviour: 'export-checkbox' })
-        concat " #{label.to_s.gsub('/', '_').humanize}"
+        concat " #{label.to_s.gsub('/', '_')}"
       end
     end
 
@@ -161,6 +166,25 @@ module CmAdmin
       classes = auth_layout == 'split_screen' ? 'split-screen-layout' : 'background-image-layout'
       classes += ' no-image' if auth_layout == 'background_image' && login_image_url.blank?
       classes
+    end
+
+    def export_scope_alert
+      body_content = <<~HTML
+        <ul>
+          <li><strong>Selected rows:</strong> Exports only the rows selected on the current page.</li>
+          <li><strong>Filtered view (no rows selected):</strong> Exports only records matching the applied filters.</li>
+          <li><strong>No selection or filters:</strong> Exports all records in this module.</li>
+        </ul>
+        <p><strong>Note:</strong> If both filters and record selections are used, only the selected records from the current page will be exported.</p>
+      HTML
+      alert = CmAdmin::Models::Alert.new(
+        header: 'Export Scope',
+        body: body_content,
+        type: :info,
+        html_attrs: { class: 'mb-3' }
+      )
+      icon_class = 'fa fa-circle-info'
+      render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
     end
 
     def cm_auth_style_for(required_layout)

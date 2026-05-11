@@ -1,6 +1,5 @@
 source 'https://rubygems.org'
 
-gem 'cocoon'
 gem 'pagy', '~> 4.11.0'
 gem 'pundit'
 gem 'rake', '~> 12.0'

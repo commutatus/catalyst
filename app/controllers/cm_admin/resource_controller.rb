@@ -9,6 +9,7 @@ module CmAdmin
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
+    before_action :set_current_request_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -153,7 +154,17 @@ module CmAdmin
         if @ar_object.destroy
           format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
         else
-          format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
+          error_message = @ar_object.errors.full_messages.any? ? @ar_object.errors.full_messages.join(', ') : "#{@model.formatted_name} could not be deleted"
+          if params[:from_action] == 'show'
+            show_url = cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object.id)
+            format.html do
+              redirect_to show_url,
+                          flash: { custom_action_error: render_alert_flash(header: "#{@model.formatted_name} Deletion Failed", body: error_message,
+                                                                           icon: 'fa fa-exclamation-triangle') }
+            end
+          else
+            format.html { redirect_to redirect_url, alert: error_message }
+          end
         end
       end
     end
@@ -734,6 +745,14 @@ module CmAdmin
     end
 
     private
+
+    def set_current_request_context
+      CmCurrent.user_agent = request.user_agent
+      CmCurrent.ip_address = request.remote_ip
+      CmCurrent.request_id = request.request_id
+      CmCurrent.referrer = request.referer
+      CmCurrent.request_params = request.params
+    end
 
     def set_current_user_permission
       cm_role = Current.user.cm_role

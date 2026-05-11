@@ -9,6 +9,7 @@ module CmAdmin
                     :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
+      DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)

@@ -21,10 +21,11 @@ require_relative 'models/table'
 
 require 'pagy'
 require 'axlsx'
-require 'cocoon'
 require 'pundit'
 require 'local_time'
 require 'csv_importer'
+require 'dry-validation'
+require 'blueprinter'
 
 module CmAdmin
   class Model
@@ -32,15 +33,16 @@ module CmAdmin
     include Models::Blocks
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
+    MCP_ALL_ACTIONS = %i[list show].freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
                   :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes, :comments_tab
+                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields, :mcp_enabled
 
     attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
 
-    def initialize(entity, &block)
+    def initialize(entity, &)
       @name = entity.name
       @display_name = entity.name.titleize
       @ar_model = entity
@@ -59,9 +61,11 @@ module CmAdmin
       @default_scopes ||= []
       @sort_columns ||= []
       @comments_tab ||= {}
+      @global_search_fields ||= %i[id created_at updated_at]
+      @mcp_enabled = false
       default_sort_columns
       @default_sort_direction ||= 'desc'
-      instance_eval(&block) if block_given?
+      instance_eval(&) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
       define_controller
@@ -122,7 +126,7 @@ module CmAdmin
                                            layout_type: 'cm_association_index', action_type: :tab, display_type: :page,
                                            model_name: name, associated_model_name: 'CmComment')
       @available_actions << action
-      @available_tabs << CmAdmin::Models::Tab.new('Comments', 'comments', nil, true)
+      @available_tabs << CmAdmin::Models::Tab.new(config_hash[:tab_name].presence || 'Comments', 'comments', nil, true)
       @comments_tab = config_hash.with_indifferent_access
     end
 
@@ -158,6 +162,22 @@ module CmAdmin
         end
       end
       @current_action = previous_action
+    end
+
+    def mcp_actions(only: nil, except: nil)
+      @mcp_enabled = true
+      acts = MCP_ALL_ACTIONS.dup
+      acts &= Array(only).map(&:to_sym) if only
+      acts -= Array(except).map(&:to_sym) if except
+      @mcp_action_list = acts
+    end
+
+    def mcp_action_list
+      @mcp_action_list ||= MCP_ALL_ACTIONS
+    end
+
+    def mcp_enabled?
+      CmAdmin.config.mcp_enabled && @mcp_enabled
     end
 
     def visible_on_sidebar(visible_option)
@@ -328,7 +348,7 @@ module CmAdmin
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
           $available_actions.each do |action|
-            define_method "#{action.name}?".to_sym do
+            define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
               return false if CmCurrent.user_permissions.empty?
