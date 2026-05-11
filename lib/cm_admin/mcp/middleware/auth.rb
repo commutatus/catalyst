@@ -7,7 +7,7 @@ module CmAdmin
         end
 
         def call(env)
-          token = env['HTTP_AUTHORIZATION']&.sub(/\ABearer\s+/i, '')
+          token = extract_token(env)
           return unauthorized('Authorization token required') if token.blank?
 
           api_token = ::ApiToken.where(token_type: :pat, status: :live)
@@ -21,6 +21,16 @@ module CmAdmin
         end
 
         private
+
+        def extract_token(env)
+          # Prefer Authorization header
+          header_token = env['HTTP_AUTHORIZATION']&.sub(/\ABearer\s+/i, '')
+          return header_token if header_token.present?
+
+          # Fall back to URL parameter: ?auth[token]=XXXXXX
+          request = Rack::Request.new(env)
+          request.params['auth']&.dig('token')
+        end
 
         def unauthorized(message)
           [401, { 'content-type' => 'application/json' }, [{ error: message }.to_json]]

@@ -99,7 +99,8 @@ module CmAdmin
     def checkbox_row(klass, action_name, columns = nil)
       tag.div class: 'row' do
         if columns.present?
-          columns.each do |column|
+          columns_to_render = [{ field: '_record_url', label: 'URL ' }] + columns
+          columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
             concat create_custom_checkbox(field_name, label)

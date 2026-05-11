@@ -302,6 +302,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
           const errorMessage =
             error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, "error");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         },
       };
 
@@ -377,6 +378,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   } else {
     $(".dropdown-toggle-split").removeClass("visually-hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
 

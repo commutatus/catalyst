@@ -3,8 +3,40 @@
   max-inline-size: max-content !important;
 }
 
+// Define lexxy-editor as a container for size-based queries
+lexxy-editor {
+  container-type: inline-size;
+  container-name: lexxy-editor;
+}
+
+// When container is narrow (toolbar items would overflow)
+// Adjust 500px to your toolbar's breakpoint
+@container lexxy-editor (max-width: 500px) {
+  lexxy-toolbar {
+    .lexxy-editor__toolbar-button {
+      block-size: 22px;
+      svg {
+        block-size: 14px;
+      }
+    }
+  }
+}
+
+@container lexxy-editor (max-width: 300px) {
+  lexxy-toolbar {
+    .lexxy-editor__toolbar-button {
+      block-size: 20px;
+      svg {
+        block-size: 12px;
+      }
+    }
+  }
+}
+
 // Lexxy editor content area
 .lexxy-editor__content {
+  max-height: 400px;
+  overflow-y: auto;
   h1,
   h2,
   h3,
@@ -114,5 +146,8 @@ lexxy-editor,
     vertical-align: top;
     position: relative;
     transition: all 0.1s ease-in-out;
+  }
+  pre {
+    white-space: break-spaces !important;
   }
 }
