@@ -7,10 +7,10 @@ export default class extends Controller {
     event.preventDefault();
     event.stopPropagation();
 
-    const text = this.copyableText();
+    const { text, html } = this.copyableText();
     if (!text) return;
 
-    const copied = await this.writeToClipboard(text);
+    const copied = await this.writeToClipboard(text, html);
     if (!copied) return;
 
     if (typeof window.toastMessage === "function") {
@@ -20,7 +20,7 @@ export default class extends Controller {
 
   copyableText() {
     const wrapper = this.element.closest(".cell-content-wrapper");
-    if (!wrapper) return "";
+    if (!wrapper) return { text: "", html: "" };
 
     const copyFormat = wrapper.dataset.copyFormat;
     const fieldType = wrapper.dataset.fieldType;
@@ -28,11 +28,9 @@ export default class extends Controller {
     if (fieldType === "link" || fieldType === "custom") {
       const anchor = wrapper.querySelector("a");
       if (anchor) {
-        if (copyFormat === "markdown_link") {
-          const text = anchor.textContent.replace(/\s+/g, " ").trim();
-          return `[${text}](${anchor.href})`;
-        }
-        return anchor.href;
+        const linkText = anchor.textContent.replace(/\s+/g, " ").trim();
+        const linkHref = anchor.href;
+        return { text: linkText, html: `<a href="${linkHref}">${linkText}</a>` };
       }
     }
 
@@ -41,25 +39,53 @@ export default class extends Controller {
       .querySelectorAll(".cell-copy-btn")
       .forEach((button) => button.remove());
 
-    return content.textContent.replace(/\s+/g, " ").trim();
+    const text = content.textContent.replace(/\s+/g, " ").trim();
+
+    const link = content.querySelector("a");
+    let html = text;
+
+    if (link) {
+      const linkText = link.textContent.trim();
+      const linkHref = link.getAttribute("href");
+      if (linkText && linkHref) {
+        const absoluteHref = new URL(linkHref, window.location.origin).href;
+        html = `<a href="${absoluteHref}">${linkText}</a>`;
+      }
+    }
+
+    return { text, html };
   }
 
-  async writeToClipboard(text) {
+  async writeToClipboard(text, html) {
     try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (_error) {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
+      const clipboardItemData = {
+        "text/plain": new Blob([text], { type: "text/plain" })
+      };
 
-      const copied = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      return copied;
+      if (html && html !== text) {
+        clipboardItemData["text/html"] = new Blob([html], { type: "text/html" });
+      }
+
+      const clipboardItem = new ClipboardItem(clipboardItemData);
+      await navigator.clipboard.write([clipboardItem]);
+      return true;
+    } catch (error) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (fallbackError) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        const copied = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return copied;
+      }
     }
   }
 }
