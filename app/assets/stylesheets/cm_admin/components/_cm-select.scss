@@ -311,3 +311,92 @@
     }
   }
 }
+
+// ── Floating label for nested tables ───────────────────────────────────────
+.cm-select-floating-label {
+  position: relative;
+
+  // The floating label
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    z-index: 10;
+    font-size: $t4-text;
+    font-weight: 400;
+    color: $floating-label-color;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transform-origin: 0 0;
+    transition:
+      top 0.15s ease,
+      font-size 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+    background: $white;
+    padding: 0 4px;
+  }
+
+  // Trigger styling - push content down to accommodate floating label
+  .cm-select-trigger {
+    min-height: 56px;
+    padding-top: 22px;
+    padding-bottom: 6px;
+    padding-left: 10px;
+    align-content: end;
+  }
+
+  // Idle state: hide placeholder (label acts as placeholder)
+  &:not(.active):not(.has-value) {
+    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+      opacity: 0;
+    }
+  }
+
+  // Active state: dropdown is open (but no selection yet)
+  &.active:not(.has-value) {
+    // Keep placeholder hidden - label acts as placeholder
+    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+      opacity: 0;
+    }
+
+    // Float the label up
+    .cm-select-floating-label__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+  }
+
+  // Has-value state: selection made
+  &.has-value {
+    // Label floats up
+    .cm-select-floating-label__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+
+    // Show selected text
+    .cm-select-wrapper .cm-select-display {
+      opacity: 1;
+    }
+  }
+
+  // Multi-select chips styling - ensure they don't overlap label
+  .cm-select-trigger-chips {
+    margin-top: 14px;
+  }
+
+  // Clear button positioning
+  .cm-select-clear,
+  .cm-select-chevron {
+    margin-top: -14px;
+  }
+}
+
+// Validation error state
+.cm-select-wrapper.is-invalid .cm-select-trigger {
+  border: 1px solid var(--bs-form-invalid-border-color);
+}
