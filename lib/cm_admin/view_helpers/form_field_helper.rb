@@ -116,13 +116,15 @@ module CmAdmin
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
-        classes = "field-control #{additional_class} tom-select"
+        classes = "field-control #{additional_class}"
 
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          select_options_url_value: options_url,
-          controller: "select"
+          controller: "cm-select",
+          cm_select_options_url_value: options_url,
+          cm_select_placeholder_value: cm_field.placeholder,
+          cm_select_multiple_value: true
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
