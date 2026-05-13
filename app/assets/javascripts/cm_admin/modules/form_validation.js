@@ -177,34 +177,56 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       const hasLexxyEditor = $("lexxy-editor").length > 0;
 
       if (hasLexxyEditor) {
+        // Process lexxy editor content with individual error handling
         $("lexxy-editor")
           .not("template lexxy-editor")
-          .filter(filterActiveLexxyEditors)
           .each(function () {
-            const content = $(this).val();
-            const name = $(this).attr("name");
-            if (name && content) {
-              lexxyEditorData.push({ name: name, value: content });
+            try {
+              // Check if this editor should be processed
+              if (!filterActiveLexxyEditors($(this))) {
+                return; // Skip this editor
+              }
+              
+              const content = $(this).val();
+              const name = $(this).attr("name");
+              if (name && content) {
+                lexxyEditorData.push({ name: name, value: content });
+              }
+            } catch (error) {
+              console.error("Error processing individual lexxy editor:", error);
+              // Continue with other editors even if this one fails
             }
           });
 
         // Handle Action Text attachments for lexxy editors (exclude templates and destroyed fields)
         $("lexxy-editor")
           .not("template lexxy-editor")
-          .filter(filterActiveLexxyEditors)
           .each(function () {
-            const editorId = $(this).attr("id");
-            if (editorId) {
-              $(`input[name^="${editorId}_attachments_"]`).each(function () {
-                const attachmentName = $(this).attr("name");
-                const attachmentValue = $(this).val();
-                if (attachmentName && attachmentValue) {
-                  lexxyEditorData.push({
-                    name: attachmentName,
-                    value: attachmentValue,
-                  });
-                }
-              });
+            try {
+              // Check if this editor should be processed
+              if (!filterActiveLexxyEditors($(this))) {
+                return; // Skip this editor
+              }
+              
+              const editorId = $(this).attr("id");
+              if (editorId) {
+                $(`input[name^="${editorId}_attachments_"]`).each(function () {
+                  try {
+                    const attachmentName = $(this).attr("name");
+                    const attachmentValue = $(this).val();
+                    if (attachmentName && attachmentValue) {
+                      lexxyEditorData.push({
+                        name: attachmentName,
+                        value: attachmentValue,
+                      });
+                    }
+                  } catch (attachmentError) {
+                    console.error("Error processing lexxy attachment:", attachmentError);
+                  }
+                });
+              }
+            } catch (error) {
+              console.error("Error processing lexxy attachments for editor:", error);
             }
           });
       }
@@ -288,6 +310,10 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                   }
                 });
               },
+              error: function (xhr, status, error) {
+                console.error("Error reloading form:", error);
+                toastMessage("Error reloading form content. Please refresh the page.", "error");
+              }
             });
           }
 
