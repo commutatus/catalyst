@@ -5,7 +5,8 @@
   height: calc(100vh - 128px);
   overflow-y: auto;
   @media screen and (max-width: 991px) {
-    padding: 16px;
+    padding: 16px 16px 0;
+
   }
   .comment-list {
     width: 720px;
@@ -102,8 +103,36 @@
     height: 38px;
     font-size: $t4-text;
   }
-  lexxy-editor {
-    max-height: 250px;
-    overflow-y: auto;
+  
+  .comment-input-card {
+    .lexxy-editor__content {
+      min-height: 24px;
+      max-height: 350px;
+      height: auto !important;
+      overflow-y: auto;
+      transition: all 0.2s ease;
+      margin-top: 4px;
+      @media screen and (max-width: 991px) {
+        max-height: 200px;
+      }
+
+      &:empty:before {
+        content: attr(data-placeholder);
+        color: $gray-500;
+        pointer-events: none;
+      }
+    }
+    .lexxy-toolbar {
+      @media screen and (max-width: 768px) {
+        overflow-x: auto;
+      }
+    }
+    
+    &:focus-within {
+      .field-control {
+        border-color: $primary;
+        box-shadow: 0 0 0 2px rgba($primary, 0.1);
+      }
+    }
   }
 }

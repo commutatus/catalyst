@@ -18,11 +18,7 @@ Generate the title using conventional commit format:
 Use the following company PR template. Remove any sections that are not relevant.
 
 ```markdown
-- **Bridge Ticket:** If the branch name matches the pattern `^[A-Za-z0-9]+-[0-9]+$` (e.g. `DRE-234`), prepend the following line to the top of the PR description:
-
-Bridge Ticket: https://bridge.commutatus.com/cm_admin/tasks/{{branch_name}}
-
-Replace `{{branch_name}}` with the actual current branch name.
+- **Bridge Ticket:** Use the `link-bridge-ticket` skill to generate the bridge ticket line. If one is produced, prepend it to the top of the PR description.
 
 ## What does this change do?
 

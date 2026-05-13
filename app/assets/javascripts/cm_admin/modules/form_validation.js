@@ -111,10 +111,13 @@ export function validateForm(form) {
       selected_value = selected_value.trim();
     }
     if (selected_value.length === 0) {
+      // Tom Select validation
       $(this)
         .siblings(".ts-wrapper")
         .find(".ts-control")
         .addClass("is-invalid");
+      // cm-select validation
+      $(this).siblings(".cm-select-wrapper").addClass("is-invalid");
       $(this)[0].scrollIntoView(true);
       submit.push(true);
     }
@@ -302,6 +305,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
           const errorMessage =
             error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, "error");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         },
       };
 
@@ -377,6 +381,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   } else {
     $(".dropdown-toggle-split").removeClass("visually-hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
 

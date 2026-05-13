@@ -84,7 +84,7 @@ module CmAdmin
                     Array(association)
                   end
 
-        payload.merge(records: records.map(&:as_json))
+        payload.merge(records: records.map { |r| serialize_record_with_rich_text(r) })
       end
 
       def associated_records(_action, relation, per_tab)
@@ -99,14 +99,42 @@ module CmAdmin
         section.display_if.respond_to?(:call) ? section.display_if.call(ar_object) : true
       end
 
-      def record_subset(record, attrs)
-        return record.as_json if attrs.empty?
+      def serialize_record_with_rich_text(record)
+        return record.as_json unless record.is_a?(::ActiveRecord::Base)
 
-        attrs.each_with_object({ 'id' => record.try(:id) }) do |attr, acc|
+        base_data = record.as_json
+        if record.class.respond_to?(:rich_text_association_names)
+          record.class.rich_text_association_names.each do |association_name|
+            field_name = association_name.to_s.sub(/^rich_text_/, '')
+            if record.respond_to?(field_name)
+              rich_text = record.send(field_name)
+              base_data[field_name] = rich_text&.body&.to_s
+            end
+          end
+        end
+        base_data
+      end
+
+      def record_subset(record, attrs)
+        return serialize_record_with_rich_text(record) if attrs.empty?
+
+        base_data = attrs.each_with_object({ 'id' => record.try(:id) }) do |attr, acc|
           next unless record.respond_to?(attr)
 
           acc[attr] = record.send(attr)
         end
+
+        if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
+          record.class.rich_text_association_names.each do |association_name|
+            field_name = association_name.to_s.sub(/^rich_text_/, '')
+            if record.respond_to?(field_name)
+              rich_text = record.send(field_name)
+              base_data[field_name] = rich_text&.body&.to_s
+            end
+          end
+        end
+
+        base_data
       end
     end
   end
