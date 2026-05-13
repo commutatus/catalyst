@@ -113,16 +113,16 @@ module Exportable
     formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
     id_column = available_columns.find { |col| col.field_name == :id }
     if has_formatted_id
-      if columns.include?('formatted_id')
-        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || 'ID', exportable: true,
-                                                             field_type: :string)
-      end
       if columns.include?('id')
         result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
                                                    field_type: :integer)
       end
+      if columns.include?('formatted_id')
+        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || 'ID', exportable: true,
+                                                             field_type: :string)
+      end
     elsif columns.include?('id')
-      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'ID', exportable: true,
                                                  field_type: id_column&.field_type || :integer)
     end
 
