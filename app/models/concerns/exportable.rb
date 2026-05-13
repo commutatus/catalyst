@@ -53,7 +53,7 @@ module Exportable
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
     ar_model = class_name.constantize
 
-    url_column = (CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url'))
+    url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
     selected = if table_source_method.present?
                  target_table = available_columns.flat_map do |col|
@@ -72,7 +72,7 @@ module Exportable
                  columns.map { |column_name| table_columns[column_name] }.compact
                else
                  available_columns&.filter do |col|
-                   columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s)
+                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
                  end
                end
 

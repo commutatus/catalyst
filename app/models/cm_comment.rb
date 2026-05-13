@@ -5,6 +5,7 @@ class CmComment < ApplicationRecord
   has_rich_text :content
 
   include CmAdmin::CmComment
+  include CmCommentNotifiable
 
   belongs_to :commenter, polymorphic: true, optional: true
   belongs_to :commentable, polymorphic: true
@@ -16,6 +17,7 @@ class CmComment < ApplicationRecord
   after_commit :create_user_mentions, on: :create
   after_commit :notify_comment_created_to_creator, on: :create
   after_commit :notify_comment_created_to_assignees, on: :create
+  after_commit :notify_comment_created, on: :create
 
   before_validation :set_defaults
 

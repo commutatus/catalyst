@@ -7,7 +7,7 @@ globs: app/models/**/*
 
 For each active record model make sure to add sensible validations
 1. For date of birth fields make sure to prevent future dates
-2. For email fields normalize email to downcase and ensure that email is unique. normalize email like this `normalizes :email, with: ->(email) { email&.downcase }`
+2. For email fields normalize email to downcase, ensure that email is unique, and validate the email format using the EmailValidator. normalize email like this `normalizes :email, with: ->(email) { email&.downcase }` and validate like this `validates :email, email: true, allow_blank: true`
 3. If there are fields for start and end date on a model; then add a validation that the start date cannot be greater than the end date.
 
 # Callbacks
