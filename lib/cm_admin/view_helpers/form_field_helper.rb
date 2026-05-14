@@ -149,7 +149,7 @@ module CmAdmin
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
         content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
-          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input")))
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
           concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
                              type: "button",
                              class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
@@ -192,7 +192,7 @@ module CmAdmin
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
         content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
-          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input")))
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
           concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
                              type: "button",
                              class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",

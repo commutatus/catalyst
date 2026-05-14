@@ -37,7 +37,7 @@ document.addEventListener("turbo:load", function () {
   }
 
   document
-    .querySelectorAll("[data-behaviour='date-only']")
+    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         altInput: true,
@@ -52,7 +52,7 @@ document.addEventListener("turbo:load", function () {
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']")
+    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         enableTime: true,
