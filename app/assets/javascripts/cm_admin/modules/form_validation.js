@@ -84,7 +84,10 @@ export function validateForm(form) {
 
   form.find("input.required, textarea.required").filter(function () {
     if ($(this).hasClass("flatpickr-input")) {
-      return $(this).closest(".hidden").length === 0;
+      return $(this).parents(".hidden").length === 0;
+    }
+    if ($(this).attr("type") === "file") {
+      return $(this).parents(".hidden").length === 0;
     }
     return $(this).is(":visible");
   }).each(function () {
@@ -110,12 +113,10 @@ export function validateForm(form) {
   });
 
   form.find("select.required").filter(function () {
-    if ($(this).siblings(".ts-wrapper").length > 0) {
-      return $(this).closest(".hidden").length === 0;
-    }
-    return $(this).is(":visible");
+    return $(this).parents(".hidden").length === 0;
   }).each(function () {
     $(this).removeClass("is-invalid");
+    $(this).siblings(".ts-wrapper").find(".ts-control").removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
       selected_value = selected_value.trim();
