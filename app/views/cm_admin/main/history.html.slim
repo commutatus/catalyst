@@ -13,7 +13,7 @@
                   span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
                   span.me-1 = version.event == 'update' ? 'updated' : 'created'
                   span.me-1 the
-                  span.fw-bold.me-1 = version.item_type.titleize
+                  span.fw-bold.me-1 = "#{version.item.class.name.titleize} -  #{display_name(version.item)}"
                   span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
