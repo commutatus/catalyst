@@ -82,7 +82,12 @@ export function validateForm(form) {
 
   if (!form) return submit;
 
-  form.find("input.required:visible, textarea.required:visible").each(function () {
+  form.find("input.required, textarea.required").filter(function () {
+    if ($(this).hasClass("flatpickr-input")) {
+      return $(this).closest(".hidden").length === 0;
+    }
+    return $(this).is(":visible");
+  }).each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
       $(this).next("input").removeClass("is-invalid");
@@ -104,7 +109,12 @@ export function validateForm(form) {
     }
   });
 
-  form.find("select.required:visible").each(function () {
+  form.find("select.required").filter(function () {
+    if ($(this).siblings(".ts-wrapper").length > 0) {
+      return $(this).closest(".hidden").length === 0;
+    }
+    return $(this).is(":visible");
+  }).each(function () {
     $(this).removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
