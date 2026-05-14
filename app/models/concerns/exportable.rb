@@ -122,7 +122,7 @@ module Exportable
                                                              field_type: :string)
       end
     elsif columns.include?('id')
-      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'ID', exportable: true,
+      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
                                                  field_type: id_column&.field_type || :integer)
     end
 

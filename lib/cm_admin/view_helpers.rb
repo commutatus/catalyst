@@ -124,12 +124,10 @@ module CmAdmin
       has_formatted_id = columns.map(&:field_name)&.include?(:formatted_id)
       has_no_id = columns.map(&:field_name)&.exclude?(:id)
 
-      if has_formatted_id
+      if has_formatted_id || has_no_id
         safe_join([
           create_custom_checkbox('id', 'System ID')
         ])
-      elsif has_no_id
-        create_custom_checkbox('id', 'ID')
       end
     end
 
