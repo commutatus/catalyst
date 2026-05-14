@@ -82,7 +82,15 @@ export function validateForm(form) {
 
   if (!form) return submit;
 
-  form.find("input.required, textarea.required").each(function () {
+  form.find("input.required, textarea.required").filter(function () {
+    if ($(this).hasClass("flatpickr-input")) {
+      return $(this).parents(".hidden").length === 0;
+    }
+    if ($(this).attr("type") === "file") {
+      return $(this).parents(".hidden").length === 0;
+    }
+    return $(this).is(":visible");
+  }).each(function () {
     $(this).removeClass("is-invalid");
     if ($(this).hasClass("flatpickr-input")) {
       $(this).next("input").removeClass("is-invalid");
@@ -104,8 +112,11 @@ export function validateForm(form) {
     }
   });
 
-  form.find("select.required").each(function () {
+  form.find("select.required").filter(function () {
+    return $(this).parents(".hidden").length === 0;
+  }).each(function () {
     $(this).removeClass("is-invalid");
+    $(this).siblings(".ts-wrapper").find(".ts-control").removeClass("is-invalid");
     let selected_value = $(this).val();
     if (!Array.isArray(selected_value)) {
       selected_value = selected_value.trim();
