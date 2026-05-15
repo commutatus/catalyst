@@ -13,7 +13,7 @@ module CmAdmin
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
                     :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
-                    :ar_model
+                    :ar_model, :precision
 
       def initialize(field_name, attributes = {}, ar_model = nil)
         @field_name = field_name

@@ -31,7 +31,7 @@ module CmAdmin
 
       def field(field_name, options = {})
         if @current_nested_field
-          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name:, attributes: options, ar_model: @ar_model)
+          @current_nested_field.fields << CmAdmin::Models::Field.new(field_name:, attributes: options, ar_model: @current_nested_field.field_name.to_s.classify.constantize)
         else
           field_obj = CmAdmin::Models::Field.new(field_name:, attributes: options, ar_model: @ar_model)
           @section_fields << { type: :field, object: field_obj }
