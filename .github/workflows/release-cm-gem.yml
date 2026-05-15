@@ -34,8 +34,8 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          bundler-cache: true
           ruby-version: 3.4
+          bundler-cache: true
 
       - name: Install the gem-release
         run: gem install gem-release

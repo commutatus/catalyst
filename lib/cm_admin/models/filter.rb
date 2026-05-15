@@ -9,6 +9,7 @@ module CmAdmin
                     :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
+      DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
@@ -77,7 +78,7 @@ module CmAdmin
         end
 
         def cm_search_filter(scope_value, records, filters)
-          return nil if scope_value.blank?
+          return records unless scope_value.present? && filters.present?
 
           table_name = records.table_name
           filters.select { |x| x if x.filter_type.eql?(:search) }.each do |filter|
@@ -117,10 +118,11 @@ module CmAdmin
             )
             return records
           end
+          records
         end
 
         def cm_date_and_range_filter(scope_value, records, filters)
-          return nil if scope_value.nil?
+          return records unless scope_value.present? && filters.present?
 
           scope_value.each do |key, value|
             filters.select { |x| x if %i[date range].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
@@ -140,7 +142,7 @@ module CmAdmin
         end
 
         def cm_dropdown_filter(scope_value, records, filters)
-          return nil if scope_value.nil?
+          return records unless scope_value.present? && filters.present?
 
           scope_value.each do |key, value|
             value = value.map { |x| x == 'cm_empty' ? nil : x } if value.is_a?(Array) && value.include?('cm_empty')

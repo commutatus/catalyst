@@ -30,6 +30,7 @@ To create a role column in the user table, execute:
 ```bash
 rails g migration AddCmRoleToUser cm_role:references
 ```
+
 ### Adding Unique Index for Bulk Permission Updates
 
 For improved performance with bulk permission updates, add a unique composite index:
@@ -75,7 +76,7 @@ end
 
 By default, `Full Access` scopes is added to each permission item. To add additional scopes, use the following syntax:
 
-````ruby
+```ruby
 ...
 cm_admin do
   actions only: []
@@ -85,6 +86,49 @@ cm_admin do
     page_title 'User'
   end
 end
+```
+
+## Using Permission Scopes in Code
+
+The `cm_permission_scoped_records` helper method allows you to filter records based on the current user's permission scope for a given model. This is useful when you need to apply the same scoping logic outside of the standard CmAdmin interfaces (e.g., in background jobs, custom controllers, or models).
+
+### Including the Helper
+
+The helper is available in `CmAdmin::PermissionHelper`. Include it in your class or module:
+
+```ruby
+module CmAdmin
+  module CustomHelper
+    include CmAdmin::PermissionHelper
+
+    def select_options_for_users(_ = nil, _ = nil)
+      cm_permission_scoped_records(::User).map { |user| [user.cm_display_name, user.id] }
+    end
+  end
+end
+```
+
+### Method Signature
+
+```ruby
+cm_permission_scoped_records(model_class)
+```
+
+- **model_class**: The ActiveRecord model class to scope (e.g., `User`, `Order`, `Item`)
+- **Returns**: An `ActiveRecord::Relation` scoped according to the user's permissions
+
+### How It Works
+
+1. Looks up the current user's role and permissions
+2. Finds the permission for the given model with action `'index'`
+3. If the permission has a scope name (other than `'all'`), calls that scope on the model
+4. Falls back to `model_class.all` if no scope is defined or scope does not exist
+
+### Requirements
+
+- User must have a `cm_role` association
+- Role must have `cm_permissions` with the appropriate model and `'index'` action
+- The model must define the scope method specified in the permission
 
 ## Overriding Policies
 
@@ -100,7 +144,7 @@ cm_admin do
     page_title 'User'
   end
 end
-````
+```
 
 Then, create a policy file for the respective model, e.g., `app/policies/cm_admin/user_policy.rb`:
 

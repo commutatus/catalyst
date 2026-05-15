@@ -5,14 +5,15 @@ window.cmSelect = function (element, options = {}) {
     onSuccess,
     onError,
     reinitializeSelect = true,
+    disableLocalSearch = false
   } = options;
 
   const el =
     typeof element === "string" ? document.querySelector(element) : element;
   if (!el || el.value === undefined) return;
-  
+
   // Don't initialize Tom Select on readonly fields
-  if (el.hasAttribute('readonly') || el.readOnly) {
+  if (el.hasAttribute("readonly") || el.readOnly) {
     return;
   }
 
@@ -23,7 +24,7 @@ window.cmSelect = function (element, options = {}) {
   const modal = el.closest(".modal");
   const offcanvas = el.closest(".offcanvas");
   if (modal) {
-    settings.dropdownParent = modal.querySelector(".modal-body");
+    settings.dropdownParent = modal;
   } else if (offcanvas) {
     settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
   } else {
@@ -46,7 +47,12 @@ window.cmSelect = function (element, options = {}) {
     this._cmDropdownSyncHandler = (e) => {
       if (!this.isOpen) return;
 
-      if (e && this.dropdown && this.dropdown.contains(e.target)) {
+      if (
+        e &&
+        this.dropdown &&
+        this.dropdown.parentNode &&
+        this.dropdown.contains(e.target)
+      ) {
         return;
       }
 
@@ -118,7 +124,26 @@ window.cmSelect = function (element, options = {}) {
           callback();
         });
     };
+
+    if (disableLocalSearch) {
+      settings.score = function () {
+        return function () {
+          return 1;
+        };
+      };
+    }
   }
+
+  const floatingWrapper = el.closest(".nested-tom-floating");
+
+  const toggleFloatingLabel = function (instance) {
+    if (!floatingWrapper) return;
+    if (instance.getValue()?.length > 0) {
+      floatingWrapper.classList.add("active");
+    } else {
+      floatingWrapper.classList.remove("active");
+    }
+  };
 
   const existingOnInitialize = settings.onInitialize;
   settings.onInitialize = function () {
@@ -134,6 +159,25 @@ window.cmSelect = function (element, options = {}) {
     };
 
     this._cmSyncFixedDropdownPosition = setFixedDropdownPosition;
+    toggleFloatingLabel(this);
+  };
+
+  const existingOnChange = settings.onChange;
+  settings.onChange = function () {
+    existingOnChange?.apply(this, arguments);
+    toggleFloatingLabel(this);
+  };
+
+  const existingOnFocus = settings.onFocus;
+  settings.onFocus = function () {
+    existingOnFocus?.apply(this, arguments);
+    if (floatingWrapper) floatingWrapper.classList.add("active");
+  };
+
+  const existingOnBlur = settings.onBlur;
+  settings.onBlur = function () {
+    existingOnBlur?.apply(this, arguments);
+    toggleFloatingLabel(this);
   };
 
   const existingOnDropdownOpen = settings.onDropdownOpen;

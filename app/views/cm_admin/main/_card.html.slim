@@ -1,5 +1,5 @@
 = turbo_frame_tag 'index_records'
-  p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
+  p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
 
   - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
   - if bulk_actions.present?
@@ -13,6 +13,7 @@
         - chunk.each do |ar_object|
           .col
             .item-card.kanban-item
+              a.card-link-overlay href="#{cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)}" data-turbo-frame="_top"
               .card-menu
                 .row-action-cell
                   == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
@@ -30,7 +31,7 @@
                     - body_columns << column
 
               - if image_column
-                = show_field_value(ar_object, image_column)
+                = show_field_value(ar_object, image_column, for_card_index: true)
               .card-body.kanban-card
                 - body_columns.each_with_index do |column, index|
                   - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
@@ -49,15 +50,4 @@
             - custom_action_with_modals = @model.available_actions.select{ |act| act if act.display_type == :modal && act.action_type == :custom }
             - custom_action_with_modals.each do |custom_action|
               = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }
-  .pagination-bar
-    .pagination-content
-      .dropdown.show
-        button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
-          = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
-          i.fa-solid.fa-angle-down
-        .dropdown-menu[aria-labelledby="dropdownMenuLink"]
-          - [10, 20, 50, 100].each do |per_page|
-            a.dropdown-item href="#" data-behaviour="cm-per-page" data-ar-model-name="#{@model.name}" data-route-name="#{@model.name.underscore.pluralize}" data-per-page="#{per_page}" class="#{(@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''}"
-              = per_page
-      p.count-text.m-0 Showing #{number_with_delimiter(@ar_object.pagy.from.to_i)} to #{number_with_delimiter(@ar_object.pagy.to.to_i)} out of #{number_with_delimiter(@ar_object.pagy.count.to_i)}
-    == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: @ar_object.pagy }
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.name.underscore.pluralize }

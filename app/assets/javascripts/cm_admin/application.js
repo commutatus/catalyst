@@ -1,3 +1,5 @@
+import "@hotwired/turbo-rails";
+import "echarts";
 import "cm_admin/modules";
-import "./custom";
+import "cm_admin/custom";
 import "cm_admin/controllers";

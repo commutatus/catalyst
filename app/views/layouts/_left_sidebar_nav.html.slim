@@ -1,32 +1,33 @@
-.cm-sidebar data-section='sidebar'
-  .cm-sidebar__toggle data-action='toggle-sidebar'
+.cm-sidebar data-controller="sidebar" data-section='sidebar' data-sidebar-target="sidebar"
+  .cm-sidebar__mobile-toggle data-sidebar-target="mobileToggle" data-action="click->sidebar#toggleMobile" aria-label="Toggle sidebar"
     i.fa.fa-bars
     i.fa.fa-times.hidden
   .cm-sidebar__logo-header
     = link_to root_path do
       .cm-sidebar__logo
         = image_tag(Rails.configuration.x.project_settings.logo_url.presence || '/assets/logo.png', alt: 'logo image')
+        = image_tag(Rails.configuration.x.project_settings.favicon_url.presence || '/assets/favicon.png', alt: 'favicon image')
+    .cm-sidebar__desktop-toggle data-sidebar-target="desktopToggle" data-action="click->sidebar#toggleDesktop" aria-label="Collapse sidebar"
+      i.fa-solid.fa-sidebar
 
-  .cm-sidebar__quick-search
-    span
-      i.fa.fa-search
-    input data-bs-target="#quickSearchModal" data-bs-toggle="modal" type="text" placeholder="Quick Links"
+  .cm-sidebar__quick-search data-open-global-search="true"
+    span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Global Search"
+      i.fa.fa-search.pointer
+    input type="text" placeholder="Search..." aria-label="Global search" readonly="readonly"
 
   .cm-sidebar__menu-wrapper
     = navigation_links('sidebar')
-
-    .sidebar-menu__tabs-wrapper
 
   - if defined?(user_full_name)
     .sidebar__footer
       .menu-item data-behaviour="toggle-profile-popup"
         .profile-name
           span.profile-avatar #{user_full_name.first.titleize}
-          | #{user_full_name.titleize}
+          span.profile-name-text #{user_full_name.titleize}
       .profile-popup.hidden data-behaviour="profile-popup"
         .profile-info
           .profile-info__left #{user_full_name.first.titleize}
-          .profile-info__right 
+          .profile-info__right
             p.name-text
               b = user_full_name
             - if CmAdmin.config.display_role_on_sidebar && defined?(current_user.cm_role)
@@ -40,9 +41,8 @@
               | Change Password
         .auth-option
           = button_to destroy_user_session_path, method: :delete, class: 'auth-link', data: { turbo: :false }
-            i.fa-solid.fa-arrow-right-from-bracket 
+            i.fa-solid.fa-arrow-right-from-bracket
             | Logout
-= render 'layouts/quick_links'
 
 #changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
   .modal-dialog role="document"
@@ -50,13 +50,13 @@
       .modal-header
         h5#changePasswordLabel.modal-title
           | Change Password
-        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button" 
+        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
       div.p-3
         .custom-auth-alert role="alert"
           div.me-2
             i class="fa fa-circle-info"
           div
-            p.alert-heading 
+            p.alert-heading
               strong
                 | Password Requirements
             p To keep your account secure, your password must meet the following minimum requirements:

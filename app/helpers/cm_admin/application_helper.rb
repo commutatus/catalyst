@@ -1,6 +1,7 @@
 module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
+    include SupportTicketHelper
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
@@ -30,6 +31,8 @@ module CmAdmin
         :edit
       when :create
         :new
+      when :import_form
+        :import
       else
         action_name.to_sym
       end
@@ -77,25 +80,19 @@ module CmAdmin
     end
 
     def format_history_values(ar_object, key, value)
-      case
-      when value.is_a?(ActiveSupport::TimeWithZone)
+      if value.is_a?(ActiveSupport::TimeWithZone)
         local_time(value, "%B %d, %Y, %I:%M %p %Z")
-      when boolean_or_enum?(ar_object, key, value)
+      elsif boolean_or_enum?(ar_object, key, value)
         value.to_s.titleize
-      when association_key?(ar_object, key)
-        format_association_label(ar_object, key)
-      when delegated_method?(ar_object, key)
-        ar_object.public_send(key).to_s.presence || '-'
+      elsif association_key?(ar_object, key)
+        format_association_label(ar_object, key, value)
       else
         value.presence || '-'
       end
     end
 
     def is_show_action_available(model, ar_object)
-
-      model &&
-      model.available_actions.map(&:name).include?('show') &&
-      has_valid_policy(ar_object, 'show')
+      model && model.available_actions.map(&:name).include?('show') && has_valid_policy(ar_object, 'show')
     end
 
     def actions_filter(model, ar_object, action_type)
@@ -109,7 +106,8 @@ module CmAdmin
         model_plural = model.formatted_name.pluralize
         model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
 
-        show_path = if %i[custom tab].include?(model.current_action.action_type) && model.current_action.layout_type != 'cm_association_index'
+        show_path = if %i[custom tab].include?(model.current_action.action_type) &&
+                       model.current_action.layout_type != 'cm_association_index'
                       model.current_action.path
                     else
                       cm_admin.send("cm_show_#{model_name}_path", params[:id])
@@ -121,7 +119,7 @@ module CmAdmin
           bc_assoc     = params.dig(:cm_bc, :associated)
           bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
           bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
-          bc_obj       = bc_model.classify.safe_constantize&.find_by(id: bc_id)
+          bc_obj       = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
           bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
           links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
@@ -136,8 +134,14 @@ module CmAdmin
           end
           links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
 
-          unless bc_assoc.pluralize == model_name.pluralize
-            links << { text: "#{bc_assoc.titleize} /", path: cm_admin.send("cm_#{bc_assoc.pluralize}_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
+          if bc_assoc.pluralize != model_name.pluralize
+            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+                                 bc_assoc.pluralize
+                               else
+                                 bc_assoc
+                               end
+            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            links << { text: "#{bc_assoc.titleize} /", path: path }
           end
 
           show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
@@ -168,6 +172,7 @@ module CmAdmin
       alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
         partial: 'cm_admin/main/alert_banner',
+        formats: [:html],
         locals: { alert:, icon_class: icon, alert_wrapper: true }
       )
     end
@@ -178,6 +183,13 @@ module CmAdmin
           record.associated_model_id.to_s
         end
       end
+    end
+
+    def email_safe_html(content)
+      html = content.body.to_s
+      html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
+      html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
+      html.html_safe
     end
 
     private
@@ -193,13 +205,21 @@ module CmAdmin
       model.respond_to?(key) && model.respond_to?(association_name)
     end
 
-    def format_association_label(model, key)
+    def format_association_label(model, key, value)
+      return '-' if value.blank?
+
       association_name = key.delete_suffix('_id').presence || key
-      associated_model = model.public_send(association_name)
 
-      return '-' if associated_model.blank?
+      association_reflection = model.class.reflect_on_association(association_name)
+      return value.to_s if association_reflection.nil?
 
-      display_name(associated_model)
+      association_class = association_reflection.class_name.safe_constantize
+      return value.to_s if association_class.nil?
+
+      historical_record = association_class.find_by(id: value)
+      return value.to_s if historical_record.nil?
+
+      find_display_label(historical_record) || fallback_label(historical_record)
     end
 
     def display_name(ar_model)
@@ -214,8 +234,12 @@ module CmAdmin
       "#{ar_model.class.name.titleize} ##{ar_model.id}"
     end
 
-    def delegated_method?(model, key)
-      model.respond_to?(key) && model.method(key).owner != model.class
+    def fetch_model_record(model_object, id)
+      return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
+
+      model_object.find(id)
+    rescue StandardError
+      nil
     end
   end
 end

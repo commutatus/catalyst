@@ -29,6 +29,15 @@ var CmFilter = {
   }
 };
 
+var getFilterFrameName = function () {
+  const isDashboard = $(".cm-dashboard-page").length > 0;
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+  
+  if (isDashboard) return "dashboard_records";
+  if (isAssociatedTab) return "associated_records";
+  return "index_records";
+};
+
 // Main method which will structure the existing filter values with the newly
 // applied filter. Send and receive the value from the backend.
 var getFilteredData = function (
@@ -144,8 +153,9 @@ var getFilteredData = function (
   }
 
   const queryParams = jQuery.param(queryString);
-  const filterUrl = url + "?" + queryParams;
-  Turbo.visit(filterUrl, { frame: "index_records" });
+  const filterUrl = url + "?" + queryParams;  
+  const frameName = getFilterFrameName();
+  Turbo.visit(filterUrl, { frame: frameName });
   window.history.pushState({}, "", filterUrl);
 };
 
@@ -174,6 +184,7 @@ $(document).on("change", '[data-behaviour="filter"]', function (e) {
     displayValue = dateValue;
     if (dateValue) {
       var dates = dateValue.split(" to ");
+      if (dates.length !== 2) return; // Require From and To date to refresh page
       var formattedDates = dates.map(function (dateStr) {
         var date = new Date(dateStr);
         return !isNaN(date)
@@ -320,7 +331,10 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
 
 // Remove all the applied filters and reload the page
 $(document).on("click", ".clear-btn", function (e) {
-  window.location.href = window.location.pathname + "?clear_filters=true";
+  e.preventDefault();
+  var newUrl = window.location.pathname + "?clear_filters=true";  
+  Turbo.visit(newUrl);
+  window.history.pushState({}, "", newUrl);
 });
 
 var unhideClearFilterBtn = function (filterValue) {
@@ -446,6 +460,7 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
 
 // Remove single applied filter.
 $(document).on("click", ".filter-chip-remove", function (e) {
+  e.preventDefault();
   var url = window.location.pathname;
   var filterType = $(this).parent().data("filter-type");
   var filterColumn = $(this).parent().data("db-column");
@@ -456,9 +471,9 @@ $(document).on("click", ".filter-chip-remove", function (e) {
     if (queryString["filters"][filterType] != undefined) {
       delete queryString["filters"][filterType][filterColumn];
       var queryParam = jQuery.param(queryString);
-      window.history.pushState("", "", url + "?" + queryParam);
-      window.location.reload();
-      checkSelectedIds();
+      var newUrl = url + "?" + queryParam;      
+      Turbo.visit(newUrl);
+      window.history.pushState({}, "", newUrl);
     }
   }
 });
@@ -522,18 +537,29 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   delete queryString["sort_column"];
   delete queryString["sort_direction"];
   let queryParam = jQuery.param(queryString);
-  $.ajax({
-    type: "POST",
-    url: url + "/reset_sort_columns",
-    success: function (data) {
+  const isAssociatedTab = $("turbo-frame#associated_records").length > 0;
+
+  if (isAssociatedTab) {
+    const resetUrl = url + (queryParam ? "?" + queryParam : "");
+    Turbo.visit(resetUrl, { frame: "associated_records" });
+    window.history.pushState("", "", resetUrl);
+    checkSelectedIds();
+  } else {
+    fetch(url + "/reset_sort_columns", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "",
+        "Accept": "application/json"
+      }
+    })
+    .then(response => {
+      if (!response.ok) throw new Error(response.statusText);
       window.history.pushState("", "", url + "?" + queryParam);
       window.location.reload();
       checkSelectedIds();
-    },
-    error: function (jqxhr, textStatus, errorThrown) {
-      console.log(errorThrown, textStatus);
-    }
-  });
+    })
+    .catch(error => console.log(error));
+  }
 });
 
 $(document).on(

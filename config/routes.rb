@@ -1,12 +1,24 @@
 CmAdmin::Engine.routes.draw do
   controller 'static' do
-    get '/', action: 'dashboard'
+    get '/', action: 'index'
     get '/access-denied', action: 'error_403'
   end
 
   controller 'exports' do
     post '/send_export_email', action: 'send_export_email'
   end
+
+  scope :cm_api, as: :cm_api do
+    post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
+    post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
+    post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
+  end
+
+  controller 'global_search' do
+    get '/global_search', action: 'search', as: 'global_search'
+  end
+
+  mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled
 
   # Custom routes for specific controllers
   scope 'requests' do
@@ -18,21 +30,19 @@ CmAdmin::Engine.routes.draw do
     scope model.name.tableize do
       send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
-      send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal", as: "cm_custom_action_modal_#{model.name.underscore}")
+      send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
+                                                         as: "cm_custom_action_modal_#{model.name.underscore}")
 
       if model.sort_columns.present?
         send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "cm_reset_sort_columns_#{model.name.underscore}")
       end
 
-      if model.importer
-        send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
-        send(:post, 'import', to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
-      end
-
       model.available_actions.sort_by(&:name).each do |act|
-        # Define route only when action trail related field is present
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
+        elsif act.name == 'import'
+          send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
+          send(:post, 'import', to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")

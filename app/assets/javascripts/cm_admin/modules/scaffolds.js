@@ -30,6 +30,12 @@ document.addEventListener("turbo:load", function () {
     }, 50);
   }
 
+  // scroll to top if there are form validation errors
+  const formErrors = $(".flag-alert, .alert.alert-danger");
+  if (formErrors.length) {
+    formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {
@@ -39,9 +45,6 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y",
         altFormat: window.cmAdminConfig.displayDateFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onOpen: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", true);
-        },
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
@@ -58,9 +61,6 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y H:i",
         altFormat: window.cmAdminConfig.displayDateTimeFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onOpen: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", true);
-        },
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
@@ -90,35 +90,110 @@ document.addEventListener("turbo:load", function () {
     const toast = new bootstrap.Toast(bsToast);
     toast.show();
   }
-  var el = $("[data-section='nested-form-body']");
-  if (el[0]) {
-    for (var i = 0; i < el.length; i++) {
-      Sortable.create(el[i], {
+
+  initializeNestedFormSortable();
+});
+
+function initializeNestedFormSortable() {
+  console.log("Initializing nested form sortable...");
+  var el = $('[data-section="nested-form-body"]');
+  console.log("Found", el.length, "nested form containers");
+
+  el.each(function (index) {
+    var $container = $(this);
+
+    // Always destroy existing sortable instance if it exists
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+
+    var draggableItems = $container.find('[data-section="draggable"]');
+
+    if (draggableItems.length > 0) {
+      Sortable.create(this, {
         group: "nested",
         handle: ".drag-handle",
         animation: 150,
-        fallbackOnBody: true,
-        swapThreshold: 0.65,
+        ghostClass: "ghost-class",
+        dragClass: "sortable-drag",
+        chosenClass: "sortable-chosen",
+        forceFallback: true,
+        fallbackClass: "sortable-fallback",
+        fallbackOnBody: false,
+        fallbackTolerance: 0,
+        delay: 0,
+        touchStartThreshold: 0,
+        setData: function (dataTransfer, dragEl) {
+          dataTransfer.effectAllowed = "move";
+        },
+        onStart: function (evt) {
+          evt.from.classList.add("sortable--dragging");
+          $(evt.item)
+            .find(".tom-select")
+            .each(function () {
+              if (this.tomselect) {
+                $(this).attr("data-original-value", this.tomselect.getValue());
+                this.tomselect.destroy();
+              }
+            });
+        },
+        onEnd: function (evt) {
+          evt.from.classList.remove("sortable--dragging");
+          evt.to.classList.remove("sortable--dragging");
+          $(evt.item)
+            .find(".tom-select")
+            .each(function () {
+              if (window.cmSelect && !this.tomselect) {
+                const originalValue = $(this).attr("data-original-value");
+                if (originalValue) {
+                  $(this).val(originalValue);
+                  $(this).removeAttr("data-original-value");
+                }
+
+                window.cmSelect(this);
+
+                if (originalValue && this.tomselect) {
+                  this.tomselect.setValue(originalValue);
+                }
+              }
+            });
+        },
         onUpdate: function (evt) {
           var itemEl = evt.item;
-          $(itemEl)
-            .parent('[data-section="nested-form-body"]')
-            .find("[data-section='draggable']")
-            .each(function (index, el) {
-              $(el)
-                .find(".hidden-position")
-                .val(index + 1);
-            });
+          var container = $(itemEl).parent('[data-section="nested-form-body"]');
+
+          updateAllPositions(container);
+
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
+          });
+
+          container.find(".tom-select").each(function () {
+            const originalValue = $(this).attr("data-original-value");
+            if (originalValue) {
+              $(this).val(originalValue);
+              $(this).removeAttr("data-original-value");
+
+              if (this.tomselect) {
+                this.tomselect.destroy();
+              }
+              if (window.cmSelect) {
+                window.cmSelect(this);
+                if (this.tomselect) {
+                  this.tomselect.setValue(originalValue);
+                }
+              }
+            }
           });
         }
       });
     }
-  }
-  var el = document.getElementsByClassName("visible-columns-list");
-  if (el[0]) {
-    Sortable.create(el[0], {
+  });
+
+  // Handle visible columns list (master section drag-drop)
+  var visibleCols = document.getElementsByClassName("visible-columns-list");
+  if (visibleCols[0]) {
+    Sortable.create(visibleCols[0], {
       handle: ".dragger",
       animation: 150,
       filter: ".fixed",
@@ -132,22 +207,168 @@ document.addEventListener("turbo:load", function () {
       },
       ghostClass: "ghost-class",
       onMove: function (evt) {
-        // Prevent placing anything above the fixed item
         const dragged = evt.dragged;
         const related = evt.related;
         const list = evt.from;
 
-        // If the target position is before the first element
+        if (related && related.classList.contains("fixed")) {
+          return false;
+        }
+
         const isTryingToPlaceBeforeFirst = list.children[0] === related;
         const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
-          return false; // Cancel move
+          return false;
         }
       }
     });
   }
+}
+
+// Handle position assignment for newly added nested form fields
+$(document).on("click", '[data-action*="cm-nested-forms#add"]', function () {
+  var button = $(this);
+  var container = button
+    .closest(".nested-field-wrapper")
+    .find('[data-section="nested-form-body"]');
+
+  updateAllPositions(container);
 });
+
+// Reinitialize sortable after save_and_continue or any AJAX form submission
+$(document).on("ajax:success", "form", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+$(document).on("ajax:complete", "form", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 400);
+});
+
+// Native event listeners for Turbo
+document.addEventListener("turbo:render", function () {
+  // Multiple staggered attempts to ensure initialization
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 50);
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 150);
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+document.addEventListener("turbo:load", function () {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 100);
+});
+
+// Also handle pageshow event for back/forward navigation and regular page loads
+window.addEventListener("pageshow", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 50);
+});
+
+document.addEventListener("turbo:before-render", function () {
+  $('[data-section="nested-form-body"]').each(function () {
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+  });
+});
+
+// Function to update all positions in a container
+function updateAllPositions(container) {
+  container.find("[data-section='draggable']").each(function (index, el) {
+    $(el)
+      .find(".hidden-position")
+      .val(index + 1);
+  });
+}
+
+// Also handle when forms are submitted to ensure positions are correct
+$(document).on("submit", "form", function () {
+  $('[data-section="nested-form-body"]').each(function () {
+    updateAllPositions($(this));
+  });
+});
+
+// Use MutationObserver as backup for any DOM changes
+if (typeof MutationObserver !== "undefined") {
+  var observer = new MutationObserver(function (mutations) {
+    var needsReinit = false;
+    mutations.forEach(function (mutation) {
+      if (mutation.type === "childList") {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) {
+            // Check if added node is or contains nested form body
+            if (
+              $(node).is('[data-section="nested-form-body"]') ||
+              $(node).find('[data-section="nested-form-body"]').length > 0 ||
+              $(node).hasClass("nested-fields")
+            ) {
+              needsReinit = true;
+              var container = $(node).closest(
+                '[data-section="nested-form-body"]'
+              );
+              if (container.length > 0) {
+                setTimeout(function () {
+                  updateAllPositions(container);
+                }, 150);
+              }
+            }
+          }
+        });
+      }
+    });
+
+    if (needsReinit) {
+      console.log("MutationObserver detected changes, reinitializing sortable");
+      setTimeout(function () {
+        initializeNestedFormSortable();
+      }, 200);
+    }
+  });
+
+  // Observe the entire document body for changes
+  observer.observe(document.body, { childList: true, subtree: true });
+  console.log("MutationObserver started monitoring document body");
+}
+
+// Aggressive fallback: periodic check to ensure sortable is initialized
+(function checkSortable() {
+  var el = $('[data-section="nested-form-body"]');
+  var needsInit = false;
+
+  el.each(function () {
+    // Check if this element has draggable children but no sortable instance
+    var $this = $(this);
+    var hasDraggable = $this.find('[data-section="draggable"]').length > 0;
+    var hasSortable = !!this.sortable;
+
+    if (hasDraggable && !hasSortable) {
+      needsInit = true;
+      console.log(
+        "Periodic check found container without sortable, needs initialization"
+      );
+    }
+  });
+
+  if (needsInit) {
+    console.log("Reinitializing sortable from periodic check");
+    initializeNestedFormSortable();
+  }
+
+  // Check every 2 seconds
+  setTimeout(checkSortable, 2000);
+})();
 
 $(document).on(
   "click",
@@ -162,246 +383,6 @@ $(document).on("click", function (e) {
   var popup = $('[data-behaviour="profile-popup"]');
   if (!popup.is(e.target) && popup.has(e.target).length === 0) {
     popup.addClass("hidden");
-  }
-});
-
-$(document).on(
-  "click",
-  '[data-section="destroy-attachment"] button',
-  function (e) {
-    e.preventDefault();
-    var ar_id = $(this)
-      .parent('[data-section="destroy-attachment"]')
-      .data("ar-id");
-    $(this).parent('[data-section="destroy-attachment"]').addClass("hidden");
-    $(this)
-      .closest('[data-field-type="single_file_upload"]')
-      .find("input")
-      .val("");
-    $(this)
-      .closest('[data-field-type="single_file_upload"]')
-      .find("label")
-      .removeClass("hidden");
-    $(this).append(
-      '<input type="text" name="attachment_destroy_ids[]" value="' +
-        ar_id +
-        '"/>'
-    );
-  }
-);
-
-$(document).on(
-  "change",
-  '[data-field-type="single_file_upload"] input',
-  function (e) {
-    // blah.src = URL.createObjectURL(file)
-    const [file] = $(this)[0].files;
-    if (file) {
-      const upload_div = $(this).closest(
-        '[data-field-type="single_file_upload"]'
-      );
-      $(upload_div).find("input").addClass("hidden");
-      $(upload_div).find("label").addClass("hidden");
-      $(upload_div)
-        .find('[data-section="destroy-attachment"]')
-        .removeClass("hidden");
-      // Truncate the file name in the format: file...me.png
-      const fileName = file.name;
-      const maxLength = 7;
-      const extension = fileName.split(".").pop();
-      const nameWithoutExtension = fileName.substring(
-        0,
-        fileName.lastIndexOf(".")
-      );
-      const truncatedName =
-        nameWithoutExtension.length > maxLength
-          ? `${nameWithoutExtension.substring(
-              0,
-              maxLength
-            )}...${nameWithoutExtension.slice(-2)}.${extension}`
-          : fileName;
-      $(upload_div).find('[data-section="image-preview"]')
-        .html(`<div data-section="destroy-attachment" data-attachment-name="listing[media_items_attributes][0]_attachment_attachments">\
-        <span class="btn-link">${truncatedName}</span>\
-        <button class="btn-ghost">\
-          <i class="fa-regular fa-xmark"></i>\
-        </button>\
-      </div>`);
-      var allowExtention = ".jpg,.bmp,.gif,.png";
-      var extention = file.name
-        .substring(file.name.lastIndexOf(".") + 1)
-        .toLowerCase();
-      if (allowExtention.indexOf(extention) > -1) {
-        var img = $('<img height="50" width="50" class="rounded"/>');
-        try {
-          img.attr("src", URL.createObjectURL(file));
-        } catch (error) {
-          img.attr("src", "/assets/preview_unavailable.png");
-        }
-        $(upload_div)
-          .find('[data-section="image-preview"]')
-          .find('[data-section="destroy-attachment"]')
-          .prepend(img);
-      } else {
-        // For non-image files, show default upload icon
-        var img = $('<img height="50" width="50" class="rounded"/>');
-        img.attr("src", "/assets/preview_unavailable.png");
-        $(upload_div)
-          .find('[data-section="image-preview"]')
-          .find('[data-section="destroy-attachment"]')
-          .prepend(img);
-      }
-    }
-  }
-);
-
-// Drag and drop functionality for single file upload
-$(document).on(
-  "dragover",
-  '[data-field-type="single_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    $(this).find(".cm-file-upload-label").addClass("drag-over");
-  }
-);
-
-$(document).on(
-  "dragenter",
-  '[data-field-type="single_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    $(this).find(".cm-file-upload-label").addClass("drag-over");
-  }
-);
-
-$(document).on(
-  "dragleave",
-  '[data-field-type="single_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const relatedTarget =
-      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
-    const $this = $(this);
-    if (
-      !relatedTarget ||
-      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget))
-    ) {
-      $this.find(".cm-file-upload-label").removeClass("drag-over");
-    }
-  }
-);
-
-$(document).on("drop", '[data-field-type="single_file_upload"]', function (e) {
-  e.preventDefault();
-  e.stopPropagation();
-  $(this).find(".cm-file-upload-label").removeClass("drag-over");
-
-  const files = e.originalEvent.dataTransfer.files;
-  if (files && files.length > 0) {
-    const file = files[0];
-    const upload_div = $(this);
-    const fileInput = upload_div.find("input[type='file']")[0];
-
-    if (fileInput) {
-      // Create a new FileList-like object and assign to input
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(file);
-      fileInput.files = dataTransfer.files;
-
-      // Trigger change event to use existing processing logic
-      $(fileInput).trigger("change");
-    }
-  }
-});
-
-$(document).on(
-  "change",
-  '[data-field-type="multi_file_upload"] input',
-  function (e) {
-    const files = $(this)[0].files;
-    const element_id = $(this).attr("id");
-    const upload_div = $(this).closest('[data-field-type="multi_file_upload"]');
-    $(upload_div).find('[data-section="image-preview"]').html("");
-    if (files) {
-      $.each(files, function (index, file) {
-        $(upload_div)
-          .find('[data-section="destroy-attachment"]')
-          .removeClass("hidden");
-        $(upload_div).find('[data-section="image-preview"]')
-          .append(`<div data-section="destroy-attachment" data-index="${index}" data-attachment-name="${element_id}_attachments">\
-          <span class="btn-link">${file.name}</span>\
-        </div>`);
-        var allowExtention = ".jpg,.bmp,.gif,.png";
-        var extention = file.name
-          .substring(file.name.lastIndexOf(".") + 1)
-          .toLowerCase();
-
-        if (allowExtention.indexOf(extention) > -1) {
-          var img = $('<img height="50" width="50" class="rounded"/>');
-          img.attr("src", URL.createObjectURL(file));
-          $(upload_div)
-            .find('[data-section="image-preview"]')
-            .find(`[data-index="${index}"]`)
-            .prepend(img);
-        }
-      });
-    }
-  }
-);
-
-// Drag and drop functionality for multi file upload
-$(document).on(
-  "dragover dragenter",
-  '[data-field-type="multi_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    $(this).find(".cm-file-upload-label")?.addClass("drag-over");
-  }
-);
-
-$(document).on(
-  "dragleave",
-  '[data-field-type="multi_file_upload"]',
-  function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const relatedTarget =
-      e.relatedTarget || document.elementFromPoint(e.clientX, e.clientY);
-    const $this = $(this);
-    const isDraggedOutside =
-      !relatedTarget ||
-      (!$this.is(relatedTarget) && !$this[0].contains(relatedTarget));
-    if (isDraggedOutside) {
-      $this.find(".cm-file-upload-label")?.removeClass("drag-over");
-    }
-  }
-);
-
-$(document).on("drop", '[data-field-type="multi_file_upload"]', function (e) {
-  e.preventDefault();
-  e.stopPropagation();
-  $(this).find(".cm-file-upload-label")?.removeClass("drag-over");
-
-  const files = e.originalEvent.dataTransfer.files;
-  if (files && files.length > 0) {
-    const upload_div = $(this);
-    const fileInput = upload_div.find("input[type='file']")[0];
-
-    if (fileInput) {
-      // Create a new FileList-like object and assign to input
-      const dataTransfer = new DataTransfer();
-      for (let i = 0; i < files.length; i++) {
-        dataTransfer.items.add(files[i]);
-      }
-      fileInput.files = dataTransfer.files;
-
-      // Trigger change event to use existing processing logic
-      $(fileInput).trigger("change");
-    }
   }
 });
 
@@ -490,28 +471,6 @@ $(document).on("input", '[data-behaviour="permission-search"]', function () {
 
 window.addEventListener("popstate", (e) => window.location.reload());
 
-// sidebar_toggle
-document.addEventListener("turbo:load", function () {
-  var $sidebar = $('[data-section="sidebar"]');
-  var $toggleButton = $('[data-action="toggle-sidebar"]');
-
-  $toggleButton.on("click", function () {
-    var leftPosition = $sidebar.hasClass("open") ? "-212px" : "0";
-
-    $sidebar.animate({ left: leftPosition }, 300, function () {
-      $sidebar.toggleClass("open");
-
-      if ($sidebar.hasClass("open")) {
-        $toggleButton.find(".fa-bars").addClass("hidden");
-        $toggleButton.find(".fa-times").removeClass("hidden");
-      } else {
-        $toggleButton.find(".fa-bars").removeClass("hidden");
-        $toggleButton.find(".fa-times").addClass("hidden");
-      }
-    });
-  });
-});
-
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
     ".cm-filters-v2 [data-bs-toggle='dropdown']"
@@ -581,7 +540,7 @@ document.addEventListener("turbo:load", function () {
 
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
-        placement: el.getAttribute("data-bs-placement") || "top",
+        placement: el.getAttribute("data-bs-placement") || "top"
       });
       instance.show();
     });
@@ -596,13 +555,17 @@ document.addEventListener("turbo:load", function () {
 document.addEventListener("turbo:before-cache", function () {
   const bs = window.bootstrap;
   if (!bs?.Tooltip) return;
-  
+
   const disposeTooltip = (el) => {
     const instance = bs.Tooltip.getInstance(el);
     if (instance) instance.dispose();
   };
 
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(disposeTooltip);
+  document
+    .querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach(disposeTooltip);
 
-  document.querySelectorAll('[data-overflow-tooltip="true"]').forEach(disposeTooltip);
+  document
+    .querySelectorAll('[data-overflow-tooltip="true"]')
+    .forEach(disposeTooltip);
 });

@@ -18,6 +18,7 @@ class DemoForm < ApplicationRecord
 
   validates :name, :age, presence: true
   validates :form_url, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: 'must be a valid URL' }, allow_blank: true
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
 
   delegate :name, to: :currency, prefix: true, allow_nil: true
   delegate :full_name, to: :user, prefix: true, allow_nil: true
@@ -29,4 +30,14 @@ class DemoForm < ApplicationRecord
   def category_names
     Constant.where(id: category_ids).order(:id).map(&:name).join(', ')
   end
+
+  scope :age_range, lambda { |from, to|
+    if from.present? && to.present?
+      where('age BETWEEN ? AND ?', from.to_i, to.to_i)
+    elsif from.present?
+      where('age >= ?', from.to_i)
+    else
+      to.present? ? where('age <= ?', to.to_i) : all
+    end
+  }
 end

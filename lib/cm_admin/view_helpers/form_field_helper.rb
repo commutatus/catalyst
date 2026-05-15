@@ -2,7 +2,7 @@ module CmAdmin
   module ViewHelpers
     module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
-        return unless cm_field.display_if.call(form_obj.object)
+        return unless call_display_if(cm_field.display_if, form_obj.object, params)
 
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
@@ -10,7 +10,8 @@ module CmAdmin
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
-        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.options_url)
+        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
+             cm_field.options_url)
       end
 
       def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -202,42 +203,80 @@ module CmAdmin
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
-        content_tag(:div, data: { 'field-type': "single_file_upload" }) do
-          classes = "field-control #{additional_class} hidden"
-          options = build_field_attributes(form_obj, cm_field, classes, {}, {}, add_placeholder: false)
+        data_attrs = {
+          'field-type': "single_file_upload",
+          controller: "single-file-upload",
+          action: "dragover->single-file-upload#dragover 
+          dragenter->single-file-upload#dragenter 
+          dragleave->single-file-upload#dragleave 
+          drop->single-file-upload#drop"
+        }
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+        content_tag(
+          :div,
+          data: data_attrs
+        ) do
+          classes = "field-control #{additional_class} hidden"
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
+
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'single-file-upload-target': 'preview' })
+          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
-              for: form_obj.field_id(cm_field.field_name)
+              class: "cm-file-upload-label #{additional_class} #{is_attached ? 'hidden' : ''} #{is_disabled ? 'disabled' : ''}",
+              for: form_obj.field_id(cm_field.field_name),
+              data: { 'single-file-upload-target': 'label' }
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
+          )
+          options[:data] = (options[:data] || {}).merge(
+            { action: "change->single-file-upload#inputChanged", 'single-file-upload-target': 'input' }
           )
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end
 
       def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
-        content_tag(:div, data: { 'field-type': "multi_file_upload" }) do
+        data_attrs = {
+          'field-type': "multi_file_upload",
+          controller: "multi-file-upload",
+          action: "dragover->multi-file-upload#dragover 
+          dragenter->multi-file-upload#dragenter 
+          dragleave->multi-file-upload#dragleave 
+          drop->multi-file-upload#drop"
+        }
+        content_tag(
+          :div,
+          data: data_attrs
+        ) do
           classes = "field-control #{additional_class} hidden"
           additional_attributes = { multiple: true }
-          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
+          input_data_attrs = cm_field.html_attrs || {}
+          options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action)
+          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+                                 data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{form_obj.object.send(cm_field.field_name).attached? ? 'hidden' : ''} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
-              for: form_obj.field_id(cm_field.field_name)
+              class: "cm-file-upload-label #{additional_class} #{'disabled' if cm_field.disabled.call(form_obj.object)}",
+              for: form_obj.field_id(cm_field.field_name),
+              data: { 'multi-file-upload-target': 'label' }
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
+          options[:data] = (options[:data] || {}).merge(
+            { action: "change->multi-file-upload#inputChanged", 'multi-file-upload-target': 'input' }
+          )
+          options[:include_hidden] = false
           concat form_obj.file_field(cm_field.field_name, options)
         end
       end
@@ -367,17 +406,17 @@ module CmAdmin
         end
       end
 
-      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action)
+      def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action, data_attributes: {})
         attached = form_obj.object.send(cm_field.field_name)
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
-        content_tag(:div, data: { section: "image-preview" }) do
+        content_tag(:div, data: { section: "image-preview" }.merge(data_attributes)) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached.attached?
+          elsif attached&.attached?
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
@@ -385,9 +424,18 @@ module CmAdmin
 
       def attachment_with_icon(cm_field, attachment, attachment_name:)
         content_tag(:div, data: { section: "destroy-attachment", ar_id: attachment.id, attachment_name: }) do
-          if cm_field.image_preview
-            concat(content_tag(:a, href: attachment.url, target: "_blank") do
-              image_tag(attachment.url, height: 50, width: 50, class: "rounded") if attachment.content_type.include?("image")
+          show_thumbnail = cm_field.image_preview || %i[single_file_upload multi_file_upload].include?(cm_field.input_type)
+          if show_thumbnail
+            attachment_url = attachment.respond_to?(:url) ? attachment.url : url_for(attachment)
+            attachment_content_type = if attachment.respond_to?(:blob) && attachment.blob
+                                        attachment.blob.content_type
+                                      elsif attachment.respond_to?(:content_type)
+                                        attachment.content_type
+                                      end
+
+            thumbnail_src = attachment_content_type&.include?("image") ? attachment_url : "/assets/preview_unavailable.png"
+            concat(content_tag(:a, href: attachment_url, target: "_blank") do
+              image_tag(thumbnail_src, height: 50, width: 50, class: "rounded")
             end)
           end
 
@@ -395,7 +443,11 @@ module CmAdmin
           truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
-            concat(content_tag(:button, "", class: "btn-ghost") do
+            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->single-file-upload#removeAttachment" }) do
+              concat tag.i(class: "fa-regular fa-xmark")
+            end)
+          elsif cm_field.input_type == :multi_file_upload
+            concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->multi-file-upload#removeAttachment" }) do
               concat tag.i(class: "fa-regular fa-xmark")
             end)
           end
@@ -478,6 +530,16 @@ module CmAdmin
           end
         else
           options
+        end
+      end
+
+      private
+
+      def call_display_if(display_if_proc, record, params)
+        if display_if_proc.parameters.length >= 2
+          display_if_proc.call(record, params)
+        else
+          display_if_proc.call(record)
         end
       end
     end

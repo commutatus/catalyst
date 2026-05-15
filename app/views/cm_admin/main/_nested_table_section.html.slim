@@ -24,18 +24,25 @@
                       = index
                   - nested_field.fields.each do |field|
                     td data-field-type="#{field.field_type}" *field.header_html_attrs
-                      = show_field_value(record, field) 
+                      span.cell-content-wrapper class="#{field.field_type.to_s} "
+                        = show_field_value(record, field)
+                        = copy_to_clipboard_button if display_copy_button?(field, record)
             - elsif associated_records.present?
               - record = associated_records
               tr
                 - nested_field.fields.each do |field|
                   td data-field-type="#{field.field_type}" *field.header_html_attrs
-                    = show_field_value(record, field) 
+                    span.cell-content-wrapper class="#{field.field_type.to_s} "
+                      = show_field_value(record, field)
+                      = copy_to_clipboard_button if display_copy_button?(field, record)
 
   - else
     - if associated_records.is_a?(ActiveRecord::Relation) || associated_records.is_a?(Array)
-      - associated_records.each do |record|
-        = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+      .row
+        - associated_records.each do |record|
+          div class="col-#{nested_field.grid_column_count}"
+            = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
     - elsif associated_records.present?
       - record = associated_records
-      = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }
+      div class="col-#{nested_field.grid_column_count}"
+        = render partial: 'cm_admin/main/nested_section_card', locals: { nested_field: nested_field, record: record }

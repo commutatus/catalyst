@@ -9,9 +9,12 @@ FactoryBot.define do
     birth_date { Faker::Date.birthday(min_age: 18, max_age: 100) }
     last_login_at { Faker::Time.between(from: 2.days.ago, to: Time.now) }
     form_url { Faker::Internet.url }
+    email { Faker::Internet.email }
+    phone { Faker::PhoneNumber.phone_number }
+    theme_color { Faker::Color.hex_color }
     preference { Faker::Lorem.word }
     association :user
-    currency_id { ::Constant.currency.all.sample&.id }
+    currency_id { Constant.currency.all.sample&.id }
 
     trait :published do
       status { :published }
@@ -27,13 +30,13 @@ FactoryBot.define do
 
     trait :with_tags do
       after(:create) do |demo_form|
-        demo_form.tag_ids = ::Constant.tag.all.sample(3).map(&:id)
+        demo_form.tag_ids = Constant.tag.all.sample(3).map(&:id)
       end
     end
 
     trait :with_categories do
       after(:create) do |demo_form|
-        demo_form.category_ids = ::Constant.category.all.sample(2).map(&:id)
+        demo_form.category_ids = Constant.category.all.sample(2).map(&:id)
       end
     end
 
@@ -54,17 +57,17 @@ FactoryBot.define do
     trait :with_documents do
       after(:create) do |demo_form|
         demo_form.documents.attach([
-          {
-            io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'download.txt')),
-            filename: 'download.txt',
-            content_type: 'text/plain'
-          },
-          {
-            io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'sample.pdf')),
-            filename: 'sample.pdf',
-            content_type: 'application/pdf'
-          }
-        ])
+                                     {
+                                       io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'download.txt')),
+                                       filename: 'download.txt',
+                                       content_type: 'text/plain'
+                                     },
+                                     {
+                                       io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'sample.pdf')),
+                                       filename: 'sample.pdf',
+                                       content_type: 'application/pdf'
+                                     }
+                                   ])
       end
     end
 
@@ -72,8 +75,15 @@ FactoryBot.define do
       with_tags
       with_categories
       with_content
-      with_image
-      with_documents
+    end
+
+    factory :user_form, parent: :demo_form, class: 'UserForm' do
+    end
+
+    factory :demo_form_default, parent: :demo_form, class: 'DemoFormDefault' do
+    end
+
+    factory :demo_form_default_filter_with, parent: :demo_form, class: 'DemoFormDefaultFilterWith' do
     end
   end
 end

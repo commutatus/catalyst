@@ -13,9 +13,11 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`cm_edit`](#cm_edit)                                 | Create the edit form page.                                 |
 | [`cm_index`](#cm_index)                               | Create index/list page with pagination.                    |
 | [`cm_new`](#cm_new)                                   | Create the “new/create” form page.                         |
+| [`cm_destroy`](#cm_destroy)                           | Create the “destroy” form page.                            |
 | [`cm_section`](#cm_section)                           | Define a layout section for forms/pages.                   |
 | [`cm_show`](#cm_show)                                 | Create the detail/show page.                               |
 | [`cm_show_section`](#cm_show_section)                 | **⚠️ Deprecated** — use `cm_section` instead.              |
+| [`cm_dashboard`](#cm_dashboard)                       | Create the dashboard page with widgets, filters, and widgets.           |  
 | [`column`](#column)                                   | Create a new column for index layout.                      |
 | [`custom_action`](#custom_action)                     | Define a custom action beyond CRUD.                        |
 | [`eager_load_associations`](#eager_load_associations) | Preload associations to avoid N+1 queries.                 |
@@ -189,6 +191,36 @@ cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil
 
 ---
 
+## `cm_destroy`
+
+Create a form for the destroy action.
+
+### Parameters
+
+| Name                | Type               | Description                                            |
+| ------------------- | ------------------ | ------------------------------------------------------ |
+| `display_name`      | `String`           | The display/button name of the page.                   |
+| `page_title`        | `String \| Symbol` | The title of the page, symbol will use a model method. |
+| `page_description`  | `String`           | Description of the page.                               |
+| `confirmation_text` | `String`           | Confirmation text to show in the modal.                |
+| `partial`           | `String`           | Partial path of the page.                              |
+| `redirect_to`       | `Proc, nil`        | Lambda to redirect after destroy.                      |
+| `display_if`        | `Proc`             | Lambda to conditionally display the form.              |
+
+### Example — Destroying page with redirect
+
+```ruby
+cm_destroy(display_name: 'Delete Post', page_title: "Delete Post", page_description: 'Are you sure you want to delete this Post?', confirmation_text: 'Delete', redirect_to: ->(current_object) { "/pages" })
+```
+
+### Method Signature
+
+```ruby
+cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, confirmation_text: 'Delete', display_if: ->(_arg) { true })
+```
+
+---
+
 ## `page_title`
 
 Set page title for the current action.
@@ -273,6 +305,7 @@ Create a new tab on the show page.
 | `view_type`             | `Symbol`           | View type: `:table` or `:card`.                               |
 | `show_count`            | `Boolean`          | Whether to show record count. Default: `true`.                |
 | `associated_model_name` | `String`           | Name of associated model if different from class name.        |
+| `allow_create_action` | `Proc`      | Lambda to control whether the Add button is shown. |
 
 ### Example — Creating a Tab
 
@@ -287,6 +320,9 @@ end
 ```ruby
 tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, &block)
 ```
+
+### Configuration
+After creating a tab, make sure to update the permissions for the respective role in the Permissions tab.
 
 ---
 
@@ -352,26 +388,87 @@ Use `cm_section` instead.
 
 ---
 
+## `cm_dashboard`
+
+Create a dashboard page with widgets, filters, and sortable columns.
+
+### Parameters
+
+| Name               | Type     | Description                                         |
+| ------------------ | -------- | --------------------------------------------------- |
+| `name`             | `Symbol` | The unique name of the dashboard action.            |
+| `display_name`     | `String` | The display name of the page.                       |
+| `icon_name`        | `String` | The icon name for the dashboard link.               |
+| `page_title`       | `String` | The title of the page.                              |
+| `page_description` | `String` | The description of the page.                        |
+| `partial`          | `String` | The partial path to render for the page.            |
+
+### Example — Single dashboard page
+
+```ruby
+cm_dashboard :my_dashboard, display_name: 'User Dashboard' do
+  page_title 'User Dashboard'
+  filter %i[email first_name], :search, placeholder: 'Search'
+
+  sortable_columns [
+    { column: 'updated_at', display_name: 'Last Updated At' },
+    { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
+  ]
+
+  row do
+    cm_section 'Charts' do
+      chart :chart_data, chart_type: :pie_chart
+    end
+  end
+end
+```
+
+### Method Signature
+
+```ruby
+cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+```
+
+---
+
 ## `column`
 
 Create a new column for index layout.
 
 ### Parameters
 
-| Name            | Type      | Description                                                                                                                                                                                                                                    |
-| --------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `field_name`    | `String`  | The name of the field.                                                                                                                                                                                                                         |
-| `field_type`    | `Symbol`  | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. |
-| `header`        | `String`  | The header of the field.                                                                                                                                                                                                                       |
-| `format`        | `String`  | The format of the field for date fields.                                                                                                                                                                                                       |
-| `helper_method` | `Symbol`  | The helper method for the field. Should be defined in `custom_helper.rb` and will take two arguments: `record` and `field_name`.                                                                                                               |
-| `export_method` | `Symbol`  | The export method for the field. Should be defined in the model and will take no arguments.                                                                                                                                                    |
-| `height`        | `Integer` | The height of the field for image fields.                                                                                                                                                                                                      |
-| `width`         | `Integer` | The width of the field for image fields.                                                                                                                                                                                                       |
-| `custom_link`   | `String`  | The custom link for the field.                                                                                                                                                                                                                 |
-| `tag_class`     | `Hash`    | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                |
-| `display_if`    | `Proc`    | A lambda that takes the current object and returns true or false.                                                                                                                                                                              |
-| `no_wrap`       | `Boolean` | Whether to wrap the content of the field or not. Default is `false`.                                                                                                                                                                           |
+| Name                    | Type      | Description                                                                                                                                                                                                                                    |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field_name`            | `String`  | The name of the field.                                                                                                                                                                                                                         |
+| `field_type`            | `Symbol`  | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. |
+| `header`                | `String`  | The header of the field.                                                                                                                                                                                                                       |
+| `format`                | `String`  | The format of the field for date fields.                                                                                                                                                                                                       |
+| `prefix`                | `String`  | Prefix to display before the field value.                                                                                                                                                                                                      |
+| `suffix`                | `String`  | Suffix to display after the field value.                                                                                                                                                                                                       |
+| `exportable`            | `Boolean` | Whether the column is exportable. Default is `true`.                                                                                                                                                                                           |
+| `round`                 | `Integer` | Number of decimal places to round numeric values to.                                                                                                                                                                                           |
+| `height`                | `Integer` | The height of the field for image fields.                                                                                                                                                                                                      |
+| `width`                 | `Integer` | The width of the field for image fields.                                                                                                                                                                                                       |
+| `cm_css_class`          | `String`  | CSS class to apply to the column.                                                                                                                                                                                                              |
+| `link`                  | `Boolean` | Whether to render the field as a link.                                                                                                                                                                                                         |
+| `url`                   | `String`  | Custom URL for the link field.                                                                                                                                                                                                                 |
+| `link_text`             | `String`  | Custom text to display for the link.                                                                                                                                                                                                           |
+| `custom_method`         | `Symbol`  | Custom method to call on the record for the field value.                                                                                                                                                                                       |
+| `helper_method`         | `Symbol`  | The helper method for the field. Should be defined in `custom_helper.rb` and will take two arguments: `record` and `field_name`.                                                                                                               |
+| `export_method`         | `Symbol`  | The export method for the field. Should be defined in the model and will take no arguments.                                                                                                                                                    |
+| `managable`             | `Boolean` | Whether the column is managable (can be shown/hidden by the user). Default is `true`.                                                                                                                                                          |
+| `lockable`              | `Boolean` | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                           |
+| `viewable`              | `Boolean` | Whether the column is viewable. Default is `true`.                                                                                                                                                                                             |
+| `drawer_partial`        | `String`  | Partial path for drawer field type.                                                                                                                                                                                                            |
+| `tag_class`             | `Hash`    | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                |
+| `display_if`            | `Proc`    | A lambda that takes the current object and returns true or false.                                                                                                                                                                              |
+| `association_name`      | `Symbol`  | Name of the association for `field_type: :association`.                                                                                                                                                                                        |
+| `association_type`      | `Symbol`  | Type of the association (`:belongs_to`, `:has_one`, `:has_many`).                                                                                                                                                                              |
+| `add_to_filter`         | `Boolean` | Whether to add this column to filters. Default is `true`.                                                                                                                                                                                      |
+| `card_image`            | `Boolean` | Whether this column is the card image for card/kanban view. Default is `false`.                                                                                                                                                                |
+| `card_footer`           | `Boolean` | Whether this column is the card footer for card/kanban view. Default is `false`.                                                                                                                                                               |
+| `no_wrap`               | `Boolean` | Whether to wrap the content of the field or not. Default is `false`.                                                                                                                                                                           |
+| `display_as_local_time` | `Boolean` | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                              |
 
 ### Example
 
@@ -463,6 +560,9 @@ Create a new custom action for model.
 | `icon_style`          | `String` | The icon style of the action, following Font Awesome style. Example: `"--fa-primary-color: #fecb3e; --fa-secondary-color: #e63b7a;"` |
 | `group_name`          | `String` | The group name of the action. All actions with the same group name will be grouped together in a dropdown.                           |
 | `alert_type`          | `Symbol` | The type of success alert to show. Choices are `:flash` and `:banner`. Only applies to success messages.                             |
+
+### Configuration
+After creating a custom action, make sure to update the permissions for the respective role in the Permissions tab.
 
 ### Examples
 
@@ -789,26 +889,27 @@ Add a field to the show page to display model data.
 
 ### Parameters
 
-| Name               | Type      | Description                                                                                                                                                                                                                                       |
-| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `field_name`       | `Symbol`  | The name of the field (usually a model attribute or method).                                                                                                                                                                                      |
-| `field_type`       | `Symbol`  | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`. |
-| `label`            | `String`  | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                     |
-| `label_method`     | `Symbol`  | Method to call on the association for displaying the label.                                                                                                                                                                                       |
-| `format`           | `String`  | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                         |
-| `precision`        | `Integer` | Decimal precision for numeric fields. Default: `2`.                                                                                                                                                                                               |
-| `width`            | `Integer` | Width for image fields. Default: `50` for images.                                                                                                                                                                                                 |
-| `height`           | `Integer` | Height for image fields. Default: `50` for images.                                                                                                                                                                                                |
-| `helper_method`    | `Symbol`  | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                              |
-| `preview`          | `Boolean` | Enable preview for the field.                                                                                                                                                                                                                     |
-| `link_text`        | `String`, `Symbol`  | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                             |
-| `prefix`           | `String`  | Prefix to prepend to the field value.                                                                                                                                                                                                             |
-| `suffix`           | `String`  | Suffix to append to the field value.                                                                                                                                                                                                              |
-| `tag_class`        | `Hash`    | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                  |
-| `display_if`       | `Proc`    | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                        |
-| `association_name` | `Symbol`  | Name of the association for association fields.                                                                                                                                                                                                   |
-| `association_type` | `Symbol`  | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                     |
-| `col_size`         | `Integer` | Column size in grid layout.                                                                                                                                                                                                                       |
+| Name                    | Type               | Description                                                                                                                                                                                                                                                        |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `field_name`            | `Symbol`           | The name of the field (usually a model attribute or method).                                                                                                                                                                                                       |
+| `field_type`            | `Symbol`           | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:link_to_email`, `:link_to_phone`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`. |
+| `label`                 | `String`           | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                      |
+| `label_method`          | `Symbol`           | Method to call on the association for displaying the label.                                                                                                                                                                                                        |
+| `format`                | `String`           | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                                          |
+| `precision`             | `Integer`          | Decimal precision for numeric fields. Default: `2`.                                                                                                                                                                                                                |
+| `width`                 | `Integer`          | Width for image fields. Default: `50` for images.                                                                                                                                                                                                                  |
+| `height`                | `Integer`          | Height for image fields. Default: `50` for images.                                                                                                                                                                                                                 |
+| `helper_method`         | `Symbol`           | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                                               |
+| `preview`               | `Boolean`          | Enable preview for the field.                                                                                                                                                                                                                                      |
+| `link_text`             | `String`, `Symbol` | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                |
+| `prefix`                | `String`           | Prefix to prepend to the field value.                                                                                                                                                                                                                              |
+| `suffix`                | `String`           | Suffix to append to the field value.                                                                                                                                                                                                                               |
+| `tag_class`             | `Hash`             | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                   |
+| `display_if`            | `Proc`             | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                         |
+| `association_name`      | `Symbol`           | Name of the association for association fields.                                                                                                                                                                                                                    |
+| `association_type`      | `Symbol`           | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                                   |
+| `col_size`              | `Integer`          | Column size in grid layout.                                                                                                                                                                                                                                        |
+| `display_as_local_time` | `Boolean`          | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                  |
 
 ### Examples
 
@@ -837,28 +938,36 @@ field :amount, field_type: :custom, helper_method: :format_currency
 field :avatar, field_type: :image
 ```
 
+5. Email and phone fields (adds a copy-to-clipboard button)
 
-5. Field with prefix and suffix
+```ruby
+field :email, field_type: :link_to_email
+field :phone, field_type: :link_to_phone
+```
+
+6. Field with prefix and suffix
 
 ```ruby
 field :price, prefix: '$', suffix: 'USD'
 ```
 
-6. Conditional field display
+7. Conditional field display
 
 ```ruby
 field :admin_notes, display_if: ->(record) { record.admin_visible? }
 ```
 
-7. Field with Association
+8. Field with Association
 
 a. Belongs to association (works for `:belongs_to` and `:has_one`)
+
 ```ruby
 field :title, field_type: :association, association_name: :parent, association_type: :belongs_to,
               label: 'Parent Task'
 ```
 
 b. Polymorphic association
+
 ```ruby
 field [{ post: 'title', user: 'full_name' }], field_type: :association, association_name: :commentable,
                                               association_type: :polymorphic, label: 'Commented on'
@@ -878,24 +987,24 @@ Add a field to the new or edit form for user input.
 
 ### Parameters
 
-| Name                    | Type      | Description                                                                                                                                                                                                                                                                     |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `field_name`            | `Symbol`  | The name of the field (usually a model attribute).                                                                                                                                                                                                                              |
-| `input_type`            | `Symbol`  | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:date_time`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
-| `label`                 | `String`  | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                   |
-| `collection`            | `Array`   | Collection of options for select fields.                                                                                                                                                                                                                                        |
-| `disabled`              | `Proc`    | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                   |
-| `helper_method`         | `Symbol`  | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                   |
-| `placeholder`           | `String`  | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                            |
-| `display_if`            | `Proc`    | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                      |
-| `html_attrs`            | `Hash`    | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                           |
-| `col_size`              | `Integer` | Column size in grid layout.                                                                                                                                                                                                                                                     |
-| `options_url`           | `String`  | URL for fetching options asynchronously (for custom select fields).                                                                                                                                                                                                             |
-| `helper_text`           | `String`  | Helper text displayed below the input field.                                                                                                                                                                                                                                    |
-| `image_preview`         | `Boolean` | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                    |
-| `can_create_new_entity` | `Boolean` | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                               |
-| `is_required`           | `Boolean` | Mark field as required. Default: `false`.                                                                                                                                                                                                                                       |
-| `default_value`         | `Proc`, `String`, `Symbol`    | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                                    |
+| Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field_name`            | `Symbol`                   | The name of the field (usually a model attribute).                                                                                                                                                                                                                                                                                                                                                            |
+| `input_type`            | `Symbol`                   | The input type. Can be `:integer`, `:decimal`, `:string`, `:single_select`, `:multi_select`, `:date`, `:date_time`, `:text`, `:phone`, `:switch`, `:custom_single_select`, `:checkbox_group`, `:single_file_upload`, `:multi_file_upload`, `:hidden`, `:rich_text`, `:check_box`, `:radio_button`, `:custom_string`, `:custom_date`, `:radio_button_group`, `:color_picker`, or `:email`. Default: `:string`. |
+| `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                                                                                                                 |
+| `collection`            | `Array`                    | Collection of options for select fields.                                                                                                                                                                                                                                                                                                                                                                      |
+| `disabled`              | `Proc`                     | Lambda that takes the current object and returns boolean to disable the field. Default: `->(_arg) { false }`.                                                                                                                                                                                                                                                                                                 |
+| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb` to provide collection or custom rendering.                                                                                                                                                                                                                                                                                                                 |
+| `placeholder`           | `String`                   | Placeholder text for the input. Defaults to "Enter \{field\}" or "Select \{field\}" based on input type.                                                                                                                                                                                                                                                                                                      |
+| `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                                                                                                    |
+| `html_attrs`            | `Hash`                     | HTML attributes for the input element. Default: `{}`.                                                                                                                                                                                                                                                                                                                                                         |
+| `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                                                                                                   |
+| `options_url`           | `String`                   | URL for fetching options asynchronously (for custom select fields).                                                                                                                                                                                                                                                                                                                                           |
+| `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
+| `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
+| `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
+| `is_required`           | `Boolean`                  | Mark field as required. Default: `false`.                                                                                                                                                                                                                                                                                                                                                                     |
+| `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
 
 ### Examples
 

@@ -1,25 +1,23 @@
 class User < ApplicationRecord
   has_paper_trail
 
-  extend Devise::Models
   include Auth::User
   include CmAdmin::User
-
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
-
-  before_save :assign_random_password, if: lambda { encrypted_password.blank? && password.blank? }
 
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
+  has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: 'ApiToken', foreign_key: 'user_id', dependent: :destroy, inverse_of: :user
 
   validate :password_match, if: -> { password.present? }
   validate :password_complexity, if: -> { password.present? }
 
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
+
+  # Example scopes for table widget
+  scope :recent, -> { where('created_at >= ?', 30.days.ago) }
+  scope :with_role, -> { joins(:cm_role) }
+  scope :admin_role, -> { joins(:cm_role).where(cm_roles: { name: 'Admin' }) }
 
   def full_name
     "#{first_name} #{last_name}"
@@ -45,36 +43,22 @@ class User < ApplicationRecord
     )
   end
 
-  def remember_me
-    true
+  def self.chart_data(scope = nil)
+    scope ||= all
+    scope.group_by_month(:created_at, format: '%B %Y').count
   end
 
-  protected
-
-  def password_required?
-    false
+  def self.summary_data_two(scope = nil)
+    scope ||= all
+    ModelSummaryService.new(self, scope).summary[:new_this_week]
   end
 
-  def password_match?
-    false
+  def self.summary_data(scope = nil)
+    scope ||= all
+    ModelSummaryService.new(self, scope).summary[:new_this_month]
   end
 
-  def assign_random_password
-    generated_password = Devise.friendly_token.first(12)
-    self.password = generated_password
-    self.password_confirmation = generated_password
-  end
-
-  private
-
-  def password_match
-    errors.add(:base, 'Passwords do not match') unless password == password_confirmation
-  end
-
-  def password_complexity
-    errors.add(:password, "must contain at least one lowercase letter") unless password =~ /[a-z]/
-    errors.add(:password, "must contain at least one uppercase letter") unless password =~ /[A-Z]/
-    errors.add(:password, "must contain at least one digit") unless password =~ /\d/
-    errors.add(:password, "must contain at least one special character") unless password =~ /[^A-Za-z0-9]/
+  def cm_display_name
+    full_name
   end
 end

@@ -7,7 +7,7 @@ module CmAdmin
                          active: 'completed', failed: 'danger' }.freeze
     included do
       cm_admin do
-        actions only: %i[index show export history]
+        actions only: %i[index show export]
         set_icon 'fa-regular fa-clock'
         set_display_name 'Cron Job Log'
         visible_on_sidebar false
@@ -19,7 +19,7 @@ module CmAdmin
             { column: 'created_at', display_name: 'Created At' }
           ]
 
-          filter %i[name], :search, placeholder: 'Search'
+          filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
           filter :completed_at, :date, placeholder: 'Completed At'

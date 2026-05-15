@@ -4,7 +4,7 @@ module CmAdmin
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar,
                   :email_template_settings, :auth_method, :display_date_format, :display_datetime_format,
-                  :display_role_on_sidebar
+                  :display_role_on_sidebar, :global_search_models, :mcp_enabled
 
     def initialize
       @layout = 'admin'
@@ -21,6 +21,8 @@ module CmAdmin
       @auth_method = :otp
       @display_date_format = 'M d, Y'
       @display_datetime_format = 'M d, Y, H:i K'
+      @global_search_models = []
+      @mcp_enabled = false
     end
 
     def auth_method=(method)

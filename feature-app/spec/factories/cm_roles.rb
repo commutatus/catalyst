@@ -4,9 +4,8 @@ FactoryBot.define do
 
     trait :with_full_permissions do
       after(:create) do |cm_role|
-        models = %w[DemoForm User]
+        models = %w[DemoForm User DemoFormDefault UserForm DemoFormFilterWith DemoFormDefaultFilterWith CmRole Constant FileExport]
         models.each do |model|
-
           cm_model = CmAdmin::Model.find_by(name: model)
           next if cm_model.blank?
 
@@ -14,7 +13,6 @@ FactoryBot.define do
           available_actions.each do |action|
             cm_role.cm_permissions.create(action_name: action, ar_model_name: model, scope_name: 'all')
           end
-
         end
       end
     end
