@@ -42,7 +42,7 @@ $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
     sortDatatype = urlParams.get('sort_datatype') || '';
   }
 
-  var $form = $modal.find('[data-behaviour="export-form-submit"]');
+  const $form = $modal.find('[data-behaviour="export-form-submit"]');
   $form.find('input[name="sort_column"], input[name="sort_direction"], input[name="sort_datatype"]').remove();
   if (sortColumn) {
     $form.append(
