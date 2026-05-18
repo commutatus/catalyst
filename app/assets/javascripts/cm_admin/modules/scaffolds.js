@@ -30,6 +30,12 @@ document.addEventListener("turbo:load", function () {
     }, 50);
   }
 
+  // scroll to top if there are form validation errors
+  const formErrors = $(".flag-alert, .alert.alert-danger");
+  if (formErrors.length) {
+    formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {

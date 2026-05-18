@@ -16,11 +16,17 @@ export default class extends Controller {
     document.addEventListener("click", this.handleDocumentClick);
     this.attachCollapseListeners();
     this.saveCurrentExpandedState();
+    this.initMenuScroll();
   }
 
   disconnect() {
     document.removeEventListener("click", this.handleDocumentClick);
     this.disposeCollapsedPopovers();
+    clearTimeout(this._scrollRestoreTimer);
+    if (this._menuScrollHandler) {
+      this._menuWrapper?.removeEventListener('scroll', this._menuScrollHandler);
+      this._menuScrollHandler = null;
+    }
   }
 
   get sidebar() {
@@ -151,34 +157,49 @@ export default class extends Controller {
 
   // Persist expanded parent menus across page loads
   attachCollapseListeners() {
-    this.sidebar?.querySelectorAll('[data-bs-toggle="collapse"]')?.forEach((trigger) => {
-      const collapseId = trigger.getAttribute('data-cm-nav-id');
-      const collapseElement = document.querySelector(collapseId);
-      
-      if (collapseElement) {
-        collapseElement.addEventListener('shown.bs.collapse', () => {
+    this.sidebar
+      ?.querySelectorAll('[data-bs-toggle="collapse"]')
+      ?.forEach((trigger) => {
+        const collapseId = trigger.getAttribute("data-cm-nav-id");
+        const collapseElement = document.querySelector(collapseId);
+
+        if (!collapseElement) return;
+
+        collapseElement.addEventListener("shown.bs.collapse", () => {
           this.saveExpandedMenu(collapseId, true);
+          this.updateArrow(trigger, true);
         });
-        
-        collapseElement.addEventListener('hidden.bs.collapse', () => {
+
+        collapseElement.addEventListener("hidden.bs.collapse", () => {
           this.saveExpandedMenu(collapseId, false);
+          this.updateArrow(trigger, false);
         });
-      }
-    });
+
+        // Set initial arrow state
+        this.updateArrow(trigger, collapseElement.classList.contains("show"));
+      });
+  }
+
+  updateArrow(trigger, isExpanded) {
+    const arrowIcon = trigger.querySelector(".sidebar-dropdown-svg");
+    if (arrowIcon) {
+      arrowIcon.classList.toggle("fa-chevron-down", isExpanded);
+      arrowIcon.classList.toggle("fa-chevron-right", !isExpanded);
+    }
   }
 
   saveExpandedMenu(menuId, isExpanded) {
     const expandedMenus = this.getExpandedMenus();
-    
+
     if (isExpanded) {
       expandedMenus.add(menuId);
     } else {
       expandedMenus.delete(menuId);
     }
-    
+
     localStorage.setItem(
       this.expansionKeyValue,
-      JSON.stringify(Array.from(expandedMenus))
+      JSON.stringify(Array.from(expandedMenus)),
     );
   }
 
@@ -189,24 +210,48 @@ export default class extends Controller {
 
   saveCurrentExpandedState() {
     const expandedMenus = this.getExpandedMenus();
-    this.sidebar?.querySelectorAll('[data-cm-nav-id].show')?.forEach((collapseElement) => {
-      if (!collapseElement.id) return;
-      expandedMenus.add('#' + collapseElement.id);
-    });
-    localStorage.setItem(this.expansionKeyValue, JSON.stringify(Array.from(expandedMenus)));
+    this.sidebar
+      ?.querySelectorAll("[data-cm-nav-id].show")
+      ?.forEach((collapseElement) => {
+        if (!collapseElement.id) return;
+        expandedMenus.add("#" + collapseElement.id);
+      });
+    localStorage.setItem(
+      this.expansionKeyValue,
+      JSON.stringify(Array.from(expandedMenus)),
+    );
+  }
+
+  initMenuScroll() {
+    this._menuWrapper = this.element.querySelector('.cm-sidebar__menu-wrapper');
+    if (!this._menuWrapper) return;
+
+    const saved = sessionStorage.getItem('cm_sidebar_scroll');
+    if (saved) {
+      const pos = parseInt(saved, 10);
+      if (isNaN(pos)) return;
+      this._menuWrapper.scrollTop = pos;
+      // Re-apply after Bootstrap collapse animation (300ms) in case scrollHeight increased
+      this._scrollRestoreTimer = setTimeout(() => {
+        if (this._menuWrapper.scrollTop !== pos) this._menuWrapper.scrollTop = pos;
+      }, 300);
+    }
+
+    this._menuScrollHandler = () => sessionStorage.setItem('cm_sidebar_scroll', this._menuWrapper.scrollTop);
+    this._menuWrapper.addEventListener('scroll', this._menuScrollHandler, { passive: true });
   }
 
   restoreExpandedMenus() {
     const expandedMenus = this.getExpandedMenus();
     const bootstrap = window.bootstrap;
-    
+
     if (!bootstrap?.Collapse) return;
-    
+
     expandedMenus.forEach((menuId) => {
       const collapseElement = document.querySelector(menuId);
-      if (collapseElement && !collapseElement.classList.contains('show')) {
+      if (collapseElement && !collapseElement.classList.contains("show")) {
         const collapseInstance = new bootstrap.Collapse(collapseElement, {
-          toggle: false
+          toggle: false,
         });
         collapseInstance.show();
       }

@@ -23,6 +23,14 @@ module Exportable
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
     records = fetch_export_records(klass, params, model, action_name, current_action)
+    if params[:selected_ids].present?
+      ids = params[:selected_ids].split(',').map(&:strip).reject(&:blank?)
+      records = if records.respond_to?(:where)
+                  records.where(id: ids)
+                else
+                  records.select { |r| ids.include?(r.id.to_s) }
+                end
+    end
     if records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
       records = records.includes(current_action.eager_load_associations)
     end
@@ -44,9 +52,7 @@ module Exportable
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
 
-    url_column = if columns&.include?('_record_url')
-                   CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string)
-                 end
+    url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
     selected = if table_source_method.present?
                  target_table = available_columns.flat_map do |col|
@@ -64,7 +70,7 @@ module Exportable
                  table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
                  columns.map { |column_name| table_columns[column_name] }.compact
                else
-                 available_columns&.filter { |col| columns.include?(col.field_name.to_s) }
+                 available_columns&.filter { |col| columns.include?(col.field_name.to_s) && col.exportable }
                end
 
     export_columns = Array(selected)
