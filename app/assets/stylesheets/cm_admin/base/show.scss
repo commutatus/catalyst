@@ -72,12 +72,14 @@
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
-          word-break: break-word;
+          word-break: auto-phrase;
           position: relative;
           display: inline-block;
           max-width: 100%;
           padding-right: 16px;
-
+          a {
+            word-break: break-word;
+          }
           .color-shade-box {
             width: 48px;
             height: 38px;

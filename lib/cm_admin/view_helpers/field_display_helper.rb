@@ -266,7 +266,7 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: 'card-info__description cell-content-wrapper') do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper', data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
           concat field.prefix
           concat value
           concat field.suffix

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_29_091700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -55,8 +55,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
 
   create_table "api_tokens", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "expires_at"
     t.integer "status", default: 0
     t.string "token"
+    t.integer "token_type", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
@@ -129,6 +131,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
     t.index ["ar_model_name"], name: "index_cm_index_preferences_on_ar_model_name"
     t.index ["associated_ar_model_name"], name: "index_cm_index_preferences_on_associated_ar_model_name"
     t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
+  end
+
+  create_table "cm_notifiables", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "notifiable_type", null: false
+    t.integer "notification_type", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "value", null: false
+    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifiables_on_notifiable"
+    t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
   end
 
   create_table "cm_permissions", force: :cascade do |t|
@@ -249,6 +262,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_134210) do
 
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
+    t.string "api_token"
     t.date "birth_date"
     t.bigint "category_ids", default: [], array: true
     t.datetime "created_at", null: false

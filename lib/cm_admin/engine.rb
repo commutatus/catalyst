@@ -4,6 +4,7 @@ require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
 require 'rswag/ui'
+require_relative 'cm_mcp'
 
 module Contracts
 end
@@ -122,9 +123,10 @@ module CmAdmin
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
 
-      if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
-
-        ::CmPlatformSetting.sync_project_settings_to_config
+      unless ActiveRecord::Base.db_task_running?
+        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
+          ::CmPlatformSetting.sync_project_settings_to_config
+        end
       end
     end
   end

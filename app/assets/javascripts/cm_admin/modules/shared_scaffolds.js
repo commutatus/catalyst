@@ -191,6 +191,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
+      intlTelInputInitialization();
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
