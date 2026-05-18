@@ -1,17 +1,17 @@
 module CmAdmin
   module CmSupportTicket
     extend ActiveSupport::Concern
-    PLATFORM_STATUS_TAG_COLOR = { submitted: 'active-one', in_progress: 'active-two', waiting_for_your_response: 'active-three', resolved: 'active-four',
-                                  closed: 'completed' }.freeze
-    BRIDGE_STATUS_TAG_COLOR = { new_ticket: 'active-one', investigating: 'active-two', waiting_for_info: 'active-three', resolved_ticket: 'active-four',
-                                done: 'completed' }.freeze
-    PRIORITY_TAG_COLOR = { low: 'active-one', medium: 'active-two', high: 'active-three', critical: 'danger' }.freeze
-    TASK_STATUS_TAG_CLASS = { unassigned: 'neutral', to_do: 'active-one', in_progress: 'active-two',
-                         pr_review: 'active-three', staging: 'active-four', beta: 'active-five',
-                         completed: 'completed' }.freeze
-    TASK_PRIORITY_TAG_CLASS = { low: 'active-one', medium: 'active-two', high: 'active-three' }.freeze
-    TASK_INVOICE_STATUS_TAG_CLASS = { not_to_be_invoiced: 'neutral', not_ready: 'active-one',
-                                 ready_for_invoicing: 'active-two', invoiced: 'completed' }.freeze
+    PLATFORM_STATUS_TAG_COLOR = { submitted: 'cm-tag-blue', in_progress: 'cm-tag-yellow', waiting_for_your_response: 'cm-tag-orange', resolved: 'cm-tag-purple',
+                                  closed: 'cm-tag-green' }.freeze
+    BRIDGE_STATUS_TAG_COLOR = { new_ticket: 'cm-tag-blue', investigating: 'cm-tag-yellow', waiting_for_info: 'cm-tag-orange', resolved_ticket: 'cm-tag-purple',
+                                done: 'cm-tag-green' }.freeze
+    PRIORITY_TAG_COLOR = { low: 'cm-tag-blue', medium: 'cm-tag-yellow', high: 'cm-tag-orange', critical: 'cm-tag-red' }.freeze
+    TASK_STATUS_TAG_CLASS = { unassigned: 'cm-tag-gray', to_do: 'cm-tag-blue', in_progress: 'cm-tag-yellow',
+                              pr_review: 'cm-tag-orange', staging: 'cm-tag-purple', beta: 'cm-tag-teal',
+                              completed: 'cm-tag-green' }.freeze
+    TASK_PRIORITY_TAG_CLASS = { low: 'cm-tag-blue', medium: 'cm-tag-yellow', high: 'cm-tag-orange' }.freeze
+    TASK_INVOICE_STATUS_TAG_CLASS = { not_to_be_invoiced: 'cm-tag-gray', not_ready: 'cm-tag-blue',
+                                      ready_for_invoicing: 'cm-tag-yellow', invoiced: 'cm-tag-green' }.freeze
 
     included do
       cm_admin do
