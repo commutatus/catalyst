@@ -1015,7 +1015,7 @@ module CmAdmin
       show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
                     cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
                   end
-      redirect_url = @model.current_action.redirection_url.presence ||
+      redirect_url = @current_action.redirection_url.presence ||
                      @action.redirection_url.presence ||
                      redirection_url.presence ||
                      request.referrer ||
