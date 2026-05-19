@@ -399,7 +399,19 @@ $(document).on(
   '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]',
   function (e) {
     e.stopPropagation();
-    $(this).prop("checked", !$(this).prop("checked"));
+    var checkbox = $(this);
+    var value = checkbox.parent().data("value");
+    var isChecked = !checkbox.prop("checked");
+    checkbox.prop("checked", isChecked);
+    
+    if (!isChecked && value !== 'cm_select_all' && value !== 'cm_empty') {
+      var listArea = checkbox.closest('.list-area');
+      var selectAllCheckbox = listArea.find('[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]');
+      selectAllCheckbox.prop("checked", false);
+    }
+    
+    var dropdown = checkbox.closest('[data-behaviour="multi-select-filter-dropdown"]');
+    updateMultiSelectChipsPreview(dropdown);
   }
 );
 
@@ -414,7 +426,7 @@ $(document).on("click", '[data-behaviour="select-option"][data-value="cm_select_
 
   allCheckboxes.each(function () {
     var value = $(this).parent().data("value");
-    if (value !== 'cm_select_all' && value !== 'cm_empty') {
+    if (value !== 'cm_select_all') {
       $(this).prop("checked", isSelectingAll);
     }
   });
@@ -497,10 +509,18 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
       '[data-behaviour="multi-select-filter-checkbox"]'
     );
     var value = checkboxElement.parent().data("value");
-    if (value === 'cm_select_all' || value === 'cm_empty') {
+    if (value === 'cm_select_all') {
       return;
     }
-    checkboxElement.prop("checked", !checkboxElement.prop("checked"));
+    var isChecked = !checkboxElement.prop("checked");
+    checkboxElement.prop("checked", isChecked);
+    
+    if (!isChecked && value !== 'cm_empty') {
+      var listArea = $(this).parent();
+      var selectAllCheckbox = listArea.find('[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]');
+      selectAllCheckbox.prop("checked", false);
+    }
+    
     var dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
     updateMultiSelectChipsPreview(dropdown);
   }
