@@ -284,7 +284,15 @@ module CmAdmin
       successful_records = @bulk_action_processor.success_records
       failed_records = @bulk_action_processor.invalid_records
       redirect_url = URI.parse(request.referrer)
-      query_params = URI.decode_www_form(redirect_url.query || '').reject { |k, _| k == 'selected_ids' }
+      query_params = URI.decode_www_form(redirect_url.query || '').to_h
+      selected_ids = params[:selected_ids]&.split(',') || []
+      valid_ids = validate_selected_ids(selected_ids, redirect_url)
+      
+      if valid_ids.present?
+        query_params['selected_ids'] = valid_ids.join(',')
+      else
+        query_params.delete('selected_ids')
+      end
 
       respond_to do |format|
         if successful_records.present? || (execution_mode == :bulk && failed_records.blank?)
@@ -312,8 +320,9 @@ module CmAdmin
             message: message_alert&.dig(:body) || default_error_message,
             icon: message_alert&.dig(:icon) || 'fa fa-circle-xmark'
           )
-          failed_ids = failed_records.map(&:failed_id).join(',')
-          query_params << ['selected_ids', failed_ids]
+          failed_ids = failed_records.map(&:failed_id).flatten.map(&:to_i)
+          valid_failed_ids = (failed_ids & valid_ids.map(&:to_i)).join(',')
+          query_params['selected_ids'] = valid_failed_ids if valid_failed_ids.present?
         end
         redirect_url.query = URI.encode_www_form(query_params)
         format.html { redirect_to redirect_url.to_s }
@@ -327,6 +336,20 @@ module CmAdmin
           end
         end
       end
+    end
+
+    def validate_selected_ids(selected_ids, redirect_url)
+      referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
+      
+      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
+      records = apply_scopes(records, index_action)
+      
+      filter_params = @model.filter_params(referrer_params, action: index_action)
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, index_action.filters)
+      
+      records.where(id: selected_ids.map(&:to_i)).pluck(:id)
     end
 
     def cm_history(_params)
@@ -538,8 +561,8 @@ module CmAdmin
       [@ar_object, @associated_model, @associated_ar_object]
     end
 
-    def apply_scopes(records)
-      scopes = (Array(@model.default_scopes) + Array(@current_action.scopes)).compact.uniq
+    def apply_scopes(records, action = @current_action)
+      scopes = (Array(@model.default_scopes) + Array(action.scopes)).compact.uniq
       scopes.each do |scope|
         records = records.send(scope)
       end
