@@ -1,7 +1,7 @@
 module CmAdmin
   module User
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { active: 'completed', disabled: 'danger' }.freeze
+    STATUS_TAG_COLOR = { active: 'cm-tag-green', disabled: 'cm-tag-red' }.freeze
     included do
       cm_admin do
         actions only: []

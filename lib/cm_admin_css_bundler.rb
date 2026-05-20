@@ -1,0 +1,47 @@
+module CmAdminCssBundler
+  module_function
+
+  def engine_root
+    CmAdmin::Engine.root.to_s
+  end
+
+  def output_dir
+    Rails.root.join("app/assets/builds").to_s
+  end
+
+  def ensure_output_dir
+    FileUtils.mkdir_p(File.join(output_dir, "cm_admin"))
+  end
+
+  def yarn_install!
+    system("yarn install", chdir: engine_root) || raise("CM Admin `yarn install` failed")
+  end
+
+  def run_yarn!(script, env: {})
+    ensure_output_dir
+    yarn_install!
+    system(env, "yarn #{script}", chdir: engine_root) || raise("CM Admin `yarn #{script}` failed")
+  end
+
+  def sass_build_command
+    mappings = [
+      "#{engine_root}/app/assets/stylesheets/cm_admin/cm_admin.css.scss:#{output_dir}/cm_admin/cm_admin.css",
+      "#{engine_root}/app/assets/stylesheets/cm_admin/cm_session.css.scss:#{output_dir}/cm_admin/cm_session.css",
+      "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css"
+    ]
+
+    node_load_path = ["--load-path=#{engine_root}/node_modules"]
+
+    flags = %w[
+      --no-source-map
+      --quiet-deps
+      --silence-deprecation=color-functions
+      --silence-deprecation=abs-percent
+      --silence-deprecation=import
+      --silence-deprecation=global-builtin
+      --silence-deprecation=if-function
+    ]
+
+    (mappings + node_load_path + flags).join(" ")
+  end
+end
