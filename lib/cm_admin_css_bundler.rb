@@ -30,6 +30,12 @@ module CmAdminCssBundler
       "#{Rails.root}/app/assets/stylesheets/application.scss:#{output_dir}/application.css"
     ]
 
+    CmAdmin.config.layout_css_files.each do |css_file|
+      input_path = "#{Rails.root}/app/assets/stylesheets/#{css_file}"
+      output_name = File.basename(css_file, File.extname(css_file))
+      mappings << "#{input_path}:#{output_dir}/#{output_name}.css"
+    end
+
     node_load_path = ["--load-path=#{engine_root}/node_modules"]
 
     flags = %w[

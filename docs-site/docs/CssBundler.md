@@ -66,6 +66,51 @@ touch app/assets/builds/.keep
 !/app/assets/builds/.keep
 ```
 
+## Custom Layout CSS Files
+
+If your application uses multiple layouts (e.g., a separate layout for public-facing pages, landing pages, or embedded views), you can register additional SCSS files to be compiled alongside the default CM Admin stylesheets.
+
+### Configuration
+
+Add the `layout_css_files` option in your CM Admin initializer:
+
+```ruby
+# config/initializers/zcm_admin.rb
+
+CmAdmin.configure do |config|
+  config.layout = 'admin'
+  config.layout_css_files = ['public.scss', 'landing.scss']
+end
+```
+
+Each entry should be a path **relative to** `app/assets/stylesheets/`. For example, `'public.scss'` maps to `app/assets/stylesheets/public.scss`.
+
+### How It Works
+
+During the CSS build, each file listed in `layout_css_files` is compiled from its source location to `app/assets/builds/` with the same base name:
+
+| Source                                | Output                          |
+| ------------------------------------- | ------------------------------- |
+| `app/assets/stylesheets/public.scss`  | `app/assets/builds/public.css`  |
+| `app/assets/stylesheets/landing.scss` | `app/assets/builds/landing.css` |
+
+These files are compiled using the same Sass flags and load paths as the core CM Admin stylesheets, so you can use `@import` directives referencing CM Admin or node module dependencies.
+
+### Subdirectory Support
+
+You can also point to files inside subdirectories:
+
+```ruby
+config.layout_css_files = ['layouts/public.scss', 'layouts/embedded.scss']
+```
+
+| Source                                         | Output                           |
+| ---------------------------------------------- | -------------------------------- |
+| `app/assets/stylesheets/layouts/public.scss`   | `app/assets/builds/public.css`   |
+| `app/assets/stylesheets/layouts/embedded.scss` | `app/assets/builds/embedded.css` |
+
+> **Note:** The output file name is derived from the base name only, regardless of subdirectory depth.
+
 ## Rake Commands
 
 ### Build Commands
