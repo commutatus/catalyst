@@ -27,7 +27,7 @@
             - @selected_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-                  span.cell-content-wrapper class="#{column.field_type.to_s} #{column.cm_css_class} "
+                  span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.field_type.to_s} #{column.cm_css_class} "
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
                       - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                       - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
@@ -38,7 +38,7 @@
                       = show_field_value(ar_object, column)
                       - if column.field_type == :drawer
                         = render partial: column.drawer_partial, locals: { ar_object: ar_object }
-                  = copy_to_clipboard_button if display_copy_button?(column, ar_object)
+                    = copy_to_clipboard_button if display_copy_button?(column, ar_object)
 
             - if @associated_model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
