@@ -57,8 +57,8 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     it 'displays status tags with correct styling' do
       visit '/cm_admin/demo_forms'
 
-      expect(page).to have_css('.cm-tag-green', text: 'PUBLISHED')
-      expect(page).to have_css('.cm-tag-yellow', text: 'DRAFT')
+      expect(page).to have_css('.cm-badge-green', text: 'PUBLISHED')
+      expect(page).to have_css('.cm-badge-yellow', text: 'DRAFT')
     end
   end
 

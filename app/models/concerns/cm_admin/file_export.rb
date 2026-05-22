@@ -1,7 +1,7 @@
 module CmAdmin
   module FileExport
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { queued: 'cm-tag-blue', in_progress: 'cm-tag-yellow', success: 'cm-tag-green', failed: 'cm-tag-red' }.freeze
+    STATUS_TAG_COLOR = { queued: 'cm-badge-blue', in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red' }.freeze
 
     included do
       cm_admin do
