@@ -363,6 +363,7 @@ export default class extends Controller {
     this._listArea.addEventListener("click", (e) => {
       const item = e.target.closest(".cm-select-item");
       if (!item) return;
+      e.stopPropagation();
       this._selectItem(item.dataset.value);
     });
 

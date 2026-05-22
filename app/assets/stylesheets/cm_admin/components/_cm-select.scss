@@ -79,6 +79,10 @@
       &.cm-select-placeholder {
         color: $ink-lightest-clr;
       }
+
+      &:empty {
+        display: none;
+      }
     }
 
     .cm-select-clear {
