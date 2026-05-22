@@ -122,3 +122,26 @@
     }
   }
 }
+
+
+.cell-content-wrapper:has(.cm-error-table),
+.card-info__description:has(.cm-error-table) {
+  overflow-x: auto;
+}
+
+.cm-error-table {
+  @extend .table, .table-bordered;
+  width: 100%;
+  font-size: $t4-text;
+
+  thead th {
+    font-weight: bold;
+    background-color: $grey-lightest-clr;
+  }
+
+  th,
+  td {
+    padding: 10px 16px;
+    vertical-align: top;
+  }
+}
