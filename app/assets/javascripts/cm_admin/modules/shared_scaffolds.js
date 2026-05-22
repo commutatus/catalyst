@@ -388,7 +388,6 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
@@ -415,23 +414,41 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $(document).on("cm-nested-forms:added", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-    intlTelInputInitialization();
-  });
+  $(document).on(
+    "cm-nested-forms:initialized",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+      intlTelInputInitialization();
+    }
+  );
 
-  $(document).on("cm-nested-forms:removed", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-  });
+  $(document).on(
+    "cm-nested-forms:added",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+      intlTelInputInitialization();
+    }
+  );
+
+  $(document).on(
+    "cm-nested-forms:removed",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+    }
+  );
 
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
-
 
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
@@ -538,12 +555,12 @@ const intlTelInputInitialization = () => {
       };
       togglePhoneLabel();
       input.addEventListener("focus", () =>
-        phoneFloatingWrapper.classList.add("active"),
+        phoneFloatingWrapper.classList.add("active")
       );
       input.addEventListener("blur", togglePhoneLabel);
       input.addEventListener("input", togglePhoneLabel);
     }
-    
+
     const updateMaxLength = () => {
       input.setAttribute("maxlength", 15);
     };
