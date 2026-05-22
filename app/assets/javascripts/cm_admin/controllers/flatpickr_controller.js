@@ -20,6 +20,8 @@ export default class extends Controller {
         this.toggleClearBtn(selectedDates.length > 0);
       },
       onClose: (_selectedDates, _dateStr, fp) => {
+        // flatpickr sets altInput to readonly when allowInput is true (prevents
+        // mobile keyboard on open). Reset it on close so manual entry still works.
         $(fp.altInput).prop("readonly", false);
         $(fp.altInput).trigger("blur");
       },
@@ -40,6 +42,6 @@ export default class extends Controller {
   }
 
   toggleClearBtn(show) {
-    this.clearBtnTarget.classList.toggle("hidden", !show);
+    this.clearBtnTargets[0]?.classList.toggle("hidden", !show);
   }
 }
