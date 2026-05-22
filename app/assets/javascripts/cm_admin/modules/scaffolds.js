@@ -111,8 +111,8 @@ function initializeNestedFormSortable() {
 
     if (draggableItems.length > 0) {
       // Generate a unique group name for this container to prevent dragging between different containers
-      var uniqueGroup = "nested-" + index;
-      var uniqueClass = $container
+      let uniqueGroup = "nested-" + index;
+      const uniqueClass = $container
         .attr("class")
         .match(/insert-cm-nested-position-\d+/);
       if (uniqueClass) {
