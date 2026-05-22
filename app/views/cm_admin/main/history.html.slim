@@ -10,7 +10,7 @@
             - if version.changeset.present?
               li.history-item
                 .d-inline-flex.flex-wrap.mb-2
-                  span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "Anonymous"
+                  span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "System User"
                   span.me-1 = version.event == 'update' ? 'updated' : 'created'
                   span.me-1 the
                   span.fw-bold.me-1 = "#{version.item.class.name.titleize} -  #{display_name(version.item)}"
