@@ -430,7 +430,7 @@ module CmAdmin
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
                         icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) {},
-                        error_message: ->(_, _) {}, alert_type: :flash, &)
+                        error_message: ->(_, _) {}, alert_type: :flash, hide_on_index: false, &)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -439,6 +439,7 @@ module CmAdmin
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, alert_type:,
+          hide_on_index:,
           success_message:, error_message:, &
         )
 
