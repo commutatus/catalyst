@@ -8,7 +8,6 @@ module CmAdmin
 
       def initialize(attributes = {}, &)
         super
-        self.show_on_index ||= true
       end
 
       class << self
