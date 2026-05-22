@@ -7,6 +7,7 @@ module CmAdmin
                     :show_on_index
 
       def initialize(attributes = {}, &)
+        self.show_on_index = true
         super
       end
 
