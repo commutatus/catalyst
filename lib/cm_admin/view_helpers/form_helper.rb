@@ -47,7 +47,7 @@ module CmAdmin
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
         table_name = resource.model_name.collection
-        if @current_action.name == 'import'
+        if @model.current_action.name == 'import'
           model_table_name = @model.name.underscore.pluralize
           url = if action.route_type == :member && resource.associated_model_id.present?
                   CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
