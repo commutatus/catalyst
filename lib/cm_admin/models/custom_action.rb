@@ -8,11 +8,6 @@ module CmAdmin
 
       def initialize(attributes = {}, &)
         super
-        set_default_values
-      end
-
-      def set_default_values
-        super
         self.show_on_index ||= true
       end
 
