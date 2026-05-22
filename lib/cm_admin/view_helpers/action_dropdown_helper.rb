@@ -5,7 +5,7 @@ module CmAdmin
         if action_type.eql?('custom_actions')
           cm_model.available_actions.select do |act|
             act.route_type&.to_sym.eql?(:member) &&
-              !act.hide_on_index &&
+              act.show_on_index &&
               %i[button modal form_modal].include?(act.display_type) &&
               has_valid_policy(ar_object, act.name)
           end
