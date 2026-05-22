@@ -1,0 +1,24 @@
+.cm-page-content
+  .page-header
+    h1 Demo Form Details
+    p.page-description View detailed information about this demo form
+
+  .page-body
+    .row
+      .col-md-6
+        .form-group
+          label Name:
+          p = @ar_object.name
+      .col-md-6
+        .form-group
+          label Age:
+          p = @ar_object.age
+    .row
+      .col-md-6
+        .form-group
+          label Status:
+          p = @ar_object.status
+      .col-md-6
+        .form-group
+          label Is Featured:
+          p = @ar_object.is_featured ? 'Yes' : 'No'

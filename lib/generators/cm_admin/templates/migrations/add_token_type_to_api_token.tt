@@ -1,0 +1,6 @@
+class AddAdditionalFieldsToApiToken < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def change
+    add_column :api_tokens, :token_type, :integer, default: 0, null: false
+    add_column :api_tokens, :expires_at, :datetime
+  end
+end

@@ -82,6 +82,9 @@ export default class extends Controller {
             <i class="fa fa-circle-xmark me-2 mt-1"></i>
             <div>${errorMessage}</div>
           </div>`;
+          if (errorContainer) {
+            errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         });
     } else {
       document

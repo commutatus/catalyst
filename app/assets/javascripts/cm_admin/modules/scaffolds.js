@@ -30,6 +30,12 @@ document.addEventListener("turbo:load", function () {
     }, 50);
   }
 
+  // scroll to top if there are form validation errors
+  const formErrors = $(".flag-alert, .alert.alert-danger");
+  if (formErrors.length) {
+    formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   document
     .querySelectorAll("[data-behaviour='date-only']")
     .forEach(function (el) {
@@ -89,9 +95,7 @@ document.addEventListener("turbo:load", function () {
 });
 
 function initializeNestedFormSortable() {
-  console.log("Initializing nested form sortable...");
   var el = $('[data-section="nested-form-body"]');
-  console.log("Found", el.length, "nested form containers");
 
   el.each(function (index) {
     var $container = $(this);
@@ -324,7 +328,6 @@ if (typeof MutationObserver !== "undefined") {
     });
 
     if (needsReinit) {
-      console.log("MutationObserver detected changes, reinitializing sortable");
       setTimeout(function () {
         initializeNestedFormSortable();
       }, 200);
@@ -333,7 +336,6 @@ if (typeof MutationObserver !== "undefined") {
 
   // Observe the entire document body for changes
   observer.observe(document.body, { childList: true, subtree: true });
-  console.log("MutationObserver started monitoring document body");
 }
 
 // Aggressive fallback: periodic check to ensure sortable is initialized
@@ -349,14 +351,10 @@ if (typeof MutationObserver !== "undefined") {
 
     if (hasDraggable && !hasSortable) {
       needsInit = true;
-      console.log(
-        "Periodic check found container without sortable, needs initialization"
-      );
     }
   });
 
   if (needsInit) {
-    console.log("Reinitializing sortable from periodic check");
     initializeNestedFormSortable();
   }
 
