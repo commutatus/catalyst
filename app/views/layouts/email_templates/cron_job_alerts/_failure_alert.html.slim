@@ -1,0 +1,24 @@
+h1 = "#{environment} Cron Job Failed"
+
+p A cron job has failed and requires immediate attention. Please find the details below:
+
+table width="50%" border="1" cellpadding="8" cellspacing="0" style="width: 50%; border: 1px solid #DEE2E5; border-collapse: collapse; margin: 15px 0;"
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Job Name:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = cron_job_name
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Failed At:
+    td style="width: 70%; border: 1px solid #DEE2E5;" = failed_at
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Status:
+    td style="width: 70%; border: 1px solid #DEE2E5;" 
+      span style="color: #dc3545; font-weight: bold;" Failed
+
+  - if error_message.present?
+    tr
+      td colspan="2" style="width: 100%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Full Error Details:
+    tr
+      td colspan="2" style="width: 100%; border: 1px solid #DEE2E5;" 
+        pre style="background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; margin: 0;" = error_message
+
+p Please check your cron job configuration and fix any issues.
