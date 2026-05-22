@@ -41,7 +41,7 @@ module CmAdmin
     def formatted_error_message(model_name, field_name)
       invalid_rows = model_name.send(field_name)
       if invalid_rows.present?
-        content_tag(:div) do
+        content_tag(:table, class: 'cm-error-table') do
           concat error_header
           concat error_items(invalid_rows)
         end
@@ -49,14 +49,16 @@ module CmAdmin
     end
 
     def error_header
-      content_tag :div, class: 'card-info' do
-        concat content_tag(:div, "Row number", class: 'card-info__label')
-        concat content_tag(:div, "Error")
+      content_tag :thead do
+        content_tag :tr do
+          concat content_tag(:th, 'Row Number')
+          concat content_tag(:th, 'Error')
+        end
       end
     end
 
     def error_items(invalid_rows)
-      content_tag :div do
+      content_tag :tbody do
         invalid_rows.each do |row_item|
           concat format_error_item(row_item)
         end
@@ -64,9 +66,9 @@ module CmAdmin
     end
 
     def format_error_item(row_item)
-      content_tag :div, class: 'info-point' do
-        concat content_tag(:div, row_item[0], class: 'card-info__label')
-        concat format_error(row_item[2])
+      content_tag :tr do
+        concat content_tag(:td, row_item[0])
+        concat content_tag(:td, format_error(row_item[2]))
       end
     end
 
@@ -74,7 +76,7 @@ module CmAdmin
       content_tag :div do
         errors.each do |error|
           message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
-          concat content_tag(:div, error[0].titleize + '-' + message)
+          concat content_tag(:div, error[0].titleize + ' - ' + message)
         end
       end
     end
