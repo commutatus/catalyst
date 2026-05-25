@@ -1,8 +1,10 @@
 module CmAdmin::FileImport
   extend ActiveSupport::Concern
+  STATUS_TAG_COLOR = { in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red',
+                       partial_success: 'cm-badge-orange' }.freeze
+
   included do
     cm_admin do
-      STATUS_TAG_COLOR = { in_progress: 'active-two', success: 'completed', failed: 'danger', partial_success: 'active-three' }.freeze
       actions only: %i[index show history]
       set_icon 'fa fa-file-upload'
       set_policy_scopes [
