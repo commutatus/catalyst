@@ -518,7 +518,9 @@ module CmAdmin
                           end
 
       child_records = @ar_object.send(@current_action.child_records)
-      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      eager_load_associations = @current_action.eager_load_associations.presence ||
+                                CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.eager_load_associations.presence
+      child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
       child_records = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
