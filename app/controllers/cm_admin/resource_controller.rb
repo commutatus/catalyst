@@ -518,7 +518,9 @@ module CmAdmin
                           end
 
       child_records = @ar_object.send(@current_action.child_records)
-      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      eager_load_associations = @current_action.eager_load_associations.presence ||
+                                CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.eager_load_associations.presence
+      child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
       child_records = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
@@ -1017,7 +1019,7 @@ module CmAdmin
       show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
                     cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
                   end
-      redirect_url = @model.current_action.redirection_url.presence ||
+      redirect_url = @current_action.redirection_url.presence ||
                      @action.redirection_url.presence ||
                      redirection_url.presence ||
                      request.referrer ||
