@@ -36,6 +36,16 @@ export default class extends Controller {
       insertionNode = document.querySelector(this.insertionNodeValue);
     }
 
+    if (!insertionNode) {
+      console.error(
+        "cm-nested-forms: Insertion node not found. containerTarget:",
+        this.containerTarget,
+        "insertionNodeValue:",
+        this.insertionNodeValue
+      );
+      return;
+    }
+
     if (this.animateValue) {
       wrapper.style.opacity = "0";
       wrapper.style.transform = "translateY(-10px)";

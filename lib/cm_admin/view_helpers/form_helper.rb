@@ -138,7 +138,8 @@ module CmAdmin
             end)
           when :nested_field
             assoc_name = field_item[:object].field_name
-            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: field_item[:object], options: { uniq_no: Random.rand(10_000) }))
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: field_item[:object],
+                                     options: { uniq_no: Random.rand(10_000) }))
           when :nested_section
             concat create_sections(resource, form_obj, field_item[:object])
           end

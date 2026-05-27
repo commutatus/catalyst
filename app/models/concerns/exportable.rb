@@ -51,6 +51,7 @@ module Exportable
 
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+    ar_model = class_name.constantize
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
@@ -70,10 +71,13 @@ module Exportable
                  table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
                  columns.map { |column_name| table_columns[column_name] }.compact
                else
-                 available_columns&.filter { |col| columns.include?(col.field_name.to_s) && col.exportable }
+                 available_columns&.filter do |col|
+                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
+                 end
                end
 
-    export_columns = Array(selected)
+    id_columns = build_id_columns(ar_model, columns, available_columns)
+    export_columns = id_columns + Array(selected)
     export_columns.unshift(url_column) if url_column.present?
     export_columns
   end
@@ -99,6 +103,31 @@ module Exportable
   end
 
   private
+
+  def build_id_columns(ar_model, columns, available_columns)
+    return [] if columns.blank?
+
+    has_formatted_id = ar_model.column_names.include?('formatted_id')
+    result = []
+
+    formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
+    id_column = available_columns.find { |col| col.field_name == :id }
+    if has_formatted_id
+      if columns.include?('id')
+        result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                   field_type: :integer)
+      end
+      if columns.include?('formatted_id')
+        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || 'ID', exportable: true,
+                                                             field_type: :string)
+      end
+    elsif columns.include?('id')
+      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                 field_type: id_column&.field_type || :integer)
+    end
+
+    result
+  end
 
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?

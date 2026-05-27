@@ -1,7 +1,7 @@
 module CmAdmin
   module ModelName
     extend ActiveSupport::Concern
-    STATUS_TAG_CLASS = { active: 'completed', disabled: 'danger' }.freeze
+    STATUS_TAG_CLASS = { active: 'cm-badge-green', disabled: 'cm-badge-red' }.freeze
 
     included do
       cm_admin do
