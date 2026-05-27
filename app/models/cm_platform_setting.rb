@@ -19,8 +19,8 @@ class CmPlatformSetting < ApplicationRecord
       collection: %w[background_image split_screen] },
     { name: 'Login Image', description: 'The background or side image for login pages.',
       category: 'Login Page', input_type: :single_file_upload },
-    { name: 'Lexxy Template 1', description: 'The first Lexxy template.',
-      category: 'RichText Templates' },
+    { name: 'Lexxy Template', description: 'The default Lexxy template.',
+      category: 'RichText Templates' }
 
   ].freeze
 
@@ -57,8 +57,8 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.add_cm_default_settings
-    email_category = find_or_create_category('Emails')
-    login_page_category = find_or_create_category('Login Page')
+    find_or_create_category('Emails')
+    find_or_create_category('Login Page')
 
     DEFAULT_SETTINGS.each do |setting|
       CmPlatformSetting.find_or_create_by(

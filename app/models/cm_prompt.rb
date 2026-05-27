@@ -46,7 +46,9 @@ class CmPrompt < ApplicationRecord
     categories.pluck(:constant_id)
   end
 
-  attr_writer :category_ids
+  def category_ids=(ids)
+    @category_ids = Array(ids).reject(&:blank?)
+  end
 
   private
 
