@@ -8,8 +8,6 @@ class CreateConstantMaps < ActiveRecord::Migration[<%= ActiveRecord.version.to_s
       t.timestamps
     end
 
-    add_index :constant_maps, %i[mappable_id mappable_type]
-    add_index :constant_maps, :constant_id
     add_index :constant_maps, %i[constant_id mappable_id mappable_type], unique: true
   end
 end
