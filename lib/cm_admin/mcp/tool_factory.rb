@@ -152,8 +152,6 @@ module CmAdmin
       end
 
       def permit_params(model, attributes)
-        # Allow all attributes by default
-        # Additional permitted fields can be configured in model DSL if needed
         attributes
       end
 
