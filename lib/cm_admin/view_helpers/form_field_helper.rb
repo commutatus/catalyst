@@ -543,7 +543,7 @@ module CmAdmin
       end
 
       def build_lexxy_prompt
-        policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyTemplateScope"
+        policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyRichTextTemplateScope"
         templates = policy_scope_name.constantize.new(Current.user, ::CmPrompt).resolve
         template_items = templates.map { |t| build_lexxy_item(t) }.join
         <<~HTML.html_safe
