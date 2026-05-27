@@ -79,7 +79,53 @@ module CmAdmin
         end
       end
 
-      
+      def update_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'update'),
+          description: "Update a single #{model.name} record by ID or friendly ID with the provided field values.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {
+              'id' => { 'type' => 'string', 'description' => 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' },
+              'attributes' => {
+                'type' => 'object',
+                'description' => 'Field values to update on the record. Use field names from the edit tool response.'
+              }
+            },
+            'required' => ['id', 'attributes']
+          },
+          annotations: { read_only_hint: false, idempotent_hint: false }
+        ) do |args, _ctx|
+          policy_scope = Authorization.policy_scope(ar_model)
+          record = if ar_model.respond_to?(:friendly)
+                     policy_scope.friendly.find(args['id'])
+                   else
+                     policy_scope.find(args['id'])
+                   end
+          Authorization.authorize!(ar_model, record, :edit)
+          permitted = permit_params(model, args['attributes'] || {})
+          record.assign_attributes(permitted)
+          record.save!
+          record.as_json
+        end
+      end
+
+      def add_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'add'),
+          description: "Get the form schema for creating a new #{model.name} record, including form fields and validation rules.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {}
+          },
+          annotations: { read_only_hint: true, idempotent_hint: true }
+        ) do |_args, _ctx|
+          new_record = ar_model.new
+          Authorization.authorize!(ar_model, new_record, :new)
+          CreateSerializer.serialize(model, new_record)
+        end
+      end
+
       def create_tool(model, ar_model)
         define_tool(
           name: tool_name(ar_model, 'create'),
@@ -106,15 +152,9 @@ module CmAdmin
       end
 
       def permit_params(model, attributes)
-        # Get base permitted fields from model configuration
-        permitted_fields = Array(model.additional_permitted_fields).flat_map do |field|
-          field.is_a?(Hash) ? field.map { |k, v| { k.to_s => v } } : [field.to_s]
-        end
-        
-        # Filter attributes to only include permitted fields
-        attributes.each_with_object({}) do |(key, value), permitted|
-          permitted[key] = value if permitted_fields.include?(key.to_s)
-        end
+        # Allow all attributes by default
+        # Additional permitted fields can be configured in model DSL if needed
+        attributes
       end
 
       def tool_name(ar_model, suffix)
