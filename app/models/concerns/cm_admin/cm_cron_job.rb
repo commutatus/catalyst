@@ -69,6 +69,13 @@ module CmAdmin
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
             end
 
+            cm_section 'Notifications', display_if: ->(record) { record.notifiables.present? } do
+              nested_form_field :notifiables do
+                field :notification_type, field_type: :enum
+                field :value, field_type: :link
+              end
+            end
+
             cm_show_section 'Log Details' do
               field :created_at, field_type: :date, format: '%d %b, %Y'
               field :updated_at, field_type: :date, format: '%d %b, %Y', label: 'Last Updated At'
@@ -89,6 +96,14 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
+                                             helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
+          end
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
+            end
           end
         end
 
@@ -97,6 +112,12 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
+          end
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
+            end
           end
         end
       end
