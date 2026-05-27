@@ -2,7 +2,7 @@ module CmAdmin
   module Mcp
     module ToolFactory
       MAX_TOOL_NAME_LENGTH = 64
-      ACTION_BUILDERS = { list: :list_tool, show: :show_tool, create: :create_tool, edit: :edit_tool }.freeze
+      ACTION_BUILDERS = { list: :list_tool, show: :show_tool, edit: :edit_tool, update: :update_tool, add: :add_tool, create: :create_tool }.freeze
 
       module_function
 
