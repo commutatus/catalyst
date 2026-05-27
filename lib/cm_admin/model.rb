@@ -33,7 +33,7 @@ module CmAdmin
     include Models::Blocks
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
-    MCP_ALL_ACTIONS = %i[list show create edit].freeze
+    MCP_ALL_ACTIONS = %i[list show add create edit update].freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
