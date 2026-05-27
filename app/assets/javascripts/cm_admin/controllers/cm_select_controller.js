@@ -20,7 +20,7 @@ export default class extends Controller {
 
   // ─── Public API (compatible with existing fields_controller.js) ───────────
 
-  populateOptions(field, options) {
+  populateOptions(options) {
     if (!Array.isArray(options)) return;
 
     const select = this._nativeSelect();
@@ -130,8 +130,9 @@ export default class extends Controller {
       this._optionsLoaded = false;
     } else {
       this._optionsLoaded = true;
-      this._renderList();
     }
+    // Always render initial options from native select
+    this._renderList();
 
     this._syncFromNative();
     this._bindEvents();
