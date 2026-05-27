@@ -1,0 +1,402 @@
+@import "../helpers/index.scss";
+
+.cm-select-wrapper {
+  position: relative;
+  width: 100%;
+
+  // ── Trigger ────────────────────────────────────────────────────────────────
+  .cm-select-trigger {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 35px;
+    padding: 6px 10px;
+    background-color: $white;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-6;
+    cursor: pointer;
+    user-select: none;
+    gap: 6px;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus {
+      outline: none;
+      border-color: $blue-regular-clr;
+      box-shadow: 0 0 0 3px rgba($blue-regular-clr, 0.15);
+    }
+
+    .cm-select-trigger-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+
+      &.hidden {
+        display: none;
+      }
+
+      .cm-select-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        background-color: $grey-lighter-clr;
+        border-radius: $radius-4;
+        max-width: 150px;
+
+        span:first-child {
+          @include font($size: $t6-text, $color: $primary-text-clr);
+          line-height: 20px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .cm-select-chip-remove {
+          @include font($size: $t6-text, $color: $ink-lightest-clr);
+          cursor: pointer;
+          line-height: 1;
+          flex-shrink: 0;
+
+          &:hover {
+            color: $error-clr;
+          }
+        }
+      }
+    }
+
+    .cm-select-display {
+      flex: 1;
+      @include font($size: $t4-text, $color: $primary-text-clr);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &.cm-select-placeholder {
+        color: $ink-lightest-clr;
+      }
+    }
+
+    .cm-select-clear {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      background: none;
+      border: none;
+      border-radius: $circle;
+      color: $ink-lightest-clr;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+
+      &:hover {
+        background-color: $grey-lighter-clr;
+        color: $error-clr;
+      }
+    }
+
+    .cm-select-chevron {
+      display: flex;
+      align-items: center;
+      align-self: center;
+      flex-shrink: 0;
+      color: $ink-lightest-clr;
+      transition: transform 0.2s ease;
+    }
+  }
+
+  &.open .cm-select-trigger {
+    border-color: $blue-regular-clr;
+    box-shadow: 0 0 0 3px rgba($blue-regular-clr, 0.15);
+
+    .cm-select-chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  // ── is-invalid state ───────────────────────────────────────────────────────
+  &.is-invalid .cm-select-trigger {
+    border-color: var(--bs-form-invalid-border-color);
+  }
+}
+
+// ── Dropdown (body-mounted, position:fixed set by JS) ─────────────────────────
+.cm-select-dropdown {
+  z-index: 1060;
+  min-width: 200px;
+  background-color: $white;
+  border: 1px solid $dropdown-border-clr;
+  border-radius: $radius-4;
+  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
+
+  &.hidden {
+    display: none;
+  }
+
+  // ── Search ───────────────────────────────────────────────────────────────
+  .cm-select-search {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 1px solid $dropdown-border-clr;
+    border-radius: $radius-4 $radius-4 0 0;
+    @include font($size: $t4-text, $color: $primary-text-clr);
+    background-color: $white;
+    outline: none;
+
+    &::placeholder {
+      color: $ink-lightest-clr;
+    }
+
+    &:focus {
+      background-color: $grey-lightest-clr;
+    }
+  }
+
+  // ── List ─────────────────────────────────────────────────────────────────
+  .cm-select-list {
+    max-height: 240px;
+    overflow-y: auto;
+
+    // Messages (direct children of list, not items)
+    .cm-select-more-message {
+      padding: 12px;
+      text-align: center;
+      @include font($size: $t5-text, $color: $ink-lightest-clr);
+      font-style: italic;
+    }
+
+    .cm-select-no-results {
+      padding: 8px;
+      @include font($size: $t4-text, $color: $ink-lighter-clr);
+    }
+
+    .cm-select-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      @include font($size: $t4-text, $color: $primary-text-clr);
+      cursor: pointer;
+
+      label {
+        margin: 0;
+        cursor: pointer;
+        pointer-events: none;
+      }
+
+      &:hover,
+      &.highlighted {
+        background-color: $grey-lighter-clr;
+      }
+
+      &.selected {
+        color: $blue-regular-clr;
+        font-weight: 500;
+      }
+
+      &.highlighted {
+        outline: 2px solid rgba($blue-regular-clr, 0.3);
+        outline-offset: -2px;
+      }
+
+      &:last-child {
+        border-radius: 0 0 $radius-4 $radius-4;
+      }
+
+      // Highlight for search term
+      .cm-select-highlight {
+        background-color: $yellow-highlight-clr;
+        color: $primary-text-clr;
+        border-radius: 1px;
+        padding: 0 1px;
+      }
+
+      // ── Item content layouts ──────────────────────────────────────────────
+
+      .cm-select-item-content {
+        flex: 1;
+        min-width: 0;
+
+        &--rich {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+        }
+      }
+
+      // Avatar
+      .cm-select-item-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: $circle;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      // Icon (FontAwesome or similar)
+      .cm-select-item-icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        @include font($size: $t3-text, $color: $ink-lighter-clr);
+      }
+
+      // Text block (label + subtitle stacked)
+      .cm-select-item-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .cm-select-item-label {
+        @include font($size: $t4-text, $color: $primary-text-clr);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cm-select-item-subtitle {
+        @include font($size: $t6-text, $color: $ink-lightest-clr);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      // Badge
+      .cm-select-item-badge {
+        flex-shrink: 0;
+        padding: 1px 6px;
+        border-radius: $radius-4;
+        @include font($size: $t6-text);
+        font-weight: 500;
+
+        &--grey {
+          background: $grey-lighter-clr;
+          color: $ink-lighter-clr;
+        }
+        &--green {
+          background: $green-lightest-clr;
+          color: $green-regular-clr;
+        }
+        &--red {
+          background: $red-lightest-clr;
+          color: $red-regular-clr;
+        }
+        &--blue {
+          background: $blue-lightest-clr;
+          color: $blue-regular-clr;
+        }
+        &--yellow {
+          background: $yellow-lightest-clr;
+          color: $yellow-regular-clr;
+        }
+      }
+    }
+  }
+}
+
+// ── Floating label for nested tables ───────────────────────────────────────
+.cm-select-floating-label {
+  position: relative;
+
+  // The floating label
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    z-index: 10;
+    font-size: $t4-text;
+    font-weight: 400;
+    color: $floating-label-color;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transform-origin: 0 0;
+    transition:
+      top 0.15s ease,
+      font-size 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+    background: $white;
+    padding: 0 4px;
+  }
+
+  // Trigger styling - push content down to accommodate floating label
+  .cm-select-trigger {
+    min-height: 56px;
+    padding-top: 22px;
+    padding-bottom: 6px;
+    padding-left: 10px;
+    align-content: end;
+  }
+
+  // Idle state: hide placeholder (label acts as placeholder)
+  &:not(.active):not(.has-value) {
+    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+      opacity: 0;
+    }
+  }
+
+  // Active state: dropdown is open (but no selection yet)
+  &.active:not(.has-value) {
+    // Keep placeholder hidden - label acts as placeholder
+    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+      opacity: 0;
+    }
+
+    // Float the label up
+    .cm-select-floating-label__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+  }
+
+  // Has-value state: selection made
+  &.has-value {
+    // Label floats up
+    .cm-select-floating-label__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+    }
+
+    // Show selected text
+    .cm-select-wrapper .cm-select-display {
+      opacity: 1;
+    }
+  }
+
+  // Multi-select chips styling - ensure they don't overlap label
+  .cm-select-trigger-chips {
+    margin-top: 14px;
+  }
+
+  // Clear button positioning
+  .cm-select-clear,
+  .cm-select-chevron {
+    margin-top: -14px;
+  }
+}
+
+// Validation error state
+.cm-select-wrapper.is-invalid .cm-select-trigger {
+  border: 1px solid var(--bs-form-invalid-border-color);
+}

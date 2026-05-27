@@ -62,6 +62,7 @@ module CmAdmin
               field :cron_string
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
+              field :notification_emails, label: 'Notification Emails'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
@@ -89,6 +90,7 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
           end
         end
 
@@ -97,6 +99,7 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
           end
         end
       end
