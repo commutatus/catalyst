@@ -1,0 +1,11 @@
+{
+  "commit": "facbcebd09cb2a4c245268e42e6949819e5a6de7",
+  "platform": "rails",
+  "managed_rules": [
+    "active-record.md",
+    "cm-admin.md",
+    "commit-message.md",
+    "prettier.md",
+    "rubocop.md"
+  ]
+}
