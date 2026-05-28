@@ -72,17 +72,16 @@ module CmAdmin
       end
 
       def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name }
+        data_hash = { behaviour: 'filter-input', filter_type: filter.filter_type, db_column: filter.db_column_name,
+                      original_filter_name: filter.display_name }
         data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
-        if value && filter.filter_type.to_s.eql?('multi_select')
+        if value.present? && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1}" if value.size > 1
         end
 
-        if value && filter.filter_type.to_s.eql?('date')
-          return unless value.present?
-
+        if value.present? && filter.filter_type.to_s.eql?('date')
           value = value.split(' to ')
           start_date = Date.parse(value[0])
           end_date = value[1].present? ? Date.parse(value[1]) : nil
@@ -90,9 +89,14 @@ module CmAdmin
         end
 
         concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
-          concat tag.span "#{filter.display_name} ", class: 'filter-name'
-          concat tag.span (filter.filter_type.to_s.in?(%w[multi_select date]) ? truncated_value : value).to_s
-          concat(content_tag(:div, class: "filter-chip-remove #{value ? '' : 'hidden'}") do
+          display_text = if filter.filter_type.to_s.in?(%w[multi_select date])
+                           truncated_value
+                         else
+                           value.to_s
+                         end
+          concat tag.span "#{filter.display_name}#{value.present? && display_text.present? ? ' is ' : ' '} ", class: 'filter-name'
+          concat tag.span display_text.to_s
+          concat(content_tag(:div, class: "filter-chip-remove #{value.present? ? '' : 'hidden'}") do
             tag.i class: 'fa fa-times bolder'
           end)
         end)
@@ -286,6 +290,7 @@ module CmAdmin
 
         if empty_option_allowed?(filter) && !select_options.frozen?
           select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.unshift(['(Select All)', 'cm_select_all']) if filter.filter_type == :multi_select
           select_options.uniq!
         end
 

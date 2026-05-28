@@ -2,7 +2,7 @@ module CmAdmin
   module Mcp
     module ToolFactory
       MAX_TOOL_NAME_LENGTH = 64
-      ACTION_BUILDERS = { list: :list_tool, show: :show_tool }.freeze
+      ACTION_BUILDERS = { list: :list_tool, show: :show_tool, edit: :edit_tool, update: :update_tool, add: :add_tool, create: :create_tool }.freeze
 
       module_function
 
@@ -53,6 +53,106 @@ module CmAdmin
           per_tab = [(args['per_tab'] || ShowSerializer::DEFAULT_PER_TAB).to_i, 1].max.clamp(1, 200)
           ShowSerializer.serialize(model, record, per_tab: per_tab)
         end
+      end
+
+      def edit_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'edit'),
+          description: "Edit a single #{model.name} record by ID or friendly ID, including form fields and current values.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {
+              'id' => { 'type' => 'string', 'description' => 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' }
+            },
+            'required' => ['id']
+          },
+          annotations: { read_only_hint: false, idempotent_hint: false }
+        ) do |args, _ctx|
+          policy_scope = Authorization.policy_scope(ar_model)
+          record = if ar_model.respond_to?(:friendly)
+                     policy_scope.friendly.find(args['id'])
+                   else
+                     policy_scope.find(args['id'])
+                   end
+          Authorization.authorize!(ar_model, record, :edit)
+          EditSerializer.serialize(model, record)
+        end
+      end
+
+      def update_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'update'),
+          description: "Update a single #{model.name} record by ID or friendly ID with the provided field values.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {
+              'id' => { 'type' => 'string', 'description' => 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' },
+              'attributes' => {
+                'type' => 'object',
+                'description' => 'Field values to update on the record. Use field names from the edit tool response.'
+              }
+            },
+            'required' => ['id', 'attributes']
+          },
+          annotations: { read_only_hint: false, idempotent_hint: false }
+        ) do |args, _ctx|
+          policy_scope = Authorization.policy_scope(ar_model)
+          record = if ar_model.respond_to?(:friendly)
+                     policy_scope.friendly.find(args['id'])
+                   else
+                     policy_scope.find(args['id'])
+                   end
+          Authorization.authorize!(ar_model, record, :edit)
+          permitted = permit_params(model, args['attributes'] || {})
+          record.assign_attributes(permitted)
+          record.save!
+          record.as_json
+        end
+      end
+
+      def add_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'add'),
+          description: "Get the form schema for creating a new #{model.name} record, including form fields and validation rules.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {}
+          },
+          annotations: { read_only_hint: true, idempotent_hint: true }
+        ) do |_args, _ctx|
+          new_record = ar_model.new
+          Authorization.authorize!(ar_model, new_record, :new)
+          CreateSerializer.serialize(model, new_record)
+        end
+      end
+
+      def create_tool(model, ar_model)
+        define_tool(
+          name: tool_name(ar_model, 'create'),
+          description: "Create a new #{model.name} record with the provided field values.",
+          input_schema: {
+            'type' => 'object',
+            'properties' => {
+              'attributes' => {
+                'type' => 'object',
+                'description' => 'Field values to set on the new record. Use field names from the add tool response.'
+              }
+            },
+            'required' => ['attributes']
+          },
+          annotations: { read_only_hint: false, idempotent_hint: false }
+        ) do |args, _ctx|
+          new_record = ar_model.new
+          Authorization.authorize!(ar_model, new_record, :new)
+          permitted = permit_params(model, args['attributes'] || {})
+          new_record.assign_attributes(permitted)
+          new_record.save!
+          new_record.as_json
+        end
+      end
+
+      def permit_params(model, attributes)
+        attributes
       end
 
       def tool_name(ar_model, suffix)
