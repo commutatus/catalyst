@@ -152,7 +152,9 @@ module CmAdmin
       end
 
       def permit_params(model, attributes)
-        attributes
+        return {} unless attributes.is_a?(Hash)
+
+        ActionController::Parameters.new(attributes).permit(*model.permittable_fields)
       end
 
       def tool_name(ar_model, suffix)
