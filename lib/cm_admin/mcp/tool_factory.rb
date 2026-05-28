@@ -75,7 +75,7 @@ module CmAdmin
                      policy_scope.find(args['id'])
                    end
           Authorization.authorize!(ar_model, record, :edit)
-          EditSerializer.serialize(model, record)
+          FormSerializer.serialize(model, record, action: :edit)
         end
       end
 
@@ -122,7 +122,7 @@ module CmAdmin
         ) do |_args, _ctx|
           new_record = ar_model.new
           Authorization.authorize!(ar_model, new_record, :new)
-          CreateSerializer.serialize(model, new_record)
+          FormSerializer.serialize(model, new_record, action: :new)
         end
       end
 
