@@ -8,6 +8,7 @@ require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
 require 'rails_charts'
+require 'friendly_id'
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
@@ -15,6 +16,11 @@ ActiveSupport.on_load(:active_record) do
       def self.cm_admin(&block)
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?
+
+        if column_names.include?('formatted_id')
+          extend FriendlyId
+          friendly_id :formatted_id, use: :finders
+        end
 
         include(CmActionTextAttachable)
         CmAdmin.initialize_model(self, &block)
@@ -153,7 +159,7 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)

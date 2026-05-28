@@ -38,6 +38,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'csv-importer', '>= 0.8.2'
   spec.add_dependency 'dry-swagger'
   spec.add_dependency 'dry-validation'
+  spec.add_dependency 'friendly_id', '~> 5.5'
   spec.add_dependency 'groupdate', '>= 5.1.0'
   spec.add_dependency 'i18n-active_record', '~> 1.4.0'
   spec.add_dependency 'importmap-rails'
