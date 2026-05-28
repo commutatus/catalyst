@@ -3,8 +3,8 @@
 module CmAdmin
   module CmCronJob
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { disabled: 'cm-tag-yellow', processing: 'cm-tag-orange', success: 'cm-tag-green', scheduled: 'cm-tag-gray',
-                         active: 'cm-tag-green', failed: 'cm-tag-red' }.freeze
+    STATUS_TAG_COLOR = { disabled: 'cm-badge-yellow', processing: 'cm-badge-orange', success: 'cm-badge-green', scheduled: 'cm-badge-gray',
+                         active: 'cm-badge-green', failed: 'cm-badge-red' }.freeze
     included do
       cm_admin do
         actions except: %i[import]
@@ -62,12 +62,18 @@ module CmAdmin
               field :cron_string
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
-              field :notification_emails, label: 'Notification Emails'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
               }
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
+            end
+
+            cm_section 'Notifications', display_if: ->(record) { record.notifiables.present? } do
+              nested_form_field :notifiables do
+                field :notification_type, field_type: :enum
+                field :value, field_type: :link
+              end
             end
 
             cm_show_section 'Log Details' do
@@ -90,7 +96,14 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
+            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
+                                             helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
+          end
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
+            end
           end
         end
 
@@ -99,7 +112,12 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails'
+          end
+          cm_section 'Notifications' do
+            nested_form_field :notifiables do
+              form_field :notification_type, input_type: :single_select, label: 'Type'
+              form_field :value, label: 'Value'
+            end
           end
         end
       end

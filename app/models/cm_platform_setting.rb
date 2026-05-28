@@ -19,8 +19,9 @@ class CmPlatformSetting < ApplicationRecord
       collection: %w[background_image split_screen] },
     { name: 'Login Image', description: 'The background or side image for login pages.',
       category: 'Login Page', input_type: :single_file_upload },
-    { name: 'Slack Webhook URL', description: 'The Slack webhook URL for sending cron job failure notifications.',
-      category: 'Notifications' }
+    { name: 'Lexxy Template', description: 'The default Lexxy template.',
+      category: 'RichText Templates' }
+
   ].freeze
 
   PROJECT_SETTINGS_SLUG_MAP = {
@@ -56,16 +57,12 @@ class CmPlatformSetting < ApplicationRecord
   end
 
   def self.add_cm_default_settings
-    email_category = find_or_create_category('Emails')
-    login_page_category = find_or_create_category('Login Page')
-
     DEFAULT_SETTINGS.each do |setting|
       CmPlatformSetting.find_or_create_by(
         name: setting[:name],
         description: setting[:description],
         value: setting[:value],
-        category: setting[:category] ? find_or_create_category(setting[:category]) : nil,
-        input_type: setting[:input_type]
+        category: setting[:category] ? find_or_create_category(setting[:category]) : nil
       )
     end
   rescue StandardError => e
@@ -76,6 +73,20 @@ class CmPlatformSetting < ApplicationRecord
     return nil unless ::Constant.respond_to?(:setting_category)
 
     ::Constant.setting_category.find_or_create_by(name: name)
+  end
+
+  def self.lexxy_templates
+    lexxy_category = find_or_create_category('RichText Templates')
+    return [] unless lexxy_category
+
+    where(category_id: lexxy_category.id).map do |setting|
+      {
+        slug: setting.slug,
+        name: setting.name,
+        value: setting.value,
+        description: setting.description
+      }
+    end
   end
 
   def update_slug

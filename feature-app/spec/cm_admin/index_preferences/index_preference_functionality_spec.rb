@@ -45,7 +45,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
         visit '/cm_admin/demo_forms'
 
         expect(page).to have_content('Alpha Record')
-        expect(page).not_to have_css('.cm-tag-green', text: 'PUBLISHED')
+        expect(page).not_to have_css('.cm-badge-green', text: 'PUBLISHED')
       end
 
       it 'shows visible columns in the Shown section of the modal' do

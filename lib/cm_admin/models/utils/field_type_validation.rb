@@ -26,9 +26,9 @@ module CmAdmin
                                tag
                                text].freeze
 
-        VALID_TAG_COLORS = %w[blue yellow orange purple teal green gray red].freeze
+        VALID_TAG_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
 
-        VALID_TAG_CLASSES = VALID_TAG_COLORS.map { |color| "cm-tag-#{color}" }.freeze
+        VALID_TAG_CLASSES = VALID_TAG_COLORS.map { |color| "cm-badge-#{color}" }.freeze
 
         def validate_field_type
           return if VALID_FIELD_TYPES.include?(field_type&.to_sym)
