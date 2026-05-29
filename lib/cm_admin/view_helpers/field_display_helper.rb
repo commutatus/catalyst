@@ -138,21 +138,22 @@ module CmAdmin
                   target: '_blank', data: { turbo_frame: "_top" })
         end
       rescue StandardError => e
-        Airbrake.notify(e, context: { model: ar_object.class.name, field: field.field_name, record_id: ar_object.try(:id) })
-        return 'Err!' if for_export
-
-        content_tag(:span, 'ERR: Contact Support', class: 'cm-field-error text-danger', title: e.message)
+        capture_field_error(e, ar_object, field.field_name)
       end
 
       def safe_first_column_field_text(ar_object, column)
         ar_object.send(column.field_name).presence
       rescue StandardError => e
-        Airbrake.notify(e, context: { model: ar_object.class.name, field: column.field_name, record_id: ar_object.try(:id) })
-
-        content_tag(:span, 'ERR: Contact Support', class: 'cm-field-error text-danger', title: e.message)
+        capture_field_error(e, ar_object, column.field_name)
       end
 
       private
+
+      def capture_field_error(err, ar_object, field_name)
+        Airbrake.notify(err, context: { model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id) })
+
+        content_tag(:span, 'ERR: Contact Support', class: 'text-danger', title: err.message)
+      end
 
       def copyable_enabled?(field, ar_object)
         return false if field.copyable == false
@@ -183,10 +184,9 @@ module CmAdmin
             concat value_with_prefix_and_suffix(ar_object, field)
           end
         rescue StandardError => e
-          Airbrake.notify(e, context: { model: ar_object.class.name, field: field.field_name, record_id: ar_object.try(:id) })
           content_tag(:div, class: 'card-info') do
             concat show_field_label(ar_object, field) if field.label
-            concat content_tag(:span, 'ERR: Contact Support', class: 'cm-field-error', title: e.message)
+            concat capture_field_error(e, ar_object, field.field_name)
           end
         end
       end

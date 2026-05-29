@@ -170,14 +170,21 @@ module Exportable
           next
         end
 
-        value = if record.respond_to?(column.export_method)
-                  record.send(column.export_method)
-                else
-                  (record.respond_to?(column.field_name) ? record.send(column.field_name) : nil)
-                end
-        hash[column.field_name] = format_value(value, column.field_type)
+        hash[column.field_name] = safe_export_value(record, column)
       end
     end
+  end
+
+  def safe_export_value(record, column)
+    value = if record.respond_to?(column.export_method)
+              record.send(column.export_method)
+            else
+              record.send(column.field_name)
+            end
+    format_value(value, column.field_type)
+  rescue StandardError => e
+    Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
+    'ERR: Contact Support'
   end
 
   def format_value(value, field_type)

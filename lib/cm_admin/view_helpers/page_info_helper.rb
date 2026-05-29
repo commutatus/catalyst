@@ -8,23 +8,27 @@ module CmAdmin
       def action_title
         show_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
         title = @current_action.page_title.presence
-        if @action.present? && title.present? && @ar_object.present?
-          title.class == Symbol ? @ar_object.send(title) : title
-        elsif show_action.page_title.present? && (%i[custom tab].include?(@action&.action_type) || %i[form_modal form_page].include?(@action&.display_type) || %i[history].include?(@action&.name&.to_sym))
-          @ar_object.send(show_action.page_title)
-        else
-          case action_name
-          when 'index'
-            @model.formatted_name.pluralize
-          when 'show'
-            display_name(@ar_object)
-          when 'new'
-            "Add #{@model.formatted_name}"
-          when 'edit'
-            "Edit #{@model.formatted_name}"
+        begin
+          if @action.present? && title.present? && @ar_object.present?
+            title.class == Symbol ? @ar_object.send(title) : title
+          elsif show_action.page_title.present? && (%i[custom tab].include?(@action&.action_type) || %i[form_modal form_page].include?(@action&.display_type) || %i[history].include?(@action&.name&.to_sym))
+            @ar_object.send(show_action.page_title)
           else
-            display_name(@ar_object)
+            case action_name
+            when 'index'
+              @model.formatted_name.pluralize
+            when 'show'
+              display_name(@ar_object)
+            when 'new'
+              "Add #{@model.formatted_name}"
+            when 'edit'
+              "Edit #{@model.formatted_name}"
+            else
+              display_name(@ar_object)
+            end
           end
+        rescue StandardError => e
+          capture_field_error(e, @ar_object, @current_action.page_title)
         end
       end
 
