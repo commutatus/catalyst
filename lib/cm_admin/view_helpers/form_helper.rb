@@ -137,7 +137,9 @@ module CmAdmin
               concat set_form_field(resource, form_obj, field_item[:object])
             end)
           when :nested_field
-            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: field_item[:object] }))
+            assoc_name = field_item[:object].field_name
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: field_item[:object],
+                                     options: { uniq_no: Random.rand(10_000) }))
           when :nested_section
             concat create_sections(resource, form_obj, field_item[:object])
           end
@@ -190,15 +192,10 @@ module CmAdmin
       def set_drawer_form_button(field, form_obj)
         model_name = find_model_name(form_obj, field)
         ar_object = model_name.constantize.new if model_name.present?
-        return unless field.input_type.to_s == 'single_select' && model_name.present? && has_valid_policy(ar_object, 'new')
+        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && has_valid_policy(ar_object, 'new')
 
-        entity_formatted_name = if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
-                                  field.can_create_new_entity[:display_name]
-                                else
-                                  CmAdmin::Model.find_by(name: model_name)&.formatted_name
-                                end
-        field_id = form_obj.field_id(field.field_name.to_sym)
-        drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}"
+        entity_formatted_name = drawer_entity_name(field, model_name)
+        drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
         tag.div "New #{entity_formatted_name}", class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
       end
 
@@ -216,7 +213,8 @@ module CmAdmin
       def set_nested_form_fields(form_obj, section)
         content_tag(:div) do
           section.nested_table_fields.each do |nested_table_field|
-            concat(render(partial: '/cm_admin/main/nested_table_form', locals: { f: form_obj, nested_table_field: }))
+            assoc_name = nested_table_field.field_name
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: nested_table_field, uniq_no: Random.rand(10_000)))
           end
         end
       end
@@ -224,8 +222,13 @@ module CmAdmin
       def set_form_with_sections(resource, entities, url, method)
         url_with_query_params = extract_query_params(url)
 
+        controller_name = 'fields'
+        if defined?(::CmSupportTicket) && resource.is_a?(::CmSupportTicket) && resource.new_record?
+          controller_name = "#{controller_name} support-ticket"
+        end
+
         form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
-                           data: { is_drawer_form: @is_drawer_form, controller: 'fields' }) do |form_obj|
+                           data: { is_drawer_form: @is_drawer_form, controller: controller_name }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: 'normal-input', hidden: true,
@@ -312,6 +315,21 @@ module CmAdmin
           "#{association.name}_id" == field.field_name.to_s
         end
         associated_field&.klass&.name
+      end
+
+      def drawer_entity_name(field, model_name)
+        return if model_name.blank?
+
+        if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:display_name].present?
+          field.can_create_new_entity[:display_name]
+        else
+          CmAdmin::Model.find_by(name: model_name)&.formatted_name
+        end
+      end
+
+      def build_drawer_fetch_url(form_obj, field, model_name)
+        field_id = form_obj.field_id(field.field_name.to_sym)
+        "#{CmAdmin::Engine.mount_path}/#{model_name.tableize}/fetch_drawer?from_field_id=#{field_id}&field_name=#{field.field_name}"
       end
     end
   end

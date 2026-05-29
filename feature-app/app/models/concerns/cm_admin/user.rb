@@ -1,11 +1,13 @@
 module CmAdmin
   module User
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { active: 'completed', disabled: 'danger' }.freeze
+    STATUS_TAG_COLOR = { active: 'cm-badge-green', disabled: 'cm-badge-red' }.freeze
     included do
       cm_admin do
         actions only: []
         set_icon 'fa fa-user'
+        set_policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
+        mcp_actions
         cm_index do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
@@ -111,19 +113,6 @@ module CmAdmin
 
         cm_show page_title: :full_name do
           tab :profile, '' do
-            cm_section 'Dashboard' do
-              chart :chart_data, chart_type: :pie_chart, x_label: 'Month', y_label: 'Count'
-              metric_card :summary_data, title: 'Summary', description: 'Summary of the data'
-            end
-            cm_section 'Metrics', col_size: 'md-6' do
-              row do
-                metric_card :summary_data_two, title: 'Current Month Count',
-                                               description: "This should resolve the rendering issues you were experiencing with the metric widget."
-                metric_card :summary_data, title: 'Current Week Count',
-                                           description: "This should resolve the rendering issues you were experiencing with the metric widget."
-              end
-            end
-
             cm_show_section 'User Details' do
               field :first_name
               field :last_name
@@ -134,6 +123,14 @@ module CmAdmin
               field :created_at, field_type: :date
               field :updated_at, field_type: :date, label: 'Last Updated At'
             end
+          end
+
+          tab :user_tokens, 'user_tokens', associated_model: :user_pat_tokens, layout_type: 'cm_association_index' do
+            column :token
+            column :token_type, field_type: :enum
+            column :status, field_type: :tag
+            column :expires_at
+            column :created_at
           end
         end
 

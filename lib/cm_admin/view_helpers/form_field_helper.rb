@@ -10,7 +10,8 @@ module CmAdmin
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
-        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action, cm_field.options_url)
+        send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
+             cm_field.options_url)
       end
 
       def cm_integer_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -147,7 +148,13 @@ module CmAdmin
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
-        form_obj.text_field cm_field.field_name, options
+        content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
+                             type: "button",
+                             class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
+                             data: { 'flatpickr-target': "clearBtn", action: "flatpickr#clear" })
+        end
       end
 
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -184,7 +191,13 @@ module CmAdmin
         data_attributes = { behaviour: "date-time" }
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
-        form_obj.text_field cm_field.field_name, options
+        content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
+                             type: "button",
+                             class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
+                             data: { 'flatpickr-target': "clearBtn", action: "flatpickr#clear" })
+        end
       end
 
       def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -205,9 +218,9 @@ module CmAdmin
         data_attrs = {
           'field-type': "single_file_upload",
           controller: "single-file-upload",
-          action: "dragover->single-file-upload#dragover 
-          dragenter->single-file-upload#dragenter 
-          dragleave->single-file-upload#dragleave 
+          action: "dragover->single-file-upload#dragover
+          dragenter->single-file-upload#dragenter
+          dragleave->single-file-upload#dragleave
           drop->single-file-upload#drop"
         }
 
@@ -221,12 +234,12 @@ module CmAdmin
 
           concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
                                  data_attributes: { 'single-file-upload-target': 'preview' })
-          is_attached = form_obj.object.send(cm_field.field_name).attached?
+          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
           is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{is_attached ? 'hidden' : ''} #{is_disabled ? 'disabled' : ''}",
+              class: "cm-file-upload-label #{additional_class} #{'hidden' if is_attached} #{'disabled' if is_disabled}",
               for: form_obj.field_id(cm_field.field_name),
               data: { 'single-file-upload-target': 'label' }
             ) do
@@ -245,9 +258,9 @@ module CmAdmin
         data_attrs = {
           'field-type': "multi_file_upload",
           controller: "multi-file-upload",
-          action: "dragover->multi-file-upload#dragover 
-          dragenter->multi-file-upload#dragenter 
-          dragleave->multi-file-upload#dragleave 
+          action: "dragover->multi-file-upload#dragover
+          dragenter->multi-file-upload#dragenter
+          dragleave->multi-file-upload#dragleave
           drop->multi-file-upload#drop"
         }
         content_tag(
@@ -415,7 +428,7 @@ module CmAdmin
             attached.each do |attachment|
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached.attached?
+          elsif attached&.attached?
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end

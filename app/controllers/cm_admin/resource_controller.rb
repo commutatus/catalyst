@@ -9,6 +9,7 @@ module CmAdmin
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
+    before_action :set_current_request_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -153,7 +154,17 @@ module CmAdmin
         if @ar_object.destroy
           format.html { redirect_to redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
         else
-          format.html { redirect_to redirect_url, alert: "#{@model.formatted_name} could not be deleted" }
+          error_message = @ar_object.errors.full_messages.any? ? @ar_object.errors.full_messages.join(', ') : "#{@model.formatted_name} could not be deleted"
+          if params[:from_action] == 'show'
+            show_url = cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object.id)
+            format.html do
+              redirect_to show_url,
+                          flash: { custom_action_error: render_alert_flash(header: "#{@model.formatted_name} Deletion Failed", body: error_message,
+                                                                           icon: 'fa fa-exclamation-triangle') }
+            end
+          else
+            format.html { redirect_to redirect_url, alert: error_message }
+          end
         end
       end
     end
@@ -408,7 +419,8 @@ module CmAdmin
         @ar_object = @model.ar_model.new
         # Auto-set parent association if drawer opened from a parent form
         set_parent_association_from_drawer if @drawer_parent_id.present?
-        render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id] }
+        render partial: 'layouts/drawer_form', locals: { drawer_title:, from_field_id: params[:from_field_id],
+                                                         field_name: params[:field_name] }
       end
     end
 
@@ -473,7 +485,8 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          format.json { render json: { message: success, data: { id: @ar_object&.id, name: } }, status: :ok }
+          reload_url =  cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object) if params['commit_action'] == 'save_and_continue'
+          format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
           format.json do
@@ -505,7 +518,9 @@ module CmAdmin
                           end
 
       child_records = @ar_object.send(@current_action.child_records)
-      child_records = child_records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
+      eager_load_associations = @current_action.eager_load_associations.presence ||
+                                CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.eager_load_associations.presence
+      child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
       child_records = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".constantize
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
@@ -706,6 +721,8 @@ module CmAdmin
     def fetch_ar_object(model_object, id)
       return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 
+      return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?('formatted_id')
+
       model_object.find(id)
     end
 
@@ -732,6 +749,14 @@ module CmAdmin
     end
 
     private
+
+    def set_current_request_context
+      CmCurrent.user_agent = request.user_agent
+      CmCurrent.ip_address = request.remote_ip
+      CmCurrent.request_id = request.request_id
+      CmCurrent.referrer = request.referer
+      CmCurrent.request_params = request.params
+    end
 
     def set_current_user_permission
       cm_role = Current.user.cm_role
@@ -945,7 +970,7 @@ module CmAdmin
     end
 
     def respond_with_child_records(format)
-      if request.xhr?
+      if turbo_frame_request? || request.xhr?
         format.html { render partial: '/cm_admin/main/associated_table' }
       else
         format.html { render @action.layout }
@@ -994,7 +1019,7 @@ module CmAdmin
       show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
                     cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
                   end
-      redirect_url = @model.current_action.redirection_url.presence ||
+      redirect_url = @current_action.redirection_url.presence ||
                      @action.redirection_url.presence ||
                      redirection_url.presence ||
                      request.referrer ||

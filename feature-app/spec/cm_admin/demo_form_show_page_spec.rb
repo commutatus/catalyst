@@ -78,21 +78,21 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
     context "Status field with tag styling" do
       it "displays status as a styled tag" do
         expect(page).to have_content("Status")
-        expect(page).to have_css(".bg-success", text: "PUBLISHED")
+        expect(page).to have_css(".cm-badge-green", text: "PUBLISHED")
       end
 
       it "applies correct tag colors for different statuses" do
         demo_form.update!(status: :draft)
         visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".bg-warning", text: "DRAFT")
+        expect(page).to have_css(".cm-badge-yellow", text: "DRAFT")
 
         demo_form.update!(status: :rejected)
         visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".bg-danger", text: "REJECTED")
+        expect(page).to have_css(".cm-badge-red", text: "REJECTED")
 
         demo_form.update!(status: :archived)
         visit "/cm_admin/demo_forms/#{demo_form.id}"
-        expect(page).to have_css(".bg-secondary", text: "ARCHIVED")
+        expect(page).to have_css(".cm-badge-gray", text: "ARCHIVED")
       end
     end
   end

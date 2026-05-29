@@ -16,7 +16,7 @@ ActiveSupport.on_load(:active_record) do
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?
 
-        self.include(CmActionTextAttachable)
+        include(CmActionTextAttachable)
         CmAdmin.initialize_model(self, &block)
       end
 
@@ -50,12 +50,12 @@ module CmAdmin
       @config ||= Configuration.new
     end
 
-    def initialize_model(entity, &block)
+    def initialize_model(entity, &)
       return unless entity.is_a?(Class)
 
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
 
-      config.cm_admin_models << CmAdmin::Model.new(entity, &block)
+      config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
 
     # Sends an email using the CmAdmin email system
@@ -78,6 +78,7 @@ module CmAdmin
     # @param message_id [String, nil] Custom Message-ID header
     # @param in_reply_to [String, nil] In-Reply-To header for threading
     # @param references [String, nil] References header for threading
+    # @param full_width [Boolean] Whether to use full-width layout (true) or contained 620px centered layout (false). Default: false
     #
     # @example Basic email
     #   CmAdmin.send_email(
@@ -117,7 +118,8 @@ module CmAdmin
       delivery_method_options: {},
       attachments: [],
       email_template_settings: {},
-      logo_url: nil
+      logo_url: nil,
+      full_width: false
     )
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -140,8 +142,22 @@ module CmAdmin
         references: references,
         delivery_method_options: delivery_method_options,
         email_template_settings: email_template_settings,
-        logo_url: logo_url
+        logo_url: logo_url,
+        full_width: full_width
       )
+    end
+
+    def bridge_platform?
+      Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
+    end
+
+    def bridge_project_key
+      if Rails.env.development?
+        #TODO figure out a way to define this at once, for both bundle and CM Support
+        Rails.application.credentials.dig(:cm_admin, :project_access_key)
+      else
+        ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
+      end
     end
   end
 end

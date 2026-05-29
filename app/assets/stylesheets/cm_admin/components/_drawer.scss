@@ -1,6 +1,11 @@
 .cm-drawer {
   @extend .offcanvas-end;
   width: 640px !important;
+
+  .form-submit-button-container {
+    left: inherit;
+    right: inherit;
+  }
 }
 
 .offcanvas-body {
@@ -12,6 +17,14 @@
   margin-left: auto;
   margin-bottom: 0;
   font-size: $t3-text !important;
+}
+
+.nested-drawer-btn-container {
+  display: flex;
+  align-items: center;
+  .drawer-btn {
+    font-size: $t4-text !important;
+  }
 }
 
 .drawer-btn-group {

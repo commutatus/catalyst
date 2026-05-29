@@ -42,3 +42,60 @@
 .ts-dropdown {
   z-index: 1060;
 }
+
+.nested-tom-floating {
+  position: relative;
+
+  // Hide tom-select's own placeholder — label acts as placeholder in idle state
+  .ts-wrapper .ts-control .items-placeholder {
+    display: none !important;
+  }
+
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    z-index: 2;
+    font-size: $t4-text;
+    font-weight: 400;
+    color: $floating-label-color;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transform-origin: 0 0;
+    transition:
+      top 0.15s ease,
+      font-size 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+    background: $white;
+    padding: 0 4px;
+  }
+
+  .ts-wrapper {
+    .ts-control {
+      min-height: 56px;
+      padding-top: 22px;
+      padding-bottom: 6px;
+      padding-left: 10px;
+      align-content: end;
+    }
+  }
+
+  &.active {
+    // Show placeholder again when open (for the search input inside dropdown)
+    .ts-wrapper .ts-control .items-placeholder {
+      display: block;
+    }
+
+    .nested-tom-floating__label {
+      top: 8px;
+      font-size: 11px;
+      transform: translateY(0);
+      color: $floating-label-color;
+    }
+  }
+  .clear-button {
+    top: 24px !important;
+  }
+}
