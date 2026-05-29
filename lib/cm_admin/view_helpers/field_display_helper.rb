@@ -148,7 +148,8 @@ module CmAdmin
         ar_object.send(column.field_name).presence
       rescue StandardError => e
         Airbrake.notify(e, context: { model: ar_object.class.name, field: column.field_name, record_id: ar_object.try(:id) })
-        nil
+
+        content_tag(:span, 'ERR: Contact Support', class: 'cm-field-error text-danger', title: e.message)
       end
 
       private
@@ -185,7 +186,7 @@ module CmAdmin
           Airbrake.notify(e, context: { model: ar_object.class.name, field: field.field_name, record_id: ar_object.try(:id) })
           content_tag(:div, class: 'card-info') do
             concat show_field_label(ar_object, field) if field.label
-            concat content_tag(:span, 'Err! - Please check', class: 'cm-field-error', title: e.message)
+            concat content_tag(:span, 'ERR: Contact Support', class: 'cm-field-error', title: e.message)
           end
         end
       end
