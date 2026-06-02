@@ -1,5 +1,5 @@
 {
-  "commit": "facbcebd09cb2a4c245268e42e6949819e5a6de7",
+  "commit": "0fa72b9b70c0d4f1a798d985aa9e9d9f5f1b3734",
   "platform": "rails",
   "managed_rules": [
     "active-record.md",
