@@ -3,7 +3,7 @@ module CmAdmin
     module DisplayNameHelper
       DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
-      module_function
+      extend self
 
       def display_name(ar_model)
         find_display_label(ar_model) || fallback_label(ar_model)
