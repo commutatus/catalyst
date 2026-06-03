@@ -1,12 +1,12 @@
 .entity-header
   .entity-header__info
-    - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@model.current_action.name) || @model.current_action.layout_type.present?
+    - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'text-reset'
     h4 = action_title
   .entity-header__actions
-    - if @model.current_action.name == 'index'
+    - if @current_action.name == 'index'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import')}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
@@ -56,7 +56,7 @@
             li
               = custom_action_items(custom_action, 'index')
     
-    - elsif @model.current_action.name == 'show'
+    - elsif @current_action.name == 'show'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import')}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)

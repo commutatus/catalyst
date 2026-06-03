@@ -20,7 +20,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
     describe 'modal display type with member route and patch verb' do
       let!(:draft_form) do
         FactoryBot.create(:demo_form, :draft, name: 'Draft Form', age: 25,
-                                 currency_id: currency.id, user_id: user.id)
+                                              currency_id: currency.id, user_id: user.id)
       end
 
       it 'displays approve action for draft forms' do
@@ -69,7 +69,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
     describe 'button display type with member route and post verb' do
       let!(:inactive_form) do
         FactoryBot.create(:demo_form, name: 'Inactive Form', age: 30, is_active: false,
-                                 currency_id: currency.id, user_id: user.id)
+                                      currency_id: currency.id, user_id: user.id)
       end
 
       it 'displays activate action for inactive forms' do
@@ -99,8 +99,8 @@ RSpec.describe 'DemoForm Actions', type: :system do
       end
 
       it 'does not display activate action for active forms' do
-        active_form = FactoryBot.create(:demo_form, name: 'Active Form', age: 35, is_active: true,
-                                                  currency_id: currency.id, user_id: user.id)
+        FactoryBot.create(:demo_form, name: 'Active Form', age: 35, is_active: true,
+                                      currency_id: currency.id, user_id: user.id)
 
         visit '/cm_admin/demo_forms'
 
@@ -117,7 +117,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
     describe 'form_modal display type' do
       let!(:form) do
         FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
-                                 currency_id: currency.id, user_id: user.id)
+                                      currency_id: currency.id, user_id: user.id)
       end
 
       it 'displays assign user action' do
@@ -193,11 +193,11 @@ RSpec.describe 'DemoForm Actions', type: :system do
     describe 'display_if condition' do
       let!(:draft_form) do
         FactoryBot.create(:demo_form, :draft, name: 'Draft Form', age: 25,
-                                 currency_id: currency.id, user_id: user.id)
+                                              currency_id: currency.id, user_id: user.id)
       end
       let!(:published_form) do
         FactoryBot.create(:demo_form, :published, name: 'Published Form', age: 30,
-                                   currency_id: currency.id, user_id: user.id)
+                                                  currency_id: currency.id, user_id: user.id)
       end
 
       it 'displays approve action only for draft forms' do
@@ -222,11 +222,10 @@ RSpec.describe 'DemoForm Actions', type: :system do
     end
   end
 
-
   describe 'icon styles' do
     let!(:inactive_form) do
       FactoryBot.create(:demo_form, name: 'Inactive Form', age: 30, is_active: false,
-                               currency_id: currency.id, user_id: user.id)
+                                    currency_id: currency.id, user_id: user.id)
     end
 
     it 'displays icons with correct classes in dropdown' do
@@ -246,7 +245,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
   describe 'alert types in modals' do
     let!(:form) do
       FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
-                               currency_id: currency.id, user_id: user.id)
+                                    currency_id: currency.id, user_id: user.id)
     end
 
     it 'displays info alert in assign user modal' do
@@ -273,6 +272,340 @@ RSpec.describe 'DemoForm Actions', type: :system do
       find('.bulk-action-item', text: 'Update Status').click
 
       expect(page).to have_content('You are updating the status for multiple demo forms.')
+    end
+  end
+
+  describe 'display_type :modal with modal_configuration' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays modal title from modal_configuration' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Detailed View').click
+
+      expect(page).to have_content('Demo Form Details')
+    end
+  end
+
+  describe 'display_type :form_modal with alert_box' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays form modal when quick_edit custom action is executed' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit', match: :first).click
+
+      expect(page).to have_content('Quick Edit Form')
+    end
+
+    it 'displays alert_box in quick_edit custom action modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit', match: :first).click
+
+      expect(page).to have_content('Quickly edit form details')
+    end
+
+    it 'displays form modal when quick_edit_page custom action is executed' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quick Edit Form')
+    end
+
+    it 'displays alert_box in quick_edit_page custom action modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_content('Quickly edit form details')
+    end
+
+    it 'displays form fields in quick_edit_page custom action modal' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      expect(page).to have_field('demo_form[name]')
+      expect(page).to have_field('demo_form[status]')
+    end
+
+    it 'submits quick_edit_page custom action form and updates record' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Quick Edit Page').click
+
+      fill_in 'demo_form[name]', with: 'Updated Form Name'
+      select 'Published', from: 'demo_form[status]'
+      click_button 'Update'
+
+      sleep(1)
+      expect(form.reload.name).to eq('Updated Form Name')
+      expect(form.reload.status).to eq('published')
+    end
+  end
+
+  describe 'display_type :button with display_name' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28, is_featured: false,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays button action with display_name' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+
+      expect(page).to have_selector('.popup-option', text: 'Toggle Favorite')
+    end
+
+    it 'executes action when button is clicked' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+      find('.popup-option', text: 'Toggle Favorite').click
+
+      sleep(1)
+      expect(form.reload.is_featured).to be true
+    end
+
+    it 'does not display action when display_if condition is not met' do
+      FactoryBot.create(:demo_form, name: 'Featured Form', age: 30, is_featured: true,
+                                    currency_id: currency.id, user_id: user.id)
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      featured_row = rows.find { |row| row.text.include?('Featured Form') }
+
+      featured_row.hover
+      featured_row.find('.btn-ghost.dropdown-toggle').click
+
+      expect(page).not_to have_selector('.popup-option', text: 'Toggle Favorite')
+    end
+  end
+
+  describe 'display_type :page with partial' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays page when accessing via direct URL' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('Demo Form Details')
+    end
+
+    it 'displays page_description on page' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('View detailed information about this demo form')
+    end
+
+    it 'displays custom partial content' do
+      visit "/cm_admin/demo_forms/#{form.id}/detailed_view_page"
+
+      expect(page).to have_content('Test Form')
+      expect(page).to have_content('28')
+    end
+  end
+
+  describe 'icon_style parameter' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'displays button with icon_style' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+
+      expect(page).to have_selector('.popup-option', text: 'Styled Action')
+    end
+  end
+
+  describe 'verb :put and :delete' do
+    describe 'verb :put' do
+      let!(:published_form) do
+        FactoryBot.create(:demo_form, :published, name: 'Published Form', age: 28,
+                                                  currency_id: currency.id, user_id: user.id)
+      end
+
+      it 'displays archive action for published forms' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        published_row = rows.find { |row| row.text.include?('Published Form') }
+
+        published_row.hover
+        published_row.find('.btn-ghost.dropdown-toggle').click
+
+        expect(page).to have_selector('.popup-option', text: 'Archive')
+      end
+
+      it 'opens modal when archive action is clicked' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        published_row = rows.find { |row| row.text.include?('Published Form') }
+
+        published_row.hover
+        published_row.find('.btn-ghost.dropdown-toggle').click
+        find('.popup-option', text: 'Archive').click
+
+        expect(page).to have_content('Archive Demo Form')
+        expect(page).to have_content('Are you sure you want to archive this demo form?')
+      end
+
+      it 'archives the form when confirmed' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        published_row = rows.find { |row| row.text.include?('Published Form') }
+
+        published_row.hover
+        published_row.find('.btn-ghost.dropdown-toggle').click
+        find('.popup-option', text: 'Archive').click
+        click_button 'Archive'
+
+        sleep(1)
+        expect(published_form.reload.status).to eq('archived')
+      end
+    end
+
+    describe 'verb :delete' do
+      let!(:form) do
+        FactoryBot.create(:demo_form, name: 'Test Form', age: 28, is_active: true,
+                                      currency_id: currency.id, user_id: user.id)
+      end
+
+      it 'displays soft delete action' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        form_row = rows.find { |row| row.text.include?('Test Form') }
+
+        form_row.hover
+        form_row.find('.btn-ghost.dropdown-toggle').click
+
+        expect(page).to have_selector('.popup-option', text: 'Soft Delete')
+      end
+
+      it 'opens modal when soft delete action is clicked' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        form_row = rows.find { |row| row.text.include?('Test Form') }
+
+        form_row.hover
+        form_row.find('.btn-ghost.dropdown-toggle').click
+        find('.popup-option', text: 'Soft Delete').click
+
+        expect(page).to have_content('Soft Delete Demo Form')
+        expect(page).to have_content('This will mark the form as deleted')
+      end
+
+      it 'soft deletes the form when confirmed' do
+        visit '/cm_admin/demo_forms'
+
+        rows = all('tbody tr')
+        form_row = rows.find { |row| row.text.include?('Test Form') }
+
+        form_row.hover
+        form_row.find('.btn-ghost.dropdown-toggle').click
+        find('.popup-option', text: 'Soft Delete').click
+        click_button 'Delete'
+
+        sleep(1)
+        expect(form.reload.is_active).to be false
+      end
+    end
+  end
+
+  describe 'icon_style parameter' do
+    let!(:form) do
+      FactoryBot.create(:demo_form, name: 'Test Form', age: 28,
+                                    currency_id: currency.id, user_id: user.id)
+    end
+
+    it 'applies custom icon style to action icon' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+
+      styled_icon = find('.popup-option .fa-palette')
+      expect(styled_icon).to be_present
+    end
+
+    it 'displays styled action in dropdown' do
+      visit '/cm_admin/demo_forms'
+
+      rows = all('tbody tr')
+      form_row = rows.find { |row| row.text.include?('Test Form') }
+
+      form_row.hover
+      form_row.find('.btn-ghost.dropdown-toggle').click
+
+      expect(page).to have_selector('.popup-option', text: 'Styled Action')
     end
   end
 end

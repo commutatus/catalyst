@@ -22,7 +22,6 @@ export default class extends Controller {
     const wrapper = this.element.closest(".cell-content-wrapper");
     if (!wrapper) return { text: "", html: "" };
 
-    const copyFormat = wrapper.dataset.copyFormat;
     const fieldType = wrapper.dataset.fieldType;
 
     if (fieldType === "link" || fieldType === "custom") {

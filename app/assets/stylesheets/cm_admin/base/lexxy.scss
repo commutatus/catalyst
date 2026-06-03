@@ -147,7 +147,74 @@ lexxy-editor,
     position: relative;
     transition: all 0.1s ease-in-out;
   }
+
   pre {
     white-space: break-spaces !important;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  // Lexxy attachment styling
+  .attachment-gallery {
+    display: flex;
+    gap: 14px;
+  }
+
+  .attachment {
+    width: 100%;
+    inline-size: 100% !important;
+    margin: 8px 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 6px;
+    background-color: var(--bs-gray-50);
+
+    .attachment__caption {
+      padding: 8px 12px;
+
+      .attachment__info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        .attachment__name {
+          color: var(--bs-primary);
+          text-decoration: none;
+          font-weight: 500;
+          font-size: 14px;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+
+        .attachment__download {
+          color: var(--bs-secondary);
+          font-size: 12px;
+          padding: 4px 6px;
+          border-radius: 4px;
+          transition: all 0.2s ease;
+          display: inline-flex;
+          align-items: center;
+
+          &:hover {
+            color: var(--bs-primary);
+            background-color: rgba(var(--bs-primary-rgb), 0.1);
+          }
+
+          i {
+            margin-right: 2px;
+          }
+        }
+
+        .attachment__size {
+          color: var(--bs-secondary);
+          font-size: 12px;
+          font-weight: normal;
+        }
+      }
+    }
   }
 }
