@@ -1,6 +1,6 @@
 - unless respond_to?(:mentioned)
   - mentioned = local_assigns.values.find { |value| value.is_a?(ActionText::Attachment) }
-  - attachable = mentioned.attachable
-  - comment_model = attachable.is_a?(Class) ? attachable.name.tableize : attachable.class.name.tableize
-  - name = CmAdmin::Utilities::DisplayNameHelper.display_name(mentioned)
+- attachable = mentioned.attachable
+- comment_model = attachable.is_a?(Class) ? attachable.name.tableize : attachable.class.name.tableize
+- name = CmAdmin::Utilities::DisplayNameHelper.display_name(mentioned)
 a target="_blank" data-mentioned-id="#{mentioned&.id}" href="/cm_admin/#{comment_model}/#{mentioned&.id}" @#{name}
