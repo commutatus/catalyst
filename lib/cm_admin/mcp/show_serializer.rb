@@ -1,6 +1,10 @@
+require_relative '../utilities/display_name_helper'
+
 module CmAdmin
   module Mcp
     module ShowSerializer
+      include CmAdmin::Utilities::DisplayNameHelper
+
       module_function
 
       DEFAULT_PER_TAB = 50

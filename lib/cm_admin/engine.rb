@@ -18,6 +18,7 @@ module CmAdmin
 
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
+    paths.add 'lib/cm_admin/utilities', eager_load: true
 
     initializer 'cm_admin.api_docs_routes' do |app|
       app.routes.prepend do
