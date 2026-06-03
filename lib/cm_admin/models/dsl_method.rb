@@ -234,26 +234,32 @@ module CmAdmin
       # @param view_type [Symbol] view type of page +:table+ or +:card+
       # @param show_count [Boolean] show count of records in tab, default is true
       # @param associated_model_name [String] the name of associated model, if not provided, it will be the child_records class name
+      # @param relationship_type [Symbol] the type of relationship, +:has_many+ or +:has_one+
       #
-      # @example Creating a tab
+      # @example Creating a tab with has_many relationship
       #   tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
       #     column :message
       #   end
+      #
+      # @example Creating a tab with has_one relationship
+      #   tab :profile, 'profile', associated_model: 'profile', layout_type: 'cm_association_show',
+      #       relationship_type: :has_one, show_count: false
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
               display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
-              allow_create_action: -> { true }, eager_load_associations: nil, &block)
+              allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, '', display_if, show_count, relationship_type:)
         else
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :tab, display_type: :page, model_name: name, view_type:,
-                                               associated_model_name:, allow_create_action:, eager_load_associations:)
+                                               associated_model_name:, allow_create_action:, eager_load_associations:,
+                                               relationship_type:)
           @available_actions << action
           @current_action = action
-          @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
+          @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, relationship_type:)
         end
         yield if block
       end
@@ -267,9 +273,9 @@ module CmAdmin
       #      form_field :title, input_type: :string
       #    end
       #  end
-      def row(display_if: nil, html_attrs: nil, &block)
+      def row(display_if: nil, html_attrs: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &block)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &)
       end
 
       # Create a new section on page or form.

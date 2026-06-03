@@ -1,0 +1,79 @@
+.has-one-profile
+  - # Top panel with actions for the has_one record
+  .has-one-actions-bar
+    .actions-section
+      - edit_action = available_actions(@associated_model, ar_object, 'edit')
+      - destroy_action = available_actions(@associated_model, ar_object, 'destroy')
+      - custom_actions = available_actions(@associated_model, ar_object, 'custom_actions')
+
+      - # Edit button
+      - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
+        - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", ar_object, referrer: request.path)
+        = link_to edit_path, class: 'btn-secondary me-2', data: { turbo_frame: "_top" } do
+          i.fa.fa-edit
+          span = I18n.t('cm_admin.edit', default: 'Edit')
+
+      - # Custom actions dropdown
+      - filtered_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: ar_object) }
+      - if filtered_custom_actions.any?
+        .btn-group
+          button.btn-secondary.dropdown-toggle type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            i.fa-solid.fa-bolt
+            span = I18n.t('cm_admin.actions', default: 'Actions')
+          ul.dropdown-menu
+            - filtered_custom_actions.each do |custom_action|
+              li
+                - case custom_action.display_type
+                - when :button
+                  = button_to cm_admin.send("cm_index_#{@associated_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb, class: 'dropdown-item' do
+                    i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+                    = custom_action_title(custom_action)
+                - when :modal, :form_modal
+                  .dropdown-item data={ action: 'fetch-modal', model_name: "#{@associated_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id}" }
+                    i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+                    = custom_action_title(custom_action)
+                - when :link
+                  = link_to cm_admin.send("cm_index_#{@associated_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), class: 'dropdown-item' do
+                    i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+                    = custom_action_title(custom_action)
+
+      - # Delete button (on the right side)
+      - if destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object)
+        .ms-auto
+          div data={ action: 'fetch-modal', model_name: "#{@associated_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id}" }
+            button.btn-danger type="button"
+              i.fa.fa-trash
+              span = I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)
+
+  - # Profile content - render fields from associated_model's show configuration
+  .profile-content
+    - if @associated_model.available_fields[:show].present?
+      - @associated_model.available_fields[:show].each do |entity|
+        .row
+          - if entity.class == CmAdmin::Models::Table
+            - # Handle embedded table - render as a section
+            .section
+              p.section-heading = entity.title
+              .card
+                .card-body
+                  - table_data = ar_object.send(entity.source_method)
+                  - if table_data.respond_to?(:each)
+                    - table_data.each do |row|
+                      .field-row = row.to_s
+                  - else
+                    p = table_data.to_s
+          - elsif entity.class == CmAdmin::Models::Row
+            - entity.sections.each do |section|
+              = render partial: 'cm_admin/main/show_section', locals: { section: section, ar_object: ar_object }
+          - elsif entity.class == CmAdmin::Models::Section
+            = render partial: 'cm_admin/main/show_section', locals: { section: entity, ar_object: ar_object }
+    - else
+      - # Fallback - show basic record info if no show configuration
+      .section
+        p.section-heading = I18n.t('cm_admin.details', default: 'Details')
+        .card
+          .card-body
+            - @associated_model.available_fields[:index]&.each do |field|
+              .field-row
+                .field-label = field.header
+                .field-value = show_field_value(ar_object, field)
