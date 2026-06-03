@@ -21,7 +21,7 @@ module CmAdmin
             field_name = association_name.to_s.sub(/^rich_text_/, '')
             if ar_object.respond_to?(field_name)
               rich_text = ar_object.send(field_name)
-              base_data[field_name] = rich_text&.body&.to_s
+              base_data[field_name] = process_rich_text_with_mentions(rich_text)
             end
           end
         end
@@ -112,7 +112,7 @@ module CmAdmin
             field_name = association_name.to_s.sub(/^rich_text_/, '')
             if record.respond_to?(field_name)
               rich_text = record.send(field_name)
-              base_data[field_name] = rich_text&.body&.to_s
+              base_data[field_name] = process_rich_text_with_mentions(rich_text)
             end
           end
         end
@@ -133,12 +133,34 @@ module CmAdmin
             field_name = association_name.to_s.sub(/^rich_text_/, '')
             if record.respond_to?(field_name)
               rich_text = record.send(field_name)
-              base_data[field_name] = rich_text&.body&.to_s
+              base_data[field_name] = process_rich_text_with_mentions(rich_text)
             end
           end
         end
 
         base_data
+      end
+
+      def process_rich_text_with_mentions(rich_text)
+        return nil unless rich_text
+
+        html = rich_text.body.to_s
+
+        html.gsub(%r{<action-text-attachment[^>]*sgid="([^"]+)"[^>]*></action-text-attachment>}) do
+          sgid = ::Regexp.last_match(1)
+          begin
+            attachable = ActionText::Attachable.from_attachable_sgid(sgid)
+            if attachable
+              name = display_name(attachable)
+              "@#{name}"
+            else
+              "[Unknown]"
+            end
+          rescue StandardError => e
+            Rails.logger.debug "Error processing mention: #{e.message}"
+            "[Unknown]"
+          end
+        end
       end
     end
   end

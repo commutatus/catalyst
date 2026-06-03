@@ -9,6 +9,8 @@ module CmAdmin
         # Handle ActionText::Attachment objects
         if ar_model.respond_to?(:attachable)
           ar_model = ar_model.attachable
+          # Handle deleted records where attachable returns a Class
+          return ar_model.to_s if ar_model.is_a?(Class)
         end
 
         find_display_label(ar_model) || fallback_label(ar_model)
