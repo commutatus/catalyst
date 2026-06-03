@@ -68,6 +68,18 @@ module CmAdmin
         Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
         nil
       end
+
+      def format_history_values(ar_object, key, value)
+        if value.is_a?(ActiveSupport::TimeWithZone)
+          value.strftime("%B %d, %Y, %I:%M %p %Z")
+        elsif boolean_or_enum?(ar_object, key, value)
+          value.to_s.titleize
+        elsif association_key?(ar_object, key)
+          format_association_label(ar_object, key, value)
+        else
+          value.presence || '-'
+        end
+      end
     end
   end
 end
