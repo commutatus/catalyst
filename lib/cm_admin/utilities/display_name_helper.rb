@@ -7,7 +7,9 @@ module CmAdmin
 
       def display_name(ar_model)
         # Handle ActionText::Attachment objects
-        ar_model = ar_model.attachable if ar_model.is_a?(ActionText::Attachment)
+        if ar_model.respond_to?(:attachable)
+          ar_model = ar_model.attachable
+        end
 
         find_display_label(ar_model) || fallback_label(ar_model)
       end
