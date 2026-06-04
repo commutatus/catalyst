@@ -90,6 +90,7 @@
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    max-height: 500px;
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
@@ -97,12 +98,13 @@
     .dashboard-table {
       @extend .table, .table-hover;
       position: relative;
+      width: max-content;
       min-width: 720px;
       margin: 0;
       thead {
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: 4;
         background-color: $white;
         th {
           text-transform: uppercase;
@@ -246,9 +248,7 @@
   }
 
   .pagination-bar {
-    @extend .position-sticky,
-      .bottom-0,
-      .start-0,
+    @extend
       .d-flex,
       .justify-content-between,
       .align-items-center,
