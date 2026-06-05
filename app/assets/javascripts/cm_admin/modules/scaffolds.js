@@ -37,7 +37,7 @@ document.addEventListener("turbo:load", function () {
   }
 
   document
-    .querySelectorAll("[data-behaviour='date-only']")
+    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         altInput: true,
@@ -52,7 +52,7 @@ document.addEventListener("turbo:load", function () {
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']")
+    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         enableTime: true,
@@ -108,8 +108,23 @@ function initializeNestedFormSortable() {
     var draggableItems = $container.find('[data-section="draggable"]');
 
     if (draggableItems.length > 0) {
+      // Generate a unique group name for this container to prevent dragging between different containers
+      let uniqueGroup = "nested-" + index;
+      const uniqueClass = $container
+        .attr("class")
+        .match(/insert-cm-nested-position-\d+/);
+      if (uniqueClass) {
+        uniqueGroup = uniqueClass[0];
+      } else {
+        // Fallback: use a data attribute or generate a stable ID based on the container's position
+        if (!$container.attr("data-sortable-group")) {
+          $container.attr("data-sortable-group", "nested-group-" + index);
+        }
+        uniqueGroup = $container.attr("data-sortable-group");
+      }
+
       Sortable.create(this, {
-        group: "nested",
+        group: uniqueGroup,
         handle: ".drag-handle",
         animation: 150,
         ghostClass: "ghost-class",

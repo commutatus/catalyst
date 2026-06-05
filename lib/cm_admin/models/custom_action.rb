@@ -3,9 +3,11 @@ require_relative 'actions/blocks'
 module CmAdmin
   module Models
     class CustomAction < Action
-      attr_accessor :modal_configuration, :url_params, :group_name, :group_icon_name, :group_icon_style, :success_message, :error_message
+      attr_accessor :modal_configuration, :url_params, :group_name, :group_icon_name, :group_icon_style, :success_message, :error_message,
+                    :show_on_index
 
-      def initialize(attributes = {}, &block)
+      def initialize(attributes = {}, &)
+        self.show_on_index = true if show_on_index.nil?
         super
       end
 

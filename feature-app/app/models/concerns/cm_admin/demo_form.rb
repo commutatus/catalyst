@@ -2,7 +2,7 @@ module CmAdmin
   module DemoForm
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = { draft: 'bg-warning', published: 'bg-success', rejected: 'bg-danger', archived: 'bg-secondary' }.freeze
+    STATUS_TAG_COLOR = { draft: 'cm-badge-yellow', published: 'cm-badge-green', rejected: 'cm-badge-red', archived: 'cm-badge-gray' }.freeze
 
     included do
       cm_admin do

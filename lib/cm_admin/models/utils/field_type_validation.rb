@@ -26,11 +26,25 @@ module CmAdmin
                                tag
                                text].freeze
 
+        VALID_TAG_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
+
+        VALID_TAG_CLASSES = VALID_TAG_COLORS.map { |color| "cm-badge-#{color}" }.freeze
+
         def validate_field_type
           return if VALID_FIELD_TYPES.include?(field_type&.to_sym)
 
           raise ArgumentError,
                 "Kindly select a valid field type like #{VALID_FIELD_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{field_type} for field #{field_name}"
+        end
+
+        def validate_tag_classes
+          return if tag_class.blank?
+
+          values = tag_class.values
+          return if values.all? { |value| VALID_TAG_CLASSES.include?(value.to_s) }
+
+          raise ArgumentError,
+                "tag_class must contain only valid tag classes like #{VALID_TAG_CLASSES.sort.to_sentence(last_word_connector: ', or ')}, error in #{tag_class} for field #{field_name}"
         end
       end
     end

@@ -229,15 +229,13 @@ module CmAdmin
                   concat(
                     link_to(download_url, 
                       class: 'attachment__name', 
-                      title: "Download #{filename}",
-                      download: filename
+                      title: "Download #{filename}"
                     ) { filename }
                   )
                   concat(
                     link_to(download_url, 
                       class: 'attachment__download', 
-                      title: "Download #{filename}",
-                      download: filename
+                      title: "Download #{filename}"
                     ) { content_tag(:i, '', class: 'fa-solid fa-download') }
                   )
                   concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
@@ -285,15 +283,13 @@ module CmAdmin
               concat(
                 link_to(url, 
                   class: 'attachment__name', 
-                  title: "Download #{filename}",
-                  download: filename
+                  title: "Download #{filename}"
                 ) { filename }
               )
               concat(
                 link_to(url, 
                   class: 'attachment__download', 
-                  title: "Download #{filename}",
-                  download: filename
+                  title: "Download #{filename}"
                 ) { content_tag(:i, '', class: 'fa-solid fa-download') }
               )
               concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
@@ -321,19 +317,18 @@ module CmAdmin
       caption.inner_html = ''
       
       # Create new attachment info with download functionality
+      download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
       attachment_info = content_tag(:div, class: 'attachment__info') do
         concat(
-          link_to(blob.url, 
+          link_to(download_url, 
             class: 'attachment__name', 
-            title: "Download #{blob.filename}",
-            download: blob.filename
+            title: "Download #{blob.filename}"
           ) { blob.filename }
         )
         concat(
-          link_to(blob.url, 
+          link_to(download_url, 
             class: 'attachment__download', 
-            title: "Download #{blob.filename}",
-            download: blob.filename
+            title: "Download #{blob.filename}"
           ) { content_tag(:i, '', class: 'fa-solid fa-download') }
         )
         concat(content_tag(:span, number_to_human_size(blob.byte_size), class: 'attachment__size'))
