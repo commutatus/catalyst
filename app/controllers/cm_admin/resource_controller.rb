@@ -559,20 +559,19 @@ module CmAdmin
       record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
       return unless record
 
-      # Apply policy scope if available
-      scoped_class_name = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope"
-      if Object.const_defined?(scoped_class_name)
-        scope = scoped_class_name.constantize.new(Current.user, record || @associated_model.ar_model.none)
-        record = scope.resolve if record.present?
-      end
+      # # Apply policy scope if available
+      # scoped_class_name = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope"
+      # if Object.const_defined?(scoped_class_name)
+      #   scope = scoped_class_name.constantize.new(Current.user, record || @associated_model.ar_model.none)
+      #   record = scope.resolve if record.present?
+      # end
 
-      # Apply scopes from action if any
-      if @current_action.scopes.present?
-        @current_action.scopes.each do |action_scope|
-          record = record.send(action_scope) if record.respond_to?(action_scope)
-        end
-      end
-
+      # # Apply scopes from action if any
+      # if @current_action.scopes.present?
+      #   @current_action.scopes.each do |action_scope|
+      #     record = record.send(action_scope) if record.respond_to?(action_scope)
+      #   end
+      # end
       record
     end
 

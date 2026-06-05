@@ -1,11 +1,11 @@
-.has-one-profile
+.has-one-profile.cm-index-page.associated-index
   - # Top panel with actions for the has_one record
-  .has-one-actions-bar
+  .has-one-actions-bar.table-top
+    .d-flex.gap-2
     .actions-section
       - edit_action = available_actions(@associated_model, ar_object, 'edit')
       - destroy_action = available_actions(@associated_model, ar_object, 'destroy')
       - custom_actions = available_actions(@associated_model, ar_object, 'custom_actions')
-
       - # Edit button
       - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
         - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", ar_object, referrer: request.path)
@@ -47,33 +47,4 @@
 
   - # Profile content - render fields from associated_model's show configuration
   .profile-content
-    - if @associated_model.available_fields[:show].present?
-      - @associated_model.available_fields[:show].each do |entity|
-        .row
-          - if entity.class == CmAdmin::Models::Table
-            - # Handle embedded table - render as a section
-            .section
-              p.section-heading = entity.title
-              .card
-                .card-body
-                  - table_data = ar_object.send(entity.source_method)
-                  - if table_data.respond_to?(:each)
-                    - table_data.each do |row|
-                      .field-row = row.to_s
-                  - else
-                    p = table_data.to_s
-          - elsif entity.class == CmAdmin::Models::Row
-            - entity.sections.each do |section|
-              = render partial: 'cm_admin/main/show_section', locals: { section: section, ar_object: ar_object }
-          - elsif entity.class == CmAdmin::Models::Section
-            = render partial: 'cm_admin/main/show_section', locals: { section: entity, ar_object: ar_object }
-    - else
-      - # Fallback - show basic record info if no show configuration
-      .section
-        p.section-heading = I18n.t('cm_admin.details', default: 'Details')
-        .card
-          .card-body
-            - @associated_model.available_fields[:index]&.each do |field|
-              .field-row
-                .field-label = field.header
-                .field-value = show_field_value(ar_object, field)
+    = render partial: 'cm_admin/main/show_fields', locals: { cm_model: @model, ar_object: ar_object, action_key: @action.name.to_sym }
