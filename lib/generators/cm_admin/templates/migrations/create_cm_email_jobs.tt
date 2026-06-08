@@ -1,0 +1,40 @@
+class CreateCmEmailJobs < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def change
+    create_table :cm_email_jobs do |t|
+      t.string :message_id
+      t.string :subject
+      t.text :to
+      t.text :cc
+      t.text :bcc
+      t.string :reply_to
+      t.string :from_email
+      t.string :from_name
+      t.integer :status, null: false, default: 0
+      t.string :template_name
+      t.string :partial_file_path
+      t.string :in_reply_to
+      t.string :references
+      t.jsonb :delivery_method_options
+      t.jsonb :attachment_metadata
+      t.string :module_name
+      t.string :record_type
+      t.bigint :record_id
+      t.string :record_url
+      t.string :triggered_by_type
+      t.bigint :triggered_by_id
+      t.text :failure_reason
+      t.string :error_code
+      t.text :raw_error_response
+      t.datetime :failed_at
+      t.datetime :sent_at
+
+      t.timestamps
+    end
+
+    add_index :cm_email_jobs, :status
+    add_index :cm_email_jobs, :created_at
+    add_index :cm_email_jobs, :module_name
+    add_index :cm_email_jobs, :triggered_by_type
+    add_index :cm_email_jobs, :message_id
+  end
+end
