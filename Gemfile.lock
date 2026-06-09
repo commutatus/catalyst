@@ -258,11 +258,7 @@ GEM
     parser (3.3.5.0)
       ast (~> 2.4.1)
       racc
-    pp (0.6.3)
-      prettyprint
-    prettyprint (0.2.0)
-    prism (1.9.0)
-    psych (5.3.1)
+    psych (5.4.0)
       date
       stringio
     public_suffix (7.0.5)
@@ -315,6 +311,7 @@ GEM
     rdoc (7.2.0)
       erb
       psych (>= 4.0.0)
+      tsort
     redis-client (0.29.0)
       connection_pool
     regexp_parser (2.9.2)
