@@ -34,9 +34,7 @@ module CmAdmin
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :module_name, header: 'Module'
-          column :record_display, header: 'Record' do |record|
-            record.record_url ? "#{record.module_name} ##{record.record_id}" : '-'
-          end
+          column :record_url, field_type: :link, link_text: :record_display, header: 'Record'
           column :from_email, header: 'Sender'
           column :triggered_by_type, header: 'Triggered By'
           column :failure_reason

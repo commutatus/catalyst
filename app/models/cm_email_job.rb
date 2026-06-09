@@ -19,6 +19,10 @@ class CmEmailJob < ApplicationRecord
     )
   }
 
+  def record_display
+    record_url.present? ? "#{module_name} ##{record_id}" : '-'
+  end
+
   private
 
   def assign_message_id
