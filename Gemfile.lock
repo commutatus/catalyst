@@ -184,6 +184,7 @@ GEM
     dry_validation_parser (0.1.12)
       dry-types (~> 1)
       dry-validation (~> 1)
+    erb (6.0.4)
     erubi (1.13.1)
     et-orbi (1.4.0)
       tzinfo
@@ -253,7 +254,8 @@ GEM
     parser (3.3.5.0)
       ast (~> 2.4.1)
       racc
-    psych (5.2.0)
+    psych (5.4.0)
+      date
       stringio
     public_suffix (7.0.5)
     pundit (2.5.2)
@@ -302,8 +304,10 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (12.3.3)
-    rdoc (6.8.1)
+    rdoc (7.2.0)
+      erb
       psych (>= 4.0.0)
+      tsort
     redis-client (0.29.0)
       connection_pool
     regexp_parser (2.9.2)
@@ -365,7 +369,7 @@ GEM
     slim (4.1.0)
       temple (>= 0.7.6, < 0.9)
       tilt (>= 2.0.6, < 2.1)
-    stringio (3.1.2)
+    stringio (3.2.0)
     temple (0.8.2)
     thor (1.4.0)
     thread_safe (0.3.6)
