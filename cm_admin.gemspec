@@ -8,7 +8,8 @@ Gem::Specification.new do |spec|
                         'mahaveer@commutatus.com', 'austin@commutatus.com']
 
   spec.summary       = 'CmAdmin is a robust gem designed to assist in creating admin panels for Rails applications'
-  spec.description   = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease.'
+  spec.description = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. ' \
+                     'Its robust features empower developers to effortlessly generate and manage administrative interfaces with precision and ease.'
   spec.homepage      = 'https://github.com/commutatus/cm-admin'
   spec.license       = 'MIT'
   spec.required_ruby_version = '>= 3.3.0'
@@ -33,7 +34,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
   spec.add_dependency 'blueprinter'
   spec.add_dependency 'caxlsx_rails'
-  spec.add_dependency 'cocoon', '~> 1.2.15'
   spec.add_dependency 'csv', '>= 3.3.0'
   spec.add_dependency 'csv-importer', '>= 0.8.2'
   spec.add_dependency 'dry-swagger'
@@ -41,7 +41,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'groupdate', '>= 5.1.0'
   spec.add_dependency 'i18n-active_record', '~> 1.4.0'
   spec.add_dependency 'importmap-rails'
-  spec.add_dependency 'lexxy', '>= 0.1.4.beta'
+  spec.add_dependency 'lexxy', '~> 0.8'
   spec.add_dependency 'local_time', '~> 3.0.2'
   spec.add_dependency 'mcp', '>= 0.5.0'
   spec.add_dependency 'pagy', '~> 4.11.0'
