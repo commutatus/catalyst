@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (7.0.10)
+    cm-admin (7.0.10.beta1)
       blueprinter
       caxlsx_rails
       csv (>= 3.3.0)
@@ -233,6 +233,7 @@ GEM
     mcp (0.14.0)
       json-schema (>= 4.1)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.27.0)
     net-imap (0.5.14)
       date
@@ -244,7 +245,12 @@ GEM
     net-smtp (0.5.1)
       net-protocol
     nio4r (2.7.5)
+    nokogiri (1.19.2)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.2-arm64-darwin)
+      racc (~> 1.4)
+    nokogiri (1.19.2-x86_64-linux-gnu)
       racc (~> 1.4)
     pagy (4.11.0)
     parallel (1.26.3)
