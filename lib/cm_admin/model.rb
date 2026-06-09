@@ -33,7 +33,7 @@ module CmAdmin
     include Models::Blocks
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
-    MCP_ALL_ACTIONS = %i[list show].freeze
+    MCP_ALL_ACTIONS = %i[list show add create edit update].freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
@@ -173,7 +173,16 @@ module CmAdmin
     end
 
     def mcp_action_list
-      @mcp_action_list ||= MCP_ALL_ACTIONS
+      @mcp_action_list ||= build_mcp_action_list
+    end
+
+    def build_mcp_action_list
+      actions = %i[list show]
+      actions << :add if available_fields[:new].any?
+      actions << :create if available_fields[:new].any?
+      actions << :edit if available_fields[:edit].any?
+      actions << :update if available_fields[:edit].any?
+      actions
     end
 
     def mcp_enabled?
@@ -278,6 +287,25 @@ module CmAdmin
         end
       end
       default_filter_params.with_indifferent_access
+    end
+
+    def permittable_fields
+      columns = ar_model.columns_hash.map do |_key, ar_adapter|
+        ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
+      end
+      columns += ar_model.stored_attributes.values.flatten
+      fields = additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
+      fields += ar_model.reflect_on_all_associations.filter_map do |reflection|
+        next if reflection.options[:polymorphic]
+
+        if reflection.class.name.include?('HasOne')
+          reflection.name.to_s.gsub('_attachment', '').gsub('rich_text_', '').to_sym
+        elsif reflection.class.name.include?('HasMany')
+          Hash[reflection.name.to_s.gsub('_attachments', ''), []]
+        end
+      end
+      ar_model.columns.each { |col| fields << col.name.split('_cents') if col.name.include?('_cents') }
+      fields
     end
 
     private
