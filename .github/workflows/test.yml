@@ -38,6 +38,17 @@ jobs:
           bundle install
           bundle exec appraisal install
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.3.0'
+          cache: 'yarn'
+          cache-dependency-path: feature-app/yarn.lock
+
+      - name: Install JS dependencies
+        working-directory: feature-app
+        run: yarn install
+
       - name: Set up database
         working-directory: feature-app
         env:
