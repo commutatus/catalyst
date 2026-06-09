@@ -149,7 +149,13 @@ module CmAdmin
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
-        form_obj.text_field cm_field.field_name, options
+        content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
+                             type: "button",
+                             class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
+                             data: { 'flatpickr-target': "clearBtn", action: "flatpickr#clear" })
+        end
       end
 
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -186,7 +192,13 @@ module CmAdmin
         data_attributes = { behaviour: "date-time" }
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
-        form_obj.text_field cm_field.field_name, options
+        content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
+          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
+                             type: "button",
+                             class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
+                             data: { 'flatpickr-target': "clearBtn", action: "flatpickr#clear" })
+        end
       end
 
       def cm_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -227,7 +239,7 @@ module CmAdmin
           concat(
             label_tag(
               cm_field.field_name,
-              class: "cm-file-upload-label #{additional_class} #{is_attached ? 'hidden' : ''} #{is_disabled ? 'disabled' : ''}",
+              class: "cm-file-upload-label #{additional_class} #{'hidden' if is_attached} #{'disabled' if is_disabled}",
               for: form_obj.field_id(cm_field.field_name),
               data: { 'single-file-upload-target': 'label' }
             ) do

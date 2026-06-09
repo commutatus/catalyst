@@ -46,7 +46,7 @@ const buildMultiSelectFilterValues = function (selectElement) {
     .each(function () {
       var value = $(this).parent().data("value");
       var text = $(this).parent().text();
-      if (value !== 'cm_select_all' && value !== 'cm_empty') {
+      if (value !== "cm_select_all") {
         filterValue.push(value);
         filterValueText.push(text);
       }
@@ -399,44 +399,70 @@ $(document).on(
   '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]',
   function (e) {
     e.stopPropagation();
-    $(this).prop("checked", !$(this).prop("checked"));
+    var checkbox = $(this);
+    var value = checkbox.parent().data("value");
+    var isChecked = checkbox.prop("checked");
+
+    if (!isChecked && value !== "cm_select_all") {
+      var listArea = checkbox.closest(".list-area");
+      var selectAllCheckbox = listArea.find(
+        '[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]'
+      );
+      selectAllCheckbox.prop("checked", false);
+    }
+
+    var dropdown = checkbox.closest(
+      '[data-behaviour="multi-select-filter-dropdown"]'
+    );
+    updateMultiSelectChipsPreview(dropdown);
   }
 );
 
-$(document).on("click", '[data-behaviour="select-option"][data-value="cm_select_all"]', function (e) {
-  e.stopPropagation();
-  var selectAllCheckbox = $(this).find('[data-behaviour="multi-select-filter-checkbox"]');
-  var listArea = $(this).parent();
-  var allCheckboxes = listArea.find('[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]');
-  var isSelectingAll = !selectAllCheckbox.prop("checked");
+$(document).on(
+  "click",
+  '[data-behaviour="select-option"][data-value="cm_select_all"]',
+  function (e) {
+    e.stopPropagation();
+    var selectAllCheckbox = $(this).find(
+      '[data-behaviour="multi-select-filter-checkbox"]'
+    );
+    var listArea = $(this).parent();
+    var allCheckboxes = listArea.find(
+      '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]'
+    );
+    var isSelectingAll = !selectAllCheckbox.prop("checked");
 
-  selectAllCheckbox.prop("checked", isSelectingAll);
+    selectAllCheckbox.prop("checked", isSelectingAll);
 
-  allCheckboxes.each(function () {
-    var value = $(this).parent().data("value");
-    if (value !== 'cm_select_all' && value !== 'cm_empty') {
+    allCheckboxes.each(function () {
       $(this).prop("checked", isSelectingAll);
-    }
-  });
+    });
 
-  updateMultiSelectChipsPreview(listArea.parent());
-});
+    updateMultiSelectChipsPreview(listArea.parent());
+  }
+);
 var updateMultiSelectChipsPreview = function (dropdown) {
-  var listArea = dropdown.find('.list-area');
-  var chipsArea = dropdown.find('[data-behaviour="multi-select-filter-chips-area"]');
+  var listArea = dropdown.find(".list-area");
+  var chipsArea = dropdown.find(
+    '[data-behaviour="multi-select-filter-chips-area"]'
+  );
 
   chipsArea.empty();
 
-  listArea.find('[data-behaviour="multi-select-filter-checkbox"]:checked').each(function () {
-    var value = $(this).parent().data("value");
-    var text = $(this).parent().text();
-    if (value !== 'cm_select_all' && value !== 'cm_empty') {
-      var chip = $('<div class="chip"></div>');
-      var firstSpan = $('<span></span>').text(text);
-      var secondSpan = $('<span data-behaviour="selected-chip"><i class="fa fa-times"></i></span>');
-      chipsArea.prepend(chip.append(firstSpan).append(secondSpan));
-    }
-  });
+  listArea
+    .find('[data-behaviour="multi-select-filter-checkbox"]:checked')
+    .each(function () {
+      var value = $(this).parent().data("value");
+      var text = $(this).parent().text();
+      if (value !== "cm_select_all" && value !== "cm_empty") {
+        var chip = $('<div class="chip"></div>');
+        var firstSpan = $("<span></span>").text(text);
+        var secondSpan = $(
+          '<span data-behaviour="selected-chip"><i class="fa fa-times"></i></span>'
+        );
+        chipsArea.prepend(chip.append(firstSpan).append(secondSpan));
+      }
+    });
 
   chipsArea.toggleClass("active", chipsArea.find('.chip').length > 0);
 
@@ -496,13 +522,13 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
     var checkboxElement = $(this).find(
       '[data-behaviour="multi-select-filter-checkbox"]'
     );
-    var value = checkboxElement.parent().data("value");
-    if (value === 'cm_select_all' || value === 'cm_empty') {
+    var value = $(this).data("value");
+    if (value === "cm_select_all") {
       return;
     }
-    checkboxElement.prop("checked", !checkboxElement.prop("checked"));
-    var dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
-    updateMultiSelectChipsPreview(dropdown);
+    if (!$(e.target).is('[data-behaviour="multi-select-filter-checkbox"]')) {
+      checkboxElement.trigger("click");
+    }
   }
 });
 

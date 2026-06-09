@@ -247,6 +247,10 @@
         min-width: 32px;
         max-width: 32px;
         font-size: $t4-text;
+        cursor: pointer;
+        input[type="checkbox"] {
+          cursor: pointer;
+        }
       }
 
       .row-action-cell {

@@ -157,7 +157,14 @@ lexxy-editor,
   }
 
   // Lexxy attachment styling
+  .attachment-gallery {
+    display: flex;
+    gap: 14px;
+  }
+
   .attachment {
+    width: 100%;
+    inline-size: 100% !important;
     margin: 8px 0;
     border: 1px solid var(--bs-border-color);
     border-radius: 6px;

@@ -13,7 +13,7 @@
         tr
           - if show_checkboxes
             th.check-box-space
-              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
+              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - @selected_columns.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
               th data-field-type="#{column.field_type}" = I18n.t(column.header, default: column.header)
@@ -23,7 +23,7 @@
           tr.body-row id="row-#{ar_object.id}"
             - if show_checkboxes
               td.check-box-space
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - @selected_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td

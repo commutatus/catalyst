@@ -5,7 +5,7 @@
     "build:css": "sass ${BUILD_COMMAND}",
     "watch:css": "sass ${BUILD_COMMAND} --watch"
   },
-  "devDependencies": {
+  "dependencies": {
     "sass": "^1.77.0"
   }
 }
