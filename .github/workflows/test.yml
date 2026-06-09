@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: '26.3.0'
 
-      - name: Install Yarn
+      - name: Install Yarn globally
         run: npm install -g yarn
 
       - name: Install JS dependencies
