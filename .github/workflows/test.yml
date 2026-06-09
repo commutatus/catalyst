@@ -43,6 +43,9 @@ jobs:
         with:
           node-version: '26.3.0'
 
+      - name: Install Yarn
+        run: npm install -g yarn
+
       - name: Install JS dependencies
         working-directory: feature-app
         run: yarn install
