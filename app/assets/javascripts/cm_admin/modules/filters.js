@@ -403,7 +403,20 @@ $(document).on(
     var value = checkbox.parent().data("value");
     var isChecked = checkbox.prop("checked");
 
-    if (!isChecked && value !== "cm_select_all") {
+    if (value === "cm_select_all") {
+      var listArea = checkbox.closest(".list-area");
+      var allCheckboxes = listArea.find(
+        '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]'
+      );
+      allCheckboxes.prop("checked", isChecked);
+      var dropdown = checkbox.closest(
+        '[data-behaviour="multi-select-filter-dropdown"]'
+      );
+      updateMultiSelectChipsPreview(dropdown);
+      return;
+    }
+
+    if (!isChecked) {
       var listArea = checkbox.closest(".list-area");
       var selectAllCheckbox = listArea.find(
         '[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]'
