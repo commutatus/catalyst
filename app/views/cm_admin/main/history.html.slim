@@ -6,7 +6,13 @@
     .card.col-lg-12.col-xl-8
       .card-body
         ul.history-items-list
-          - @ar_object.respond_to?(:all_versions_including_associations) && @ar_object.all_versions_including_associations.each do |version|
+          - if @ar_object.respond_to?(:all_versions_including_associations)
+            - versions = @ar_object.all_versions_including_associations
+          - elsif @ar_object.respond_to?(:versions)
+            - versions = @ar_object.versions.reorder('created_at DESC')
+          - else
+            - versions = []
+          - versions.each do |version|
             - if version.changeset.present?
               li.history-item
                 .d-inline-flex.flex-wrap.mb-2
