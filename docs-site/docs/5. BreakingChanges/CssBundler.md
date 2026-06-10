@@ -36,7 +36,20 @@ Create or update your main application stylesheet:
 
 3. you can include any other stylesheets using `@import` directive in application.scss, it is the entry point for all your stylesheets.
 
-### Step 2 — Remove stylesheet inclusion from manifest.js
+### Step 2 — Remove sassc-rails gem
+
+Remove the `sassc-rails` gem from your Gemfile since CM Admin's CSS bundler handles Sass compilation:
+
+```ruby
+# Gemfile
+
+# Remove this line
+gem 'sassc-rails'
+```
+
+Then run `bundle install` to update your dependencies.
+
+### Step 3 — Remove stylesheet inclusion from manifest.js
 
 ```javascript
 // app/assets/config/manifest.js
@@ -44,7 +57,7 @@ Create or update your main application stylesheet:
 //= link_directory ../stylesheets .css
 ```
 
-### Step 3 — Add CSS build to manifest.js
+### Step 4 — Add CSS build to manifest.js
 
 ```javascript
 // app/assets/config/manifest.js
@@ -52,14 +65,14 @@ Create or update your main application stylesheet:
 //= link_tree ../builds
 ```
 
-### Step 4 - Add .keep file to builds directory
+### Step 5 - Add .keep file to builds directory
 
 ```bash
 # Create .keep file to ensure directory is tracked by git
 touch app/assets/builds/.keep
 ```
 
-### Step 5 - Update gitignore
+### Step 6 - Update gitignore
 
 ```bash
 /app/assets/builds/*
