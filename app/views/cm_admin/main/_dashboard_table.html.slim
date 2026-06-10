@@ -29,9 +29,9 @@
           tr.body-row
             - table.columns.each do |column|
               - next unless column.display_if.call(Current.user) && column.viewable
-              - field = column.is_a?(Hash) ? column[:field] : column.field_name 
+              - field = column.is_a?(Hash) ? column[:field] : column.field_name
               - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
-              - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : false
+              - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : column.no_wrap
               td
                 span.cell-content-wrapper data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
                   = show_field_value(record, column)

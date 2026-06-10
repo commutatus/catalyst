@@ -41,6 +41,10 @@ module Exportable
                     else
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
+    if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
+      filtered_data = CmAdmin::Models::Filter.sort_records(model, filtered_data, params[:sort_column],
+                                                              params[:sort_direction], params[:sort_datatype])
+    end
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
@@ -161,7 +165,12 @@ module Exportable
 
     deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
     records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
-    iterator = records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) ? :find_each : :each
+    has_custom_order = records_to_process.respond_to?(:order_values) && records_to_process.order_values.present?
+    iterator = if records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) && !has_custom_order
+                 :find_each
+               else
+                 :each
+               end
 
     records_to_process.send(iterator).map do |record|
       columns.each_with_object({}) do |column, hash|
