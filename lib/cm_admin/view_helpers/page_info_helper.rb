@@ -18,9 +18,9 @@ module CmAdmin
             @model.formatted_name.pluralize
           when 'show'
             display_name(@ar_object)
-          when 'new'
+          when 'new', 'create'
             "Add #{@model.formatted_name}"
-          when 'edit'
+          when 'edit', 'update'
             "Edit #{@model.formatted_name}"
           else
             display_name(@ar_object)
