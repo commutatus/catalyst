@@ -10,8 +10,6 @@ class CmEmailJob < ApplicationRecord
 
   belongs_to :triggered_by, class_name: 'User', optional: true, foreign_key: :triggered_by_id
 
-  before_create :assign_message_id
-
   scope :search_across, lambda { |query|
     where(
       'message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q',
@@ -23,9 +21,7 @@ class CmEmailJob < ApplicationRecord
     record_url.present? ? "#{module_name} ##{record_id}" : '-'
   end
 
-  private
-
-  def assign_message_id
-    self.message_id ||= "<#{SecureRandom.uuid}@cm-admin>"
+  def to
+    super.is_a?(Array) ? super.join(', ') : super
   end
 end

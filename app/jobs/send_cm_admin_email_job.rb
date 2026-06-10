@@ -30,18 +30,20 @@ class SendCmAdminEmailJob < ApplicationJob
       status: :processing
     )
 
-    CmAdminMailer.cm_admin_mail(
+    delivered_mail = CmAdminMailer.cm_admin_mail(
       to: to, cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
       body: body, from: from, from_name: from_name, template: template,
       partial_file_path: partial_file_path, partial_locals: partial_locals,
       button_text: button_text, button_link: button_link, file_attachments: attachments,
-      button_background_color: button_background_color, message_id: email_job.message_id,
+      button_background_color: button_background_color,
       in_reply_to: in_reply_to, references: references, delivery_method_options: delivery_method_options,
       email_template_settings: email_template_settings, logo_url: logo_url,
       full_width: full_width
     ).deliver_now
 
-    email_job.update!(status: :success, sent_at: Time.current)
+
+    postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
+    email_job.update!(status: :success, sent_at: Time.current, message_id: postmark_message_id)
   rescue StandardError => e
     email_job&.update!(
       status: :failed,
