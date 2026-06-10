@@ -554,24 +554,10 @@ module CmAdmin
       [@ar_object, @associated_model, @associated_ar_object]
     end
 
-    def load_has_one_record(child_records, action_name)
-      # For has_one, get the single record (or nil) without pagination
+    def load_has_one_record(child_records, _action_name)
       record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
       return unless record
 
-      # # Apply policy scope if available
-      # scoped_class_name = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope"
-      # if Object.const_defined?(scoped_class_name)
-      #   scope = scoped_class_name.constantize.new(Current.user, record || @associated_model.ar_model.none)
-      #   record = scope.resolve if record.present?
-      # end
-
-      # # Apply scopes from action if any
-      # if @current_action.scopes.present?
-      #   @current_action.scopes.each do |action_scope|
-      #     record = record.send(action_scope) if record.respond_to?(action_scope)
-      #   end
-      # end
       record
     end
 
@@ -586,7 +572,6 @@ module CmAdmin
     def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
       context_object = @ar_object || cm_model.ar_model.new
       sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
