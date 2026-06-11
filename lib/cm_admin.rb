@@ -119,8 +119,29 @@ module CmAdmin
       attachments: [],
       email_template_settings: {},
       logo_url: nil,
-      full_width: false
+      full_width: false,
+      record: nil
     )
+      record_attributes = if record
+                            {
+                              module_name: record.class.name,
+                              record_type: record.class.name,
+                              record_id: record.id,
+                              record_url: record.try(:cm_link)
+                            }
+                          else
+                            {}
+                          end
+
+      triggered_by_attributes = if Current.user
+                                   {
+                                     triggered_by_type: 'user',
+                                     triggered_by_id: Current.user.id
+                                   }
+                                 else
+                                   { triggered_by_type: 'system' }
+                                 end
+
       SendCmAdminEmailJob.perform_later(
         to: to,
         cc: cc,
@@ -143,7 +164,9 @@ module CmAdmin
         delivery_method_options: delivery_method_options,
         email_template_settings: email_template_settings,
         logo_url: logo_url,
-        full_width: full_width
+        full_width: full_width,
+        **record_attributes,
+        **triggered_by_attributes
       )
     end
 
