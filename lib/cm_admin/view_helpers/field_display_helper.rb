@@ -135,9 +135,23 @@ module CmAdmin
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
         end
+      rescue StandardError => e
+        capture_field_error(e, ar_object, field.field_name)
+      end
+
+      def safe_first_column_field_text(ar_object, column)
+        ar_object.send(column.field_name).presence
+      rescue StandardError => e
+        capture_field_error(e, ar_object, column.field_name)
       end
 
       private
+
+      def capture_field_error(err, ar_object, field_name)
+        Airbrake.notify(err, context: { model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id) })
+
+        content_tag(:span, 'ERR: Contact Support', class: 'text-danger', title: err.message)
+      end
 
       def copyable_enabled?(field, ar_object)
         return false if field.copyable == false
@@ -154,15 +168,24 @@ module CmAdmin
         else
           ar_object.send(field.field_name)
         end
+      rescue StandardError
+        nil
       end
 
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
 
-        content_tag(:div, class: 'card-info') do
-          concat show_field_label(ar_object, field) if field.label
-          concat value_with_prefix_and_suffix(ar_object, field)
+        begin
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat value_with_prefix_and_suffix(ar_object, field)
+          end
+        rescue StandardError => e
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat capture_field_error(e, ar_object, field.field_name)
+          end
         end
       end
 
@@ -264,7 +287,8 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: 'card-info__description cell-content-wrapper', data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper',
+                          data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
           concat field.prefix
           concat value
           concat field.suffix
@@ -307,7 +331,7 @@ module CmAdmin
 
       def find_field_name(field, association_name)
         field.field_name.each do |hash|
-          return hash[association_name.to_sym] if hash.has_key?(association_name.to_sym)
+          return hash[association_name.to_sym] if hash.key?(association_name.to_sym)
         end
       end
 
@@ -332,6 +356,7 @@ module CmAdmin
 
       def format_boolean_value(value)
         return nil if value.nil?
+
         value ? 'Yes' : 'No'
       end
     end

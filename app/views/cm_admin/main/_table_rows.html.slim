@@ -10,7 +10,7 @@ tbody
             td
               span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                 - if index == 0 && local_assigns[:show_links] && is_show_action_available(local_assigns[:model], ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                  - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                  - link_field_text = safe_first_column_field_text(ar_object, column) || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                   = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
                 - else
                   = show_field_value(ar_object, column)
