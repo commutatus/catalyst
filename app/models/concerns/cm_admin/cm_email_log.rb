@@ -1,5 +1,5 @@
 module CmAdmin
-  module CmEmailJob
+  module CmEmailLog
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = {
@@ -11,7 +11,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show]
-        set_display_name 'Email Jobs'
+        set_display_name 'Email Logs'
         set_icon 'fa-solid fa-envelope-circle-check'
 
         cm_index do

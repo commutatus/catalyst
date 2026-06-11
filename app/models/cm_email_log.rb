@@ -1,5 +1,5 @@
-class CmEmailJob < ApplicationRecord
-  include CmAdmin::CmEmailJob
+class CmEmailLog < ApplicationRecord
+  include CmAdmin::CmEmailLog
 
   enum :status, %i[processing success failed]
   enum :triggered_by_type, { user: 'user', system: 'system', scheduled_job: 'scheduled_job' }

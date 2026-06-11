@@ -7,7 +7,7 @@ class SendCmAdminEmailJob < ApplicationJob
               in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
               logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
               record_url: nil, triggered_by_type: 'system', triggered_by_id: nil)
-    email_job = CmEmailJob.create!(
+    email_job = CmEmailLog.create(
       to: Array(to),
       cc: Array(cc).presence,
       bcc: Array(bcc).presence,
