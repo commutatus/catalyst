@@ -38,6 +38,15 @@ jobs:
           bundle install
           bundle exec appraisal install
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.3.0'
+
+      - name: Install JS dependencies
+        working-directory: feature-app
+        run: npm install
+
       - name: Set up database
         working-directory: feature-app
         env:

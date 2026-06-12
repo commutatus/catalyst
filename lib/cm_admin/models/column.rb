@@ -47,6 +47,7 @@ module CmAdmin
         validate_kanban_columns
         validation_for_association
         validate_field_type
+        validate_tag_classes
       end
 
       # returns a string value as a header (either field_name or value present in header attribute)

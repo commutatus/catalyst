@@ -32,6 +32,7 @@ module CmAdmin
 
         validation_for_association
         validate_field_type
+        validate_tag_classes
       end
 
       def set_default_values

@@ -55,6 +55,15 @@
     align-items: center;
     min-height: 35px;
     margin-bottom: 8px !important;
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+  }
+
+  .title-switch {
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
   }
 
   .ts-wrapper {

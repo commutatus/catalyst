@@ -41,6 +41,10 @@ module Exportable
                     else
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
+    if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
+      filtered_data = CmAdmin::Models::Filter.sort_records(model, filtered_data, params[:sort_column],
+                                                              params[:sort_direction], params[:sort_datatype])
+    end
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
@@ -51,6 +55,7 @@ module Exportable
 
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+    ar_model = class_name.constantize
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
@@ -70,10 +75,13 @@ module Exportable
                  table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
                  columns.map { |column_name| table_columns[column_name] }.compact
                else
-                 available_columns&.filter { |col| columns.include?(col.field_name.to_s) && col.exportable }
+                 available_columns&.filter do |col|
+                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
+                 end
                end
 
-    export_columns = Array(selected)
+    id_columns = build_id_columns(ar_model, columns, available_columns)
+    export_columns = id_columns + Array(selected)
     export_columns.unshift(url_column) if url_column.present?
     export_columns
   end
@@ -99,6 +107,31 @@ module Exportable
   end
 
   private
+
+  def build_id_columns(ar_model, columns, available_columns)
+    return [] if columns.blank?
+
+    has_formatted_id = ar_model.column_names.include?('formatted_id')
+    result = []
+
+    formatted_id_column = available_columns.find { |col| col.field_name == :formatted_id }
+    id_column = available_columns.find { |col| col.field_name == :id }
+    if has_formatted_id
+      if columns.include?('id')
+        result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                   field_type: :integer)
+      end
+      if columns.include?('formatted_id')
+        result << CmAdmin::Models::Column.new(:formatted_id, header: formatted_id_column&.header || 'ID', exportable: true,
+                                                             field_type: :string)
+      end
+    elsif columns.include?('id')
+      result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
+                                                 field_type: id_column&.field_type || :integer)
+    end
+
+    result
+  end
 
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
@@ -132,7 +165,12 @@ module Exportable
 
     deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
     records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
-    iterator = records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) ? :find_each : :each
+    has_custom_order = records_to_process.respond_to?(:order_values) && records_to_process.order_values.present?
+    iterator = if records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) && !has_custom_order
+                 :find_each
+               else
+                 :each
+               end
 
     records_to_process.send(iterator).map do |record|
       columns.each_with_object({}) do |column, hash|
@@ -141,14 +179,21 @@ module Exportable
           next
         end
 
-        value = if record.respond_to?(column.export_method)
-                  record.send(column.export_method)
-                else
-                  (record.respond_to?(column.field_name) ? record.send(column.field_name) : nil)
-                end
-        hash[column.field_name] = format_value(value, column.field_type)
+        hash[column.field_name] = safe_export_value(record, column)
       end
     end
+  end
+
+  def safe_export_value(record, column)
+    value = if record.respond_to?(column.export_method)
+              record.send(column.export_method)
+            else
+              record.send(column.field_name)
+            end
+    format_value(value, column.field_type)
+  rescue StandardError => e
+    Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
+    'ERR: Contact Support'
   end
 
   def format_value(value, field_type)
