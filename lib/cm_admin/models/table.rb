@@ -3,15 +3,16 @@ module CmAdmin
     class Table
       attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name,
                     :display_if, :parent_action_name, :default_sort, :sort_columns, :default_sort_column, :default_sort_direction,
-                    :default_scopes, :title, :description
+                    :default_scopes, :title, :description, :ar_model
 
-      def initialize(source_method, parent_action_name, options = {}, &block)
+      def initialize(source_method, parent_action_name, options = {}, &)
         @source_method = source_method
         @parent_action_name = parent_action_name
         @columns = []
         @sort_columns = []
         @default_scopes = []
         @data_source_method = nil
+        @ar_model = nil
         set_default_values
 
         options.each do |key, value|
@@ -23,7 +24,7 @@ module CmAdmin
           @default_sort_direction = @default_sort[:direction] || 'desc'
         end
 
-        instance_eval(&block) if block_given?
+        instance_eval(&) if block_given?
       end
 
       def set_default_values
@@ -39,6 +40,7 @@ module CmAdmin
 
       def column(column_name, options = {})
         @columns ||= []
+        options[:ar_model] = ar_model if ar_model.present? && !options.key?(:ar_model)
         @columns << CmAdmin::Models::Column.new(column_name, options)
       end
 
