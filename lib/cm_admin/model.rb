@@ -74,11 +74,13 @@ module CmAdmin
 
     class << self
       def find_by(search_hash)
-        CmAdmin.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
+        # Use direct config access without triggering block execution
+        CmAdmin.instance_variable_get(:@config)&.cm_admin_models&.find { |x| x.name == search_hash[:name] }
       end
 
       def delete_entity(entity_name)
-        CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+        # Use direct config access without triggering block execution
+        CmAdmin.instance_variable_get(:@config)&.cm_admin_models&.delete_if { |x| x.name == entity_name }
       end
     end
 

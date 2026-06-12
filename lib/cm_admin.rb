@@ -13,8 +13,8 @@ ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
       def self.cm_admin(&block)
-        # skip initialization for db migrate task.
-        return if db_task_running? || assets_task_running?
+        # skip initialization for db migrate task or when database is not available.
+        return if db_task_running? || assets_task_running? || database_unavailable?
 
         include(CmActionTextAttachable)
         CmAdmin.initialize_model(self, &block)
@@ -29,6 +29,13 @@ ActiveSupport.on_load(:active_record) do
         defined?(Rake) && Rake.methods.include?(:application) &&
           Rake.application&.top_level_tasks&.any? { |task| task.include?('assets:') }
       end
+
+      def self.database_unavailable?
+        connection.execute('SELECT 1')
+        false
+      rescue StandardError
+        true
+      end
     end
   end
 end
@@ -40,22 +47,53 @@ module CmAdmin
   class Error < StandardError; end
 
   class << self
-    def configure
-      # instance_eval(&block)
+    def configure(&block)
       @config ||= Configuration.new
-      yield(@config)
+      @config_block = block
+
+      # If database is ready, execute immediately
+      # Otherwise, defer to after ActiveRecord loads
+      if database_ready?
+        execute_configure_block
+      else
+        ActiveSupport.on_load(:active_record) { CmAdmin.send(:execute_configure_block) }
+      end
     end
 
     def config
       @config ||= Configuration.new
+      # Ensure config block has been executed before returning config
+      execute_configure_block if @config_block && !@config_executed
+      @config
     end
+
+    private
+
+    def database_ready?
+      return false unless defined?(ActiveRecord::Base)
+
+      ActiveRecord::Base.connection.execute('SELECT 1')
+      true
+    rescue StandardError
+      false
+    end
+
+    def execute_configure_block
+      return unless @config_block && !@config_executed
+
+      @config_block.call(@config)
+      @config_executed = true
+    end
+
+    public
 
     def initialize_model(entity, &)
       return unless entity.is_a?(Class)
 
-      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
-
-      config.cm_admin_models << CmAdmin::Model.new(entity, &)
+      # Use direct config access without triggering block execution
+      @config ||= Configuration.new
+      @config.cm_admin_models.delete_if { |m| m.name == entity.name }
+      @config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
 
     # Sends an email using the CmAdmin email system
@@ -153,7 +191,7 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)

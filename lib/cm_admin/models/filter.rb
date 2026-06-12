@@ -29,6 +29,15 @@ module CmAdmin
         end
       end
 
+      # Returns the collection, evaluating it if it's a Proc/Lambda
+      # This allows lazy evaluation of database-dependent collections
+      def collection_value
+        return [] if collection.nil?
+        return collection.call if collection.respond_to?(:call)
+
+        collection
+      end
+
       def structure_data(db_column_name, filter_type)
         filter_type = filter_type.is_a?(Array) ? filter_type[0].to_sym : filter_type.to_sym
 
@@ -166,9 +175,7 @@ module CmAdmin
           sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
           return records unless sort_config
 
-          if sort_config[:sort_with].present?
-            return records.send(sort_config[:sort_with], sort_direction)
-          end
+          return records.send(sort_config[:sort_with], sort_direction) if sort_config[:sort_with].present?
 
           sort_datatype = sort_datatype.to_s.upcase
           sort_datatype = 'STRING' unless %w[STRING INTEGER NUMERIC DATE TIMESTAMP].include?(sort_datatype)

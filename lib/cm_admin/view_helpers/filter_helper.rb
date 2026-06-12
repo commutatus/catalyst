@@ -277,7 +277,7 @@ module CmAdmin
         select_options = if filter.helper_method
                            send(filter.helper_method)
                          elsif filter.collection
-                           filter.collection
+                           filter.collection_value
                          elsif is_field_enum
                            model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
                          else
