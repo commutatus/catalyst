@@ -208,10 +208,9 @@ module CmAdmin
         filename = filename_match ? filename_match[1] : blob.filename.to_s
         escaped_filename = ERB::Util.html_escape(filename)
 
-        # Generate absolute URL with filename param - this ensures proper download behavior
-        download_url = Rails.application.routes.url_helpers.rails_blob_url(
-          blob, disposition: 'attachment', filename: filename
-        )
+        # Generate direct service URL with filename param - this ensures proper download behavior
+        # Using blob.url instead of rails_blob_url to avoid redirect issues
+        download_url = blob.url(disposition: 'attachment', filename: filename)
 
         # Return clean email-friendly HTML (no preview images, simple download link)
         "<figure class=\"attachment attachment--file attachment--#{blob.filename.extension}\">" \
