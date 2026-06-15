@@ -41,6 +41,10 @@ module CmAdmin::FileImport
             field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           end
+          cm_section 'Validation Errors', display_if: ->(record) { record.validation_error.present? } do
+            field :validation_error, field_type: :string
+          end
+
           cm_section 'Errors', display_if: ->(record) { record.invalid_row_items.present? } do
             field :invalid_row_items, field_type: :custom, helper_method: :formatted_error_message
           end
