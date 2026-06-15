@@ -188,7 +188,7 @@ module CmAdmin
     end
 
     def email_safe_html(content)
-      html = content.body.to_s
+      html = action_text_source_html(content)
       html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
       html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
 
@@ -208,15 +208,15 @@ module CmAdmin
         filename = filename_match ? filename_match[1] : blob.filename.to_s
         escaped_filename = ERB::Util.html_escape(filename)
 
-        # Generate direct service URL with filename param - this ensures proper download behavior
-        # Using blob.url instead of rails_blob_url to avoid redirect issues
-        download_url = blob.url(disposition: 'attachment', filename: filename)
+        # Generate absolute URL forcing download. rails_blob_url already appends
+        # blob.filename, so we only pass disposition: 'attachment' here.
+        download_url = Rails.application.routes.url_helpers.rails_blob_url(blob, disposition: 'attachment')
 
         # Return clean email-friendly HTML (no preview images, simple download link)
         "<figure class=\"attachment attachment--file attachment--#{blob.filename.extension}\">" \
           "<figcaption class=\"attachment__caption\">" \
             "<a href=\"#{download_url}\" class=\"attachment__name\" title=\"Download #{escaped_filename}\">#{escaped_filename}</a>" \
-            "<span class=\"attachment__size\">#{number_to_human_size(blob.byte_size)}</span>" \
+            " <span class=\"attachment__size\">#{number_to_human_size(blob.byte_size)}</span>" \
           "</figcaption>" \
         "</figure>"
       end
@@ -288,6 +288,13 @@ module CmAdmin
     end
 
     private
+
+    def action_text_source_html(content)
+      return content.to_s if content.blank?
+
+      body = content.try(:body)
+      body.respond_to?(:to_html) ? body.to_html : content.to_s
+    end
 
     def extract_blob_from_sgid(sgid)
       begin
