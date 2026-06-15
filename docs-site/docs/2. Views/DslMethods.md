@@ -785,7 +785,7 @@ the alert will appear on the wrapped cm_show_section.
 **NOTE:** Only the specified types (info, success, danger, warning) are supported.
 Any other type will default to a standard div.
 
-[Adding Alert](AddingAlert.md) For more information on how to add alerts to your model.
+[Adding Alert](../Features/AddingAlert) For more information on how to add alerts to your model.
 
 ### Method Signature
 
