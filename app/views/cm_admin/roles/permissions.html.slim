@@ -39,7 +39,7 @@
                         span.action-name
                           = action.display_name || action.name.titleize
                     .cm-select-tag class="#{permission.present? ? '' : 'hidden'}"
-                      - if action.name == 'rich_text_templates'
+                      - if action.name == 'rich_text_templates' && Constant.respond_to?(:cm_prompt_category)
                         - prompt_categories = Constant.cm_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
                         = select_tag(:policy_scope_name, options_for_select(prompt_categories, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]", class: 'tom-select', id: "policy-scope-#{model.name}-#{action.name}"})
                       - else
