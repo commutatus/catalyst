@@ -8,5 +8,5 @@ CM GraphQL provides helper utilities that simplify common GraphQL patterns in Ra
 
 ## Available Helpers
 
-- **[EnumHelper](./EnumHelper.md)** - Create GraphQL enums from Rails model enums or custom arrays
-- **[PagingTypeHelper](./PagingTypeHelper.md)** - Generate reusable pagination types for GraphQL queries
+- **[EnumHelper](./EnumHelper)** - Create GraphQL enums from Rails model enums or custom arrays
+- **[PagingTypeHelper](./PagingTypeHelper)** - Generate reusable pagination types for GraphQL queries
