@@ -16,7 +16,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`cm_destroy`](#cm_destroy)                           | Create the “destroy” form page.                            |
 | [`cm_section`](#cm_section)                           | Define a layout section for forms/pages.                   |
 | [`cm_show`](#cm_show)                                 | Create the detail/show page.                               |
-| [`cm_show_section`](#cm_show_section)                 | **⚠️ Deprecated** — use `cm_section` instead.              |
+| [`cm_show_section`](#cm_show_section-deprecated)                 | **⚠️ Deprecated** — use `cm_section` instead.              |
 | [`cm_dashboard`](#cm_dashboard)                       | Create the dashboard page with widgets, filters, and widgets.           |  
 | [`column`](#column)                                   | Create a new column for index layout.                      |
 | [`custom_action`](#custom_action)                     | Define a custom action beyond CRUD.                        |
@@ -727,14 +727,16 @@ filter(db_column_name, filter_type = nil, options = {})
 
 ---
 
-## `sort_direction` **(⚠️ Deprecated)**
+## `sort_direction`
 
+Note: ⚠️ This is a deprecated method.
 Set sort direction for filters. Use `sortable_columns` instead.
 
 ---
 
-## `sort_column` **(⚠️ Deprecated)**
+## `sort_column`
 
+Note: ⚠️ This is a deprecated method.
 Set sort column for filters. Use `sortable_columns` instead.
 
 ---
