@@ -39,7 +39,7 @@ class CmPlatformSetting < ApplicationRecord
   belongs_to :created_by, polymorphic: true, optional: true
   belongs_to :updated_by, polymorphic: true, optional: true
 
-  before_validation :update_slug
+  before_validation :create_slug, on: :create
   after_create :set_created_by, :set_updated_by
   after_update :set_updated_by
   after_commit :sync_project_setting_to_config
@@ -59,25 +59,24 @@ class CmPlatformSetting < ApplicationRecord
         name: setting[:name],
         description: setting[:description],
         value: setting[:value],
-        category: setting[:category] ? find_or_create_category(setting[:category]) : nil,
-        input_type: setting[:input_type]
+        category: setting[:category] ? find_or_create_category(setting[:category]) : nil
       )
     end
   rescue StandardError => e
     Rails.logger.error "Failed to add default settings: #{e.message}"
   end
 
-  def self.find_or_create_category(name)
+  def find_or_create_category(name)
     return nil unless ::Constant.respond_to?(:setting_category)
 
     ::Constant.setting_category.find_or_create_by(name: name)
   end
 
-  def update_slug
-    updated_slug = name&.parameterize
-    previous_slug_count = ::CmPlatformSetting.where.not(id: id).where(slug: updated_slug).count
-    updated_slug = "#{updated_slug}-#{previous_slug_count}" if previous_slug_count.positive?
-    self.slug = updated_slug
+  def create_slug
+    created_slug = name&.parameterize
+    previous_slug_count = ::CmPlatformSetting.where.not(id: id).where(slug: created_slug).count
+    created_slug = "#{created_slug}-#{previous_slug_count}" if previous_slug_count.positive?
+    self.slug = created_slug
   end
 
   def set_created_by
