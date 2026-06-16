@@ -189,36 +189,10 @@ module CmAdmin
 
     def email_safe_html(content)
       html = action_text_source_html(content)
-      html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
-      html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
+      html = normalize_email_images(html)
 
-      # Process action-text-attachment elements for email
-      # Original URLs lack 'filename' param, causing PDFs to download as PNG.
-      # We regenerate URLs with 'filename' to ensure correct Content-Disposition header.
-      html = html.gsub(/<action-text-attachment[^>]*>.*?<\/action-text-attachment>/m) do |attachment_tag|
-        # Extract sgid to identify the blob
-        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        next attachment_tag unless sgid_match
-
-        blob = extract_blob_from_sgid(sgid_match[1])
-        next attachment_tag unless blob
-
-        # Get original filename from tag or blob metadata
-        filename_match = attachment_tag.match(/filename="([^"]+)"/)
-        filename = filename_match ? filename_match[1] : blob.filename.to_s
-        escaped_filename = ERB::Util.html_escape(filename)
-
-        # Generate absolute URL forcing download. rails_blob_url already appends
-        # blob.filename, so we only pass disposition: 'attachment' here.
-        download_url = Rails.application.routes.url_helpers.rails_blob_url(blob, disposition: 'attachment')
-
-        # Return clean email-friendly HTML (no preview images, simple download link)
-        "<figure class=\"attachment attachment--file attachment--#{blob.filename.extension}\">" \
-          "<figcaption class=\"attachment__caption\">" \
-            "<a href=\"#{download_url}\" class=\"attachment__name\" title=\"Download #{escaped_filename}\">#{escaped_filename}</a>" \
-            " <span class=\"attachment__size\">#{number_to_human_size(blob.byte_size)}</span>" \
-          "</figcaption>" \
-        "</figure>"
+      html = replace_action_text_attachments(html) do |attachment_tag|
+        render_email_attachment(attachment_tag) || attachment_tag
       end
 
       html.html_safe
@@ -228,62 +202,11 @@ module CmAdmin
       return content if content.blank?
 
       html = content.to_s
-      
-      # Process action-text-attachment elements
-      html = html.gsub(/<action-text-attachment([^>]*)>(.*?)<\/action-text-attachment>/m) do |attachment_tag|
-        attachment_attrs = $1
-        attachment_content = $2
-        
-        # Extract sgid from the attachment
-        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        if sgid_match
-          sgid = sgid_match[1]
-          # Extract blob from sgid
-          blob = extract_blob_from_sgid(sgid)
-          
-          if blob
-            # Extract filename and filesize from the attachment
-            filename_match = attachment_tag.match(/filename="([^"]+)"/)
-            filesize_match = attachment_tag.match(/filesize="(\d+)"/)
-            
-            filename = filename_match ? filename_match[1] : blob.filename
-            filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
-            
-            # Use Rails blob URL with disposition=attachment to force download
-            download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
-            
-            # Replace only the figcaption content in the existing figure
-            modified_content = attachment_content.gsub(/<figcaption[^>]*>.*?<\/figcaption>/m) do |figcaption_tag|
-              new_caption = content_tag(:figcaption, class: 'attachment__caption') do
-                content_tag(:div, class: 'attachment__info') do
-                  concat(
-                    link_to(download_url, 
-                      class: 'attachment__name', 
-                      title: "Download #{filename}"
-                    ) { filename }
-                  )
-                  concat(
-                    link_to(download_url, 
-                      class: 'attachment__download', 
-                      title: "Download #{filename}"
-                    ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-                  )
-                  concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
-                end
-              end
-              new_caption
-            end
-            
-            # Return the complete action-text-attachment with modified figure
-            "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
-          else
-            attachment_tag
-          end
-        else
-          attachment_tag
-        end
+
+      html = replace_action_text_attachments(html) do |attachment_tag|
+        render_attachment_with_downloads(attachment_tag) || attachment_tag
       end
-      
+
       html.html_safe
     end
 
@@ -296,90 +219,129 @@ module CmAdmin
       body.respond_to?(:to_html) ? body.to_html : content.to_s
     end
 
-    def extract_blob_from_sgid(sgid)
-      begin
-        # Use ActionText's Attachable.from_attachable_sgid to extract the blob
-        attachable = ActionText::Attachable.from_attachable_sgid(sgid)
-        # If it's a blob, return it
-        attachable if attachable.is_a?(ActiveStorage::Blob)
-      rescue => e
-        Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
-        nil
-      end
+    def normalize_email_images(html)
+      html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |match| match.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
+      html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
     end
 
-    def create_enhanced_figure(blob, url, filename, filesize)
-      content_tag(:figure, class: "attachment attachment--#{blob.representable? ? 'preview' : 'file'} attachment--#{blob.filename.extension}") do
-        if blob.representable?
-          concat(image_tag(blob.representation(resize_to_limit: [1024, 768])))
-        end
-        
-        concat(
-          content_tag(:figcaption, class: 'attachment__caption') do
-            content_tag(:div, class: 'attachment__info') do
-              concat(
-                link_to(url, 
-                  class: 'attachment__name', 
-                  title: "Download #{filename}"
-                ) { filename }
-              )
-              concat(
-                link_to(url, 
-                  class: 'attachment__download', 
-                  title: "Download #{filename}"
-                ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-              )
-              concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
-            end
-          end
-        )
-      end.html_safe
+    def replace_action_text_attachments(html, &)
+      html.gsub(%r{<action-text-attachment[^>]*>.*?</action-text-attachment>}m, &)
     end
 
-    def create_enhanced_attachment(blob, url, filename, filesize)
+    def render_email_attachment(attachment_tag)
+      attachable = extract_attachable_from_attachment(attachment_tag)
+      return if attachable.blank?
+
+      return "<span>@#{ERB::Util.html_escape(display_name(attachable))}</span>" unless attachable.is_a?(ActiveStorage::Blob)
+
+      blob = attachable
+      filename = attachment_filename(attachment_tag, blob)
+      filesize = blob.byte_size
+      download_url = Rails.application.routes.url_helpers.rails_blob_url(blob, disposition: 'attachment')
+      preview_html = email_attachment_preview_html(blob, download_url)
+      figure_classes = "attachment attachment--#{blob.representable? ? 'preview' : 'file'} attachment--#{blob.filename.extension}"
+
       content_tag(:div, class: 'lexxy-attachment') do
-        concat(create_enhanced_figure(blob, url, filename, filesize))
-      end.html_safe
-    end
-
-    def create_attachment_with_download(original_figure, blob)
-      # Extract the original figure content
-      doc = Nokogiri::HTML::DocumentFragment.parse(original_figure)
-      figure = doc.at_css('figure')
-      
-      # Find or create the caption
-      caption = figure.at_css('figcaption') || figure.add_child('<figcaption></figcaption>').first
-      
-      # Clear existing caption content
-      caption.inner_html = ''
-      
-      # Create new attachment info with download functionality
-      download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
-      attachment_info = content_tag(:div, class: 'attachment__info') do
-        concat(
-          link_to(download_url, 
-            class: 'attachment__name', 
-            title: "Download #{blob.filename}"
-          ) { blob.filename }
-        )
-        concat(
-          link_to(download_url, 
-            class: 'attachment__download', 
-            title: "Download #{blob.filename}"
-          ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-        )
-        concat(content_tag(:span, number_to_human_size(blob.byte_size), class: 'attachment__size'))
+        content_tag(:figure, class: figure_classes) do
+          concat(preview_html.to_s.html_safe)
+          concat(
+            content_tag(:figcaption, class: 'attachment__caption', style: 'padding: 8px 12px;') do
+              content_tag(:div, class: 'attachment__info',
+                                style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;') do
+                concat(
+                  link_to(download_url,
+                          class: 'attachment__name',
+                          style: 'color:#0d6efd;text-decoration:none;font-weight:500;',
+                          title: "Download #{filename}") { filename }
+                )
+                concat(
+                  link_to(download_url,
+                          class: 'attachment__download',
+                          style: 'color:#6c757d;font-size:12px;padding:4px 6px;text-decoration:none;',
+                          title: "Download #{filename}") { content_tag(:i, '', class: 'fa-solid fa-download') }
+                )
+                concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+              end
+            end
+          )
+        end
       end
-      
-      caption.inner_html = attachment_info
-      
-      # Add CSS classes for styling
-      figure['class'] = figure['class'] + ' lexxy-attachment'
-      
-      doc.to_html.html_safe
     end
 
-    private
+    def email_attachment_preview_html(blob, download_url)
+      preview_url = email_attachment_preview_url(blob)
+      return '' if preview_url.blank?
+
+      "<a href=\"#{download_url}\" title=\"Download #{ERB::Util.html_escape(blob.filename.to_s)}\">" \
+        "<img src=\"#{preview_url}\" alt=\"#{ERB::Util.html_escape(blob.filename.to_s)}\" style=\"max-width:100%;height:auto;display:block;\">" \
+        "</a>"
+    end
+
+    def email_attachment_preview_url(blob)
+      if blob.image?
+        Rails.application.routes.url_helpers.rails_blob_url(blob)
+      elsif blob.representable?
+        representation = blob.representation(resize_to_limit: [1024, 768]).processed
+        Rails.application.routes.url_helpers.rails_representation_url(representation)
+      end
+    rescue StandardError => e
+      Rails.logger.debug "Error generating email attachment preview URL: #{e.message}"
+      nil
+    end
+
+    def render_attachment_with_downloads(attachment_tag)
+      attachment_match = attachment_tag.match(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m)
+      return if attachment_match.blank?
+
+      attachment_attrs = attachment_match[1]
+      attachment_content = attachment_match[2]
+      blob = extract_blob_from_attachment(attachment_tag)
+      return if blob.blank?
+
+      filename = attachment_filename(attachment_tag, blob)
+      filesize_match = attachment_tag.match(/filesize="(\d+)"/)
+      filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
+      download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: 'attachment')
+
+      figcaption_html = content_tag(:figcaption, class: 'attachment__caption') do
+        content_tag(:div, class: 'attachment__info') do
+          concat(
+            link_to(download_url,
+                    class: 'attachment__name',
+                    title: "Download #{filename}") { filename }
+          )
+          concat(
+            link_to(download_url,
+                    class: 'attachment__download',
+                    title: "Download #{filename}") { content_tag(:i, '', class: 'fa-solid fa-download') }
+          )
+          concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+        end
+      end
+
+      modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m, figcaption_html)
+      "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
+    end
+
+    def attachment_filename(attachment_tag, attachable)
+      filename_match = attachment_tag.match(/filename="([^"]+)"/)
+      filename_match ? filename_match[1] : attachable.filename.to_s
+    end
+
+    def extract_attachable_from_attachment(attachment_tag)
+      sgid = attachment_tag[/sgid="([^"]+)"/, 1]
+      return if sgid.blank?
+
+      ActionText::Attachable.from_attachable_sgid(sgid)
+    rescue StandardError => e
+      Rails.logger.debug "Error extracting attachable from sgid: #{e.message}"
+      nil
+    end
+
+    def extract_blob_from_attachment(attachment_tag)
+      attachable = extract_attachable_from_attachment(attachment_tag)
+      attachable if attachable.is_a?(ActiveStorage::Blob)
+    end
 
     def boolean_or_enum?(model, key, value)
       value.in?([true, false]) || model.class.defined_enums.key?(key)
