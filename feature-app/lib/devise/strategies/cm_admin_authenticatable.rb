@@ -17,7 +17,7 @@ module Devise
 
       def success!
         @user.create_otp_request if CmAdmin.config.auth_method == :otp
-        redirect!("/sign_in_with_credentials?email=#{CGI.escape(@user.email)}")
+        redirect!("/sign_in_with_credentials?#{Rack::Utils.build_query(email: @user.email)}")
       end
     end
   end
