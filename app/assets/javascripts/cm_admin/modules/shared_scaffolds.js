@@ -415,18 +415,8 @@ var replaceAccordionTitle = function (element) {
 
 $(document).on("turbo:load", function () {
   $(document).on(
-    "cm-nested-forms:initialized",
-    ".nested-field-wrapper, .nested-form-table-wrapper",
-    function (e) {
-      e.stopPropagation();
-      replaceAccordionTitle($(this));
-      updateSerialNumbers($(this));
-      intlTelInputInitialization();
-    }
-  );
-
-  $(document).on(
     "cm-nested-forms:added",
+    "cm-nested-forms:initialized",
     ".nested-field-wrapper, .nested-form-table-wrapper",
     function (e) {
       e.stopPropagation();
