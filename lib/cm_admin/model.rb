@@ -106,6 +106,7 @@ module CmAdmin
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
       acts -= ([] << except).flatten if except.present?
+
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
         action = CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])

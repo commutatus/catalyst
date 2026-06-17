@@ -111,7 +111,7 @@ module CmAdmin
           end
         else
           klass.available_fields[action_name].select(&:exportable).each do |column|
-            next if %i[id formatted_id].include?(column.field_name.to_sym)
+            next if %w[id formatted_id].include?(column.field_name.to_s)
 
             concat create_checkbox(column)
           end

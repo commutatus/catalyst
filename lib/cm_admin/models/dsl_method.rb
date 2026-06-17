@@ -251,8 +251,18 @@ module CmAdmin
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :tab, display_type: :page, model_name: name, view_type:,
                                                associated_model_name:, allow_create_action:, eager_load_associations:)
-          @available_actions << action
+          nested_new_action = CmAdmin::Models::Action.new(
+            name: "new_#{action_name}".to_s, child_records: associated_model, action_type: :tab_scoped,
+            associated_model_name:, route_type: 'collection'
+          )
+          nested_export_action = CmAdmin::Models::Action.new(
+            name: "export_#{action_name}".to_s, child_records: associated_model, action_type: :tab_scoped,
+            associated_model_name:, route_type: 'collection'
+          )
           @current_action = action
+          @available_actions << action
+          @available_actions << nested_new_action
+          @available_actions << nested_export_action
           @available_tabs << CmAdmin::Models::Tab.new(tab_name, action_name, display_if, show_count, &block)
         end
         yield if block
