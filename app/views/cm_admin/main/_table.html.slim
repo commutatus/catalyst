@@ -1,5 +1,7 @@
 = turbo_frame_tag 'index_records'
   - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+  - has_export = has_valid_policy(@ar_object, :export)
+  - show_checkboxes = bulk_actions.present? || has_export
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
     - if bulk_actions.present?
@@ -9,9 +11,9 @@
     table.index-table data-bulk-actions=(bulk_actions.present? && "present")
       thead
         tr
-          - if bulk_actions.present?
+          - if show_checkboxes
             th.check-box-space
-              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all"
+              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - @selected_columns.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
               th data-field-type="#{column.field_type}" = I18n.t(column.header, default: column.header)
@@ -19,19 +21,21 @@
       tbody
         - @ar_object.data.each do |ar_object|
           tr.body-row id="row-#{ar_object.id}"
-            - if bulk_actions.present?
+            - if show_checkboxes
               td.check-box-space
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - @selected_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
-                td data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
-                  - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
-                    - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                    = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
-                  - else
-                    = show_field_value(ar_object, column)
-                    - if column.field_type == :drawer
-                      = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+                td
+                  span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
+                    - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))
+                      - link_field_text = safe_first_column_field_text(ar_object, column) || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                      = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
+                    - else
+                      = show_field_value(ar_object, column)
+                      - if column.field_type == :drawer
+                        = render partial: column.drawer_partial, locals: { ar_object: ar_object }
+                    = copy_to_clipboard_button if display_copy_button?(column, ar_object)
             - if @model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
     == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.name.underscore.pluralize }

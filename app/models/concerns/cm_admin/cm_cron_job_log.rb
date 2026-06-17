@@ -3,8 +3,8 @@
 module CmAdmin
   module CmCronJobLog
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { disabled: 'active-two', processing: 'active-three', success: 'bg-success', scheduled: 'neutral',
-                         active: 'completed', failed: 'danger' }.freeze
+    STATUS_TAG_COLOR = { disabled: 'cm-badge-yellow', processing: 'cm-badge-orange', success: 'cm-badge-green', scheduled: 'cm-badge-gray',
+                         active: 'cm-badge-green', failed: 'cm-badge-red' }.freeze
     included do
       cm_admin do
         actions only: %i[index show export]
@@ -19,7 +19,7 @@ module CmAdmin
             { column: 'created_at', display_name: 'Created At' }
           ]
 
-          filter %i[name], :search, placeholder: 'Search'
+          filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
           filter :completed_at, :date, placeholder: 'Completed At'

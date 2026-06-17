@@ -1,19 +1,191 @@
 module CmAdmin
   module ViewHelpers
     module FieldDisplayHelper
+      include CmAdmin::Models::Utils::CopyableHelper
+
       ALERT_ICON_CLASSES = {
         warning: 'fa fa-triangle-exclamation',
         danger: 'fa fa-exclamation-circle',
         success: 'fa fa-circle-check'
       }.freeze
 
+      def display_copy_button?(field, ar_object)
+        return false unless copyable_enabled?(field, ar_object)
+
+        field_value = get_field_value(ar_object, field)
+        content_to_copy?(field_value)
+      end
+
+      def copy_to_clipboard_button
+        content_tag(:button, class: 'cell-copy-btn', type: 'button',
+                             data: { controller: 'copy', action: 'click->copy#copy', bs_toggle: 'tooltip',
+                                     bs_placement: 'top', bs_title: 'Copy text' },
+                             'aria-label': 'Copy text') do
+          content_tag(:i, '', class: 'fa-regular fa-copy')
+        end
+      end
+
+      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
+        field_type = field.field_type || :string
+        case field_type
+        when :boolean
+          format_boolean_value(ar_object.send(field.field_name))
+        when :integer
+          ar_object.send(field.field_name).to_s
+        when :decimal
+          ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
+        when :string, :text
+          value = ar_object.send(field.field_name).presence
+          safe_i18n_key?(value) ? I18n.t(value, default: value) : value
+        when :datetime
+          field_value = ar_object.send(field.field_name)
+          return unless field_value.present?
+
+          field_value = DateTime.parse(field_value.to_s)
+          return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
+
+          if field.display_as_local_time
+            local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
+          else
+            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
+          end
+        when :date
+          return unless ar_object.send(field.field_name).present?
+
+          field_value = Date.parse(ar_object.send(field.field_name).to_s)
+          field_value.strftime(field.format || "%b %-d, %Y").to_s
+        when :rich_text
+          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: 'lexxy-content')
+        when :money
+          humanized_money(ar_object.send(field.field_name))
+        when :money_with_symbol
+          humanized_money_with_symbol(ar_object.send(field.field_name))
+        when :custom
+          send(field.helper_method, ar_object, field.field_name)
+        when :link
+          link = ar_object.send(field.field_name)
+          return unless link.present?
+
+          link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
+          content_tag :a, href: link, target: '_blank', data: { turbo_frame: "_top" } do
+            link_text&.html_safe.presence || link
+          end
+        when :link_to_phone
+          phone_number = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "tel:#{phone_number}", class: "phone-link") do
+            phone_number
+          end
+        when :link_to_email
+          email = ar_object.send(field.field_name).to_s
+          content_tag(:a, href: "mailto:#{email}", class: "email-link") do
+            email
+          end
+        when :enum
+          ar_object.send(field.field_name).to_s.titleize
+        when :tag
+          tag_class = field.tag_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
+          tag_class = 'cm-badge-gray' if tag_class.blank?
+          content_tag :span, class: "status-tag #{tag_class}" do
+            ar_object.send(field.field_name).to_s.titleize.upcase
+          end
+        when :color_picker
+          color = ar_object.send(field.field_name)
+          return unless color.present?
+
+          content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
+            concat content_tag(:div, '', class: 'color-shade-box', style: "background-color: #{color}")
+            concat content_tag(:span, " #{color}")
+          end
+        when :attachment
+          show_attachment_value(ar_object, field)
+        when :drawer
+          content_tag :div, class: 'd-flex' do
+            concat content_tag(:div, ar_object.send(field.field_name).to_s, class: 'text-ellipsis')
+            concat content_tag(:div, 'View', class: 'drawer-btn')
+          end
+        when :image
+          attachment = ar_object.send(field.field_name)
+          content_tag(:div, class: 'd-flex') do
+            if attachment.attached?
+              if has_one_image_attached?(ar_object, field)
+                attachment_with_preview(attachment, field, for_card_index:)
+              elsif has_many_image_attached?(ar_object, field)
+                attachment.map do |asset|
+                  attachment_with_preview(asset, field, 'mr-1', for_card_index:)
+                end.join("\n").html_safe
+              end
+            else
+              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
+                                                                                                                  width: field.width)
+            end
+          end
+        when :association
+          associated_record = ar_object.send(field.association_name)
+          return unless associated_record.present?
+
+          association_name = associated_record.class.to_s.underscore
+
+          field_name = if field.association_type.to_s == 'polymorphic'
+                         find_field_name(field, association_name)
+                       else
+                         field.field_name
+                       end
+
+          link_to(associated_record.send(field_name),
+                  cm_admin.send("cm_show_#{association_name}_path", associated_record),
+                  target: '_blank', data: { turbo_frame: "_top" })
+        end
+      rescue StandardError => e
+        capture_field_error(e, ar_object, field.field_name)
+      end
+
+      def safe_first_column_field_text(ar_object, column)
+        ar_object.send(column.field_name).presence
+      rescue StandardError => e
+        capture_field_error(e, ar_object, column.field_name)
+      end
+
+      private
+
+      def capture_field_error(err, ar_object, field_name)
+        Airbrake.notify(err, context: { model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id) })
+
+        content_tag(:span, 'ERR: Contact Support', class: 'text-danger', title: err.message)
+      end
+
+      def copyable_enabled?(field, ar_object)
+        return false if field.copyable == false
+        return true if field.copyable == true
+        return field.copyable.call(ar_object) if field.copyable.respond_to?(:call)
+
+        false
+      end
+
+      def get_field_value(ar_object, field)
+        case field.field_type
+        when :association
+          ar_object.send(field.association_name)
+        else
+          ar_object.send(field.field_name)
+        end
+      rescue StandardError
+        nil
+      end
+
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
 
-        content_tag(:div, class: 'card-info') do
-          concat show_field_label(ar_object, field) if field.label
-          concat value_with_prefix_and_suffix(ar_object, field)
+        begin
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat value_with_prefix_and_suffix(ar_object, field)
+          end
+        rescue StandardError => e
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat capture_field_error(e, ar_object, field.field_name)
+          end
         end
       end
 
@@ -115,124 +287,12 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: "card-info__description") do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper',
+                          data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
           concat field.prefix
           concat value
           concat field.suffix
-        end
-      end
-
-      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
-        field_type = field.field_type || :string
-        case field_type
-        when :boolean
-          format_boolean_value(ar_object.send(field.field_name))
-        when :integer
-          ar_object.send(field.field_name).to_s
-        when :decimal
-          ar_object.send(field.field_name).to_f.round(field.precision).to_s if ar_object.send(field.field_name)
-        when :string, :text
-          value = ar_object.send(field.field_name).presence
-          safe_i18n_key?(value) ? I18n.t(value, default: value) : value
-        when :datetime
-          field_value = ar_object.send(field.field_name)
-          return unless field_value.present?
-
-          field_value = DateTime.parse(field_value.to_s)
-          return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
-
-          if field.display_as_local_time
-            local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
-          else
-            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
-          end
-        when :date
-          return unless ar_object.send(field.field_name).present?
-
-          field_value = Date.parse(ar_object.send(field.field_name).to_s)
-          field_value.strftime(field.format || "%b %-d, %Y").to_s
-        when :rich_text
-          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: 'lexxy-content')
-        when :money
-          humanized_money(ar_object.send(field.field_name))
-        when :money_with_symbol
-          humanized_money_with_symbol(ar_object.send(field.field_name))
-        when :custom
-          send(field.helper_method, ar_object, field.field_name)
-        when :link
-          link = ar_object.send(field.field_name)
-          return unless link.present?
-
-          link_text = field.link_text.is_a?(Symbol) ? send(field.link_text, ar_object, field.field_name) : field.link_text
-          content_tag :a, href: link, target: '_blank', data: { turbo_frame: "_top" } do
-            link_text&.html_safe.presence || link
-          end
-        when :link_to_phone
-          phone_number = ar_object.send(field.field_name).to_s
-          content_tag(:a, href: "tel:#{phone_number}", class: "phone-link") do
-            phone_number
-          end
-        when :link_to_email
-          email = ar_object.send(field.field_name).to_s
-          content_tag(:a, href: "mailto:#{email}", class: "email-link") do
-            email
-          end
-        when :enum
-          ar_object.send(field.field_name).to_s.titleize
-        when :tag
-          tag_class = field.tag_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
-          tag_class = 'neutral' if tag_class.blank?
-          content_tag :span, class: "status-tag #{tag_class}" do
-            ar_object.send(field.field_name).to_s.titleize.upcase
-          end
-        when :color_picker
-          color = ar_object.send(field.field_name)
-          return unless color.present?
-
-          content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
-            concat content_tag(:div, '', class: 'color-shade-box') do
-              content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
-            end
-            concat content_tag(:span, " #{color}")
-          end
-        when :attachment
-          show_attachment_value(ar_object, field)
-        when :drawer
-          content_tag :div, class: 'd-flex' do
-            concat content_tag(:div, ar_object.send(field.field_name).to_s, class: 'text-ellipsis')
-            concat content_tag(:div, 'View', class: 'drawer-btn')
-          end
-        when :image
-          attachment = ar_object.send(field.field_name)
-          content_tag(:div, class: 'd-flex') do
-            if attachment.attached?
-              if has_one_image_attached?(ar_object, field)
-                attachment_with_preview(attachment, field, for_card_index:)
-              elsif has_many_image_attached?(ar_object, field)
-                attachment.map do |asset|
-                  attachment_with_preview(asset, field, 'mr-1', for_card_index:)
-                end.join("\n").html_safe
-              end
-            else
-              image_tag('https://cm-admin.s3.ap-south-1.amazonaws.com/gem_static_assets/image_not_available.png', height: field.height,
-                                                                                                                  width: field.width)
-            end
-          end
-        when :association
-          associated_record = ar_object.send(field.association_name)
-          return unless associated_record.present?
-
-          association_name = associated_record.class.to_s.underscore
-
-          field_name = if field.association_type.to_s == 'polymorphic'
-                         find_field_name(field, association_name)
-                       else
-                         field.field_name
-                       end
-
-          link_to(associated_record.send(field_name),
-                  cm_admin.send("cm_show_#{association_name}_path", associated_record),
-                  target: '_blank', data: { turbo_frame: "_top" })
+          concat copy_to_clipboard_button if display_copy_button?(field, ar_object)
         end
       end
 
@@ -271,7 +331,7 @@ module CmAdmin
 
       def find_field_name(field, association_name)
         field.field_name.each do |hash|
-          return hash[association_name.to_sym] if hash.has_key?(association_name.to_sym)
+          return hash[association_name.to_sym] if hash.key?(association_name.to_sym)
         end
       end
 
@@ -296,6 +356,7 @@ module CmAdmin
 
       def format_boolean_value(value)
         return nil if value.nil?
+
         value ? 'Yes' : 'No'
       end
     end

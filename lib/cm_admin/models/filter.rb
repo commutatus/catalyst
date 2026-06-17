@@ -9,6 +9,7 @@ module CmAdmin
                     :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
+      DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
@@ -156,6 +157,65 @@ module CmAdmin
             end
           end
           records
+        end
+
+        def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
+          sort_direction = sort_direction.to_s.downcase
+          sort_direction = 'asc' unless %w[asc desc].include?(sort_direction)
+
+          sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
+          return records unless sort_config
+
+          if sort_config[:sort_with].present?
+            return records.send(sort_config[:sort_with], sort_direction)
+          end
+
+          sort_datatype = sort_datatype.to_s.upcase
+          sort_datatype = 'STRING' unless %w[STRING INTEGER NUMERIC DATE TIMESTAMP].include?(sort_datatype)
+
+          jsonb_column = find_jsonb_column(cm_model, sort_column)
+          if jsonb_column.present?
+            return records.order(
+              Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
+            )
+          end
+
+          reflection = find_sortable_association(cm_model, sort_column)
+          if reflection.present?
+            assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
+            records = records.joins(reflection.name)
+            assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
+            assoc_jsonb = find_jsonb_column(assoc_cm_model, assoc_column)
+            if assoc_jsonb.present?
+              return records.order(
+                Arel.sql("CAST(#{reflection.table_name}.#{assoc_jsonb}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
+              )
+            end
+
+            if reflection.macro == :has_many
+              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{assoc_column}")
+            end
+
+            return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
+          end
+
+          records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+        end
+
+        private
+
+        def find_jsonb_column(cm_model, column_name)
+          return unless cm_model.ar_model.column_for_attribute(column_name).present?
+
+          cm_model.ar_model.columns.find do |col|
+            col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(column_name.to_sym)
+          end&.name
+        end
+
+        def find_sortable_association(cm_model, sort_column)
+          cm_model.ar_model.reflect_on_all_associations.find do |assoc|
+            assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
+          end
         end
       end
     end

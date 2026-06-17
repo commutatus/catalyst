@@ -387,7 +387,8 @@
           justify-content: center;
           padding: 8px 16px;
           .profile-name {
-            display: block;
+            display: flex;
+            justify-content: center;
             .profile-avatar {
               margin-right: 0;
             }

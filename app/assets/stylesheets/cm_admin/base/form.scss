@@ -6,7 +6,8 @@
   @return map-get($font-weight, $weight);
 }
 
-.form-page, .modal-body {
+.form-page,
+.modal-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -72,8 +73,14 @@
     right: 0;
     border-top: 1px solid $gray-300;
     z-index: 5;
+    transition: left 0.3s ease;
     @media screen and (max-width: 991px) {
       left: 0;
+    }
+    .sidebar-collapsed & {
+      @media screen and (min-width: 992px) {
+        left: 60px;
+      }
     }
   }
 }
@@ -131,6 +138,9 @@
     border-color: $input-disabled-border-color;
     opacity: 0.65;
     pointer-events: none;
+  }
+  &.is-invalid {
+    border: 1px solid var(--bs-form-invalid-border-color);
   }
 }
 
@@ -278,4 +288,10 @@
 .cm-switch-label {
   font-size: $t4-text;
   font-weight: 600;
+}
+
+.form-floating {
+  label {
+    color: $floating-label-color !important; 
+  }
 }

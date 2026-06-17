@@ -180,7 +180,8 @@ module CmAdmin
       # @param display_if [Proc] A lambda that takes the current object and return true or false
       # @example Configure destroy action
       #   cm_destroy page_title: 'Delete Request', page_description: 'Delete a request', confirmation_text: 'Destroy'
-      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil, display_if: ->(_arg) { true })
+      def cm_destroy(display_name: 'Delete', page_title: nil, page_description: nil, confirmation_text: 'Delete', partial: nil,
+                     display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'destroy')
         @current_action.set_values(display_name, page_title, page_description, partial, nil, :table, confirmation_text:, display_if:)
       end
@@ -240,7 +241,7 @@ module CmAdmin
       #   end
       def tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil,
               display_if: nil, show_count: true, view_type: nil, associated_model_name: nil,
-              allow_create_action: -> { true }, &block)
+              allow_create_action: -> { true }, eager_load_associations: nil, &block)
         action_name = action_name.to_s.gsub(' ', '').underscore
         if action_name.to_s == ''
           @current_action = CmAdmin::Models::Action.find_by(self, name: 'show')
@@ -249,7 +250,7 @@ module CmAdmin
           action = CmAdmin::Models::Action.new(name: action_name.to_s, verb: :get, path: ":id/#{action_name}",
                                                layout_type:, layout:, partial:, child_records: associated_model,
                                                action_type: :tab, display_type: :page, model_name: name, view_type:,
-                                               associated_model_name:, allow_create_action:)
+                                               associated_model_name:, allow_create_action:, eager_load_associations:)
           nested_new_action = CmAdmin::Models::Action.new(
             name: "new_#{action_name}".to_s, child_records: associated_model, action_type: :tab_scoped,
             associated_model_name:, route_type: 'collection'
@@ -291,15 +292,15 @@ module CmAdmin
       #  cm_section('Basic Information', display_if: ->(current_object) { current_object.name == 'John' }, col_size: 6, html_attrs: { class: 'section-class' }) do
       #    field :title, input_type: :string
       #  end
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
-                                                                                       col_size, partial, dynamic_fields, &block)
+                                                                                       col_size, partial, dynamic_fields, &)
       end
 
       # @deprecated Use {#cm_section} instead of this method
-      def cm_show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &block)
-        cm_section(section_name, display_if:, html_attrs:, partial:, &block)
+      def cm_show_section(section_name, display_if: nil, html_attrs: nil, partial: nil, &)
+        cm_section(section_name, display_if:, html_attrs:, partial:, &)
       end
 
       # Create a new column on index layout.
@@ -312,7 +313,7 @@ module CmAdmin
       # @param height [Integer] the height of field for image field
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field
-      # @params tag_class [Hash] the tag class for field, example: { approved: 'completed', draft: 'active-two', rejected: 'danger' }, this will add css class to tag
+      # @params tag_class [Hash] the tag class for field, example: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }, this will add css class to tag
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
@@ -438,8 +439,8 @@ module CmAdmin
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
-                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) { nil },
-                        error_message: ->(_, _) { nil }, alert_type: :flash, &block)
+                        icon_name: 'fa fa-th-large', icon_style: nil, group_name: nil, success_message: ->(_) {},
+                        error_message: ->(_, _) {}, alert_type: :flash, show_on_index: true, &)
         @action = CmAdmin::Models::CustomAction.new(
           page_title:, page_description:,
           name:, display_name:, verb:, layout:,
@@ -448,7 +449,8 @@ module CmAdmin
           redirect_to:, action_type: :custom, route_type:,
           icon_name:, icon_style:, modal_configuration:,
           model_name: self.name, url_params:, alert_type:,
-          success_message:, error_message:, &block
+          show_on_index:,
+          success_message:, error_message:, &
         )
 
         if @current_group
@@ -510,12 +512,12 @@ module CmAdmin
       #   end
       def bulk_action(name: nil, display_name: nil, display_if: ->(_) { true }, redirection_url: nil, icon_name: nil,
                       verb: nil, display_type: nil, modal_configuration: {}, route_type: nil, partial: nil, icon_style: nil,
-                      execution_mode: :individual, success_message: ->(_arg) { nil }, error_message: ->(_arg) { nil }, alert_type: :banner, &block)
+                      execution_mode: :individual, success_message: ->(_arg) {}, error_message: ->(_arg) {}, alert_type: :banner, &)
         bulk_action = CmAdmin::Models::BulkAction.new(
           name:, display_name:, display_if:, modal_configuration:,
           redirection_url:, icon_name:, action_type: :bulk_action,
           execution_mode:, verb:, display_type:, route_type:, partial:,
-          icon_style:, success_message:, error_message:, alert_type:, &block
+          icon_style:, success_message:, error_message:, alert_type:, &
         )
         if display_type == :form_modal
           @action = bulk_action
@@ -689,7 +691,7 @@ module CmAdmin
 
       private
 
-      def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &block)
+      def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &)
         return unless block_given?
 
         @update_action = CmAdmin::Models::CustomAction.new(
@@ -703,7 +705,7 @@ module CmAdmin
           action_type: :custom,
           parent: name,
           display_type: :route,
-          &block
+          &
         )
 
         @available_actions << @update_action
@@ -722,6 +724,18 @@ module CmAdmin
           filter(field_name, :single_select, collection: [['Yes', true], ['No', false]])
         elsif %i[date datetime].include?(ar_model.columns_hash[field_name.to_s]&.type)
           filter(field_name, :date)
+        elsif CmAdmin::Models::Filter::DEFAULT_SEARCH_FILTER_COLUMNS.include?(field_name) &&
+              ar_model.columns_hash.key?(field_name.to_s)
+          add_to_search_filter(field_name, existing_filters)
+        end
+      end
+
+      def add_to_search_filter(field_name, existing_filters)
+        search_filter = existing_filters.find { |f| f.filter_type == :search }
+        if search_filter
+          search_filter.db_column_name << field_name.to_sym unless search_filter.db_column_name.include?(field_name.to_sym)
+        else
+          filter([field_name], :search, placeholder: 'Search')
         end
       end
 

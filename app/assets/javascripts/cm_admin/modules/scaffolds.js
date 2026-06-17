@@ -7,8 +7,8 @@ window.$ = jQuery;
 // Based on this filter dropdown works.
 window.process = {
   env: {
-    NODE_ENV: "development",
-  },
+    NODE_ENV: "development"
+  }
 };
 
 import "moment";
@@ -30,8 +30,14 @@ document.addEventListener("turbo:load", function () {
     }, 50);
   }
 
+  // scroll to top if there are form validation errors
+  const formErrors = $(".flag-alert, .alert.alert-danger");
+  if (formErrors.length) {
+    formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   document
-    .querySelectorAll("[data-behaviour='date-only']")
+    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         altInput: true,
@@ -39,17 +45,14 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y",
         altFormat: window.cmAdminConfig.displayDateFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onOpen: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", true);
-        },
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']")
+    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
         enableTime: true,
@@ -58,17 +61,14 @@ document.addEventListener("turbo:load", function () {
         dateFormat: "d-m-Y H:i",
         altFormat: window.cmAdminConfig.displayDateTimeFormat,
         allowInput: !el.hasAttribute("readonly"),
-        onOpen: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", true);
-        },
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        },
+        }
       });
     });
   flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
+    mode: "range"
   });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
@@ -90,35 +90,123 @@ document.addEventListener("turbo:load", function () {
     const toast = new bootstrap.Toast(bsToast);
     toast.show();
   }
-  var el = $("[data-section='nested-form-body']");
-  if (el[0]) {
-    for (var i = 0; i < el.length; i++) {
-      Sortable.create(el[i], {
-        group: "nested",
+
+  initializeNestedFormSortable();
+});
+
+function initializeNestedFormSortable() {
+  var el = $('[data-section="nested-form-body"]');
+
+  el.each(function (index) {
+    var $container = $(this);
+
+    // Always destroy existing sortable instance if it exists
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+
+    var draggableItems = $container.find('[data-section="draggable"]');
+
+    if (draggableItems.length > 0) {
+      // Generate a unique group name for this container to prevent dragging between different containers
+      let uniqueGroup = "nested-" + index;
+      const uniqueClass = $container
+        .attr("class")
+        .match(/insert-cm-nested-position-\d+/);
+      if (uniqueClass) {
+        uniqueGroup = uniqueClass[0];
+      } else {
+        // Fallback: use a data attribute or generate a stable ID based on the container's position
+        if (!$container.attr("data-sortable-group")) {
+          $container.attr("data-sortable-group", "nested-group-" + index);
+        }
+        uniqueGroup = $container.attr("data-sortable-group");
+      }
+
+      Sortable.create(this, {
+        group: uniqueGroup,
         handle: ".drag-handle",
         animation: 150,
-        fallbackOnBody: true,
-        swapThreshold: 0.65,
+        ghostClass: "ghost-class",
+        dragClass: "sortable-drag",
+        chosenClass: "sortable-chosen",
+        forceFallback: true,
+        fallbackClass: "sortable-fallback",
+        fallbackOnBody: false,
+        fallbackTolerance: 0,
+        delay: 0,
+        touchStartThreshold: 0,
+        setData: function (dataTransfer, dragEl) {
+          dataTransfer.effectAllowed = "move";
+        },
+        onStart: function (evt) {
+          evt.from.classList.add("sortable--dragging");
+          $(evt.item)
+            .find(".tom-select")
+            .each(function () {
+              if (this.tomselect) {
+                $(this).attr("data-original-value", this.tomselect.getValue());
+                this.tomselect.destroy();
+              }
+            });
+        },
+        onEnd: function (evt) {
+          evt.from.classList.remove("sortable--dragging");
+          evt.to.classList.remove("sortable--dragging");
+          $(evt.item)
+            .find(".tom-select")
+            .each(function () {
+              if (window.cmSelect && !this.tomselect) {
+                const originalValue = $(this).attr("data-original-value");
+                if (originalValue) {
+                  $(this).val(originalValue);
+                  $(this).removeAttr("data-original-value");
+                }
+
+                window.cmSelect(this);
+
+                if (originalValue && this.tomselect) {
+                  this.tomselect.setValue(originalValue);
+                }
+              }
+            });
+        },
         onUpdate: function (evt) {
           var itemEl = evt.item;
-          $(itemEl)
-            .parent('[data-section="nested-form-body"]')
-            .find("[data-section='draggable']")
-            .each(function (index, el) {
-              $(el)
-                .find(".hidden-position")
-                .val(index + 1);
-            });
+          var container = $(itemEl).parent('[data-section="nested-form-body"]');
+
+          updateAllPositions(container);
+
           $('[data-cm-id="cm_serial_no"]').each((index, field) => {
             $(field).val(index + 1);
           });
-        },
+
+          container.find(".tom-select").each(function () {
+            const originalValue = $(this).attr("data-original-value");
+            if (originalValue) {
+              $(this).val(originalValue);
+              $(this).removeAttr("data-original-value");
+
+              if (this.tomselect) {
+                this.tomselect.destroy();
+              }
+              if (window.cmSelect) {
+                window.cmSelect(this);
+                if (this.tomselect) {
+                  this.tomselect.setValue(originalValue);
+                }
+              }
+            }
+          });
+        }
       });
     }
-  }
-  var el = document.getElementsByClassName("visible-columns-list");
-  if (el[0]) {
-    Sortable.create(el[0], {
+  });
+
+  // Handle visible columns list (master section drag-drop)
+  var visibleCols = document.getElementsByClassName("visible-columns-list");
+  if (visibleCols[0]) {
+    Sortable.create(visibleCols[0], {
       handle: ".dragger",
       animation: 150,
       filter: ".fixed",
@@ -132,22 +220,162 @@ document.addEventListener("turbo:load", function () {
       },
       ghostClass: "ghost-class",
       onMove: function (evt) {
-        // Prevent placing anything above the fixed item
         const dragged = evt.dragged;
         const related = evt.related;
         const list = evt.from;
 
-        // If the target position is before the first element
+        if (related && related.classList.contains("fixed")) {
+          return false;
+        }
+
         const isTryingToPlaceBeforeFirst = list.children[0] === related;
         const isDraggedNotFixed = !dragged.classList.contains("fixed");
 
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false;
         }
-      },
+      }
     });
   }
+}
+
+// Handle position assignment for newly added nested form fields
+$(document).on("click", '[data-action*="cm-nested-forms#add"]', function () {
+  var button = $(this);
+  var container = button
+    .closest(".nested-field-wrapper")
+    .find('[data-section="nested-form-body"]');
+
+  updateAllPositions(container);
 });
+
+// Reinitialize sortable after save_and_continue or any AJAX form submission
+$(document).on("ajax:success", "form", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+$(document).on("ajax:complete", "form", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 400);
+});
+
+// Native event listeners for Turbo
+document.addEventListener("turbo:render", function () {
+  // Multiple staggered attempts to ensure initialization
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 50);
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 150);
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 300);
+});
+
+document.addEventListener("turbo:load", function () {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 100);
+});
+
+// Also handle pageshow event for back/forward navigation and regular page loads
+window.addEventListener("pageshow", function (event) {
+  setTimeout(function () {
+    initializeNestedFormSortable();
+  }, 50);
+});
+
+document.addEventListener("turbo:before-render", function () {
+  $('[data-section="nested-form-body"]').each(function () {
+    if (this.sortable) {
+      this.sortable.destroy();
+    }
+  });
+});
+
+// Function to update all positions in a container
+function updateAllPositions(container) {
+  container.find("[data-section='draggable']").each(function (index, el) {
+    $(el)
+      .find(".hidden-position")
+      .val(index + 1);
+  });
+}
+
+// Also handle when forms are submitted to ensure positions are correct
+$(document).on("submit", "form", function () {
+  $('[data-section="nested-form-body"]').each(function () {
+    updateAllPositions($(this));
+  });
+});
+
+// Use MutationObserver as backup for any DOM changes
+if (typeof MutationObserver !== "undefined") {
+  var observer = new MutationObserver(function (mutations) {
+    var needsReinit = false;
+    mutations.forEach(function (mutation) {
+      if (mutation.type === "childList") {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) {
+            // Check if added node is or contains nested form body
+            if (
+              $(node).is('[data-section="nested-form-body"]') ||
+              $(node).find('[data-section="nested-form-body"]').length > 0 ||
+              $(node).hasClass("nested-fields")
+            ) {
+              needsReinit = true;
+              var container = $(node).closest(
+                '[data-section="nested-form-body"]'
+              );
+              if (container.length > 0) {
+                setTimeout(function () {
+                  updateAllPositions(container);
+                }, 150);
+              }
+            }
+          }
+        });
+      }
+    });
+
+    if (needsReinit) {
+      setTimeout(function () {
+        initializeNestedFormSortable();
+      }, 200);
+    }
+  });
+
+  // Observe the entire document body for changes
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+// Aggressive fallback: periodic check to ensure sortable is initialized
+(function checkSortable() {
+  var el = $('[data-section="nested-form-body"]');
+  var needsInit = false;
+
+  el.each(function () {
+    // Check if this element has draggable children but no sortable instance
+    var $this = $(this);
+    var hasDraggable = $this.find('[data-section="draggable"]').length > 0;
+    var hasSortable = !!this.sortable;
+
+    if (hasDraggable && !hasSortable) {
+      needsInit = true;
+    }
+  });
+
+  if (needsInit) {
+    initializeNestedFormSortable();
+  }
+
+  // Check every 2 seconds
+  setTimeout(checkSortable, 2000);
+})();
 
 $(document).on(
   "click",
@@ -155,7 +383,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  },
+  }
 );
 
 $(document).on("click", function (e) {
@@ -189,7 +417,7 @@ $(document).on(
         .find('[data-behaviour="permission-check-all"]')
         .prop("checked", false);
     }
-  },
+  }
 );
 
 $(document).on(
@@ -208,7 +436,7 @@ $(document).on(
         .prop("checked", false);
       form_field.find(".cm-select-tag").addClass("hidden");
     }
-  },
+  }
 );
 
 $(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
@@ -252,15 +480,15 @@ window.addEventListener("popstate", (e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='dropdown']",
+    ".cm-filters-v2 [data-bs-toggle='dropdown']"
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
     new bootstrap.Dropdown(dropdownTriggerEl, {
       popperConfig: (defaultConfig) => ({
         ...defaultConfig,
-        strategy: "fixed",
-      }),
+        strategy: "fixed"
+      })
     });
   });
 });
@@ -276,7 +504,7 @@ document.addEventListener("turbo:load", () => {
       if (view_type === "kanban") url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
       window.location.replace(url.toString());
-    },
+    }
   );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
@@ -295,7 +523,7 @@ document.addEventListener("turbo:load", function () {
     activeTab.scrollIntoView({
       behavior: "instant",
       inline: "center",
-      block: "nearest",
+      block: "nearest"
     });
   }
 });
@@ -319,7 +547,7 @@ document.addEventListener("turbo:load", function () {
 
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
-        placement: el.getAttribute("data-bs-placement") || "top",
+        placement: el.getAttribute("data-bs-placement") || "top"
       });
       instance.show();
     });

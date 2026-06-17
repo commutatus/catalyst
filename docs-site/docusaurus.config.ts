@@ -64,7 +64,7 @@ const config: Config = {
           position: "left"
         },
         {
-          to: "/docs/deployment-docs",
+          to: "/docs/Deployment/",
           label: "Deployment Docs",
           position: "left"
         },

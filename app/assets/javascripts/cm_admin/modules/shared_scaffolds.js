@@ -191,6 +191,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       );
       drawerForm.show();
       initializeComponents();
+      intlTelInputInitialization();
       handleDrawerFormSubmission(drawerForm);
     },
     error: function (error) {
@@ -387,27 +388,6 @@ function toggle_field_visibility(field_obj) {
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).on(
-  "cocoon:after-insert",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-    intlTelInputInitialization();
-  }
-);
-
-$(document).on(
-  "cocoon:after-remove",
-  ".nested-field-wrapper, .nested-form-table-wrapper",
-  function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-  }
-);
-
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
@@ -434,17 +414,31 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
+  $(document).on(
+    "cm-nested-forms:added",
+    "cm-nested-forms:initialized",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+      intlTelInputInitialization();
+    }
+  );
+
+  $(document).on(
+    "cm-nested-forms:removed",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+    }
+  );
+
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
-
-$(document).on(
-  "cocoon:after-insert cocoon:after-remove",
-  ".nested-field-wrapper",
-  function () {
-    updateSerialNumbers($(".nested-field-wrapper"));
-  }
-);
 
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
@@ -538,6 +532,23 @@ const intlTelInputInitialization = () => {
     // If there was an original value with country code, set it and display national format
     if (originalValue?.startsWith?.("+")) {
       iti.setNumber(originalValue);
+    }
+
+    const phoneFloatingWrapper = input.closest(".nested-phone-floating");
+    if (phoneFloatingWrapper) {
+      const togglePhoneLabel = () => {
+        if (input.value.trim().length > 0) {
+          phoneFloatingWrapper.classList.add("active");
+        } else {
+          phoneFloatingWrapper.classList.remove("active");
+        }
+      };
+      togglePhoneLabel();
+      input.addEventListener("focus", () =>
+        phoneFloatingWrapper.classList.add("active")
+      );
+      input.addEventListener("blur", togglePhoneLabel);
+      input.addEventListener("input", togglePhoneLabel);
     }
 
     const updateMaxLength = () => {

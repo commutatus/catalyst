@@ -1,7 +1,7 @@
 .comments-wrapper data-behaviour="comments-wrapper"
   .comment-list
     - @ar_object.comments.order(created_at: :asc).each do |comment|
-      - commenter_name = display_name(comment.commenter)
+      - commenter_name = comment.created_by_name.presence || display_name(comment.commenter)
       .comment-card id="comment-#{comment.id}"
         .card-body
           .comment
@@ -10,9 +10,8 @@
               h6.user-name
                 = commenter_name + ' '
                 span.timing
-                  = time_ago_in_words(comment.created_at) + ' ago'
-              .lexxy-content
-                p.comment-text = comment.content
+                  = local_time_ago(comment.created_at)
+              = comment_content_with_downloads(comment.content)
         .comment-actions
           - model = ::CmAdmin::Model.find_by(name: 'CmComment')
           - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
