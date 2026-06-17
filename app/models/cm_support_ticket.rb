@@ -61,10 +61,11 @@ class CmSupportTicket < ApplicationRecord
                        "AND action_text_rich_texts.record_id = cm_support_tickets.id " \
                        "AND action_text_rich_texts.name = 'description'"
 
-    where_clause = "cm_support_tickets.id::text ILIKE :q OR cm_support_tickets.name ILIKE :q OR action_text_rich_texts.body ILIKE :q"
+    description_search = "regexp_replace(action_text_rich_texts.body, '<[^>]+>', '', 'g') ILIKE :q"
+    where_clause = "cm_support_tickets.id::text ILIKE :q OR cm_support_tickets.name ILIKE :q OR #{description_search}"
     where_clause += " OR #{user_conditions}" if user_conditions.present?
 
-    joins(user_join).joins(description_join).where(where_clause, q: "%#{query}%")
+    joins(user_join).joins(description_join).where(where_clause, q: "%#{query}%").distinct
   }
 
   def cm_admin_installation
