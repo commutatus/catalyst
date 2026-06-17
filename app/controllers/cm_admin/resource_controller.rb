@@ -287,7 +287,7 @@ module CmAdmin
       query_params = URI.decode_www_form(redirect_url.query || '').to_h
       selected_ids = params[:selected_ids]&.split(',') || []
       valid_ids = validate_selected_ids(selected_ids, redirect_url)
-      
+
       if valid_ids.present?
         query_params['selected_ids'] = valid_ids.join(',')
       else
@@ -340,15 +340,15 @@ module CmAdmin
 
     def validate_selected_ids(selected_ids, redirect_url)
       referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
-      
+
       index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
       records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
       records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
       records = apply_scopes(records, index_action)
-      
+
       filter_params = @model.filter_params(referrer_params, action: index_action)
       records = CmAdmin::Models::Filter.filtered_data(filter_params, records, index_action.filters)
-      
+
       records.where(id: selected_ids.map(&:to_i)).pluck(:id)
     end
 
@@ -398,7 +398,8 @@ module CmAdmin
 
     def custom_action_modal
       @model = Model.find_by({ name: controller_name.classify })
-      scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+      scoped_model = "CmAdmin::#{@model.name}Policy#{params[:action_name].classify}Scope".constantize.new(Current.user,
+                                                                                                          @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
       if params[:action_name] == 'destroy'
@@ -428,7 +429,8 @@ module CmAdmin
 
       if %w[show edit].include?(params[:action_name])
         @action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
-        scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user, @model.name.constantize).resolve
+        scoped_model = "CmAdmin::#{@model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user,
+                                                                                                                @model.name.constantize).resolve
         @ar_object = fetch_ar_object(scoped_model, params[:ar_object_id])
         @alerts = @action.alerts
         if params[:action_name] == 'show'
