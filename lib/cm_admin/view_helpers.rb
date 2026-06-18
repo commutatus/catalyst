@@ -167,7 +167,7 @@ module CmAdmin
     end
 
     def title_name_with_env
-      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
+      "#{env_prefix}#{strip_tags(action_title.to_s).presence || CmAdmin.config.project_name}"
     end
 
     def cm_auth_layout_class
