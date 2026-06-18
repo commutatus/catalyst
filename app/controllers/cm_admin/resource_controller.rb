@@ -338,20 +338,6 @@ module CmAdmin
       end
     end
 
-    def validate_selected_ids(selected_ids, redirect_url)
-      referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
-
-      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
-      records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
-      records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
-      records = apply_scopes(records, index_action)
-
-      filter_params = @model.filter_params(referrer_params, action: index_action)
-      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, index_action.filters)
-
-      records.where(id: selected_ids.map(&:to_i)).pluck(:id)
-    end
-
     def cm_history(_params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'history')
       resource_identifier
@@ -728,6 +714,20 @@ module CmAdmin
     end
 
     private
+
+    def validate_selected_ids(selected_ids, redirect_url)
+      referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
+
+      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      records = "CmAdmin::#{@model.name}PolicyIndexScope".constantize.new(Current.user, @model.name.constantize).resolve
+      records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
+      records = apply_scopes(records, index_action)
+
+      filter_params = @model.filter_params(referrer_params, action: index_action)
+      records = CmAdmin::Models::Filter.filtered_data(filter_params, records, index_action.filters)
+
+      records.where(id: selected_ids.map(&:to_i)).pluck(:id)
+    end
 
     def set_current_request_context
       CmCurrent.user_agent = request.user_agent
