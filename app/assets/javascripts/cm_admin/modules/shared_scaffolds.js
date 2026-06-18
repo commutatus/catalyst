@@ -497,6 +497,8 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
+    if (input.itiInstance) return;
+
     const nationalMode = $(input).data("national-mode") || true;
     const formatAsYouType = $(input).data("format-as-you-type") || true;
     const formatOnDisplay = $(input).data("format-on-display") || true;
