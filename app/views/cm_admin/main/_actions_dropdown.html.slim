@@ -11,10 +11,9 @@
             i.fa.fa-bars.bolder
         ul.dropdown-menu.table-action-dropdown
           - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
-            - if @associated_model
-              - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, referrer: request.path)
-            - else
-              - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object)
+            - edit_options = @associated_model ? { referrer: request.fullpath } : {}
+            - edit_options[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
+            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, edit_options)
             - if is_kanban_view
               - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
               .popup-option.text-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
