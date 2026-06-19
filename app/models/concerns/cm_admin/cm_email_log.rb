@@ -47,22 +47,24 @@ module CmAdmin
               field :subject
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-              field :module_name, label: 'Module'
-              field :record_url, field_type: :link, label: 'Record', link_text: 'View Record'
+              field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
+              field :record_url, field_type: :link, label: 'Record', link_text: 'View Record', display_if: ->(record) { record.record_url.present? }
               field :triggered_by_type, label: 'Triggered By'
-              field :triggered_by_id, label: 'Triggered By User ID'
+              field :triggered_by_id, label: 'Triggered By User ID', display_if: ->(record) { record.triggered_by_id.present? }
             end
 
             cm_show_section 'Recipients' do
-              field :to
-              field :cc
-              field :bcc
+              nested_form_field :recipients do
+                field :email
+                field :recipient_type, field_type: :tag
+                field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+              end
             end
 
-            cm_show_section 'Sender Information' do
-              field :from_email, label: 'From Email'
-              field :from_name, label: 'From Name'
-              field :reply_to, label: 'Reply To'
+            cm_show_section 'Sender Information', display_if: ->(record) { record.from_email.present? || record.from_name.present? || record.reply_to.present? } do
+              field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }
+              field :from_name, label: 'From Name', display_if: ->(record) { record.from_name.present? }
+              field :reply_to, label: 'Reply To', display_if: ->(record) { record.reply_to.present? }
             end
 
             cm_show_section 'Failure Information', display_if: ->(record) { record.failed? } do
@@ -72,13 +74,13 @@ module CmAdmin
               field :raw_error_response
             end
 
-            cm_show_section 'Technical Details' do
-              field :template_name, label: 'Template'
-              field :partial_file_path
-              field :in_reply_to
-              field :references
-              field :delivery_method_options
-              field :attachment_metadata
+            cm_show_section 'Technical Details', display_if: ->(record) { record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? || record.delivery_method_options.present? || record.attachment_metadata.present? } do
+              field :template_name, label: 'Template', display_if: ->(record) { record.template_name.present? }
+              field :partial_file_path, display_if: ->(record) { record.partial_file_path.present? }
+              field :in_reply_to, display_if: ->(record) { record.in_reply_to.present? }
+              field :references, display_if: ->(record) { record.references.present? }
+              field :delivery_method_options, display_if: ->(record) { record.delivery_method_options.present? }
+              field :attachment_metadata, display_if: ->(record) { record.attachment_metadata.present? }
             end
           end
         end
