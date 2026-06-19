@@ -1,4 +1,13 @@
 class SendCmAdminEmailJob < ApplicationJob
+  POSTMARK_ERRORS = {
+    Postmark::InactiveRecipientError =>
+      "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
+    Postmark::InvalidMessageError =>
+      "Invalid email message. Please check that the email has a valid subject and body content.",
+    Postmark::ApiError =>
+      ->(e) { "Postmark API error: #{e.message}. Please check your Postmark configuration and try again." }
+  }.freeze
+
   queue_as :default
 
   def perform(to:, subject:, cc: nil, bcc: nil, reply_to: nil, body: nil, from: nil, from_name: nil,
@@ -45,24 +54,17 @@ class SendCmAdminEmailJob < ApplicationJob
       full_width: full_width
     ).deliver_now
 
-
     postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
-    email_job.update!(status: :success, sent_at: Time.current, message_id: postmark_message_id)
-    email_job.update(to: to_recipients.map { |r| r.merge('status' => 'success') })
-    email_job.update(cc: cc_recipients.map { |r| r.merge('status' => 'success') }) if cc_recipients.present?
-    email_job.update(bcc: bcc_recipients.map { |r| r.merge('status' => 'success') }) if bcc_recipients.present?
-  rescue Postmark::InactiveRecipientError => e
-    failure_message = "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address."
-    handle_email_failure(email_job, failure_message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
-    raise Postmark::InactiveRecipientError, failure_message
-  rescue Postmark::InvalidMessageError => e
-    failure_message = "Invalid email message. Please check that the email has a valid subject and body content."
-    handle_email_failure(email_job, failure_message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
-    raise Postmark::InvalidMessageError, failure_message
+    email_job.update!(
+      status: :success,
+      sent_at: Time.current,
+      message_id: postmark_message_id,
+      to: recipients_with_status(to_recipients, 'success'),
+      cc: recipients_with_status(cc_recipients, 'success'),
+      bcc: recipients_with_status(bcc_recipients, 'success')
+    )
   rescue Postmark::ApiError => e
-    failure_message = "Postmark API error: #{e.message}. Please check your Postmark configuration and try again."
-    handle_email_failure(email_job, failure_message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
-    raise Postmark::ApiError, failure_message
+    handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
   rescue StandardError => e
     handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
     raise
@@ -70,18 +72,34 @@ class SendCmAdminEmailJob < ApplicationJob
 
   private
 
+  def handle_postmark_error(email_job, error, to_recipients, cc_recipients, bcc_recipients)
+    error_class = error.class
+    failure_message = if POSTMARK_ERRORS[error_class].is_a?(Proc)
+                        POSTMARK_ERRORS[error_class].call(error)
+                      else
+                        POSTMARK_ERRORS[error_class]
+                      end
+
+    handle_email_failure(email_job, failure_message, error_class.name, error, to_recipients, cc_recipients, bcc_recipients)
+    raise error_class, failure_message
+  end
+
   def handle_email_failure(email_job, message, error_code, error, to_recipients, cc_recipients, bcc_recipients)
     email_job&.update!(
       status: :failed,
       failure_reason: message,
       error_code: error_code,
       raw_error_response: error.backtrace&.first(10)&.join("\n"),
-      failed_at: Time.current
+      failed_at: Time.current,
+      to: recipients_with_status(to_recipients, 'failed'),
+      cc: recipients_with_status(cc_recipients, 'failed'),
+      bcc: recipients_with_status(bcc_recipients, 'failed')
     )
-    return unless to_recipients.first.is_a?(Hash)
+  end
 
-    email_job&.update(to: to_recipients.map { |r| r.merge('status' => 'failed') })
-    email_job&.update(cc: cc_recipients.map { |r| r.merge('status' => 'failed') }) if cc_recipients.present?
-    email_job&.update(bcc: bcc_recipients.map { |r| r.merge('status' => 'failed') }) if bcc_recipients.present?
+  def recipients_with_status(recipients, status)
+    return recipients unless recipients&.first.is_a?(Hash)
+
+    recipients.map { |recipient| recipient.merge('status' => status) }
   end
 end
