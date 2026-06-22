@@ -27,13 +27,23 @@ class CmEmailLog < ApplicationRecord
 
   def all_recipients
     recipients = []
-    Array(to).each { |r| recipients << { email: r['email'], recipient_type: 'to', status: r['status'] } }
-    Array(cc).each { |r| recipients << { email: r['email'], recipient_type: 'cc', status: r['status'] } }
-    Array(bcc).each { |r| recipients << { email: r['email'], recipient_type: 'bcc', status: r['status'] } }
+    Array(read_attribute(:to)).each { |r| recipients << recipient_entry(r, 'to') }
+    Array(read_attribute(:cc)).each { |r| recipients << recipient_entry(r, 'cc') }
+    Array(read_attribute(:bcc)).each { |r| recipients << recipient_entry(r, 'bcc') }
     recipients
   end
 
   def recipients
     all_recipients.map { |r| OpenStruct.new(r) }
+  end
+
+  private
+
+  def recipient_entry(r, type)
+    if r.is_a?(Hash)
+      { email: r['email'], recipient_type: type, status: r['status'] }
+    else
+      { email: r, recipient_type: type, status: nil }
+    end
   end
 end
