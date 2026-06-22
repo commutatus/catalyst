@@ -22,7 +22,9 @@ class CmEmailLog < ApplicationRecord
   end
 
   def to
-    super.is_a?(Array) ? super.join(', ') : super
+    return super unless super.is_a?(Array)
+
+    super.map { |r| r.is_a?(Hash) ? r['email'] : r }.join(', ')
   end
 
   def all_recipients
