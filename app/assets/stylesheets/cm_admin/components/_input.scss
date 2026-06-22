@@ -257,6 +257,29 @@ input.cm-radio[type="radio"] {
   }
 }
 
+.form-floating {
+  .flatpickr-wrapper {
+    input.field-control {
+      height: 56px;
+      min-height: 56px;
+      padding-top: 26px;
+      padding-bottom: 10px;
+    }
+
+    .flatpickr-clear-btn {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+
+  &.active {
+    > label {
+      color: rgba(var(--bs-body-color-rgb), 0.65);
+      transform: scale(0.85) translateY(-8px) translateX(2.4px);
+    }
+  }
+}
+
 //Switch styles
 .cm-switch {
   position: relative;
