@@ -1,8 +1,10 @@
 class CmEmailLog < ApplicationRecord
-  include CmAdmin::CmEmailLog
+  Recipient = Struct.new(:email, :recipient_type, :status, keyword_init: true)
 
   enum :status, %i[processing success failed]
   enum :triggered_by_type, { user: 'user', system: 'system', scheduled_job: 'scheduled_job' }
+
+  include CmAdmin::CmEmailLog
 
   serialize :to, coder: JSON
   serialize :cc, coder: JSON
@@ -36,16 +38,16 @@ class CmEmailLog < ApplicationRecord
   end
 
   def recipients
-    all_recipients.map { |r| OpenStruct.new(r) }
+    all_recipients.map { |r| Recipient.new(**r) }
   end
 
   private
 
-  def recipient_entry(r, type)
-    if r.is_a?(Hash)
-      { email: r['email'], recipient_type: type, status: r['status'] }
+  def recipient_entry(recipient_data, type)
+    if recipient_data.is_a?(Hash)
+      { email: recipient_data['email'], recipient_type: type, status: recipient_data['status'] }
     else
-      { email: r, recipient_type: type, status: nil }
+      { email: recipient_data, recipient_type: type, status: nil }
     end
   end
 end
