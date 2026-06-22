@@ -24,4 +24,16 @@ class CmEmailLog < ApplicationRecord
   def to
     super.is_a?(Array) ? super.join(', ') : super
   end
+
+  def all_recipients
+    recipients = []
+    Array(to).each { |r| recipients << { email: r['email'], recipient_type: 'to', status: r['status'] } }
+    Array(cc).each { |r| recipients << { email: r['email'], recipient_type: 'cc', status: r['status'] } }
+    Array(bcc).each { |r| recipients << { email: r['email'], recipient_type: 'bcc', status: r['status'] } }
+    recipients
+  end
+
+  def recipients
+    all_recipients.map { |r| OpenStruct.new(r) }
+  end
 end
