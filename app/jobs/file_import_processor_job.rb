@@ -3,8 +3,8 @@ class FileImportProcessorJob < ApplicationJob
 
   SUPPORTED_FORMATS = %w[.csv .xlsx].freeze
   ENCODING_ERROR_MESSAGE = 'This CSV file is not encoded as UTF-8. The system supports UTF-8 CSV files and XLSX files only. ' \
-                           'Please save the file as UTF-8 CSV or upload an XLSX version and try again.'
-  UNSUPPORTED_FORMAT_ERROR_MESSAGE = 'Unsupported file format. Supported formats are UTF-8 CSV and XLSX.'
+                           'Please save the file as UTF-8 CSV or upload an XLSX version and try again.'.freeze
+  UNSUPPORTED_FORMAT_ERROR_MESSAGE = 'Unsupported file format. Supported formats are UTF-8 CSV and XLSX.'.freeze
 
   def perform(file_import)
     valid, error_message = validate_file(file_import)
@@ -62,9 +62,7 @@ class FileImportProcessorJob < ApplicationJob
     filename = file_import.imported_file_name.to_s.downcase
     extension = File.extname(filename)
 
-    unless SUPPORTED_FORMATS.include?(extension)
-      return [false, UNSUPPORTED_FORMAT_ERROR_MESSAGE]
-    end
+    return [false, UNSUPPORTED_FORMAT_ERROR_MESSAGE] unless SUPPORTED_FORMATS.include?(extension)
 
     return validate_csv_encoding(file_import) if extension == '.csv'
 
@@ -73,14 +71,12 @@ class FileImportProcessorJob < ApplicationJob
 
   def validate_csv_encoding(file_import)
     content = file_import.import_file.download
-    content = content.dup.force_encoding('UTF-8')
+    content = content.force_encoding('UTF-8')
 
     return [false, ENCODING_ERROR_MESSAGE] if invalid_encoding?(content)
 
     [true, nil]
-  rescue Encoding::InvalidByteSequenceError, Encoding::UndefinedConversionError
-    [false, ENCODING_ERROR_MESSAGE]
-  rescue ArgumentError
+  rescue Encoding::InvalidByteSequenceError, Encoding::UndefinedConversionError, ArgumentError
     [false, ENCODING_ERROR_MESSAGE]
   end
 
