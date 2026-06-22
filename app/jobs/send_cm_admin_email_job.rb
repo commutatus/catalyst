@@ -4,7 +4,7 @@ class SendCmAdminEmailJob < ApplicationJob
       "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
     Postmark::InvalidMessageError =>
       "Invalid email message. Please check that the email has a valid subject and body content.",
-    Postmark::ApiError =>
+    Postmark::Error =>
       ->(e) { "Postmark API error: #{e.message}. Please check your Postmark configuration and try again." }
   }.freeze
 
@@ -63,7 +63,7 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, 'success'),
       bcc: recipients_with_status(bcc_recipients, 'success')
     )
-  rescue Postmark::ApiError => e
+  rescue Postmark::Error => e
     handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
   rescue StandardError => e
     handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
@@ -74,11 +74,8 @@ class SendCmAdminEmailJob < ApplicationJob
 
   def handle_postmark_error(email_job, error, to_recipients, cc_recipients, bcc_recipients)
     error_class = error.class
-    failure_message = if POSTMARK_ERRORS[error_class].is_a?(Proc)
-                        POSTMARK_ERRORS[error_class].call(error)
-                      else
-                        POSTMARK_ERRORS[error_class]
-                      end
+    handler = error_class.ancestors.lazy.filter_map { |klass| POSTMARK_ERRORS[klass] }.first
+    failure_message = handler.is_a?(Proc) ? handler.call(error) : handler
 
     handle_email_failure(email_job, failure_message, error_class.name, error, to_recipients, cc_recipients, bcc_recipients)
     raise error_class, failure_message
