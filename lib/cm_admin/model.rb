@@ -159,6 +159,7 @@ module CmAdmin
       unless @import_form_provided
         cm_section 'Import Data' do
           form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          form_field :associated_model_id, input_type: :hidden if @importer&.route_type.to_s == 'member'
           alert_box partial: 'cm_admin/main/default_import_notes'
         end
       end
