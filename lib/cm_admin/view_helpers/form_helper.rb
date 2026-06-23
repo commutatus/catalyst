@@ -232,6 +232,7 @@ module CmAdmin
             field_name = params[:foreign_key].presence || "#{params[:associated_class]}_id"
             concat form_obj.text_field field_name, class: 'normal-input', hidden: true, value: params[:associated_id]
           end
+          concat form_obj.text_field 'associated_model_id', class: 'normal-input', hidden: true, value: resource.associated_model_id if resource.respond_to?(:associated_model_id) && resource.associated_model_id.present?
 
           concat split_form_into_section(resource, form_obj, entities)
           concat(content_tag(:div, class: 'form-submit-button-container') do

@@ -35,8 +35,8 @@ class FileImport < ApplicationRecord
 
   def import_link
     be_url = Rails.application.credentials[:be_url]
-    import_path = CmAdmin::Engine.routes.url_helpers.cm_show_file_import_path(id)
-    "#{be_url}#{import_path}"
+    import_path = CmAdmin::Engine.routes.url_helpers.cm_show_file_import_path(id) rescue NoMethodError => nil
+    import_path ? "#{be_url}#{import_path}" : nil
   end
 
   def import_email_subject
