@@ -94,6 +94,9 @@
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
+
+    @include cm-table-frozen-shadows;
+
     .index-table,
     .dashboard-table {
       @extend .table, .table-hover;

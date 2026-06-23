@@ -10,7 +10,7 @@
         i.fa-solid.fa-file-export.me-1
         | Export
 
-.table-wrapper
+.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
   table.index-table data-bulk-actions="false"
     thead
       tr
@@ -41,7 +41,7 @@
           td colspan="#{table.columns&.select { |col| col.display_if.call(Current.user) && col.viewable }&.size || 1}" class="text-center" No records found
 
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
-  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy }
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy, turbo_frame: 'dashboard_records' }
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence

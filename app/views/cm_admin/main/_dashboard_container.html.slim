@@ -1,18 +1,19 @@
-- @model.available_fields[@current_action.name.to_sym]&.each do |field|
-  - if field.is_a?(CmAdmin::Models::Row)
-    - if field.display_if.call(@ar_object)
-      .row.mb-3
-        - field.sections.each do |section|
-          = render partial: '/cm_admin/main/show_section', locals: { section: section }
-        - if field.widgets.present?
-          - field.widgets.each do |widget|
-            - if widget.display_if.call(@ar_object)
-              div class="#{widget.try(:col_size).present? ? 'col-' + widget.col_size.to_s : 'col'}"
-                .section
-                  .card
-                    .card-body
-                      = show_widget(@ar_object, widget)
-  - elsif field.is_a?(CmAdmin::Models::Section)
-    - if field.display_if.call(@ar_object)
-      .row.mb-3
-        = render partial: '/cm_admin/main/show_section', locals: { section: field }
+= turbo_frame_tag 'dashboard_records'
+  - @model.available_fields[@current_action.name.to_sym]&.each do |field|
+    - if field.is_a?(CmAdmin::Models::Row)
+      - if field.display_if.call(@ar_object)
+        .row.mb-3
+          - field.sections.each do |section|
+            = render partial: '/cm_admin/main/show_section', locals: { section: section }
+          - if field.widgets.present?
+            - field.widgets.each do |widget|
+              - if widget.display_if.call(@ar_object)
+                div class="#{widget.try(:col_size).present? ? 'col-' + widget.col_size.to_s : 'col'}"
+                  .section
+                    .card
+                      .card-body
+                        = show_widget(@ar_object, widget)
+    - elsif field.is_a?(CmAdmin::Models::Section)
+      - if field.display_if.call(@ar_object)
+        .row.mb-3
+          = render partial: '/cm_admin/main/show_section', locals: { section: field }
