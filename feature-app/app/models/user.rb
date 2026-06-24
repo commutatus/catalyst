@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   has_paper_trail
+
   include Auth::User
   include CmAdmin::User
 
