@@ -1,3 +1,6 @@
+- is_new_action_available = @associated_model&.available_actions&.map(&:name).include?('new')
+- can_display_new_action = is_new_action_available && has_valid_policy(@ar_object, "new_#{@action.name}") && @current_action.allow_create_action.call
+
 .table-top
   - if @associated_model.filters.present? && @action.partial.nil?
     .cm-index-page__filters
@@ -10,7 +13,7 @@
         = bulk_action_items(bulk_actions, 'index')
   .actions-section
     .table-top__column-action
-      - if @associated_model && @associated_model.available_actions.map(&:name).include?('new') && has_valid_policy(@associated_ar_object, 'new') && @current_action.allow_create_action.call
+      - if can_display_new_action
         / TODO: Improve Readability
         - association = @ar_object.class.reflect_on_all_associations.find do |assoc|
           - if assoc.polymorphic?

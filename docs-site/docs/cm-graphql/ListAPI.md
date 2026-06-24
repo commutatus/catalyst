@@ -2,8 +2,8 @@
 
 This guide shows the recommended setup for CM GraphQL using:
 
-- **[EnumHelper](./EnumHelper.md)** for reusable enum types in sort inputs and filters
-- **[PagingTypeHelper](./PagingTypeHelper.md)** for standardized list response types
+- **[EnumHelper](./EnumHelper)** for reusable enum types in sort inputs and filters
+- **[PagingTypeHelper](./PagingTypeHelper)** for standardized list response types
 
 > In all examples below, replace `ModelName` with the model where you want this implemented.
 
