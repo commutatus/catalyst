@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (7.0.20)
+    cm-admin (7.0.22)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -247,6 +247,8 @@ GEM
       net-protocol
     nio4r (2.7.5)
     nokogiri (1.19.2-arm64-darwin)
+      racc (~> 1.4)
+    nokogiri (1.19.2-x86_64-linux-gnu)
       racc (~> 1.4)
     pagy (4.11.0)
     parallel (1.26.3)

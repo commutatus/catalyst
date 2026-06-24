@@ -11,7 +11,6 @@ module CmAdmin::FileImport
         { display_name: 'User Only', scope_name: :only_current_user }
       ]
       cm_index do
-        page_title 'File Import'
         page_description 'Manage all file import progress here'
 
         filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
