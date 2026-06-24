@@ -110,7 +110,6 @@ GEM
       ice_nine (~> 0.11.0)
       thread_safe (~> 0.3, >= 0.3.1)
     base64 (0.3.0)
-    benchmark (0.5.0)
     bigdecimal (4.1.2)
     blueprinter (1.2.1)
     builder (3.3.0)
@@ -249,6 +248,8 @@ GEM
     nio4r (2.7.5)
     nokogiri (1.19.2-arm64-darwin)
       racc (~> 1.4)
+    nokogiri (1.19.2-x86_64-linux-gnu)
+      racc (~> 1.4)
     pagy (4.11.0)
     parallel (1.26.3)
     parser (3.3.5.0)
@@ -312,7 +313,7 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
-    redis-client (0.24.0)
+    redis-client (0.30.0)
       connection_pool
     regexp_parser (2.9.2)
     reline (0.6.3)
@@ -359,12 +360,12 @@ GEM
     ruby-progressbar (1.13.0)
     rubyzip (2.3.2)
     securerandom (0.4.1)
-    sidekiq (8.1.4)
+    sidekiq (8.1.6)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
       rack (>= 3.2.0)
-      redis-client (>= 0.26.0)
+      redis-client (>= 0.29.0)
     sidekiq-cron (2.4.0)
       cronex (>= 0.13.0)
       fugit (~> 1.8, >= 1.11.1)
@@ -397,7 +398,8 @@ GEM
     zeitwerk (2.7.5)
 
 PLATFORMS
-  arm64-darwin-24
+  arm64-darwin-23
+  x86_64-linux
 
 DEPENDENCIES
   cm-admin!
