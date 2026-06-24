@@ -196,7 +196,7 @@
           pointer-events: auto;
         }
       }
-      
+
       .check-box-space {
         min-width: 32px;
         max-width: 32px;
@@ -251,8 +251,7 @@
   }
 
   .pagination-bar {
-    @extend
-      .d-flex,
+    @extend .d-flex,
       .justify-content-between,
       .align-items-center,
       .w-100,

@@ -1,5 +1,5 @@
 - turbo_frame = local_assigns[:turbo_frame].presence || 'index_records'
-- link = pagy_link_proc(pagy, link_extra: "data-turbo-frame=\"#{turbo_frame}\" data-turbo-action=\"advance\"")
+- link = pagy_link_proc(pagy, link_extra: "data-turbo-frame='#{turbo_frame}' data-turbo-action='advance'")
 
 nav.pagination-actions role="navigation" aria-label="pager"
 
