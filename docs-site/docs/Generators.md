@@ -20,6 +20,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_cm_platform_setting` | Creates platform settings table for app configuration |
 | `rails generate cm_admin:add_cm_index_preference` | Adds user-customizable column preferences for lists |
 | `rails generate cm_admin:add_cron_job_notifications` | Creates notification system for cron job alerts |
+| `rails generate cm_admin:add_prompts_with_constants` | Adds Lexxy rich text templates with category support |
 | `rails generate cm_admin:add_token_type_to_api_token` | Migration to add token types to API tokens |
 | `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions |
 | `rails generate cm_admin:file_export_improvement` | Migration to upgrade file export functionality |
@@ -234,9 +235,32 @@ Enable **unified notification system** for cron jobs. Send email and webhook not
 
 ---
 
+### 11. Add Prompts with Constants Generator
+
+**Command:**
+```bash
+rails generate cm_admin:add_prompts_with_constants
+```
+
+**What it does:**
+- Creates migration for CmPrompt (rich text templates)
+- Creates migration for ConstantMap (polymorphic associations)
+- Adds Lexxy template platform setting
+- Enables AI-powered slash commands in rich text editors
+
+**Next steps:**
+- Add `CmPrompt` to `config.included_models` in `zcm_admin.rb`
+- Run `rails db:migrate`
+- Ensure Lexxy gem is installed (~> 0.8)
+
+**Why you need it:**
+Add **AI-powered rich text templates** to your admin panel. Users can create reusable prompt templates with category-based filtering and access them via slash commands (`/`) in any rich text field.
+
+---
+
 ## Migration Generators (Upgrades)
 
-### 11. Add Token Type to API Token Generator
+### 12. Add Token Type to API Token Generator
 
 **Command:**
 ```bash
@@ -251,7 +275,7 @@ rails generate cm_admin:add_token_type_to_api_token
 
 ---
 
-### 12. Add Unique Index to Permissions Generator
+### 13. Add Unique Index to Permissions Generator
 
 **Command:**
 ```bash
@@ -266,7 +290,7 @@ rails generate cm_admin:add_unique_index_to_permissions
 
 ---
 
-### 13. File Export Improvement Generator
+### 14. File Export Improvement Generator
 
 **Command:**
 ```bash
