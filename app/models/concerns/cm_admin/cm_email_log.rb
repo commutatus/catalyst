@@ -15,7 +15,8 @@ module CmAdmin
         set_icon 'fa-solid fa-envelope-circle-check'
 
         cm_index do
-          filter :search_across, :search, placeholder: 'Search by Message ID, Subject, Record ID, Failure Reason'
+          filter :search_across, :search, filter_with: :search_across,
+                                         placeholder: 'Search by Message ID, Subject, Record ID, Failure Reason'
           filter :status, :multi_select, placeholder: 'Status',
                                          collection: [%w[Success success], %w[Failed failed], %w[Processing processing]]
           filter :created_at, :date, placeholder: 'Created At'
@@ -28,7 +29,7 @@ module CmAdmin
           sort_column :created_at
           sort_direction :desc
 
-          column :message_id, header: 'Message ID'
+          column :message_id_display, header: 'Message ID'
           column :subject
           column :to, header: 'Recipient'
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
@@ -36,20 +37,20 @@ module CmAdmin
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: 'View Record', header: 'Record'
           column :from_email, header: 'Sender'
-          column :triggered_by_type, header: 'Triggered By'
+          column :triggered_by_type_display, header: 'Triggered By'
           column :failure_reason
         end
 
         cm_show page_title: :subject do
           tab :profile, '' do
             cm_show_section 'General Information' do
-              field :message_id
+              field :message_id_display, label: 'Message ID'
               field :subject
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
               field :record_url, field_type: :link, label: 'Record', link_text: 'View Record', display_if: ->(record) { record.record_url.present? }
-              field :triggered_by_type, label: 'Triggered By'
+              field :triggered_by_type_display, label: 'Triggered By'
               field :triggered_by_id, label: 'Triggered By User ID', display_if: ->(record) { record.triggered_by_id.present? }
             end
 

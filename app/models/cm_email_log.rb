@@ -23,6 +23,16 @@ class CmEmailLog < ApplicationRecord
     record_url.present? ? "#{module_name} ##{record_id}" : '-'
   end
 
+  def message_id_display
+    return '-' if message_id.blank? || message_id.starts_with?('/cm_admin/cm_email_logs/')
+
+    message_id
+  end
+
+  def triggered_by_type_display
+    triggered_by_type&.titleize
+  end
+
   def to
     return super unless super.is_a?(Array)
 

@@ -25,7 +25,7 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: cc_recipients.presence,
       bcc: bcc_recipients.presence,
       reply_to: reply_to,
-      from_email: from,
+      from_email: sender_email(from),
       from_name: from_name,
       subject: subject,
       template_name: template&.to_s,
@@ -98,5 +98,12 @@ class SendCmAdminEmailJob < ApplicationJob
     return recipients unless recipients&.first.is_a?(Hash)
 
     recipients.map { |recipient| recipient.merge('status' => status) }
+  end
+
+  def sender_email(from)
+    raw = from || Rails.configuration.x.project_settings.default_from_email
+    return raw if raw.blank?
+
+    raw.match(/<([^>]+)>/)&.[](1) || raw
   end
 end
