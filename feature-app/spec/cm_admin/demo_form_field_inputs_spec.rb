@@ -40,7 +40,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays string input field with correct value" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        name_field = find("input[name='demo_form[name]']")
+        name_field = first("input[name='demo_form[name]']")
         expect(name_field).to be_present
         expect(name_field.value).to eq("Test Form")
       end
@@ -385,6 +385,297 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
         expect(files_field).to be_present
         expect(files_field[:multiple]).to eq("true")
+      end
+    end
+  end
+
+  describe "Additional Input Types" do
+    context "Phone input type" do
+      it "displays phone input field" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        phone_field = find("input[name='demo_form[phone]']", visible: false)
+        expect(phone_field).to be_present
+      end
+
+      it "accepts and saves phone input" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: { clear: :backspace }
+        find('input[value="Submit"]', visible: false).click
+
+        sleep(1)
+
+        expect(demo_form.reload.phone).to eq("+118005551234")
+      end
+    end
+
+    context "Email input type" do
+      it "displays email input field with type=email" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        email_field = find("input[name='demo_form[email]']")
+        expect(email_field).to be_present
+        expect(email_field[:type]).to eq("email")
+      end
+
+      it "accepts and saves email input" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        fill_in "demo_form[email]", with: "updated@example.com", fill_options: { clear: :backspace }
+        find('input[value="Submit"]', visible: false).click
+
+        sleep(1)
+
+        expect(demo_form.reload.email).to eq("updated@example.com")
+      end
+    end
+
+    context "Color picker input type" do
+      it "displays color picker input field with type=color" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        color_field = find("input[name='demo_form[theme_color]']", visible: false)
+        expect(color_field).to be_present
+        expect(color_field[:type]).to eq("color")
+      end
+
+      it "accepts and saves color picker input" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        page.execute_script("document.querySelector('input[name=\"demo_form[theme_color]\"]').value = '#ff5733'")
+        find('input[value="Submit"]', visible: false).click
+
+        sleep(1)
+
+        expect(demo_form.reload.theme_color).to eq("#ff5733")
+      end
+    end
+  end
+
+  describe "form_field parameter: placeholder" do
+    it "renders configured placeholder on string field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(first("input[name='demo_form[name]']")[:placeholder]).to eq("Enter form name")
+    end
+
+    it "renders configured placeholder on integer field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(find("input[name='demo_form[age]']")[:placeholder]).to eq("Enter age")
+    end
+
+    it "renders configured placeholder on single select field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      currency_select = find("select[name='demo_form[currency_id]']")
+      expect(currency_select).to have_css("option", text: "Select currency")
+    end
+
+    it "renders configured placeholder on email field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(find("input[name='demo_form[email]']")[:placeholder]).to eq("user@example.com")
+    end
+
+    it "renders configured placeholder on phone field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(find("input[name='demo_form[phone]']", visible: false)[:placeholder]).to eq("+1 234 567 8900")
+    end
+  end
+
+  describe "form_field parameter: helper_text" do
+    it "renders helper text for string field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("The name should be unique")
+    end
+
+    it "renders helper text for integer field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("Must be a positive number")
+    end
+
+    it "renders helper text for email field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("Enter a valid email address")
+    end
+
+    it "renders helper text for color picker field" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("Pick a theme color")
+    end
+  end
+
+  describe "form_field parameter: is_required" do
+    it "marks name field as required via data-cm-required attribute" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(first("input[name='demo_form[name]']")[:'data-cm-required']).to eq("true")
+    end
+
+    it "marks age field as required via data-cm-required attribute" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(find("input[name='demo_form[age]']")[:'data-cm-required']).to eq("true")
+    end
+
+    it "does not mark price field as required" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(find("input[name='demo_form[price]']")[:'data-cm-required']).not_to eq("true")
+    end
+  end
+
+  describe "form_field parameter: display_if" do
+    context "when condition evaluates to true" do
+      it "renders the field" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        expect(demo_form.is_active).to be true
+        expect(page).to have_css("textarea[name='demo_form[description]']", visible: false)
+      end
+    end
+
+    context "when condition evaluates to false" do
+      it "hides the field" do
+        demo_form.update!(is_active: false)
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        expect(page).not_to have_css("textarea[name='demo_form[description]']", visible: true)
+      end
+    end
+  end
+
+  describe "form_field parameter: default_value" do
+    it "pre-populates a switch field with default_value: true on the new form" do
+      visit "/cm_admin/demo_forms/new"
+
+      is_active_field = find("input[name='demo_form[is_active]'][type='checkbox']", visible: false)
+      expect(is_active_field).to be_checked
+    end
+
+    it "pre-populates a single_select field with a string default_value on the new form" do
+      visit "/cm_admin/demo_forms/new"
+
+      status_select = first("select[name='demo_form[status]']")
+      expect(status_select.value).to eq("draft")
+    end
+  end
+
+  describe "form_field parameter: label" do
+    it "renders the default titleized field name as the label" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("Is Active")
+    end
+
+    it "renders a custom label when label option is set" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_content("Status (via collection)")
+    end
+  end
+
+  describe "form_field parameter: collection" do
+    it "renders select options from a static collection array" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      collection_selects = page.all("select[name='demo_form[status]']")
+      collection_select = collection_selects.last
+      option_values = collection_select.all("option").map(&:value)
+      expect(option_values).to include("draft", "published", "rejected", "archived")
+    end
+
+    it "renders radio button group options from a static collection array" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      all_preference_radios = page.all("input[name='demo_form[preference]'][type='radio']")
+      radio_values = all_preference_radios.map(&:value)
+      expect(radio_values).to include("option_a", "option_b")
+    end
+  end
+
+  describe "form_field parameter: disabled" do
+    context "when disabled condition evaluates to false" do
+      it "renders the field as enabled" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        expect(demo_form.is_featured).to be false
+        name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
+        expect(name_inputs.find { |i| i[:disabled] != 'true' }).to be_present
+      end
+    end
+
+    context "when disabled condition evaluates to true" do
+      it "renders the field as disabled" do
+        demo_form.update!(is_featured: true)
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
+        expect(name_inputs.find { |i| i[:disabled] == 'true' }).to be_present
+      end
+    end
+  end
+
+  describe "form_field parameter: html_attrs" do
+    it "renders custom data attributes on the input element" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      expect(page).to have_css("input[data-custom-attr='test-value']", visible: false)
+    end
+  end
+
+  describe "form_field parameter: col_size" do
+    it "wraps the field in a col-N div matching the configured col_size" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      input = find("input[data-custom-attr='test-value']", visible: false)
+      expect(input.ancestor(".col-6", visible: false)).to be_present
+    end
+  end
+
+  describe "form_field parameter: header_html_attrs" do
+    it "renders radio button group labels with the specified CSS classes" do
+      visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      preference_labels = page.all("label.btn.btn-outline-primary.btn-sm", visible: false)
+      expect(preference_labels).not_to be_empty
+    end
+  end
+
+  describe "form_field parameter: image_preview" do
+    context "when an image is already attached" do
+      let!(:demo_form_with_image) do
+        FactoryBot.create(:demo_form, :with_image,
+                          name: "Image Form",
+                          age: 25,
+                          user: other_user,
+                          currency: currency)
+      end
+
+      it "renders an img thumbnail inside the upload wrapper" do
+        visit "/cm_admin/demo_forms/#{demo_form_with_image.id}/edit"
+
+        within("[data-controller='single-file-upload']") do
+          expect(page).to have_css("img", visible: false)
+        end
+      end
+    end
+
+    context "when no image is attached" do
+      it "renders the upload label without a thumbnail" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        within("[data-controller='single-file-upload']") do
+          expect(page).not_to have_css("img", visible: true)
+          expect(page).to have_css("label.cm-file-upload-label", visible: false)
+        end
       end
     end
   end

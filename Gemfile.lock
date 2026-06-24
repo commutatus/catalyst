@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (7.0.14)
+    cm-admin (7.0.20)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -237,7 +237,7 @@ GEM
       json-schema (>= 4.1)
     mini_mime (1.1.5)
     minitest (5.27.0)
-    net-imap (0.5.14)
+    net-imap (0.5.15)
       date
       net-protocol
     net-pop (0.1.2)
