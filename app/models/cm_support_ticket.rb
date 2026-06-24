@@ -45,7 +45,7 @@ class CmSupportTicket < ApplicationRecord
     joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })
   }
 
-  scope :project_filter, lambda { |installation_ids|
+  scope :installation_filter, lambda { |installation_ids|
     return all if installation_ids.blank?
 
     where(cm_admin_installation_id: installation_ids)

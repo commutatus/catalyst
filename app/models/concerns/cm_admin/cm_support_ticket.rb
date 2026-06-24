@@ -47,9 +47,9 @@ module CmAdmin
           filter :assignee_filter, :multi_select, display_name: 'Assignees', helper_method: :employee_list_for_select,
                                                   filter_with: :assignee_filter, active_by_default: true,
                                                   display_if: ->(_) { ::CmAdmin.bridge_platform? }
-          filter :project_filter, :multi_select, display_name: 'Projects', helper_method: :installation_list_for_select,
-                                                 filter_with: :project_filter, active_by_default: true,
-                                                 display_if: ->(_) { ::CmAdmin.bridge_platform? }
+          filter :installation_filter, :multi_select, display_name: 'Projects', helper_method: :installation_list_for_select,
+                                                      filter_with: :installation_filter, active_by_default: true,
+                                                      display_if: ->(_) { ::CmAdmin.bridge_platform? }
           filter :updated_at, :date, placeholder: 'Updated at'
 
           sort_column :created_at
