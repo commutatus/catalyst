@@ -554,9 +554,24 @@ module CmAdmin
       [@ar_object, @associated_model, @associated_ar_object]
     end
 
-    def load_has_one_record(child_records, _action_name)
+    def load_has_one_record(child_records, action_name)
       record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
       return unless record
+      
+      # Apply policy scope to verify user can view this has_one record
+      policy_scope_class = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".safe_constantize
+      if policy_scope_class
+        scoped = policy_scope_class.new(Current.user, record.class).resolve
+        return unless scoped.exists?(id: record.id)
+      end
+
+      # Apply action scopes
+      scopes = (Array(@model.default_scopes) + Array(@current_action.scopes)).compact.uniq
+      if scopes.present? && record.class.respond_to?(scopes.first)
+        scoped_records = record.class.where(id: record.id)
+        scopes.each { |scope| scoped_records = scoped_records.send(scope) }
+        return unless scoped_records.exists?
+      end
 
       record
     end
