@@ -29,7 +29,7 @@ module CmAdmin
           sort_column :created_at
           sort_direction :desc
 
-          column :message_id_display, header: 'Message ID'
+          column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
@@ -44,7 +44,7 @@ module CmAdmin
         cm_show page_title: :subject do
           tab :profile, '' do
             cm_show_section 'General Information' do
-              field :message_id_display, label: 'Message ID'
+              field :message_id_display, label: 'Message ID', field_type: :link
               field :subject
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
@@ -56,14 +56,14 @@ module CmAdmin
 
             cm_show_section 'Recipients' do
               nested_form_field :recipients do
-                field :email
+                field :email, field_type: :link_to_email
                 field :recipient_type, field_type: :tag
                 field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               end
             end
 
             cm_show_section 'Sender Information', display_if: ->(record) { record.from_email.present? || record.from_name.present? || record.reply_to.present? } do
-              field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }
+              field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }, field_type: :link_to_email
               field :from_name, label: 'From Name', display_if: ->(record) { record.from_name.present? }
               field :reply_to, label: 'Reply To', display_if: ->(record) { record.reply_to.present? }
             end
