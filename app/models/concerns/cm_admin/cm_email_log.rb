@@ -20,11 +20,14 @@ module CmAdmin
           filter :status, :multi_select, placeholder: 'Status',
                                          collection: [%w[Success success], %w[Failed failed], %w[Processing processing]]
           filter :created_at, :date, placeholder: 'Created At'
-          filter :module_name, :search, placeholder: 'Module'
-          filter :triggered_by_type, :multi_select, placeholder: 'Triggered By',
+          filter :module_name, :multi_select, placeholder: 'Module', display_name: 'Module',
+                                              helper_method: :cm_email_log_module_options
+          filter :triggered_by_type, :multi_select, placeholder: 'Triggered By', display_name: 'Triggered By',
                                                      collection: [%w[User user], %w[System system], ['Scheduled Job', 'scheduled_job']]
-          filter :from_email, :search, placeholder: 'From Email'
-          filter :to, :search, placeholder: 'Recipient Email'
+          filter :from_email, :multi_select, placeholder: 'Sender', display_name: 'Sender',
+                                             helper_method: :cm_email_log_sender_options
+          filter :to, :multi_select, filter_with: :filter_by_to_email, placeholder: 'Recipient Email', display_name: 'Recipient Email',
+                                     helper_method: :cm_email_log_recipient_options
 
           sort_column :created_at
           sort_direction :desc

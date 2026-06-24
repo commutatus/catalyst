@@ -19,6 +19,16 @@ class CmEmailLog < ApplicationRecord
     )
   }
 
+  scope :filter_by_to_email, lambda { |emails|
+    return all if emails.blank?
+
+    emails = Array(emails)
+    where(
+      emails.map { '"to"::text ILIKE ?' }.join(' OR '),
+      *emails.map { |email| "%#{email}%" }
+    )
+  }
+
   def record_display
     record_url.present? ? "#{module_name} ##{record_id}" : '-'
   end
