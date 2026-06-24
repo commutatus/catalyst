@@ -14,12 +14,16 @@
             - versions = []
           - versions.each do |version|
             - if version.changeset.present?
+              - item = version.item
               li.history-item
                 .d-inline-flex.flex-wrap.mb-2
                   span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "System User"
                   span.me-1 = version.event == 'update' ? 'updated' : 'created'
                   span.me-1 the
-                  span.fw-bold.me-1 = "#{version.item.class.name.titleize} - #{display_name(version.item)}"
+                  - if item
+                    span.fw-bold.me-1 = "#{item.class.name.titleize} - #{display_name(item)}"
+                  - else
+                    span.fw-bold.me-1 = version.item_type.titleize
                   span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
@@ -37,5 +41,9 @@
                         tr
                           td
                             strong = key.titleize
-                          td = format_history_values(version.item, key, value[0])
-                          td = format_history_values(version.item, key, value[1])
+                          - if item
+                            td = format_history_values(item, key, value[0])
+                            td = format_history_values(item, key, value[1])
+                          - else
+                            td = value[0].presence || '-'
+                            td = value[1].presence || '-'

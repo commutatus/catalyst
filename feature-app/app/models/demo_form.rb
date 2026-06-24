@@ -1,4 +1,6 @@
 class DemoForm < ApplicationRecord
+  has_paper_trail
+
   include CmAdmin::DemoForm
 
   has_rich_text :content

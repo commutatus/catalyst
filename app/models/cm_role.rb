@@ -7,6 +7,8 @@ class CmRole < ApplicationRecord
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
 
+  has_paper_trail
+
   def update_permissions(permission_params)
     saved = {}
     cm_permissions.group_by(&:ar_model_name).each do |model_name, permissions|
@@ -20,7 +22,7 @@ class CmRole < ApplicationRecord
     deleted = {}
     permission_params.each do |model_name, action_arr|
       action_arr.each do |action_name, selected_option|
-        permission_selected = selected_option.has_key?('is_checked')
+        permission_selected = selected_option.key?('is_checked')
         scope_name = selected_option['scope_name']
 
         next if saved[model_name].nil? && !permission_selected

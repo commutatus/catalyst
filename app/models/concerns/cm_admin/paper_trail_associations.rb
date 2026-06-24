@@ -2,7 +2,10 @@ module CmAdmin
   module PaperTrailAssociations
     extend ActiveSupport::Concern
 
-    def all_versions_including_associations(associations = nil)
+    def all_versions_including_associations(associations = nil, visited: Set.new)
+      return [] if visited.include?(self)
+
+      visited.add(self)
       associations ||= self.class.paper_trail_associations
 
       all_versions = versions.to_a
@@ -17,11 +20,8 @@ module CmAdmin
         associated_records.compact.each do |record|
           next unless record.respond_to?(:versions)
 
-          # Add direct versions
           all_versions += record.versions.to_a
-
-          # Recursively get nested versions if the record has the method
-          all_versions += record.all_versions_including_associations if record.respond_to?(:all_versions_including_associations)
+          all_versions += record.all_versions_including_associations(visited: visited) if record.respond_to?(:all_versions_including_associations)
         end
       end
 
