@@ -15,8 +15,10 @@ module CmAdmin
         set_icon 'fa-solid fa-envelope-circle-check'
 
         cm_index do
+          eager_load_associations [:record]
+
           filter :search_across, :search, filter_with: :search_across,
-                                         placeholder: 'Search by Message ID, Subject, Record ID, Failure Reason'
+                                         placeholder: 'Search by ID, Message ID, Subject, Record ID, Failure Reason'
           filter :status, :multi_select, placeholder: 'Status',
                                          collection: [%w[Success success], %w[Failed failed], %w[Processing processing]]
           filter :created_at, :date, placeholder: 'Created At'
@@ -32,13 +34,14 @@ module CmAdmin
           sort_column :created_at
           sort_direction :desc
 
+          column :id
           column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :module_name, header: 'Module'
-          column :record_url, field_type: :link, link_text: 'View Record', header: 'Record'
+          column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
           column :from_email, header: 'Sender'
           column :triggered_by_type_display, header: 'Triggered By'
           column :failure_reason

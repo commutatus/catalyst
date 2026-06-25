@@ -10,9 +10,15 @@ module CmAdmin
 
     def cm_email_log_recipient_options
       ::CmEmailLog.pluck(:to).flat_map do |t|
-        recipients = t.is_a?(String) ? JSON.parse(t || '[]') : Array(t)
+        recipients = t.is_a?(String) ? JSON.parse(t.presence || '[]') : Array(t)
         recipients.map { |r| r.is_a?(Hash) ? r['email'] : r }
       end.compact.uniq.map { |email| [email, email] }
+    end
+
+    def cm_email_log_record_link_text(record, _field_name)
+      return record.record_id.to_s unless record.record&.respond_to?(:formatted_id)
+
+      record.record.formatted_id.to_s
     end
   end
 end

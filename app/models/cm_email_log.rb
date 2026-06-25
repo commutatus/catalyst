@@ -11,10 +11,11 @@ class CmEmailLog < ApplicationRecord
   serialize :bcc, coder: JSON
 
   belongs_to :triggered_by, class_name: 'User', optional: true, foreign_key: :triggered_by_id
+  belongs_to :record, polymorphic: true, optional: true
 
   scope :search_across, lambda { |query|
     where(
-      'message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q',
+      'id::text ILIKE :q OR message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q',
       q: "%#{query}%"
     )
   }
@@ -25,7 +26,7 @@ class CmEmailLog < ApplicationRecord
     emails = Array(emails)
     where(
       emails.map { '"to"::text ILIKE ?' }.join(' OR '),
-      *emails.map { |email| "%#{email}%" }
+      *emails.map { |email| "%#{sanitize_sql_like(email)}%" }
     )
   }
 
