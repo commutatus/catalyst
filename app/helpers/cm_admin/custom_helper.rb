@@ -1,4 +1,24 @@
 module CmAdmin
   module CustomHelper
+    def cm_email_log_module_options
+      CmAdmin.config.included_models.map { |model| [model.name.titleize, model.name] }
+    end
+
+    def cm_email_log_sender_options
+      ::CmEmailLog.distinct.pluck(:from_email).compact.map { |email| [email, email] }
+    end
+
+    def cm_email_log_recipient_options
+      ::CmEmailLog.pluck(:to).flat_map do |t|
+        recipients = t.is_a?(String) ? JSON.parse(t.presence || '[]') : Array(t)
+        recipients.map { |r| r.is_a?(Hash) ? r['email'] : r }
+      end.compact.uniq.map { |email| [email, email] }
+    end
+
+    def cm_email_log_record_link_text(record, _field_name)
+      return record.record_id.to_s unless record.record&.respond_to?(:formatted_id)
+
+      record.record.formatted_id.to_s
+    end
   end
 end

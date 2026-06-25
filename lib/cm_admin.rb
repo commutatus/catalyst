@@ -127,7 +127,7 @@ module CmAdmin
                               module_name: record.class.name,
                               record_type: record.class.name,
                               record_id: record.id,
-                              record_url: record.try(:cm_link)
+                              record_url: record_url_for(record)
                             }
                           else
                             {}
@@ -168,6 +168,20 @@ module CmAdmin
         **record_attributes,
         **triggered_by_attributes
       )
+    end
+
+    def record_url_for(record)
+      record.try(:cm_link) || default_record_url(record)
+    end
+
+    def default_record_url(record)
+      return unless record && record.id
+
+      be_url = Rails.application.credentials[:be_url]
+      return unless be_url
+
+      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix('/')
+      "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
     end
 
     def bridge_platform?

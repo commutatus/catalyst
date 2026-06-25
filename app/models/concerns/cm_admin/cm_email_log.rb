@@ -15,54 +15,61 @@ module CmAdmin
         set_icon 'fa-solid fa-envelope-circle-check'
 
         cm_index do
-          filter :search_across, :search, placeholder: 'Search by Message ID, Subject, Record ID, Failure Reason'
+          eager_load_associations [:record]
+
+          filter :search_across, :search, filter_with: :search_across,
+                                         placeholder: 'Search by ID, Message ID, Subject, Record ID, Failure Reason'
           filter :status, :multi_select, placeholder: 'Status',
                                          collection: [%w[Success success], %w[Failed failed], %w[Processing processing]]
           filter :created_at, :date, placeholder: 'Created At'
-          filter :module_name, :search, placeholder: 'Module'
-          filter :triggered_by_type, :multi_select, placeholder: 'Triggered By',
+          filter :module_name, :multi_select, placeholder: 'Module', display_name: 'Module',
+                                              helper_method: :cm_email_log_module_options
+          filter :triggered_by_type, :multi_select, placeholder: 'Triggered By', display_name: 'Triggered By',
                                                      collection: [%w[User user], %w[System system], ['Scheduled Job', 'scheduled_job']]
-          filter :from_email, :search, placeholder: 'From Email'
-          filter :to, :search, placeholder: 'Recipient Email'
+          filter :from_email, :multi_select, placeholder: 'Sender', display_name: 'Sender',
+                                             helper_method: :cm_email_log_sender_options
+          filter :to, :multi_select, filter_with: :filter_by_to_email, placeholder: 'Recipient Email', display_name: 'Recipient Email',
+                                     helper_method: :cm_email_log_recipient_options
 
           sort_column :created_at
           sort_direction :desc
 
-          column :message_id, header: 'Message ID'
+          column :id
+          column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :module_name, header: 'Module'
-          column :record_url, field_type: :link, link_text: 'View Record', header: 'Record'
+          column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
           column :from_email, header: 'Sender'
-          column :triggered_by_type, header: 'Triggered By'
+          column :triggered_by_type_display, header: 'Triggered By'
           column :failure_reason
         end
 
         cm_show page_title: :subject do
           tab :profile, '' do
             cm_show_section 'General Information' do
-              field :message_id
+              field :message_id_display, label: 'Message ID', field_type: :link
               field :subject
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
               field :record_url, field_type: :link, label: 'Record', link_text: 'View Record', display_if: ->(record) { record.record_url.present? }
-              field :triggered_by_type, label: 'Triggered By'
+              field :triggered_by_type_display, label: 'Triggered By'
               field :triggered_by_id, label: 'Triggered By User ID', display_if: ->(record) { record.triggered_by_id.present? }
             end
 
             cm_show_section 'Recipients' do
               nested_form_field :recipients do
-                field :email
+                field :email, field_type: :link_to_email
                 field :recipient_type, field_type: :tag
                 field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               end
             end
 
             cm_show_section 'Sender Information', display_if: ->(record) { record.from_email.present? || record.from_name.present? || record.reply_to.present? } do
-              field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }
+              field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }, field_type: :link_to_email
               field :from_name, label: 'From Name', display_if: ->(record) { record.from_name.present? }
               field :reply_to, label: 'Reply To', display_if: ->(record) { record.reply_to.present? }
             end
