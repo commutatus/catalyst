@@ -1,6 +1,8 @@
 - # Handle has_one relationship display
 - if @action&.has_one?
-  - if @associated_ar_object.nil?
+  - if @has_one_permission_denied
+    = render partial: 'cm_admin/main/has_one_permission_denied'
+  - elsif @associated_ar_object.nil?
     = render partial: 'cm_admin/main/has_one_empty_state'
   - else
     = render partial: 'cm_admin/main/has_one_profile', locals: { ar_object: @associated_ar_object }

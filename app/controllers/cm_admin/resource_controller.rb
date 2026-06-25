@@ -557,12 +557,15 @@ module CmAdmin
     def load_has_one_record(child_records, action_name)
       record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
       return unless record
-      
+
       # Apply policy scope to verify user can view this has_one record
       policy_scope_class = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".safe_constantize
       if policy_scope_class
         scoped = policy_scope_class.new(Current.user, record.class).resolve
-        return unless scoped.exists?(id: record.id)
+        unless scoped.exists?(id: record.id)
+          @has_one_permission_denied = true
+          return
+        end
       end
 
       # Apply action scopes
@@ -570,7 +573,10 @@ module CmAdmin
       if scopes.present? && record.class.respond_to?(scopes.first)
         scoped_records = record.class.where(id: record.id)
         scopes.each { |scope| scoped_records = scoped_records.send(scope) }
-        return unless scoped_records.exists?
+        unless scoped_records.exists?
+          @has_one_permission_denied = true
+          return
+        end
       end
 
       record
