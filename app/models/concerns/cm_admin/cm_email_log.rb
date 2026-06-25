@@ -42,7 +42,7 @@ module CmAdmin
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
-          column :from_email, header: 'Sender'
+          column :from_email, header: 'Sender', copyable: true
           column :triggered_by_type_display, header: 'Triggered By'
           column :failure_reason
         end
@@ -55,7 +55,7 @@ module CmAdmin
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
-              field :record_url, field_type: :link, label: 'Record', link_text: 'View Record', display_if: ->(record) { record.record_url.present? }
+              field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: ->(record) { record.record_url.present? }
               field :triggered_by_type_display, label: 'Triggered By'
               field :triggered_by_id, label: 'Triggered By User ID', display_if: ->(record) { record.triggered_by_id.present? }
             end
