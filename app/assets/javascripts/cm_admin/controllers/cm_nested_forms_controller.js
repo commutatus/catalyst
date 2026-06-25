@@ -12,6 +12,13 @@ export default class extends Controller {
 
   connect() {
     this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields";
+    document
+      .querySelectorAll(`.${this.wrapperClassValue}`)
+      .forEach((element) => {
+        element.dispatchEvent(
+          this.dispatch("initialized", { detail: { wrapper: element } })
+        );
+      });
   }
 
   add(event) {

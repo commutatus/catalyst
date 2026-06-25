@@ -106,6 +106,7 @@ module CmAdmin
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
       acts -= ([] << except).flatten if except.present?
+
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
         action = CmAdmin::Models::Action.new(name: act.to_s, verb: action_defaults[:verb], path: action_defaults[:path])
@@ -158,6 +159,7 @@ module CmAdmin
       unless @import_form_provided
         cm_section 'Import Data' do
           form_field :import_file, input_type: :single_file_upload, label: false, is_required: true
+          form_field :associated_model_id, input_type: :hidden if route_type == :member
           alert_box partial: 'cm_admin/main/default_import_notes'
         end
       end
