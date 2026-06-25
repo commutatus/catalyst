@@ -23,7 +23,7 @@ module CmAdmin
 
       def display_action?(action:, record: nil, model: nil)
         model_name = model&.name.presence || @associated_model&.name.presence || @model.name
-        return false if action.blank?
+        return false if action.blank? || action.action_type.to_s == 'tab_scoped'
 
         policy_action_name = :"#{action.name}?"
         policy_object = policy([:cm_admin, model_name.classify.constantize])
