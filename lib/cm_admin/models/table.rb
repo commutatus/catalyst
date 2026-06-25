@@ -46,6 +46,16 @@ module CmAdmin
         @per_page = per_page_value
       end
 
+      def effective_sort_column(ar_object, requested_column = nil)
+        visible_columns = @sort_columns.select { |c| c[:display_if].call(ar_object) }
+        if requested_column.present?
+          requested_hash = visible_columns.find { |c| c[:column] == requested_column }
+          return requested_column if requested_hash
+        end
+        default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
+        @default_sort_column if default_hash
+      end
+
       # Configure sortable columns for table
       # @param columns [Array] the array of hash for column and display name
       # @option columns [String] :column the database column name

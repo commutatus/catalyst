@@ -1,7 +1,7 @@
-- visible_sort_columns = model.sort_columns.select { |c| c[:display_if].call(@ar_object) }
-- sort_column = model.effective_sort_column(@ar_object, params[:sort_column])
-- sort_direction = params[:sort_direction] || model.default_sort_direction
-- sort_column_hash = model.sort_columns.find{ |c| c[:column] == sort_column }
+- visible_sort_columns = sort_entity.sort_columns.select { |c| c[:display_if].call(@ar_object) }
+- sort_column = sort_entity.effective_sort_column(@ar_object, params[:sort_column])
+- sort_direction = params[:sort_direction] || sort_entity.default_sort_direction
+- sort_column_hash = sort_entity.sort_columns.find{ |c| c[:column] == sort_column }
 .dropdown
   button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside" data-behaviour="sort-button-toggle"
     - if sort_column.present?

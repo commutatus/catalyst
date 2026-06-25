@@ -5,6 +5,8 @@
   - if table.description.present?
     p.table-description = table.description
   .table-top__column-action
+    - if cm_model&.sort_columns&.present?
+      = render 'cm_admin/main/sort', sort_entity: table, ar_object: records
     - if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
       button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="modal"
         i.fa-solid.fa-file-export.me-1
