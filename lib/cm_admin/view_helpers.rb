@@ -113,7 +113,7 @@ module CmAdmin
           end
         else
           klass.available_fields[action_name].select(&:exportable).each do |column|
-            next if %i[id formatted_id].include?(column.field_name.to_sym)
+            next if %w[id formatted_id].include?(column.field_name.to_s)
 
             concat create_checkbox(column)
           end
@@ -169,7 +169,7 @@ module CmAdmin
     end
 
     def title_name_with_env
-      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
+      "#{env_prefix}#{strip_tags(action_title.to_s).presence || CmAdmin.config.project_name}"
     end
 
     def cm_auth_layout_class
