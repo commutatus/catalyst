@@ -48,7 +48,7 @@ class SendCmAdminEmailJob < ApplicationJob
       body: body, from: from, from_name: from_name, template: template,
       partial_file_path: partial_file_path, partial_locals: partial_locals,
       button_text: button_text, button_link: button_link, file_attachments: attachments,
-      button_background_color: button_background_color,
+      button_background_color: button_background_color, message_id: message_id,
       in_reply_to: in_reply_to, references: references, delivery_method_options: delivery_method_options,
       email_template_settings: email_template_settings, logo_url: logo_url,
       full_width: full_width
