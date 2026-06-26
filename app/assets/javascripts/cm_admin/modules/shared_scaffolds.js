@@ -3,8 +3,8 @@ import intlTelInput from "intl-tel-input";
 
 $.ajaxSetup({
   headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-  }
+    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+  },
 });
 
 $(document).on(
@@ -20,7 +20,7 @@ $(document).on(
     )
       return false;
     return true;
-  }
+  },
 );
 
 $(document).on(
@@ -30,12 +30,12 @@ $(document).on(
     $(this).val(
       $(this)
         .val()
-        .replace(/[^\d].-+/, "")
+        .replace(/[^\d].-+/, ""),
     );
     if ((event.which < 48 || event.which > 57) && event.which != 45) {
       event.preventDefault();
     }
-  }
+  },
 );
 
 const INDEX_TABLE_ROW_HOVER_CLASS = "row-hover";
@@ -96,7 +96,7 @@ $(document).on(
     const $row = $(this).closest(".body-row");
     $row.find(".row-action-tool").show();
     $(this).closest(".row-action-cell").addClass("dropdown-open");
-  }
+  },
 );
 
 // Handle after dropdown is fully shown
@@ -106,7 +106,7 @@ $(document).on(
   function () {
     // Prevent scrolling when dropdown is open - this fires after show class is added
     manageTableScroll();
-  }
+  },
 );
 
 // Hide actions when dropdown is closed (unless hovering)
@@ -117,7 +117,7 @@ $(document).on(
     const $cell = $(this).closest(".row-action-cell");
     // Remove dropdown-open class immediately
     $cell.removeClass("dropdown-open");
-  }
+  },
 );
 
 // Handle after dropdown is fully hidden
@@ -137,7 +137,7 @@ $(document).on(
         $row.find(".row-action-tool").hide();
       }
     }, 100);
-  }
+  },
 );
 
 // Handle click outside to close dropdown and hide actions
@@ -157,7 +157,7 @@ $(document).on("click", function (e) {
 
       // Close the dropdown
       const dropdownInstance = bootstrap.Dropdown.getInstance(
-        $dropdown.siblings(".dropdown-toggle")[0]
+        $dropdown.siblings(".dropdown-toggle")[0],
       );
       if (dropdownInstance) {
         dropdownInstance.hide();
@@ -187,7 +187,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     success: function (response) {
       drawerContainer.html(response);
       const drawerForm = new bootstrap.Offcanvas(
-        drawerContainer.children().first()
+        drawerContainer.children().first(),
       );
       drawerForm.show();
       initializeComponents();
@@ -196,7 +196,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     },
     error: function (error) {
       console.log("Error:", error);
-    }
+    },
   });
 });
 
@@ -212,7 +212,7 @@ $(document).on("turbo:load", function () {
 
 $(document).on("hide.bs.modal", ".modal", function () {
   const errorContainer = $(this).find(
-    '[data-behaviour="modal-error-container"]'
+    '[data-behaviour="modal-error-container"]',
   );
   if (errorContainer.length) {
     errorContainer.addClass("hidden").html("");
@@ -233,7 +233,7 @@ $(document).on("shown.bs.modal", ".modal", function (e) {
     $(this).select2({
       theme: "bootstrap-5",
       dropdownParent: modalElement,
-      closeOnSelect: !$(this).prop("multiple")
+      closeOnSelect: !$(this).prop("multiple"),
     });
   });
 });
@@ -252,8 +252,8 @@ function handleDrawerFormSubmission(drawerForm) {
     url = `${url}.json`;
     $.ajaxSetup({
       headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-      }
+        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+      },
     });
     const isMultipart = $(this).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
@@ -268,7 +268,7 @@ function handleDrawerFormSubmission(drawerForm) {
         const fromFieldId = drawerEl.attr("data-from-field-id");
         const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
-          response?.message || "Form was successfully submitted"
+          response?.message || "Form was successfully submitted",
         );
         if (fromFieldId) {
           let fromFields = $(`#${fromFieldId}`);
@@ -283,7 +283,7 @@ function handleDrawerFormSubmission(drawerForm) {
               const labelField = ts.settings.labelField;
               ts.addOption({
                 [valueField]: response?.data?.id,
-                [labelField]: response?.data?.name
+                [labelField]: response?.data?.name,
               });
               ts.refreshOptions(false);
             }
@@ -293,7 +293,7 @@ function handleDrawerFormSubmission(drawerForm) {
       error: function (error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      }
+      },
     };
     if (isMultipart) {
       ajaxOptions["data"] = new FormData($(this)[0]);
@@ -329,7 +329,7 @@ window.toastMessage = function (message, type = "success") {
   if (bsToast) {
     const toast = new bootstrap.Toast(bsToast, {
       autohide: true,
-      delay: 3000
+      delay: 3000,
     });
     toast.show();
   }
@@ -347,9 +347,9 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
     },
     error: function (jqxhr, textStatus, errorThrown) {
       console.log(
-        "Something went wrong. Please try again later." + errorThrown
+        "Something went wrong. Please try again later." + errorThrown,
       );
-    }
+    },
   });
 });
 
@@ -378,7 +378,7 @@ function update_options_in_select(field_obj) {
   select_tag.empty();
   $.each(field_obj["field_value"], function (key, value) {
     select_tag.append(
-      $("<option></option>").attr("value", value[1]).text(value[0])
+      $("<option></option>").attr("value", value[1]).text(value[0]),
     );
   });
 }
@@ -387,7 +387,6 @@ function toggle_field_visibility(field_obj) {
   var element = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
   element.closest(".form-field").toggleClass("hidden");
 }
-
 
 $(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
@@ -415,28 +414,35 @@ var replaceAccordionTitle = function (element) {
 };
 
 $(document).on("turbo:load", function () {
-  $(document).on("cm-nested-forms:added", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-    intlTelInputInitialization();
-  });
+  $(document).on(
+    "cm-nested-forms:added cm-nested-forms:initialized",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+      intlTelInputInitialization();
+    },
+  );
 
-  $(document).on("cm-nested-forms:removed", ".nested-field-wrapper, .nested-form-table-wrapper", function (e) {
-    e.stopPropagation();
-    replaceAccordionTitle($(this));
-    updateSerialNumbers($(this));
-  });
+  $(document).on(
+    "cm-nested-forms:removed",
+    ".nested-field-wrapper, .nested-form-table-wrapper",
+    function (e) {
+      e.stopPropagation();
+      replaceAccordionTitle($(this));
+      updateSerialNumbers($(this));
+    },
+  );
 
   updateSerialNumbers($(".nested-field-wrapper"));
   intlTelInputInitialization();
 });
 
-
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
   const serialNoInputs = visible_elements.find(
-    'input[data-cm-id="cm_serial_no"]'
+    'input[data-cm-id="cm_serial_no"]',
   );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
@@ -453,8 +459,8 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
   const current_password = form.find("input[name='current_password']").val();
   $.ajaxSetup({
     headers: {
-      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-    }
+      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+    },
   });
   if (!password || !password_confirmation) {
     $("[data-behaviour='change-password-error']")
@@ -468,7 +474,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
     data: {
       current_password,
       password,
-      password_confirmation
+      password_confirmation,
     },
     success: function (response) {
       const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
@@ -482,7 +488,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
       $("[data-behaviour='change-password-error']")
         .removeClass("hidden")
         .html(error?.responseJSON?.message);
-    }
+    },
   });
 });
 
@@ -491,6 +497,8 @@ const intlTelInputInitialization = () => {
   if (!telInputs.length) return;
 
   telInputs.forEach((input) => {
+    if (input.itiInstance) return;
+
     const nationalMode = $(input).data("national-mode") || true;
     const formatAsYouType = $(input).data("format-as-you-type") || true;
     const formatOnDisplay = $(input).data("format-on-display") || true;
@@ -517,7 +525,7 @@ const intlTelInputInitialization = () => {
       initialCountry: initialCountry,
       separateDialCode: [true, "true"].includes(separateDialCode),
       onlyCountries: onlyCountries,
-      excludeCountries: excludeCountries
+      excludeCountries: excludeCountries,
     });
 
     input.itiInstance = iti;
@@ -543,12 +551,20 @@ const intlTelInputInitialization = () => {
       input.addEventListener("blur", togglePhoneLabel);
       input.addEventListener("input", togglePhoneLabel);
     }
-    
+
     const updateMaxLength = () => {
       input.setAttribute("maxlength", 15);
     };
 
     input.addEventListener("countrychange", updateMaxLength);
+
+    input.addEventListener("paste", (e) => {
+      const pasted = (e.clipboardData || window.clipboardData).getData("text");
+      if (pasted?.startsWith?.("+")) {
+        e.preventDefault();
+        iti.setNumber(pasted);
+      }
+    });
 
     updateMaxLength();
   });

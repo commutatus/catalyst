@@ -13,7 +13,7 @@ module CmAdmin
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
-      VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard].freeze
+      VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard tab_scoped].freeze
       VALID_ROUTE_TYPES = %i[collection member].freeze
 
       def initialize(attributes = {}, &block)
@@ -106,7 +106,23 @@ module CmAdmin
       end
 
       def tab_action?
-        action_type.to_s == 'tab'
+        %w[tab tab_scoped].include?(action_type.to_s)
+      end
+
+      def display_on_permission_page?
+        return true if action_type.to_s != 'tab_scoped'
+
+        associated_model = CmAdmin::Model.find_by(name: associated_model_name)
+        return false if associated_model.blank?
+
+        action_to_check = if name.to_s.start_with?('new_')
+                            'new'
+                          elsif name.to_s.start_with?('export_')
+                            'export'
+                          else
+                            nil
+                          end
+        associated_model.available_actions.any? { |action| action.name == action_to_check }
       end
 
       class << self

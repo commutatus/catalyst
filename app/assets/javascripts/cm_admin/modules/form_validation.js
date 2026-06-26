@@ -95,8 +95,17 @@ export function validateForm(form) {
     if ($(this).hasClass("flatpickr-input")) {
       $(this).next("input").removeClass("is-invalid");
     }
+    const isFileInput = $(this).attr("type") === "file";
+    const fileUploadLabel = isFileInput
+      ? $(this)
+          .closest('[data-field-type$="file_upload"]')
+          .find(".cm-file-upload-label")
+      : $();
+    if (isFileInput) {
+      fileUploadLabel.removeClass("is-invalid");
+    }
     let isValueNull = $(this).val().trim().length === 0;
-    if (isValueNull && $(this).attr("type") === "file") {
+    if (isValueNull && isFileInput) {
       isValueNull =
         $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
           ".hidden",
@@ -107,7 +116,12 @@ export function validateForm(form) {
         $(this).next("input").addClass("is-invalid");
       }
       $(this).addClass("is-invalid");
-      $(this)[0].scrollIntoView(true);
+      if (isFileInput && fileUploadLabel.length) {
+        fileUploadLabel.addClass("is-invalid");
+        fileUploadLabel[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        $(this)[0].scrollIntoView(true);
+      }
       submit.push(true);
     }
   });

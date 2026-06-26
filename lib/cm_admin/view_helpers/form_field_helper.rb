@@ -210,8 +210,7 @@ module CmAdmin
       def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
-
-        form_obj.rich_text_area cm_field.field_name, options
+        form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
@@ -553,6 +552,28 @@ module CmAdmin
         else
           display_if_proc.call(record)
         end
+      end
+
+      def build_lexxy_prompt
+        policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyRichTextTemplateScope"
+        templates = policy_scope_name.constantize.new(Current.user, ::CmPrompt).resolve
+        template_items = templates.map { |t| build_lexxy_item(t) }.join
+        <<~HTML.html_safe
+          <lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>
+        HTML
+      rescue StandardError
+        ''.html_safe
+      end
+
+      def build_lexxy_item(template)
+        label = ERB::Util.html_escape(template.slug)
+        value = template.prompt
+        <<~HTML
+          <lexxy-prompt-item search="#{label}" data-template-id="#{template.id}" data-template-slug="#{template.slug}">
+            <template type="menu">#{label}</template>
+            <template type="editor">#{value}</template>
+          </lexxy-prompt-item>
+        HTML
       end
     end
   end
