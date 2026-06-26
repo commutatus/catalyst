@@ -47,19 +47,19 @@ class CmEmailLog < ApplicationRecord
   def to
     return super unless super.is_a?(Array)
 
-    super.map { |r| r.is_a?(Hash) ? r['email'] : r }.join(', ')
+    super.map { |recipient| recipient.is_a?(Hash) ? recipient['email'] : recipient }.join(', ')
   end
 
   def all_recipients
     recipients = []
-    Array(read_attribute(:to)).each { |r| recipients << recipient_entry(r, 'to') }
-    Array(read_attribute(:cc)).each { |r| recipients << recipient_entry(r, 'cc') }
-    Array(read_attribute(:bcc)).each { |r| recipients << recipient_entry(r, 'bcc') }
+    Array(read_attribute(:to)).each { |recipient| recipients << recipient_entry(recipient, 'to') }
+    Array(read_attribute(:cc)).each { |recipient| recipients << recipient_entry(recipient, 'cc') }
+    Array(read_attribute(:bcc)).each { |recipient| recipients << recipient_entry(recipient, 'bcc') }
     recipients
   end
 
   def recipients
-    all_recipients.map { |r| Recipient.new(**r) }
+    all_recipients.map { |recipient| Recipient.new(**recipient) }
   end
 
   private
