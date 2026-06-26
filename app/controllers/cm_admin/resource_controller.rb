@@ -447,11 +447,7 @@ module CmAdmin
       nested_fields.each do |nested_field|
         table_name = nested_field.field_name
         reflection = @reflections.select { |x| x if x.name == table_name }.first
-        if reflection.macro == :has_many
-          @ar_object.send(table_name).build if action_name == 'new' || action_name == 'edit'
-        elsif action_name == 'new'
-          @ar_object.send(('build_' + table_name.to_s).to_sym)
-        end
+        @ar_object.send("build_#{table_name}") if action_name == 'new' && reflection.macro != :has_many
       end
     end
 
@@ -461,9 +457,9 @@ module CmAdmin
           redirect_url = if @current_action.redirect_to.present?
                            @current_action.redirect_to.call(@ar_object)
                          elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
-                          request.referrer
+                           request.referrer
                          elsif params['referrer']
-                          params['referrer']
+                           params['referrer']
                          else
                            cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
                          end
