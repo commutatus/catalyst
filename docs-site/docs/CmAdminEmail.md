@@ -48,6 +48,14 @@ To use CM Admin email, use the `CmAdmin.send_email` method.
 - **`attachments`** (optional)
   - If the email requires attachments, use this attribute.
 
+- **`record`** (optional)
+  - Associate the email log with a specific record. Takes an ActiveRecord object.
+  - Automatically sets `module_name`, `record_type`, `record_id`, and `record_url` on the email log.
+
+- **`notify_on_failure`** (optional, default: `true`)
+  - Whether to send an admin failure notification email if delivery fails. Takes a boolean value.
+  - Set to `false` for system-internal emails (e.g. failure notifications themselves) to prevent recursive loops.
+
 ### Examples
 
 Here are some examples of how to use the `CmAdmin.send_email` method to send emails:
