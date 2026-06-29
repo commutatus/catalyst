@@ -77,17 +77,16 @@ module CmAdmin
       end
 
       def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, options_url)
-        class_name = options_url.present? ? "tom-select-fetch" : "tom-select"
-        classes = "field-control #{additional_class} #{class_name}"
+        classes = "field-control #{additional_class}"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
-          select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "select",
-          tom_select_placeholder: cm_field.placeholder
+          controller: "cm-select",
+          cm_select_options_url_value: options_url,
+          cm_select_placeholder_value: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -117,13 +116,15 @@ module CmAdmin
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
-        classes = "field-control #{additional_class} tom-select"
+        classes = "field-control #{additional_class}"
 
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          select_options_url_value: options_url,
-          controller: "select"
+          controller: "cm-select",
+          cm_select_options_url_value: options_url,
+          cm_select_placeholder_value: cm_field.placeholder,
+          cm_select_multiple_value: true
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
@@ -210,8 +211,7 @@ module CmAdmin
       def cm_rich_text_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         classes = "field-control #{additional_class}"
         options = build_field_attributes(form_obj, cm_field, classes, {}, {}, value:)
-
-        form_obj.rich_text_area cm_field.field_name, options
+        form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
       def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
@@ -553,6 +553,28 @@ module CmAdmin
         else
           display_if_proc.call(record)
         end
+      end
+
+      def build_lexxy_prompt
+        policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyRichTextTemplateScope"
+        templates = policy_scope_name.constantize.new(Current.user, ::CmPrompt).resolve
+        template_items = templates.map { |t| build_lexxy_item(t) }.join
+        <<~HTML.html_safe
+          <lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>
+        HTML
+      rescue StandardError
+        ''.html_safe
+      end
+
+      def build_lexxy_item(template)
+        label = ERB::Util.html_escape(template.slug)
+        value = template.prompt
+        <<~HTML
+          <lexxy-prompt-item search="#{label}" data-template-id="#{template.id}" data-template-slug="#{template.slug}">
+            <template type="menu">#{label}</template>
+            <template type="editor">#{value}</template>
+          </lexxy-prompt-item>
+        HTML
       end
     end
   end

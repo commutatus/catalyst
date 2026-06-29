@@ -36,7 +36,7 @@
                 - body_columns.each_with_index do |column, index|
                   - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
                     h6.card-title
-                      - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+                      - link_field_text = safe_first_column_field_text(ar_object, column) || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
                       = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
                   - else
                     .card-subtitle

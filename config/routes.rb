@@ -8,14 +8,14 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
+  controller 'global_search' do
+    get '/global_search', action: 'search', as: 'global_search'
+  end
+
   scope :cm_api, as: :cm_api do
     post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
     post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
     post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
-  end
-
-  controller 'global_search' do
-    get '/global_search', action: 'search', as: 'global_search'
   end
 
   mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled
@@ -38,6 +38,8 @@ CmAdmin::Engine.routes.draw do
       end
 
       model.available_actions.sort_by(&:name).each do |act|
+        next if act.action_type.to_s == 'tab_scoped'
+
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
         elsif act.name == 'import'

@@ -1,10 +1,13 @@
 {
-  "commit": "a916145a2f08b68273df70c15728a6fdfc62e196",
+  "commit": "2227e9d28bc7f8706ad214c2508b604413f32849",
   "platform": "rails",
   "managed_rules": [
     "active-record.md",
     "cm-admin.md",
+    "comments.md",
     "commit-message.md",
+    "css-variables.md",
+    "jobs.md",
     "prettier.md",
     "rubocop.md"
   ]

@@ -11,7 +11,6 @@ module CmAdmin
         sortable_columns [{ column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }]
 
         cm_index do
-          page_title 'File Exports'
           page_description 'Manage all File Exports here'
 
           filter %i[id associated_model_name action_name], :search, placeholder: 'ID, Table Name'
