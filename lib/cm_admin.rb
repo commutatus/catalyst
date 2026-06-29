@@ -120,7 +120,8 @@ module CmAdmin
       email_template_settings: {},
       logo_url: nil,
       full_width: false,
-      record: nil
+      record: nil,
+      notify_on_failure: true
     )
       record_attributes = if record
                             {
@@ -165,6 +166,7 @@ module CmAdmin
         email_template_settings: email_template_settings,
         logo_url: logo_url,
         full_width: full_width,
+        notify_on_failure: notify_on_failure,
         **record_attributes,
         **triggered_by_attributes
       )

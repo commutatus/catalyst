@@ -15,7 +15,9 @@ class SendCmAdminEmailJob < ApplicationJob
               button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
               in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
               logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
-              record_url: nil, triggered_by_type: 'system', triggered_by_id: nil)
+              record_url: nil, triggered_by_type: 'system', triggered_by_id: nil,
+              notify_on_failure: true)
+    @notify_on_failure = notify_on_failure
     to_recipients = Array(to).map { |email| { 'email' => email, 'status' => 'processing' } }
     cc_recipients = Array(cc).map { |email| { 'email' => email, 'status' => 'processing' } }
     bcc_recipients = Array(bcc).map { |email| { 'email' => email, 'status' => 'processing' } }
@@ -84,7 +86,7 @@ class SendCmAdminEmailJob < ApplicationJob
   def handle_email_failure(email_job, message, error_code, error, to_recipients, cc_recipients, bcc_recipients)
     email_job&.update!(
       status: :failed,
-      failure_reason: message,
+      failure_reason: message&.lines&.first&.strip,
       error_code: error_code,
       raw_error_response: error.backtrace&.first(10)&.join("\n"),
       failed_at: Time.current,
@@ -92,6 +94,13 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, 'failed'),
       bcc: recipients_with_status(bcc_recipients, 'failed')
     )
+    send_failure_notification(email_job) if @notify_on_failure && email_job.present?
+  end
+
+  def send_failure_notification(email_job)
+    EmailJobNotificationService.new.send_email_job_failure(email_log: email_job)
+  rescue StandardError => e
+    Rails.logger.error "Failed to dispatch email job failure notification: #{e.message}"
   end
 
   def recipients_with_status(recipients, status)

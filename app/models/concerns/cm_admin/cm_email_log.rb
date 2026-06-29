@@ -50,7 +50,8 @@ module CmAdmin
         cm_show page_title: :subject do
           tab :profile, '' do
             cm_show_section 'General Information' do
-              field :message_id_display, label: 'Message ID', field_type: :link
+              field :id
+              field :message_id_display, label: 'Message ID', copyable: true
               field :subject
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
