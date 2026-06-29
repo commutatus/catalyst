@@ -19,6 +19,12 @@ module CmAdmin
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
 
+    initializer 'cm_admin.beta_version_check' do
+      if Rails.env.production? && CmAdmin::VERSION.include?('beta')
+        raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
+      end
+    end
+
     initializer 'cm_admin.api_docs_routes' do |app|
       app.routes.prepend do
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
@@ -129,7 +135,8 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
 
       unless ActiveRecord::Base.db_task_running?
-        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
+        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+           defined?(::CmPlatformSetting)
           ::CmPlatformSetting.sync_project_settings_to_config
         end
       end
