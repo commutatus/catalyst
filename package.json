@@ -3,9 +3,15 @@
   "private": true,
   "scripts": {
     "build:css": "sass ${BUILD_COMMAND}",
-    "watch:css": "sass ${BUILD_COMMAND} --watch"
+    "watch:css": "sass ${BUILD_COMMAND} --watch",
+    "build:tailwind": "tailwindcss -i ${TW_INPUT} -o ${TW_OUTPUT} --minify",
+    "watch:tailwind": "tailwindcss -i ${TW_INPUT} -o ${TW_OUTPUT} --watch"
   },
   "dependencies": {
-    "sass": "^1.77.0"
+    "@tailwindcss/cli": "^4.3.1",
+    "flowbite": "^4.0.2",
+    "sass": "^1.77.0",
+    "tailwindcss": "^4.3.1",
+    "tailwindcss-scoped-preflight": "^4.0.6"
   }
 }

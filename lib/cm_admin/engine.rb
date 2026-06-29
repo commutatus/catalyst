@@ -56,6 +56,7 @@ module CmAdmin
       app.config.assets.precompile += %w[
         cm_admin/cm_admin.css
         cm_admin/cm_session.css
+        cm_admin/tailwind.css
         cm_admin/custom.js
         cm_admin/custom.css
       ]
@@ -114,6 +115,7 @@ module CmAdmin
 
     rake_tasks do
       load CmAdmin::Engine.root.join('lib/tasks/cm_admin_css.rake')
+      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_tailwindcss.rake')
     end
 
     initializer 'cm_admin.action_text' do
