@@ -20,7 +20,7 @@ module CmAdmin
     paths.add 'app/blueprints', eager_load: true
 
     initializer 'cm_admin.beta_version_check' do
-      if (Rails.env.staging? || Rails.env.production?) && CmAdmin::VERSION.include?('beta')
+      if Rails.env.production? && CmAdmin::VERSION.include?('beta')
         raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
       end
     end
