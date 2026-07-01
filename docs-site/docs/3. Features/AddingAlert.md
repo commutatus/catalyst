@@ -28,12 +28,19 @@ alert_box header:"Title", body:"Body1", type: :info, display_if:->(arg){arg.pres
 alert_box partial:"/users/sessions/alert", display_if:->(arg){arg.present?}, html_attrs:{}
 ```
 
+**3. Using a Partial with Locals:**
+
+```ruby
+alert_box partial: "cm_admin/main/default_import_notes", partial_locals: { sample_file_path: '/sample.csv' }
+```
+
 ### Parameters
 
 - **`header:`** (optional) - The title text for the alert.
 - **`body:`** (optional) - A string to display as the body of the alert.
 - **`type:`** (optional) - The type of alert. Accepts one of the following symbols: `:info`, `:success`, `:danger`, `:warning`.
 - **`partial:`** (optional) - The path to a custom partial or HTML for the alert.
+- **`partial_locals:`** (optional) - A hash of local variables to pass to the partial. Default: `{}`.
 - **`display_if:`** (optional) - A lambda function that determines whether the alert should be shown. Should return a boolean.
 - **`html_attrs:`** (optional) - Additional HTML attributes to apply to the alert. Note: This has no effect on partials.
 
