@@ -1,3 +1,5 @@
+- template_path = @model&.importer&.sample_file_path || local_assigns[:sample_file_path]
+
 .alert.alert-info
   .alert-banner-body
     .alert-banner-icon
@@ -10,7 +12,7 @@
         ol
           li
             | Download this 
-            a href="#{@model.importer.sample_file_path}" template file
+            a href="#{template_path}" template file
           li Add your data on the file without changing the format
           li Save the file as a csv
           li Upload the file in the field above

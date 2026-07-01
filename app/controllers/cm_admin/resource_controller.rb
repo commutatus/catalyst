@@ -173,6 +173,11 @@ module CmAdmin
       allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
       file_import = ::FileImport.new(allowed_params[:file_import])
       file_import.added_by = Current.user
+      if @model.importer.present?
+        file_import.action_name = @model.current_action&.formatted_name
+        file_import.importer_class_name = @model.importer.class_name
+        file_import.import_type = @model.importer.importer_type.to_s
+      end
       respond_to do |format|
         if file_import.save! && has_valid_policy(file_import, 'show')
           format.html do
@@ -602,11 +607,15 @@ module CmAdmin
     def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
+      cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
       context_object = @ar_object || cm_model.ar_model.new
       sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
       sort_direction = params[:sort_direction] || cm_model.default_sort_direction
       sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
-      records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
+      if records.nil?
+        records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user,
+                                                                                                       @model.name.constantize).resolve
+      end
       records = CmAdmin::Models::Filter.sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
       filter_definition_list ||= if @associated_model.present?
                                    associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
