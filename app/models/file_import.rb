@@ -4,6 +4,7 @@ class FileImport < ApplicationRecord
   belongs_to :added_by, polymorphic: true
 
   enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3, partial_success: 4 }
+  enum :import_type, ::CmAdmin::Models::Importer::VALID_IMPORTER_TYPES
 
   has_one_attached :import_file
 
@@ -52,13 +53,10 @@ class FileImport < ApplicationRecord
   end
 
   def import_email_partial_path
-    case status.to_s
-    when 'success'
-      'cm_admin/mailers/file_import/success'
-    when 'partial_success'
-      'cm_admin/mailers/file_import/partial_success'
-    when 'failed'
-      'cm_admin/mailers/file_import/failed'
-    end
+    {
+      'success' => 'cm_admin/mailers/file_import/success',
+      'partial_success' => 'cm_admin/mailers/file_import/partial_success',
+      'failed' => 'cm_admin/mailers/file_import/failed'
+    }[status.to_s]
   end
 end
