@@ -24,6 +24,9 @@ module CmAdmin::FileImport
         column :created_at, header: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
         column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
         column :display_name, header: 'Model name'
+        column :action_name, header: 'Action'
+        column :import_type, field_type: :enum
+        column :importer_class_name, header: 'Importer'
         column :added_by_name, header: 'Uploaded By'
       end
 
@@ -37,6 +40,9 @@ module CmAdmin::FileImport
             field :display_name, label: 'Model name'
             field :associated_model_name, label: 'Table Name'
             field :associated_model_id, label: 'Table Record ID'
+            field :action_name, label: 'Action'
+            field :importer_class_name, label: 'Importer Class'
+            field :import_type, field_type: :enum
             field :added_by_name, label: 'Uploaded By'
             field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
           end
