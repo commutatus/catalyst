@@ -110,7 +110,7 @@ module CmAdmin
             concat create_custom_checkbox(field_name, label)
           end
         else
-          klass.available_fields[action_name].select(&:exportable).each do |column|
+          klass.available_fields[action_name]&.select(&:exportable)&.each do |column|
             next if %w[id formatted_id].include?(column.field_name.to_s)
 
             concat create_checkbox(column)

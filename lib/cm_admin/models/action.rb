@@ -9,7 +9,7 @@ module CmAdmin
                     :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
                     :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
                     :parent_path, :associated_model_name, :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text,
-                    :group_name
+                    :group_name, :relationship_type
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -56,9 +56,21 @@ module CmAdmin
         self.kanban_attr = {}
         self.allow_create_action = -> { true }
         self.alert_type = :flash
+        self.relationship_type = :has_many
       end
 
-      def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil, display_if: nil)
+      # rubocop:disable Naming/PredicateName
+      def has_one?
+        relationship_type.to_sym == :has_one
+      end
+
+      def has_many?
+        relationship_type.to_sym == :has_many
+      end
+      # rubocop:enable Naming/PredicateName
+
+      def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,
+                     display_if: nil)
         self.display_name = display_name
         self.page_title = page_title
         self.page_description = page_description
@@ -130,10 +142,10 @@ module CmAdmin
           raise ArgumentError,
                 "Kindly select a valid action type like #{VALID_ACTION_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{action_type} for #{name}"
         end
-        if route_type.present? && VALID_ROUTE_TYPES.exclude?(route_type.to_sym)
+        return unless route_type.present? && VALID_ROUTE_TYPES.exclude?(route_type.to_sym)
+
           raise ArgumentError,
                 "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{route_type} for #{name}"
-        end
       end
     end
   end
