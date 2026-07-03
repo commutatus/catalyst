@@ -22,28 +22,38 @@ class SendCmAdminEmailJob < ApplicationJob
     cc_recipients = Array(cc).map { |email| { 'email' => email, 'status' => 'processing' } }
     bcc_recipients = Array(bcc).map { |email| { 'email' => email, 'status' => 'processing' } }
 
-    email_job = CmEmailLog.create(
-      to: to_recipients,
-      cc: cc_recipients.presence,
-      bcc: bcc_recipients.presence,
-      reply_to: reply_to,
-      from_email: sender_email(from),
-      from_name: from_name,
-      subject: subject,
-      template_name: template&.to_s,
-      partial_file_path: partial_file_path,
-      in_reply_to: in_reply_to,
-      references: references,
-      delivery_method_options: delivery_method_options.presence,
-      attachment_metadata: attachments.map { |a| { filename: a[:filename] } }.presence,
-      module_name: module_name,
-      record_type: record_type,
-      record_id: record_id,
-      record_url: record_url,
-      triggered_by_type: triggered_by_type,
-      triggered_by_id: triggered_by_id,
-      status: :processing
-    )
+    email_job = if executions == 0
+                  CmEmailLog.create(
+                    to: to_recipients,
+                    cc: cc_recipients.presence,
+                    bcc: bcc_recipients.presence,
+                    reply_to: reply_to,
+                    from_email: sender_email(from),
+                    from_name: from_name,
+                    subject: subject,
+                    template_name: template&.to_s,
+                    partial_file_path: partial_file_path,
+                    in_reply_to: in_reply_to,
+                    references: references,
+                    delivery_method_options: delivery_method_options.presence,
+                    attachment_metadata: attachments.map { |a| { filename: a[:filename] } }.presence,
+                    module_name: module_name,
+                    record_type: record_type,
+                    record_id: record_id,
+                    record_url: record_url,
+                    triggered_by_type: triggered_by_type,
+                    triggered_by_id: triggered_by_id,
+                    status: :processing
+                  )
+                else
+                  CmEmailLog.where(
+                    to: to_recipients,
+                    subject: subject,
+                    module_name: module_name,
+                    record_type: record_type,
+                    record_id: record_id
+                  ).order(created_at: :desc).first
+                end
 
     delivered_mail = CmAdminMailer.cm_admin_mail(
       to: Array(to), cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
