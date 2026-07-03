@@ -146,7 +146,8 @@ module CmAdmin
           verb: :get,
           path:,
           action_type: :default,
-          model_name: name
+          model_name: name,
+          route_type: route_type
         )
         @available_actions << @current_action
       end
