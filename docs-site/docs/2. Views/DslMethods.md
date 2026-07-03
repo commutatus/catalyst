@@ -21,6 +21,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`column`](#column)                                   | Create a new column for index layout.                         |
 | [`custom_action`](#custom_action)                     | Define a custom action beyond CRUD.                           |
 | [`eager_load_associations`](#eager_load_associations) | Preload associations to avoid N+1 queries.                    |
+| [`relationship_type`](#tab)                           | Specify `has_many` or `has_one` relationship for a tab.    |
 | [`field`](#field)                                     | Add a field to the show page.                                 |
 | [`filter`](#filter)                                   | Add filters to index/list page.                               |
 | [`form_field`](#form_field)                           | Add a field to the new or edit form.                          |
@@ -305,9 +306,11 @@ Create a new tab on the show page.
 | `view_type`             | `Symbol`           | View type: `:table` or `:card`.                               |
 | `show_count`            | `Boolean`          | Whether to show record count. Default: `true`.                |
 | `associated_model_name` | `String`           | Name of associated model if different from class name.        |
-| `allow_create_action`   | `Proc`             | Lambda to control whether the Add button is shown.            |
+| `allow_create_action`   | `Proc`             | Lambda to control whether the Add button is shown.                         |
+| `eager_load_associations` | `Array`          | Associations to eager load to avoid N+1 queries.                           |
+| `relationship_type`     | `Symbol`           | Type of relationship. Allowed values: `:has_many`, `:has_one`. Default: `:has_many`. |
 
-### Example — Creating a Tab
+### Example — Tab with `has_many` relationship
 
 ```ruby
 tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_association_index', show_count: true do
@@ -315,10 +318,17 @@ tab :comments, 'comment', associated_model: 'comments', layout_type: 'cm_associa
 end
 ```
 
+### Example — Tab with `has_one` relationship
+
+```ruby
+tab :profile, 'profile', associated_model: 'profile', layout_type: 'cm_association_show',
+    relationship_type: :has_one, show_count: false
+```
+
 ### Method Signature
 
 ```ruby
-tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, &block)
+tab(tab_name, action_name, associated_model: nil, layout_type: nil, layout: nil, partial: nil, display_if: nil, show_count: true, view_type: nil, associated_model_name: nil, allow_create_action: -> { true }, eager_load_associations: nil, relationship_type: :has_many, &block)
 ```
 
 ### Configuration
