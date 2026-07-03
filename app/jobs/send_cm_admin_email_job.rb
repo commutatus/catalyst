@@ -80,7 +80,6 @@ class SendCmAdminEmailJob < ApplicationJob
     failure_message = handler.is_a?(Proc) ? handler.call(error) : handler
 
     handle_email_failure(email_job, failure_message, error_class.name, error, to_recipients, cc_recipients, bcc_recipients)
-    raise error_class, failure_message
   end
 
   def handle_email_failure(email_job, message, error_code, error, to_recipients, cc_recipients, bcc_recipients)
