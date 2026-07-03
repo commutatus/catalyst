@@ -56,6 +56,7 @@
                     input.form-check-input[type="checkbox" value="receive_email_notifications" checked=notify_permission.present? name="role_permission[CmEmailLog][receive_email_notifications][is_checked]" data-behaviour="permission-check-box" title="Select"]
                     .cm-checkbox-label
                       span.action-name Receive Notifications
+                  input[type="hidden" value="all" name="role_permission[CmEmailLog][receive_email_notifications][scope_name]"]
     .form-submit-button-container
       = f.submit 'Save Changes', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: "new_cm_permission", turbo_submits_with: 'Submitting...' }
       = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
