@@ -469,11 +469,7 @@ module CmAdmin
       nested_fields.each do |nested_field|
         table_name = nested_field.field_name
         reflection = @reflections.select { |x| x if x.name == table_name }.first
-        if reflection.macro == :has_many
-          @ar_object.send(table_name).build if action_name == 'new' || action_name == 'edit'
-        elsif action_name == 'new'
-          @ar_object.send(('build_' + table_name.to_s).to_sym)
-        end
+        @ar_object.send("build_#{table_name}") if action_name == 'new' && reflection.macro != :has_many
       end
     end
 
@@ -541,6 +537,13 @@ module CmAdmin
                           end
 
       child_records = @ar_object.send(@current_action.child_records)
+
+      # Handle has_one relationship differently - no pagination/filtering needed
+      if @current_action.has_one?
+        @associated_ar_object = load_has_one_record(child_records, action_name)
+        return [@ar_object, @associated_model, @associated_ar_object]
+      end
+
       eager_load_associations = @current_action.eager_load_associations.presence ||
                                 CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.eager_load_associations.presence
       child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
@@ -559,6 +562,34 @@ module CmAdmin
                                 child_records
                               end
       [@ar_object, @associated_model, @associated_ar_object]
+    end
+
+    def load_has_one_record(child_records, action_name)
+      record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
+      return unless record
+
+      # Apply policy scope to verify user can view this has_one record
+      policy_scope_class = "CmAdmin::#{@model.name}Policy#{action_name.classify}Scope".safe_constantize
+      if policy_scope_class
+        scoped = policy_scope_class.new(Current.user, record.class).resolve
+        unless scoped.exists?(id: record.id)
+          @has_one_permission_denied = true
+          return
+        end
+      end
+
+      # Apply action scopes
+      scopes = (Array(@model.default_scopes) + Array(@current_action.scopes)).compact.uniq
+      if scopes.present? && record.class.respond_to?(scopes.first)
+        scoped_records = record.class.where(id: record.id)
+        scopes.each { |scope| scoped_records = scoped_records.send(scope) }
+        unless scoped_records.exists?
+          @has_one_permission_denied = true
+          return
+        end
+      end
+
+      record
     end
 
     def apply_scopes(records, action = @current_action)
