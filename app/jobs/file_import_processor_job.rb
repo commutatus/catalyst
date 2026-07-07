@@ -2,10 +2,16 @@ class FileImportProcessorJob < ApplicationJob
   queue_as :default
 
   def perform(file_import)
-    model = CmAdmin::Model.find_by({ name: file_import.associated_model_name })
     file_import.update(status: :in_progress)
-    importer = model.importer.class_name.classify.constantize.new(file_import: file_import)
-    case model.importer.importer_type.to_s
+    importer_class_name = file_import.importer_class_name
+    importer_type = file_import.import_type
+    if importer_class_name.blank? || importer_type.blank?
+      model = CmAdmin::Model.find_by({ name: file_import.associated_model_name })
+      importer_class_name = model.importer.class_name
+      importer_type = model.importer.importer_type.to_s
+    end
+    importer = importer_class_name.classify.constantize.new(file_import: file_import)
+    case importer_type.to_s
     when 'csv_importer'
       run_csv_importer(importer, file_import)
     when 'custom_importer'

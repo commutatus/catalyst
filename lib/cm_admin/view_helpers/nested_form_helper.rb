@@ -21,13 +21,13 @@ module NestedFormHelper
                   'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table'
                 } do
       output = case nested_table_field.display_type
-                when :table_with_grid
-                  render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                when :table
-                  render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                else
-                  render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                end
+               when :table_with_grid
+                 render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
+               when :table
+                 render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
+               else
+                 render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
+               end
 
       output.html_safe
     end

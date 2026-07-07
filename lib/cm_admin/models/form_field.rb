@@ -7,7 +7,8 @@ module CmAdmin
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
                     :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
-                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value
+                    :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
+                    :timezone
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select
@@ -23,7 +24,10 @@ module CmAdmin
         end
         set_default_placeholder
         self.display_if = ->(_arg) { true } if display_if.nil?
-        raise ArgumentError, "Kindly select a valid input type like #{VALID_INPUT_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{input_type} for form field #{field_name}" unless VALID_INPUT_TYPES.include?(input_type.to_sym)
+
+        return if VALID_INPUT_TYPES.include?(input_type.to_sym)
+
+        raise ArgumentError, "Kindly select a valid input type like #{VALID_INPUT_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{input_type} for form field #{field_name}"
       end
 
       def set_default_values

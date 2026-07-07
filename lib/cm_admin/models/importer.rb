@@ -3,7 +3,7 @@ module CmAdmin
     class Importer
       attr_accessor :class_name, :importer_type, :sample_file_path, :route_type, :display_if, :page_configuration
 
-      VALID_IMPORTER_TYPES = %i[csv_importer custom_importer]
+      VALID_IMPORTER_TYPES = %i[csv_importer custom_importer].freeze
 
       def initialize(class_name:, route_type:, display_if:, importer_type: :csv_importer, sample_file_path: nil, page_configuration: {})
         if VALID_IMPORTER_TYPES.exclude?(importer_type.to_sym)
@@ -15,7 +15,7 @@ module CmAdmin
         @importer_type = importer_type
         @sample_file_path = sample_file_path
         @route_type = route_type
-        @display_if = display_if || ->(arg) { true }
+        @display_if = display_if || ->(_) { true }
         @page_configuration = page_configuration
       end
     end
