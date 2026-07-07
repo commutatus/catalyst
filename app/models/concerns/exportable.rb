@@ -45,15 +45,16 @@ module Exportable
       filtered_data = CmAdmin::Models::Filter.sort_records(model, filtered_data, params[:sort_column],
                                                               params[:sort_direction], params[:sort_datatype])
     end
-    selected_columns = get_selected_columns(params[:class_name], params[:action_name],
-                                            params[:columns], params[:table_source_method])
+    selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
+                                            columns: params[:columns], table_source_method: params[:table_source_method],
+                                            current_action:)
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
     create_workbook(model, formatted_data, file_path, selected_columns)
     file_path
   end
 
-  def get_selected_columns(class_name, action_name, columns, table_source_method)
+  def get_selected_columns(class_name:, action_name:, columns:, table_source_method:, current_action: nil)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
     ar_model = class_name.constantize
 
@@ -79,10 +80,13 @@ module Exportable
                    columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
                  end
                end
-
-    id_columns = build_id_columns(ar_model, columns, available_columns)
-    export_columns = id_columns + Array(selected)
-    export_columns.unshift(url_column) if url_column.present?
+    if current_action&.action_type == :dashboard
+      export_columns = Array(selected)
+    else
+      id_columns = build_id_columns(ar_model, columns, available_columns)
+      export_columns = id_columns + Array(selected)
+      export_columns.unshift(url_column) if url_column.present?
+    end
     export_columns
   end
 
