@@ -254,13 +254,22 @@ module CmAdmin
                           style: 'color:#0d6efd;text-decoration:none;font-weight:500;',
                           title: "Download #{filename}") { filename }
                 )
+                # Email clients do not load external fonts or stylesheets, so FontAwesome
+                # class-based icons (e.g. fa-solid fa-download) render as invisible elements.
+                # An inline SVG using the exact fa-solid fa-download path (FA6, viewBox 0 0 512 512)
+                # is used instead so the icon renders correctly in all email clients.
                 concat(
                   link_to(download_url,
                           class: 'attachment__download',
                           style: 'color:#6c757d;font-size:12px;padding:4px 6px;text-decoration:none;',
-                          title: "Download #{filename}") { content_tag(:i, '', class: 'fa-solid fa-download') }
+                          title: "Download #{filename}") do
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="14" height="14" fill="#6c757d" style="vertical-align:middle;"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 242.7-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7 288 32zM64 352c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-101.5 0-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352 64 352zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg>'.html_safe
+                  end
                 )
-                concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+                # Inline style required: email clients strip external stylesheets, so the
+                # attachment__size CSS class would not apply, leaving the text full-size and black.
+                concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size',
+                                         style: 'color:#6c757d;font-size:12px;'))
               end
             end
           )
