@@ -18,7 +18,7 @@ module CmAdmin
     def cm_email_log_record_link_text(record, _field_name)
       return record.record_id.to_s unless record.record&.respond_to?(:formatted_id)
 
-      record.record.formatted_id.to_s
+      record.record.formatted_id.to_s.presence || record.record_id.to_s
     end
   end
 end
