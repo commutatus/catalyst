@@ -42,13 +42,9 @@ module Exportable
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
     if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
-      sort_model = if params[:associated_class_name].present?
-                      CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
-                    else
-                      model
-                    end
+      sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
       filtered_data = CmAdmin::Models::Filter.sort_records(sort_model, filtered_data, params[:sort_column],
-                                                              params[:sort_direction], params[:sort_datatype])
+                                                           params[:sort_direction], params[:sort_datatype])
     end
     selected_columns = get_selected_columns(params[:class_name], params[:action_name],
                                             params[:columns], params[:table_source_method])
@@ -60,30 +56,18 @@ module Exportable
 
   def get_selected_columns(class_name, action_name, columns, table_source_method)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+
+    if table_source_method.present?
+      available_columns = available_columns_for_table(available_columns, table_source_method)
+    end
+
     ar_model = class_name.constantize
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
-    selected = if table_source_method.present?
-                 target_table = available_columns.flat_map do |col|
-                   next unless col.is_a?(CmAdmin::Models::Row)
-
-                   col.sections.flat_map do |section|
-                     section.widgets.select do |widget|
-                       widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-                     end
-                   end
-                 end.first
-
-                 return [] unless target_table
-
-                 table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-                 columns.map { |column_name| table_columns[column_name] }.compact
-               else
-                 available_columns&.filter do |col|
-                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
-                 end
-               end
+    selected = available_columns.filter do |col|
+      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
+    end
 
     id_columns = build_id_columns(ar_model, columns, available_columns)
     export_columns = id_columns + Array(selected)
@@ -112,6 +96,25 @@ module Exportable
   end
 
   private
+
+  def find_table_widget(available_columns, table_source_method)
+    available_columns.flat_map do |col|
+      next unless col.is_a?(CmAdmin::Models::Row)
+
+      col.sections.flat_map do |section|
+        section.widgets.select do |widget|
+          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+        end
+      end
+    end.first
+  end
+
+  def available_columns_for_table(available_columns, table_source_method)
+    target_table = find_table_widget(available_columns, table_source_method)
+    return [] unless target_table
+
+    target_table.columns
+  end
 
   def build_id_columns(ar_model, columns, available_columns)
     return [] if columns.blank?
