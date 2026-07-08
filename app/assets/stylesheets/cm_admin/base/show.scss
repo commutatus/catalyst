@@ -127,6 +127,11 @@
         }
       }
     }
+    .has-one-profile {
+      .has-one-actions-bar {
+        padding: 0px;
+      }
+    }
   }
   .cm-index-page__filters {
     background-color: $grey-lightest-clr;
