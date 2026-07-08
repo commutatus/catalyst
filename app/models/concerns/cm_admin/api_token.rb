@@ -9,7 +9,7 @@ module CmAdmin
         actions except: %i[edit update history mention]
         set_policy_scopes [
           { scope_name: 'user_only', display_name: 'User Only' },
-          { scope_name: 'pat_only', display_name: 'Personal Access Token Only' }
+          { scope_name: 'pat', display_name: 'Personal Access Token Only' }
         ]
 
         cm_index page_title: 'API Tokens' do
