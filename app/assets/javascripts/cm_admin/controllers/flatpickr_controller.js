@@ -74,7 +74,6 @@ export default class extends Controller {
       }
       const utcDate = convertToUtc(selectedDates[0], timezone);
       el.dataset.utcValue = formatUtcValue(utcDate, isDateTime);
-      el.dataset.convertedTime = "true";
     };
 
     const options = {
