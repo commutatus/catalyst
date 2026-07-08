@@ -3,7 +3,7 @@ module CmAdmin
     module Server
       module_function
 
-      GLOBAL_TOOLS = [Tools::ListModelsTool, Tools::FetchOptionsTool].freeze
+      GLOBAL_TOOLS = [Tools::Global::ListModelsTool, Tools::Global::FetchOptionsTool].freeze
 
       def build
         project = Rails.application.config.x.project_settings
