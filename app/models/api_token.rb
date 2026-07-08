@@ -1,5 +1,5 @@
 class ApiToken < ApplicationRecord
-  enum :status, %i[live expired]
+  remove th enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 
   belongs_to :user
@@ -35,7 +35,7 @@ class ApiToken < ApplicationRecord
     }
 
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
-    JWT.encode(payload, secret_token, 'HS256')
+    JWT.encode(payload, secret_token)
   end
 
   include CmAdmin::ApiToken
