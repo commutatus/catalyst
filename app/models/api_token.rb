@@ -13,6 +13,8 @@ class ApiToken < ApplicationRecord
 
   delegate :full_name, to: :user, prefix: true
 
+  include CmAdmin::ApiToken
+
   private
 
   def generate_token
@@ -37,6 +39,4 @@ class ApiToken < ApplicationRecord
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     JWT.encode(payload, secret_token)
   end
-
-  include CmAdmin::ApiToken
 end
