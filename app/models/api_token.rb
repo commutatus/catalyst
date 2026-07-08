@@ -1,5 +1,5 @@
 class ApiToken < ApplicationRecord
-  remove th enum :status, %i[live expired]
+  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 
   belongs_to :user
