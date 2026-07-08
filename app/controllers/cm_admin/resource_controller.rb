@@ -469,11 +469,7 @@ module CmAdmin
       nested_fields.each do |nested_field|
         table_name = nested_field.field_name
         reflection = @reflections.select { |x| x if x.name == table_name }.first
-        if reflection.macro == :has_many
-          @ar_object.send(table_name).build if action_name == 'new' || action_name == 'edit'
-        elsif action_name == 'new'
-          @ar_object.send(('build_' + table_name.to_s).to_sym)
-        end
+        @ar_object.send("build_#{table_name}") if action_name == 'new' && reflection.macro != :has_many
       end
     end
 

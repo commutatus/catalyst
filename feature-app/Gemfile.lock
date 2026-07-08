@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (7.0.20)
+    cm-admin (7.1.7)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -12,6 +12,7 @@ PATH
       groupdate (>= 5.1.0)
       i18n-active_record (~> 1.4.0)
       importmap-rails
+      jwt (~> 2.7)
       lexxy (~> 0.8)
       local_time (~> 3.0.2)
       mcp (>= 0.5.0)
@@ -279,7 +280,7 @@ GEM
     json-schema (6.2.0)
       addressable (~> 2.8)
       bigdecimal (>= 3.1, < 5)
-    jwt (3.1.2)
+    jwt (2.10.3)
       base64
     language_server-protocol (3.17.0.5)
     lexxy (0.8.6.beta)
