@@ -14,13 +14,13 @@ module Trackable
     private
 
     def set_created_by
-      return unless has_attribute?(:created_by_id)
+      raise StandardError, "created_by_id column is missing. Run `rails g cm_admin:add_trackable_columns`" unless has_attribute?(:created_by_id)
 
       update_column(:created_by_id, Current.user&.id) if Current.user.present?
     end
 
     def set_updated_by
-      return unless has_attribute?(:updated_by_id)
+      raise StandardError, "updated_by_id column is missing. Run `rails g cm_admin:add_trackable_columns`" unless has_attribute?(:updated_by_id)
 
       update_column(:updated_by_id, Current.user&.id) if Current.user.present?
     end
