@@ -208,8 +208,23 @@ module Exportable
     case field_type
     when :enum then value.to_s.titleize
     when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    when :rich_text then format_rich_text(value.to_s)
     else value.to_s
     end
+  end
+
+  def format_rich_text(html_string)
+    return '' if html_string.blank?
+
+    text = html_string.dup
+    text = text.gsub(%r{</li>}, "\n")
+    text = text.gsub(%r{<li[^>]*>}, "• ")
+    text = text.gsub(%r{</p>}, "\n\n")
+    text = text.gsub(%r{<br\s*/?>}, "\n")
+    text = strip_tags(text)
+    text = CGI.unescapeHTML(text)
+    text = text.gsub(/\n{3,}/, "\n\n")
+    text.strip
   end
 
   def generate_record_url(record, model)
