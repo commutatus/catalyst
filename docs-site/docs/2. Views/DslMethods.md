@@ -1026,7 +1026,7 @@ Add a field to the new or edit form for user input.
 | `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
-| `is_required`           | `Boolean`                  | Mark field as required. Default: `false`.                                                                                                                                                                                                                                                                                                                                                                     |
+| `is_required`           | `Boolean`                  | Mark field as required. If omitted, the field is automatically marked required when the model has a `presence` validator for it, or when the field is a non-optional `belongs_to` foreign key. Default: `false` when no automatic condition is met. |
 | `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:date_time` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
 
@@ -1097,6 +1097,15 @@ form_field :name, input_type: :string, default_value: 'draft'
 form_field :name, input_type: :string, default_value: :user_name
 form_field :name, input_type: :string, default_value: ->(record) { record.name }
 ```
+
+### Automatic required detection
+
+Catalyst automatically marks a form field as required when:
+
+- the model declares `validates :field_name, presence: true`
+- the field is a non-optional `belongs_to` foreign key (for example, `user_id` for `belongs_to :user`)
+
+You can still explicitly mark a field as required using `is_required: true`, even when the model has no presence validator. The same logic applies to nested form fields based on the associated model.
 
 ### Method Signature
 
