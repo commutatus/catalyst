@@ -62,13 +62,13 @@ module CmAdmin
         total_pages = (total_count.to_f / per_page).ceil
 
         {
-          'data' => records.limit(per_page).offset((page - 1) * per_page).as_json,
-          'pagination' => {
-            'current_page' => page,
-            'per_page' => per_page,
-            'total_count' => total_count,
-            'total_pages' => total_pages,
-            'has_more' => page < total_pages
+          data: records.limit(per_page).offset((page - 1) * per_page).as_json,
+          pagination: {
+            current_page: page,
+            per_page: per_page,
+            total_count: total_count,
+            total_pages: total_pages,
+            has_more: page < total_pages
           }
         }
       end
@@ -91,21 +91,21 @@ module CmAdmin
           end
         end
 
-        properties
+        properties.with_indifferent_access
       end
 
       def map_column_type_to_json_schema(column_type, enum_values = nil)
         schema = case column_type
-                 when :integer, :bigint, :smallint then { 'type' => 'integer' }
-                 when :float, :decimal then { 'type' => 'number' }
-                 when :boolean then { 'type' => 'boolean' }
+                 when :integer, :bigint, :smallint then { type: 'integer' }
+                 when :float, :decimal then { type: 'number' }
+                 when :boolean then { type: 'boolean' }
                  when :date, :datetime, :timestamp, :time
-                   { 'type' => 'string', 'format' => column_type == :date ? 'date' : 'date-time' }
-                 when :json, :jsonb then { 'type' => 'object' }
-                 else { 'type' => 'string' }
+                   { type: 'string', format: column_type == :date ? 'date' : 'date-time' }
+                 when :json, :jsonb then { type: 'object' }
+                 else { type: 'string' }
                  end
 
-        schema['enum'] = enum_values.keys if enum_values.present?
+        schema[:enum] = enum_values.keys if enum_values.present?
         schema
       end
     end

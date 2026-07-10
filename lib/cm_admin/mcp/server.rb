@@ -13,7 +13,8 @@ module CmAdmin
           title: "#{env_prefix}#{project.name}",
           version: ::CmAdmin::VERSION,
           instructions: "Use these tools to read #{project.name} records (list and show only).",
-          tools: build_tools
+          tools: build_tools,
+          description: server_description
         )
       end
 
@@ -23,6 +24,17 @@ module CmAdmin
           GLOBAL_TOOLS.map(&:build)
         ]
         tool_builders.flatten
+      end
+
+      def server_description
+        project = Rails.application.config.x.project_settings
+        <<~TEXT
+          This MCP server provides access to the #{project.name} Platform.
+          General guidance:
+          - Most tools are grouped into 3 categories - List, Get and Aggregate
+          - Use List Tools with caution, request for only the fields that you need.
+          - Use aggregate tools when the user asks for counts, sums, averages, or trends instead of retrieving all records.
+        TEXT
       end
     end
   end

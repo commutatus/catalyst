@@ -11,12 +11,12 @@ module CmAdmin
               name: ToolFactory.tool_name(model, 'get'),
               description: tool_description(cm_model),
               input_schema: {
-                'type' => 'object',
-                'properties' => {
-                  'id' => { 'type' => 'string', 'description' => 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' },
-                  'per_tab' => { 'type' => 'integer', 'description' => 'Max records per associated tab (default: 50, max: 200)' }
+                type: 'object',
+                properties: {
+                  id: { type: 'string', description: 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' },
+                  per_tab: { type: 'integer', description: 'Max records per associated tab (default: 50, max: 200)' }
                 },
-                'required' => ['id']
+                required: ['id']
               },
               output_schema:,
               annotations: { read_only_hint: true, idempotent_hint: true }
@@ -35,26 +35,26 @@ module CmAdmin
 
           def build_output_schema(model)
             properties = ToolFactory.column_properties(model)
-            properties['nested_fields'] = { 'type' => 'object', 'description' => 'Nested field data' }
+            properties['nested_fields'] = { type: 'object', description: 'Nested field data' }
             properties['tabs'] = {
-              'type' => 'array',
-              'description' => 'Tab data with associated records',
-              'items' => {
-                'type' => 'object',
-                'properties' => {
-                  'name' => { 'type' => 'string' },
-                  'action' => { 'type' => 'string' },
-                  'type' => { 'type' => 'string' },
-                  'records' => { 'type' => 'array' }
+              type: 'array',
+              description: 'Tab data with associated records',
+              items: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string' },
+                  action: { type: 'string' },
+                  type: { type: 'string' },
+                  records: { type: 'array' }
                 }
               }
             }
-            { 'type' => 'object', 'properties' => properties }
+            { type: 'object', properties: properties }
           end
 
           def tool_description(cm_model)
             "Get a single #{cm_model.name} by a unique identifier like it's ID. " \
-            "#{cm_model.name} is defined as #{cm_model.description}"
+              "#{cm_model.name} is defined as #{cm_model.description}"
           end
         end
       end

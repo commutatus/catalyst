@@ -11,7 +11,7 @@ module CmAdmin
             ToolFactory.define_tool(
               name: ToolFactory.tool_name(model, 'list'),
               description: tool_description(cm_model),
-              input_schema: { 'type' => 'object', 'properties' => properties },
+              input_schema: { type: 'object', properties: properties },
               output_schema:,
               annotations: { read_only_hint: true, idempotent_hint: true }
             ) do |args, _ctx|
@@ -27,37 +27,37 @@ module CmAdmin
 
           def build_output_schema(model)
             properties = ToolFactory.column_properties(model)
-            properties['pagination'] = {
-              'type' => 'object',
-              'properties' => {
-                'current_page' => { 'type' => 'integer' },
-                'per_page' => { 'type' => 'integer' },
-                'total_count' => { 'type' => 'integer' },
-                'total_pages' => { 'type' => 'integer' },
-                'has_more' => { 'type' => 'boolean' }
+            properties[:pagination] = {
+              type: 'object',
+              properties: {
+                current_page: { type: 'integer' },
+                per_page: { type: 'integer' },
+                total_count: { type: 'integer' },
+                total_pages: { type: 'integer' },
+                has_more: { type: 'boolean' }
               }
             }
-            { 'type' => 'object', 'properties' => properties }
+            { type: 'object', properties: properties }
           end
 
           def build_properties(model)
             sort_columns = model.sort_columns.map { |sc| sc[:column] }
             properties = {
-              'page' => { 'type' => 'integer', 'description' => 'Page number (default: 1)' },
-              'per_page' => { 'type' => 'integer', 'description' => 'Records per page (default: 20, max: 100)' },
-              'sort_column' => {
-                'type' => 'string',
-                'description' => 'Column to sort by',
-                'enum' => sort_columns
+              page: { type: 'integer', description: 'Page number (default: 1)' },
+              per_page: { type: 'integer', description: 'Records per page (default: 20, max: 100)' },
+              sort_column: {
+                type: 'string',
+                description: 'Column to sort by',
+                enum: sort_columns
               },
-              'sort_direction' => { 'type' => 'string', 'enum' => %w[asc desc], 'description' => 'Sort direction' }
+              sort_direction: { type: 'string', enum: %w[asc desc], description: 'Sort direction' }
             }
             filter_schema = ModelResolver.filter_schema(model)
             if filter_schema[:properties].any?
-              properties['filters'] = {
-                'type' => 'object',
-                'description' => 'Filter parameters. Use fetch_options for select filters.',
-                'properties' => filter_schema[:properties]
+              properties[:filters] = {
+                type: 'object',
+                description: 'Filter parameters. Use fetch_options for select filters.',
+                properties: filter_schema[:properties]
               }
             end
             properties
@@ -65,7 +65,7 @@ module CmAdmin
 
           def tool_description(cm_model)
             "List #{cm_model.name.pluralize} with pagination, filtering and sorting. " \
-            "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
+              "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
           end
         end
       end

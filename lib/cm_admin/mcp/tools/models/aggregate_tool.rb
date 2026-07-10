@@ -13,36 +13,36 @@ module CmAdmin
             numeric_columns = fetch_numeric_columns(model)
 
             properties = {
-              'function' => {
-                'type' => 'string',
-                'enum' => AGGREGATE_FUNCTIONS,
-                'description' => 'Aggregate function to apply'
+              function: {
+                type: 'string',
+                enum: AGGREGATE_FUNCTIONS,
+                description: 'Aggregate function to apply'
               },
-              'column' => {
-                'type' => 'string',
-                'enum' => numeric_columns,
-                'description' => "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(', ')}; optional for count)"
+              column: {
+                type: 'string',
+                enum: numeric_columns,
+                description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(', ')}; optional for count)"
               },
-              'group_by' => {
-                'type' => 'string',
-                'enum' => columns,
-                'description' => 'Optional column to group results by'
+              group_by: {
+                type: 'string',
+                enum: columns,
+                description: 'Optional column to group results by'
               }
             }
 
             filter_schema = ModelResolver.filter_schema(cm_model)
             if filter_schema[:properties].any?
-              properties['filters'] = {
-                'type' => 'object',
-                'description' => 'Filter parameters. Use fetch_options for select filters.',
-                'properties' => filter_schema[:properties]
+              properties[:filters] = {
+                type: 'object',
+                description: 'Filter parameters. Use fetch_options for select filters.',
+                properties: filter_schema[:properties]
               }
             end
 
             ToolFactory.define_tool(
               name: ToolFactory.tool_name(model, 'aggregate'),
               description: tool_description(cm_model),
-              input_schema: { 'type' => 'object', 'properties' => properties, 'required' => ['function'] },
+              input_schema: { type: 'object', properties: properties, required: ['function'] },
               annotations: { read_only_hint: true, idempotent_hint: true }
             ) do |args, _ctx|
               records = Authorization.policy_scope(model)
@@ -84,14 +84,14 @@ module CmAdmin
                        query.maximum(column.to_sym)
                      end
 
-            { 'function' => function, 'column' => column, 'result' => result }.with_indifferent_access
+            { function: function, column: column, result: result }.with_indifferent_access
           end
 
           def perform_grouped_aggregate(records, function, column, group_by)
             query = records.group(group_by)
             results = perform_simple_aggregate(query, function, column)
 
-            { 'function' => function, 'column' => column, 'group_by' => group_by, 'results' => results[:result] }
+            { function: function, column: column, group_by: group_by, results: results[:result] }
           end
 
           def fetch_numeric_columns(model)
@@ -109,8 +109,8 @@ module CmAdmin
 
           def tool_description(cm_model)
             "Aggregate #{cm_model.name.pluralize} with functions like count, sum, avg, min, max. " \
-            "Use filters to narrow results before aggregation. " \
-            "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
+              "Use filters to narrow results before aggregation. " \
+              "#{cm_model.name.pluralize} are defined as #{cm_model.description}"
           end
         end
       end
