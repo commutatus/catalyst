@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_scheduler
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/create_cm_platform_settings.rb", "db/migrate/#{timestamp}_create_cm_platform_settings.rb"
+        template "migrations/create_cm_platform_settings.tt", "db/migrate/#{timestamp}_create_cm_platform_settings.rb"
 
         puts "\n✅ Migration complete!"
 

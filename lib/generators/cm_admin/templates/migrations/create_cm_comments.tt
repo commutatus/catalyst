@@ -1,4 +1,4 @@
-class CreateCmComments < ActiveRecord::Migration[8.1]
+class CreateCmComments < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :cm_comments do |t|
       t.references :commenter, polymorphic: true

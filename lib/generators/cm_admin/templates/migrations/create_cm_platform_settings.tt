@@ -1,4 +1,4 @@
-class CreateCmPlatformSettings < ActiveRecord::Migration[7.0]
+class CreateCmPlatformSettings < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :cm_platform_settings do |t|
       t.string :name, null: false, unique: true
