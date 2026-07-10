@@ -3,8 +3,6 @@ require 'rails/generators'
 module CmAdmin
   module Generators
     class AddTrackableColumnsGenerator < Rails::Generators::Base
-      source_root File.expand_path('templates', __dir__)
-
       def add_trackable_columns
         Rails.application.eager_load!
 
