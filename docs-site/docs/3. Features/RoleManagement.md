@@ -80,8 +80,8 @@ By default, `Full Access` scopes is added to each permission item. To add additi
 ...
 cm_admin do
   actions only: []
-  set_icon "fa fa-user"
-  set_policy_scopes [{scope_name: 'test_supplier_filter', display_name: 'By Test Supplier'}]
+  icon_name "fa fa-user"
+  policy_scopes [{ scope_name: 'test_supplier_filter', display_name: 'By Test Supplier' }]
   cm_index do
     page_title 'User'
   end
@@ -138,8 +138,8 @@ By default, roles and policies are enabled for all models in the application. To
 ...
 cm_admin do
   actions only: []
-  set_icon "fa fa-user"
-  override_pundit_policy true
+  icon_name "fa fa-user"
+  override_policy true
   cm_index do
     page_title 'User'
   end
@@ -168,7 +168,7 @@ We can apply permission logic to display a field on the interface. You can do th
 tab :details, '' do
   row do
     cm_show_section 'Details' do
-      field :status, field_type: :tag, tag_class: Item::STATUS_TAG_COLOR, display_if: -> (record) {
+      field :status, field_type: :badge, badge_class: Item::STATUS_TAG_COLOR, display_if: -> (record) {
         scoped_model = CmAdmin::ItemPolicyArchiveScope.new(Current.user, ::Item).resolve
         return scoped_model.find_by(id: record.id).present?
       }
@@ -238,6 +238,7 @@ column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { 
 ### Never use role checks
 
 Avoid using role-based checks like:
+
 - `Current.user&.role?('admin')`
 - `Current.user.cm_role.name == 'admin'`
 

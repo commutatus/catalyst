@@ -20,7 +20,7 @@ cm_show page_title: :title do
       field :title
       field :body, field_type: :rich_text
       field :is_featured
-      field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+      field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
     end
   end
 end

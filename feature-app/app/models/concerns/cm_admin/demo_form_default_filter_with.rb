@@ -5,7 +5,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-database'
+        icon_name 'fa fa-database'
 
         cm_index do
           page_title 'Demo Form Default Filter With'

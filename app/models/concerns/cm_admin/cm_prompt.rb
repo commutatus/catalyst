@@ -7,10 +7,9 @@ module CmAdmin
     included do
       cm_admin do
         actions except: []
-        set_display_name 'Prompt'
-        set_icon 'fa-solid fa-wand-magic-sparkles'
-
-        permit_additional_fields [category_ids: []]
+        display_name 'Prompt'
+        icon_name 'fa-solid fa-wand-magic-sparkles'
+        additional_permitted_fields [category_ids: []]
 
         cm_index do
           page_title 'Prompts'

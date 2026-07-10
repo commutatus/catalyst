@@ -5,8 +5,8 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-user'
-        set_policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
+        icon_name 'fa fa-user'
+        policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
         mcp_actions
         cm_index do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
@@ -122,7 +122,7 @@ module CmAdmin
           tab :user_tokens, 'user_tokens', associated_model: :user_pat_tokens, layout_type: 'cm_association_index' do
             column :token
             column :token_type, field_type: :enum
-            column :status, field_type: :tag
+            column :status, field_type: :badge
             column :expires_at
             column :created_at
           end
