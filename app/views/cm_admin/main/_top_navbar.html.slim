@@ -62,7 +62,7 @@
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send("cm_import_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
-        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? }
+        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && act.name != 'import' }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
           = custom_action_items(action, 'show')
