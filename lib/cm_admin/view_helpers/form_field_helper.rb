@@ -84,9 +84,9 @@ module CmAdmin
           target_action: target_action&.name,
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "cm-select",
-          cm_select_options_url_value: options_url,
-          cm_select_placeholder_value: cm_field.placeholder
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -121,10 +121,10 @@ module CmAdmin
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "cm-select",
-          cm_select_options_url_value: options_url,
-          cm_select_placeholder_value: cm_field.placeholder,
-          cm_select_multiple_value: true
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder,
+          ct_select_multiple_value: true
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
@@ -150,7 +150,8 @@ module CmAdmin
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
 
         content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
-          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat form_obj.text_field(cm_field.field_name,
+                                     options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
           concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
                              type: "button",
                              class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
@@ -182,7 +183,14 @@ module CmAdmin
                        else
                          value
                        end
-        formatted_value = parsed_value&.strftime("%d-%m-%Y %H:%M")
+
+        timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
+        display_value = if parsed_value.present? && timezone_value.present?
+                          parsed_value.in_time_zone(timezone_value)
+                        else
+                          parsed_value
+                        end
+        formatted_value = display_value&.strftime("%d-%m-%Y %H:%M")
 
         classes = "field-control #{additional_class}"
         additional_attributes = {
@@ -190,10 +198,15 @@ module CmAdmin
           autocomplete: "off"
         }
         data_attributes = { behaviour: "date-time" }
+        if cm_field.timezone.present?
+          data_attributes[:timezone] = timezone_value
+          data_attributes[:converted_time] = true
+        end
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
+        options[:data]&.merge!('flatpickr-target': "input", flatpickr_managed: true)
 
         content_tag(:div, class: "flatpickr-wrapper", data: { controller: "flatpickr" }) do
-          concat form_obj.text_field(cm_field.field_name, options.merge(data: options[:data].merge('flatpickr-target': "input", flatpickr_managed: true)))
+          concat form_obj.text_field(cm_field.field_name, options)
           concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
                              type: "button",
                              class: "flatpickr-clear-btn #{'hidden' if formatted_value.blank?}",
@@ -392,7 +405,7 @@ module CmAdmin
         if params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name)).present?
           params.dig(*extract_symbols(form_obj.object_name).prepend(:cm_pf).append(cm_field.field_name))
         elsif cm_field.default_value.present?
-          fetch_default_value(form_obj, cm_field)
+          resolve_field_value(form_obj, cm_field, :default_value)
         elsif cm_field.input_type.to_s.include?("custom")
           nil
         else
@@ -408,14 +421,8 @@ module CmAdmin
         input.scan(/\w+/).map(&:to_sym).drop(1) # Drop the first symbol which is usually the model name
       end
 
-      def fetch_default_value(form_obj, cm_field)
-        if cm_field.default_value.is_a?(Symbol)
-          send(cm_field.default_value, form_obj.object, cm_field.field_name)
-        elsif cm_field.default_value.is_a?(Proc)
-          cm_field.default_value.call(form_obj.object)
-        else
-          cm_field.default_value
-        end
+      def resolve_field_value(form_obj, cm_field, attribute)
+        resolve_field_attribute(form_obj.object, cm_field, attribute)
       end
 
       def attachment_list(form_obj, cm_field, _value, _additional_class, _target_action, data_attributes: {})

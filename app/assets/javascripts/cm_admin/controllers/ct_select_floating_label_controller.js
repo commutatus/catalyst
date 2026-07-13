@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Floating label controller for cm-select in nested tables
+// Floating label controller for ct-select in nested tables
 // Manages active (dropdown open) and has-value (selection made) states
 export default class extends Controller {
   connect() {
@@ -13,7 +13,7 @@ export default class extends Controller {
   }
 
   _bindEvents() {
-    // Listen for clicks on the cm-select trigger
+    // Listen for clicks on the ct-select trigger
     this.element.addEventListener("click", this._handleClick.bind(this));
 
     // Listen for selection changes
@@ -37,7 +37,7 @@ export default class extends Controller {
 
   _handleClick(e) {
     // Toggle active when clicking the trigger
-    const trigger = e.target.closest(".cm-select-trigger");
+    const trigger = e.target.closest(".ct-select-trigger");
     if (trigger) {
       this.element.classList.toggle("active");
     }

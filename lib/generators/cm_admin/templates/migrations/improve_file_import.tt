@@ -1,4 +1,4 @@
-class ImproveFileImport < ActiveRecord::Migration[8.0]
+class ImproveFileImport < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     add_column :file_imports, :associated_model_id, :bigint unless column_exists?(:file_imports, :associated_model_id)
     add_column :file_imports, :action_name, :string unless column_exists?(:file_imports, :action_name)

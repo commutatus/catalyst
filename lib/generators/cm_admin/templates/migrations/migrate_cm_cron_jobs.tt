@@ -1,4 +1,4 @@
-class CreateCmCronJobs < ActiveRecord::Migration[7.0]
+class CreateCmCronJobs < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :cm_cron_jobs do |t|
       t.string :name, null: false

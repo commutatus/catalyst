@@ -82,71 +82,82 @@ export function validateForm(form) {
 
   if (!form) return submit;
 
-  form.find("input.required, textarea.required").filter(function () {
-    if ($(this).hasClass("flatpickr-input")) {
-      return $(this).parents(".hidden").length === 0;
-    }
-    if ($(this).attr("type") === "file") {
-      return $(this).parents(".hidden").length === 0;
-    }
-    return $(this).is(":visible");
-  }).each(function () {
-    $(this).removeClass("is-invalid");
-    if ($(this).hasClass("flatpickr-input")) {
-      $(this).next("input").removeClass("is-invalid");
-    }
-    const isFileInput = $(this).attr("type") === "file";
-    const fileUploadLabel = isFileInput
-      ? $(this)
-          .closest('[data-field-type$="file_upload"]')
-          .find(".cm-file-upload-label")
-      : $();
-    if (isFileInput) {
-      fileUploadLabel.removeClass("is-invalid");
-    }
-    let isValueNull = $(this).val().trim().length === 0;
-    if (isValueNull && isFileInput) {
-      isValueNull =
-        $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
-          ".hidden",
-        ).length === 0;
-    }
-    if (isValueNull) {
+  form
+    .find("input.required, textarea.required")
+    .filter(function () {
       if ($(this).hasClass("flatpickr-input")) {
-        $(this).next("input").addClass("is-invalid");
+        return $(this).parents(".hidden").length === 0;
       }
-      $(this).addClass("is-invalid");
-      if (isFileInput && fileUploadLabel.length) {
-        fileUploadLabel.addClass("is-invalid");
-        fileUploadLabel[0].scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        $(this)[0].scrollIntoView(true);
+      if ($(this).attr("type") === "file") {
+        return $(this).parents(".hidden").length === 0;
       }
-      submit.push(true);
-    }
-  });
+      return $(this).is(":visible");
+    })
+    .each(function () {
+      $(this).removeClass("is-invalid");
+      if ($(this).hasClass("flatpickr-input")) {
+        $(this).next("input").removeClass("is-invalid");
+      }
+      const isFileInput = $(this).attr("type") === "file";
+      const fileUploadLabel = isFileInput
+        ? $(this)
+            .closest('[data-field-type$="file_upload"]')
+            .find(".cm-file-upload-label")
+        : $();
+      if (isFileInput) {
+        fileUploadLabel.removeClass("is-invalid");
+      }
+      let isValueNull = $(this).val().trim().length === 0;
+      if (isValueNull && isFileInput) {
+        isValueNull =
+          $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
+            ".hidden",
+          ).length === 0;
+      }
+      if (isValueNull) {
+        if ($(this).hasClass("flatpickr-input")) {
+          $(this).next("input").addClass("is-invalid");
+        }
+        $(this).addClass("is-invalid");
+        if (isFileInput && fileUploadLabel.length) {
+          fileUploadLabel.addClass("is-invalid");
+          fileUploadLabel[0].scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        } else {
+          $(this)[0].scrollIntoView(true);
+        }
+        submit.push(true);
+      }
+    });
 
-  form.find("select.required").filter(function () {
-    return $(this).parents(".hidden").length === 0;
-  }).each(function () {
-    $(this).removeClass("is-invalid");
-    $(this).siblings(".ts-wrapper").find(".ts-control").removeClass("is-invalid");
-    let selected_value = $(this).val();
-    if (!Array.isArray(selected_value)) {
-      selected_value = selected_value.trim();
-    }
-    if (selected_value.length === 0) {
-      // Tom Select validation
+  form
+    .find("select.required")
+    .filter(function () {
+      return $(this).parents(".hidden").length === 0;
+    })
+    .each(function () {
+      $(this).removeClass("is-invalid");
       $(this)
         .siblings(".ts-wrapper")
         .find(".ts-control")
-        .addClass("is-invalid");
-      // cm-select validation
-      $(this).siblings(".cm-select-wrapper").addClass("is-invalid");
-      $(this)[0].scrollIntoView(true);
-      submit.push(true);
-    }
-  });
+        .removeClass("is-invalid");
+      $(this).siblings(".ct-select-wrapper").removeClass("is-invalid");
+      let selected_value = $(this).val();
+      if (!Array.isArray(selected_value)) {
+        selected_value = selected_value.trim();
+      }
+      if (selected_value.length === 0) {
+        $(this)
+          .siblings(".ts-wrapper")
+          .find(".ts-control")
+          .addClass("is-invalid");
+        $(this).siblings(".ct-select-wrapper").addClass("is-invalid");
+        $(this)[0].scrollIntoView(true);
+        submit.push(true);
+      }
+    });
 
   $(".nested_input_validation").each(function () {
     var class_name;
@@ -191,6 +202,11 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   let submit = validateForm(form);
 
   if (submit.length === 0) {
+    form.find('[data-converted-time="true"]').each(function () {
+      const utcValue = $(this).attr("data-utc-value");
+      if (utcValue) $(this).val(utcValue);
+    });
+
     const commitAction = $(this).data("commit-action");
     if (commitAction === "save_and_continue") {
       e.preventDefault();
@@ -214,7 +230,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
               if (!filterActiveLexxyEditors($(this))) {
                 return; // Skip this editor
               }
-              
+
               const content = $(this).val();
               const name = $(this).attr("name");
               if (name && content) {
@@ -235,7 +251,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
               if (!filterActiveLexxyEditors($(this))) {
                 return; // Skip this editor
               }
-              
+
               const editorId = $(this).attr("id");
               if (editorId) {
                 $(`input[name^="${editorId}_attachments_"]`).each(function () {
@@ -249,12 +265,18 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                       });
                     }
                   } catch (attachmentError) {
-                    console.error("Error processing lexxy attachment:", attachmentError);
+                    console.error(
+                      "Error processing lexxy attachment:",
+                      attachmentError,
+                    );
                   }
                 });
               }
             } catch (error) {
-              console.error("Error processing lexxy attachments for editor:", error);
+              console.error(
+                "Error processing lexxy attachments for editor:",
+                error,
+              );
             }
           });
       }
@@ -340,8 +362,11 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
               },
               error: function (xhr, status, error) {
                 console.error("Error reloading form:", error);
-                toastMessage("Error reloading form content. Please refresh the page.", "error");
-              }
+                toastMessage(
+                  "Error reloading form content. Please refresh the page.",
+                  "error",
+                );
+              },
             });
           }
 

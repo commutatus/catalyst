@@ -73,29 +73,28 @@ export default class extends Controller {
       select.multiple || (this.hasMultipleValue && this.multipleValue);
 
     this._wrapper = document.createElement("div");
-    this._wrapper.className = "cm-select-wrapper";
+    this._wrapper.className = "ct-select-wrapper";
 
     this._trigger = document.createElement("div");
-    this._trigger.className = "cm-select-trigger";
+    this._trigger.className = "ct-select-trigger";
     this._trigger.setAttribute("tabindex", "0");
 
     this._displayText = document.createElement("span");
-    this._displayText.className = "cm-select-display";
+    this._displayText.className = "ct-select-display";
 
     this._triggerChips = document.createElement("div");
-    this._triggerChips.className = "cm-select-trigger-chips hidden";
+    this._triggerChips.className = "ct-select-trigger-chips hidden";
 
     this._clearable = this.clearableValue;
 
     this._clearBtn = document.createElement("button");
     this._clearBtn.type = "button";
-    this._clearBtn.className = "cm-select-clear hidden";
+    this._clearBtn.className = "ct-select-clear hidden";
     this._clearBtn.innerHTML = "&times;";
     this._clearBtn.setAttribute("tabindex", "-1");
-    if (!this._clearable) this._clearBtn.classList.add("hidden");
 
     this._chevron = document.createElement("span");
-    this._chevron.className = "cm-select-chevron";
+    this._chevron.className = "ct-select-chevron";
     this._chevron.innerHTML =
       '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -109,15 +108,15 @@ export default class extends Controller {
     this._trigger.appendChild(this._chevron);
 
     this._dropdown = document.createElement("div");
-    this._dropdown.className = "cm-select-dropdown hidden";
+    this._dropdown.className = "ct-select-dropdown hidden";
 
     this._searchInput = document.createElement("input");
-    this._searchInput.className = "cm-select-search";
+    this._searchInput.className = "ct-select-search";
     this._searchInput.placeholder = "Search...";
     this._searchInput.setAttribute("autocomplete", "off");
 
     this._listArea = document.createElement("div");
-    this._listArea.className = "cm-select-list";
+    this._listArea.className = "ct-select-list";
 
     this._dropdown.appendChild(this._searchInput);
     this._dropdown.appendChild(this._listArea);
@@ -141,6 +140,7 @@ export default class extends Controller {
   _teardown() {
     this._closeDropdown();
     if (this._debounceTimer) clearTimeout(this._debounceTimer);
+    this._disconnectSentinel();
     if (this._wrapper) this._wrapper.remove();
     if (this._dropdown && this._dropdown.parentNode === document.body)
       this._dropdown.remove();
@@ -154,34 +154,48 @@ export default class extends Controller {
   _debounceRender(query) {
     if (this._debounceTimer) clearTimeout(this._debounceTimer);
     this._debounceTimer = setTimeout(() => {
+      this._currentQuery = query;
       this._renderList(query);
       this._highlightIndex = -1;
     }, 150);
   }
 
   _renderList(query = "") {
+    this._currentQuery = query;
+    this._lazyPage = 0;
+    this._listArea.innerHTML = "";
+    this._visibleItems = [];
+    this._disconnectSentinel();
+
     const select = this._nativeSelect();
     if (!select) return;
 
-    const options = Array.from(select.options).filter(
-      (o) => o.value !== "" || !this._placeholder(),
-    );
-    const q = query.toLowerCase();
-    const maxItems = this._maxRenderCount || 100;
-    this._listArea.innerHTML = "";
-    this._visibleItems = [];
+    this._filteredOptions = Array.from(select.options).filter((o) => {
+      if (o.value === "" && this._placeholder()) return false;
+      if (!query) return true;
+      return o.text.toLowerCase().includes(query.toLowerCase());
+    });
 
-    let matchedCount = 0;
-    let totalMatches = 0;
+    if (this._filteredOptions.length === 0 && query) {
+      const noResults = document.createElement("div");
+      noResults.className = "ct-select-no-results";
+      noResults.textContent = "No results found";
+      this._listArea.appendChild(noResults);
+      return;
+    }
 
-    for (const opt of options) {
-      if (q && !opt.textContent.toLowerCase().includes(q)) continue;
-      totalMatches++;
-      if (matchedCount >= maxItems) continue;
-      matchedCount++;
+    this._appendPage();
+  }
 
+  _appendPage() {
+    const pageSize = 100;
+    const start = this._lazyPage * pageSize;
+    const slice = this._filteredOptions.slice(start, start + pageSize);
+    const q = this._currentQuery || "";
+
+    for (const opt of slice) {
       const item = document.createElement("div");
-      item.className = "cm-select-item";
+      item.className = "ct-select-item";
       item.dataset.value = opt.value;
 
       if (this._isMultiple) {
@@ -190,15 +204,11 @@ export default class extends Controller {
         checkbox.className = "form-check-input m-0 pointer";
         checkbox.checked = opt.selected;
         checkbox.setAttribute("tabindex", "-1");
-
-        const content = this._buildItemContent(opt, q);
         item.appendChild(checkbox);
-        item.appendChild(content);
-
+        item.appendChild(this._buildItemContent(opt, q));
         if (opt.selected) item.classList.add("selected");
       } else {
-        const content = this._buildItemContent(opt, q);
-        item.appendChild(content);
+        item.appendChild(this._buildItemContent(opt, q));
         if (opt.selected) item.classList.add("selected");
       }
 
@@ -206,18 +216,40 @@ export default class extends Controller {
       this._visibleItems.push(item);
     }
 
-    if (totalMatches > maxItems) {
-      const moreMsg = document.createElement("div");
-      moreMsg.className = "cm-select-more-message";
-      moreMsg.textContent = `${totalMatches - maxItems} more results... type to refine`;
-      this._listArea.appendChild(moreMsg);
-    }
+    this._lazyPage++;
 
-    if (this._visibleItems.length === 0 && q) {
-      const noResults = document.createElement("div");
-      noResults.className = "cm-select-no-results";
-      noResults.textContent = "No results found";
-      this._listArea.appendChild(noResults);
+    if (this._lazyPage * pageSize < this._filteredOptions.length) {
+      this._attachSentinel();
+    }
+  }
+
+  _attachSentinel() {
+    this._disconnectSentinel();
+
+    this._sentinel = document.createElement("div");
+    this._sentinel.className = "ct-select-sentinel";
+    this._listArea.appendChild(this._sentinel);
+
+    this._sentinelObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          this._disconnectSentinel();
+          this._appendPage();
+        }
+      },
+      { root: this._listArea, threshold: 0 },
+    );
+    this._sentinelObserver.observe(this._sentinel);
+  }
+
+  _disconnectSentinel() {
+    if (this._sentinelObserver) {
+      this._sentinelObserver.disconnect();
+      this._sentinelObserver = null;
+    }
+    if (this._sentinel && this._sentinel.parentNode) {
+      this._sentinel.remove();
+      this._sentinel = null;
     }
   }
 
@@ -228,11 +260,19 @@ export default class extends Controller {
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
+        if (
+          this._highlightIndex === items.length - 1 &&
+          this._filteredOptions &&
+          this._lazyPage * 100 < this._filteredOptions.length
+        ) {
+          this._disconnectSentinel();
+          this._appendPage();
+        }
         this._highlightIndex = Math.min(
           this._highlightIndex + 1,
-          items.length - 1,
+          (this._visibleItems || []).length - 1,
         );
-        this._updateHighlight(items);
+        this._updateHighlight(this._visibleItems || []);
         break;
       case "ArrowUp":
         e.preventDefault();
@@ -277,11 +317,11 @@ export default class extends Controller {
 
     if (selected.length === 0) {
       this._displayText.textContent = this._placeholder() || "";
-      this._displayText.classList.add("cm-select-placeholder");
+      this._displayText.classList.add("ct-select-placeholder");
       this._clearBtn.classList.add("hidden");
     } else {
-      this._displayText.textContent = selected[0].textContent;
-      this._displayText.classList.remove("cm-select-placeholder");
+      this._displayText.textContent = selected[0].text;
+      this._displayText.classList.remove("ct-select-placeholder");
       if (this._clearable) this._clearBtn.classList.remove("hidden");
     }
   }
@@ -292,28 +332,28 @@ export default class extends Controller {
     if (selected.length === 0) {
       this._triggerChips.classList.add("hidden");
       this._displayText.textContent = this._placeholder() || "";
-      this._displayText.classList.add("cm-select-placeholder");
+      this._displayText.classList.add("ct-select-placeholder");
       this._clearBtn.classList.add("hidden");
       return;
     }
 
     this._triggerChips.classList.remove("hidden");
     this._displayText.textContent = "";
-    this._displayText.classList.remove("cm-select-placeholder");
+    this._displayText.classList.remove("ct-select-placeholder");
     if (this._clearable) this._clearBtn.classList.remove("hidden");
 
     selected.forEach((opt) => {
       const chip = document.createElement("div");
-      chip.className = "cm-select-chip";
+      chip.className = "ct-select-chip";
 
       const label = document.createElement("span");
-      label.textContent = opt.textContent;
+      label.textContent = opt.text;
 
       chip.appendChild(label);
 
       if (this._clearable) {
         const remove = document.createElement("span");
-        remove.className = "cm-select-chip-remove";
+        remove.className = "ct-select-chip-remove";
         remove.innerHTML = "&times;";
         remove.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -361,8 +401,9 @@ export default class extends Controller {
     });
 
     this._listArea.addEventListener("click", (e) => {
-      const item = e.target.closest(".cm-select-item");
+      const item = e.target.closest(".ct-select-item");
       if (!item) return;
+      e.stopPropagation();
       this._selectItem(item.dataset.value);
     });
 
@@ -387,8 +428,8 @@ export default class extends Controller {
 
     this._searchInput.value = "";
     this._highlightIndex = -1;
+    this._currentQuery = "";
     this._renderList();
-    this._maxRenderCount = 100;
 
     this._dropdown.classList.remove("hidden");
     this._wrapper.classList.add("open");
@@ -410,6 +451,7 @@ export default class extends Controller {
   }
 
   _closeDropdown() {
+    this._disconnectSentinel();
     this._dropdown.classList.add("hidden");
     this._wrapper.classList.remove("open");
     if (this._scrollResizeHandler) {
@@ -458,12 +500,6 @@ export default class extends Controller {
     }
   }
 
-  _commitMultiple() {
-    const select = this._nativeSelect();
-    this._syncFromNative();
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
   _syncFromNative() {
     this._renderTrigger();
   }
@@ -475,13 +511,13 @@ export default class extends Controller {
       this.hasRenderFnValue && this.renderFnValue && window[this.renderFnValue];
     if (customFn) {
       const wrapper = document.createElement("div");
-      wrapper.className = "cm-select-item-content";
+      wrapper.className = "ct-select-item-content";
       const optionData = {
         value: opt.value,
-        text: opt.textContent,
+        text: opt.text,
         ...opt.dataset,
       };
-      wrapper.innerHTML = customFn(optionData);
+      wrapper.innerHTML = customFn(optionData); // renderFn is always a developer-defined window.* function; ensure it sanitizes user data
       return wrapper;
     }
 
@@ -493,9 +529,8 @@ export default class extends Controller {
 
     if (!avatar && !icon && !subtitle && !badge) {
       const simple = document.createElement("span");
-      simple.className = "cm-select-item-content";
-      // Escape HTML first, then apply highlight
-      const escaped = opt.textContent
+      simple.className = "ct-select-item-content";
+      const escaped = opt.text
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
@@ -504,27 +539,26 @@ export default class extends Controller {
     }
 
     const wrapper = document.createElement("div");
-    wrapper.className = "cm-select-item-content cm-select-item-content--rich";
+    wrapper.className = "ct-select-item-content ct-select-item-content--rich";
 
     if (avatar) {
       const img = document.createElement("img");
       img.src = avatar;
-      img.alt = opt.textContent;
-      img.className = "cm-select-item-avatar";
+      img.alt = opt.text;
+      img.className = "ct-select-item-avatar";
       wrapper.appendChild(img);
     } else if (icon) {
       const ic = document.createElement("i");
-      ic.className = `cm-select-item-icon ${icon}`;
+      ic.className = `ct-select-item-icon ${icon}`;
       wrapper.appendChild(ic);
     }
 
     const textBlock = document.createElement("div");
-    textBlock.className = "cm-select-item-text";
+    textBlock.className = "ct-select-item-text";
 
     const label = document.createElement("span");
-    label.className = "cm-select-item-label";
-    // Escape HTML first, then apply highlight
-    const escapedLabel = opt.textContent
+    label.className = "ct-select-item-label";
+    const escapedLabel = opt.text
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
@@ -533,7 +567,7 @@ export default class extends Controller {
 
     if (subtitle) {
       const sub = document.createElement("span");
-      sub.className = "cm-select-item-subtitle";
+      sub.className = "ct-select-item-subtitle";
       sub.textContent = subtitle;
       textBlock.appendChild(sub);
     }
@@ -542,7 +576,7 @@ export default class extends Controller {
 
     if (badge) {
       const b = document.createElement("span");
-      b.className = `cm-select-item-badge cm-select-item-badge--${badgeColor}`;
+      b.className = `ct-select-item-badge ct-select-item-badge--${badgeColor}`;
       b.textContent = badge;
       wrapper.appendChild(b);
     }
@@ -562,7 +596,7 @@ export default class extends Controller {
     while (index !== -1) {
       result +=
         text.slice(lastIndex, index) +
-        '<span class="cm-select-highlight">' +
+        '<span class="ct-select-highlight">' +
         text.slice(index, index + query.length) +
         "</span>";
       lastIndex = index + query.length;
@@ -577,15 +611,19 @@ export default class extends Controller {
 
   _fetchOptions() {
     const url = this.optionsUrlValue;
-    if (!url) return;
+    if (!url || this._fetchPending) return;
 
+    this._fetchPending = true;
     fetch(url, { headers: { Accept: "application/json" } })
       .then((r) => r.json())
       .then((data) => {
         this.populateOptions(data);
         this._optionsLoaded = true;
       })
-      .catch((err) => console.error("[cm-select] fetch error:", err));
+      .catch((err) => console.error("[ct-select] fetch error:", err))
+      .finally(() => {
+        this._fetchPending = false;
+      });
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -602,7 +640,7 @@ export default class extends Controller {
       select && Array.from(select.options).find((o) => o.value === "");
     return (
       (this.hasPlaceholderValue && this.placeholderValue) ||
-      blankOpt?.textContent ||
+      blankOpt?.text ||
       null
     );
   }

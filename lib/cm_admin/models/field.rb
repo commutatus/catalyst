@@ -14,7 +14,7 @@ module CmAdmin
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
                     :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
                     :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
-                    :display_as_local_time, :copyable, :copy_format
+                    :display_as_local_time, :copyable, :copy_format, :timezone
 
       def initialize(field_name, attributes = {})
         @field_name = field_name

@@ -18,10 +18,10 @@
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
       - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
       - tom_select_types = %i[single_select multi_select]
-      - cm_select_types = %i[single_select multi_select]
+      - ct_select_types = %i[single_select multi_select]
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
-      - use_cm_floating = nested_table_field.enable_floating_label && cm_select_types.include?(field.input_type.to_sym)
+      - use_ct_floating = nested_table_field.enable_floating_label && ct_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs class="#{serial_class} #{grid_class}"
         - if use_floating
@@ -30,10 +30,10 @@
           .form-floating
             = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
-        - elsif use_cm_floating
+        - elsif use_ct_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
-          .cm-select-floating-label data-controller="cm-select-floating-label"
-            label.cm-select-floating-label__label = field_label_text
+          .ct-select-floating-label data-controller="ct-select-floating-label"
+            label.ct-select-floating-label__label = field_label_text
             = input_field_for_column(f, field)
         - elsif use_tom_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
@@ -66,11 +66,11 @@
         input type="text" name="cm_serial_no" id="cm_serial_no" class="field-control " disabled="disabled" placeholder="Sl No." data-cm-id="cm_serial_no" data-cm-required="false"
     - floating_label_types = %i[string integer decimal date date_time text_area]
     - tom_select_types = %i[single_select multi_select]
-    - cm_select_types = %i[single_select multi_select]
+    - ct_select_types = %i[single_select multi_select]
     - nested_table_field.fields.each do |field|
       - use_floating = nested_table_field.enable_floating_label && floating_label_types.include?(field.input_type.to_sym)
       - use_tom_floating = nested_table_field.enable_floating_label && tom_select_types.include?(field.input_type.to_sym)
-      - use_cm_floating = nested_table_field.enable_floating_label && cm_select_types.include?(field.input_type.to_sym)
+      - use_ct_floating = nested_table_field.enable_floating_label && ct_select_types.include?(field.input_type.to_sym)
       - use_phone_floating = nested_table_field.enable_floating_label && field.input_type.to_sym == :phone
       td data-field-type="#{field.input_type}" *field.header_html_attrs
         - if use_floating
@@ -79,10 +79,10 @@
           .form-floating
             = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
-        - elsif use_cm_floating
+        - elsif use_ct_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
-          .cm-select-floating-label data-controller="cm-select-floating-label"
-            label.cm-select-floating-label__label = field_label_text
+          .ct-select-floating-label data-controller="ct-select-floating-label"
+            label.ct-select-floating-label__label = field_label_text
             = input_field_for_column(f, field)
         - elsif use_tom_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)

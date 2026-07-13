@@ -6,12 +6,6 @@
       - edit_action = available_actions(@associated_model, ar_object, 'edit')
       - destroy_action = available_actions(@associated_model, ar_object, 'destroy')
       - custom_actions = available_actions(@associated_model, ar_object, 'custom_actions')
-      - # Edit button
-      - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
-        - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", ar_object, referrer: request.path)
-        = link_to edit_path, class: 'btn-secondary me-2', data: { turbo_frame: "_top" } do
-          i.fa.fa-edit
-          span = I18n.t('cm_admin.edit', default: 'Edit')
 
       - # Custom actions dropdown
       - filtered_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: ar_object) }
@@ -36,7 +30,13 @@
                   = link_to cm_admin.send("cm_index_#{@associated_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), class: 'dropdown-item' do
                     i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
                     = custom_action_title(custom_action)
-
+      - # Edit button
+      - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
+        - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", ar_object, referrer: request.path)
+        = link_to edit_path, class: 'btn-secondary', data: { turbo_frame: "_top" } do
+          i.fa.fa-edit
+          span = I18n.t('cm_admin.edit', default: 'Edit')
+          
       - # Delete button (on the right side)
       - if destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object)
         .ms-auto
