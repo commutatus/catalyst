@@ -92,7 +92,6 @@ export default class extends Controller {
     this._clearBtn.className = "ct-select-clear hidden";
     this._clearBtn.innerHTML = "&times;";
     this._clearBtn.setAttribute("tabindex", "-1");
-    if (!this._clearable) this._clearBtn.classList.add("hidden");
 
     this._chevron = document.createElement("span");
     this._chevron.className = "ct-select-chevron";
@@ -261,11 +260,19 @@ export default class extends Controller {
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
+        if (
+          this._highlightIndex === items.length - 1 &&
+          this._filteredOptions &&
+          this._lazyPage * 100 < this._filteredOptions.length
+        ) {
+          this._disconnectSentinel();
+          this._appendPage();
+        }
         this._highlightIndex = Math.min(
           this._highlightIndex + 1,
-          items.length - 1,
+          (this._visibleItems || []).length - 1,
         );
-        this._updateHighlight(items);
+        this._updateHighlight(this._visibleItems || []);
         break;
       case "ArrowUp":
         e.preventDefault();
@@ -493,12 +500,6 @@ export default class extends Controller {
     }
   }
 
-  _commitMultiple() {
-    const select = this._nativeSelect();
-    this._syncFromNative();
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
   _syncFromNative() {
     this._renderTrigger();
   }
@@ -516,7 +517,7 @@ export default class extends Controller {
         text: opt.text,
         ...opt.dataset,
       };
-      wrapper.innerHTML = customFn(optionData);
+      wrapper.innerHTML = customFn(optionData); // renderFn is always a developer-defined window.* function; ensure it sanitizes user data
       return wrapper;
     }
 
@@ -610,15 +611,19 @@ export default class extends Controller {
 
   _fetchOptions() {
     const url = this.optionsUrlValue;
-    if (!url) return;
+    if (!url || this._fetchPending) return;
 
+    this._fetchPending = true;
     fetch(url, { headers: { Accept: "application/json" } })
       .then((r) => r.json())
       .then((data) => {
         this.populateOptions(data);
         this._optionsLoaded = true;
       })
-      .catch((err) => console.error("[ct-select] fetch error:", err));
+      .catch((err) => console.error("[ct-select] fetch error:", err))
+      .finally(() => {
+        this._fetchPending = false;
+      });
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
