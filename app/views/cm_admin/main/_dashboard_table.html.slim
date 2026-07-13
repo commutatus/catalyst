@@ -45,4 +45,4 @@
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence
-= export_modal(export_model, action_name: :dashboard, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}", table_source_method: table_method) 
+= export_modal(export_model, action_name: @current_action&.name, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}", table_source_method: table_method)

@@ -98,10 +98,11 @@ module CmAdmin
     end
 
     def checkbox_row(klass, action_name, columns = nil)
+      is_dashboard_export = @current_action&.action_type == :dashboard
       tag.div class: 'row' do
-        concat create_custom_checkbox('_record_url', 'URL')
+        concat create_custom_checkbox('_record_url', 'URL') unless is_dashboard_export
         if columns.present?
-          concat id_export_checkboxes(columns)
+          concat id_export_checkboxes(columns) unless is_dashboard_export
           columns_to_render = columns
           columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
