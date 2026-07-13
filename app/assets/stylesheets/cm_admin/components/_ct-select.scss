@@ -1,11 +1,11 @@
 @import "../helpers/index.scss";
 
-.cm-select-wrapper {
+.ct-select-wrapper {
   position: relative;
   width: 100%;
 
   // ── Trigger ────────────────────────────────────────────────────────────────
-  .cm-select-trigger {
+  .ct-select-trigger {
     display: flex;
     align-items: flex-start;
     flex-wrap: wrap;
@@ -28,7 +28,7 @@
       box-shadow: 0 0 0 3px rgba($blue-regular-clr, 0.15);
     }
 
-    .cm-select-trigger-chips {
+    .ct-select-trigger-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
@@ -39,7 +39,7 @@
         display: none;
       }
 
-      .cm-select-chip {
+      .ct-select-chip {
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -56,7 +56,7 @@
           white-space: nowrap;
         }
 
-        .cm-select-chip-remove {
+        .ct-select-chip-remove {
           @include font($size: $t6-text, $color: $ink-lightest-clr);
           cursor: pointer;
           line-height: 1;
@@ -69,14 +69,14 @@
       }
     }
 
-    .cm-select-display {
+    .ct-select-display {
       flex: 1;
       @include font($size: $t4-text, $color: $primary-text-clr);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
 
-      &.cm-select-placeholder {
+      &.ct-select-placeholder {
         color: $ink-lightest-clr;
       }
 
@@ -85,7 +85,7 @@
       }
     }
 
-    .cm-select-clear {
+    .ct-select-clear {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -108,7 +108,7 @@
       }
     }
 
-    .cm-select-chevron {
+    .ct-select-chevron {
       display: flex;
       align-items: center;
       align-self: center;
@@ -118,23 +118,23 @@
     }
   }
 
-  &.open .cm-select-trigger {
+  &.open .ct-select-trigger {
     border-color: $blue-regular-clr;
     box-shadow: 0 0 0 3px rgba($blue-regular-clr, 0.15);
 
-    .cm-select-chevron {
+    .ct-select-chevron {
       transform: rotate(180deg);
     }
   }
 
   // ── is-invalid state ───────────────────────────────────────────────────────
-  &.is-invalid .cm-select-trigger {
+  &.is-invalid .ct-select-trigger {
     border-color: var(--bs-form-invalid-border-color);
   }
 }
 
 // ── Dropdown (body-mounted, position:fixed set by JS) ─────────────────────────
-.cm-select-dropdown {
+.ct-select-dropdown {
   z-index: 1060;
   min-width: 200px;
   background-color: $white;
@@ -147,7 +147,7 @@
   }
 
   // ── Search ───────────────────────────────────────────────────────────────
-  .cm-select-search {
+  .ct-select-search {
     display: block;
     width: 100%;
     padding: 8px 12px;
@@ -168,24 +168,24 @@
   }
 
   // ── List ─────────────────────────────────────────────────────────────────
-  .cm-select-list {
+  .ct-select-list {
     max-height: 240px;
     overflow-y: auto;
 
     // Messages (direct children of list, not items)
-    .cm-select-more-message {
+    .ct-select-more-message {
       padding: 12px;
       text-align: center;
       @include font($size: $t5-text, $color: $ink-lightest-clr);
       font-style: italic;
     }
 
-    .cm-select-no-results {
+    .ct-select-no-results {
       padding: 8px;
       @include font($size: $t4-text, $color: $ink-lighter-clr);
     }
 
-    .cm-select-item {
+    .ct-select-item {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -219,7 +219,7 @@
       }
 
       // Highlight for search term
-      .cm-select-highlight {
+      .ct-select-highlight {
         background-color: $yellow-highlight-clr;
         color: $primary-text-clr;
         border-radius: 1px;
@@ -228,7 +228,7 @@
 
       // ── Item content layouts ──────────────────────────────────────────────
 
-      .cm-select-item-content {
+      .ct-select-item-content {
         flex: 1;
         min-width: 0;
 
@@ -241,7 +241,7 @@
       }
 
       // Avatar
-      .cm-select-item-avatar {
+      .ct-select-item-avatar {
         width: 28px;
         height: 28px;
         border-radius: $circle;
@@ -250,7 +250,7 @@
       }
 
       // Icon (FontAwesome or similar)
-      .cm-select-item-icon {
+      .ct-select-item-icon {
         width: 28px;
         height: 28px;
         display: flex;
@@ -261,7 +261,7 @@
       }
 
       // Text block (label + subtitle stacked)
-      .cm-select-item-text {
+      .ct-select-item-text {
         flex: 1;
         min-width: 0;
         display: flex;
@@ -269,14 +269,14 @@
         gap: 1px;
       }
 
-      .cm-select-item-label {
+      .ct-select-item-label {
         @include font($size: $t4-text, $color: $primary-text-clr);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      .cm-select-item-subtitle {
+      .ct-select-item-subtitle {
         @include font($size: $t6-text, $color: $ink-lightest-clr);
         white-space: nowrap;
         overflow: hidden;
@@ -284,7 +284,7 @@
       }
 
       // Badge
-      .cm-select-item-badge {
+      .ct-select-item-badge {
         flex-shrink: 0;
         padding: 1px 6px;
         border-radius: $radius-4;
@@ -317,7 +317,7 @@
 }
 
 // ── Floating label for nested tables ───────────────────────────────────────
-.cm-select-floating-label {
+.ct-select-floating-label {
   position: relative;
 
   // The floating label
@@ -343,7 +343,7 @@
   }
 
   // Trigger styling - push content down to accommodate floating label
-  .cm-select-trigger {
+  .ct-select-trigger {
     min-height: 56px;
     padding-top: 22px;
     padding-bottom: 6px;
@@ -353,7 +353,7 @@
 
   // Idle state: hide placeholder (label acts as placeholder)
   &:not(.active):not(.has-value) {
-    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+    .ct-select-wrapper .ct-select-display.ct-select-placeholder {
       opacity: 0;
     }
   }
@@ -361,12 +361,12 @@
   // Active state: dropdown is open (but no selection yet)
   &.active:not(.has-value) {
     // Keep placeholder hidden - label acts as placeholder
-    .cm-select-wrapper .cm-select-display.cm-select-placeholder {
+    .ct-select-wrapper .ct-select-display.ct-select-placeholder {
       opacity: 0;
     }
 
     // Float the label up
-    .cm-select-floating-label__label {
+    .ct-select-floating-label__label {
       top: 8px;
       font-size: 11px;
       transform: translateY(0);
@@ -376,31 +376,36 @@
   // Has-value state: selection made
   &.has-value {
     // Label floats up
-    .cm-select-floating-label__label {
+    .ct-select-floating-label__label {
       top: 8px;
       font-size: 11px;
       transform: translateY(0);
     }
 
     // Show selected text
-    .cm-select-wrapper .cm-select-display {
+    .ct-select-wrapper .ct-select-display {
       opacity: 1;
     }
   }
 
   // Multi-select chips styling - ensure they don't overlap label
-  .cm-select-trigger-chips {
+  .ct-select-trigger-chips {
     margin-top: 14px;
   }
 
   // Clear button positioning
-  .cm-select-clear,
-  .cm-select-chevron {
+  .ct-select-clear,
+  .ct-select-chevron {
     margin-top: -14px;
   }
 }
 
+.ct-select-sentinel {
+  height: 1px;
+  flex-shrink: 0;
+}
+
 // Validation error state
-.cm-select-wrapper.is-invalid .cm-select-trigger {
+.ct-select-wrapper.is-invalid .ct-select-trigger {
   border: 1px solid var(--bs-form-invalid-border-color);
 }

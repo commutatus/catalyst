@@ -84,9 +84,9 @@ module CmAdmin
           target_action: target_action&.name,
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "cm-select",
-          cm_select_options_url_value: options_url,
-          cm_select_placeholder_value: cm_field.placeholder
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -121,10 +121,10 @@ module CmAdmin
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "cm-select",
-          cm_select_options_url_value: options_url,
-          cm_select_placeholder_value: cm_field.placeholder,
-          cm_select_multiple_value: true
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder,
+          ct_select_multiple_value: true
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
