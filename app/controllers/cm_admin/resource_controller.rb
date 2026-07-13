@@ -75,7 +75,7 @@ module CmAdmin
       end
       @ar_object = records
       respond_to do |format|
-        if request.xhr?
+        if turbo_frame_request? || request.xhr?
           format.html { render partial: '/cm_admin/main/dashboard_container' }
         else
           format.html { render '/cm_admin/main/dashboard' }
