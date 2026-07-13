@@ -1,4 +1,4 @@
-class CreateFileExports < ActiveRecord::Migration[8.0]
+class CreateFileExports < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :file_exports do |t|
       t.string :associated_model_name
