@@ -2,7 +2,7 @@ module CmAdmin
   module DemoForm
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = { draft: 'bg-warning', published: 'bg-success', rejected: 'bg-danger', archived: 'bg-secondary' }.freeze
+    STATUS_TAG_COLOR = { draft: 'cm-badge-yellow', published: 'cm-badge-green', rejected: 'cm-badge-red', archived: 'cm-badge-gray' }.freeze
 
     included do
       cm_admin do
@@ -111,6 +111,18 @@ module CmAdmin
             form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
             form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
             form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+          end
+
+          cm_section 'Field Parameter Examples' do
+            form_field :status, input_type: :single_select,
+                                collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
+                                label: 'Status (via collection)'
+            form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
+                              html_attrs: { 'data-custom-attr' => 'test-value' }, col_size: 6,
+                              label: 'Name (disabled when featured)'
+            form_field :preference, input_type: :radio_button_group,
+                                    collection: [['Option A', 'option_a'], ['Option B', 'option_b']],
+                                    header_html_attrs: { class: 'btn btn-outline-primary btn-sm' }
           end
         end
 
@@ -256,10 +268,10 @@ module CmAdmin
                     redirection_url: '/cm_admin/demo_forms', icon_name: 'fa-regular fa-paper-plane',
                     verb: :post, display_type: :button, alert_type: :banner,
                     success_message: lambda { |_records|
-                                      { header: 'Bulk Publish Successful',
-                                        body: 'Draft demo forms have been published successfully',
-                                        icon: 'fa fa-check-circle' }
-                                    } do
+                      { header: 'Bulk Publish Successful',
+                        body: 'Draft demo forms have been published successfully',
+                        icon: 'fa fa-check-circle' }
+                    } do
           ::DemoForm.where(status: :draft).update_all(status: :published)
           ::DemoForm.all
         end

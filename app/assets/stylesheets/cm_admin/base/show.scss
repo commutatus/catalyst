@@ -9,7 +9,7 @@
     z-index: 5;
     flex-shrink: 0;
     .tabs {
-      @extend .nav.nav-pills.ms-2;
+      @extend .nav, .nav-pills, .ms-2;
       box-shadow: 0px -1px 0px 0px #94979b26 inset;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -65,7 +65,11 @@
           grid-template-columns: 120px 1fr;
         }
         &__title {
-          @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
+          @include font(
+            $size: $t4-text,
+            $color: $primary-text-clr,
+            $weight: 600
+          );
         }
         &__label {
           @include font($size: $t4-text, $color: $ink-lighter-clr);
@@ -121,6 +125,11 @@
             pointer-events: auto;
           }
         }
+      }
+    }
+    .has-one-profile {
+      .has-one-actions-bar {
+        padding: 0;
       }
     }
   }

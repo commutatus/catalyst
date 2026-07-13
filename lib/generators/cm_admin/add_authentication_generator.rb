@@ -18,12 +18,13 @@ module CmAdmin
         copy_file 'authentication.rb', 'app/controllers/concerns/authentication.rb'
         gsub_file 'app/controllers/concerns/authentication.rb', 'current_user', "current_#{model_name}"
         copy_file 'current.rb', 'app/models/current.rb'
-        inject_into_file "app/models/#{model_name.underscore}.rb", before: "end\n" do <<-'RUBY'
+        inject_into_file "app/models/#{model_name.underscore}.rb", before: "end\n" do
+          <<-RUBY
   # Remove this once role is setup and mentioned in zcm_admin.rb
   def super_admin?
     true
   end
-        RUBY
+          RUBY
         end
       end
     end

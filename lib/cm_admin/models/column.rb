@@ -12,7 +12,8 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format
+                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
+                    :timezone
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -44,6 +45,7 @@ module CmAdmin
         validate_kanban_columns
         validation_for_association
         validate_field_type
+        validate_tag_classes
       end
 
       # returns a string value as a header (either field_name or value present in header attribute)

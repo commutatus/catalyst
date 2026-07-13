@@ -21,9 +21,9 @@ div[data-behaviour="custom-action-modal-container"]
     - next unless custom_action.route_type.to_sym == :member
     = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: @ar_object }
   - if destroy_action.present?
-      = render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: @current_action&.name, current_action: destroy_action.first }
+    = render partial: '/layouts/destroy_action_modal', locals: { ar_object: @ar_object, from_action: @current_action&.name, current_action: destroy_action.first }
 
-- elsif %i[custom tab].include?(@current_action&.action_type) && @associated_ar_object&.data.present?
+- elsif %i[custom tab].include?(@current_action&.action_type) && (@associated_ar_object.respond_to?(:data) && @associated_ar_object&.data.present?)
   - @associated_ar_object.data.each do |ar_object|
     - custom_action_with_modals.filter{ |custom_action| custom_action.model_name == @current_action.child_records.to_s.classify }.each do |custom_action|
       = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }

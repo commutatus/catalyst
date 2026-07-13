@@ -1,0 +1,11 @@
+{
+  "name": "cm-admin",
+  "private": true,
+  "scripts": {
+    "build:css": "sass ${BUILD_COMMAND}",
+    "watch:css": "sass ${BUILD_COMMAND} --watch"
+  },
+  "dependencies": {
+    "sass": "^1.77.0"
+  }
+}
