@@ -6,12 +6,12 @@ module CmAdmin
           module_function
 
           def build(cm_model, model)
-            properties = build_properties(cm_model)
-            output_schema = build_output_schema(model)
+            input_schema = build_input_schema(cm_model)
+            output_schema = build_output_schema(cm_model)
             ToolFactory.define_tool(
               name: ToolFactory.tool_name(model, 'list'),
               description: tool_description(cm_model),
-              input_schema: { type: 'object', properties: properties },
+              input_schema: { type: 'object', properties: input_schema },
               output_schema:,
               annotations: { read_only_hint: true, idempotent_hint: true }
             ) do |args, _ctx|
@@ -21,26 +21,34 @@ module CmAdmin
                 records = ModelResolver.safe_order(records, model, args['sort_column'],
                                                    args['sort_direction'] || 'asc')
               end
-              ToolFactory.paginate(records, args)
+              ToolFactory.paginate(records, args, cm_model: cm_model)
             end
           end
 
-          def build_output_schema(model)
-            properties = ToolFactory.column_properties(model)
-            properties[:pagination] = {
+          def build_output_schema(cm_model)
+            properties = ToolFactory.index_properties(cm_model)
+            {
               type: 'object',
               properties: {
-                current_page: { type: 'integer' },
-                per_page: { type: 'integer' },
-                total_count: { type: 'integer' },
-                total_pages: { type: 'integer' },
-                has_more: { type: 'boolean' }
+                data: {
+                  type: 'array',
+                  items: { type: 'object', properties: properties }
+                },
+                pagination: {
+                  type: 'object',
+                  properties: {
+                    current_page: { type: 'integer' },
+                    per_page: { type: 'integer' },
+                    total_count: { type: 'integer' },
+                    total_pages: { type: 'integer' },
+                    has_more: { type: 'boolean' }
+                  }
+                }
               }
             }
-            { type: 'object', properties: properties }
           end
 
-          def build_properties(model)
+          def build_input_schema(model)
             sort_columns = model.sort_columns.map { |sc| sc[:column] }
             properties = {
               page: { type: 'integer', description: 'Page number (default: 1)' },
