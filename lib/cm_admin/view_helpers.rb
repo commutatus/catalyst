@@ -169,7 +169,7 @@ module CmAdmin
     end
 
     def title_name_with_env
-      "#{env_prefix}#{strip_tags(action_title.to_s).presence || CmAdmin.config.project_name}"
+      "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || CmAdmin.config.project_name}"
     end
 
     def cm_auth_layout_class
