@@ -1,4 +1,4 @@
-class CreateCmCronJobLogs < ActiveRecord::Migration[7.0]
+class CreateCmCronJobLogs < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :cm_cron_job_logs do |t|
       t.references :cron_job, null: false, foreign_key: { to_table: :cm_cron_jobs }

@@ -9,7 +9,7 @@ module CmAdmin
                     :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
                     :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
                     :parent_path, :associated_model_name, :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text,
-                    :group_name, :relationship_type
+                    :group_name, :relationship_type, :show_on_index
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -57,6 +57,7 @@ module CmAdmin
         self.allow_create_action = -> { true }
         self.alert_type = :flash
         self.relationship_type = :has_many
+        self.show_on_index = false
       end
 
       # rubocop:disable Naming/PredicateName
