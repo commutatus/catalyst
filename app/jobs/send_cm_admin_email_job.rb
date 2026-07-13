@@ -1,4 +1,6 @@
 class SendCmAdminEmailJob < ApplicationJob
+  retry_on StandardError, attempts: 0
+
   POSTMARK_ERRORS = {
     Postmark::InactiveRecipientError =>
       "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
@@ -92,13 +94,17 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, 'failed'),
       bcc: recipients_with_status(bcc_recipients, 'failed')
     )
-    send_failure_notification(email_job) if @notify_on_failure && email_job.present?
+    return unless @notify_on_failure && email_job.present?
+
+    begin
+      send_failure_notification(email_job)
+    rescue StandardError => e
+      Airbrake.notify(e)
+    end
   end
 
   def send_failure_notification(email_job)
     EmailJobNotificationService.new.send_email_job_failure(email_log: email_job)
-  rescue StandardError => e
-    Rails.logger.error "Failed to dispatch email job failure notification: #{e.message}"
   end
 
   def recipients_with_status(recipients, status)
