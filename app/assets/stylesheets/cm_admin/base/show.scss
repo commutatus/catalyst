@@ -10,7 +10,7 @@
     flex-shrink: 0;
     .tabs {
       @extend .nav, .nav-pills, .ms-2;
-      box-shadow: 0px -1px 0px 0px #94979b26 inset;
+      box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
       flex-wrap: nowrap;
       overflow-x: auto;
       .nav-item {
@@ -127,13 +127,20 @@
         }
       }
     }
-    .has-one-profile {
-      .has-one-actions-bar {
-        padding: 0;
-      }
-    }
   }
+
   .cm-index-page__filters {
     background-color: $grey-lightest-clr;
+  }
+}
+
+.has-one-actions-bar {
+  padding: 16px;
+  background-color: $grey-lightest-clr;
+  box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
+  .actions-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
   }
 }

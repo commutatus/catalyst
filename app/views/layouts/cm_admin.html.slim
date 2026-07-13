@@ -41,6 +41,8 @@ html
             .show-page__header.page-top-bar
               == render 'cm_admin/main/top_navbar'
               == render 'cm_admin/main/tabs', via_xhr: false
+              - if @action&.has_one? && @associated_ar_object.present?
+                == render 'cm_admin/main/has_one_header_actions'
             .show-page__inner
               = yield
         - elsif defined?(@action) && (@action&.layout_type.to_s == 'cm_association_index' || (@action.parent == "index" && @action.display_type != :form_page))
