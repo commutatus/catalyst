@@ -20,20 +20,7 @@
           span = I18n.t('cm_admin.actions', default: 'Actions')
         ul.dropdown-menu
           - filtered_custom_actions.each do |custom_action|
-            li
-              - case custom_action.display_type
-              - when :button
-                = button_to cm_admin.send("cm_index_#{@associated_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', @associated_ar_object.id.to_s), method: custom_action.verb, class: 'dropdown-item' do
-                  i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
-                  = custom_action_title(custom_action)
-              - when :modal, :form_modal
-                .dropdown-item data={ action: 'fetch-modal', model_name: "#{@associated_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{@associated_ar_object.id}" }
-                  i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
-                  = custom_action_title(custom_action)
-              - when :link
-                = link_to cm_admin.send("cm_index_#{@associated_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', @associated_ar_object.id.to_s), class: 'dropdown-item' do
-                  i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
-                  = custom_action_title(custom_action)
+            == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
 
     - # Delete button
     - if destroy_action.present? && display_action?(action: destroy_action.first, record: @associated_ar_object)
