@@ -1,3 +1,8 @@
+---
+slug: /catalyst-setup
+sidebar_position: 1.5
+---
+
 # Catalyst Setup
 
 This guide covers how to set up the `cm-admin` gem (internally referred to as Catalyst) locally and connect it to another Rails application for development and testing.
