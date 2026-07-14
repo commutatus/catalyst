@@ -478,14 +478,14 @@ module CmAdmin
       respond_to do |format|
         if @ar_object.save
           base_redirect_url = if @current_action.redirect_to.present?
-                               @current_action.redirect_to.call(@ar_object)
-                             elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
-                               request.referrer
-                             elsif params['referrer']
-                               params['referrer']
-                             else
-                               cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
-                             end
+                                @current_action.redirect_to.call(@ar_object)
+                              elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
+                                request.referrer
+                              elsif params['referrer']
+                                params['referrer']
+                              else
+                                cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
+                              end
           redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
