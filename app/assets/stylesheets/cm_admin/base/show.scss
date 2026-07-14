@@ -26,7 +26,7 @@
         .in-active-badge {
           @extend .badge, .badge-pill !optional;
           background: $gray-100;
-          color: #6b7585;
+          color: $ink-lighter-clr;
         }
 
         .active-badge {
@@ -137,10 +137,13 @@
 .has-one-actions-bar {
   padding: 16px;
   background-color: $grey-lightest-clr;
-  box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
   .actions-section {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
   }
+}
+
+.show-page.is-scrolled .has-one-actions-bar {
+  box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
 }
