@@ -104,6 +104,30 @@
     height: calc(100vh - 180px);
     padding: 16px 0;
     overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      width: 0px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+      border: 3px solid transparent;
+      border-radius: 3px;
+    }
+
+    &:hover {
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: $scrollbar-thumb-hover-clr;
+      }
+    }
     .menu-item {
       @include font($size: $t4-text, $color: $ink-lightest-clr);
       @include flex($align: center);
