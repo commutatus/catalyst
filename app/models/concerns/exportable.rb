@@ -213,10 +213,113 @@ module Exportable
 
   def format_value(value, field_type)
     case field_type
-    when :enum then value.to_s.titleize
-    when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
-    else value.to_s
+    when :enum
+      value.to_s.titleize
+    when :datetime, :date
+      value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    when :rich_text
+      rich_text_to_axlsx(value.to_s)
+    else
+      value.to_s
     end
+  end
+
+  def rich_text_to_axlsx(html)
+    return '' if html.blank?
+
+    segments = html_to_segments(Nokogiri::HTML.fragment(html))
+    return '' if segments.empty?
+
+    rt = Axlsx::RichText.new
+    segments.each do |seg|
+      opts = {}
+      opts[:b] = true if seg[:b]
+      opts[:i] = true if seg[:i]
+      rt.add_run(seg[:text], opts)
+    end
+    rt
+  end
+
+  def html_to_segments(node, bold: false, italic: false)
+    node.children.flat_map { |child| node_segment(child, bold:, italic:) }
+  end
+
+  def node_segment(node, bold: false, italic: false)
+    if node.text?
+      seg = { text: node.text }
+      seg[:b] = true if bold
+      seg[:i] = true if italic
+      return [seg]
+    end
+
+    case node.name
+    when 'strong', 'b'
+      html_to_segments(node, bold: true, italic:)
+    when 'em', 'i'
+      html_to_segments(node, bold:, italic: true)
+    when 'br'
+      [{ text: "\n" }]
+    when 'p', 'div', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
+      inner_bold = bold || node.name.start_with?('h')
+      segs = html_to_segments(node, bold: inner_bold, italic:)
+      segs.empty? ? [] : segs + [{ text: "\n" }]
+    when 'ul'
+      node.css('li').flat_map do |li|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "\u2022 " }] + segs + [{ text: "\n" }]
+      end
+    when 'ol'
+      node.css('li').each.with_index(1).flat_map do |li, idx|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "#{idx}. " }] + segs + [{ text: "\n" }]
+      end
+    when 'a'
+      href = node.attr('href').to_s.strip
+      text = node.text.strip
+      display = href.present? && href != text ? "#{text} (#{href})" : text
+      display.present? ? [{ text: display }] : []
+    when 'action-text-attachment'
+      text = render_attachment_node(node)
+      text.present? ? [{ text: }] : []
+    else
+      html_to_segments(node, bold:, italic:)
+    end
+  end
+
+  def render_attachment_node(node)
+    content_type = node.attr('content-type').to_s
+    if content_type == 'application/vnd.actiontext.mention'
+      render_mention_attachment(node)
+    else
+      render_file_attachment(node)
+    end
+  end
+
+  def render_mention_attachment(node)
+    sgid = node.attr('sgid')
+    return '' if sgid.blank?
+
+    record = ActionText::Attachable.from_attachable_sgid(sgid)
+    name = if record.respond_to?(:cm_display_name)
+             record.cm_display_name
+           elsif record.respond_to?(:full_name)
+             record.full_name
+           elsif record.respond_to?(:name)
+             record.name
+           else
+             record.to_s
+           end
+    "@#{name}"
+  rescue StandardError
+    node.attr('caption').presence || ''
+  end
+
+  def render_file_attachment(node)
+    filename = node.attr('filename').presence
+    url = node.attr('url').presence
+    return filename || url || '[Attachment]' unless filename && url
+
+    "#{filename} (#{url})"
   end
 
   def generate_record_url(record, model)
