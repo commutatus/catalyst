@@ -66,27 +66,6 @@ module Exportable
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
-    selected = if table_source_method.present?
-                 target_table = available_columns.flat_map do |col|
-                   next unless col.is_a?(CmAdmin::Models::Row)
-
-                   col.sections.flat_map do |section|
-                     section.widgets.select do |widget|
-                       widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-                     end
-                   end
-                 end.first
-
-                 return [] unless target_table
-
-                 table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-                 columns.map { |column_name| table_columns[column_name] }.compact
-               else
-                 available_columns&.filter do |col|
-                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
-                 end
-               end
-
     selected = available_columns.filter do |col|
       columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
     end
@@ -227,6 +206,8 @@ module Exportable
     format_value(value, column.field_type)
   rescue StandardError => e
     Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
+    self.processing_errors = Array(processing_errors) + [{ model: record.class.name, field: column.field_name,
+                                                           record_id: record.try(:id), error: e.message }]
     'ERR: Contact Support'
   end
 
