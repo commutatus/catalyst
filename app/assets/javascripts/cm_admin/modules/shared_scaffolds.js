@@ -375,10 +375,25 @@ function update_options_input_value(field_obj) {
 
 function update_options_in_select(field_obj) {
   var select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  if (select_tag.length === 0) return;
+
+  var options = field_obj["field_value"].map(function (value) {
+    return { value: value[1].toString(), text: value[0].toString() };
+  });
+  var tom_select = select_tag[0].tomselect;
+
+  if (tom_select) {
+    tom_select.clear();
+    tom_select.clearOptions();
+    tom_select.addOptions(options);
+    tom_select.refreshOptions(false);
+    return;
+  }
+
   select_tag.empty();
-  $.each(field_obj["field_value"], function (key, value) {
+  $.each(options, function (key, option) {
     select_tag.append(
-      $("<option></option>").attr("value", value[1]).text(value[0]),
+      $("<option></option>").attr("value", option.value).text(option.text),
     );
   });
 }
