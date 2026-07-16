@@ -374,13 +374,13 @@ function update_options_input_value(field_obj) {
 }
 
 function update_options_in_select(field_obj) {
-  var select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  const select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
   if (select_tag.length === 0) return;
 
-  var options = field_obj["field_value"].map(function (value) {
+  const options = field_obj["field_value"].map(function (value) {
     return { value: value[1].toString(), text: value[0].toString() };
   });
-  var tom_select = select_tag[0].tomselect;
+  const tom_select = select_tag[0].tomselect;
 
   if (tom_select) {
     tom_select.clear();
