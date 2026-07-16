@@ -55,14 +55,20 @@ module CmAdmin
         end
       end
 
-      def paginate(records, args)
+      def paginate(records, args, cm_model: nil)
         per_page = [(args['per_page'] || 20).to_i, 1].max.clamp(1, 100)
         page = [(args['page'] || 1).to_i, 1].max
         total_count = records.count
         total_pages = (total_count.to_f / per_page).ceil
+        page_records = records.limit(per_page).offset((page - 1) * per_page)
+        data = if cm_model
+                 page_records.map { |record| Serializers::FieldValue.record_with_fields(record, cm_model, :index) }
+               else
+                 page_records.as_json
+               end
 
         {
-          data: records.limit(per_page).offset((page - 1) * per_page).as_json,
+          data:,
           pagination: {
             current_page: page,
             per_page: per_page,
@@ -73,40 +79,12 @@ module CmAdmin
         }
       end
 
-      def column_properties(model)
-        properties = {}
-        enums = model.respond_to?(:defined_enums) ? model.defined_enums : {}
-
-        model.column_names.each do |column|
-          column_type = model.columns_hash[column]&.type
-          properties[column] = map_column_type_to_json_schema(column_type, enums[column])
-        end
-
-        properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' } if model.respond_to?(:friendly)
-
-        if model.respond_to?(:rich_text_association_names)
-          model.rich_text_association_names.each do |association_name|
-            field_name = association_name.to_s.sub(/^rich_text_/, '')
-            properties[field_name] = { 'type' => 'string', 'description' => 'Rich text content' }
-          end
-        end
-
-        properties.with_indifferent_access
+      def index_properties(cm_model)
+        Serializers::FieldSchema.index_properties(cm_model)
       end
 
-      def map_column_type_to_json_schema(column_type, enum_values = nil)
-        schema = case column_type
-                 when :integer, :bigint, :smallint then { type: 'integer' }
-                 when :float, :decimal then { type: 'number' }
-                 when :boolean then { type: 'boolean' }
-                 when :date, :datetime, :timestamp, :time
-                   { type: 'string', format: column_type == :date ? 'date' : 'date-time' }
-                 when :json, :jsonb then { type: 'object' }
-                 else { type: 'string' }
-                 end
-
-        schema[:enum] = enum_values.keys if enum_values.present?
-        schema
+      def show_properties(cm_model)
+        Serializers::FieldSchema.show_properties(cm_model)
       end
     end
   end
