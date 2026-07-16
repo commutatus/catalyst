@@ -75,9 +75,13 @@ module CmAdmin
 
     def format_error(errors)
       content_tag :div do
-        errors.each do |error|
-          message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
-          concat content_tag(:div, error[0].titleize + ' - ' + message)
+        if errors.is_a?(String)
+          concat content_tag(:div, errors)
+        else
+          errors.each do |error|
+            message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
+            concat content_tag(:div, "#{error[0].titleize} - #{message}")
+          end
         end
       end
     end
