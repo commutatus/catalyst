@@ -152,6 +152,25 @@ CmAdmin.send_email(
 )
 ```
 
+## Configuration
+
+### Email Logging
+
+By default, email logging is disabled. To enable it, add the following to your initializer:
+
+```ruby
+CmAdmin.config.enable_email_logging = true
+```
+
+When enabled, all emails sent via `CmAdmin.send_email` will be logged in the `cm_email_logs` table with delivery status, failure reasons, and recipient tracking.
+
+To set up the required table, run the generator:
+
+```bash
+rails g cm_admin:add_email_logs
+rails db:migrate
+```
+
 ## Important Notes
 
 ### Attachments

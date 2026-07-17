@@ -122,6 +122,8 @@
       overflow: hidden;
     }
 
+    @include cm-table-frozen-shadows;
+
     .index-table {
       @extend .table, .table-hover;
       position: relative;
@@ -149,9 +151,6 @@
           left: 0;
           z-index: 2;
           background-color: $white;
-          &:after {
-            @include fixed-column-shadow-after;
-          }
         }
       }
 
@@ -180,9 +179,6 @@
           left: 0;
           z-index: 2;
           background-color: $white;
-          &:after {
-            @include fixed-column-shadow-after;
-          }
         }
         // Note: Without padding, the <a> tag is very hard to click—we have to click exactly on the text.
         // Now, we have removed the outer padding and added padding of 8px to make it easier to click.
@@ -319,18 +315,6 @@
 
     &.is-scrolled-x {
       .index-table {
-        thead {
-          th:nth-child(1):after {
-            box-shadow: $fixed-column-shadow-after;
-          }
-        }
-
-        tbody {
-          td:nth-child(1):after {
-            box-shadow: $fixed-column-shadow-after;
-          }
-        }
-
         &[data-bulk-actions="present"] {
           thead {
             th:nth-child(1):after {
@@ -354,7 +338,7 @@
     .lexxy-content {
       img {
         width: 120px;
-        margin: 0
+        margin: 0;
       }
     }
   }

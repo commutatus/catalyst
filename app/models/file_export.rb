@@ -1,12 +1,12 @@
 class FileExport < ApplicationRecord
-  enum :status, %i[queued in_progress success failed]
+  enum :status, %i[queued in_progress success failed partial_success]
   enum :export_type, %i[default_export custom_export]
 
   include CmAdmin::CustomHelper
   include Exportable
   include CmAdmin::FileExport
 
-  store_accessor :error_report, :error_message
+  store_accessor :error_report, :error_message, :processing_errors
 
   has_one_attached :export_file
   belongs_to :exported_by, polymorphic: true
@@ -38,10 +38,24 @@ class FileExport < ApplicationRecord
     save!
   end
 
+  def mark_partial_success
+    error_message = <<~MSG.squish
+      Export completed with partial success.
+      One or more records encountered processing errors during export.
+      As a result, data integrity cannot be guaranteed.
+      Affected cells are marked with “ERR: Contact Support.”
+      Please review the exported file carefully and contact Support if you need assistance.
+      For complete and reliable data, rerun the export after the underlying issue has been resolved.
+    MSG
+    self.error_message = error_message
+    self.status = :partial_success
+    save!
+  end
+
   private
 
   def set_completed_at
-    return unless success? || failed?
+    return unless %w[success failed partial_success].include?(status.to_s)
 
     self.completed_at = Time.current
   end

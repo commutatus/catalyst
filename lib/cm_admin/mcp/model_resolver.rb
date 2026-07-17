@@ -57,18 +57,18 @@ module CmAdmin
           acc[name] = build_filter_schema(filter, name, model.name)
         end
 
-        { properties: properties, required: [] }
+        { properties: properties, required: [] }.with_indifferent_access
       rescue StandardError => e
         Rails.logger.error "[mcp] filter schema error for #{model.name}: #{e.message}"
-        { properties: {}, required: [] }
+        { properties: {}, required: [] }.with_indifferent_access
       end
 
       def build_filter_schema(filter, filter_name, model_name)
         schema = {
-          'type' => 'string',
-          'description' => filter.placeholder || filter.display_name || filter_name.humanize,
+          type: 'string',
+          description: filter.placeholder || filter.display_name || filter_name.humanize,
           'x-filter-type' => filter.filter_type.to_s
-        }
+        }.with_indifferent_access
         return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
         if filter.helper_method

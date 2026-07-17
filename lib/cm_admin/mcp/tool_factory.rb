@@ -6,11 +6,11 @@ module CmAdmin
 
       module_function
 
-      def build(model)
-        ar_model = model.name.constantize
-        model.mcp_action_list.filter_map { |action| send(ACTION_BUILDERS[action], model, ar_model) }
+      def build(cm_model)
+        model = cm_model.name.constantize
+        cm_model.mcp_action_list.filter_map { |action| ACTION_BUILDERS[action].build(cm_model, model) }
       rescue StandardError => e
-        Rails.logger.error "[mcp] failed to build tools for #{model.name}: #{e.class}: #{e.message}"
+        Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
         []
       end
 
@@ -166,11 +166,12 @@ module CmAdmin
         "#{base[0, keep]}_#{suffix}"
       end
 
-      def define_tool(name:, description:, input_schema:, annotations: {}, &block)
+      def define_tool(name:, description:, input_schema:, output_schema: nil, annotations: {}, &block)
         ::MCP::Tool.define(
           name: name,
           description: description,
           input_schema: input_schema,
+          output_schema: output_schema,
           annotations: annotations
         ) do |server_context: nil, **args|
           response = lambda do |data, error: false|
@@ -193,45 +194,36 @@ module CmAdmin
         end
       end
 
-      def build_list_properties(model)
-        sort_columns = model.sort_columns.map { |sc| sc[:column] }
-        properties = {
-          'page' => { 'type' => 'integer', 'description' => 'Page number (default: 1)' },
-          'per_page' => { 'type' => 'integer', 'description' => 'Records per page (default: 20, max: 100)' },
-          'sort_column' => {
-            'type' => 'string',
-            'description' => 'Column to sort by',
-            'enum' => sort_columns
-          },
-          'sort_direction' => { 'type' => 'string', 'enum' => %w[asc desc], 'description' => 'Sort direction' }
-        }
-        filter_schema = ModelResolver.filter_schema(model)
-        if filter_schema[:properties].any?
-          properties['filters'] = {
-            'type' => 'object',
-            'description' => 'Filter parameters. Use fetch_options for select filters.',
-            'properties' => filter_schema[:properties]
-          }
-        end
-        properties
-      end
-
-      def paginate(records, args)
+      def paginate(records, args, cm_model: nil)
         per_page = [(args['per_page'] || 20).to_i, 1].max.clamp(1, 100)
         page = [(args['page'] || 1).to_i, 1].max
         total_count = records.count
         total_pages = (total_count.to_f / per_page).ceil
+        page_records = records.limit(per_page).offset((page - 1) * per_page)
+        data = if cm_model
+                 page_records.map { |record| Serializers::FieldValue.record_with_fields(record, cm_model, :index) }
+               else
+                 page_records.as_json
+               end
 
         {
-          'data' => records.limit(per_page).offset((page - 1) * per_page).as_json,
-          'pagination' => {
-            'current_page' => page,
-            'per_page' => per_page,
-            'total_count' => total_count,
-            'total_pages' => total_pages,
-            'has_more' => page < total_pages
+          data:,
+          pagination: {
+            current_page: page,
+            per_page: per_page,
+            total_count: total_count,
+            total_pages: total_pages,
+            has_more: page < total_pages
           }
         }
+      end
+
+      def index_properties(cm_model)
+        Serializers::FieldSchema.index_properties(cm_model)
+      end
+
+      def show_properties(cm_model)
+        Serializers::FieldSchema.show_properties(cm_model)
       end
     end
   end
