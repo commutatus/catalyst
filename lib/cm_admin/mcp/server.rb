@@ -3,7 +3,7 @@ module CmAdmin
     module Server
       module_function
 
-      GLOBAL_TOOLS = [Tools::ListModelsTool, Tools::FetchOptionsTool].freeze
+      GLOBAL_TOOLS = [Tools::Global::ListModelsTool, Tools::Global::FetchOptionsTool].freeze
 
       def build
         project = Rails.application.config.x.project_settings
@@ -23,6 +23,17 @@ module CmAdmin
           GLOBAL_TOOLS.map(&:build)
         ]
         tool_builders.flatten
+      end
+
+      def server_description
+        project = Rails.application.config.x.project_settings
+        <<~TEXT
+          This MCP server provides access to the #{project.name} Platform.
+          General guidance:
+          - Most tools are grouped into 3 categories - List, Get and Aggregate
+          - Use List Tools with caution, request for only the fields that you need.
+          - Use aggregate tools when the user asks for counts, sums, averages, or trends instead of retrieving all records.
+        TEXT
       end
     end
   end

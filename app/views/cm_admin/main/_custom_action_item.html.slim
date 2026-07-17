@@ -1,0 +1,38 @@
+- variant ||= :dropdown_item
+- base_path = cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
+- case variant
+- when :dropdown_item
+  li
+    - case custom_action.display_type
+    - when :button
+      = button_to base_path, method: custom_action.verb, class: 'dropdown-item' do
+        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)
+    - when :modal, :form_modal
+      .dropdown-item data={ action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id}" }
+        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)
+    - when :link
+      = link_to base_path, class: 'dropdown-item' do
+        i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)
+- when :popup_option
+  - case custom_action.display_type
+  - when :button
+    = button_to base_path, method: custom_action.verb do
+      .popup-option
+        span
+          i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)
+  - when :modal, :form_modal
+    div data={ action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id}" }
+      .popup-option
+        span
+          i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)
+  - when :link
+    = link_to base_path do
+      .popup-option
+        span
+          i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
+        = custom_action_title(custom_action)

@@ -1,4 +1,6 @@
 class SendCmAdminEmailJob < ApplicationJob
+  retry_on StandardError, attempts: 0
+
   POSTMARK_ERRORS = {
     Postmark::InactiveRecipientError =>
       "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
@@ -22,7 +24,71 @@ class SendCmAdminEmailJob < ApplicationJob
     cc_recipients = Array(cc).map { |email| { 'email' => email, 'status' => 'processing' } }
     bcc_recipients = Array(bcc).map { |email| { 'email' => email, 'status' => 'processing' } }
 
-    email_job = CmEmailLog.create(
+    email_job = create_email_log(
+      to_recipients: to_recipients,
+      cc_recipients: cc_recipients,
+      bcc_recipients: bcc_recipients,
+      reply_to: reply_to,
+      from: from,
+      from_name: from_name,
+      subject: subject,
+      template: template,
+      partial_file_path: partial_file_path,
+      in_reply_to: in_reply_to,
+      references: references,
+      delivery_method_options: delivery_method_options,
+      attachments: attachments,
+      module_name: module_name,
+      record_type: record_type,
+      record_id: record_id,
+      record_url: record_url,
+      triggered_by_type: triggered_by_type,
+      triggered_by_id: triggered_by_id
+    )
+
+    delivered_mail = CmAdminMailer.cm_admin_mail(
+      to: Array(to), cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
+      body: body, from: from, from_name: from_name, template: template,
+      partial_file_path: partial_file_path, partial_locals: partial_locals,
+      button_text: button_text, button_link: button_link, file_attachments: attachments,
+      button_background_color: button_background_color, message_id: message_id,
+      in_reply_to: in_reply_to, references: references, delivery_method_options: delivery_method_options,
+      email_template_settings: email_template_settings, logo_url: logo_url,
+      full_width: full_width
+    ).deliver_now
+
+    postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
+    email_job&.update!(
+      status: :success,
+      sent_at: Time.current,
+      message_id: postmark_message_id,
+      to: recipients_with_status(to_recipients, 'success'),
+      cc: recipients_with_status(cc_recipients, 'success'),
+      bcc: recipients_with_status(bcc_recipients, 'success')
+    )
+  rescue Postmark::Error => e
+    if email_job
+      handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
+    else
+      Airbrake.notify(e)
+    end
+  rescue StandardError => e
+    if email_job
+      handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
+    else
+      Airbrake.notify(e)
+    end
+  end
+
+  private
+
+  def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,
+                       subject:, template:, partial_file_path:, in_reply_to:, references:,
+                       delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
+                       record_url:, triggered_by_type:, triggered_by_id:)
+    return nil unless CmAdmin.config.enable_email_logging
+
+    CmEmailLog.create(
       to: to_recipients,
       cc: cc_recipients.presence,
       bcc: bcc_recipients.presence,
@@ -44,34 +110,7 @@ class SendCmAdminEmailJob < ApplicationJob
       triggered_by_id: triggered_by_id,
       status: :processing
     )
-
-    delivered_mail = CmAdminMailer.cm_admin_mail(
-      to: Array(to), cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
-      body: body, from: from, from_name: from_name, template: template,
-      partial_file_path: partial_file_path, partial_locals: partial_locals,
-      button_text: button_text, button_link: button_link, file_attachments: attachments,
-      button_background_color: button_background_color, message_id: message_id,
-      in_reply_to: in_reply_to, references: references, delivery_method_options: delivery_method_options,
-      email_template_settings: email_template_settings, logo_url: logo_url,
-      full_width: full_width
-    ).deliver_now
-
-    postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
-    email_job.update!(
-      status: :success,
-      sent_at: Time.current,
-      message_id: postmark_message_id,
-      to: recipients_with_status(to_recipients, 'success'),
-      cc: recipients_with_status(cc_recipients, 'success'),
-      bcc: recipients_with_status(bcc_recipients, 'success')
-    )
-  rescue Postmark::Error => e
-    handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
-  rescue StandardError => e
-    handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
   end
-
-  private
 
   def handle_postmark_error(email_job, error, to_recipients, cc_recipients, bcc_recipients)
     error_class = error.class
@@ -92,13 +131,17 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, 'failed'),
       bcc: recipients_with_status(bcc_recipients, 'failed')
     )
-    send_failure_notification(email_job) if @notify_on_failure && email_job.present?
+    return unless @notify_on_failure && email_job.present?
+
+    begin
+      send_failure_notification(email_job)
+    rescue StandardError => e
+      Airbrake.notify(e)
+    end
   end
 
   def send_failure_notification(email_job)
     EmailJobNotificationService.new.send_email_job_failure(email_log: email_job)
-  rescue StandardError => e
-    Rails.logger.error "Failed to dispatch email job failure notification: #{e.message}"
   end
 
   def recipients_with_status(recipients, status)
