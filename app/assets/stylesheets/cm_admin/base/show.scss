@@ -10,7 +10,7 @@
     flex-shrink: 0;
     .tabs {
       @extend .nav, .nav-pills, .ms-2;
-      box-shadow: 0px -1px 0px 0px #94979b26 inset;
+      box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
       flex-wrap: nowrap;
       overflow-x: auto;
       .nav-item {
@@ -26,7 +26,7 @@
         .in-active-badge {
           @extend .badge, .badge-pill !optional;
           background: $gray-100;
-          color: #6b7585;
+          color: $ink-lighter-clr;
         }
 
         .active-badge {
@@ -128,7 +128,22 @@
       }
     }
   }
+
   .cm-index-page__filters {
     background-color: $grey-lightest-clr;
   }
+}
+
+.has-one-actions-bar {
+  padding: 16px;
+  background-color: $grey-lightest-clr;
+  .actions-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.show-page.is-scrolled .has-one-actions-bar {
+  box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
 }

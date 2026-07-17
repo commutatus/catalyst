@@ -16,8 +16,8 @@ module CmAdmin
         generate 'migration',
                  'CreateFileImport associated_model_name:string associated_model_id:integer added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migration/create_cm_index_preferences.rb", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
-        copy_file 'migrations/migrate_file_exports.rb', "db/migrate/#{timestamp}_create_file_exports.rb"
+        template "migrations/create_cm_index_preferences.tt", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
+        template 'migrations/migrate_file_exports.tt', "db/migrate/#{timestamp}_create_file_exports.rb"
         generate 'i18n:active_record:install'
         rake 'db:migrate'
       end

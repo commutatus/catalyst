@@ -7,11 +7,18 @@ export default class extends Controller {
     animate: { type: Boolean, default: true },
     association: { type: String },
     insertionNode: { type: String },
-    insertionMethod: { type: String, default: "append" }
+    insertionMethod: { type: String, default: "append" },
   };
 
   connect() {
     this.wrapperClassValue = this.data.get("wrapperClass") || "nested-fields";
+    document
+      .querySelectorAll(`.${this.wrapperClassValue}`)
+      .forEach((element) => {
+        element.dispatchEvent(
+          this.dispatch("initialized", { detail: { wrapper: element } })
+        );
+      });
   }
 
   add(event) {
@@ -33,7 +40,9 @@ export default class extends Controller {
 
     let insertionNode = this.containerTarget;
     if (this.insertionNodeValue) {
-      insertionNode = document.querySelector(this.insertionNodeValue);
+      insertionNode =
+        this.element.querySelector(this.insertionNodeValue) ||
+        document.querySelector(this.insertionNodeValue);
     }
 
     if (!insertionNode) {
@@ -41,7 +50,7 @@ export default class extends Controller {
         "cm-nested-forms: Insertion node not found. containerTarget:",
         this.containerTarget,
         "insertionNodeValue:",
-        this.insertionNodeValue
+        this.insertionNodeValue,
       );
       return;
     }
@@ -69,12 +78,25 @@ export default class extends Controller {
       }
     }
 
+    this.initializeWidgets(wrapper);
+
     const firstInput = wrapper.querySelector("input, select, textarea");
     if (firstInput) {
       firstInput.focus();
     }
 
     this.dispatch("added", { detail: { wrapper } });
+  }
+
+  initializeWidgets(wrapper) {
+    if (window.cmSelect) {
+      wrapper.querySelectorAll(".tom-select").forEach((el) => {
+        if (!el.tomselect) {
+          const fetchUrl = el.dataset.fetchUrl;
+          window.cmSelect(el, fetchUrl ? { url: fetchUrl } : {});
+        }
+      });
+    }
   }
 
   remove(event) {
@@ -167,16 +189,21 @@ export default class extends Controller {
     }
 
     const timestamp = new Date().getTime();
-    clone.querySelectorAll("[id], [name]").forEach((field) => {
+    clone.querySelectorAll("[id], [name], [for]").forEach((field) => {
       if (field.id) {
-        field.id = field.id.replace(/\d+/, timestamp);
+        field.id = field.id.replace(/\d+/g, timestamp);
       }
       if (field.name) {
-        field.name = field.name.replace(/\d+/, timestamp);
+        field.name = field.name.replace(/\d+/g, timestamp);
+      }
+      if (field.htmlFor) {
+        field.htmlFor = field.htmlFor.replace(/\d+/g, timestamp);
       }
     });
 
     wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
+
+    this.initializeWidgets(clone);
 
     const firstInput = clone.querySelector("input, select, textarea");
     if (firstInput) {
@@ -188,7 +215,7 @@ export default class extends Controller {
 
   reorder(event) {
     const wrappers = this.containerTarget.querySelectorAll(
-      `.${this.wrapperClassValue}`
+      `.${this.wrapperClassValue}`,
     );
     wrappers.forEach((wrapper, index) => {
       const positionField = wrapper.querySelector('input[name*="position"]');
