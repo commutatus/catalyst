@@ -48,6 +48,14 @@ To use CM Admin email, use the `CmAdmin.send_email` method.
 - **`attachments`** (optional)
   - If the email requires attachments, use this attribute.
 
+- **`record`** (optional)
+  - Associate the email log with a specific record. Takes an ActiveRecord object.
+  - Automatically sets `module_name`, `record_type`, `record_id`, and `record_url` on the email log.
+
+- **`notify_on_failure`** (optional, default: `true`)
+  - Whether to send an admin failure notification email if delivery fails. Takes a boolean value.
+  - Set to `false` for system-internal emails (e.g. failure notifications themselves) to prevent recursive loops.
+
 ### Examples
 
 Here are some examples of how to use the `CmAdmin.send_email` method to send emails:
@@ -142,6 +150,25 @@ CmAdmin.send_email(
     }
   ]
 )
+```
+
+## Configuration
+
+### Email Logging
+
+By default, email logging is disabled. To enable it, add the following to your initializer:
+
+```ruby
+CmAdmin.config.enable_email_log = true
+```
+
+When enabled, all emails sent via `CmAdmin.send_email` will be logged in the `cm_email_logs` table with delivery status, failure reasons, and recipient tracking.
+
+To set up the required table, run the generator:
+
+```bash
+rails g cm_admin:add_email_logs
+rails db:migrate
 ```
 
 ## Important Notes
