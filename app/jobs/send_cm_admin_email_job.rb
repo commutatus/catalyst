@@ -86,7 +86,7 @@ class SendCmAdminEmailJob < ApplicationJob
                        subject:, template:, partial_file_path:, in_reply_to:, references:,
                        delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
                        record_url:, triggered_by_type:, triggered_by_id:)
-    return nil unless CmAdmin.config.enable_email_log
+    return nil unless CmAdmin.config.enable_email_logging
 
     CmEmailLog.create(
       to: to_recipients,
