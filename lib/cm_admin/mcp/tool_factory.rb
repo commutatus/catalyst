@@ -50,8 +50,8 @@ module CmAdmin
                      policy_scope.find(args['id'])
                    end
           Authorization.authorize!(ar_model, record, :show)
-          per_tab = [(args['per_tab'] || ShowSerializer::DEFAULT_PER_TAB).to_i, 1].max.clamp(1, 200)
-          ShowSerializer.serialize(model, record, per_tab: per_tab)
+          per_tab = [(args['per_tab'] || Serializers::Show::DEFAULT_PER_TAB).to_i, 1].max.clamp(1, 200)
+          Serializers::Show.serialize(model, record, per_tab: per_tab)
         end
       end
 

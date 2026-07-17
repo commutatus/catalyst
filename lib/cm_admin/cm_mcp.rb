@@ -3,7 +3,9 @@
 require 'mcp'
 
 require_relative 'mcp/authorization'
-require_relative 'mcp/show_serializer'
+require_relative 'mcp/serializers/field_schema'
+require_relative 'mcp/serializers/field_value'
+require_relative 'mcp/serializers/show'
 require_relative 'mcp/edit_serializer'
 require_relative 'mcp/create_serializer'
 require_relative 'mcp/model_resolver'
