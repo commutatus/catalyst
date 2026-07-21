@@ -58,13 +58,14 @@ class SendCmAdminEmailJob < ApplicationJob
     ).deliver_now
 
     postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
+    inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
     email_job&.update!(
       status: :success,
       sent_at: Time.current,
       message_id: postmark_message_id,
-      to: recipients_with_status(to_recipients, 'success'),
-      cc: recipients_with_status(cc_recipients, 'success'),
-      bcc: recipients_with_status(bcc_recipients, 'success')
+      to: recipients_with_status(to_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
+      cc: recipients_with_status(cc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
+      bcc: recipients_with_status(bcc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails)
     )
   rescue Postmark::Error => e
     if email_job
@@ -127,9 +128,9 @@ class SendCmAdminEmailJob < ApplicationJob
       error_code: error_code,
       raw_error_response: error.backtrace&.first(10)&.join("\n"),
       failed_at: Time.current,
-      to: recipients_with_status(to_recipients, 'failed'),
-      cc: recipients_with_status(cc_recipients, 'failed'),
-      bcc: recipients_with_status(bcc_recipients, 'failed')
+      to: recipients_with_status(to_recipients, 'failed', 'failed_at', Time.current.iso8601),
+      cc: recipients_with_status(cc_recipients, 'failed', 'failed_at', Time.current.iso8601),
+      bcc: recipients_with_status(bcc_recipients, 'failed', 'failed_at', Time.current.iso8601)
     )
     return unless @notify_on_failure && email_job.present?
 
@@ -144,10 +145,26 @@ class SendCmAdminEmailJob < ApplicationJob
     EmailJobNotificationService.new.send_email_job_failure(email_log: email_job)
   end
 
-  def recipients_with_status(recipients, status)
+  def recipients_with_status(recipients, status, timestamp_field = nil, timestamp_value = nil, inactive_emails = nil)
     return recipients unless recipients&.first.is_a?(Hash)
 
-    recipients.map { |recipient| recipient.merge('status' => status) }
+    recipients.map do |recipient|
+      if inactive_emails&.include?(recipient['email'].to_s.downcase)
+        recipient.merge('status' => 'inactive_recipient', 'failed_at' => Time.current.iso8601)
+      else
+        recipient.merge('status' => status).tap do |r|
+          r[timestamp_field] = timestamp_value if timestamp_field.present?
+        end
+      end
+    end
+  end
+
+  def extract_inactive_recipients(postmark_response)
+    message = postmark_response&.dig('Message').to_s
+    return [] unless message.include?('will not deliver to these inactive addresses:')
+
+    inactive_part = message.split('will not deliver to these inactive addresses:').last
+    inactive_part.to_s.scan(/[\w.+-]+@[\w.-]+/).map(&:downcase)
   end
 
   def sender_email(from)
