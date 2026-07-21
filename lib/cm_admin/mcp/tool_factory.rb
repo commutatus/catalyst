@@ -8,14 +8,14 @@ module CmAdmin
 
       def build(cm_model)
         model = cm_model.name.constantize
-        cm_model.mcp_action_list.filter_map { |action| ACTION_BUILDERS[action].build(cm_model, model) }
+        cm_model.mcp_action_list.filter_map { |action| send(ACTION_BUILDERS[action], cm_model, model) if ACTION_BUILDERS[action] }
       rescue StandardError => e
         Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
         []
       end
 
       def list_tool(model, ar_model)
-        properties = build_list_properties(model)
+        properties = build_list_properties(ar_model)
         define_tool(
           name: tool_name(ar_model, 'list'),
           description: "List #{model.name} records with pagination, filtering, and sorting.",
@@ -155,6 +155,29 @@ module CmAdmin
         return {} unless attributes.is_a?(Hash)
 
         ActionController::Parameters.new(attributes).permit(*model.permittable_fields)
+      end
+
+      def build_list_properties(model)
+        sort_columns = model.sort_columns.map { |sc| sc[:column] }
+        properties = {
+          page: { 'type' => 'integer', 'description' => 'Page number (default: 1)' },
+          per_page: { 'type' => 'integer', 'description' => 'Records per page (default: 20, max: 100)' },
+          sort_column: {
+            'type' => 'string',
+            'description' => 'Column to sort by',
+            'enum' => sort_columns
+          },
+          sort_direction: { 'type' => 'string', 'enum' => %w[asc desc], 'description' => 'Sort direction' }
+        }
+        filter_schema = ModelResolver.filter_schema(model)
+        if filter_schema[:properties].any?
+          properties[:filters] = {
+            'type' => 'object',
+            'description' => 'Filter parameters. Use fetch_options for select filters.',
+            'properties' => filter_schema[:properties]
+          }
+        end
+        properties
       end
 
       def tool_name(ar_model, suffix)
