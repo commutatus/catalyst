@@ -8,6 +8,8 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
+  post 'postmark/webhook', to: 'postmark_webhooks#create'
+
   controller 'global_search' do
     get '/global_search', action: 'search', as: 'global_search'
   end
