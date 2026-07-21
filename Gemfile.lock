@@ -25,6 +25,7 @@ PATH
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
+      view_component (>= 4.0.0)
 
 GEM
   remote: https://rubygems.org/
@@ -395,6 +396,10 @@ GEM
     unicode-display_width (2.6.0)
     uri (1.1.1)
     useragent (0.16.11)
+    view_component (4.12.0)
+      actionview (>= 7.1.0)
+      activesupport (>= 7.1.0)
+      concurrent-ruby (~> 1)
     virtus (2.0.0)
       axiom-types (~> 0.1)
       coercible (~> 1.0)

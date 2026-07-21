@@ -1,0 +1,17 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "flowbite/src/themes/default";
+@plugin "tailwindcss-scoped-preflight" {
+  isolation-strategy: inside;
+  selector: [data-twp];
+}
+
+@layer utilities {
+  [data-twp] {
+    @tailwind utilities source(none);
+  }
+}
+
+@source "../../../components/cm_admin/**/*_component.rb";
+@source "../../../components/cm_admin/**/*.html.erb";
+@source "../../../components/cm_admin/**/*.html.slim";
