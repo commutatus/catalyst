@@ -77,17 +77,16 @@ module CmAdmin
       end
 
       def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, options_url)
-        class_name = options_url.present? ? "tom-select-fetch" : "tom-select"
-        classes = "field-control #{additional_class} #{class_name}"
+        classes = "field-control #{additional_class}"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
           target_url: target_action&.name ? cm_admin.send("cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
-          select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
-          controller: "select",
-          tom_select_placeholder: cm_field.placeholder
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -117,13 +116,15 @@ module CmAdmin
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
-        classes = "field-control #{additional_class} tom-select"
+        classes = "field-control #{additional_class}"
 
         additional_attributes = { multiple: true }
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
-          select_options_url_value: options_url,
-          controller: "select"
+          controller: "ct-select",
+          ct_select_options_url_value: options_url,
+          ct_select_placeholder_value: cm_field.placeholder,
+          ct_select_multiple_value: true
         }
 
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,

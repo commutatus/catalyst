@@ -22,7 +22,10 @@
             - assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
         - polymorphic_name = (association && association.inverse_of && association.inverse_of.options[:polymorphic]) ? association.inverse_of.name : ''
         - foreign_key = association&.foreign_key
-        a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?associated_id=#{@ar_object.id}&associated_class=#{@ar_object.class.name.underscore}&polymorphic_name=#{polymorphic_name}&foreign_key=#{foreign_key}&referrer=#{request.path}"
+        - association_query = { associated_id: @ar_object.id, associated_class: @ar_object.class.name.underscore, polymorphic_name: polymorphic_name, foreign_key: foreign_key, referrer: request.fullpath }.compact_blank
+        - association_query[:view_type] = params[:view_type] if params[:view_type].present?
+        - association_query[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
+        a href="#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{association_query.to_query}"
           button.btn-secondary
             i.fa-regular.fa-plus
             span.action-label #{I18n.t("new", default: "Add")}
