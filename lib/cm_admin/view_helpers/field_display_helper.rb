@@ -25,6 +25,14 @@ module CmAdmin
         end
       end
 
+      def status_helper_icon(helper_text)
+        return unless helper_text.present?
+
+        content_tag(:span, content_tag(:i, '', class: 'fa-regular fa-circle-info'),
+                    class: 'status-helper-icon',
+                    data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_title: helper_text, bs_trigger: 'hover focus' })
+      end
+
       def show_field_value(ar_object, field, for_export: false, for_card_index: false)
         field_type = field.field_type || :string
         case field_type
