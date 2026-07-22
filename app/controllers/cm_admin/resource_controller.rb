@@ -139,10 +139,11 @@ module CmAdmin
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
 
       referrer_query = request.referrer.present? ? Rack::Utils.parse_nested_query(URI.parse(request.referrer).query) : {}
-      cm_bc = referrer_query['cm_bc'] || {}
+      bc_chain = normalize_cm_bc(referrer_query['cm_bc'])
+      last_entry = bc_chain.last || {}
 
-      redirect_url = if params[:from_action] == 'show' && cm_bc['model'].present? && cm_bc['id'].present? && cm_bc['associated'].present?
-                       cm_admin.send("cm_#{cm_bc['associated'].pluralize}_#{cm_bc['model']}_path", cm_bc['id'])
+      redirect_url = if params[:from_action] == 'show' && last_entry['model'].present? && last_entry['id'].present? && last_entry['associated'].present?
+                       cm_admin.send("cm_#{last_entry['associated'].pluralize}_#{last_entry['model']}_path", last_entry['id'])
                      elsif params[:from_action] == 'show'
                        cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      else

@@ -26,8 +26,11 @@
                   span.cell-content-wrapper
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
                       - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
-                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?cm_bc[id]=#{params[:id]}&cm_bc[model]=#{@model.name.underscore}"
-                      - path += "&cm_bc[associated]=#{@action.child_records.to_s.singularize}" if is_self_associated
+                      - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id] }
+                      - new_entry['associated'] = @action.child_records.to_s.singularize if is_self_associated
+                      - bc_chain = build_cm_bc_chain(new_entry, params[:cm_bc])
+                      - bc_qs = cm_bc_query_string(bc_chain)
+                      - path = "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/#{ar_object.id}?#{bc_qs}"
                       a href=path data-turbo-frame="_top" = show_field_value(ar_object, column)
                     - else
                       = show_field_value(ar_object, column)
