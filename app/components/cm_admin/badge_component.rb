@@ -25,12 +25,19 @@ module CmAdmin
       warning: "border border-warning-subtle"
     }.freeze
 
-    def initialize(style: :brand, size: :default, bordered: true, href: nil, class: nil, **options)
+    ROUNDED_CLASSES = {
+      default: "rounded",
+      full: "rounded-full",
+      none: "rounded-none"
+    }.freeze
+
+    def initialize(style: :brand, size: :default, bordered: true, href: nil, rounded: :default, class: nil, **options)
       super()
       @style = style
       @size = size
       @bordered = bordered
       @href = href
+      @rounded = rounded
       @class = Array.wrap(binding.local_variable_get(:class))
       @options = options
     end
@@ -41,7 +48,8 @@ module CmAdmin
       [
         STYLES.fetch(@style),
         SIZES.fetch(@size),
-        "font-medium rounded",
+        "font-medium",
+        ROUNDED_CLASSES.fetch(@rounded),
         (BORDER_CLASSES.fetch(@style) if @bordered),
         @class
       ].compact.join(" ")
