@@ -3,6 +3,7 @@ module CmAdmin
     include EnvironmentHelper
     include SupportTicketHelper
     include CmEmailLogHelper
+    include CmWebhookLogHelper
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 

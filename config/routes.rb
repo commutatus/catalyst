@@ -8,7 +8,9 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
-  post 'postmark/webhook', to: 'postmark_webhooks#create'
+  namespace :webhooks do
+    post 'postmark', to: 'postmark_webhooks#create'
+  end
 
   scope :cm_api, as: :cm_api do
     post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'

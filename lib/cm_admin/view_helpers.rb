@@ -3,9 +3,11 @@ module CmAdmin
     Dir["#{File.expand_path('view_helpers', __dir__)}/*.rb"].each { |f| require f }
     require_relative '../../app/helpers/environment_helper'
     require_relative '../../app/helpers/cm_admin/cm_email_log_helper'
+    require_relative '../../app/helpers/cm_admin/cm_webhook_log_helper'
 
     include ActionDropdownHelper
     include CmEmailLogHelper
+    include CmWebhookLogHelper
     include FieldDisplayHelper
     include FilterHelper
     include FormHelper

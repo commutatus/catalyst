@@ -1,16 +1,26 @@
 module CmAdmin
-  class PostmarkWebhooksController < ActionController::Base
-    skip_forgery_protection
-
+  class PostmarkWebhooksController < WebhooksController
     before_action :authenticate_webhook
     before_action :validate_payload
 
-    def create
-      ProcessPostmarkWebhookJob.perform_later(webhook_params.to_h)
-      head :ok
+    private
+
+    def webhook_source
+      'postmark'
     end
 
-    private
+    def webhook_external_id
+      params[:MessageID]
+    end
+
+    def webhook_payload
+      params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
+                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, :Metadata).to_h
+    end
+
+    def process_webhook
+      ProcessPostmarkWebhookJob.perform_later(webhook_payload)
+    end
 
     def authenticate_webhook
       username = CmAdmin.config.postmark_webhook_username
@@ -27,11 +37,6 @@ module CmAdmin
       return if params[:MessageID].present? && params[:RecordType].present?
 
       head :bad_request
-    end
-
-    def webhook_params
-      params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
-                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, :Metadata)
     end
   end
 end
