@@ -42,7 +42,7 @@ group :development, :test do
   gem 'rspec-rails'
 end
 
-group :development, :production do
+group :development, :staging, :production do
   gem 'lookbook', '~> 2.3'
 end
 

@@ -100,4 +100,8 @@ Rails.application.configure do
       user_id: event.payload[:user_id]
     }
   end
+
+  config.view_component.show_previews = true
+  config.lookbook.debug_menu = false
+  config.lookbook.live_updates = false
 end
