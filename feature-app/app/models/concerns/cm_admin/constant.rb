@@ -6,6 +6,7 @@ module CmAdmin
       cm_admin do
         actions only: []
         set_icon 'fa fa-database'
+        mcp_actions
         sortable_columns [{ column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' },
                           { column: 'position', display_name: 'Position' }]
 
