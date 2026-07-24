@@ -103,7 +103,12 @@ module CmAdmin
 
     def normalize_cm_bc(cm_bc_param)
       return [] if cm_bc_param.blank?
-      return cm_bc_param if cm_bc_param.is_a?(Array)
+
+      if cm_bc_param.is_a?(Array)
+        return cm_bc_param.map do |e|
+          e.is_a?(ActionController::Parameters) ? e.to_unsafe_h : e
+        end
+      end
 
       hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
       return [] unless hash.is_a?(Hash)
@@ -111,18 +116,36 @@ module CmAdmin
       if hash.key?('model') || hash.key?(:model)
         [hash]
       else
-        hash.values.select { |v| v.is_a?(Hash) }
+        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
+          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
+        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
       end
     end
 
     def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
-      normalize_cm_bc(existing_cm_bc) + [new_entry]
+      chain = normalize_cm_bc(existing_cm_bc)
+      new_model = new_entry['model'] || new_entry[:model]
+      new_id = new_entry['id'] || new_entry[:id]
+      truncate_idx = chain.index do |entry|
+        (entry['model'] || entry[:model]) == new_model && (entry['id'] || entry[:id]) == new_id
+      end
+      chain = chain[0...truncate_idx] if truncate_idx
+      chain + [new_entry]
     end
 
     def cm_bc_query_string(chain)
       return '' if chain.blank?
 
-      chain.to_query('cm_bc')
+      chain.each_with_index.map do |entry, idx|
+        entry.to_query("cm_bc[#{idx}]")
+      end.join('&')
+    end
+
+    def append_query_to_url(url, query_string)
+      return url if query_string.blank?
+
+      separator = url.include?('?') ? '&' : '?'
+      "#{url}#{separator}#{query_string}"
     end
 
     def append_cm_bc_to_url(url, chain)
@@ -165,7 +188,12 @@ module CmAdmin
 
             partial_chain = bc_chain[0...idx]
 
-            links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+            prev_assoc = idx > 0 ? (bc_chain[idx - 1]['associated'] || bc_chain[idx - 1][:associated]) : nil
+            skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
+
+            unless skip_index
+              links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+            end
 
             bc_title = bc_id.to_s.titleize
             if bc_obj && bc_show_key.is_a?(Symbol)
@@ -179,13 +207,7 @@ module CmAdmin
             bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
             links << { text: "#{bc_title} /", path: bc_show_path }
 
-            next_model = if idx < bc_chain.length - 1
-                           (bc_chain[idx + 1]['model'] || bc_chain[idx + 1][:model])
-                         else
-                           model_name
-                         end
-
-            if bc_assoc.present? && bc_assoc.pluralize != next_model.pluralize
+            if bc_assoc.present?
               association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
                                    bc_assoc.pluralize
                                  else
