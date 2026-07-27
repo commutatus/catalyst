@@ -8,7 +8,7 @@
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list
-        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import') && act.route_type&.to_sym == :collection}
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
 
@@ -19,7 +19,7 @@
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
         - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
-        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && act.name != 'import' }
+        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
 
         - non_group_index_actions.each do |action|
@@ -42,7 +42,7 @@
           span 
             i.fa.fa-bars.bolder
         ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
-          - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import') && act.route_type&.to_sym == :collection}
+          - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
           - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
             li
               = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
@@ -59,11 +59,11 @@
     
     - elsif @current_action.name == 'show'
       .custom-action-list
-        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('import') && act.route_type&.to_sym == :member}
+        - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', cm_admin.send("cm_import_form_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
-        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && act.name != 'import' }
+        - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
           = custom_action_items(action, 'show')
