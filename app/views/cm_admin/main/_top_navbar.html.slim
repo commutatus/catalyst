@@ -52,7 +52,8 @@
               = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
                 i.fa-regular.fa-plus
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
-          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection && act.name != 'import'}.each do |custom_action|
+          - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
+          - mobile_index_actions.each do |custom_action|
             li
               = custom_action_items(custom_action, 'index')
     
