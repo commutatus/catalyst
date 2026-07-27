@@ -6,7 +6,7 @@ module CmAdmin
   class BaseImporter
     class InvalidHeaderError < StandardError; end
 
-    InvalidRow = Struct.new(:line_number, :identifier, :errors, keyword_init: true)
+    InvalidRow = Struct.new(:line_number, :identifier, :errors)
 
     attr_reader :file_import, :invalid_rows, :row_count, :success_count
 
@@ -14,6 +14,10 @@ module CmAdmin
       def required_headers(*headers)
         @required_headers = headers.flatten.map(&:to_s) if headers.any?
         @required_headers ||= []
+      end
+
+      def use_transaction?
+        false
       end
     end
 
@@ -27,12 +31,10 @@ module CmAdmin
     end
 
     def run!
-      each_row do |row, line_number|
-        row = sanitize_row(row)
-        next if row.each_value.all?(&:blank?)
-
-        @row_count += 1
-        @success_count += 1 if process_row_safely(row, line_number)
+      if self.class.use_transaction?
+        ActiveRecord::Base.transaction { run_import }
+      else
+        run_import
       end
     rescue InvalidHeaderError => e
       @valid_header = false
@@ -60,6 +62,21 @@ module CmAdmin
       process_row(row, line_number)
     rescue StandardError => e
       report_error(line_number, identifier_for(row), e.message)
+    end
+
+    def run_import
+      each_row do |row, line_number|
+        row = sanitize_row(row)
+        next if row.each_value.all?(&:blank?)
+
+        @row_count += 1
+
+        if process_row_safely(row, line_number)
+          @success_count += 1
+        elsif self.class.use_transaction?
+          raise ActiveRecord::Rollback
+        end
+      end
     end
 
     def report_error(line_number, identifier, errors)
