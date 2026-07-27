@@ -4,7 +4,8 @@ module CmAdmin
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :project_name, :sidebar,
                   :email_template_settings, :auth_method, :display_date_format, :display_datetime_format,
-                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :layout_css_files
+                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :layout_css_files,
+                  :postmark_webhook_username, :postmark_webhook_password
 
     def initialize
       @layout = 'admin'

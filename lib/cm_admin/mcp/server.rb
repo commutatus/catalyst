@@ -12,7 +12,7 @@ module CmAdmin
           name: "#{env_prefix}#{project.slug}",
           title: "#{env_prefix}#{project.name}",
           version: ::CmAdmin::VERSION,
-          instructions: "Use these tools to read #{project.name} records (list and show only).",
+          instructions: "Use these tools to read, create, and edit #{project.name} records (list, show, create, and edit).",
           tools: build_tools,
           description: server_description
         )

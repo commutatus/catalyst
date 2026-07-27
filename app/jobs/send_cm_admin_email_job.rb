@@ -71,15 +71,16 @@ class SendCmAdminEmailJob < ApplicationJob
 
     postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
     has_invalid_domain_recipients = (to_invalid + cc_invalid + bcc_invalid).any?
+    inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
     email_job&.update!(
       status: has_invalid_domain_recipients ? :failed : :success,
       sent_at: Time.current,
       failure_reason: has_invalid_domain_recipients ? 'Invalid recipient address' : nil,
       failed_at: has_invalid_domain_recipients ? Time.current : nil,
       message_id: postmark_message_id,
-      to: mark_valid_as_success(to_recipients),
-      cc: mark_valid_as_success(cc_recipients),
-      bcc: mark_valid_as_success(bcc_recipients)
+      to: recipients_with_status(to_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
+      cc: recipients_with_status(cc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
+      bcc: recipients_with_status(bcc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails)
     )
     return unless has_invalid_domain_recipients && @notify_on_failure && email_job.present?
 
@@ -149,9 +150,9 @@ class SendCmAdminEmailJob < ApplicationJob
       error_code: error_code,
       raw_error_response: error&.backtrace&.first(10)&.join("\n"),
       failed_at: Time.current,
-      to: recipients_with_status(to_recipients, 'failed'),
-      cc: recipients_with_status(cc_recipients, 'failed'),
-      bcc: recipients_with_status(bcc_recipients, 'failed')
+      to: recipients_with_status(to_recipients, 'failed', 'failed_at', Time.current.iso8601),
+      cc: recipients_with_status(cc_recipients, 'failed', 'failed_at', Time.current.iso8601),
+      bcc: recipients_with_status(bcc_recipients, 'failed', 'failed_at', Time.current.iso8601)
     )
     return unless @notify_on_failure && email_job.present?
 
@@ -166,20 +167,30 @@ class SendCmAdminEmailJob < ApplicationJob
     EmailJobNotificationService.new.send_email_job_failure(email_log: email_job)
   end
 
-  def recipients_with_status(recipients, status)
+  def recipients_with_status(recipients, status, timestamp_field = nil, timestamp_value = nil, inactive_emails = nil)
     recipients.map do |recipient|
       if recipient.is_a?(Hash)
-        recipient.merge('status' => status)
+        if inactive_emails&.include?(recipient['email'].to_s.downcase)
+          recipient.merge('status' => 'inactive_recipient', 'failed_at' => Time.current.iso8601)
+        elsif recipient['status'] == 'failed' && status != 'failed'
+          recipient
+        else
+          recipient.merge('status' => status).tap do |r|
+            r[timestamp_field] = timestamp_value if timestamp_field.present?
+          end
+        end
       else
         { 'email' => recipient, 'status' => status }
       end
     end
   end
 
-  def mark_valid_as_success(recipients)
-    return recipients unless recipients&.first.is_a?(Hash)
+  def extract_inactive_recipients(postmark_response)
+    message = postmark_response&.dig('Message').to_s
+    return [] unless message.include?('will not deliver to these inactive addresses:')
 
-    recipients.map { |recipient| recipient['status'] == 'failed' ? recipient : recipient.merge('status' => 'success') }
+    inactive_part = message.split('will not deliver to these inactive addresses:').last
+    inactive_part.to_s.scan(/[\w.+-]+@[\w.-]+/).map(&:downcase)
   end
 
   def partition_recipients_by_domain(emails)
