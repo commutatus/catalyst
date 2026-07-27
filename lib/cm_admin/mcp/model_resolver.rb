@@ -29,7 +29,7 @@ module CmAdmin
           next unless filter_def
 
           filter_type = filter_def.filter_type.to_s
-          value = Array(value) if SELECT_INPUT_TYPES.map(&:to_s).include?(filter_type)
+          value = Array(value) if filter_type.to_s == 'multi_select'
 
           if filter_type == 'search'
             acc[filter_type] = value
@@ -65,10 +65,11 @@ module CmAdmin
 
       def build_filter_schema(filter, filter_name, model_name)
         schema = {
-          type: 'string',
+          type: filter.filter_type == :multi_select ? 'array' : 'string',
           description: filter.placeholder || filter.display_name || filter_name.humanize,
           'x-filter-type' => filter.filter_type.to_s
         }.with_indifferent_access
+        schema[:items] = { type: 'string' } if filter.filter_type == :multi_select
         return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
         if filter.helper_method
