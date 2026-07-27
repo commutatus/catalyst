@@ -19,7 +19,7 @@
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
         - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
-        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? }
+        - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && act.name != 'import' }
         - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
 
         - non_group_index_actions.each do |action|
@@ -52,7 +52,7 @@
               = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
                 i.fa-regular.fa-plus
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
-          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}.each do |custom_action|
+          - @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection && act.name != 'import'}.each do |custom_action|
             li
               = custom_action_items(custom_action, 'index')
     
