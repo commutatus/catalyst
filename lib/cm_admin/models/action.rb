@@ -70,6 +70,14 @@ module CmAdmin
       end
       # rubocop:enable Naming/PredicateName
 
+      def import?
+        name == 'import'
+      end
+
+      def export?
+        name == 'export'
+      end
+
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,
                      display_if: nil)
         self.display_name = display_name
@@ -120,8 +128,6 @@ module CmAdmin
                             'new'
                           elsif name.to_s.start_with?('export_')
                             'export'
-                          else
-                            nil
                           end
         associated_model.available_actions.any? { |action| action.name == action_to_check }
       end
