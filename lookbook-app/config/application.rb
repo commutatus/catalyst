@@ -1,0 +1,36 @@
+require_relative 'boot'
+
+require 'rails/all'
+
+# Require the gems listed in Gemfile, including any gems
+# you've limited to :test, :development, or :production.
+Bundler.require(*Rails.groups)
+
+module LookbookApp
+  class Application < Rails::Application
+    # Initialize configuration defaults for originally generated Rails version.
+    config.load_defaults ENV['RAILS_TEST_VERSION'] || '7.0'
+
+    # Configuration for the application, engines, and railties goes here.
+    #
+    # These settings can be overridden in specific environments using the files
+    # in config/environments, which are processed later.
+    #
+    # config.time_zone = "Central Time (US & Canada)"
+    # config.eager_load_paths << Rails.root.join("extras")
+
+    config.x.project_settings.name = 'CM Admin Lookbook'
+    config.x.project_settings.slug = 'lookbook_app'
+    config.x.project_settings.logo_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/cm-badge.png'
+    config.x.project_settings.favicon_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/favicon-32x32.png'
+    config.x.project_settings.default_from_email = 'no-reply@commutatus.com'
+
+    config.active_record.yaml_column_permitted_classes = [Symbol, Hash, Array, ActiveSupport::TimeWithZone,
+                                                          ActiveSupport::TimeZone, ActiveSupport::HashWithIndifferentAccess,
+                                                          ActiveModel::Attribute.const_get(:FromDatabase), Time]
+
+    config.view_component.previews.default_layout = 'lookbook'
+    config.view_component.previews.paths << Rails.root.join('app/previews').to_s
+    config.lookbook.project_name = 'Catalyst components demo' if config.respond_to?(:lookbook)
+  end
+end

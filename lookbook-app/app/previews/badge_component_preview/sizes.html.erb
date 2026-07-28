@@ -1,0 +1,10 @@
+<div data-twp>
+  <div class="flex flex-wrap gap-2 p-5">
+    <%= render(CmAdmin::BadgeComponent.new(style: :brand, size: :lg, bordered: false)) { "Brand" } %>
+    <%= render(CmAdmin::BadgeComponent.new(style: :alternative, size: :lg, bordered: false)) { "Alternative" } %>
+    <%= render(CmAdmin::BadgeComponent.new(style: :gray, size: :lg, bordered: false)) { "Gray" } %>
+    <%= render(CmAdmin::BadgeComponent.new(style: :danger, size: :lg, bordered: false)) { "Danger" } %>
+    <%= render(CmAdmin::BadgeComponent.new(style: :success, size: :lg, bordered: false)) { "Success" } %>
+    <%= render(CmAdmin::BadgeComponent.new(style: :warning, size: :lg, bordered: false)) { "Warning" } %>
+  </div>
+</div>
