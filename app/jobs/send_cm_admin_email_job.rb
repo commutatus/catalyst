@@ -1,3 +1,5 @@
+require 'resolv'
+
 class SendCmAdminEmailJob < ApplicationJob
   retry_on StandardError, attempts: 0
 
@@ -20,9 +22,13 @@ class SendCmAdminEmailJob < ApplicationJob
               record_url: nil, triggered_by_type: 'system', triggered_by_id: nil,
               notify_on_failure: true)
     @notify_on_failure = notify_on_failure
-    to_recipients = Array(to).map { |email| { 'email' => email, 'status' => 'processing' } }
-    cc_recipients = Array(cc).map { |email| { 'email' => email, 'status' => 'processing' } }
-    bcc_recipients = Array(bcc).map { |email| { 'email' => email, 'status' => 'processing' } }
+    to_valid, to_invalid = partition_recipients_by_domain(Array(to))
+    cc_valid, cc_invalid = partition_recipients_by_domain(Array(cc))
+    bcc_valid, bcc_invalid = partition_recipients_by_domain(Array(bcc))
+
+    to_recipients = recipients_with_status(to_valid, 'processing') + recipients_with_status(to_invalid, 'failed')
+    cc_recipients = recipients_with_status(cc_valid, 'processing') + recipients_with_status(cc_invalid, 'failed')
+    bcc_recipients = recipients_with_status(bcc_valid, 'processing') + recipients_with_status(bcc_invalid, 'failed')
 
     email_job = create_email_log(
       to_recipients: to_recipients,
@@ -46,8 +52,14 @@ class SendCmAdminEmailJob < ApplicationJob
       triggered_by_id: triggered_by_id
     )
 
+    if to_valid.empty?
+      handle_email_failure(email_job, 'Invalid recipient address', 'InvalidRecipientDomainError',
+                           nil, to_recipients, cc_recipients, bcc_recipients)
+      return
+    end
+
     delivered_mail = CmAdminMailer.cm_admin_mail(
-      to: Array(to), cc: cc, bcc: bcc, reply_to: reply_to, subject: subject,
+      to: to_valid, cc: cc_valid.presence, bcc: bcc_valid.presence, reply_to: reply_to, subject: subject,
       body: body, from: from, from_name: from_name, template: template,
       partial_file_path: partial_file_path, partial_locals: partial_locals,
       button_text: button_text, button_link: button_link, file_attachments: attachments,
@@ -58,14 +70,24 @@ class SendCmAdminEmailJob < ApplicationJob
     ).deliver_now
 
     postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
+    has_invalid_domain_recipients = (to_invalid + cc_invalid + bcc_invalid).any?
     email_job&.update!(
-      status: :success,
+      status: has_invalid_domain_recipients ? :failed : :success,
       sent_at: Time.current,
+      failure_reason: has_invalid_domain_recipients ? 'Invalid recipient address' : nil,
+      failed_at: has_invalid_domain_recipients ? Time.current : nil,
       message_id: postmark_message_id,
       to: recipients_with_status(to_recipients, 'success'),
       cc: recipients_with_status(cc_recipients, 'success'),
       bcc: recipients_with_status(bcc_recipients, 'success')
     )
+    return unless has_invalid_domain_recipients && @notify_on_failure && email_job.present?
+
+    begin
+      send_failure_notification(email_job)
+    rescue StandardError => e
+      Airbrake.notify(e)
+    end
   rescue Postmark::Error => e
     if email_job
       handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
@@ -125,7 +147,7 @@ class SendCmAdminEmailJob < ApplicationJob
       status: :failed,
       failure_reason: message&.lines&.first&.strip,
       error_code: error_code,
-      raw_error_response: error.backtrace&.first(10)&.join("\n"),
+      raw_error_response: error&.backtrace&.first(10)&.join("\n"),
       failed_at: Time.current,
       to: recipients_with_status(to_recipients, 'failed'),
       cc: recipients_with_status(cc_recipients, 'failed'),
@@ -145,9 +167,35 @@ class SendCmAdminEmailJob < ApplicationJob
   end
 
   def recipients_with_status(recipients, status)
-    return recipients unless recipients&.first.is_a?(Hash)
+    recipients.map do |recipient|
+      next { 'email' => recipient, 'status' => status } unless recipient.is_a?(Hash)
 
-    recipients.map { |recipient| recipient.merge('status' => status) }
+      if recipient['status'] == 'failed' && status != 'failed'
+        recipient
+      else
+        recipient.merge('status' => status)
+      end
+    end
+  end
+
+  def partition_recipients_by_domain(emails)
+    emails.partition do |email|
+      domain = email.to_s.split('@').last
+      next false if domain.blank?
+
+      begin
+        Resolv::DNS.open do |dns|
+          dns.timeouts = 3
+          mx = dns.getresources(domain, Resolv::DNS::Resource::IN::MX)
+          next true if mx.any? { |record| record.exchange.to_s.present? }
+          next false if mx.any?
+
+          dns.getresources(domain, Resolv::DNS::Resource::IN::A).any?
+        end
+      rescue StandardError
+        true
+      end
+    end
   end
 
   def sender_email(from)
