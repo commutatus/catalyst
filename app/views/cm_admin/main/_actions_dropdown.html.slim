@@ -39,16 +39,4 @@
                 i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
                 | #{group_name}
             - actions.each do |custom_action|
-              - case custom_action.display_type
-              - when :button
-                = button_to cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s), method: custom_action.verb do
-                  .popup-option
-                    span
-                      i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
-                    = custom_action_title(custom_action)
-              - when :modal, :form_modal
-                div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id.to_s}"}
-                  .popup-option
-                    span
-                      i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
-                    = custom_action_title(custom_action)
+              == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: cm_model, ar_object: ar_object, custom_action: custom_action, variant: :popup_option }

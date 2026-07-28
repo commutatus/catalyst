@@ -31,14 +31,12 @@ module Attachable
         arr << send("#{attachment_type}_file")
       end
       arr.each do |x|
-        regexp = %r{\Adata:([-\w]+\/[-\w\+\.]+)?;base64,(.*)}m
+        regexp = %r{\Adata:([-\w]+/[-\w\+\.]+)?;base64,(.*)}m
         data_uri_parts = x[:content].match(regexp) || []
         decoded_data = Base64.decode64(data_uri_parts[2])
         filename = x[:filename]
         filepath = "#{Rails.root}/tmp/#{filename}"
-        File.open(filepath, 'wb') do |f|
-          f.write(decoded_data)
-        end
+        File.binwrite(filepath, decoded_data)
         send(attachment_type.to_s).attach(io: File.open(filepath), filename: filename, content_type: data_uri_parts[1])
         File.delete(filepath)
       end

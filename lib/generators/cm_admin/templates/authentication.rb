@@ -6,9 +6,10 @@ module Authentication
   end
 
   private
+
   def check_current_user
-    if current_user
+    return unless current_user
+
       Current.user = current_user
-    end
   end
 end

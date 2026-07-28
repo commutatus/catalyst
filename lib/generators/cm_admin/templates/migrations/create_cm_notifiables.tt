@@ -1,4 +1,4 @@
-class CreateCmNotifiables < ActiveRecord::Migration[8.1]
+class CreateCmNotifiables < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     create_table :cm_notifiables do |t|
       t.references :notifiable, polymorphic: true, null: false

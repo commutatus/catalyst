@@ -1,0 +1,60 @@
+class ApiToken < ApplicationRecord
+  enum :status, %i[live expired]
+  enum :token_type, %i[access refresh pat]
+
+  include CmAdmin::ApiToken
+
+  belongs_to :user
+
+  scope :user_only, -> { where(user_id: Current.user&.id) }
+
+  validates :token, presence: true
+  validates :token_type, presence: true
+
+  before_validation :generate_token, :set_expires_at, on: :create
+
+  delegate :full_name, to: :user, prefix: true
+
+  def self.verify!(token, token_type: 'access')
+    secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
+    data = JWT.decode(token, secret_token).first.with_indifferent_access
+    raise StandardError, 'Invalid token' unless data.key?(:user_id)
+
+    return if data[:user_id].zero?
+
+    token_record = ApiToken.live.find_by(token:, user_id: data[:user_id])
+    raise StandardError, 'Token not found' unless token_record
+
+    token_record
+  end
+
+  private
+
+  def generate_token
+    new_token = case token_type
+                when 'access', 'refresh'
+                  generate_jwt_token
+                else
+                  SecureRandom.hex(32)
+                end
+    self.token ||= new_token
+  end
+
+  def generate_jwt_token
+    exp = token_type == 'access' ? 2.hours.from_now.to_i : 6.months.from_now.to_i
+    payload = {
+      user_id: user_id,
+      token_type: token_type,
+      iat: Time.current.to_i,
+      exp: exp,
+      jti: SecureRandom.hex(8)
+    }
+
+    secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
+    JWT.encode(payload, secret_token)
+  end
+
+  def set_expires_at
+    self.expires_at ||= token_type == 'refresh' ? 6.months.from_now : 2.hours.from_now
+  end
+end

@@ -42,52 +42,41 @@ module Exportable
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
     if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
-      sort_model = if params[:associated_class_name].present?
-                      CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
-                    else
-                      model
-                    end
+      sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
       filtered_data = CmAdmin::Models::Filter.sort_records(sort_model, filtered_data, params[:sort_column],
-                                                              params[:sort_direction], params[:sort_datatype])
+                                                           params[:sort_direction], params[:sort_datatype])
     end
-    selected_columns = get_selected_columns(params[:class_name], params[:action_name],
-                                            params[:columns], params[:table_source_method])
+    selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
+                                            columns: params[:columns], table_source_method: params[:table_source_method],
+                                            current_action:)
     formatted_data = format_records(filtered_data, model, selected_columns, action_name)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
     create_workbook(model, formatted_data, file_path, selected_columns)
     file_path
   end
 
-  def get_selected_columns(class_name, action_name, columns, table_source_method)
+  def get_selected_columns(class_name:, action_name:, columns:, table_source_method:, current_action: nil)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+
+    if table_source_method.present?
+      available_columns = available_columns_for_table(available_columns, table_source_method)
+    end
+
     ar_model = class_name.constantize
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
-    selected = if table_source_method.present?
-                 target_table = available_columns.flat_map do |col|
-                   next unless col.is_a?(CmAdmin::Models::Row)
+    selected = available_columns.filter do |col|
+      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
+    end
 
-                   col.sections.flat_map do |section|
-                     section.widgets.select do |widget|
-                       widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-                     end
-                   end
-                 end.first
-
-                 return [] unless target_table
-
-                 table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-                 columns.map { |column_name| table_columns[column_name] }.compact
-               else
-                 available_columns&.filter do |col|
-                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
-                 end
-               end
-
-    id_columns = build_id_columns(ar_model, columns, available_columns)
-    export_columns = id_columns + Array(selected)
-    export_columns.unshift(url_column) if url_column.present?
+    if current_action&.action_type == :dashboard
+      export_columns = Array(selected)
+    else
+      id_columns = build_id_columns(ar_model, columns, available_columns)
+      export_columns = id_columns + Array(selected)
+      export_columns.unshift(url_column) if url_column.present?
+    end
     export_columns
   end
 
@@ -112,6 +101,25 @@ module Exportable
   end
 
   private
+
+  def find_table_widget(available_columns, table_source_method)
+    available_columns.flat_map do |col|
+      next unless col.is_a?(CmAdmin::Models::Row)
+
+      col.sections.flat_map do |section|
+        section.widgets.select do |widget|
+          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+        end
+      end
+    end.first
+  end
+
+  def available_columns_for_table(available_columns, table_source_method)
+    target_table = find_table_widget(available_columns, table_source_method)
+    return [] unless target_table
+
+    target_table.columns
+  end
 
   def build_id_columns(ar_model, columns, available_columns)
     return [] if columns.blank?
@@ -198,15 +206,120 @@ module Exportable
     format_value(value, column.field_type)
   rescue StandardError => e
     Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
+    self.processing_errors = Array(processing_errors) + [{ model: record.class.name, field: column.field_name,
+                                                           record_id: record.try(:id), error: e.message }]
     'ERR: Contact Support'
   end
 
   def format_value(value, field_type)
     case field_type
-    when :enum then value.to_s.titleize
-    when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
-    else value.to_s
+    when :enum
+      value.to_s.titleize
+    when :datetime, :date
+      value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    when :rich_text
+      rich_text_to_axlsx(value.to_s)
+    else
+      value.to_s
     end
+  end
+
+  def rich_text_to_axlsx(html)
+    return '' if html.blank?
+
+    segments = html_to_segments(Nokogiri::HTML.fragment(html))
+    return '' if segments.empty?
+
+    rt = Axlsx::RichText.new
+    segments.each do |seg|
+      opts = {}
+      opts[:b] = true if seg[:b]
+      opts[:i] = true if seg[:i]
+      rt.add_run(seg[:text], opts)
+    end
+    rt
+  end
+
+  def html_to_segments(node, bold: false, italic: false)
+    node.children.flat_map { |child| node_segment(child, bold:, italic:) }
+  end
+
+  def node_segment(node, bold: false, italic: false)
+    if node.text?
+      seg = { text: node.text }
+      seg[:b] = true if bold
+      seg[:i] = true if italic
+      return [seg]
+    end
+
+    case node.name
+    when 'strong', 'b'
+      html_to_segments(node, bold: true, italic:)
+    when 'em', 'i'
+      html_to_segments(node, bold:, italic: true)
+    when 'br'
+      [{ text: "\n" }]
+    when 'p', 'div', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
+      inner_bold = bold || node.name.start_with?('h')
+      segs = html_to_segments(node, bold: inner_bold, italic:)
+      segs.empty? ? [] : segs + [{ text: "\n" }]
+    when 'ul'
+      node.css('li').flat_map do |li|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "\u2022 " }] + segs + [{ text: "\n" }]
+      end
+    when 'ol'
+      node.css('li').each.with_index(1).flat_map do |li, idx|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "#{idx}. " }] + segs + [{ text: "\n" }]
+      end
+    when 'a'
+      href = node.attr('href').to_s.strip
+      text = node.text.strip
+      display = href.present? && href != text ? "#{text} (#{href})" : text
+      display.present? ? [{ text: display }] : []
+    when 'action-text-attachment'
+      text = render_attachment_node(node)
+      text.present? ? [{ text: }] : []
+    else
+      html_to_segments(node, bold:, italic:)
+    end
+  end
+
+  def render_attachment_node(node)
+    content_type = node.attr('content-type').to_s
+    if content_type == 'application/vnd.actiontext.mention'
+      render_mention_attachment(node)
+    else
+      render_file_attachment(node)
+    end
+  end
+
+  def render_mention_attachment(node)
+    sgid = node.attr('sgid')
+    return '' if sgid.blank?
+
+    record = ActionText::Attachable.from_attachable_sgid(sgid)
+    name = if record.respond_to?(:cm_display_name)
+             record.cm_display_name
+           elsif record.respond_to?(:full_name)
+             record.full_name
+           elsif record.respond_to?(:name)
+             record.name
+           else
+             record.to_s
+           end
+    "@#{name}"
+  rescue StandardError
+    node.attr('caption').presence || ''
+  end
+
+  def render_file_attachment(node)
+    filename = node.attr('filename').presence
+    url = node.attr('url').presence
+    return filename || url || '[Attachment]' unless filename && url
+
+    "#{filename} (#{url})"
   end
 
   def generate_record_url(record, model)

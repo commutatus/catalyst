@@ -119,8 +119,30 @@ module CmAdmin
       attachments: [],
       email_template_settings: {},
       logo_url: nil,
-      full_width: false
+      full_width: false,
+      record: nil,
+      notify_on_failure: true
     )
+      record_attributes = if record
+                            {
+                              module_name: record.class.name,
+                              record_type: record.class.name,
+                              record_id: record.id,
+                              record_url: record_url_for(record)
+                            }
+                          else
+                            {}
+                          end
+
+      triggered_by_attributes = if Current.user
+                                   {
+                                     triggered_by_type: 'user',
+                                     triggered_by_id: Current.user.id
+                                   }
+                                 else
+                                   { triggered_by_type: 'system' }
+                                 end
+
       SendCmAdminEmailJob.perform_later(
         to: to,
         cc: cc,
@@ -143,8 +165,25 @@ module CmAdmin
         delivery_method_options: delivery_method_options,
         email_template_settings: email_template_settings,
         logo_url: logo_url,
-        full_width: full_width
+        full_width: full_width,
+        notify_on_failure: notify_on_failure,
+        **record_attributes,
+        **triggered_by_attributes
       )
+    end
+
+    def record_url_for(record)
+      record.try(:cm_link) || default_record_url(record)
+    end
+
+    def default_record_url(record)
+      return unless record && record.id
+
+      be_url = Rails.application.credentials[:be_url]
+      return unless be_url
+
+      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix('/')
+      "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
     end
 
     def bridge_platform?

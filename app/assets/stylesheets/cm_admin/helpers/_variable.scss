@@ -40,6 +40,7 @@ $grey-light-clr: #d9dee3;
 $grey-lighter-clr: #f3f4f6;
 $grey-lightest-clr: #f8f9fa;
 $grey-dark-clr: #828282;
+$subtle-border-clr: #94979b;
 $card-grey-lighter-clr: #f3f4f6;
 $dropdown-border-clr: #e0e0e0;
 $btn-group-border-clr: #dee2e6;
@@ -66,8 +67,13 @@ $scrollbar-thumb-clr: #c1c1c1;
 $scrollbar-thumb-hover-clr: #a8a8a8;
 
 // Gradient Colors
-$gradient-one: linear-gradient(270deg, $grey-lighter-clr 81.75%, rgba(243, 244, 246, 0) 100%);
-$cta-hover-gradient: linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;
+$gradient-one: linear-gradient(
+  270deg,
+  $grey-lighter-clr 81.75%,
+  rgba(243, 244, 246, 0) 100%
+);
+$cta-hover-gradient:
+  linear-gradient(0deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), $brand-color;
 
 /* fixed column shadow after */
 $fixed-column-shadow-after: inset 12px 0 8px -8px rgba(5, 5, 5, 0.06);
@@ -80,7 +86,7 @@ $font-size: (
   18: 18px,
   16: 16px,
   14: 14px,
-  12: 12px
+  12: 12px,
 );
 $t1-text: 20px;
 $t2-text: 18px;
@@ -94,7 +100,7 @@ $font-weight: (
   "regular": 400,
   "medium": 500,
   "bold": 600,
-  "bolder": 900
+  "bolder": 900,
 );
 
 /* Border-radius */
