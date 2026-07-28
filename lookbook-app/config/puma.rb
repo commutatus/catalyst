@@ -17,6 +17,10 @@ worker_timeout 3600 if ENV.fetch('RAILS_ENV', 'development') == 'development'
 #
 port ENV.fetch('PORT', 3000)
 
+# Bind to systemd activated sockets when running under Hatchbox.
+# This is a no-op when systemd socket activation is not enabled.
+bind_to_activated_sockets
+
 # Specifies the `environment` that Puma will run in.
 #
 environment ENV.fetch('RAILS_ENV') { 'development' }
