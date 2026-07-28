@@ -48,7 +48,10 @@ module CmAdmin
       def build_migration_content(models_missing_columns)
         changes = models_missing_columns.map do |model, missing|
           table = model.table_name
-          lines = missing.map { |col| "    add_column :#{table}, :#{col}, :bigint" }
+          lines = missing.map do |col|
+            reference = col.delete_suffix('_id')
+            "    add_reference :#{table}, :#{reference}, foreign_key: { to_table: :users }"
+          end
           lines.join("\n")
         end.join("\n\n")
 
