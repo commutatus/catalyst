@@ -168,14 +168,12 @@ class SendCmAdminEmailJob < ApplicationJob
 
   def recipients_with_status(recipients, status)
     recipients.map do |recipient|
-      if recipient.is_a?(Hash)
-        if recipient['status'] == 'failed' && status != 'failed'
-          recipient
-        else
-          recipient.merge('status' => status)
-        end
+      next { 'email' => recipient, 'status' => status } unless recipient.is_a?(Hash)
+
+      if recipient['status'] == 'failed' && status != 'failed'
+        recipient
       else
-        { 'email' => recipient, 'status' => status }
+        recipient.merge('status' => status)
       end
     end
   end
