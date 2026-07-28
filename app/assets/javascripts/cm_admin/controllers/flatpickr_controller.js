@@ -69,12 +69,10 @@ export default class extends Controller {
     const writeUtcValue = (selectedDates) => {
       if (!selectedDates.length) {
         delete el.dataset.utcValue;
-        delete el.dataset.convertedTime;
         return;
       }
       const utcDate = convertToUtc(selectedDates[0], timezone);
       el.dataset.utcValue = formatUtcValue(utcDate, isDateTime);
-      el.dataset.convertedTime = "true";
     };
 
     const options = {

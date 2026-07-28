@@ -12,16 +12,6 @@ module Auth
 
       before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 
-      # The Following is required for access_token creation
-      def generate_token(type: 'access')
-        exp = type == 'access' ? (Time.now + 2.hours).to_i : (Time.now + 6.month).to_i
-        payload = { user_id: id, iat: Time.now.to_i, exp: }
-        secret_token = Rails.application.credentials.dig(:auth, :"#{type}_token_secret")
-        token = JWT.encode(payload, secret_token)
-        api_tokens.create!(token:, token_type: type, expires_at: Time.zone.at(exp))
-        token
-      end
-
       def create_otp_request(status = :cancelled)
         otp = rand(100_000..999_999)
         otp_request = otp_requests.new(otp:, status: :created)
