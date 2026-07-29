@@ -14,7 +14,12 @@ module CmAdmin
               description: tool_description(cm_model),
               input_schema:,
               output_schema:,
-              annotations: { read_only_hint: true, idempotent_hint: true }
+              annotations: { 
+                read_only_hint: true,
+                idempotent_hint: true,
+                destructive_hint: false,
+                open_world_hint: false
+              }
             ) do |args, _ctx|
               policy_scope = Authorization.policy_scope(model)
               record = if model.respond_to?(:friendly)
