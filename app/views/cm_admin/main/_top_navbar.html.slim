@@ -23,6 +23,8 @@
         - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
 
         - non_group_index_actions.each do |action|
+          - next if action.name == 'import'
+
           = custom_action_items(action, 'index')
         - grouped_index_actions.each do |group_name, actions|
           - next if actions.blank?

@@ -10,7 +10,7 @@ class FileImport < ApplicationRecord
 
   after_create_commit :process_uploaded_file
 
-  store_accessor :error_report, :invalid_row_items, :import_status
+  store_accessor :error_report, :invalid_row_items
 
   scope :only_current_user, -> { where(added_by_id: Current.user&.id) }
 
