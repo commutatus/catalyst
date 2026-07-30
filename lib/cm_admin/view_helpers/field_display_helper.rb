@@ -181,6 +181,15 @@ module CmAdmin
         nil
       end
 
+      def evaluate_dynamic_fields(section, ar_object)
+        return unless section.dynamic_fields.present?
+
+        section.section_fields = []
+        section.widgets = []
+        associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+        section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
+      end
+
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
