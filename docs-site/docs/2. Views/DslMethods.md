@@ -1029,6 +1029,7 @@ Add a field to the new or edit form for user input.
 | `is_required`           | `Boolean`                  | Mark field as required. If omitted, the field is automatically marked required when the model has a `presence` validator for it, or when the field is a non-optional `belongs_to` foreign key. Default: `false` when no automatic condition is met. |
 | `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:date_time` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
+| `label_link`            | `Hash`                     | Renders a link next to the field label. Accepts `:url` (required), `:text` (default: `'Download'`), `:icon` (CSS icon class), and `:html_attrs` (extra HTML attributes for the link). The link opens in a new tab by default and downloads the file at `:url`.                                                                                                                                              |
 
 ### Examples
 
@@ -1096,6 +1097,13 @@ form_field :theme_color, input_type: :color_picker
 form_field :name, input_type: :string, default_value: 'draft'
 form_field :name, input_type: :string, default_value: :user_name
 form_field :name, input_type: :string, default_value: ->(record) { record.name }
+```
+
+10. Field with a label link
+
+```ruby
+form_field :resume, input_type: :single_file_upload,
+                     label_link: { url: 'https://example.com/resume-template.docx', text: 'Download Template', icon: 'fa fa-download' }
 ```
 
 ### Automatic required detection
