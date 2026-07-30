@@ -51,8 +51,8 @@ module CmAdmin
           end
         elsif turbo_frame_request?
           format.html { render partial: '/cm_admin/main/table' }
-          else
-            format.html { render "/cm_admin/main/#{action_name}" }
+        else
+          format.html { render "/cm_admin/main/#{action_name}" }
         end
       end
     end
@@ -236,6 +236,32 @@ module CmAdmin
           format.html do
             redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
                           alert: 'Your preferences is not saved.'
+          end
+        end
+      end
+    end
+
+    def reset_cm_index_preference
+      cm_index_preference = if params.dig(:cm_index_preference, :associated_ar_model_name).present?
+                              CmIndexPreference.find_by(user_id: Current.user.id,
+                                                        ar_model_name: params.dig(:cm_index_preference, :associated_ar_model_name),
+                                                        associated_ar_model_name: params[:cm_index_preference][:ar_model_name])
+                            else
+                              CmIndexPreference.find_by(user_id: Current.user.id,
+                                                        ar_model_name: params[:cm_index_preference][:ar_model_name],
+                                                        associated_ar_model_name: nil)
+                            end
+      ar_model_name = params.dig(:cm_index_preference, :associated_ar_model_name).presence || params[:cm_index_preference][:ar_model_name]
+      respond_to do |format|
+        if cm_index_preference&.destroy
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{ar_model_name.underscore}_path"),
+                          notice: 'Your preferences have been reset to default.'
+          end
+        else
+          format.html do
+            redirect_back fallback_location: cm_admin.send("cm_index_#{ar_model_name.underscore}_path"),
+                          alert: 'Unable to reset preferences.'
           end
         end
       end
