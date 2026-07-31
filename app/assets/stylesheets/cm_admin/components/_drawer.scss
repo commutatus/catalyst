@@ -19,6 +19,23 @@
   font-size: $t3-text !important;
 }
 
+.label-link {
+  @extend .btn-link;
+  margin-left: 8px;
+  margin-bottom: 0;
+  position: relative;
+  top: -4px;
+  font-size: $t4-text !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  i {
+    margin-right: 4px;
+  }
+}
+
 .nested-drawer-btn-container {
   display: flex;
   align-items: center;
