@@ -1,5 +1,5 @@
 module CmAdmin
-  module CmWebhookLog
+  module CmWebhookEvent
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = {
@@ -11,22 +11,24 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show]
-        set_display_name 'Webhook Logs'
+        set_display_name 'Webhook Events'
         set_icon 'fa-solid fa-webhook'
 
         cm_index do
           filter :search_across, :search, filter_with: :search_across,
-                                          placeholder: 'Search by ID, Source, Event Type, External ID, Error'
+                                          placeholder: 'Search by ID, Event Type, Event ID, Error'
           filter :status, :multi_select, placeholder: 'Status'
-          filter :source, :multi_select, placeholder: 'Source', display_name: 'Source',
-                                         helper_method: :cm_webhook_log_source_options
+          filter :service, :multi_select, placeholder: 'Service', display_name: 'Service',
+                                          helper_method: :cm_webhook_event_service_options,
+                                          filter_with: ->(scope, value) { scope.for_service(value) }
           filter :created_at, :date, placeholder: 'Created At'
 
           column :id
-          column :source
+          column :display_service, header: 'Service'
           column :event_type, header: 'Event Type'
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
-          column :external_id, header: 'External ID', copyable: true
+          column :event_id, header: 'Event ID', copyable: true
+          column :eventable, header: 'Associated Record', field_type: :custom, helper_method: :format_eventable
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :processed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :error_message
@@ -36,10 +38,11 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'General Information' do
               field :id
-              field :source
+              field :display_service, label: 'Service'
               field :event_type, label: 'Event Type'
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
-              field :external_id, label: 'External ID', copyable: true
+              field :event_id, label: 'Event ID', copyable: true
+              field :eventable, label: 'Associated Record', field_type: :custom, helper_method: :format_eventable
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :processed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             end

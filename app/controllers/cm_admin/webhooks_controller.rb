@@ -4,11 +4,9 @@ module CmAdmin
 
     def create
       log_webhook
-      process_webhook
-      @webhook_log&.update!(status: :processed, processed_at: Time.current)
+      @webhook_event&.process!
       head :ok
-    rescue StandardError => e
-      @webhook_log&.update!(status: :failed, error_message: e.message, processed_at: Time.current)
+    rescue StandardError
       head :internal_server_error
     end
 
@@ -17,19 +15,21 @@ module CmAdmin
     def log_webhook
       return unless CmAdmin.config.enable_webhook_logging
 
-      @webhook_log = CmWebhookLog.create!(
-        source: webhook_source,
+      @webhook_event = ::CmWebhookEvent.create!(
+        cm_service: webhook_cm_service,
         event_type: webhook_event_type,
         payload: webhook_payload,
-        external_id: webhook_external_id,
+        event_id: webhook_event_id,
+        eventable: webhook_eventable,
         status: :received
       )
     rescue StandardError => e
-      Airbrake.notify(e, context: { message: 'Failed to log webhook' })
+      Rails.logger.error("Failed to log webhook: #{e.class} #{e.message}")
+      Airbrake.notify(e, context: { message: 'Failed to log webhook' }) if defined?(Airbrake)
     end
 
-    def webhook_source
-      raise NotImplementedError, 'Override webhook_source in subclass'
+    def webhook_cm_service
+      raise NotImplementedError, 'Override webhook_cm_service in subclass'
     end
 
     def webhook_event_type
@@ -40,12 +40,12 @@ module CmAdmin
       params.permit!.to_h
     end
 
-    def webhook_external_id
+    def webhook_event_id
       nil
     end
 
-    def process_webhook
-      raise NotImplementedError, 'Override process_webhook in subclass'
+    def webhook_eventable
+      nil
     end
   end
 end
