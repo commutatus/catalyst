@@ -43,3 +43,7 @@ app/assets/builds/*
 
 /node_modules
 .idea
+
+# Ignore key files for decrypting credentials and more.
+/config/credentials/*.key
+

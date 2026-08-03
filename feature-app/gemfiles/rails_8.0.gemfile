@@ -21,8 +21,8 @@ gem "positioning"
 gem "postmark-rails"
 gem "puma"
 gem "rails", "~> 8.0.2"
-gem "rails_charts"
 gem "redis"
+gem "ruby-vips"
 gem "sassc-rails"
 gem "scout_apm"
 gem "sidekiq"
@@ -41,6 +41,10 @@ group :development, :test do
   gem "faker"
   gem "rails-controller-testing"
   gem "rspec-rails"
+end
+
+group :development, :staging, :production do
+  gem "lookbook", "~> 2.3"
 end
 
 group :development do

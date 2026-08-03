@@ -33,6 +33,6 @@ module FeatureApp
 
     config.view_component.previews.default_layout = 'lookbook'
     config.view_component.previews.paths << Rails.root.join('app/previews').to_s
-    config.lookbook.project_name = 'Catalyst components demo' if config.respond_to?(:lookbook)
+    config.lookbook.project_name = 'Catalyst components demo'
   end
 end
