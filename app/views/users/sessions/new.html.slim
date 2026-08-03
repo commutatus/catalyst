@@ -9,17 +9,17 @@
           = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
         h1.heading = Rails.configuration.x.project_settings.name 
         h5.sub-heading
-          = CmAdmin.config.auth_method == :password ? 'Enter your email to get started' : 'Enter your email to continue. You’ll receive an OTP to log in.'
+          = CmAdmin.config.auth_method == :password ? 'Enter your email or phone to get started' : 'Enter your email or phone to continue. You’ll receive an OTP to log in.'
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = simple_form_for(resource, as: resource_name, url: validate_email_path(params: resource_name)) do |f|
+        = form_with url: validate_email_path, method: :post, data: { turbo: false } do |f|
           .form-field-wrapper
             .d-flex
-              = f.label :email, 'Email'
+              = f.label :identifier, 'Email or Phone', class: 'form-label'
               - if is_password_based
-                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: @email) : '#'
+                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
                 = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
-            = f.input :email, required: false, autofocus: true, input_html: { placeholder: 'Enter your email', autocomplete: 'email', class: 'field-control' }, label: false
+            = f.text_field :identifier, required: true, autofocus: true, placeholder: 'Enter your email or phone', autocomplete: 'username', class: 'field-control'
           .form-actions
-            = f.button :submit, 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
+            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'

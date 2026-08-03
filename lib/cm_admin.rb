@@ -7,6 +7,8 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/delivery_providers/email'
+require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
@@ -188,6 +190,30 @@ module CmAdmin
 
     def bridge_platform?
       Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
+    end
+
+    def send_otp(user:, otp:)
+      channel = config.otp_delivery_channel || :email
+
+      case channel
+      when :phone
+        phone_provider = config.otp_delivery_provider
+        if phone_provider.nil?
+          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone but no otp_delivery_provider configured.')
+          return
+        end
+        phone_provider.deliver(user:, otp:)
+      when :both
+        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+        phone_provider = config.otp_delivery_provider
+        if phone_provider.nil?
+          Rails.logger.error('CmAdmin: otp_delivery_channel is :both but no otp_delivery_provider configured. Sent email only.')
+          return
+        end
+        phone_provider.deliver(user:, otp:)
+      else
+        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+      end
     end
 
     def bridge_project_key

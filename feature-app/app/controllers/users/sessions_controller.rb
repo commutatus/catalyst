@@ -18,7 +18,7 @@ module Users
     end
 
     def sign_in_with_credentials
-      @email = params[:email]
+      @identifier = params[:identifier].presence || params[:email]
     end
 
     def validate_credentials
@@ -26,29 +26,29 @@ module Users
     end
 
     def resend_otp
-      user = User.find_by(email: params[:email])
+      user = find_user_by_identifier
       if user.blank?
-        flash[:alert] = 'We couldn’t find an account with that email. Please check and try again.'
-        return redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+        flash[:alert] = 'We couldn’t find an account with that identifier. Please check and try again.'
+        return redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
 
       otp_request = user.create_otp_request
       if otp_request.errors.any?
         flash[:alert] = otp_request.errors.full_messages.join(', ')
       else
-        flash[:notice] = 'OTP has been resent to your email.'
+        flash[:notice] = 'OTP has been resent.'
       end
-      redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+      redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
     end
 
     def reset_password_email
-      @email = params[:email].presence
+      @identifier = params[:identifier].presence || params[:email].presence
     end
 
     def send_reset_password_email
       redirect_path = current_user.present? ? request.referer : new_user_session_path
 
-      user = User.find_by(email: params[:email])
+      user = find_user_by_identifier
 
       unless user.present? && user&.can_access_admin_panel?
         flash[:alert] = 'We couldn’t find an account with that email. Please check and try again.'
@@ -85,7 +85,7 @@ module Users
     private
 
     def validate_otp
-      user = User.find_by(email: params[:email])
+      user = find_user_by_identifier
       otp = params[:otp]
       if user.present? && user.verify_otp?(otp)
         sign_in(user)
@@ -93,12 +93,12 @@ module Users
         redirect_to session[:user_return_to].presence || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid OTP'
-        redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+        redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
     end
 
     def validate_password
-      user = User.find_by(email: params[:email])
+      user = find_user_by_identifier
       password = params[:password]
       if user.present? && user.valid_password?(password)
         sign_in(user)
@@ -106,8 +106,17 @@ module Users
         redirect_to session[:user_return_to].presence || current_user&.cm_role&.default_redirect_path || '/cm_admin/users'
       else
         flash[:alert] = 'Invalid password'
-        redirect_back(fallback_location: sign_in_with_credentials_path(email: params[:email]))
+        redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
+    end
+
+    def find_user_by_identifier
+      identifier = identifier_value
+      CmAdmin.config.user_lookup.call(identifier)
+    end
+
+    def identifier_value
+      params[:identifier].presence || params[:email].presence
     end
 
     def trigger_reset_password_email(user)

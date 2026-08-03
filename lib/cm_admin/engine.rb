@@ -25,6 +25,30 @@ module CmAdmin
       end
     end
 
+    # Register the gem's Devise strategy + model only when the host app
+    # has opted in via config.use_gem_otp = true. Uses ActiveSupport::Reloader.to_prepare
+    # (registered during an engine initializer) so it runs after app initializers
+    # (where the host sets the flag) but before eager_load! (where the User model
+    # needs the module registered). Host apps that haven't opted in keep using
+    # their own Devise strategy/model — the gem doesn't interfere.
+    initializer 'cm_admin.otp_auth' do
+      ActiveSupport::Reloader.to_prepare do
+        next unless CmAdmin.config.use_gem_otp
+
+        require 'devise/strategies/cm_admin_authenticatable'
+        require 'devise/models/cm_admin_authenticatable'
+        Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+        next if Devise::ALL.include?(:cm_admin_authenticatable)
+
+        Devise.add_module(:cm_admin_authenticatable, {
+                            strategy: true,
+                            controller: :sessions,
+                            model: 'devise/models/cm_admin_authenticatable',
+                            route: :session
+                          })
+      end
+    end
+
     initializer 'cm_admin.api_docs_routes' do |app|
       app.routes.prepend do
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
