@@ -50,4 +50,16 @@ module CmAdminCssBundler
 
     (mappings + node_load_path + flags).join(" ")
   end
+
+  def tailwind_input
+    File.join(engine_root, "app/assets/stylesheets/cm_admin/tailwind/application.css")
+  end
+
+  def tailwind_output
+    File.join(output_dir, "cm_admin/tailwind.css")
+  end
+
+  def tailwind_build_command
+    { "TW_INPUT" => tailwind_input, "TW_OUTPUT" => tailwind_output }
+  end
 end
