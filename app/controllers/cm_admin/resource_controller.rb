@@ -1122,13 +1122,7 @@ module CmAdmin
     def append_cm_bc_to_redirect_url(redirect_url)
       return redirect_url if redirect_url.blank? || params[:cm_bc].blank?
 
-      uri = URI.parse(redirect_url)
-      query_params = Rack::Utils.parse_nested_query(uri.query)
-      query_params['cm_bc'] = params[:cm_bc].to_unsafe_h
-      uri.query = query_params.to_query
-      uri.to_s
-    rescue URI::InvalidURIError
-      redirect_url
+      append_cm_bc_to_url(redirect_url, normalize_cm_bc(params[:cm_bc]))
     end
   end
 end
