@@ -33,8 +33,8 @@ module CmAdmin
       value = recipient.send(field_name)
       return '—' if value.blank?
 
-      parsed = value.is_a?(String) ? DateTime.parse(value) : value
-      parsed.in_time_zone.strftime('%d %b %Y, %I:%M %p')
+      parsed = value.is_a?(String) ? Time.zone.parse(value) : value
+      local_time(parsed, '%I:%M:%S %p, %d %b, %Y')
     rescue ArgumentError, TypeError
       '—'
     end

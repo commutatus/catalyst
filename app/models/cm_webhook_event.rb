@@ -10,7 +10,9 @@ class CmWebhookEvent < ApplicationRecord
   validate :exactly_one_service_present
 
   def display_name
-    "#{service_name} ##{id}"
+    return "#{service_name} - #{id}" unless eventable.present?
+
+    "#{eventable.class.name.underscore.humanize.titleize} - #{eventable.id}"
   end
 
   def service_name

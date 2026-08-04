@@ -45,7 +45,7 @@ module CmAdmin
           column :subject
           column :to, header: 'Recipient'
           column :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
-          column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+          column :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
           column :from_email, header: 'Sender', copyable: true
@@ -60,7 +60,7 @@ module CmAdmin
               field :message_id_display, label: 'Message ID', copyable: true
               field :subject
               field :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
-              field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+              field :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
               field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: lambda { |record|
                 record.record_url.present?
@@ -90,7 +90,7 @@ module CmAdmin
             end
 
             cm_show_section 'Failure Information', display_if: ->(record) { record.failed? } do
-              field :failed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+              field :failed_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
               field :failure_reason
               field :error_code
               field :raw_error_response
