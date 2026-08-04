@@ -149,6 +149,8 @@ module CmAdmin
                      else
                        request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      end
+      partial_chain = bc_chain[0...-1]
+      redirect_url = append_cm_bc_to_url(redirect_url, partial_chain) if partial_chain.present?
       resource_identifier
       respond_to do |format|
         if @ar_object.destroy

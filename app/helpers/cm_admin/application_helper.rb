@@ -184,7 +184,6 @@ module CmAdmin
             bc_assoc    = entry['associated'] || entry[:associated]
             bc_parent   = CmAdmin::Model.find_by(name: bc_model.classify)
             bc_plural   = bc_parent&.model_name&.pluralize || bc_model.pluralize
-            bc_obj      = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
             bc_show_key = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
             partial_chain = bc_chain[0...idx]
@@ -197,7 +196,8 @@ module CmAdmin
             end
 
             bc_title = bc_id.to_s.titleize
-            if bc_obj && bc_show_key.is_a?(Symbol)
+            if bc_show_key.is_a?(Symbol)
+              bc_obj = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
               bc_title = begin
                 bc_obj.send(bc_show_key)
               rescue StandardError
