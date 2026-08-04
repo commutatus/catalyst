@@ -196,11 +196,24 @@ module Exportable
     when :datetime
       return value.to_s unless value.respond_to?(:strftime)
 
-      format_datetime_display(record, column, value)
+      format_export_datetime(value, column, record)
     when :rich_text
       rich_text_to_axlsx(value.to_s)
     else
       value.to_s
+    end
+  end
+
+  def format_export_datetime(field_value, field, ar_object)
+    timezone = resolve_field_attribute(ar_object, field, :timezone) if field&.timezone.present?
+    format = field&.format || '%b %-d, %Y, %-l:%M %p'
+
+    if timezone.present?
+      field_value.in_time_zone(timezone).strftime(format)
+    elsif field&.display_as_local_time
+      field_value.in_time_zone(Time.zone).strftime(format)
+    else
+      field_value.strftime(format)
     end
   end
 

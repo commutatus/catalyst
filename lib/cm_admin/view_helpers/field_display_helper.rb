@@ -150,7 +150,7 @@ module CmAdmin
         if timezone.present?
           field_value.in_time_zone(timezone).strftime(format)
         elsif field.display_as_local_time
-          field_value.in_time_zone(Time.zone).strftime(format)
+          local_time(field_value, format)
         else
           field_value.strftime(format)
         end
