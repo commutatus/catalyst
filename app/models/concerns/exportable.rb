@@ -179,7 +179,7 @@ module Exportable
             else
               record.send(column.field_name)
             end
-    format_value(value, column.field_type, column:, record:)
+    format_value(value:, column:, record:)
   rescue StandardError => e
     Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
     self.processing_errors = Array(processing_errors) + [{ model: record.class.name, field: column.field_name,
@@ -187,7 +187,8 @@ module Exportable
     'ERR: Contact Support'
   end
 
-  def format_value(value, field_type, column: nil, record: nil)
+  def format_value(value: nil, column: nil, record: nil)
+    field_type = column.field_type
     case field_type
     when :enum
       value.to_s.titleize
@@ -204,16 +205,14 @@ module Exportable
     end
   end
 
-  def format_export_datetime(field_value, field, ar_object)
-    timezone = resolve_field_attribute(ar_object, field, :timezone) if field&.timezone.present?
-    format = field&.format || '%b %-d, %Y, %-l:%M %p'
+  def format_export_datetime(value, column, record)
+    timezone = resolve_field_attribute(record, column, :timezone) if column&.timezone.present?
+    format = column&.format || '%b %-d, %Y, %-l:%M %p'
 
     if timezone.present?
-      field_value.in_time_zone(timezone).strftime(format)
-    elsif field&.display_as_local_time
-      field_value.in_time_zone(Time.zone).strftime(format)
+      value.in_time_zone(timezone).strftime(format)
     else
-      field_value.strftime(format)
+      value.strftime(format)
     end
   end
 
