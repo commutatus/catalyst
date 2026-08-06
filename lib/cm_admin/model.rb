@@ -200,6 +200,10 @@ module CmAdmin
       @display_name = name
     end
 
+    def set_description(desc)
+      @description = desc
+    end
+
     def default_sort_columns
       %i[created_at updated_at].each do |column|
         if @ar_model.column_names.include?(column.to_s)
