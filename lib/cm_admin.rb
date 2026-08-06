@@ -197,7 +197,7 @@ module CmAdmin
 
       case channel
       when :phone
-        phone_provider = config.otp_delivery_provider
+        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
         if phone_provider.nil?
           Rails.logger.error('CmAdmin: otp_delivery_channel is :phone but no otp_delivery_provider configured.')
           return
@@ -205,7 +205,7 @@ module CmAdmin
         phone_provider.deliver(user:, otp:)
       when :phone_and_email
         CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
-        phone_provider = config.otp_delivery_provider
+        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
         if phone_provider.nil?
           Rails.logger.error('CmAdmin: otp_delivery_channel is :phone_and_email but no otp_delivery_provider configured. Sent email only.')
           return
@@ -214,6 +214,20 @@ module CmAdmin
       else
         CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
       end
+    end
+
+    def resolve_delivery_provider(provider)
+      return provider if provider.nil? || provider.respond_to?(:deliver)
+      return unless provider.is_a?(Symbol)
+
+      CmAdmin::DeliveryProviders.const_get(provider.to_s.camelize).new
+    rescue NameError
+      Rails.logger.error("CmAdmin: Unknown otp_delivery_provider :#{provider}. Available: #{available_delivery_providers.join(', ')}")
+      nil
+    end
+
+    def available_delivery_providers
+      CmAdmin::DeliveryProviders.constants(false).map { |c| c.to_s.underscore.to_sym }
     end
 
     def bridge_project_key

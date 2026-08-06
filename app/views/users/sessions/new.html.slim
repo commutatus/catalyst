@@ -1,4 +1,5 @@
 - is_password_based = CmAdmin.config.auth_method == :password
+- is_otp_based = CmAdmin.config.auth_method == :otp
 
 .cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
   .auth-image-side style="#{cm_auth_style_for('split_screen')}"
@@ -9,7 +10,10 @@
           = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
         h1.heading = Rails.configuration.x.project_settings.name 
         h5.sub-heading
-          = CmAdmin.config.auth_method == :password ? 'Enter your email or phone to get started' : 'Enter your email or phone to continue. You’ll receive an OTP to log in.'
+          - if is_password_based
+            | Enter your email or phone to get started
+          - elsif is_otp_based
+            | Enter your email or phone to continue. You'll receive an OTP to log in.
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'

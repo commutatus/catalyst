@@ -13,7 +13,11 @@ module CmAdmin
     end
 
     def validate_credentials
-      CmAdmin.config.auth_method == :password ? validate_password : validate_otp
+      case CmAdmin.config.auth_method
+      when :password then validate_password
+      when :otp then validate_otp
+      else raise NotImplementedError, 'Override validate_credentials in your host app for custom auth methods'
+      end
     end
 
     def validate_otp

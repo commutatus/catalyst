@@ -24,7 +24,11 @@ module Devise
           end
         end
 
-        redirect!("/sign_in_with_credentials?identifier=#{URI.encode_www_form_component(identifier_value)}")
+        if CmAdmin.config.auth_method == :custom
+          super(@user)
+        else
+          redirect!("/sign_in_with_credentials?identifier=#{URI.encode_www_form_component(identifier_value)}")
+        end
       end
 
       private
