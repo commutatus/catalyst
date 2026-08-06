@@ -108,13 +108,6 @@
         display: none;
       }
     }
-    .ghost-class {
-      .dragger,
-      .column-name,
-      .column-item__action {
-        display: none;
-      }
-    }
     .no-hover .dragger-bar {
       background: none !important;
       pointer-events: none !important;
