@@ -42,4 +42,4 @@
 
             - if @associated_model
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }
-    == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize }
+    == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @associated_ar_object.pagy, model_name: @associated_model.name, associated_model_name: @model.name, route_name: @associated_model.name.underscore.pluralize, turbo_frame: 'associated_records' }

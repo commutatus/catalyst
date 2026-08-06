@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_migration
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/improve_file_export.rb", "db/migrate/#{timestamp}_improve_file_export.rb"
+        template "migrations/improve_file_export.tt", "db/migrate/#{timestamp}_improve_file_export.rb"
         rake 'db:migrate'
       end
     end

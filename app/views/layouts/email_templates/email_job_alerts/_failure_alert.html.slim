@@ -1,0 +1,24 @@
+p Hey!
+
+p Review the Email Job record for complete details and provide the ID to the engineering team for further investigation if required.
+
+table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border: 1px solid #DEE2E5; border-collapse: collapse; margin: 15px 0;"
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" ID
+    td style="width: 70%; border: 1px solid #DEE2E5;" = email_log_id
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Module
+    td style="width: 70%; border: 1px solid #DEE2E5;" = module_name
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Subject
+    td style="width: 70%; border: 1px solid #DEE2E5;" = subject
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" From Email
+    td style="width: 70%; border: 1px solid #DEE2E5;" = from_email.presence || '-'
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Recipient Email
+    td style="width: 70%; border: 1px solid #DEE2E5;" = recipients.presence || '-'
+  tr
+    td style="width: 30%; background: #F8F9FA; font-weight: bold; border: 1px solid #DEE2E5;" Failure Reason
+    td style="width: 70%; border: 1px solid #DEE2E5;"
+      span style="color: #dc3545;" = failure_reason.presence || '-'

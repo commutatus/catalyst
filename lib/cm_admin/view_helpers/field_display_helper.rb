@@ -44,11 +44,7 @@ module CmAdmin
           field_value = DateTime.parse(field_value.to_s)
           return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
 
-          if field.display_as_local_time
-            local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
-          else
-            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
-          end
+          format_datetime_display(ar_object, field, field_value)
         when :date
           return unless ar_object.send(field.field_name).present?
 
@@ -93,9 +89,7 @@ module CmAdmin
           return unless color.present?
 
           content_tag :div, class: 'd-flex flex-wrap gap-2 align-items-center' do
-            concat content_tag(:div, '', class: 'color-shade-box') do
-              content_tag(:div, '', class: 'color-shade', style: "background-color: #{color}")
-            end
+            concat content_tag(:div, '', class: 'color-shade-box', style: "background-color: #{color}")
             concat content_tag(:span, " #{color}")
           end
         when :attachment
@@ -137,9 +131,36 @@ module CmAdmin
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
         end
+      rescue StandardError => e
+        capture_field_error(e, ar_object, field.field_name)
+      end
+
+      def safe_first_column_field_text(ar_object, column)
+        ar_object.send(column.field_name).presence
+      rescue StandardError => e
+        capture_field_error(e, ar_object, column.field_name)
       end
 
       private
+
+      def format_datetime_display(ar_object, field, field_value)
+        timezone = resolve_field_attribute(ar_object, field, :timezone)
+        format = field.format || "%b %-d, %Y, %-l:%M %p"
+
+        if timezone.present?
+          field_value.in_time_zone(timezone).strftime(format)
+        elsif field.display_as_local_time
+          local_time(field_value, format)
+        else
+          field_value.strftime(format)
+        end
+      end
+
+      def capture_field_error(err, ar_object, field_name)
+        Airbrake.notify(err, context: { model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id) })
+
+        content_tag(:span, 'ERR: Contact Support', class: 'text-danger', title: err.message)
+      end
 
       def copyable_enabled?(field, ar_object)
         return false if field.copyable == false
@@ -156,15 +177,33 @@ module CmAdmin
         else
           ar_object.send(field.field_name)
         end
+      rescue StandardError
+        nil
+      end
+
+      def evaluate_dynamic_fields(section, ar_object)
+        return unless section.dynamic_fields.present?
+
+        section.section_fields = []
+        section.widgets = []
+        associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+        section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
       end
 
       def show_field(ar_object, field)
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
         return unless field.display_if.call(ar_object)
 
-        content_tag(:div, class: 'card-info') do
-          concat show_field_label(ar_object, field) if field.label
-          concat value_with_prefix_and_suffix(ar_object, field)
+        begin
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat value_with_prefix_and_suffix(ar_object, field)
+          end
+        rescue StandardError => e
+          content_tag(:div, class: 'card-info') do
+            concat show_field_label(ar_object, field) if field.label
+            concat capture_field_error(e, ar_object, field.field_name)
+          end
         end
       end
 
@@ -243,7 +282,7 @@ module CmAdmin
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
 
-        return render partial: alert.partial if alert.partial
+        return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
         icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, 'fa fa-circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
@@ -266,7 +305,8 @@ module CmAdmin
 
       def value_with_prefix_and_suffix(ar_object, field)
         value = show_field_value(ar_object, field)
-        content_tag(:div, class: 'card-info__description cell-content-wrapper', data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
+        content_tag(:div, class: 'card-info__description cell-content-wrapper',
+                          data: { field_type: field.field_type || 'string', copy_format: field.copy_format }.compact) do
           concat field.prefix
           concat value
           concat field.suffix
@@ -309,7 +349,7 @@ module CmAdmin
 
       def find_field_name(field, association_name)
         field.field_name.each do |hash|
-          return hash[association_name.to_sym] if hash.has_key?(association_name.to_sym)
+          return hash[association_name.to_sym] if hash.key?(association_name.to_sym)
         end
       end
 
@@ -334,7 +374,19 @@ module CmAdmin
 
       def format_boolean_value(value)
         return nil if value.nil?
+
         value ? 'Yes' : 'No'
+      end
+
+      def resolve_field_attribute(record, field, attribute)
+        value = field.send(attribute)
+        if value.is_a?(Symbol)
+          send(value, record, field.field_name)
+        elsif value.is_a?(Proc)
+          value.call(record)
+        else
+          value
+        end
       end
     end
   end

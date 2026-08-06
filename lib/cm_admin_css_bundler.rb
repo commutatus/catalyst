@@ -13,14 +13,14 @@ module CmAdminCssBundler
     FileUtils.mkdir_p(File.join(output_dir, "cm_admin"))
   end
 
-  def yarn_install!
-    system("yarn install", chdir: engine_root) || raise("CM Admin `yarn install` failed")
+  def npm_install!
+    system("npm install", chdir: engine_root) || raise("CM Admin `npm install` failed")
   end
 
-  def run_yarn!(script, env: {})
+  def run_npm!(script, env: {})
     ensure_output_dir
-    yarn_install!
-    system(env, "yarn #{script}", chdir: engine_root) || raise("CM Admin `yarn #{script}` failed")
+    npm_install!
+    system(env, "npm run #{script}", chdir: engine_root) || raise("CM Admin `npm run #{script}` failed")
   end
 
   def sass_build_command

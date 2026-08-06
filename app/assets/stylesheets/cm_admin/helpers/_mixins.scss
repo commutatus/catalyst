@@ -33,3 +33,19 @@
   pointer-events: none;
   box-shadow: none;
 }
+
+@mixin cm-table-frozen-shadows {
+  .index-table {
+    thead th:nth-child(1):after,
+    tbody td:nth-child(1):after {
+      @include fixed-column-shadow-after;
+    }
+  }
+
+  &.is-scrolled-x .index-table {
+    thead th:nth-child(1):after,
+    tbody td:nth-child(1):after {
+      box-shadow: $fixed-column-shadow-after;
+    }
+  }
+}
