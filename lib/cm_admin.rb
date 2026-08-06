@@ -203,11 +203,11 @@ module CmAdmin
           return
         end
         phone_provider.deliver(user:, otp:)
-      when :both
+      when :phone_and_email
         CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
         phone_provider = config.otp_delivery_provider
         if phone_provider.nil?
-          Rails.logger.error('CmAdmin: otp_delivery_channel is :both but no otp_delivery_provider configured. Sent email only.')
+          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone_and_email but no otp_delivery_provider configured. Sent email only.')
           return
         end
         phone_provider.deliver(user:, otp:)

@@ -82,13 +82,10 @@ module CmAdmin
       user.update(last_active_at: Time.current)
     end
 
-    # Override in host app for analytics, audit logs, etc.
-    def after_successful_sign_in(user)
-    end
+    def after_successful_sign_in(user); end
 
-    # Override in host app for role-based redirects.
     def after_sign_in_redirect_path(user)
-      stored_location_for(resource_name) || '/cm_admin'
+      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || '/cm_admin'
     end
   end
 end
