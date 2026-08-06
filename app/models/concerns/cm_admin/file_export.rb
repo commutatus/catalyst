@@ -1,7 +1,8 @@
 module CmAdmin
   module FileExport
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { queued: 'cm-badge-blue', in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red' }.freeze
+    STATUS_TAG_COLOR = { queued: 'cm-badge-blue', in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red',
+                         partial_success: 'cm-badge-orange' }.freeze
 
     included do
       cm_admin do
@@ -11,7 +12,6 @@ module CmAdmin
         sortable_columns [{ column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }]
 
         cm_index do
-          page_title 'File Exports'
           page_description 'Manage all File Exports here'
 
           filter %i[id associated_model_name action_name], :search, placeholder: 'ID, Table Name'

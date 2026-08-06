@@ -29,6 +29,8 @@ CmAdmin::Engine.routes.draw do
   CmAdmin.config.cm_admin_models.each do |model|
     scope model.name.tableize do
       send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
+      send(:post, 'reset_cm_index_preference', to: "#{model.name.underscore}#reset_cm_index_preference",
+                                               as: "reset_cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
@@ -38,11 +40,14 @@ CmAdmin::Engine.routes.draw do
       end
 
       model.available_actions.sort_by(&:name).each do |act|
+        next if act.action_type.to_s == 'tab_scoped'
+
         if act.name == 'history'
           send(:get, ':id/history', to: "#{model.name.underscore}#history", as: "cm_history_#{model.name.underscore}")
         elsif act.name == 'import'
+          post_import_path = act.route_type&.to_sym == :member ? ':id/import' : 'import'
           send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
-          send(:post, 'import', to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
+          send(:post, post_import_path, to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")

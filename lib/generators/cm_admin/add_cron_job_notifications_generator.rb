@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_cron_job_notifications
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/create_cm_notifiables.rb", "db/migrate/#{timestamp}_create_cm_notifiables.rb"
+        template "migrations/create_cm_notifiables.tt", "db/migrate/#{timestamp}_create_cm_notifiables.rb"
 
         say "\n"
         say "Notification system added successfully!"

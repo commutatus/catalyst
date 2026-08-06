@@ -8,21 +8,23 @@ Generators automate the setup process by creating necessary migrations, configur
 
 ## Quick Reference
 
-| Command | Description |
-|---------|-------------|
-| `rails generate cm_admin:install` | Initial setup - creates migrations, initializer, and mounts the engine |
-| `rails generate cm_admin:install_role` | Sets up role-based access control with permissions |
-| `rails generate cm_admin:add_authentication` | Adds Devise authentication if no auth system exists |
-| `rails generate cm_admin:add_graphql` | Installs GraphQL API with types, mutations, and queries |
-| `rails generate cm_admin:add_scheduler` | Creates cron job and job log tables for scheduled tasks |
-| `rails generate cm_admin:add_comments_with_mentions` | Adds commenting system with @mentions support |
-| `rails generate cm_admin:add_cm_support_ticket` | Sets up support ticket system for customer requests |
-| `rails generate cm_admin:add_cm_platform_setting` | Creates platform settings table for app configuration |
-| `rails generate cm_admin:add_cm_index_preference` | Adds user-customizable column preferences for lists |
-| `rails generate cm_admin:add_cron_job_notifications` | Creates notification system for cron job alerts |
-| `rails generate cm_admin:add_token_type_to_api_token` | Migration to add token types to API tokens |
-| `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions |
-| `rails generate cm_admin:file_export_improvement` | Migration to upgrade file export functionality |
+| Command                                                   | Description                                                            |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `rails generate cm_admin:install`                         | Initial setup - creates migrations, initializer, and mounts the engine |
+| `rails generate cm_admin:install_role`                    | Sets up role-based access control with permissions                     |
+| `rails generate cm_admin:add_authentication`              | Adds Devise authentication if no auth system exists                    |
+| `rails generate cm_admin:add_graphql`                     | Installs GraphQL API with types, mutations, and queries                |
+| `rails generate cm_admin:add_scheduler`                   | Creates cron job and job log tables for scheduled tasks                |
+| `rails generate cm_admin:add_comments_with_mentions`      | Adds commenting system with @mentions support                          |
+| `rails generate cm_admin:add_cm_support_ticket`           | Sets up support ticket system for customer requests                    |
+| `rails generate cm_admin:add_cm_platform_setting`         | Creates platform settings table for app configuration                  |
+| `rails generate cm_admin:add_cm_index_preference`         | Adds user-customizable column preferences for lists                    |
+| `rails generate cm_admin:add_cron_job_notifications`      | Creates notification system for cron job alerts                        |
+| `rails generate cm_admin:add_prompts_with_constants`      | Adds Lexxy rich text templates with category support                   |
+| `rails generate cm_admin:add_token_type_to_api_token`     | Migration to add token types to API tokens                             |
+| `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions                             |
+| `rails generate cm_admin:file_import_improvement`         | Migration to add tracking columns to file imports                      |
+| `rails generate cm_admin:file_export_improvement`         | Migration to upgrade file export functionality                         |
 
 ---
 
@@ -31,11 +33,13 @@ Generators automate the setup process by creating necessary migrations, configur
 ### 1. Install Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:install
 ```
 
 **What it does:**
+
 - Installs Action Text for rich text editing
 - Creates the CM Admin initializer (`config/initializers/zcm_admin.rb`)
 - Sets up custom JavaScript and CSS files
@@ -53,11 +57,13 @@ This is the **essential first step** when setting up CM Admin. It creates the fo
 ### 2. Install Role Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:install_role
 ```
 
 **What it does:**
+
 - Creates migration for CmRole (roles table)
 - Creates migration for CmPermission (permissions table)
 - Creates a default "Admin" role
@@ -71,11 +77,13 @@ Enable **role-based access control (RBAC)** in your admin panel. This allows you
 ### 3. Add Authentication Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_authentication
 ```
 
 **What it does:**
+
 - Adds Devise gem to your Gemfile
 - Installs and configures Devise
 - Prompts for the user model name (defaults to "user")
@@ -95,11 +103,13 @@ Use this when your application **doesn't have an authentication system** yet. It
 ### 4. Add GraphQL Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_graphql
 ```
 
 **What it does:**
+
 - Adds GraphQL-related gems (graphql, graphql-errors, graphql-rails_logger)
 - Installs GraphQL Rails
 - Creates GraphQL schema
@@ -116,15 +126,18 @@ Enable **GraphQL API** for your application. Useful when you need a flexible API
 ### 5. Add Scheduler Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_scheduler
 ```
 
 **What it does:**
+
 - Creates migration for CmCronJob (scheduled jobs)
 - Creates migration for CmCronJobLog (job execution logs)
 
 **Next steps:**
+
 - Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`
 - Run `rails db:migrate`
 - Start Sidekiq for background job processing
@@ -137,15 +150,18 @@ Add **cron job management** to your admin panel. Schedule and monitor recurring 
 ### 6. Add Comments with Mentions Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_comments_with_mentions
 ```
 
 **What it does:**
+
 - Creates migration for CmComment (comments table)
 - Creates migration for CmUserMentions (user mentions in comments)
 
 **Next steps:**
+
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -156,16 +172,19 @@ Enable **commenting with @mentions** functionality. Users can comment on records
 ### 7. Add CM Support Ticket Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_cm_support_ticket
 ```
 
 **What it does:**
+
 - Creates migration for CmSupportTicket
 - Creates migration for CmSupportTicketEmployee (ticket assignments)
 - Creates migration adding created_by to CmComment
 
 **Next steps:**
+
 - Add `CmSupportTicket` to `config.included_models` in `zcm_admin.rb`
 - Run `rails db:migrate`
 
@@ -177,14 +196,17 @@ Set up a **support ticket system** within your admin panel. Manage customer supp
 ### 8. Add CM Platform Setting Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_cm_platform_setting
 ```
 
 **What it does:**
+
 - Creates migration for CmPlatformSetting (platform-wide settings)
 
 **Next steps:**
+
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -195,15 +217,18 @@ Add **platform settings management** to your admin panel. Store and manage appli
 ### 9. Add CM Index Preference Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_cm_index_preference
 ```
 
 **What it does:**
+
 - Creates migration for CmIndexPreferences (user column preferences)
 - Creates constants initializer
 
 **Next steps:**
+
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -214,14 +239,17 @@ Allow users to **customize which columns** appear in list views. Each user can s
 ### 10. Add Cron Job Notifications Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_cron_job_notifications
 ```
 
 **What it does:**
+
 - Creates migration for CmNotifiable (notification system)
 
 **Next steps:**
+
 - Run `rails db:migrate`
 - Add to your models:
   ```ruby
@@ -234,16 +262,44 @@ Enable **unified notification system** for cron jobs. Send email and webhook not
 
 ---
 
-## Migration Generators (Upgrades)
-
-### 11. Add Token Type to API Token Generator
+### 11. Add Prompts with Constants Generator
 
 **Command:**
+
+```bash
+rails generate cm_admin:add_prompts_with_constants
+```
+
+**What it does:**
+
+- Creates migration for CmPrompt (rich text templates)
+- Creates migration for ConstantMap (polymorphic associations)
+- Adds Lexxy template platform setting
+- Enables AI-powered slash commands in rich text editors
+
+**Next steps:**
+
+- Add `CmPrompt` to `config.included_models` in `zcm_admin.rb`
+- Run `rails db:migrate`
+- Ensure Lexxy gem is installed (~> 0.8)
+
+**Why you need it:**
+Add **AI-powered rich text templates** to your admin panel. Users can create reusable prompt templates with category-based filtering and access them via slash commands (`/`) in any rich text field.
+
+---
+
+## Migration Generators (Upgrades)
+
+### 12. Add Token Type to API Token Generator
+
+**Command:**
+
 ```bash
 rails generate cm_admin:add_token_type_to_api_token
 ```
 
 **What it does:**
+
 - Creates migration to add token_type column to API tokens
 
 **Why you need it:**
@@ -251,14 +307,16 @@ rails generate cm_admin:add_token_type_to_api_token
 
 ---
 
-### 12. Add Unique Index to Permissions Generator
+### 13. Add Unique Index to Permissions Generator
 
 **Command:**
+
 ```bash
 rails generate cm_admin:add_unique_index_to_permissions
 ```
 
 **What it does:**
+
 - Creates migration to add unique index on cm_permissions table
 
 **Why you need it:**
@@ -266,14 +324,37 @@ rails generate cm_admin:add_unique_index_to_permissions
 
 ---
 
-### 13. File Export Improvement Generator
+### 14. File Import Improvement Generator
 
 **Command:**
+
+```bash
+rails generate cm_admin:file_import_improvement
+```
+
+**What it does:**
+
+- Creates migration to add `action_name`, `importer_class_name`, `import_type`, and `associated_model_id` columns to the file_imports table
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+**Upgrade existing installations** to store import metadata directly on the file import record. This enables the job processor to work without relying on runtime model lookups and provides better traceability in the file imports index and show views.
+
+---
+
+### 15. File Export Improvement Generator
+
+**Command:**
+
 ```bash
 rails generate cm_admin:file_export_improvement
 ```
 
 **What it does:**
+
 - Creates migration to improve file export functionality
 - Runs the migration automatically
 
@@ -289,7 +370,8 @@ For new projects, run generators in this order:
 1. `rails generate cm_admin:install` - Foundation setup
 2. `rails generate cm_admin:add_authentication` - If no auth exists
 3. `rails generate cm_admin:install_role` - For role-based permissions
-4. Feature generators as needed (scheduler, comments, support tickets, etc.)
+4. `rails generate cm_admin:file_import_improvement` - Add tracking columns to file imports
+5. Feature generators as needed (scheduler, comments, support tickets, etc.)
 
 ## Troubleshooting
 

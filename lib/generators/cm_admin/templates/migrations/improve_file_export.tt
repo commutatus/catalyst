@@ -1,4 +1,4 @@
-class ImproveFileExport < ActiveRecord::Migration[8.0]
+class ImproveFileExport < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
     add_column :file_exports, :export_type, :integer, default: 0 unless column_exists?(:file_exports, :export_type)
     add_column :file_exports, :completed_at, :datetime unless column_exists?(:file_exports, :completed_at)

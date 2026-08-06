@@ -7,7 +7,7 @@ module CmAdmin
 
       def add_unique_index_migration
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        copy_file "migrations/add_unique_index_to_cm_permissions.rb", "db/migrate/#{timestamp}_add_unique_index_to_cm_permissions.rb"
+        template "migrations/add_unique_index_to_cm_permissions.tt", "db/migrate/#{timestamp}_add_unique_index_to_cm_permissions.rb"
 
         say "\n✅ Migration complete!"
         say "⚙️run `rails db:migrate`\n"

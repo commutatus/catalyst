@@ -8,11 +8,15 @@ module Exportable
 
   def attach_export_file
     file_path = generate_excel
-    filename = file_path&.split('/')&.last
+    return unless file_path
+
+    filename = file_path.split('/').last
     export_file.attach(io: File.open(file_path), filename:)
   rescue StandardError => e
     mark_failed(e.message)
     raise e
+  ensure
+    File.delete(file_path) if file_path && File.exist?(file_path)
   end
 
   def generate_excel
@@ -31,9 +35,6 @@ module Exportable
                   records.select { |r| ids.include?(r.id.to_s) }
                 end
     end
-    if records.respond_to?(:includes) && !records.is_a?(Array) && current_action.eager_load_associations.present?
-      records = records.includes(current_action.eager_load_associations)
-    end
 
     filter_params = JSON.parse(params[:filters] || '{}')
     filtered_data = if params[:table_source_method].present?
@@ -42,47 +43,37 @@ module Exportable
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
     if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
-      filtered_data = CmAdmin::Models::Filter.sort_records(model, filtered_data, params[:sort_column],
-                                                              params[:sort_direction], params[:sort_datatype])
+      sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
+      filtered_data = CmAdmin::Models::Filter.sort_records(sort_model, filtered_data, params[:sort_column],
+                                                           params[:sort_direction], params[:sort_datatype])
     end
-    selected_columns = get_selected_columns(params[:class_name], params[:action_name],
-                                            params[:columns], params[:table_source_method])
-    formatted_data = format_records(filtered_data, model, selected_columns, action_name)
+    selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
+                                            columns: params[:columns], table_source_method: params[:table_source_method],
+                                            current_action:)
     file_path = "#{Rails.root}/tmp/#{model.name}_data_#{DateTime.now.strftime('%Y-%m-%d_%H-%M-%S')}.xlsx"
-    create_workbook(model, formatted_data, file_path, selected_columns)
-    file_path
+    file_path if create_workbook(model, filtered_data, file_path, selected_columns, action_name)
   end
 
-  def get_selected_columns(class_name, action_name, columns, table_source_method)
+  def get_selected_columns(class_name:, action_name:, columns:, table_source_method:, current_action: nil)
     available_columns = CmAdmin::Model.find_by(name: class_name)&.available_fields&.dig(action_name.to_sym)
+
+    available_columns = available_columns_for_table(available_columns, table_source_method) if table_source_method.present?
+
     ar_model = class_name.constantize
 
     url_column = CmAdmin::Models::Column.new(:_record_url, header: 'URL', exportable: true, field_type: :string) if columns&.include?('_record_url')
 
-    selected = if table_source_method.present?
-                 target_table = available_columns.flat_map do |col|
-                   next unless col.is_a?(CmAdmin::Models::Row)
+    selected = available_columns.filter do |col|
+      columns.include?(col.field_name.to_s) && !%w[id formatted_id].include?(col.field_name.to_s) && col.exportable
+    end
 
-                   col.sections.flat_map do |section|
-                     section.widgets.select do |widget|
-                       widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-                     end
-                   end
-                 end.first
-
-                 return [] unless target_table
-
-                 table_columns = target_table.columns.index_by { |col| col.field_name.to_s }
-                 columns.map { |column_name| table_columns[column_name] }.compact
-               else
-                 available_columns&.filter do |col|
-                   columns.include?(col.field_name.to_s) && col.exportable && !%w[id formatted_id].include?(col.field_name.to_s)
-                 end
-               end
-
-    id_columns = build_id_columns(ar_model, columns, available_columns)
-    export_columns = id_columns + Array(selected)
-    export_columns.unshift(url_column) if url_column.present?
+    if current_action&.action_type == :dashboard
+      export_columns = Array(selected)
+    else
+      id_columns = build_id_columns(ar_model, columns, available_columns)
+      export_columns = id_columns + Array(selected)
+      export_columns.unshift(url_column) if url_column.present?
+    end
     export_columns
   end
 
@@ -107,6 +98,25 @@ module Exportable
   end
 
   private
+
+  def find_table_widget(available_columns, table_source_method)
+    available_columns.flat_map do |col|
+      next unless col.is_a?(CmAdmin::Models::Row)
+
+      col.sections.flat_map do |section|
+        section.widgets.select do |widget|
+          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
+        end
+      end
+    end.first
+  end
+
+  def available_columns_for_table(available_columns, table_source_method)
+    target_table = find_table_widget(available_columns, table_source_method)
+    return [] unless target_table
+
+    target_table.columns
+  end
 
   def build_id_columns(ar_model, columns, available_columns)
     return [] if columns.blank?
@@ -153,34 +163,13 @@ module Exportable
     "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, child_records).resolve
   end
 
-  def format_records(records, model, selected_columns, action_name)
-    columns = if selected_columns.present?
-                selected_columns
-              else
-                model.available_fields[action_name.to_sym].select do |f|
-                  f.is_a?(CmAdmin::Models::Column)
-                end
-              end
-    column_names = columns.map(&:field_name).map(&:to_s)
-
-    deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
-    records_to_process = records.respond_to?(:includes) && !records.is_a?(Array) ? records.includes(deserialized[:include].keys) : records
-    has_custom_order = records_to_process.respond_to?(:order_values) && records_to_process.order_values.present?
-    iterator = if records_to_process.respond_to?(:find_each) && !records_to_process.is_a?(Array) && !has_custom_order
-                 :find_each
-               else
-                 :each
-               end
-
-    records_to_process.send(iterator).map do |record|
-      columns.each_with_object({}) do |column, hash|
-        if column.field_name.to_s == '_record_url'
-          hash[column.field_name] = generate_record_url(record, model)
-          next
-        end
-
-        hash[column.field_name] = safe_export_value(record, column)
-      end
+  def format_record(record, columns, model)
+    columns.each_with_object({}) do |column, hash|
+      hash[column.field_name] = if column.field_name.to_s == '_record_url'
+                                  generate_record_url(record, model)
+                                else
+                                  safe_export_value(record, column)
+                                end
     end
   end
 
@@ -190,18 +179,139 @@ module Exportable
             else
               record.send(column.field_name)
             end
-    format_value(value, column.field_type)
+    format_value(value:, column:, record:)
   rescue StandardError => e
     Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
+    self.processing_errors = Array(processing_errors) + [{ model: record.class.name, field: column.field_name,
+                                                           record_id: record.try(:id), error: e.message }]
     'ERR: Contact Support'
   end
 
-  def format_value(value, field_type)
+  def format_value(value: nil, column: nil, record: nil)
+    field_type = column.field_type
     case field_type
-    when :enum then value.to_s.titleize
-    when :datetime, :date then value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
-    else value.to_s
+    when :enum
+      value.to_s.titleize
+    when :date
+      value.respond_to?(:strftime) ? value.strftime(column&.format || '%Y-%m-%d') : value.to_s
+    when :datetime
+      return value.to_s unless value.respond_to?(:strftime)
+
+      format_export_datetime(value, column, record)
+    when :rich_text
+      rich_text_to_axlsx(value.to_s)
+    else
+      value.to_s
     end
+  end
+
+  def format_export_datetime(value, column, record)
+    timezone = resolve_field_attribute(record, column, :timezone) if column&.timezone.present?
+    format = column&.format || '%b %-d, %Y, %-l:%M %p'
+
+    if timezone.present?
+      value.in_time_zone(timezone).strftime(format)
+    else
+      value.strftime(format)
+    end
+  end
+
+  def rich_text_to_axlsx(html)
+    return '' if html.blank?
+
+    segments = html_to_segments(Nokogiri::HTML.fragment(html))
+    return '' if segments.empty?
+
+    rt = Axlsx::RichText.new
+    segments.each do |seg|
+      opts = {}
+      opts[:b] = true if seg[:b]
+      opts[:i] = true if seg[:i]
+      rt.add_run(seg[:text], opts)
+    end
+    rt
+  end
+
+  def html_to_segments(node, bold: false, italic: false)
+    node.children.flat_map { |child| node_segment(child, bold:, italic:) }
+  end
+
+  def node_segment(node, bold: false, italic: false)
+    if node.text?
+      seg = { text: node.text }
+      seg[:b] = true if bold
+      seg[:i] = true if italic
+      return [seg]
+    end
+
+    case node.name
+    when 'strong', 'b'
+      html_to_segments(node, bold: true, italic:)
+    when 'em', 'i'
+      html_to_segments(node, bold:, italic: true)
+    when 'br'
+      [{ text: "\n" }]
+    when 'p', 'div', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
+      inner_bold = bold || node.name.start_with?('h')
+      segs = html_to_segments(node, bold: inner_bold, italic:)
+      segs.empty? ? [] : segs + [{ text: "\n" }]
+    when 'ul'
+      node.css('li').flat_map do |li|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "\u2022 " }] + segs + [{ text: "\n" }]
+      end
+    when 'ol'
+      node.css('li').each.with_index(1).flat_map do |li, idx|
+        segs = html_to_segments(li, bold:, italic:)
+        segs.empty? ? [] : [{ text: "#{idx}. " }] + segs + [{ text: "\n" }]
+      end
+    when 'a'
+      href = node.attr('href').to_s.strip
+      text = node.text.strip
+      display = href.present? && href != text ? "#{text} (#{href})" : text
+      display.present? ? [{ text: display }] : []
+    when 'action-text-attachment'
+      text = render_attachment_node(node)
+      text.present? ? [{ text: }] : []
+    else
+      html_to_segments(node, bold:, italic:)
+    end
+  end
+
+  def render_attachment_node(node)
+    content_type = node.attr('content-type').to_s
+    if content_type == 'application/vnd.actiontext.mention'
+      render_mention_attachment(node)
+    else
+      render_file_attachment(node)
+    end
+  end
+
+  def render_mention_attachment(node)
+    sgid = node.attr('sgid')
+    return '' if sgid.blank?
+
+    record = ActionText::Attachable.from_attachable_sgid(sgid)
+    name = if record.respond_to?(:cm_display_name)
+             record.cm_display_name
+           elsif record.respond_to?(:full_name)
+             record.full_name
+           elsif record.respond_to?(:name)
+             record.name
+           else
+             record.to_s
+           end
+    "@#{name}"
+  rescue StandardError
+    node.attr('caption').presence || ''
+  end
+
+  def render_file_attachment(node)
+    filename = node.attr('filename').presence
+    url = node.attr('url').presence
+    return filename || url || '[Attachment]' unless filename && url
+
+    "#{filename} (#{url})"
   end
 
   def generate_record_url(record, model)
@@ -224,32 +334,69 @@ module Exportable
     end
   end
 
-  def create_workbook(cm_model, records, file_path, selected_columns)
-    flattened = records.map { |r| CmAdmin::Utils.flatten_hash(r) }
-    return if flattened.empty?
-
+  def create_workbook(cm_model, records, file_path, selected_columns, action_name = 'index')
     columns = if selected_columns.present?
                 selected_columns.compact
               else
-                exportable_columns(cm_model).select { |c| flattened.first.keys.include?(c.field_name.to_s) }
+                exportable_columns(cm_model, action_name: action_name.to_sym)
               end
+    return if columns.empty?
 
     url_column_index = columns.index { |col| col.field_name.to_s == '_record_url' }
+    include_keys = include_keys_for_columns(columns)
 
-    xl = Axlsx::Package.new
-    xl.workbook.add_worksheet do |sheet|
-      sheet.add_row columns.map(&:header), b: true
-      flattened.each do |record|
-        row_data = columns.map { |col| record[col.field_name.to_s] }
-        sheet.add_row(row_data)
+    package = Axlsx::Package.new
+    workbook = package.workbook
+    sheet = add_export_worksheet(workbook, columns)
 
-        if url_column_index && row_data[url_column_index].present?
-          cell = sheet.rows.last.cells[url_column_index]
-          sheet.add_hyperlink(location: row_data[url_column_index], ref: cell)
-        end
+    stream_records(records, include_keys) do |record|
+      row_hash = format_record(record, columns, cm_model)
+      flat = CmAdmin::Utils.flatten_hash(row_hash)
+      row_data = columns.map { |col| flat[col.field_name.to_s] }
+      sheet.add_row(row_data)
+
+      if url_column_index && row_data[url_column_index].present?
+        cell = sheet.rows.last.cells[url_column_index]
+        sheet.add_hyperlink(location: row_data[url_column_index], ref: cell)
       end
-      sheet.column_widths(*[22] * columns.size)
+
+      sheet = add_export_worksheet(workbook, columns) if sheet.rows.count >= MAX_ROWS_PER_SHEET
     end
-    xl.serialize(file_path)
+
+    package.serialize(file_path)
+    file_path
+  end
+
+  MAX_ROWS_PER_SHEET = 1_048_576
+
+  def stream_records(records, include_keys, &)
+    base = if records.respond_to?(:includes) && !records.is_a?(Array)
+             records.includes(include_keys)
+           else
+             records
+           end
+
+    if base.respond_to?(:find_each) && !base.is_a?(Array) && !custom_order?(base)
+      base.find_each(batch_size: 1000, &)
+    else
+      base.each(&)
+    end
+  end
+
+  def custom_order?(relation)
+    relation.respond_to?(:order_values) && relation.order_values.present?
+  end
+
+  def include_keys_for_columns(columns)
+    column_names = columns.map(&:field_name).map(&:to_s)
+    deserialized = CmAdmin::Utils.deserialize_csv_columns(column_names, :as_json_params)
+    deserialized[:include].keys
+  end
+
+  def add_export_worksheet(workbook, columns)
+    sheet = workbook.add_worksheet
+    sheet.add_row(columns.map(&:header), b: true)
+    sheet.column_widths(*[22] * columns.size)
+    sheet
   end
 end
