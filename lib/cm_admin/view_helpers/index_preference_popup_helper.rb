@@ -4,7 +4,8 @@ module CmAdmin
       include FormFieldHelper
 
       def cm_index_preference_pop_up(klass)
-        tag.div class: 'modal fade form-modal manage-column-modal', id: 'columnActionModal', role: 'dialog' do
+        tag.div class: 'modal fade form-modal manage-column-modal', id: 'columnActionModal', role: 'dialog',
+                data: { controller: 'index-preference' } do
           tag.div class: 'modal-dialog modal-dialog-scrollable', role: 'document' do
             tag.div class: 'modal-content' do
               tag.div do
@@ -66,8 +67,8 @@ module CmAdmin
 
       def current_cm_index_preference
         if @associated_model.present?
-          CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @associated_model.name,
-                                    associated_ar_model_name: @model.name)
+          CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name,
+                                    associated_ar_model_name: @associated_model.name)
         else
           CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name)
         end
@@ -75,7 +76,7 @@ module CmAdmin
 
       def index_preference_body_list(column, form_obj, index_preference, index, input_name_attr)
         tag.div class: "column-item #{index == 0 && input_name_attr == 'visible_columns' ? 'disabled-item' : ''}",
-                                data: { section: 'cm-index-preference-item' } do
+                data: { section: 'cm-index-preference-item' } do
           concat(content_tag(:div, class: 'column-item__drag-and-name') do
             concat index_preference_dragger(index)
             concat index_preference_item_name(column)
@@ -98,8 +99,12 @@ module CmAdmin
 
       def index_preference_item_pointer(column, form_obj, index_preference, input_name_attr)
         tag.div class: "column-item__action form-check form-switch" do
-          concat form_obj.check_box input_name_attr, { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "cm_index_preference[#{input_name_attr}][]" }, column.field_name, nil
-          concat form_obj.check_box 'manage_columns', { class: "field-control form-check-input #{'pointer' if column.field_name != :id}", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
+          concat form_obj.check_box input_name_attr,
+                                    { class: 'field-control form-check-input hidden', role: 'switch', multiple: true, checked: true, name: "cm_index_preference[#{input_name_attr}][]" }, column.field_name, nil
+          concat form_obj.check_box 'manage_columns',
+                                    { class: "field-control form-check-input #{if column.field_name != :id
+                                                                                 'pointer'
+                                                                               end}", role: 'switch', multiple: true, checked: (input_name_attr == 'visible_columns'), data: { behaviour: 'manage-column-checkbox' } }, column.field_name, nil
         end
       end
 
@@ -139,23 +144,23 @@ module CmAdmin
       end
 
       def search_columns(form_obj)
-        concat (tag.div class: 'search-input-wrapper' do
-          concat (content_tag(:div, class: 'input-group input-group-sm') do
-            concat (content_tag(:span, class: 'input-group-text') do
+        concat(tag.div(class: 'search-input-wrapper') do
+          concat(content_tag(:div, class: 'input-group input-group-sm') do
+            concat(content_tag(:span, class: 'input-group-text') do
               tag.i class: 'fa fa-search'
             end)
-            concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column', 
-id: 'manage-column-search'
+            concat tag.input type: 'text', class: 'form-control search-column', placeholder: 'Search columns', name: 'search_column',
+                             id: 'manage-column-search'
           end)
         end)
       end
 
       def selected_columns(form_obj, index_preference)
-        concat (tag.div class: 'visible-columns-wrapper columns-list-wrapper' do
-          concat (tag.div class: 'list-heading' do
+        concat(tag.div(class: 'visible-columns-wrapper columns-list-wrapper') do
+          concat(tag.div(class: 'list-heading') do
             'Shown'
           end)
-          concat (tag.div class: 'visible-columns-list' do
+          concat(tag.div(class: 'visible-columns-list') do
             @selected_columns.each_with_index do |column, index|
               next unless column.display_if.call(form_obj.object) && column.viewable
 
@@ -166,11 +171,11 @@ id: 'manage-column-search'
       end
 
       def unselected_columns(form_obj, index_preference)
-        concat (tag.div class: "hidden-columns-wrapper columns-list-wrapper #{@hidden_columns.empty? ? 'hidden' : ''}" do
-          concat (tag.div class: 'list-heading' do
+        concat(tag.div(class: "hidden-columns-wrapper columns-list-wrapper #{@hidden_columns.empty? ? 'hidden' : ''}") do
+          concat(tag.div(class: 'list-heading') do
             'Hidden'
           end)
-          concat (tag.div class: 'hidden-columns-list' do
+          concat(tag.div(class: 'hidden-columns-list') do
             @hidden_columns.each_with_index do |column, index|
               next unless column.display_if.call(form_obj.object)
 
