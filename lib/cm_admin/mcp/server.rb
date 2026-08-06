@@ -12,17 +12,10 @@ module CmAdmin
           name: "#{env_prefix}#{project.slug}",
           title: "#{env_prefix}#{project.name}",
           version: ::CmAdmin::VERSION,
-          instructions: server_instructions(project),
+          instructions: "Use these tools to read #{project.name} records (list and show only).",
           tools: build_tools,
           description: server_description
         )
-      end
-
-      def server_instructions(project)
-        custom_prompt = ::CmAdmin.config.mcp_system_prompt
-        return custom_prompt if custom_prompt.present?
-
-        "Use these tools to read #{project.name} records (list and show only)."
       end
 
       def build_tools

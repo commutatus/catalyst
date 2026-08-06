@@ -62,45 +62,7 @@ config.x.project_settings.slug = 'my_cool_app'   # → MCP server name
 
 Falls back to `CmAdmin` / `cm_admin` when not set.
 
-### 3. Provide domain context (system prompt)
-
-The MCP server sends an `instructions` field to the AI client during the
-`initialize` handshake. This is the system prompt the AI reads before it
-calls any tool, so it is the right place to give it domain-specific
-knowledge about your data model, business semantics, and known
-limitations.
-
-Set `config.mcp_system_prompt` to inject your own context into every AI
-session:
-
-```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
-  config.mcp_enabled = true
-  config.mcp_system_prompt = <<~PROMPT
-    You are reading records from the Acme Platform via MCP tools.
-
-    Data model notes:
-    - `assignee` is the current owner of a work item, not necessarily the
-      original tester or creator.
-    - `internal_feedback_rating` is currently unused. QA ratings live inside
-      each work item's history and cannot be bulk-aggregated through MCP tools.
-      If a user asks for QA rating counts, explain the limitation rather than
-      returning incorrect results.
-
-    Best practices:
-    - Use aggregate tools for counts/sums/averages instead of listing all rows.
-    - Use `fetch_options` to resolve select filter values before filtering.
-  PROMPT
-end
-```
-
-When `mcp_system_prompt` is left `nil` (default), the server falls back to a
-generic one-line instruction. Keep the prompt focused on semantic guidance and
-business rules — avoid pasting the full database schema, which the AI can
-already discover through `list_models` and the tool schemas.
-
-### 4. Wire up Personal Access Tokens (PATs)
+### 3. Wire up Personal Access Tokens (PATs)
 
 The auth middleware looks up tokens against your host app's `ApiToken`
 model. The model needs a `token_type` enum (with at least a `pat` value) and
@@ -152,7 +114,7 @@ end
 > `cm_role.cache_key_with_version`) so `CmAdmin::PermissionHelper` and
 > `Pundit::<Model>Policy` work exactly as they do for web requests.
 
-### 5. (Optional) Manage PATs from the cm-admin UI
+### 4. (Optional) Manage PATs from the cm-admin UI
 
 Register `ApiToken` like any other admin model. A ready-made concern is
 included with cm-admin — just `include` it and add the model to
