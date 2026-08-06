@@ -9,7 +9,7 @@ module CmAdmin
         actions only: []
         mcp_actions
         set_icon 'fa fa-database'
-        set_description 'Demo forms for testing all cm-admin field types and features.'
+        self.description = 'Demo forms for testing all cm-admin field types and features.'
 
         cm_index do
           page_title 'Demo Form'
