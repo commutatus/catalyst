@@ -1,4 +1,4 @@
-# Role and Permission Management 🎭
+# CmAdmin Support Ticket Management 🎫
 
 ## Overview
 
@@ -59,7 +59,10 @@ cm_admin:
   project_access_key: your_project_key_here
 ```
 
-For staging and production, Project key will already be present on the environment variable named `BUNDLE_CM___GEMS__COMMUTATUS__COM` in hatchbox/other services needed for the bridge integration.
+For Staging and Production:
+- Generate the project key in the bridge application and add it to the environment variable `BUNDLE_CM___GEMS__COMMUTATUS__COM`
+
+Note: This environment variable is shared between both applications for bridge integration. The same production project key from Bridge will be used across both applications. Remember to update the corresponding staging key in the Staging Bridge environment when deploying to staging.
 
 
 Note:
