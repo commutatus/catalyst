@@ -4,12 +4,15 @@ class CreateOtpRequests < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_
 
     create_table :otp_requests do |t|
       t.string :otp
+      t.citext :email
       t.datetime :expired_at
       t.integer :status
       t.datetime :verified_at
-      t.references :user, null: false, foreign_key: true
+      t.references :user, null: true, foreign_key: true
 
       t.timestamps
     end
+
+    add_index :otp_requests, :email
   end
 end

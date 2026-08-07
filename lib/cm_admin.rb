@@ -143,7 +143,7 @@ module CmAdmin
                                    }
                                  else
                                    { triggered_by_type: 'system' }
-                                 end
+                                end
 
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -216,6 +216,16 @@ module CmAdmin
       end
     end
 
+    def send_otp_email(email:, otp:)
+      project_name = Rails.configuration.x.project_settings.name
+      CmAdmin.send_email(
+        to: email,
+        subject: "#{otp} is your OTP for #{project_name}",
+        partial_file_path: 'cm_admin/mailers/otp/otp_email',
+        partial_locals: { otp: otp, project_name: project_name }
+      )
+    end
+
     def resolve_delivery_provider(provider)
       return provider if provider.nil? || provider.respond_to?(:deliver)
       return unless provider.is_a?(Symbol)
@@ -232,7 +242,7 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)

@@ -26,14 +26,14 @@ module CmAdmin
     end
 
     # Register the gem's Devise strategy + model only when the host app
-    # has opted in via config.use_gem_otp = true. Uses ActiveSupport::Reloader.to_prepare
+    # has opted in via config.use_catalyst_otp = true. Uses ActiveSupport::Reloader.to_prepare
     # (registered during an engine initializer) so it runs after app initializers
     # (where the host sets the flag) but before eager_load! (where the User model
     # needs the module registered). Host apps that haven't opted in keep using
     # their own Devise strategy/model — the gem doesn't interfere.
     initializer 'cm_admin.otp_auth' do
       ActiveSupport::Reloader.to_prepare do
-        next unless CmAdmin.config.use_gem_otp
+        next unless CmAdmin.config.use_catalyst_otp
 
         require 'devise/strategies/cm_admin_authenticatable'
         require 'devise/models/cm_admin_authenticatable'
@@ -158,11 +158,9 @@ module CmAdmin
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
 
-      unless ActiveRecord::Base.db_task_running?
-        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-           defined?(::CmPlatformSetting)
-          ::CmPlatformSetting.sync_project_settings_to_config
-        end
+      if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+           defined?(::CmPlatformSetting))
+        ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
   end

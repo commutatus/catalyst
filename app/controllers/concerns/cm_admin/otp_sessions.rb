@@ -23,7 +23,7 @@ module CmAdmin
     def validate_otp
       user = find_user_by_identifier
       otp = params[:otp]
-      if user.present? && user.verify_otp(otp)
+      if user.present? && user.verify_otp?(otp)
         sign_in(user)
         flash[:success] = 'Logged in successfully'
         update_last_active_at(user)
