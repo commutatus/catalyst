@@ -2,6 +2,7 @@ module CmAdmin
   module ApplicationHelper
     include EnvironmentHelper
     include SupportTicketHelper
+    include CmEmailLogHelper
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
@@ -41,7 +42,7 @@ module CmAdmin
     def formatted_error_message(model_name, field_name)
       invalid_rows = model_name.send(field_name)
       if invalid_rows.present?
-        content_tag(:div) do
+        content_tag(:table, class: 'cm-error-table') do
           concat error_header
           concat error_items(invalid_rows)
         end
@@ -49,14 +50,16 @@ module CmAdmin
     end
 
     def error_header
-      content_tag :div, class: 'card-info' do
-        concat content_tag(:div, "Row number", class: 'card-info__label')
-        concat content_tag(:div, "Error")
+      content_tag :thead do
+        content_tag :tr do
+          concat content_tag(:th, 'Row Number')
+          concat content_tag(:th, 'Error')
+        end
       end
     end
 
     def error_items(invalid_rows)
-      content_tag :div do
+      content_tag :tbody do
         invalid_rows.each do |row_item|
           concat format_error_item(row_item)
         end
@@ -64,17 +67,21 @@ module CmAdmin
     end
 
     def format_error_item(row_item)
-      content_tag :div, class: 'info-point' do
-        concat content_tag(:div, row_item[0], class: 'card-info__label')
-        concat format_error(row_item[2])
+      content_tag :tr do
+        concat content_tag(:td, row_item[0])
+        concat content_tag(:td, format_error(row_item[2]))
       end
     end
 
     def format_error(errors)
       content_tag :div do
-        errors.each do |error|
-          message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
-          concat content_tag(:div, error[0].titleize + '-' + message)
+        if errors.is_a?(String)
+          concat content_tag(:div, errors)
+        else
+          errors.each do |error|
+            message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
+            concat content_tag(:div, "#{error[0].titleize} - #{message}")
+          end
         end
       end
     end
@@ -190,6 +197,154 @@ module CmAdmin
       html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
       html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
       html.html_safe
+    end
+
+    def comment_content_with_downloads(content)
+      return content if content.blank?
+
+      html = content.to_s
+      
+      # Process action-text-attachment elements
+      html = html.gsub(/<action-text-attachment([^>]*)>(.*?)<\/action-text-attachment>/m) do |attachment_tag|
+        attachment_attrs = $1
+        attachment_content = $2
+        
+        # Extract sgid from the attachment
+        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
+        if sgid_match
+          sgid = sgid_match[1]
+          # Extract blob from sgid
+          blob = extract_blob_from_sgid(sgid)
+          
+          if blob
+            # Extract filename and filesize from the attachment
+            filename_match = attachment_tag.match(/filename="([^"]+)"/)
+            filesize_match = attachment_tag.match(/filesize="(\d+)"/)
+            
+            filename = filename_match ? filename_match[1] : blob.filename
+            filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
+            
+            # Use Rails blob URL with disposition=attachment to force download
+            download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
+            
+            # Replace only the figcaption content in the existing figure
+            modified_content = attachment_content.gsub(/<figcaption[^>]*>.*?<\/figcaption>/m) do |figcaption_tag|
+              new_caption = content_tag(:figcaption, class: 'attachment__caption') do
+                content_tag(:div, class: 'attachment__info') do
+                  concat(
+                    link_to(download_url, 
+                      class: 'attachment__name', 
+                      title: "Download #{filename}"
+                    ) { filename }
+                  )
+                  concat(
+                    link_to(download_url, 
+                      class: 'attachment__download', 
+                      title: "Download #{filename}"
+                    ) { content_tag(:i, '', class: 'fa-solid fa-download') }
+                  )
+                  concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+                end
+              end
+              new_caption
+            end
+            
+            # Return the complete action-text-attachment with modified figure
+            "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
+          else
+            attachment_tag
+          end
+        else
+          attachment_tag
+        end
+      end
+      
+      html.html_safe
+    end
+
+    private
+
+    def extract_blob_from_sgid(sgid)
+      begin
+        # Use ActionText's Attachable.from_attachable_sgid to extract the blob
+        attachable = ActionText::Attachable.from_attachable_sgid(sgid)
+        # If it's a blob, return it
+        attachable if attachable.is_a?(ActiveStorage::Blob)
+      rescue => e
+        Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
+        nil
+      end
+    end
+
+    def create_enhanced_figure(blob, url, filename, filesize)
+      content_tag(:figure, class: "attachment attachment--#{blob.representable? ? 'preview' : 'file'} attachment--#{blob.filename.extension}") do
+        if blob.representable?
+          concat(image_tag(blob.representation(resize_to_limit: [1024, 768])))
+        end
+        
+        concat(
+          content_tag(:figcaption, class: 'attachment__caption') do
+            content_tag(:div, class: 'attachment__info') do
+              concat(
+                link_to(url, 
+                  class: 'attachment__name', 
+                  title: "Download #{filename}"
+                ) { filename }
+              )
+              concat(
+                link_to(url, 
+                  class: 'attachment__download', 
+                  title: "Download #{filename}"
+                ) { content_tag(:i, '', class: 'fa-solid fa-download') }
+              )
+              concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+            end
+          end
+        )
+      end.html_safe
+    end
+
+    def create_enhanced_attachment(blob, url, filename, filesize)
+      content_tag(:div, class: 'lexxy-attachment') do
+        concat(create_enhanced_figure(blob, url, filename, filesize))
+      end.html_safe
+    end
+
+    def create_attachment_with_download(original_figure, blob)
+      # Extract the original figure content
+      doc = Nokogiri::HTML::DocumentFragment.parse(original_figure)
+      figure = doc.at_css('figure')
+      
+      # Find or create the caption
+      caption = figure.at_css('figcaption') || figure.add_child('<figcaption></figcaption>').first
+      
+      # Clear existing caption content
+      caption.inner_html = ''
+      
+      # Create new attachment info with download functionality
+      download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
+      attachment_info = content_tag(:div, class: 'attachment__info') do
+        concat(
+          link_to(download_url, 
+            class: 'attachment__name', 
+            title: "Download #{blob.filename}"
+          ) { blob.filename }
+        )
+        concat(
+          link_to(download_url, 
+            class: 'attachment__download', 
+            title: "Download #{blob.filename}"
+          ) { content_tag(:i, '', class: 'fa-solid fa-download') }
+        )
+        concat(content_tag(:span, number_to_human_size(blob.byte_size), class: 'attachment__size'))
+      end
+      
+      caption.inner_html = attachment_info
+      
+      # Add CSS classes for styling
+      figure['class'] = figure['class'] + ' lexxy-attachment'
+      
+      doc.to_html.html_safe
     end
 
     private

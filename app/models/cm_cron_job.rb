@@ -6,6 +6,7 @@ class CmCronJob < ApplicationRecord
   enum :status, %i[disabled active]
 
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
+  has_many :notifiables, as: :notifiable, dependent: :destroy, class_name: 'CmNotifiable'
 
   PREDEFINED_CRON_STRING = {
     '@hourly' => '0 * * * *',
@@ -21,6 +22,7 @@ class CmCronJob < ApplicationRecord
   validates :name, presence: true, uniqueness: true
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
+  accepts_nested_attributes_for :notifiables, allow_destroy: true
 
   after_save_commit :schedule_job
 

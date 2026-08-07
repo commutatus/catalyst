@@ -2,8 +2,10 @@ module CmAdmin
   module ViewHelpers
     Dir["#{File.expand_path('view_helpers', __dir__)}/*.rb"].each { |f| require f }
     require_relative '../../app/helpers/environment_helper'
+    require_relative '../../app/helpers/cm_admin/cm_email_log_helper'
 
     include ActionDropdownHelper
+    include CmEmailLogHelper
     include FieldDisplayHelper
     include FilterHelper
     include FormHelper
@@ -14,6 +16,7 @@ module CmAdmin
     include EnvironmentHelper
     include AuthorizationHelper
     include NestedFormHelper
+    include SharedHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
@@ -97,21 +100,36 @@ module CmAdmin
     end
 
     def checkbox_row(klass, action_name, columns = nil)
+      is_dashboard_export = @current_action&.action_type == :dashboard
       tag.div class: 'row' do
+        concat create_custom_checkbox('_record_url', 'URL') unless is_dashboard_export
         if columns.present?
-          columns_to_render = [{ field: '_record_url', label: 'URL ' }] + columns
+          concat id_export_checkboxes(columns) unless is_dashboard_export
+          columns_to_render = columns
           columns_to_render.each do |column|
             field_name = column.is_a?(Hash) ? column[:field] : column.field_name
             label = column.is_a?(Hash) ? column[:label] : column.header
+            next if column.is_a?(CmAdmin::Models::Column) && !column.exportable
+
             concat create_custom_checkbox(field_name, label)
           end
         else
-          concat create_custom_checkbox('_record_url', 'URL')
-          klass.available_fields[action_name].select(&:exportable).each do |column|
+          klass.available_fields[action_name]&.select(&:exportable)&.each do |column|
+            next if %w[id formatted_id].include?(column.field_name.to_s)
+
             concat create_checkbox(column)
           end
         end
       end
+    end
+
+    def id_export_checkboxes(columns)
+      has_formatted_id = columns.map(&:field_name)&.include?(:formatted_id)
+      has_no_id = columns.map(&:field_name)&.exclude?(:id)
+
+      return unless has_formatted_id || has_no_id
+
+      safe_join([create_custom_checkbox('id', 'System ID')])
     end
 
     def create_checkbox(column)
@@ -153,7 +171,7 @@ module CmAdmin
     end
 
     def title_name_with_env
-      "#{env_prefix}#{action_title.presence || CmAdmin.config.project_name}"
+      "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || CmAdmin.config.project_name}"
     end
 
     def cm_auth_layout_class

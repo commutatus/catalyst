@@ -19,7 +19,11 @@ module CmAdmin
         @lock.synchronize do
           @build_transport ||= begin
             server = ::CmAdmin::Mcp::Server.build
-            transport = ::MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true)
+            transport = ::MCP::Server::Transports::StreamableHTTPTransport.new(
+              server,
+              stateless: true,
+              dns_rebinding_protection: false # Disabled for local development and MCP compatibility
+            )
             ::CmAdmin::Mcp::Middleware::Auth.new(transport)
           end
         end

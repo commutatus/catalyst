@@ -10,12 +10,13 @@
         i.fa-solid.fa-file-export.me-1
         | Export
 
-.table-wrapper
+.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
   table.index-table data-bulk-actions="false"
     thead
       tr
         - if table.columns.present?
           - table.columns.each do |column|
+            - next unless column.display_if.call(Current.user) && column.viewable
             - field = column.is_a?(Hash) ? column[:field] : column.field_name
             - label = column.is_a?(Hash) ? column[:label] : column.header
             - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
@@ -27,20 +28,21 @@
         - records.each do |record|
           tr.body-row
             - table.columns.each do |column|
-              - field = column.is_a?(Hash) ? column[:field] : column.field_name 
+              - next unless column.display_if.call(Current.user) && column.viewable
+              - field = column.is_a?(Hash) ? column[:field] : column.field_name
               - field_type = column.is_a?(Hash) ? column[:field_type] : column.field_type
-              - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : false
+              - no_wrap = column.is_a?(Hash) ? column[:no_wrap] : column.no_wrap
               td
                 span.cell-content-wrapper data-field-type="#{field_type || 'string'}" class="#{no_wrap ? '' : 'text-ellipsis'}"
                   = show_field_value(record, column)
                   = copy_to_clipboard_button if column.is_a?(CmAdmin::Models::Field) && display_copy_button?(column, record)
       - else
         tr
-          td colspan="#{table.columns&.size || 1}" class="text-center" No records found
+          td colspan="#{table.columns&.select { |col| col.display_if.call(Current.user) && col.viewable }&.size || 1}" class="text-center" No records found
 
 - if defined?(pagy) && pagy&.pages && pagy.pages > 1
-  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy }
+  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy, turbo_frame: 'dashboard_records' }
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence
-= export_modal(export_model, action_name: :dashboard, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}", table_source_method: table_method) 
+= export_modal(export_model, action_name: @current_action&.name, columns: table.columns, modal_id: "exportModalDashboard#{table.table_id}", table_source_method: table_method)

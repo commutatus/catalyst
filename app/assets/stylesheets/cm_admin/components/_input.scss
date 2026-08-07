@@ -144,7 +144,8 @@ input.cm-checkbox[type="checkbox"] {
     color: $white;
     border: none;
   }
-  &.disabled, &.readonly {
+  &.disabled,
+  &.readonly {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
@@ -205,7 +206,8 @@ input.cm-radio[type="radio"] {
     line-height: 16px;
     border: none;
   }
-  &.disabled, &.readonly {
+  &.disabled,
+  &.readonly {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
@@ -217,6 +219,63 @@ input.cm-radio[type="radio"] {
       font-size: 9px;
       line-height: 16px;
       border: none;
+    }
+  }
+}
+
+.flatpickr-wrapper {
+  position: relative;
+  width: 100%;
+
+  input {
+    padding-right: 24px;
+  }
+
+  .flatpickr-clear-btn {
+    position: absolute;
+    top: 12px;
+    right: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: $red;
+    font-size: 12px;
+    line-height: 1;
+    z-index: 1;
+
+    &.hidden {
+      display: none;
+    }
+  }
+
+  input.is-invalid ~ .flatpickr-clear-btn {
+    width: 16px;
+    height: 16px;
+    top: 10px;
+    background: $white;
+  }
+}
+
+.form-floating {
+  .flatpickr-wrapper {
+    input.field-control {
+      height: 56px;
+      min-height: 56px;
+      padding-top: 26px;
+      padding-bottom: 10px;
+    }
+
+    .flatpickr-clear-btn {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+
+  &.active {
+    > label {
+      color: rgba(var(--bs-body-color-rgb), 0.65);
+      transform: scale(0.85) translateY(-8px) translateX(2.4px);
     }
   }
 }

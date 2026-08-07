@@ -2,15 +2,16 @@ module CmAdmin
   class Configuration
     VALID_AUTH_METHODS = %i[otp password].freeze
 
-    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :project_name, :sidebar,
+    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :project_name, :sidebar,
                   :email_template_settings, :auth_method, :display_date_format, :display_datetime_format,
-                  :display_role_on_sidebar, :global_search_models, :mcp_enabled
+                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files
 
     def initialize
       @layout = 'admin'
       @included_models = []
       @cm_admin_models = []
       @enable_tracking = false
+      @enable_email_logging = false
       @project_name = ''
       @sidebar = []
       @display_role_on_sidebar = true
@@ -23,6 +24,8 @@ module CmAdmin
       @display_datetime_format = 'M d, Y, H:i K'
       @global_search_models = []
       @mcp_enabled = false
+      @mcp_system_prompt = nil
+      @layout_css_files = []
     end
 
     def auth_method=(method)

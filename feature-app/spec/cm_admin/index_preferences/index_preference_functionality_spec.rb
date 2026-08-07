@@ -45,7 +45,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
         visit '/cm_admin/demo_forms'
 
         expect(page).to have_content('Alpha Record')
-        expect(page).not_to have_css('.bg-success', text: 'PUBLISHED')
+        expect(page).not_to have_css('.cm-badge-green', text: 'PUBLISHED')
       end
 
       it 'shows visible columns in the Shown section of the modal' do
@@ -286,6 +286,155 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
         expect(page).to have_content('10 / Page')
         expect(page).to have_content('Showing 1 to 10')
       end
+    end
+  end
+
+  describe 'Reset Column Preferences' do
+    before do
+      CmIndexPreference.create!(
+        user_id: user.id,
+        ar_model_name: 'DemoForm',
+        visible_columns: %w[id name],
+        hidden_columns: %w[status user_id],
+        records_per_page: 50
+      )
+    end
+
+    it 'displays a Reset to Default button in the modal footer' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal .modal-footer') do
+        expect(page).to have_button('Reset to Default')
+      end
+    end
+
+    it 'shows the confirmation view when Reset to Default is clicked' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+
+        expect(page).to have_content('Are you sure you want to reset the column configuration to default?')
+        expect(page).to have_button('Confirm Reset')
+        expect(page).to have_button('Cancel')
+      end
+    end
+
+    it 'returns to the manage view when Cancel is clicked' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Cancel'
+
+        expect(page).to have_content('Manage Columns')
+        expect(page).to have_button('Save')
+      end
+    end
+
+    it 'deletes the user preference and restores default columns after confirming reset' do
+      visit '/cm_admin/demo_forms'
+
+      within('thead') do
+        expect(page).not_to have_content('STATUS')
+      end
+
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Confirm Reset'
+      end
+
+      expect(page).to have_content('Your preferences have been reset to default.')
+
+      within('thead') do
+        expect(page).to have_content('ID')
+        expect(page).to have_content('NAME')
+        expect(page).to have_content('STATUS')
+        expect(page).to have_content('USER')
+      end
+
+      expect(CmIndexPreference.find_by(user_id: user.id, ar_model_name: 'DemoForm')).to be_nil
+    end
+
+    it 'restores default column order after reset' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Confirm Reset'
+      end
+
+      headers = all('thead th').map(&:text).reject(&:blank?)
+      expect(headers.index('ID')).to be < headers.index('NAME')
+    end
+
+    it 'restores default per-page value after reset' do
+      visit '/cm_admin/demo_forms'
+
+      expect(page).to have_content('50 / Page')
+
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Confirm Reset'
+      end
+
+      expect(page).to have_content('20 / Page')
+    end
+
+    it 'shows the default configuration when the modal is reopened after reset' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Confirm Reset'
+      end
+
+      find('.column-btn').click
+
+      within('#columnActionModal .visible-columns-wrapper') do
+        expect(page).to have_content('Id')
+        expect(page).to have_content('Name')
+        expect(page).to have_content('Status')
+        expect(page).to have_content('User')
+      end
+    end
+
+    it 'does not display the Reset to Default button when no preference exists' do
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal .modal-footer') do
+        expect(page).not_to have_button('Reset to Default')
+      end
+    end
+
+    it 'does not affect other users preferences' do
+      other_user = FactoryBot.create(:admin_user)
+      CmIndexPreference.create!(
+        user_id: other_user.id,
+        ar_model_name: 'DemoForm',
+        visible_columns: %w[id name],
+        hidden_columns: %w[status user_id]
+      )
+
+      visit '/cm_admin/demo_forms'
+      find('.column-btn').click
+
+      within('#columnActionModal') do
+        click_button 'Reset to Default'
+        click_button 'Confirm Reset'
+      end
+
+      expect(CmIndexPreference.find_by(user_id: other_user.id, ar_model_name: 'DemoForm')).to be_present
     end
   end
 

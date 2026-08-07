@@ -1,0 +1,4 @@
+.has-one-profile.cm-index-page.associated-index
+  - # Profile content - render fields from associated_model's show configuration
+  .profile-content
+    = render partial: 'cm_admin/main/show_fields', locals: { cm_model: @model, ar_object: ar_object, action_key: @action.name.to_sym }

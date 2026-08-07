@@ -1,17 +1,33 @@
 module CmAdmin
   module CmSupportTicket
     extend ActiveSupport::Concern
-    PLATFORM_STATUS_TAG_COLOR = { submitted: 'active-one', in_progress: 'active-two', waiting_for_your_response: 'active-three', resolved: 'active-four',
-                                  closed: 'completed' }.freeze
-    BRIDGE_STATUS_TAG_COLOR = { new_ticket: 'active-one', investigating: 'active-two', waiting_for_info: 'active-three', resolved_ticket: 'active-four',
-                                done: 'completed' }.freeze
-    PRIORITY_TAG_COLOR = { low: 'active-one', medium: 'active-two', high: 'active-three', critical: 'danger' }.freeze
-    TASK_STATUS_TAG_CLASS = { unassigned: 'neutral', to_do: 'active-one', in_progress: 'active-two',
-                         pr_review: 'active-three', staging: 'active-four', beta: 'active-five',
-                         completed: 'completed' }.freeze
-    TASK_PRIORITY_TAG_CLASS = { low: 'active-one', medium: 'active-two', high: 'active-three' }.freeze
-    TASK_INVOICE_STATUS_TAG_CLASS = { not_to_be_invoiced: 'neutral', not_ready: 'active-one',
-                                 ready_for_invoicing: 'active-two', invoiced: 'completed' }.freeze
+
+    PLATFORM_STATUS_TAG_COLOR = {
+      submitted: 'cm-badge-blue',
+      in_progress: 'cm-badge-yellow',
+      waiting_for_your_response: 'cm-badge-orange',
+      resolved: 'cm-badge-purple',
+      closed: 'cm-badge-green'
+    }.freeze
+    BRIDGE_STATUS_TAG_COLOR = {
+      new_ticket: 'cm-badge-blue',
+      investigating: 'cm-badge-yellow',
+      waiting_for_info: 'cm-badge-orange',
+      resolved_ticket: 'cm-badge-purple',
+      done: 'cm-badge-green'
+    }.freeze
+    PRIORITY_TAG_COLOR = {
+      low: 'cm-badge-blue',
+      medium: 'cm-badge-yellow',
+      high: 'cm-badge-orange',
+      critical: 'cm-badge-red'
+    }.freeze
+    TASK_STATUS_TAG_CLASS = { unassigned: 'cm-badge-gray', to_do: 'cm-badge-blue', in_progress: 'cm-badge-yellow',
+                              pr_review: 'cm-badge-orange', staging: 'cm-badge-purple', beta: 'cm-badge-cyan',
+                              completed: 'cm-badge-green' }.freeze
+    TASK_PRIORITY_TAG_CLASS = { low: 'cm-badge-blue', medium: 'cm-badge-yellow', high: 'cm-badge-orange' }.freeze
+    TASK_INVOICE_STATUS_TAG_CLASS = { not_to_be_invoiced: 'cm-badge-gray', not_ready: 'cm-badge-blue',
+                                      ready_for_invoicing: 'cm-badge-yellow', invoiced: 'cm-badge-green' }.freeze
 
     included do
       cm_admin do
@@ -29,13 +45,11 @@ module CmAdmin
           page_title 'Support Tickets'
           filter :search_query, :search, placeholder: 'Search', filter_with: :search_query
           filter :assignee_filter, :multi_select, display_name: 'Assignees', helper_method: :employee_list_for_select,
-                                                  filter_with: :assignee_filter, active_by_default: true, display_if: lambda { |obj|
-                                                                                                            ::CmAdmin.bridge_platform?
-          }
+                                                  filter_with: :assignee_filter, active_by_default: true,
+                                                  display_if: ->(_) { ::CmAdmin.bridge_platform? }
           filter :project_filter, :multi_select, display_name: 'Projects', helper_method: :installation_list_for_select,
-                                                 filter_with: :project_filter, active_by_default: true, display_if: lambda { |obj|
-                                                                                                            ::CmAdmin.bridge_platform?
-          }
+                                                 filter_with: :project_filter, active_by_default: true,
+                                                 display_if: ->(_) { ::CmAdmin.bridge_platform? }
           filter :updated_at, :date, placeholder: 'Updated at'
 
           sort_column :created_at
@@ -43,25 +57,29 @@ module CmAdmin
 
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
-                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'investigating' } do
+                          display_type: :button, icon_name: 'fa-solid fa-magnifying-glass',
+                          display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'investigating' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_investigating
               ticket
             end
             custom_action name: 'waiting_for_info', route_type: 'member', verb: 'post', path: ':id/waiting_for_info',
-                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'waiting_for_info' } do
+                          display_type: :button, icon_name: 'fa-solid fa-solid fa-pause',
+                          display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'waiting_for_info' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_waiting_for_info
               ticket
             end
             custom_action name: 'resolved', route_type: 'member', verb: 'post', path: ':id/resolved',
-                          display_type: :button, icon_name: 'fa-regular fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'resolved' } do
+                          display_type: :button, icon_name: 'fa-regular fa-circle-check',
+                          display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'resolved' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_resolved
               ticket
             end
             custom_action name: 'done', route_type: 'member', verb: 'post', path: ':id/done',
-                          display_type: :button, icon_name: 'fa-solid fa-circle-check', display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'done' } do
+                          display_type: :button, icon_name: 'fa-solid fa-circle-check',
+                          display_if: ->(obj) { ::CmAdmin.bridge_platform? && obj.bridge_status != 'done' } do
               ticket = ::CmSupportTicket.find(params[:id])
               ticket.move_to_done
               ticket
@@ -70,13 +88,14 @@ module CmAdmin
 
           column :id
           column :name
-          column :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status', display_if: lambda { |_|
-            ::CmAdmin.bridge_platform? == false
-          }
+          column :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status',
+                                   display_if: ->(_) { !::CmAdmin.bridge_platform? }
           column :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR, header: 'Priority'
-          column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmAdmin.bridge_platform? }
+          column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR,
+                                 display_if: ->(_) { ::CmAdmin.bridge_platform? }
           column :assignee_names, header: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
-          column :cm_admin_installation_installation_name, header: 'Project', display_if: ->(_) { ::CmAdmin.bridge_platform? }
+          column :cm_admin_installation_installation_name, header: 'Project',
+                                                           display_if: ->(_) { ::CmAdmin.bridge_platform? }
           column :created_by_name, header: 'Created By'
           column :created_at, field_type: :date, format: '%d %b, %Y'
         end
@@ -84,7 +103,7 @@ module CmAdmin
         cm_show page_title: :name do
           custom_action name: 'assignee_update', display_name: 'Assignee', verb: 'post', route_type: 'member',
                         icon_name: 'fa-regular fa-user', display_type: :form_modal, path: ':id/assignee_update',
-                        display_if: ->(record) { ::CmAdmin.bridge_platform? },
+                        display_if: ->(_) { ::CmAdmin.bridge_platform? },
                         modal_configuration: { title: 'Select Assignees', confirmation_text: 'Submit' } do
             form do
               cm_section '' do
@@ -103,10 +122,12 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'Support Ticket Details' do
               field :id
-              field :project, field_type: :custom, helper_method: :link_to_project, display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :project, field_type: :custom, helper_method: :link_to_project,
+                              display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :assignee_names, label: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR
-              field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR, display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR,
+                                    display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR
               field :attachments, field_type: :attachment
               field :description
@@ -116,8 +137,10 @@ module CmAdmin
               field :cm_admin_version
               field :browser_name
               field :browser_version
-              field :platform_ticket_id, field_type: :custom, helper_method: :link_to_platform_ticket, label: 'Platform Ticket', display_if: ->(_) { ::CmAdmin.bridge_platform? }
-              field :installation_name, field_type: :association, association_name: 'cm_admin_installation', association_type: 'belongs_to', display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :platform_ticket_id, field_type: :custom, helper_method: :link_to_platform_ticket,
+                                         label: 'Platform Ticket', display_if: ->(_) { ::CmAdmin.bridge_platform? }
+              field :installation_name, field_type: :association, association_name: 'cm_admin_installation',
+                                        association_type: 'belongs_to', display_if: ->(_) { ::CmAdmin.bridge_platform? }
             end
 
             cm_show_section 'Log Details' do
@@ -128,7 +151,8 @@ module CmAdmin
               field :updated_at, field_type: :date, format: '%d %b, %Y'
             end
           end
-          tab :tasks, 'tasks', associated_model: 'tasks', layout_type: 'cm_association_index', display_if: ->(_) { ::CmAdmin.bridge_platform? } do
+          tab :tasks, 'tasks', associated_model: 'tasks', layout_type: 'cm_association_index',
+                               display_if: ->(_) { ::CmAdmin.bridge_platform? } do
             column :formatted_id, header: 'ID'
             column :title, no_wrap: true
             column :task_type, field_type: :enum
@@ -162,7 +186,8 @@ module CmAdmin
           end
         end
 
-        cm_edit page_title: 'Edit Support Ticket', page_description: 'Enter all details to edit support ticket', display_if: ->(_) { false } do
+        cm_edit page_title: 'Edit Support Ticket', page_description: 'Enter all details to edit support ticket',
+                display_if: ->(_) { false } do
           cm_section 'Details' do
             form_field :name, input_type: :string
             form_field :description, input_type: :rich_text

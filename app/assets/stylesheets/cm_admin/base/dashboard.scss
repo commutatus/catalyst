@@ -86,28 +86,34 @@
   // Table UI v2
   .table-wrapper {
     min-width: 720px;
+    max-width: fit-content;
     flex: 1;
     border: 1px solid $grey-lighter-clr;
     overflow: auto;
+    max-height: 500px;
     @media screen and (max-width: 991px) {
       min-width: auto;
     }
+
+    @include cm-table-frozen-shadows;
+
     .index-table,
     .dashboard-table {
       @extend .table, .table-hover;
       position: relative;
+      width: max-content;
       min-width: 720px;
       margin: 0;
       thead {
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: 4;
         background-color: $white;
         th {
           text-transform: uppercase;
           font-size: 12px;
           min-width: 120px;
-          max-width: 240px;
+          max-width: 500px;
         }
         th:nth-child(1) {
           position: sticky;
@@ -136,13 +142,58 @@
         td {
           font-size: $t4-text;
           min-width: 120px;
-          max-width: 240px;
+          max-width: 500px;
         }
         td:nth-child(1) {
           position: sticky;
           left: 0;
           z-index: 2;
           background-color: $white;
+        }
+      }
+
+      .cell-content-wrapper {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+        padding-right: 16px;
+        @media screen and (max-width: 991px) {
+          padding-right: 0;
+        }
+
+        .cell-copy-btn {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 1;
+          width: 28px;
+          height: 24px;
+          border: 1px solid $btn-group-border-clr;
+          border-radius: $radius-4;
+          background: $white;
+          color: $ink-lighter-clr;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transition: opacity 0.15s ease;
+
+          &:hover {
+            color: var(--bs-tertiary-color);
+            background: $gray-200;
+          }
+          @media screen and (max-width: 991px) {
+            display: none;
+          }
+        }
+
+        &:hover .cell-copy-btn {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
         }
       }
 
@@ -200,10 +251,7 @@
   }
 
   .pagination-bar {
-    @extend .position-sticky,
-      .bottom-0,
-      .start-0,
-      .d-flex,
+    @extend .d-flex,
       .justify-content-between,
       .align-items-center,
       .w-100,

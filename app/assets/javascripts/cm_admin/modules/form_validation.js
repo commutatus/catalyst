@@ -2,8 +2,7 @@ let hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
-  const $el = $($editor);
-  const $nestedField = $el.closest(".nested-fields");
+  const $nestedField = $editor.closest(".nested-fields");
   if ($nestedField.length > 0) {
     const destroyField = $nestedField.find(".destroy-field");
     if (destroyField.length > 0 && destroyField.val() === "1") {
@@ -43,7 +42,7 @@ export function validateForm(form) {
         if (window.intlTelInputUtils) {
           // E.164 format: +[country code][number] with no spaces or formatting
           unformattedNumber = iti.getNumber(
-            window.intlTelInputUtils.numberFormat.E164,
+            window.intlTelInputUtils.numberFormat.E164
           );
         } else {
           // Manual fallback: get country data and build E.164 format
@@ -63,7 +62,7 @@ export function validateForm(form) {
 
     // Find or create hidden input to store the unformatted phone number
     let hiddenInput = phoneInput.parentElement.querySelector(
-      `input[name="${inputName}"][type="hidden"]`,
+      `input[name="${inputName}"][type="hidden"]`
     );
 
     if (!hiddenInput) {
@@ -83,43 +82,80 @@ export function validateForm(form) {
 
   if (!form) return submit;
 
-  form.find("input.required, textarea.required").each(function () {
-    $(this).removeClass("is-invalid");
-    if ($(this).hasClass("flatpickr-input")) {
-      $(this).next("input").removeClass("is-invalid");
-    }
-    let isValueNull = $(this).val().trim().length === 0;
-    if (isValueNull && $(this).attr("type") === "file") {
-      isValueNull =
-        $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
-          ".hidden",
-        ).length === 0;
-    }
-    if (isValueNull) {
+  form
+    .find("input.required, textarea.required")
+    .filter(function () {
       if ($(this).hasClass("flatpickr-input")) {
-        $(this).next("input").addClass("is-invalid");
+        return $(this).parents(".hidden").length === 0;
       }
-      $(this).addClass("is-invalid");
-      $(this)[0].scrollIntoView(true);
-      submit.push(true);
-    }
-  });
+      if ($(this).attr("type") === "file") {
+        return $(this).parents(".hidden").length === 0;
+      }
+      return $(this).is(":visible");
+    })
+    .each(function () {
+      $(this).removeClass("is-invalid");
+      if ($(this).hasClass("flatpickr-input")) {
+        $(this).next("input").removeClass("is-invalid");
+      }
+      const isFileInput = $(this).attr("type") === "file";
+      const fileUploadLabel = isFileInput
+        ? $(this)
+            .closest('[data-field-type$="file_upload"]')
+            .find(".cm-file-upload-label")
+        : $();
+      if (isFileInput) {
+        fileUploadLabel.removeClass("is-invalid");
+      }
+      let isValueNull = $(this).val().trim().length === 0;
+      if (isValueNull && isFileInput) {
+        isValueNull =
+          $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
+            ".hidden"
+          ).length === 0;
+      }
+      if (isValueNull) {
+        if ($(this).hasClass("flatpickr-input")) {
+          $(this).next("input").addClass("is-invalid");
+        }
+        $(this).addClass("is-invalid");
+        if (isFileInput && fileUploadLabel.length) {
+          fileUploadLabel.addClass("is-invalid");
+          fileUploadLabel[0].scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        } else {
+          $(this)[0].scrollIntoView(true);
+        }
+        submit.push(true);
+      }
+    });
 
-  form.find("select.required").each(function () {
-    $(this).removeClass("is-invalid");
-    let selected_value = $(this).val();
-    if (!Array.isArray(selected_value)) {
-      selected_value = selected_value.trim();
-    }
-    if (selected_value.length === 0) {
+  form
+    .find("select.required")
+    .filter(function () {
+      return $(this).parents(".hidden").length === 0;
+    })
+    .each(function () {
+      $(this).removeClass("is-invalid");
       $(this)
         .siblings(".ts-wrapper")
         .find(".ts-control")
-        .addClass("is-invalid");
-      $(this)[0].scrollIntoView(true);
-      submit.push(true);
-    }
-  });
+        .removeClass("is-invalid");
+      let selected_value = $(this).val();
+      if (!Array.isArray(selected_value)) {
+        selected_value = selected_value.trim();
+      }
+      if (selected_value.length === 0) {
+        $(this)
+          .siblings(".ts-wrapper")
+          .find(".ts-control")
+          .addClass("is-invalid");
+        $(this)[0].scrollIntoView(true);
+        submit.push(true);
+      }
+    });
 
   $(".nested_input_validation").each(function () {
     var class_name;
@@ -138,33 +174,6 @@ export function validateForm(form) {
     }
   });
 
-  $("lexxy-editor.required")
-    .not("template lexxy-editor")
-    .filter(filterActiveLexxyEditors)
-    .each(function () {
-      const $editor = $(this);
-      const content = $editor.val();
-      const strippedContent = content.replace(/<[^>]*>/g, "").trim();
-      const isEmpty =
-        !content ||
-        content.trim().length === 0 ||
-        [
-          "<div></div>",
-          "<p><br></p>",
-          "<p></p>",
-          "<div><br></div>",
-          "<br>",
-        ].includes(content) ||
-        strippedContent.length === 0;
-      if (isEmpty) {
-        $editor.addClass("is-invalid");
-        $editor[0].scrollIntoView(true);
-        submit.push(true);
-      } else {
-        $editor.removeClass("is-invalid");
-      }
-    });
-
   return submit;
 }
 
@@ -182,7 +191,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     } else {
       // If hidden field doesn't exist, create it
       form.append(
-        `<input type="hidden" name="commit_action" value="${commitAction}" />`,
+        `<input type="hidden" name="commit_action" value="${commitAction}" />`
       );
     }
   }
@@ -191,11 +200,16 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   let submit = validateForm(form);
 
   if (submit.length === 0) {
+    form.find('[data-converted-time="true"]').each(function () {
+      const utcValue = $(this).attr("data-utc-value");
+      if (utcValue) $(this).val(utcValue);
+    });
+
     const commitAction = $(this).data("commit-action");
     if (commitAction === "save_and_continue") {
       e.preventDefault();
       $('[data-behaviour="form_submit_spinner"]').removeClass(
-        "visually-hidden",
+        "visually-hidden"
       );
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
       $(".dropdown-toggle-split").addClass("visually-hidden");
@@ -205,34 +219,62 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       const hasLexxyEditor = $("lexxy-editor").length > 0;
 
       if (hasLexxyEditor) {
+        // Process lexxy editor content with individual error handling
         $("lexxy-editor")
           .not("template lexxy-editor")
-          .filter(filterActiveLexxyEditors)
           .each(function () {
-            const content = $(this).val();
-            const name = $(this).attr("name");
-            if (name && content) {
-              lexxyEditorData.push({ name: name, value: content });
+            try {
+              // Check if this editor should be processed
+              if (!filterActiveLexxyEditors($(this))) {
+                return; // Skip this editor
+              }
+
+              const content = $(this).val();
+              const name = $(this).attr("name");
+              if (name && content) {
+                lexxyEditorData.push({ name: name, value: content });
+              }
+            } catch (error) {
+              console.error("Error processing individual lexxy editor:", error);
+              // Continue with other editors even if this one fails
             }
           });
 
         // Handle Action Text attachments for lexxy editors (exclude templates and destroyed fields)
         $("lexxy-editor")
           .not("template lexxy-editor")
-          .filter(filterActiveLexxyEditors)
           .each(function () {
-            const editorId = $(this).attr("id");
-            if (editorId) {
-              $(`input[name^="${editorId}_attachments_"]`).each(function () {
-                const attachmentName = $(this).attr("name");
-                const attachmentValue = $(this).val();
-                if (attachmentName && attachmentValue) {
-                  lexxyEditorData.push({
-                    name: attachmentName,
-                    value: attachmentValue,
-                  });
-                }
-              });
+            try {
+              // Check if this editor should be processed
+              if (!filterActiveLexxyEditors($(this))) {
+                return; // Skip this editor
+              }
+
+              const editorId = $(this).attr("id");
+              if (editorId) {
+                $(`input[name^="${editorId}_attachments_"]`).each(function () {
+                  try {
+                    const attachmentName = $(this).attr("name");
+                    const attachmentValue = $(this).val();
+                    if (attachmentName && attachmentValue) {
+                      lexxyEditorData.push({
+                        name: attachmentName,
+                        value: attachmentValue
+                      });
+                    }
+                  } catch (attachmentError) {
+                    console.error(
+                      "Error processing lexxy attachment:",
+                      attachmentError
+                    );
+                  }
+                });
+              }
+            } catch (error) {
+              console.error(
+                "Error processing lexxy attachments for editor:",
+                error
+              );
             }
           });
       }
@@ -245,7 +287,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         method: form.attr("method"),
         success: function (response) {
           $('[data-behaviour="form_submit_spinner"]').addClass(
-            "visually-hidden",
+            "visually-hidden"
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
           $(".dropdown-toggle-split").removeClass("visually-hidden");
@@ -270,7 +312,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                 $(".nested-field-wrapper").each(function () {
                   const tableName = $(this).data("table-name");
                   const $newWrapper = $newContent.find(
-                    `[data-table-name="${tableName}"]`,
+                    `[data-table-name="${tableName}"]`
                   );
                   if ($newWrapper.length) {
                     const scrollTop = $(window).scrollTop();
@@ -307,7 +349,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                     if (window.cmSelect) {
                       $newWrapper
                         .find(
-                          'select.tom-select, select[data-controller="select"]',
+                          'select.tom-select, select[data-controller="select"]'
                         )
                         .each(function () {
                           window.cmSelect(this);
@@ -316,6 +358,13 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                   }
                 });
               },
+              error: function (xhr, status, error) {
+                console.error("Error reloading form:", error);
+                toastMessage(
+                  "Error reloading form content. Please refresh the page.",
+                  "error"
+                );
+              }
             });
           }
 
@@ -323,14 +372,15 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         },
         error: function (error) {
           $('[data-behaviour="form_submit_spinner"]').addClass(
-            "visually-hidden",
+            "visually-hidden"
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
           $(".dropdown-toggle-split").removeClass("visually-hidden");
           const errorMessage =
             error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, "error");
-        },
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
 
       if (isMultipart) {
@@ -391,7 +441,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $("." + form_class).submit();
       hasUnsavedChanges = false;
       var dropdownElement = document.querySelector(
-        '[data-bs-toggle="dropdown"]',
+        '[data-bs-toggle="dropdown"]'
       );
       var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
       if (dropdown) {
@@ -399,12 +449,13 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       }
       if ($("." + form_class).attr("data-is-drawer-form") === "true") return;
       $('[data-behaviour="form_submit_spinner"]').removeClass(
-        "visually-hidden",
+        "visually-hidden"
       );
       return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
     }
   } else {
     $(".dropdown-toggle-split").removeClass("visually-hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
 
@@ -413,7 +464,7 @@ $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   const form = $(this).closest("form");
   if (hasUnsavedChanges) {
     let confirmLeave = confirm(
-      "You have unsaved changes. Are you sure you want to discard them?",
+      "You have unsaved changes. Are you sure you want to discard them?"
     );
     if (!confirmLeave) {
       return;
@@ -461,7 +512,7 @@ document.addEventListener("turbo:before-visit", function (event) {
     if (!hasUnsavedChanges) return;
 
     const confirmLeave = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?",
+      "You have unsaved changes. Are you sure you want to leave this page?"
     );
 
     if (!confirmLeave) {

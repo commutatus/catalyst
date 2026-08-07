@@ -3,8 +3,8 @@
 module CmAdmin
   module CmCronJobLog
     extend ActiveSupport::Concern
-    STATUS_TAG_COLOR = { disabled: 'active-two', processing: 'active-three', success: 'bg-success', scheduled: 'neutral',
-                         active: 'completed', failed: 'danger' }.freeze
+    STATUS_TAG_COLOR = { disabled: 'cm-badge-yellow', processing: 'cm-badge-orange', success: 'cm-badge-green', scheduled: 'cm-badge-gray',
+                         active: 'cm-badge-green', failed: 'cm-badge-red' }.freeze
     included do
       cm_admin do
         actions only: %i[index show export]

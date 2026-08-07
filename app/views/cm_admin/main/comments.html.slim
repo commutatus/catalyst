@@ -10,8 +10,8 @@
               h6.user-name
                 = commenter_name + ' '
                 span.timing
-                  = time_ago_in_words(comment.created_at) + ' ago'
-              = comment.content
+                  = local_time_ago(comment.created_at)
+              = comment_content_with_downloads(comment.content)
         .comment-actions
           - model = ::CmAdmin::Model.find_by(name: 'CmComment')
           - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
