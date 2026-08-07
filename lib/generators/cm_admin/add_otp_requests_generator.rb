@@ -13,7 +13,7 @@ module CmAdmin
         say "⚙️  Run `rails db:migrate` to create the otp_requests table."
         say "\n📌 Add the following to your User model:"
         say "  has_many :otp_requests, dependent: :destroy"
-        say "  include CmAdmin::OtpUser"
+        say "  include OtpAuthenticatable"
         say "\n📌 The otp_requests table includes an optional `email` citext field"
         say "   for OTP-based signup via GraphQL API (no user record required).\n"
       end
