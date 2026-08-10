@@ -130,7 +130,8 @@ module CmAdmin
         tag.div class: 'modal-body' do
           tag.div class: 'reset-confirmation-content' do
             concat tag.p 'Are you sure you want to reset the column configuration to default?'
-            concat tag.p 'This will remove your saved column preferences and restore the original layout.', class: 'text-muted'
+            concat tag.p('This will remove your saved column preferences, restore the original layout, and reset the selected record count to their default values for this table alone.',
+                         class: 'text-muted')
           end
         end
       end
