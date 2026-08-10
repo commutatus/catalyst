@@ -36,22 +36,36 @@ class CmSupportTicket < ApplicationRecord
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
-  scope :assigned_to_employee, -> { joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id }) }
+  scope :assigned_to_employee, lambda {
+    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id })
+  }
   scope :assignee_filter, lambda { |assignee_ids|
     return all if assignee_ids.blank?
 
     joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })
   }
 
+  scope :installation_filter, lambda { |installation_ids|
+    return all if installation_ids.blank?
+
+    where(cm_admin_installation_id: installation_ids)
+  }
+
   scope :search_query, lambda { |query|
     return all if query.blank?
 
     user_columns = User.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
-    joins(:created_by).where(
-      "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
-      "#{user_columns.map { |col| "OR users.#{col} ILIKE :q" }.join(' ')}",
-      q: "%#{query}%"
-    )
+    user_conditions = user_columns.map { |col| "users.#{col} ILIKE :q" }.join(' OR ')
+    user_join = "LEFT OUTER JOIN users ON users.id = cm_support_tickets.created_by_id"
+    description_join = "LEFT OUTER JOIN action_text_rich_texts ON action_text_rich_texts.record_type = 'CmSupportTicket' " \
+                       "AND action_text_rich_texts.record_id = cm_support_tickets.id " \
+                       "AND action_text_rich_texts.name = 'description'"
+
+    description_search = "regexp_replace(action_text_rich_texts.body, '<[^>]+>', '', 'g') ILIKE :q"
+    where_clause = "cm_support_tickets.id::text ILIKE :q OR cm_support_tickets.name ILIKE :q OR #{description_search}"
+    where_clause += " OR #{user_conditions}" if user_conditions.present?
+
+    joins(user_join).joins(description_join).where(where_clause, q: "%#{query}%").distinct
   }
 
   def cm_admin_installation
