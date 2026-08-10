@@ -26,4 +26,4 @@
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple
     - if @model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+      = render 'cm_admin/main/sort', sort_entity: @model, ar_object: @ar_object
