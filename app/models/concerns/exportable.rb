@@ -179,7 +179,7 @@ module Exportable
             else
               record.send(column.field_name)
             end
-    format_value(value, column.field_type)
+    format_value(value:, column:, record:)
   rescue StandardError => e
     Airbrake.notify(e, context: { model: record.class.name, field: column.field_name, record_id: record.try(:id) })
     self.processing_errors = Array(processing_errors) + [{ model: record.class.name, field: column.field_name,
@@ -187,16 +187,32 @@ module Exportable
     'ERR: Contact Support'
   end
 
-  def format_value(value, field_type)
+  def format_value(value: nil, column: nil, record: nil)
+    field_type = column.field_type
     case field_type
     when :enum
       value.to_s.titleize
-    when :datetime, :date
-      value.respond_to?(:strftime) ? value.strftime('%Y-%m-%d %H:%M:%S') : value.to_s
+    when :date
+      value.respond_to?(:strftime) ? value.strftime(column&.format || '%Y-%m-%d') : value.to_s
+    when :datetime
+      return value.to_s unless value.respond_to?(:strftime)
+
+      format_export_datetime(value, column, record)
     when :rich_text
       rich_text_to_axlsx(value.to_s)
     else
       value.to_s
+    end
+  end
+
+  def format_export_datetime(value, column, record)
+    timezone = resolve_field_attribute(record, column, :timezone) if column&.timezone.present?
+    format = column&.format || '%b %-d, %Y, %-l:%M %p'
+
+    if timezone.present?
+      value.in_time_zone(timezone).strftime(format)
+    else
+      value.strftime(format)
     end
   end
 

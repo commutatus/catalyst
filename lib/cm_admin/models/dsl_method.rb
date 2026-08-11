@@ -285,7 +285,7 @@ module CmAdmin
       #  end
       def row(display_if: nil, html_attrs: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
       end
 
       # Create a new section on page or form.
@@ -300,7 +300,7 @@ module CmAdmin
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
                                                                                        col_size, partial, dynamic_fields, &)
       end
 
@@ -356,6 +356,7 @@ module CmAdmin
         add_to_filter = options[:add_to_filter].nil? || options[:add_to_filter]
         generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
 
+        options[:ar_model] = ar_model unless options.key?(:ar_model)
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
