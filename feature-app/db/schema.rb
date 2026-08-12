@@ -114,6 +114,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_06_175604) do
     t.string "cron_string", null: false
     t.datetime "last_run_at"
     t.string "name", null: false
+    t.datetime "next_run_at"
     t.text "notification_emails"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false

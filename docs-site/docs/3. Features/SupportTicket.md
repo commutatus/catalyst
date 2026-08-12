@@ -66,6 +66,6 @@ Note: This environment variable is shared between both applications for bridge i
 
 
 Note:
-While running sidekiq, Run sidekiq on one application only, not on both. If we run in parallel, Jobs can run on other application and cause confusion. We need to fix this.
+While running SolidQueue, run it on one application only, not on both. If we run in parallel, jobs can run on other application and cause confusion. We need to fix this.
 
 

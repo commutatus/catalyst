@@ -140,7 +140,7 @@ rails generate cm_admin:add_scheduler
 
 - Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`
 - Run `rails db:migrate`
-- Start Sidekiq for background job processing
+- Start SolidQueue with `bin/jobs` for background job processing
 
 **Why you need it:**
 Add **cron job management** to your admin panel. Schedule and monitor recurring background jobs directly from the admin interface.

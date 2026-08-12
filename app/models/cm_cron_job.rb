@@ -3,6 +3,7 @@
 class CmCronJob < ApplicationRecord
   has_paper_trail
   include CmAdmin::CmCronJob
+
   enum :status, %i[disabled active]
 
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
@@ -43,35 +44,34 @@ class CmCronJob < ApplicationRecord
   end
 
   def schedule_job
-    remove_job
-    create_job
-    disable_job if status == 'disabled'
+    update_next_run_at!
   end
 
   def disable_job
-    Sidekiq::Cron::Job.find(name)&.disable!
+    update!(status: :disabled, next_run_at: nil)
   end
 
   def execute_job
     return unless status == 'active'
 
-    Sidekiq::Cron::Job.find(name)&.enqueue!
-  end
-
-  def create_job
-    Sidekiq::Cron::Job.create(
-      name: name,
-      cron: formatted_cron_string,
-      class: 'CronJobWorker',
-      args: [id],
-      queue: 'cm_cron',
-      namespace: 'cm_cron'
-    )
+    CronJobExecutionJob.perform_later(id)
   end
 
   def remove_job
-    job = Sidekiq::Cron::Job.find(name)
-    job&.destroy
+    update_column(:next_run_at, nil) if persisted?
+  end
+
+  def update_next_run_at!
+    return unless status == 'active'
+
+    next_run = compute_next_run
+    return unless next_run
+
+    update_column(:next_run_at, next_run)
+  end
+
+  def compute_next_run(from_time = Time.current)
+    Fugit.parse(formatted_cron_string)&.next_time(from_time)
   end
 
   def last_run_status

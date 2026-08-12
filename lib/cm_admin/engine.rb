@@ -1,9 +1,10 @@
 require 'rails'
 require 'importmap-rails'
-require 'sidekiq'
-require 'sidekiq-cron'
+require 'solid_queue'
+require 'fugit'
 require 'lexxy'
 require 'rswag/ui'
+require 'flightdeck'
 require_relative 'cm_mcp'
 
 module Contracts
@@ -30,6 +31,7 @@ module CmAdmin
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
 
         mount Rswag::Ui::Engine => '/api-docs'
+        mount Flightdeck::Engine => '/jobs'
       end
     end
 
@@ -77,26 +79,16 @@ module CmAdmin
       CmAdmin::Engine.routes.find_script_name({})
     end
 
-    initializer 'cm_admin.sidekiq' do |_app|
-      Sidekiq.configure_server do |config|
-        config.capsule("cm_admin") do |cap|
-          cap.concurrency = 1
-          cap.queues = %w[cm_cron]
-        end
-
-        config.on(:startup) do
-          Rails.logger.info 'Loading Sidekiq schedules...'
-          ::CmCronJob.all.each(&:schedule_job)
-          Rails.logger.info 'Sidekiq schedules loaded successfully.'
-        end
-
-        config.on(:shutdown) do
-          Rails.logger.info 'Shutting down Sidekiq...'
-          Sidekiq::Cron::Job.destroy_all!
-          Rails.logger.info 'Sidekiq shut down successfully.'
-        end
+    initializer 'cm_admin.solid_queue' do |_app|
+      ActiveSupport.on_load(:active_job) do
+        Rails.logger.info 'Loading CmAdmin cron schedules...'
+        ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
+        Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
       end
-      Sidekiq::Cron.configure { |config| config.default_namespace = 'cm_cron' }
+
+      Flightdeck.configure do |config|
+        config.base_controller_class = 'CmAdmin::ApplicationController'
+      end
     end
 
     initializer 'cm_admin.importmap', before: 'importmap' do |app|
@@ -134,11 +126,9 @@ module CmAdmin
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
 
-      unless ActiveRecord::Base.db_task_running?
-        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-           defined?(::CmPlatformSetting)
-          ::CmPlatformSetting.sync_project_settings_to_config
-        end
+      if !ActiveRecord::Base.db_task_running? && ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+         defined?(::CmPlatformSetting)
+        ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
   end

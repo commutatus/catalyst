@@ -28,6 +28,7 @@ module CmAdmin
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Job Status'
           column :cron_string
           column :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Run Status'
+          column :next_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
         end
 
@@ -63,6 +64,7 @@ module CmAdmin
               field :command
               field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+              field :next_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
               }

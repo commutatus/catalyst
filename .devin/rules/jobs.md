@@ -16,7 +16,7 @@ SomeJob.perform_later(user)
 SomeJob.perform_later(user.id)
 ```
 
-2. Jobs are automatically retried 10 times by Sidekiq. Do not add a `retry_count`, custom retry logic, or error handling unless there is a specific business need.
+2. Jobs are automatically retried by SolidQueue. Do not add a `retry_count`, custom retry logic, or error handling unless there is a specific business need.
 
 3. Jobs should contain minimum code. They should ideally just call methods on the model, service, or concern and avoid containing a lot of logic.
 ```ruby

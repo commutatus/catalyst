@@ -54,7 +54,7 @@ Your application must include the following models:
 
 ---
 
-### 3. 🔗 Integrate Sidekiq
+### 3. 🔗 Integrate SolidQueue
 
 1. Run database migrations:
 
@@ -62,12 +62,17 @@ Your application must include the following models:
    rails db:migrate
    ```
 
-2. Start **Sidekiq** to enable background processing.
+2. Start **SolidQueue** to enable background processing:
+
+   ```bash
+   bin/jobs
+   ```
 
 > 💡 **Note**:
 >
-> * All `cm_cron` jobs are **removed from Sidekiq** when Sidekiq is shut down.
-> * When Sidekiq is started, all **enabled** cron jobs will be **automatically re-added** to the queue.
+> * The generator automatically adds `CronJobSchedulerJob` to `config/recurring.yml`.
+> * It runs every minute, checks for due cron jobs by `next_run_at`, and enqueues `CronJobExecutionJob` for each.
+> * On app boot, active cron jobs with no `next_run_at` are automatically scheduled.
 
 ---
 
@@ -137,4 +142,4 @@ Each job’s **Logs** tab includes:
 
 ## ✅ Conclusion
 
-The **CM Cron Job** feature in `cm-admin` empowers you to manage scheduled tasks with confidence. With detailed controls, logging, and Sidekiq support, you can automate background operations efficiently and reliably. 🚀
+The **CM Cron Job** feature in `cm-admin` empowers you to manage scheduled tasks with confidence. With detailed controls, logging, and SolidQueue support, you can automate background operations efficiently and reliably. 🚀

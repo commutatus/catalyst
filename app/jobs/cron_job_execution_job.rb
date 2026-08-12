@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
-class CronJobWorker
-  include Sidekiq::Worker
-  require 'open3'
+require 'open3'
 
-  sidekiq_options queue: :cm_cron, retry: false
+class CronJobExecutionJob < ActiveJob::Base
+  queue_as :cm_cron
 
   def perform(cron_job_id)
     cron_job = CmCronJob.find(cron_job_id)
@@ -31,8 +30,8 @@ class CronJobWorker
         completed_at: Time.current
       )
 
-      Sidekiq.logger.error "CronJobWorker failed: #{e.message}"
-      Sidekiq.logger.error stack_trace
+      Rails.logger.error "CronJobExecutionJob failed: #{e.message}"
+      Rails.logger.error stack_trace
       send_failure_notification(cron_job:, cron_job_log:, error: e)
     end
   end
@@ -49,7 +48,7 @@ class CronJobWorker
       log_url:
     )
   rescue StandardError => e
-    Sidekiq.logger.error "Failed to send cron job notification: #{e.message}"
+    Rails.logger.error "Failed to send cron job notification: #{e.message}"
   end
 
   def build_log_url(cron_job_log)
@@ -66,14 +65,14 @@ class CronJobWorker
       stdout.each_line do |line|
         timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] #{line.strip}"
         logs << timestamped_line
-        Sidekiq.logger.info timestamped_line
+        Rails.logger.info timestamped_line
         $stdout.puts timestamped_line
       end
 
       stderr.each_line do |line|
         timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] ERROR: #{line.strip}"
         logs << timestamped_line
-        Sidekiq.logger.error timestamped_line
+        Rails.logger.error timestamped_line
         $stdout.puts timestamped_line
       end
 

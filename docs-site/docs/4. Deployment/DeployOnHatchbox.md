@@ -121,7 +121,7 @@
    * Run migrations
 
 > **Note:** If errors occur, check **Process Logs** in Hatchbox.
-> Sidekiq and Rails server will be set up and started automatically.
+> SolidQueue and Rails server will be set up and started automatically.
 ---
 
 ## **1️⃣1️⃣ Domain & SSL**
