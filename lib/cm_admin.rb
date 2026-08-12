@@ -192,7 +192,7 @@ module CmAdmin
       Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
     end
 
-    def send_otp(user:, otp:)
+    def send_otp(user:, otp:, template:)
       channel = config.otp_delivery_channel || :email
 
       case channel
@@ -202,7 +202,7 @@ module CmAdmin
           Rails.logger.error('CmAdmin: otp_delivery_channel is :phone but no otp_delivery_provider configured.')
           return
         end
-        phone_provider.deliver(user:, otp:)
+        phone_provider.deliver(user:, otp:, template:)
       when :phone_and_email
         CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
         phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
@@ -210,7 +210,7 @@ module CmAdmin
           Rails.logger.error('CmAdmin: otp_delivery_channel is :phone_and_email but no otp_delivery_provider configured. Sent email only.')
           return
         end
-        phone_provider.deliver(user:, otp:)
+        phone_provider.deliver(user:, otp:, template:)
       else
         CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
       end

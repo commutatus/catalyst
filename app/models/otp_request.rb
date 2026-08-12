@@ -12,12 +12,13 @@ class OtpRequest < ApplicationRecord
 
   def deliver_otp
     if user.present?
-      CmAdmin.send_otp(user:, otp:)
+      CmAdmin.send_otp(user:, otp:, template: :otp)
     elsif email.present?
       CmAdmin.send_otp_email(email:, otp:)
     end
   rescue StandardError => e
     Rails.logger.error("CmAdmin: OTP delivery failed: #{e.message}")
+    Airbrake.notify(e) if defined?(Airbrake)
     update_column(:status, :cancelled)
   end
 
