@@ -287,7 +287,7 @@ module CmAdmin
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
-        query_params[:cm_bc] = params[:cm_bc].to_unsafe_h if params[:cm_bc].present?
+        query_params[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?
       end
