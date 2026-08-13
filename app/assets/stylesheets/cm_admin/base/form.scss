@@ -74,6 +74,9 @@
     border-top: 1px solid $gray-300;
     z-index: 5;
     transition: left 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     @media screen and (max-width: 991px) {
       left: 0;
     }
@@ -81,6 +84,110 @@
       @media screen and (min-width: 992px) {
         left: 60px;
       }
+    }
+  }
+}
+
+// Progressive form (multi-step) stepper
+.cm-form-stepper-wrapper {
+  margin-bottom: 32px;
+}
+
+.cm-form-stepper__progress-bar {
+  height: 4px;
+  background-color: var(--bs-primary);
+  border-radius: 2px;
+  margin-bottom: 16px;
+  transition: width 0.3s ease;
+}
+
+.cm-form-stepper {
+  @extend .p-0, .m-0;
+  display: flex;
+  align-items: flex-start;
+  list-style: none;
+  overflow-x: auto;
+  gap: 0;
+  padding: 5px 15px !important;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+
+    &:not(:last-child)::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 2px;
+      background-color: $gray-300;
+      margin: 0 12px;
+      align-self: center;
+    }
+
+    &.completed:not(:last-child)::after {
+      background-color: var(--bs-primary);
+    }
+  }
+
+  &__indicator {
+    @extend .d-flex, .align-items-center, .justify-content-center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: $t4-text;
+    font-weight: 600;
+    background-color: $gray-200;
+    color: $gray-600;
+    border: 2px solid $gray-300;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  &__label {
+    margin-left: 10px;
+    font-size: $t4-text;
+    font-weight: 500;
+    color: $gray-600;
+    white-space: nowrap;
+    @media screen and (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  &__item.active {
+    .cm-form-stepper__indicator {
+      background-color: var(--bs-primary);
+      border-color: var(--bs-primary);
+      color: $white;
+    }
+    .cm-form-stepper__label {
+      color: $primary-text-clr;
+      font-weight: 600;
+    }
+  }
+
+  &__item.completed {
+    .cm-form-stepper__indicator {
+      background-color: var(--bs-primary);
+      border-color: var(--bs-primary);
+      color: $white;
+    }
+    .cm-form-stepper__label {
+      color: $primary-text-clr;
+    }
+  }
+
+  &__item.error {
+    .cm-form-stepper__indicator {
+      background-color: var(--bs-danger);
+      border-color: var(--bs-danger);
+      color: $white;
+    }
+    .cm-form-stepper__label {
+      color: var(--bs-danger);
+      font-weight: 600;
     }
   }
 }

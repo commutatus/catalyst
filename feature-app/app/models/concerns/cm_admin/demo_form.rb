@@ -59,71 +59,81 @@ module CmAdmin
             end
           end
 
-          tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? } do
-          end
+          tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? }
         end
 
         cm_new page_title: 'Add Demo Form', page_description: 'Enter all details to add Demo Form' do
-          cm_section 'Details' do
-            form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
-            form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
-            form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
-            form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
-            form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
-            form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
-            form_field :is_active, input_type: :switch, default_value: true
-            form_field :is_featured, input_type: :check_box
-            form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
-            form_field :image, input_type: :single_file_upload, image_preview: true
-            form_field :documents, input_type: :multi_file_upload
-            form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
-            form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
-            form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
-            form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
-            form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
+          step 'Details' do
+            cm_section 'Details' do
+              form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
+              form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
+              form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
+              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+              form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
+              form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
+            end
+          end
+
+          step 'Additional Details' do
+            cm_section 'Additional Details' do
+              form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
+              form_field :is_active, input_type: :switch, default_value: true
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
+              form_field :image, input_type: :single_file_upload, image_preview: true
+              form_field :documents, input_type: :multi_file_upload
+              form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
+              form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
+              form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
+              form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
+            end
           end
         end
 
         cm_edit page_title: 'Edit Demo Form', page_description: 'Enter all details to edit Demo Form' do
-          cm_section 'Details' do
-            form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
-            form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
-            form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
-            form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
-            form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
-            form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
-            form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
-            form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
-            form_field :is_active, input_type: :switch
-            form_field :is_featured, input_type: :check_box
-            form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-            form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
-            form_field :image, input_type: :single_file_upload, image_preview: true
-            form_field :documents, input_type: :multi_file_upload
-            form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
-            form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
-            form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
-            form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
-            form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-            form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
-            form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+          step 'Details' do
+            cm_section 'Details' do
+              form_field :name, input_type: :string, placeholder: 'Enter form name', helper_text: 'The name should be unique', is_required: true
+              form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
+              form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
+              form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+              form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
+              form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+              form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
+              form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
+              form_field :is_active, input_type: :switch
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
+              form_field :image, input_type: :single_file_upload, image_preview: true
+              form_field :documents, input_type: :multi_file_upload
+              form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
+              form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
+              form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
+              form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+            end
           end
 
-          cm_section 'Field Parameter Examples' do
-            form_field :status, input_type: :single_select,
-                                collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
-                                label: 'Status (via collection)'
-            form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
-                              html_attrs: { 'data-custom-attr' => 'test-value' }, col_size: 6,
-                              label: 'Name (disabled when featured)'
-            form_field :preference, input_type: :radio_button_group,
-                                    collection: [['Option A', 'option_a'], ['Option B', 'option_b']],
-                                    header_html_attrs: { class: 'btn btn-outline-primary btn-sm' }
+          step 'Field Parameter Examples' do
+            cm_section 'Field Parameter Examples' do
+              form_field :status, input_type: :single_select,
+                                  collection: [%w[Draft draft], %w[Published published], %w[Rejected rejected], %w[Archived archived]],
+                                  label: 'Status (via collection)'
+              form_field :name, input_type: :string, disabled: lambda(&:is_featured?),
+                                html_attrs: { 'data-custom-attr' => 'test-value' }, col_size: 6,
+                                label: 'Name (disabled when featured)'
+              form_field :preference, input_type: :radio_button_group,
+                                      collection: [['Option A', 'option_a'], ['Option B', 'option_b']],
+                                      header_html_attrs: { class: 'btn btn-outline-primary btn-sm' }
+            end
           end
         end
 

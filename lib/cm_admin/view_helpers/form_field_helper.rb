@@ -226,7 +226,7 @@ module CmAdmin
         form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
-      def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+      def cm_single_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         data_attrs = {
           'field-type': "single_file_upload",
           controller: "single-file-upload",
@@ -244,7 +244,7 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
                                  data_attributes: { 'single-file-upload-target': 'preview' })
           is_attached = form_obj.object.send(cm_field.field_name)&.attached?
           is_disabled = cm_field.disabled.call(form_obj.object)
@@ -266,7 +266,7 @@ module CmAdmin
         end
       end
 
-      def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+      def cm_multi_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         data_attrs = {
           'field-type': "multi_file_upload",
           controller: "multi-file-upload",
@@ -284,7 +284,7 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
                                  data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
             label_tag(

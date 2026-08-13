@@ -32,6 +32,14 @@ module CmAdmin
         end
         @is_drawer_form = is_drawer_form
         @submit_button_text = submit_button_text
+        @progressive_form = cm_model.current_action.steps.present?
+        if @progressive_form
+          @current_step_index = progressive_step_index(cm_model.current_action)
+          @current_step = cm_model.current_action.steps[@current_step_index]
+          @is_last_progressive_step = (@current_step_index + 1) >= cm_model.current_action.steps.size
+          return form_with_mentioned_fields(resource, @current_step.entities, method, cm_model.current_action, progressive: true)
+        end
+
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
         form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
@@ -42,10 +50,53 @@ module CmAdmin
         table_name = resource.model_name.collection
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
-        set_form_for_fields(resource, columns, url, method)
+        section = CmAdmin::Models::Section.new(nil, @model&.current_action, @model, nil, nil, nil)
+        columns.each do |column|
+          form_field_obj = CmAdmin::Models::FormField.new(column.name.to_sym, nil, ar_model: resource.class)
+          section.section_fields << { type: :field, object: form_field_obj }
+        end
+        set_form_with_sections(resource, [section], url, method)
       end
 
-      def form_with_mentioned_fields(resource, entities, method, action = nil)
+      def progressive_step_index(action)
+        requested_step = params[:step].to_i
+        return 0 if requested_step.negative? || requested_step >= action.steps.length
+
+        requested_step
+      end
+
+      def progressive_stepper(action)
+        has_errors = @ar_object&.errors&.any?
+        content_tag(:div, class: 'cm-form-stepper-wrapper') do
+          if @progressive_form_progress
+            concat content_tag(:div, nil, class: 'cm-form-stepper__progress-bar',
+                                         style: "width: #{@progressive_form_progress}%",
+                                         data: { progress: @progressive_form_progress })
+          end
+          concat(content_tag(:ol, class: "cm-form-stepper #{has_errors ? 'has-errors' : ''}") do
+            action.steps.each_with_index do |step, index|
+              status = if index == @current_step_index
+                         has_errors ? 'active error' : 'active'
+                       else
+                         (index < @current_step_index ? 'completed' : 'upcoming')
+                       end
+              concat(content_tag(:li, class: "cm-form-stepper__item #{status}") do
+                indicator_content = if status == 'completed'
+                                      content_tag(:i, '', class: 'fa fa-check')
+                                    elsif status.include?('error')
+                                      content_tag(:i, '', class: 'fa fa-exclamation')
+                                    else
+                                      (index + 1).to_s
+                                    end
+                concat content_tag(:span, indicator_content, class: 'cm-form-stepper__indicator')
+                concat content_tag(:span, step.name, class: 'cm-form-stepper__label')
+              end)
+            end
+          end)
+        end
+      end
+
+      def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
         table_name = resource.model_name.collection
         if @model.current_action.name == 'import'
           model_table_name = @model.name.underscore.pluralize
@@ -60,7 +111,7 @@ module CmAdmin
         else
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
         end
-        set_form_with_sections(resource, entities, url, method)
+        set_form_with_sections(resource, entities, url, method, progressive: progressive, action: action)
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
@@ -247,7 +298,7 @@ module CmAdmin
         end
       end
 
-      def set_form_with_sections(resource, entities, url, method)
+      def set_form_with_sections(resource, entities, url, method, progressive: false, action: nil)
         url_with_query_params = extract_query_params(url)
 
         controller_name = 'fields'
@@ -267,36 +318,44 @@ module CmAdmin
             concat form_obj.text_field field_name, class: 'normal-input', hidden: true, value: params[:associated_id]
           end
 
+          concat progressive_stepper(action) if progressive
           concat split_form_into_section(resource, form_obj, entities)
           concat(content_tag(:div, class: 'form-submit-button-container') do
             # Hidden field to store the commit action
             concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
             show_dropdown = @model&.current_action&.name != 'import'
 
-            concat(content_tag(:div, class: 'btn-group dropup') do
-              concat form_obj.submit @submit_button_text, class: 'btn-cta',
-                                                          data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
-              if show_dropdown
-                concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                            data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
-                  content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
-                end)
-                concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
-                  if form_obj.object.persisted?
-                    concat(content_tag(:li) do
-                      concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
-                                                                    data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
-                    end)
-                  end
-                  if form_obj.object.new_record?
-                    concat(content_tag(:li) do
-                      concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
-                                                                       data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
-                    end)
-                  end
-                end)
-              end
-            end)
+            if progressive
+              concat form_obj.hidden_field :step, value: @current_step_index, name: 'step'
+              concat form_obj.submit 'Back', name: 'wizard_action_back', class: 'btn-secondary' if @current_step_index.positive?
+              button_label = @is_last_progressive_step ? @submit_button_text : 'Next'
+              concat form_obj.submit button_label, name: 'wizard_action_next', class: 'btn-cta'
+            else
+              concat(content_tag(:div, class: 'btn-group dropup') do
+                concat form_obj.submit @submit_button_text, class: 'btn-cta',
+                                                            data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
+                if show_dropdown
+                  concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
+                                              data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
+                    content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
+                  end)
+                  concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
+                    if form_obj.object.persisted?
+                      concat(content_tag(:li) do
+                        concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
+                                                                      data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
+                      end)
+                    end
+                    if form_obj.object.new_record?
+                      concat(content_tag(:li) do
+                        concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
+                                                                         data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
+                      end)
+                    end
+                  end)
+                end
+              end)
+            end
             concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form

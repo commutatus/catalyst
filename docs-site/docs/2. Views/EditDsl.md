@@ -17,12 +17,21 @@ Create a form for the edit action.
 
 ```ruby
 cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
-  cm_section 'Details' do
-    form_field :title, input_type: :string
-    form_field :body, input_type: :rich_text
+  step 'Basic details' do
+    cm_section 'Details' do
+      form_field :title, input_type: :string
+    end
+  end
+
+  step 'Content' do
+    cm_section 'Content' do
+      form_field :body, input_type: :rich_text
+    end
   end
 end
 ```
+
+When `step` blocks are present, they are displayed in declaration order. The form shows only the active step, validates that step, and provides Back/Next navigation. An existing record is updated after the final step; earlier changes are held until final Save.
 
 ### Method Signature
 
