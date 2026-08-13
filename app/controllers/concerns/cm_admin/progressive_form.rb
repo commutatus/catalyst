@@ -44,12 +44,17 @@ module CmAdmin
       clear_progressive_form_state if @ar_object.persisted?
     end
 
-    def clear_progressive_form_state
-      session.delete(progressive_form_key)
+    def save_progressive_step_index(step_index)
+      session[progressive_step_key] = step_index
     end
 
-    def clear_all_progressive_form_states
-      session.keys.select { |key| key.to_s.start_with?(progressive_form_session_prefix) }.each { |key| session.delete(key) }
+    def saved_progressive_step_index
+      session[progressive_step_key]&.to_i
+    end
+
+    def clear_progressive_form_state
+      session.delete(progressive_form_key)
+      session.delete(progressive_step_key)
     end
 
     private
@@ -59,6 +64,7 @@ module CmAdmin
     end
 
     def advance_to_next_step(step_index)
+      save_progressive_step_index(step_index + 1)
       redirect_to progressive_form_url(step_index + 1)
     end
 
@@ -96,6 +102,10 @@ module CmAdmin
 
     def progressive_form_key
       :"#{progressive_form_session_prefix}#{@current_action.name}_#{params[:id] || 'new'}"
+    end
+
+    def progressive_step_key
+      :"#{progressive_form_session_prefix}step_#{@current_action.name}_#{params[:id] || 'new'}"
     end
   end
 end

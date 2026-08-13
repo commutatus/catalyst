@@ -14,7 +14,6 @@ module CmAdmin
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
-      clear_all_progressive_form_states
       @alerts = @current_action.alerts
       @filters = @current_action.filters
       # Based on the params the filter and pagination object to be set
@@ -87,7 +86,6 @@ module CmAdmin
 
     def cm_show(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
-      clear_all_progressive_form_states
       scoped_model = "CmAdmin::#{@model.name}PolicyShowScope".constantize.new(Current.user, @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @alerts = @current_action.alerts
@@ -104,7 +102,15 @@ module CmAdmin
 
     def cm_new(_params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
-      clear_progressive_form_state if progressive_form? && params[:step].blank?
+      if progressive_form?
+        if params[:step].present?
+          save_progressive_step_index(params[:step].to_i)
+        elsif saved_progressive_step_index.present?
+          return redirect_to progressive_form_url(saved_progressive_step_index)
+        else
+          clear_progressive_form_state
+        end
+      end
       @ar_object = @model.ar_model.new(progressive_form_state)
       @alerts = @current_action.alerts
       resource_identifier
@@ -115,7 +121,15 @@ module CmAdmin
 
     def cm_edit(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
-      clear_progressive_form_state if progressive_form? && params[:step].blank?
+      if progressive_form?
+        if params[:step].present?
+          save_progressive_step_index(params[:step].to_i)
+        elsif saved_progressive_step_index.present?
+          return redirect_to progressive_form_url(saved_progressive_step_index)
+        else
+          clear_progressive_form_state
+        end
+      end
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
       @ar_object.assign_attributes(progressive_form_state) if progressive_form?
       @alerts = @current_action.alerts

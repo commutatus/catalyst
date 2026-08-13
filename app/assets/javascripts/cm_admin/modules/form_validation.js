@@ -42,7 +42,7 @@ export function validateForm(form) {
         if (window.intlTelInputUtils) {
           // E.164 format: +[country code][number] with no spaces or formatting
           unformattedNumber = iti.getNumber(
-            window.intlTelInputUtils.numberFormat.E164
+            window.intlTelInputUtils.numberFormat.E164,
           );
         } else {
           // Manual fallback: get country data and build E.164 format
@@ -62,7 +62,7 @@ export function validateForm(form) {
 
     // Find or create hidden input to store the unformatted phone number
     let hiddenInput = phoneInput.parentElement.querySelector(
-      `input[name="${inputName}"][type="hidden"]`
+      `input[name="${inputName}"][type="hidden"]`,
     );
 
     if (!hiddenInput) {
@@ -111,7 +111,7 @@ export function validateForm(form) {
       if (isValueNull && isFileInput) {
         isValueNull =
           $(`[data-attachment-name="${$(this).attr("id")}_attachments"]`).not(
-            ".hidden"
+            ".hidden",
           ).length === 0;
       }
       if (isValueNull) {
@@ -123,7 +123,7 @@ export function validateForm(form) {
           fileUploadLabel.addClass("is-invalid");
           fileUploadLabel[0].scrollIntoView({
             behavior: "smooth",
-            block: "center"
+            block: "center",
           });
         } else {
           $(this)[0].scrollIntoView(true);
@@ -191,7 +191,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     } else {
       // If hidden field doesn't exist, create it
       form.append(
-        `<input type="hidden" name="commit_action" value="${commitAction}" />`
+        `<input type="hidden" name="commit_action" value="${commitAction}" />`,
       );
     }
   }
@@ -209,7 +209,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     if (commitAction === "save_and_continue") {
       e.preventDefault();
       $('[data-behaviour="form_submit_spinner"]').removeClass(
-        "visually-hidden"
+        "visually-hidden",
       );
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
       $(".dropdown-toggle-split").addClass("visually-hidden");
@@ -259,13 +259,13 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                     if (attachmentName && attachmentValue) {
                       lexxyEditorData.push({
                         name: attachmentName,
-                        value: attachmentValue
+                        value: attachmentValue,
                       });
                     }
                   } catch (attachmentError) {
                     console.error(
                       "Error processing lexxy attachment:",
-                      attachmentError
+                      attachmentError,
                     );
                   }
                 });
@@ -273,7 +273,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
             } catch (error) {
               console.error(
                 "Error processing lexxy attachments for editor:",
-                error
+                error,
               );
             }
           });
@@ -287,7 +287,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         method: form.attr("method"),
         success: function (response) {
           $('[data-behaviour="form_submit_spinner"]').addClass(
-            "visually-hidden"
+            "visually-hidden",
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
           $(".dropdown-toggle-split").removeClass("visually-hidden");
@@ -312,7 +312,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                 $(".nested-field-wrapper").each(function () {
                   const tableName = $(this).data("table-name");
                   const $newWrapper = $newContent.find(
-                    `[data-table-name="${tableName}"]`
+                    `[data-table-name="${tableName}"]`,
                   );
                   if ($newWrapper.length) {
                     const scrollTop = $(window).scrollTop();
@@ -349,7 +349,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                     if (window.cmSelect) {
                       $newWrapper
                         .find(
-                          'select.tom-select, select[data-controller="select"]'
+                          'select.tom-select, select[data-controller="select"]',
                         )
                         .each(function () {
                           window.cmSelect(this);
@@ -362,9 +362,9 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
                 console.error("Error reloading form:", error);
                 toastMessage(
                   "Error reloading form content. Please refresh the page.",
-                  "error"
+                  "error",
                 );
-              }
+              },
             });
           }
 
@@ -372,7 +372,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         },
         error: function (error) {
           $('[data-behaviour="form_submit_spinner"]').addClass(
-            "visually-hidden"
+            "visually-hidden",
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
           $(".dropdown-toggle-split").removeClass("visually-hidden");
@@ -380,7 +380,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
             error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, "error");
           window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+        },
       };
 
       if (isMultipart) {
@@ -441,7 +441,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $("." + form_class).submit();
       hasUnsavedChanges = false;
       var dropdownElement = document.querySelector(
-        '[data-bs-toggle="dropdown"]'
+        '[data-bs-toggle="dropdown"]',
       );
       var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
       if (dropdown) {
@@ -449,7 +449,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       }
       if ($("." + form_class).attr("data-is-drawer-form") === "true") return;
       $('[data-behaviour="form_submit_spinner"]').removeClass(
-        "visually-hidden"
+        "visually-hidden",
       );
       return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
     }
@@ -461,18 +461,27 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
 
 $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   e.preventDefault();
-  const form = $(this).closest("form");
   if (hasUnsavedChanges) {
     let confirmLeave = confirm(
-      "You have unsaved changes. Are you sure you want to discard them?"
+      "You have unsaved changes. Are you sure you want to discard them?",
     );
     if (!confirmLeave) {
       return;
     }
   }
-  form[0].reset();
-  hasUnsavedChanges = false;
-  window.history.back();
+  const form = $(this).closest("form");
+  const referrerField = form.find('input[name="referrer"]');
+  const referrerUrl = referrerField.length ? referrerField.val() : null;
+  const defaultRedirect = window.cmAdminConfig?.defaultRedirectPath;
+  if (referrerUrl) {
+    Turbo.visit(referrerUrl);
+  } else if (defaultRedirect) {
+    Turbo.visit(defaultRedirect);
+  } else {
+    form[0].reset();
+    hasUnsavedChanges = false;
+    window.history.back();
+  }
 });
 
 $(document).on("turbo:submit-end", function (e) {
@@ -512,7 +521,7 @@ document.addEventListener("turbo:before-visit", function (event) {
     if (!hasUnsavedChanges) return;
 
     const confirmLeave = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?"
+      "You have unsaved changes. Are you sure you want to leave this page?",
     );
 
     if (!confirmLeave) {
