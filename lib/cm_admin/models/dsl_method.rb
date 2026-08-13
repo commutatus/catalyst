@@ -284,8 +284,13 @@ module CmAdmin
       #    end
       #  end
       def row(display_if: nil, html_attrs: nil, &)
-        @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        row = CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        if @current_step
+          @current_step.entities << row
+        else
+          @available_fields[@current_action.name.to_sym] ||= []
+          @available_fields[@current_action.name.to_sym] << row
+        end
       end
 
       # Create a new section on page or form.

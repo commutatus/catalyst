@@ -93,14 +93,6 @@
   margin-bottom: 32px;
 }
 
-.cm-form-stepper__progress-bar {
-  height: 4px;
-  background-color: var(--bs-primary);
-  border-radius: 2px;
-  margin-bottom: 16px;
-  transition: width 0.3s ease;
-}
-
 .cm-form-stepper {
   @extend .p-0, .m-0;
   display: flex;

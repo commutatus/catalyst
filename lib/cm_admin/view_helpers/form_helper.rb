@@ -32,9 +32,9 @@ module CmAdmin
         end
         @is_drawer_form = is_drawer_form
         @submit_button_text = submit_button_text
-        @progressive_form = cm_model.current_action.steps.present?
+        @progressive_form = cm_model.current_action.progressive?
         if @progressive_form
-          @current_step_index = progressive_step_index(cm_model.current_action)
+          @current_step_index = cm_model.current_action.clamp_step_index(params[:step])
           @current_step = cm_model.current_action.steps[@current_step_index]
           @is_last_progressive_step = (@current_step_index + 1) >= cm_model.current_action.steps.size
           return form_with_mentioned_fields(resource, @current_step.entities, method, cm_model.current_action, progressive: true)
@@ -58,21 +58,9 @@ module CmAdmin
         set_form_with_sections(resource, [section], url, method)
       end
 
-      def progressive_step_index(action)
-        requested_step = params[:step].to_i
-        return 0 if requested_step.negative? || requested_step >= action.steps.length
-
-        requested_step
-      end
-
       def progressive_stepper(action)
         has_errors = @ar_object&.errors&.any?
         content_tag(:div, class: 'cm-form-stepper-wrapper') do
-          if @progressive_form_progress
-            concat content_tag(:div, nil, class: 'cm-form-stepper__progress-bar',
-                                         style: "width: #{@progressive_form_progress}%",
-                                         data: { progress: @progressive_form_progress })
-          end
           concat(content_tag(:ol, class: "cm-form-stepper #{has_errors ? 'has-errors' : ''}") do
             action.steps.each_with_index do |step, index|
               status = if index == @current_step_index

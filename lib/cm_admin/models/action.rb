@@ -79,6 +79,17 @@ module CmAdmin
         name == 'export'
       end
 
+      def progressive?
+        steps.present?
+      end
+
+      def clamp_step_index(requested_index)
+        index = requested_index.to_i
+        return 0 if index.negative? || index >= steps.length
+
+        index
+      end
+
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,
                      display_if: nil)
         self.display_name = display_name

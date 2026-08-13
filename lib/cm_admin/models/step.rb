@@ -12,9 +12,21 @@ module CmAdmin
         @cm_model = cm_model
       end
 
-      def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
-        @entities << CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs,
-                                                  col_size, partial, dynamic_fields, &)
+      def field_names
+        @entities.flat_map { |entity| field_names_for(entity) }
+      end
+
+      private
+
+      def field_names_for(entity)
+        case entity
+        when CmAdmin::Models::Section
+          entity.section_fields.map { |field| field[:object].field_name.to_sym }
+        when CmAdmin::Models::Row
+          entity.sections.flat_map { |section| field_names_for(section) }
+        else
+          []
+        end
       end
     end
   end

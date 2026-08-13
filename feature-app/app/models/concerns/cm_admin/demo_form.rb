@@ -77,20 +77,28 @@ module CmAdmin
           end
 
           step 'Additional Details' do
-            cm_section 'Additional Details' do
-              form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
-              form_field :is_active, input_type: :switch, default_value: true
-              form_field :is_featured, input_type: :check_box
-              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-              form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
-              form_field :image, input_type: :single_file_upload, image_preview: true
-              form_field :documents, input_type: :multi_file_upload
+            row do
+              cm_section 'Content', col_size: 6 do
+                form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
+                form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
+                form_field :image, input_type: :single_file_upload, image_preview: true
+                form_field :documents, input_type: :multi_file_upload
+              end
+
+              cm_section 'Settings', col_size: 6 do
+                form_field :is_active, input_type: :switch, default_value: -> (record) { record.age < 18 }
+                form_field :is_featured, input_type: :check_box
+                form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+                form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+                form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
+              end
+            end
+
+            cm_section 'Contact' do
               form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
               form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
               form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
               form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
-              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
             end
           end
         end
