@@ -74,6 +74,50 @@ Your application must include the following models:
 > * It runs every minute, checks for due cron jobs by `next_run_at`, and enqueues `CronJobExecutionJob` for each.
 > * On app boot, active cron jobs with no `next_run_at` are automatically scheduled.
 
+> ⚠️ **Note**: `CronJobSchedulerJob` relies on SolidQueue's recurring tasks feature (`config/recurring.yml`) to run every minute. If using Sidekiq, you'll need an equivalent mechanism to enqueue the scheduler job on a fixed interval (e.g., `sidekiq-cron`).
+
+---
+
+### 3a. 🔗 Using Sidekiq as an Alternative Backend
+
+While SolidQueue is the default, `CronJobExecutionJob` and `CronJobSchedulerJob` are standard `ActiveJob::Base` subclasses and work with any ActiveJob adapter. To use Sidekiq instead:
+
+1. Add Sidekiq to your Gemfile and set it as the ActiveJob adapter:
+
+   ```ruby
+   # Gemfile
+   gem 'sidekiq'
+   gem 'sidekiq-cron'
+   ```
+
+   ```ruby
+   # config/environments/production.rb
+   config.active_job.queue_adapter = :sidekiq
+   ```
+
+2. Configure `sidekiq-cron` to run `CronJobSchedulerJob` every minute (replacing SolidQueue's `recurring.yml`):
+
+   ```ruby
+   # config/initializers/sidekiq_cron.rb
+   Sidekiq::Cron::Job.create(
+     name: 'cm_admin_cron_scheduler',
+     cron: '* * * * *',
+     class: 'CronJobSchedulerJob'
+   )
+   ```
+
+3. Ensure the `cm_cron` and `cm_cron_scheduler` queues are configured in your Sidekiq setup:
+
+   ```yaml
+   # config/sidekiq.yml
+   :queues:
+     - [cm_cron, 1]
+     - [cm_cron_scheduler, 1]
+     - default
+   ```
+
+> 💡 **Note**: When using Sidekiq, the Flightdeck UI (`/jobs`) won't be available. Use Sidekiq's built-in Web UI instead for monitoring.
+
 ---
 
 ### 4. 🧩 Use Custom Actions
