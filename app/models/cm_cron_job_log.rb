@@ -10,10 +10,6 @@ class CmCronJobLog < ApplicationRecord
 
   enum :status, %i[scheduled processing success failed]
 
-  def cron_job_link
-    "/cm_admin/cm_cron_job_logs/#{id}"
-  end
-
   def format_log_output
     return unless execution_log
 

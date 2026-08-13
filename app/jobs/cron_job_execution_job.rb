@@ -13,7 +13,7 @@ class CronJobExecutionJob < ActiveJob::Base
       started_at: Time.current
     )
 
-    begin
+    Rails.logger.tagged("CronJob:#{cron_job.name}", "Log##{cron_job_log.id}") do
       output = execute_command(cron_job.command)
 
       cron_job_log.update!(

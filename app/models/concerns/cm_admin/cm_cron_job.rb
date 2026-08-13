@@ -89,7 +89,6 @@ module CmAdmin
             column :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
-            column :cron_job_link, field_type: :link, header: 'Logs', link_text: 'View Logs'
           end
         end
 
