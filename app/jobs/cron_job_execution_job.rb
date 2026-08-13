@@ -21,6 +21,8 @@ class CronJobExecutionJob < ActiveJob::Base
         execution_log: output,
         completed_at: Time.current
       )
+
+      cron_job.update_next_run_at!
     rescue StandardError => e
       stack_trace = e.full_message(highlight: true, order: :top)
 

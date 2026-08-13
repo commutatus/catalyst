@@ -9,18 +9,11 @@ class CmCronJob < ApplicationRecord
   has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
   has_many :notifiables, as: :notifiable, dependent: :destroy, class_name: 'CmNotifiable'
 
-  PREDEFINED_CRON_STRING = {
-    '@hourly' => '0 * * * *',
-    '@daily' => '0 0 * * *',
-    '@weekly' => '0 0 * * 0',
-    '@monthly' => '0 0 1 * *',
-    '@yearly' => '0 0 1 1 *'
-  }.freeze
-
   has_one :last_run_log, -> { order(completed_at: :desc) }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
 
   validates :cron_string, :command, presence: true
   validates :name, presence: true, uniqueness: true
+  validate :cron_string_must_be_valid
 
   accepts_nested_attributes_for :cron_job_logs, allow_destroy: true
   accepts_nested_attributes_for :notifiables, allow_destroy: true
@@ -39,19 +32,15 @@ class CmCronJob < ApplicationRecord
     end
   }
 
-  def formatted_cron_string
-    PREDEFINED_CRON_STRING[cron_string].presence || cron_string
-  end
-
   def schedule_job
     update_next_run_at!
   end
 
-  def disable_job
+  def disable_job!
     update!(status: :disabled, next_run_at: nil)
   end
 
-  def execute_job
+  def execute_job!
     return unless status == 'active'
 
     CronJobExecutionJob.perform_later(id)
@@ -62,7 +51,7 @@ class CmCronJob < ApplicationRecord
   end
 
   def update_next_run_at!
-    return unless status == 'active'
+    return update_column(:next_run_at, nil) unless status == 'active'
 
     next_run = compute_next_run
     return unless next_run
@@ -71,7 +60,18 @@ class CmCronJob < ApplicationRecord
   end
 
   def compute_next_run(from_time = Time.current)
-    Fugit.parse(formatted_cron_string)&.next_time(from_time)
+    parsed = Fugit.parse(cron_string)&.next_time(from_time)
+    return unless parsed
+
+    Time.zone.at(parsed.seconds, parsed.usec)
+  end
+
+  def cron_string_must_be_valid
+    return if cron_string.blank?
+
+    unless Fugit.parse(cron_string)
+      errors.add(:cron_string, 'is not a valid cron expression (e.g. "0 * * * *" or "@daily")')
+    end
   end
 
   def last_run_status
