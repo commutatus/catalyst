@@ -20,8 +20,6 @@ class CmCronJob < ApplicationRecord
 
   after_save_commit :schedule_job
 
-  after_destroy :remove_job
-
   scope :active, -> { where(status: :active) }
 
   scope :filter_last_run_status, lambda { |status|
@@ -46,10 +44,6 @@ class CmCronJob < ApplicationRecord
     CronJobExecutionJob.perform_later(id)
   end
 
-  def remove_job
-    update_column(:next_run_at, nil) if persisted?
-  end
-
   def update_next_run_at!
     return update_column(:next_run_at, nil) unless status == 'active'
 
@@ -69,9 +63,9 @@ class CmCronJob < ApplicationRecord
   def cron_string_must_be_valid
     return if cron_string.blank?
 
-    unless Fugit.parse(cron_string)
-      errors.add(:cron_string, 'is not a valid cron expression (e.g. "0 * * * *" or "@daily")')
-    end
+    return if Fugit.parse(cron_string)
+
+    errors.add(:cron_string, 'is not a valid cron expression (e.g. "0 * * * *" or "@daily")')
   end
 
   def last_run_status

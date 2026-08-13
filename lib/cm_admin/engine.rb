@@ -81,9 +81,11 @@ module CmAdmin
 
     initializer 'cm_admin.solid_queue' do |_app|
       ActiveSupport.on_load(:active_job) do
-        Rails.logger.info 'Loading CmAdmin cron schedules...'
-        ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
-        Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
+        if ActiveRecord::Base.connection.data_sources.include?('cm_cron_jobs')
+          Rails.logger.info 'Loading CmAdmin cron schedules...'
+          ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
+          Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
+        end
       end
 
       Flightdeck.configure do |config|
