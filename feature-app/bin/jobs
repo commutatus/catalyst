@@ -1,7 +1,0 @@
-#!/usr/bin/env ruby
-
-require_relative "../config/environment"
-require "solid_queue/cli"
-
-ARGV.unshift("--mode", "async") if Rails.env.development? || Rails.env.test?
-SolidQueue::Cli.start(ARGV)
