@@ -414,6 +414,7 @@ DEPENDENCIES
   rubocop-performance
   rubocop-rails
   slim
+  solid_queue-flightdeck (>= 0.1.0)
 
 BUNDLED WITH
    2.5.9

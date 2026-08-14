@@ -10,6 +10,7 @@ group :development do
   gem 'rubocop', require: false
   gem 'rubocop-performance', require: false
   gem 'rubocop-rails', require: false
+  gem 'solid_queue-flightdeck', '>= 0.1.0'
 end
 # Specify your gem's dependencies in cm_admin.gemspec
 gemspec

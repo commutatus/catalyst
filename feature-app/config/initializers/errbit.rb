@@ -17,6 +17,14 @@ Airbrake.add_filter do |notice|
   notice.ignore! if notice.stash[:exception].is_a?(ActionController::RoutingError)
 end
 
-ActiveSupport::Notifications.subscribe('thread_error.solid_queue') do |_name, _started, _finished, _id, payload|
-  Airbrake.notify(payload[:error])
+if defined?(SolidQueue)
+  ActiveSupport::Notifications.subscribe('thread_error.solid_queue') do |_name, _started, _finished, _id, payload|
+    Airbrake.notify(payload[:error])
+  end
+end
+
+if defined?(Sidekiq)
+  Sidekiq.configure_server do |config|
+    config.error_handlers << proc { |ex, ctx_hash, _config| Airbrake.notify(ex, ctx_hash) }
+  end
 end

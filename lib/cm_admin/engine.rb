@@ -1,6 +1,5 @@
 require 'rails'
 require 'importmap-rails'
-require 'solid_queue'
 require 'fugit'
 require 'lexxy'
 require 'rswag/ui'
@@ -32,6 +31,12 @@ module CmAdmin
 
         mount Rswag::Ui::Engine => '/api-docs'
         mount Flightdeck::Engine => '/jobs'
+      end
+    end
+
+    initializer 'cm_admin.flightdeck' do
+      Flightdeck.configure do |config|
+        config.base_controller_class = 'CmAdmin::ApplicationController'
       end
     end
 
@@ -77,12 +82,6 @@ module CmAdmin
 
     def mount_path
       CmAdmin::Engine.routes.find_script_name({})
-    end
-
-    initializer 'cm_admin.solid_queue' do |_app|
-      Flightdeck.configure do |config|
-        config.base_controller_class = 'CmAdmin::ApplicationController'
-      end
     end
 
     initializer 'cm_admin.importmap', before: 'importmap' do |app|

@@ -40,7 +40,15 @@ You can **create**, **edit**, **enable**, **disable**, **execute**, and **view l
 Generate the necessary files:
 
 ```bash
-rails g cm_admin:add_scheduler
+# Creates migrations for cm_cron_jobs and cm_cron_job_logs tables
+rails g cm_admin:add_cm_cron
+
+# Creates adapter config file (adds cm_admin_cron_scheduler if not already present)
+# For SolidQueue (default) — adds to config/recurring.yml (auto-loaded by SolidQueue)
+rails g cm_admin:add_background_scheduler
+
+# For Sidekiq — adds to config/schedule.yml (auto-loaded by sidekiq-cron)
+rails g cm_admin:add_background_scheduler --adapter=sidekiq
 ```
 
 > ⚠️ **Existing apps**: If you already have cron jobs set up from a previous version (using Sidekiq), run the improvements generator to add the `next_run_at` column:
@@ -104,7 +112,7 @@ The cron job system uses `ActiveJob::Base` subclasses, so it works with any Acti
 
 > 💡 **Note**:
 >
-> * The `add_scheduler` generator automatically adds `CronJobSchedulerJob` to `config/recurring.yml` under the `default` key with queue `cm_jobs`.
+> * `rails g cm_admin:add_background_scheduler` adds `cm_admin_cron_scheduler` to `config/recurring.yml` (SolidQueue) or `config/schedule.yml` (Sidekiq) with `CronJobSchedulerJob` on queue `cm_jobs`, depending on the `--adapter` option. Both files are auto-loaded by their respective gems. Merges into existing files without overwriting other entries.
 > * It runs every minute, checks for due cron jobs by `next_run_at`, and enqueues `CronJobExecutionJob` for each.
 > * On app boot, active cron jobs with no `next_run_at` are automatically scheduled via `config.after_initialize`.
 > * The Flightdeck UI is mounted at `/jobs` for monitoring SolidQueue jobs.
@@ -128,16 +136,20 @@ The implementation is written in a universal way using `ActiveJob::Base`, so you
    config.active_job.queue_adapter = :sidekiq
    ```
 
-2. Configure `sidekiq-cron` to run `CronJobSchedulerJob` every minute (replacing SolidQueue's `recurring.yml`):
+2. Run the background scheduler generator with Sidekiq adapter:
 
-   ```ruby
-   # config/initializers/sidekiq_cron.rb
-   Sidekiq::Cron::Job.create(
-     name: 'cm_admin_cron_scheduler',
-     cron: '* * * * *',
-     class: 'CronJobSchedulerJob',
-     queue: 'cm_jobs'
-   )
+   ```bash
+   rails g cm_admin:add_background_scheduler --adapter=sidekiq
+   ```
+
+   This creates `config/schedule.yml` (auto-loaded by sidekiq-cron):
+
+   ```yaml
+   # config/schedule.yml
+   cm_admin_cron_scheduler:
+     cron: "* * * * *"
+     class: "CronJobSchedulerJob"
+     queue: cm_jobs
    ```
 
 3. Ensure the `cm_jobs` queue is configured in your Sidekiq setup:

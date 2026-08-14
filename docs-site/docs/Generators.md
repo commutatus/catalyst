@@ -123,12 +123,12 @@ Enable **GraphQL API** for your application. Useful when you need a flexible API
 
 ---
 
-### 5. Add Scheduler Generator
+### 5. Add CmCron Generator
 
 **Command:**
 
 ```bash
-rails generate cm_admin:add_scheduler
+rails generate cm_admin:add_cm_cron
 ```
 
 **What it does:**
@@ -140,6 +140,7 @@ rails generate cm_admin:add_scheduler
 
 - Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`
 - Run `rails db:migrate`
+- Run `rails g cm_admin:add_background_scheduler` to create adapter config files
 - Start SolidQueue with `bin/jobs` for background job processing
 
 **Why you need it:**
