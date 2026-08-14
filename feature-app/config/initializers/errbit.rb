@@ -16,3 +16,7 @@ end
 Airbrake.add_filter do |notice|
   notice.ignore! if notice.stash[:exception].is_a?(ActionController::RoutingError)
 end
+
+ActiveSupport::Notifications.subscribe('thread_error.solid_queue') do |_name, _started, _finished, _id, payload|
+  Airbrake.notify(payload[:error])
+end
