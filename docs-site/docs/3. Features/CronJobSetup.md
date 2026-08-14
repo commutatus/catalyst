@@ -43,6 +43,14 @@ Generate the necessary files:
 rails g cm_admin:add_scheduler
 ```
 
+> ⚠️ **Existing apps**: If you already have cron jobs set up from a previous version (using Sidekiq), run the improvements generator to add the `next_run_at` column:
+>
+> ```bash
+> rails g cm_admin:cm_cron_improvements
+> ```
+>
+> This generates and runs a migration to add `next_run_at` to the `cm_cron_jobs` table.
+
 ---
 
 ### 2. 🧱 Ensure Required Models Exist
@@ -56,13 +64,39 @@ Your application must include the following models:
 
 ### 3. 🔗 Integrate SolidQueue
 
-1. Run database migrations:
+The cron job system uses `ActiveJob::Base` subclasses, so it works with any ActiveJob adapter. SolidQueue is the recommended backend.
 
-   ```bash
-   rails db:migrate
+1. Add the `solid_queue` gem to your Gemfile:
+
+   ```ruby
+   # Gemfile
+   gem 'solid_queue'
    ```
 
-2. Start **SolidQueue** to enable background processing:
+2. Run the SolidQueue install generator:
+
+   ```bash
+   bin/rails generate solid_queue:install
+   ```
+
+   This creates `config/queue.yml`, `config/recurring.yml`, and `db/queue_schema.rb`.
+
+3. Create and run the required SolidQueue database migrations:
+
+   ```bash
+   rails db:prepare
+   ```
+
+4. Configure the Active Job adapter to use SolidQueue:
+
+   ```ruby
+   # config/environments/production.rb
+   config.active_job.queue_adapter = :solid_queue
+   ```
+
+   Repeat for other environments as needed (e.g., `staging.rb`, `development.rb`).
+
+5. Set up the SolidQueue worker process alongside the application:
 
    ```bash
    bin/jobs
@@ -70,17 +104,16 @@ Your application must include the following models:
 
 > 💡 **Note**:
 >
-> * The generator automatically adds `CronJobSchedulerJob` to `config/recurring.yml`.
+> * The `add_scheduler` generator automatically adds `CronJobSchedulerJob` to `config/recurring.yml` under the `default` key with queue `cm_jobs`.
 > * It runs every minute, checks for due cron jobs by `next_run_at`, and enqueues `CronJobExecutionJob` for each.
-> * On app boot, active cron jobs with no `next_run_at` are automatically scheduled.
-
-> ⚠️ **Note**: `CronJobSchedulerJob` relies on SolidQueue's recurring tasks feature (`config/recurring.yml`) to run every minute. If using Sidekiq, you'll need an equivalent mechanism to enqueue the scheduler job on a fixed interval (e.g., `sidekiq-cron`).
+> * On app boot, active cron jobs with no `next_run_at` are automatically scheduled via `config.after_initialize`.
+> * The Flightdeck UI is mounted at `/jobs` for monitoring SolidQueue jobs.
 
 ---
 
 ### 3a. 🔗 Using Sidekiq as an Alternative Backend
 
-While SolidQueue is the default, `CronJobExecutionJob` and `CronJobSchedulerJob` are standard `ActiveJob::Base` subclasses and work with any ActiveJob adapter. To use Sidekiq instead:
+The implementation is written in a universal way using `ActiveJob::Base`, so you can switch to Sidekiq if needed:
 
 1. Add Sidekiq to your Gemfile and set it as the ActiveJob adapter:
 
@@ -102,17 +135,17 @@ While SolidQueue is the default, `CronJobExecutionJob` and `CronJobSchedulerJob`
    Sidekiq::Cron::Job.create(
      name: 'cm_admin_cron_scheduler',
      cron: '* * * * *',
-     class: 'CronJobSchedulerJob'
+     class: 'CronJobSchedulerJob',
+     queue: 'cm_jobs'
    )
    ```
 
-3. Ensure the `cm_cron` and `cm_cron_scheduler` queues are configured in your Sidekiq setup:
+3. Ensure the `cm_jobs` queue is configured in your Sidekiq setup:
 
    ```yaml
    # config/sidekiq.yml
    :queues:
-     - [cm_cron, 1]
-     - [cm_cron_scheduler, 1]
+     - [cm_jobs, 1]
      - default
    ```
 
