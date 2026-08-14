@@ -142,7 +142,7 @@ The implementation is written in a universal way using `ActiveJob::Base`, so you
    rails g cm_admin:add_background_scheduler --adapter=sidekiq
    ```
 
-   This creates `config/schedule.yml` (auto-loaded by sidekiq-cron):
+   This adds `cm_admin_cron_scheduler` to `config/schedule.yml` (auto-loaded by sidekiq-cron):
 
    ```yaml
    # config/schedule.yml

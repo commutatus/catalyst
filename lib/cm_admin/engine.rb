@@ -30,11 +30,13 @@ module CmAdmin
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
 
         mount Rswag::Ui::Engine => '/api-docs'
-        mount Flightdeck::Engine => '/jobs'
+        mount Flightdeck::Engine => '/jobs' if defined?(SolidQueue)
       end
     end
 
     initializer 'cm_admin.flightdeck' do
+      next unless defined?(SolidQueue)
+
       Flightdeck.configure do |config|
         config.base_controller_class = 'CmAdmin::ApplicationController'
       end
@@ -126,9 +128,13 @@ module CmAdmin
 
       if !ActiveRecord::Base.db_task_running? && ActiveRecord::Base.connection.data_sources.include?('cm_cron_jobs') &&
          defined?(::CmCronJob)
-        Rails.logger.info 'Loading CmAdmin cron schedules...'
-        ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
-        Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
+        if ActiveRecord::Base.connection.column_exists?(:cm_cron_jobs, :next_run_at)
+          Rails.logger.info 'Loading CmAdmin cron schedules...'
+          ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
+          Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
+        else
+          Rails.logger.warn 'CmAdmin: `next_run_at` column missing on cm_cron_jobs. Run `rails g cm_admin:cm_cron_improvements`.'
+        end
       end
     end
   end

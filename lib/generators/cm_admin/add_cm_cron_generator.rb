@@ -14,7 +14,7 @@ module CmAdmin
         say "\n✅ CmCron setup complete!"
         say "👉 Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`"
         say "⚙️  Then run `rails db:migrate`"
-        say " Then run `rails g cm_admin:add_background_scheduler` to generate adapter config files\n"
+        say "🔄 Then run `rails g cm_admin:add_background_scheduler` to generate adapter config files\n"
       end
     end
   end
