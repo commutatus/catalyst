@@ -23,7 +23,7 @@ module CmAdmin
       def add_recurring_task
         recurring_path = Rails.root.join('config/recurring.yml')
         task_key = 'cm_admin_cron_scheduler'
-        task_config = { 'class' => 'CronJobSchedulerJob', 'schedule' => 'every minute' }
+        task_config = { 'class' => 'CronJobSchedulerJob', 'schedule' => 'every minute', 'queue_name' => 'cm_jobs' }
 
         config = if File.exist?(recurring_path)
                    YAML.load_file(recurring_path) || {}
@@ -31,10 +31,8 @@ module CmAdmin
                    {}
                  end
 
-        %w[development test staging production].each do |env|
-          config[env] ||= {}
-          config[env][task_key] = task_config
-        end
+        config['default'] ||= {}
+        config['default'][task_key] = task_config
 
         File.write(recurring_path, config.to_yaml)
         say "📝 Added `cm_admin_cron_scheduler` to config/recurring.yml"

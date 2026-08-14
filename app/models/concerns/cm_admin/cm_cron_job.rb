@@ -97,8 +97,6 @@ module CmAdmin
             form_field :name, input_type: :string
             form_field :cron_string, input_type: :string
             form_field :command, input_type: :string
-            form_field :notification_emails, input_type: :text, label: 'Notification Emails',
-                                             helper_text: 'Comma-separated email addresses for notifications (e.g., admin@example.com, user@example.com)'
           end
           cm_section 'Notifications' do
             nested_form_field :notifiables do

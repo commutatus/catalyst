@@ -80,14 +80,6 @@ module CmAdmin
     end
 
     initializer 'cm_admin.solid_queue' do |_app|
-      ActiveSupport.on_load(:active_job) do
-        if ActiveRecord::Base.connection.data_sources.include?('cm_cron_jobs')
-          Rails.logger.info 'Loading CmAdmin cron schedules...'
-          ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
-          Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
-        end
-      end
-
       Flightdeck.configure do |config|
         config.base_controller_class = 'CmAdmin::ApplicationController'
       end
@@ -131,6 +123,13 @@ module CmAdmin
       if !ActiveRecord::Base.db_task_running? && ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
          defined?(::CmPlatformSetting)
         ::CmPlatformSetting.sync_project_settings_to_config
+      end
+
+      if !ActiveRecord::Base.db_task_running? && ActiveRecord::Base.connection.data_sources.include?('cm_cron_jobs') &&
+         defined?(::CmCronJob)
+        Rails.logger.info 'Loading CmAdmin cron schedules...'
+        ::CmCronJob.active.where(next_run_at: nil).find_each(&:schedule_job)
+        Rails.logger.info 'CmAdmin cron schedules loaded successfully.'
       end
     end
   end

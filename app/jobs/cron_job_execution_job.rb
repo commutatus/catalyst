@@ -3,7 +3,7 @@
 require 'open3'
 
 class CronJobExecutionJob < ActiveJob::Base
-  queue_as :cm_cron
+  queue_as :cm_jobs
 
   def perform(cron_job_id)
     cron_job = CmCronJob.find(cron_job_id)

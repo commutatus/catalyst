@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class CronJobSchedulerJob < ActiveJob::Base
-  queue_as :cm_cron_scheduler
+  queue_as :cm_jobs
 
   def perform
     due_jobs = CmCronJob.active.where('next_run_at <= ?', Time.current)

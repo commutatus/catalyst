@@ -4,6 +4,7 @@ default: &default
     schedule: every hour at minute 12
   cm_admin_cron_scheduler:
     class: CronJobSchedulerJob
+    queue_name: cm_jobs
     schedule: every minute
 
 development:
