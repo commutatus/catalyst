@@ -29,7 +29,6 @@ module CmAdmin
 
     def progressive_form_responder(params)
       step_index = params[:step].to_i
-      @model.current_action = @current_action
       return redirect_to progressive_form_url(step_index - 1) if params[:wizard_action_back].present?
 
       unless progressive_step_valid?(step_index)

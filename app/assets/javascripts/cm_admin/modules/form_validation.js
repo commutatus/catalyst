@@ -473,14 +473,49 @@ $(document).on("click", '[data-behaviour="discard_form"]', function (e) {
   const referrerField = form.find('input[name="referrer"]');
   const referrerUrl = referrerField.length ? referrerField.val() : null;
   const defaultRedirect = window.cmAdminConfig?.defaultRedirectPath;
-  if (referrerUrl) {
-    Turbo.visit(referrerUrl);
-  } else if (defaultRedirect) {
-    Turbo.visit(defaultRedirect);
+  const modelName = $(this).data("model-name");
+  const actionName = $(this).data("action-name");
+  const recordId = $(this).data("record-id");
+  form[0].reset();
+  hasUnsavedChanges = false;
+
+  function navigateAfterDiscard() {
+    if (referrerUrl) {
+      Turbo.visit(referrerUrl);
+    } else {
+      if (defaultRedirect) {
+        const onFetchResponse = (event) => {
+          if (event.detail.fetchResponse.statusCode >= 500) {
+            event.preventDefault();
+            Turbo.visit(defaultRedirect);
+          }
+        };
+        document.addEventListener(
+          "turbo:before-fetch-response",
+          onFetchResponse,
+          { once: true },
+        );
+      }
+      window.history.back();
+    }
+  }
+
+  if (modelName && actionName) {
+    const csrfToken = document.querySelector(
+      'meta[name="csrf-token"]',
+    )?.content;
+    $.ajax({
+      url: "/cm_admin/cm_api/clear_progressive_form",
+      method: "DELETE",
+      headers: { "X-CSRF-Token": csrfToken },
+      data: {
+        model_name: modelName,
+        action_name: actionName,
+        record_id: recordId,
+      },
+    }).always(navigateAfterDiscard);
   } else {
-    form[0].reset();
-    hasUnsavedChanges = false;
-    window.history.back();
+    navigateAfterDiscard();
   }
 });
 

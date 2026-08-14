@@ -194,6 +194,21 @@ module CmAdmin
       end
     end
 
+    def clear_progressive_form
+      model_name = params[:model_name]
+      action_name = params[:action_name]
+      record_id = params[:record_id] || 'new'
+
+      if model_name && action_name
+        session_key = :"#{CmAdmin::ProgressiveForm::SESSION_KEY_PREFIX}_#{model_name}_#{action_name}_#{record_id}"
+        step_key = :"#{CmAdmin::ProgressiveForm::SESSION_KEY_PREFIX}_#{model_name}_step_#{action_name}_#{record_id}"
+        session.delete(session_key)
+        session.delete(step_key)
+      end
+
+      head :ok
+    end
+
     def cm_import(params)
       @model = Model.find_by({ name: controller_name.classify })
       params[:file_import][:associated_model_name] ||= @model.name
