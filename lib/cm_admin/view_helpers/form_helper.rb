@@ -348,7 +348,13 @@ module CmAdmin
               concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form
             end)
-            concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form
+            discard_data = { behaviour: 'discard_form' }
+            if @model&.name && @current_action&.name
+              discard_data[:model_name] = @model.name.underscore
+              discard_data[:action_name] = @current_action.name
+              discard_data[:record_id] = form_obj.object.persisted? ? form_obj.object.id : nil
+            end
+            concat button_tag 'Discard', class: 'btn-secondary discard-form', data: discard_data unless @is_drawer_form
           end)
         end
       end
