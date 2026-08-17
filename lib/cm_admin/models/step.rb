@@ -3,7 +3,7 @@ module CmAdmin
     class Step
       attr_reader :name, :entities
 
-      def initialize(name, current_action, cm_model)
+      def initialize(name, current_action:, cm_model:)
         raise ArgumentError, 'Step name cannot be blank' if name.blank?
 
         @name = name

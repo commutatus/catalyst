@@ -1,4 +1,4 @@
-let hasUnsavedChanges = false;
+window.hasUnsavedChanges = false;
 
 // Helper function to filter active lexxy editors (not destroyed or hidden)
 function filterActiveLexxyEditors($editor) {
@@ -368,7 +368,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
             });
           }
 
-          hasUnsavedChanges = false;
+          window.hasUnsavedChanges = false;
         },
         error: function (error) {
           $('[data-behaviour="form_submit_spinner"]').addClass(
@@ -439,7 +439,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       $(".dropdown-menu.table-action-dropdown.show").removeClass("show");
     } else {
       $("." + form_class).submit();
-      hasUnsavedChanges = false;
+      window.hasUnsavedChanges = false;
       var dropdownElement = document.querySelector(
         '[data-bs-toggle="dropdown"]',
       );
@@ -459,64 +459,8 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   }
 });
 
-$(document).on("click", '[data-behaviour="discard_form"]', function (e) {
-  e.preventDefault();
-  if (hasUnsavedChanges) {
-    let confirmLeave = confirm(
-      "You have unsaved changes. Are you sure you want to discard them?",
-    );
-    if (!confirmLeave) {
-      return;
-    }
-  }
-  const form = $(this).closest("form");
-  const referrerField = form.find('input[name="referrer"]');
-  const referrerUrl = referrerField.length ? referrerField.val() : null;
-  const defaultRedirect = window.cmAdminConfig?.defaultRedirectPath;
-  const modelName = $(this).data("model-name");
-  const actionName = $(this).data("action-name");
-  const recordId = $(this).data("record-id");
-  form[0].reset();
-  hasUnsavedChanges = false;
-
-  function navigateAfterDiscard() {
-    if (referrerUrl) {
-      Turbo.visit(referrerUrl);
-    } else {
-      if (defaultRedirect) {
-        const onFetchResponse = (event) => {
-          if (event.detail.fetchResponse.statusCode >= 500) {
-            event.preventDefault();
-            Turbo.visit(defaultRedirect);
-          }
-        };
-        document.addEventListener(
-          "turbo:before-fetch-response",
-          onFetchResponse,
-          { once: true },
-        );
-      }
-      window.history.back();
-    }
-  }
-
-  if (modelName && actionName) {
-    const csrfToken = document.querySelector(
-      'meta[name="csrf-token"]',
-    )?.content;
-    $.ajax({
-      url: "/cm_admin/cm_api/clear_progressive_form",
-      method: "DELETE",
-      headers: { "X-CSRF-Token": csrfToken },
-      data: {
-        model_name: modelName,
-        action_name: actionName,
-        record_id: recordId,
-      },
-    }).always(navigateAfterDiscard);
-  } else {
-    navigateAfterDiscard();
-  }
+$(document).on("turbo:submit-start", function () {
+  window.hasUnsavedChanges = false;
 });
 
 $(document).on("turbo:submit-end", function (e) {
@@ -534,14 +478,14 @@ window.addEventListener("pageshow", function (event) {
 });
 
 $(document).on("input", "input, textarea, select", function () {
-  hasUnsavedChanges = true;
+  window.hasUnsavedChanges = true;
 });
 
 $(document).on("turbo:load", function () {
   window.onbeforeunload = null;
   if ($(document).find(".form-page").length > 0) {
     window.onbeforeunload = function (e) {
-      if (hasUnsavedChanges) {
+      if (window.hasUnsavedChanges) {
         const confirmationMessage =
           "You have unsaved changes. Are you sure you want to leave this page?";
         (e || window.event).returnValue = confirmationMessage; // Gecko + IE
@@ -553,7 +497,7 @@ $(document).on("turbo:load", function () {
 
 document.addEventListener("turbo:before-visit", function (event) {
   if ($(document).find(".form-page").length > 0) {
-    if (!hasUnsavedChanges) return;
+    if (!window.hasUnsavedChanges) return;
 
     const confirmLeave = confirm(
       "You have unsaved changes. Are you sure you want to leave this page?",
@@ -563,6 +507,6 @@ document.addEventListener("turbo:before-visit", function (event) {
       event.preventDefault();
     }
 
-    hasUnsavedChanges = false;
+    window.hasUnsavedChanges = false;
   }
 });

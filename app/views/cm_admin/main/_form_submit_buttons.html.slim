@@ -1,0 +1,34 @@
+.form-submit-button-container
+  = form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+
+  - if progressive
+    = form_obj.hidden_field :step, value: current_step_index, name: 'step'
+    - if current_step_index.positive?
+      = form_obj.submit 'Back', name: 'wizard_action_back', class: 'btn-secondary'
+    = form_obj.submit button_label, name: 'wizard_action_next', class: 'btn-cta'
+  - else
+    .btn-group.dropup
+      = form_obj.submit submit_button_text, class: 'btn-cta', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit' }
+      - if show_dropdown
+        button.btn.btn-cta.dropdown-toggle.dropdown-toggle-split type='button' data-bs-toggle='dropdown' aria-expanded='false'
+          span.visually-hidden Toggle Dropdown
+        ul.dropdown-menu.table-action-dropdown
+          - if form_obj.object.persisted?
+            li
+              = form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'save_and_continue' }
+          - if form_obj.object.new_record?
+            li
+              = form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit_and_add_another' }
+
+  button.btn-loading.visually-hidden type='button' data-behaviour='form_submit_spinner' disabled='disabled'
+    span.spinner-border.spinner-border-sm role='status'
+    - unless is_drawer_form
+      |  Submitting...
+
+  - unless is_drawer_form
+    - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
+    - if model_name && action_name
+      - discard_data[:model_name] = model_name
+      - discard_data[:action_name] = action_name
+      - discard_data[:record_id] = form_obj.object.persisted? ? form_obj.object.id : nil
+    = button_tag 'Discard', class: 'btn-secondary discard-form', data: discard_data

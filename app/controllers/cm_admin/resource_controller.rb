@@ -4,13 +4,15 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
-    include CmAdmin::ProgressiveForm
-    helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
+
+    def form_service
+      @form_service ||= CmAdmin::FormService.new(self)
+    end
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -102,16 +104,17 @@ module CmAdmin
 
     def cm_new(_params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
-      if progressive_form?
+      if form_service.progressive_form?
         if params[:step].present?
-          save_progressive_step_index(params[:step].to_i)
-        elsif saved_progressive_step_index.present?
-          return redirect_to progressive_form_url(saved_progressive_step_index)
+          form_service.save_progressive_step_index(params[:step].to_i)
+          form_service.clear_state if params[:step].to_i.zero?
+        elsif form_service.saved_progressive_step_index.present?
+          return redirect_to form_service.form_url(form_service.saved_progressive_step_index)
         else
-          clear_progressive_form_state
+          form_service.clear_state
         end
       end
-      @ar_object = @model.ar_model.new(progressive_form_state)
+      @ar_object = @model.ar_model.new(form_service.progressive_form_state)
       @alerts = @current_action.alerts
       resource_identifier
       respond_to do |format|
@@ -121,17 +124,18 @@ module CmAdmin
 
     def cm_edit(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
-      if progressive_form?
+      if form_service.progressive_form?
         if params[:step].present?
-          save_progressive_step_index(params[:step].to_i)
-        elsif saved_progressive_step_index.present?
-          return redirect_to progressive_form_url(saved_progressive_step_index)
+          form_service.save_progressive_step_index(params[:step].to_i)
+          form_service.clear_state if params[:step].to_i.zero?
+        elsif form_service.saved_progressive_step_index.present?
+          return redirect_to form_service.form_url(form_service.saved_progressive_step_index)
         else
-          clear_progressive_form_state
+          form_service.clear_state
         end
       end
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      @ar_object.assign_attributes(progressive_form_state) if progressive_form?
+      @ar_object.assign_attributes(form_service.progressive_form_state) if form_service.progressive_form?
       @alerts = @current_action.alerts
       resource_identifier
       respond_to do |format|
@@ -142,8 +146,8 @@ module CmAdmin
     def cm_update(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
-      @ar_object.assign_attributes(progressive_form? ? progressive_form_attributes(params) : resource_params(params))
-      return progressive_form_responder(params) if progressive_form?
+      @ar_object.assign_attributes(form_service.progressive_form? ? form_service.progressive_form_attributes(params) : resource_params(params))
+      return form_service.progressive_form_responder(params) if form_service.progressive_form?
 
       resource_identifier
       resource_responder
@@ -151,9 +155,9 @@ module CmAdmin
 
     def cm_create(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
-      if progressive_form?
-        progressive_form_params(params)
-        return progressive_form_responder(params)
+      if form_service.progressive_form?
+        form_service.progressive_form_params(params)
+        return form_service.progressive_form_responder(params)
       end
 
       @ar_object = @model.ar_model.name.classify.constantize.new(resource_params(params))
@@ -197,14 +201,9 @@ module CmAdmin
     def clear_progressive_form
       model_name = params[:model_name]
       action_name = params[:action_name]
-      record_id = params[:record_id] || 'new'
+      record_id = params[:record_id]
 
-      if model_name && action_name
-        session_key = :"#{CmAdmin::ProgressiveForm::SESSION_KEY_PREFIX}_#{model_name}_#{action_name}_#{record_id}"
-        step_key = :"#{CmAdmin::ProgressiveForm::SESSION_KEY_PREFIX}_#{model_name}_step_#{action_name}_#{record_id}"
-        session.delete(session_key)
-        session.delete(step_key)
-      end
+      CmAdmin::FormService.clear_session(session, model_name, action_name, record_id) if model_name && action_name
 
       head :ok
     end
@@ -567,8 +566,9 @@ module CmAdmin
           format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html do
-            if progressive_form?
-              render progressive_form_view, alert: 'Please correct the errors before continuing', status: :unprocessable_entity
+            if form_service.progressive_form?
+              flash.now[:alert] = 'Please correct the errors before continuing'
+              render form_service.form_view, status: :unprocessable_entity
             else
               render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful"
             end

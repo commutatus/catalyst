@@ -10,39 +10,39 @@ module CmAdmin
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: 'Submit')
-        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
+        @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{@current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
-                                                                         name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
+                                                                         name: @current_action.parent.to_s)&.verb&.to_sym == :get
         end
-        if cm_model.current_action.name == 'import'
+        if @current_action.name == 'import'
           action = :import
           method = :post
         elsif resource.new_record?
           action = :new
           method = :post
         elsif @has_get_custom_action || @has_post_custom_action
-          action = @has_post_custom_action ? cm_model.current_action.name.to_sym : cm_model.current_action.parent.to_sym
-          cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
+          action = @has_post_custom_action ? @current_action.name.to_sym : @current_action.parent.to_sym
+          @current_action = cm_model.current_action = CmAdmin::Models::CustomAction.find_by(@model, name: action.to_s)
           method = :post
-          resource = cm_model.ar_model.new if cm_model.current_action.route_type == "collection"
+          resource = cm_model.ar_model.new if @current_action.route_type == "collection"
         else
           action = :edit
           method = :patch
         end
         @is_drawer_form = is_drawer_form
         @submit_button_text = submit_button_text
-        @progressive_form = cm_model.current_action.progressive?
+        @progressive_form = @current_action.progressive?
         if @progressive_form
-          @current_step_index = cm_model.current_action.clamp_step_index(params[:step])
-          @current_step = cm_model.current_action.steps[@current_step_index]
-          @is_last_progressive_step = (@current_step_index + 1) >= cm_model.current_action.steps.size
-          return form_with_mentioned_fields(resource, @current_step.entities, method, cm_model.current_action, progressive: true)
+          @current_step_index = @current_action.clamp_step_index(params[:step])
+          @current_step = @current_action.steps[@current_step_index]
+          @is_last_progressive_step = (@current_step_index + 1) >= @current_action.steps.size
+          return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
         end
 
         return form_with_all_fields(resource, method) if cm_model.available_fields[action].empty?
 
-        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, cm_model.current_action)
+        form_with_mentioned_fields(resource, cm_model.available_fields[action], method, @current_action)
       end
 
       def form_with_all_fields(resource, method)
@@ -50,7 +50,7 @@ module CmAdmin
         table_name = resource.model_name.collection
         columns.reject! { |i| REJECTABLE.include?(i.name) }
         url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
-        section = CmAdmin::Models::Section.new(nil, @model&.current_action, @model, nil, nil, nil)
+        section = CmAdmin::Models::Section.new(nil, @current_action, @model, nil, nil, nil)
         columns.each do |column|
           form_field_obj = CmAdmin::Models::FormField.new(column.name.to_sym, nil, ar_model: resource.class)
           section.section_fields << { type: :field, object: form_field_obj }
@@ -86,7 +86,7 @@ module CmAdmin
 
       def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
         table_name = resource.model_name.collection
-        if @model.current_action.name == 'import'
+        if @current_action.name == 'import'
           model_table_name = @model.name.underscore.pluralize
           url = if action.route_type == :member && resource.associated_model_id.present?
                   CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
@@ -308,54 +308,21 @@ module CmAdmin
 
           concat progressive_stepper(action) if progressive
           concat split_form_into_section(resource, form_obj, entities)
-          concat(content_tag(:div, class: 'form-submit-button-container') do
-            # Hidden field to store the commit action
-            concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
-            show_dropdown = @model&.current_action&.name != 'import'
-
-            if progressive
-              concat form_obj.hidden_field :step, value: @current_step_index, name: 'step'
-              concat form_obj.submit 'Back', name: 'wizard_action_back', class: 'btn-secondary' if @current_step_index.positive?
-              button_label = @is_last_progressive_step ? @submit_button_text : 'Next'
-              concat form_obj.submit button_label, name: 'wizard_action_next', class: 'btn-cta'
-            else
-              concat(content_tag(:div, class: 'btn-group dropup') do
-                concat form_obj.submit @submit_button_text, class: 'btn-cta',
-                                                            data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
-                if show_dropdown
-                  concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                              data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
-                    content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
-                  end)
-                  concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
-                    if form_obj.object.persisted?
-                      concat(content_tag(:li) do
-                        concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
-                                                                      data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
-                      end)
-                    end
-                    if form_obj.object.new_record?
-                      concat(content_tag(:li) do
-                        concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
-                                                                         data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
-                      end)
-                    end
-                  end)
-                end
-              end)
-            end
-            concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
-              concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
-              concat ' Submitting...' unless @is_drawer_form
-            end)
-            discard_data = { behaviour: 'discard_form' }
-            if @model&.name && @current_action&.name
-              discard_data[:model_name] = @model.name.underscore
-              discard_data[:action_name] = @current_action.name
-              discard_data[:record_id] = form_obj.object.persisted? ? form_obj.object.id : nil
-            end
-            concat button_tag 'Discard', class: 'btn-secondary discard-form', data: discard_data unless @is_drawer_form
-          end)
+          button_label = nil
+          if progressive
+            button_label = @is_last_progressive_step ? @submit_button_text : 'Next'
+          end
+          concat render('/cm_admin/main/form_submit_buttons',
+                        form_obj: form_obj,
+                        progressive: progressive,
+                        current_step_index: @current_step_index,
+                        button_label: button_label,
+                        submit_button_text: @submit_button_text,
+                        show_dropdown: @current_action&.name != 'import',
+                        form_class: "cm_#{form_obj.object.class.name.downcase}_form",
+                        is_drawer_form: @is_drawer_form,
+                        model_name: @model&.name&.underscore,
+                        action_name: @current_action&.name)
         end
       end
 

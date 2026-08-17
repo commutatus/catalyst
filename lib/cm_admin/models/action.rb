@@ -84,6 +84,8 @@ module CmAdmin
       end
 
       def clamp_step_index(requested_index)
+        return 0 if steps.empty?
+
         index = requested_index.to_i
         return 0 if index.negative? || index >= steps.length
 
