@@ -5,7 +5,7 @@ module CmAdmin
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :project_name, :sidebar,
                   :email_template_settings, :display_date_format, :display_datetime_format,
-                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :layout_css_files,
+                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
                   :use_catalyst_otp, :user_lookup
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
 
@@ -27,6 +27,7 @@ module CmAdmin
       @display_datetime_format = 'M d, Y, H:i K'
       @global_search_models = []
       @mcp_enabled = false
+      @mcp_system_prompt = nil
       @layout_css_files = []
       @use_catalyst_otp = false
       @user_lookup = lambda { |identifier|

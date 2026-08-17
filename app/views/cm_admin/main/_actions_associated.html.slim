@@ -30,4 +30,4 @@
       span
         i.fa-solid.fa-sliders-simple
     - if @associated_model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @associated_model, ar_object: @associated_ar_object
+      = render 'cm_admin/main/sort', sort_entity: @associated_model, ar_object: @associated_ar_object
