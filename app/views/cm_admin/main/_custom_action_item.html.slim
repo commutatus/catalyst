@@ -1,5 +1,5 @@
 - variant ||= :dropdown_item
-- if custom_action.redirect_to.present?
+- if custom_action.display_type == :link && custom_action.redirect_to.present?
   - base_path = custom_action.redirect_to.call(ar_object)
 - else
   - base_path = cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
