@@ -24,6 +24,7 @@
               - if is_password_based
                 - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
                 = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
-            = f.text_field :identifier, required: true, autofocus: true, placeholder: 'Enter your email or phone', autocomplete: 'username', class: 'field-control'
+            = f.text_field :identifier, required: true, autofocus: true, placeholder: 'Enter your email or phone', autocomplete: 'username', class: 'field-control', oninput: "document.getElementById('legacy-user-email-field').value = this.value"
+            = hidden_field_tag 'user[email]', nil, id: 'legacy-user-email-field'
           .form-actions
             = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'

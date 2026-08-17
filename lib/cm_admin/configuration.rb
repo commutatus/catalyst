@@ -31,14 +31,14 @@ module CmAdmin
       @layout_css_files = []
       @use_catalyst_otp = false
       @user_lookup = lambda { |identifier|
-        user = User.find_by(email: identifier)
+        user = ::User.find_by(email: identifier)
         next user if user
 
         digits = identifier.gsub(/\D/, '')
         next if digits.blank?
 
         sanitized_digits = digits.gsub(/[\\%_]/) { |c| "\\#{c}" }
-        User.where('phone_number LIKE ?', "%#{sanitized_digits}").first
+        ::User.where('phone_number LIKE ?', "%#{sanitized_digits}").first
       }
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email

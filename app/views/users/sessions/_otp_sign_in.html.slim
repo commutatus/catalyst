@@ -3,12 +3,13 @@
 = form_tag(path, data: { turbo: false }) do
   .field
     = hidden_field_tag :identifier, hidden_identifier
+    = hidden_field_tag :email, hidden_identifier
   .form-field-wrapper
     .resend-cta-container
       label
         |  OTP 
       - if used_for == 'sign_in'
-        = link_to "Resend OTP", resend_otp_path(identifier: hidden_identifier), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
+        = link_to "Resend OTP", resend_otp_path(identifier: hidden_identifier, email: hidden_identifier), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
       - else
         = link_to "Resend OTP", send_reset_password_otp_path(email: hidden_identifier), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
       - if flash['success'].present?

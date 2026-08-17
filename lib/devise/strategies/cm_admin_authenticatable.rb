@@ -3,7 +3,7 @@ module Devise
   module Strategies
     class CmAdminAuthenticatable < Authenticatable
       def valid?
-        identifier_value.present?
+        request.post? && identifier_value.present?
       end
 
       def authenticate!
