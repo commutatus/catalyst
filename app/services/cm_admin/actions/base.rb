@@ -14,10 +14,6 @@ module CmAdmin
 
       attr_reader :action, :ar_model, :params, :controller
 
-      def form_service
-        controller.form_service
-      end
-
       def fetch_ar_object(id)
         controller.send(:fetch_ar_object, ar_model, id)
       end
@@ -43,18 +39,11 @@ module CmAdmin
       end
 
       def prepare_progressive_form
-        return unless form_service.progressive_form?
-
-        if params[:step].present?
-          form_service.save_progressive_step_index(params[:step].to_i)
-          form_service.clear_state if params[:step].to_i.zero?
-        elsif form_service.saved_progressive_step_index.blank?
-          form_service.clear_state
-        end
+        controller.prepare_progressive_form
       end
 
       def redirect_to_saved_step?
-        form_service.progressive_form? && params[:step].blank? && form_service.saved_progressive_step_index.present?
+        controller.redirect_to_saved_step?
       end
     end
   end

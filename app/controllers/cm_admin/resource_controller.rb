@@ -4,15 +4,12 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+    include CmAdmin::ProgressiveForm
     helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
-
-    def form_service
-      @form_service ||= CmAdmin::FormService.new(self)
-    end
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -103,7 +100,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
       result = CmAdmin::Actions::Update.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
-      return form_service.progressive_form_responder(params) if result.progressive
+      return progressive_form_responder(params) if result.progressive
 
       resource_responder
     end
@@ -112,7 +109,7 @@ module CmAdmin
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
       result = CmAdmin::Actions::Create.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
-      return form_service.progressive_form_responder(params) if result.progressive
+      return progressive_form_responder(params) if result.progressive
 
       resource_responder
     end
@@ -138,16 +135,6 @@ module CmAdmin
           format.html { redirect_to result.redirect_url, alert: result.error_message }
         end
       end
-    end
-
-    def clear_progressive_form
-      model_name = params[:model_name]
-      action_name = params[:action_name]
-      record_id = params[:record_id]
-
-      CmAdmin::FormService.clear_session(session, model_name, action_name, record_id) if model_name && action_name
-
-      head :ok
     end
 
     def cm_import(params)
@@ -434,9 +421,9 @@ module CmAdmin
           format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html do
-            if form_service.progressive_form?
+            if progressive_form?
               flash.now[:alert] = 'Please correct the errors before continuing'
-              render form_service.form_view, status: :unprocessable_entity
+              render progressive_form_view, status: :unprocessable_entity
             else
               render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful"
             end

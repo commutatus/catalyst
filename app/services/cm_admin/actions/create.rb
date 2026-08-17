@@ -2,8 +2,8 @@ module CmAdmin
   module Actions
     class Create < Base
       def call
-        if form_service.progressive_form?
-          form_service.progressive_form_params(params)
+        if controller.progressive_form?
+          controller.progressive_form_params(params)
           return Result.new(ar_object: controller.instance_variable_get(:@ar_object), progressive: true)
         end
 
