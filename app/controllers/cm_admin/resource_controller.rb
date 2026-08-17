@@ -1081,7 +1081,7 @@ module CmAdmin
         icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
       )
       row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
-      format.html { redirect_to "#{redirect_url}#{row_anchor}" }
+      format.html { redirect_to "#{redirect_url}#{row_anchor}", allow_other_host: true }
       format.json { render json: { status: 'success', redirect_url: "#{redirect_url}#{row_anchor}" } }
     end
 
