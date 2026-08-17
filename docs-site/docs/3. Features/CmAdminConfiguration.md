@@ -23,7 +23,11 @@ end
 | `cm_admin_models` | `Array<CmAdmin::Model>` | `[]` | Resolved `CmAdmin::Model` wrappers. Populated automatically — do not set manually. |
 | `project_name` | `String` | `''` | Display name shown in the browser title and header. |
 | `sidebar` | `Array` | `[]` | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`. |
-| `auth_method` | `Symbol` | `:otp` | Authentication strategy. Valid values: `:otp`, `:password`. |
+| `auth_method` | `Symbol` | `:otp` | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`. |
+| `use_catalyst_otp` | `Boolean` | `false` | Opt-in flag to register the gem's Devise strategy and model for OTP auth. |
+| `user_lookup` | `Proc` | email/phone lookup | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic. |
+| `otp_delivery_channel` | `Symbol` | `:email` | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_and_email`. |
+| `otp_delivery_provider` | `Symbol\|Object` | `nil` | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_and_email`. |
 | `display_role_on_sidebar` | `Boolean` | `true` | Whether to show the current user's role on the sidebar. |
 | `display_date_format` | `String` | `'M d, Y'` | Flatpickr/JS date format used when rendering date fields. |
 | `display_datetime_format` | `String` | `'M d, Y, H:i K'` | Flatpickr/JS datetime format used when rendering datetime fields. |
@@ -106,16 +110,74 @@ config.global_search_models = [User, Post]
 
 ### `auth_method`
 
-Controls which login flow cm-admin renders. Valid values are `:otp` (default) and `:password`. Setting an invalid value raises `ArgumentError`.
+Controls which login flow cm-admin renders. Valid values are `:otp` (default), `:password`, and `:custom`. Setting an invalid value raises `ArgumentError`.
 
 ```ruby
 config.auth_method = :password
 ```
 
-- `:otp` — email-based OTP login. The user enters their email and receives a one-time code.
-- `:password` — email + password login.
+- `:otp` — identifier-based OTP login. The user enters their email or phone and receives a one-time code.
+- `:password` — identifier + password login.
+- `:custom` — host app provides its own authentication flow. The Devise strategy signs the user in directly via `super(user)`.
 
 The chosen method also toggles password-related UI (e.g. "forgot password" links are only shown for `:password`).
+
+See [OtpAndAuth](./OtpAndAuth) for the full setup guide including migration from host-app controllers to the gem.
+
+### `use_catalyst_otp`
+
+Opt-in flag that registers the gem's Devise strategy (`CmAdminAuthenticatable`) and model module. When `false` (default), the gem does not interfere with the host app's Devise setup. When `true`, the gem registers a Warden strategy and Devise module via `ActiveSupport::Reloader.to_prepare` so it runs after app initializers but before eager load.
+
+```ruby
+config.use_catalyst_otp = true
+```
+
+### `user_lookup`
+
+A lambda that resolves a user from an identifier string (email or phone). The default lookup tries `User.find_by(email:)` first, then falls back to a `LIKE` match on `phone_number` using the trailing digits.
+
+```ruby
+config.user_lookup = lambda { |identifier|
+  User.find_by(email: identifier) || User.find_by(phone_number: identifier)
+}
+```
+
+The lambda is called by the Devise strategy and the `OtpSessions` concern. Override it to customize lookup logic (e.g. multiple User models, normalized phone formats).
+
+### `otp_delivery_channel`
+
+Controls how OTP codes are delivered. Valid values: `:email` (default), `:phone`, `:phone_and_email`. Setting an invalid value raises `ArgumentError`.
+
+```ruby
+config.otp_delivery_channel = :phone_and_email
+```
+
+- `:email` — sends OTP via email only (using `CmAdmin::DeliveryProviders::Email`).
+- `:phone` — sends OTP via the configured `otp_delivery_provider` only.
+- `:phone_and_email` — sends OTP via both email and the phone provider.
+
+### `otp_delivery_provider`
+
+The provider used for phone-based OTP delivery. Accepts a Symbol (resolved to a class under `CmAdmin::DeliveryProviders`) or any object responding to `#deliver(user:, otp:, template:)`.
+
+```ruby
+# Using the built-in Gupshup provider
+config.otp_delivery_provider = :gupshup
+```
+
+The gem ships with `CmAdmin::DeliveryProviders::Gupshup` for WhatsApp OTP delivery. Gupshup credentials are read from `Rails.application.credentials[:gupshup]` and should include `:api_key`, `:source_number`, and `:templates` (a hash mapping template names to Gupshup template IDs).
+
+To use a custom provider, pass any object that responds to `#deliver`:
+
+```ruby
+class MySmsProvider
+  def deliver(user:, otp:, template:)
+    # send SMS via your provider
+  end
+end
+
+config.otp_delivery_provider = MySmsProvider.new
+```
 
 ---
 
