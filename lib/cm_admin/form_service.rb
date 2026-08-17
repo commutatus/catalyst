@@ -34,7 +34,7 @@ module CmAdmin
 
     def progressive_form_responder(params)
       step_index = params[:step].to_i
-      return @controller.redirect_to(form_url(step_index - 1)) if params[:wizard_action_back].present?
+      return @controller.redirect_to(form_url([step_index - 1, 0].max)) if params[:wizard_action_back].present?
 
       unless step_valid?(step_index)
         @controller.flash.now[:alert] = 'Please correct the errors before continuing'
@@ -105,7 +105,8 @@ module CmAdmin
       ar_object = @controller.instance_variable_get(:@ar_object)
       ar_object.valid?
       step_fields = current_action.steps[step_index].field_names
-      ar_object.errors.each { |e| ar_object.errors.delete(e.attribute) unless step_fields.include?(e.attribute.to_sym) }
+      attributes_to_delete = ar_object.errors.map(&:attribute).reject { |attr| step_fields.include?(attr.to_sym) }
+      attributes_to_delete.each { |attr| ar_object.errors.delete(attr) }
       ar_object.errors.empty?
     end
 

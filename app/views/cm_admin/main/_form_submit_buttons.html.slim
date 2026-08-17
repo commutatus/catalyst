@@ -28,7 +28,7 @@
   - unless is_drawer_form
     - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
     - if model_name && action_name
-      - discard_data[:model_name] = model_name
-      - discard_data[:action_name] = action_name
-      - discard_data[:record_id] = form_obj.object.persisted? ? form_obj.object.id : nil
+      - discard_data[:model_name_value] = model_name
+      - discard_data[:action_name_value] = action_name
+      - discard_data[:record_id_value] = form_obj.object.persisted? ? form_obj.object.id : nil
     = button_tag 'Discard', class: 'btn-secondary discard-form', data: discard_data

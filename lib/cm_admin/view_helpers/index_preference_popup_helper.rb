@@ -31,7 +31,7 @@ module CmAdmin
           form_for(CmIndexPreference.new,
                    url: cm_admin.send("cm_index_preference_#{@model.name.underscore}_path"),
                    method: :post,
-                   html: { class: "managed-column-form cm_index_preference_form" }) do |form_obj|
+                   html: { class: "managed-column-form cm_index_preference_form", data: { controller: "form-validation" } }) do |form_obj|
             index_preference = current_cm_index_preference
             concat form_obj.hidden_field :ar_model_name, value: @associated_model.present? ? @associated_model&.name : @model.name
             concat form_obj.hidden_field :associated_ar_model_name, value: @associated_model.present? ? @model.name : nil
