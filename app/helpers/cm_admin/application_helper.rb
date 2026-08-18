@@ -106,6 +106,65 @@ module CmAdmin
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
 
+    def normalize_cm_bc(cm_bc_param)
+      return [] if cm_bc_param.blank?
+
+      if cm_bc_param.is_a?(Array)
+        return cm_bc_param.map do |e|
+          e.is_a?(ActionController::Parameters) ? e.to_unsafe_h : e
+        end
+      end
+
+      hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
+      return [] unless hash.is_a?(Hash)
+
+      if hash.key?('model') || hash.key?(:model)
+        [hash]
+      else
+        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
+          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
+        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
+      end
+    end
+
+    def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
+      chain = normalize_cm_bc(existing_cm_bc)
+      new_model = new_entry['model'] || new_entry[:model]
+      new_id = new_entry['id'] || new_entry[:id]
+      truncate_idx = chain.index do |entry|
+        (entry['model'] || entry[:model]) == new_model && (entry['id'] || entry[:id]) == new_id
+      end
+      chain = chain[0...truncate_idx] if truncate_idx
+      chain + [new_entry]
+    end
+
+    def cm_bc_query_string(chain)
+      return '' if chain.blank?
+
+      chain.each_with_index.map do |entry, idx|
+        entry.to_query("cm_bc[#{idx}]")
+      end.join('&')
+    end
+
+    def append_query_to_url(url, query_string)
+      return url if query_string.blank?
+
+      separator = url.include?('?') ? '&' : '?'
+      "#{url}#{separator}#{query_string}"
+    end
+
+    def append_cm_bc_to_url(url, chain)
+      return url if url.blank? || chain.blank?
+
+      uri = URI.parse(url)
+      query_params = Rack::Utils.parse_nested_query(uri.query)
+      query_params['cm_bc'] = chain
+      uri.query = query_params.to_query
+      uri.to_s
+    rescue URI::InvalidURIError
+      url
+    end
+
     def cm_breadcrumb(model, params, ar_object)
       links = []
       begin
@@ -120,38 +179,52 @@ module CmAdmin
                       cm_admin.send("cm_show_#{model_name}_path", params[:id])
                     end
 
-        if params[:cm_bc].present? && %i[model id associated].all? { |k| params[:cm_bc][k].present? }
-          bc_model     = params.dig(:cm_bc, :model)
-          bc_id        = params.dig(:cm_bc, :id)
-          bc_assoc     = params.dig(:cm_bc, :associated)
-          bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
-          bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
-          bc_obj       = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
-          bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
+        bc_chain = normalize_cm_bc(params[:cm_bc])
 
-          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+        if bc_chain.present?
+          bc_chain.each_with_index do |entry, idx|
+            bc_model    = entry['model'] || entry[:model]
+            bc_id       = entry['id'] || entry[:id]
+            bc_assoc    = entry['associated'] || entry[:associated]
+            bc_parent   = CmAdmin::Model.find_by(name: bc_model.classify)
+            bc_plural   = bc_parent&.model_name&.pluralize || bc_model.pluralize
+            bc_show_key = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
-          bc_title = bc_id.to_s.titleize
-          if bc_obj && bc_show_key.is_a?(Symbol)
-            bc_title = begin
-              bc_obj.send(bc_show_key)
-            rescue StandardError
-              bc_id.to_s
+            partial_chain = bc_chain[0...idx]
+
+            prev_assoc = idx > 0 ? (bc_chain[idx - 1]['associated'] || bc_chain[idx - 1][:associated]) : nil
+            skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
+
+            unless skip_index
+              links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+            end
+
+            bc_title = bc_id.to_s.titleize
+            if bc_show_key.is_a?(Symbol)
+              bc_obj = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
+              bc_title = begin
+                bc_obj.send(bc_show_key)
+              rescue StandardError
+                bc_id.to_s
+              end
+            end
+            bc_show_path = cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
+            links << { text: "#{bc_title} /", path: bc_show_path }
+
+            if bc_assoc.present?
+              association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+                                   bc_assoc.pluralize
+                                 else
+                                   bc_assoc
+                                 end
+              path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+              path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
+              links << { text: "#{bc_assoc.titleize} /", path: path }
             end
           end
-          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
 
-          if bc_assoc.pluralize != model_name.pluralize
-            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
-                                 bc_assoc.pluralize
-                               else
-                                 bc_assoc
-                               end
-            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
-            links << { text: "#{bc_assoc.titleize} /", path: path }
-          end
-
-          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
+          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
         else
           links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type]) }
         end
@@ -193,9 +266,39 @@ module CmAdmin
     end
 
     def email_safe_html(content)
-      html = content.body.to_s
+      html = action_text_source_html(content)
       html = html.gsub(/<img\b(?=[^>]*\bstyle=)/i) { |m| m.sub(/\bstyle="/, 'style="max-width:100%;height:auto;display:block;') }
       html = html.gsub(/<img\b(?![^>]*\bstyle=)/i, '<img style="max-width:100%;height:auto;display:block;"')
+
+      # Process action-text-attachment elements for email
+      # Original URLs lack 'filename' param, causing PDFs to download as PNG.
+      # We regenerate URLs with 'filename' to ensure correct Content-Disposition header.
+      html = html.gsub(/<action-text-attachment[^>]*>.*?<\/action-text-attachment>/m) do |attachment_tag|
+        # Extract sgid to identify the blob
+        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
+        next attachment_tag unless sgid_match
+
+        blob = extract_blob_from_sgid(sgid_match[1])
+        next attachment_tag unless blob
+
+        # Get original filename from tag or blob metadata
+        filename_match = attachment_tag.match(/filename="([^"]+)"/)
+        filename = filename_match ? filename_match[1] : blob.filename.to_s
+        escaped_filename = ERB::Util.html_escape(filename)
+
+        # Generate absolute URL forcing download. rails_blob_url already appends
+        # blob.filename, so we only pass disposition: 'attachment' here.
+        download_url = Rails.application.routes.url_helpers.rails_blob_url(blob, disposition: 'attachment')
+
+        # Return clean email-friendly HTML (no preview images, simple download link)
+        "<figure class=\"attachment attachment--file attachment--#{blob.filename.extension}\">" \
+          "<figcaption class=\"attachment__caption\">" \
+            "<a href=\"#{download_url}\" class=\"attachment__name\" title=\"Download #{escaped_filename}\">#{escaped_filename}</a>" \
+            " <span class=\"attachment__size\">#{number_to_human_size(blob.byte_size)}</span>" \
+          "</figcaption>" \
+        "</figure>"
+      end
+
       html.html_safe
     end
 
@@ -249,6 +352,13 @@ module CmAdmin
     end
 
     private
+
+    def action_text_source_html(content)
+      return content.to_s if content.blank?
+
+      body = content.try(:body)
+      body.respond_to?(:to_html) ? body.to_html : content.to_s
+    end
 
     def extract_blob_from_sgid(sgid)
       attachable = ActionText::Attachable.from_attachable_sgid(sgid)

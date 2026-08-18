@@ -4,6 +4,7 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -138,15 +139,18 @@ module CmAdmin
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
 
       referrer_query = request.referrer.present? ? Rack::Utils.parse_nested_query(URI.parse(request.referrer).query) : {}
-      cm_bc = referrer_query['cm_bc'] || {}
+      bc_chain = normalize_cm_bc(referrer_query['cm_bc'])
+      last_entry = bc_chain.last || {}
 
-      redirect_url = if params[:from_action] == 'show' && cm_bc['model'].present? && cm_bc['id'].present? && cm_bc['associated'].present?
-                       cm_admin.send("cm_#{cm_bc['associated'].pluralize}_#{cm_bc['model']}_path", cm_bc['id'])
+      redirect_url = if params[:from_action] == 'show' && last_entry['model'].present? && last_entry['id'].present? && last_entry['associated'].present?
+                       cm_admin.send("cm_#{last_entry['associated'].pluralize}_#{last_entry['model']}_path", last_entry['id'])
                      elsif params[:from_action] == 'show'
                        cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      else
                        request.referrer || cm_admin.send("cm_index_#{@model.name.underscore}_path")
                      end
+      partial_chain = bc_chain[0...-1]
+      redirect_url = append_cm_bc_to_url(redirect_url, partial_chain) if partial_chain.present?
       resource_identifier
       respond_to do |format|
         if @ar_object.destroy
@@ -493,15 +497,16 @@ module CmAdmin
     def resource_responder
       respond_to do |format|
         if @ar_object.save
-          redirect_url = if @current_action.redirect_to.present?
-                           @current_action.redirect_to.call(@ar_object)
-                         elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
-                           request.referrer
-                         elsif params['referrer']
-                           params['referrer']
-                         else
-                           cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
-                         end
+          base_redirect_url = if @current_action.redirect_to.present?
+                                @current_action.redirect_to.call(@ar_object)
+                              elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
+                                request.referrer
+                              elsif params['referrer']
+                                params['referrer']
+                              else
+                                cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
+                              end
+          redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
                       "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path",
@@ -521,7 +526,10 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          reload_url =  cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object) if params['commit_action'] == 'save_and_continue'
+          if params['commit_action'] == 'save_and_continue'
+            base_reload_url = cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object)
+            reload_url = append_cm_bc_to_redirect_url(base_reload_url)
+          end
           format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html { render '/cm_admin/main/new', alert: "#{@action&.formatted_name} #{@model&.formatted_name} was unsuccessful" }
@@ -730,20 +738,10 @@ module CmAdmin
     end
 
     def resource_params(params)
-      columns = @model.ar_model.columns_hash.map do |_key, ar_adapter|
-        ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
-      end
-      columns += @model.ar_model.stored_attributes.values.flatten
-      permittable_fields = @model.additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
-      permittable_fields += attachment_fields(@model.ar_model.name.constantize)
       nested_table_fields = get_nested_table_fields(@model.available_fields[:new])
       nested_table_fields += get_nested_table_fields(@model.available_fields[:edit])
-      nested_fields = nested_table_fields.uniq.map do |nested_table_field|
-        generate_nested_params(nested_table_field)
-      end
-      permittable_fields += nested_fields
-      @model.ar_model.columns.map { |col| permittable_fields << col.name.split('_cents') if col.name.include?('_cents') }
-      params.require(@model.name.underscore.to_sym).permit(*permittable_fields)
+      nested_fields = nested_table_fields.uniq.map { |f| generate_nested_params(f) }
+      params.require(@model.name.underscore.to_sym).permit(*@model.permittable_fields, *nested_fields)
     end
 
     def fetch_ar_object(model_object, id)
@@ -1135,6 +1133,12 @@ module CmAdmin
       format.json do
         render json: { status: 'error', message: error_msg }, status: :unprocessable_entity
       end
+    end
+
+    def append_cm_bc_to_redirect_url(redirect_url)
+      return redirect_url if redirect_url.blank? || params[:cm_bc].blank?
+
+      append_cm_bc_to_url(redirect_url, normalize_cm_bc(params[:cm_bc]))
     end
   end
 end

@@ -2,10 +2,21 @@ module CmAdmin
   module CmEmailLog
     extend ActiveSupport::Concern
 
-    STATUS_TAG_COLOR = {
+    OVERALL_STATUS_TAG_COLOR = {
       processing: 'cm-badge-blue',
       success: 'cm-badge-green',
-      failed: 'cm-badge-red'
+      failed: 'cm-badge-red',
+      partial_success: 'cm-badge-orange'
+    }.freeze
+
+    RECIPIENT_STATUS_TAG_COLOR = {
+      processed: 'cm-badge-yellow',
+      delivered: 'cm-badge-green',
+      opened: 'cm-badge-blue',
+      failed: 'cm-badge-red',
+      hard_bounce: 'cm-badge-red',
+      inactive_recipient: 'cm-badge-red',
+      undeliverable: 'cm-badge-red'
     }.freeze
 
     included do
@@ -18,7 +29,7 @@ module CmAdmin
           eager_load_associations [:record]
 
           filter :search_across, :search, filter_with: :search_across,
-                                         placeholder: 'Search by ID, Message ID, Subject, Record ID, Failure Reason'
+                                          placeholder: 'Search by ID, Message ID, Subject, Record ID, Failure Reason'
           filter :status, :multi_select, placeholder: 'Status'
           filter :created_at, :date, placeholder: 'Created At'
           filter :module_name, :multi_select, placeholder: 'Module', display_name: 'Module',
@@ -33,7 +44,7 @@ module CmAdmin
           column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
-          column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
@@ -48,10 +59,12 @@ module CmAdmin
               field :id
               field :message_id_display, label: 'Message ID', copyable: true
               field :subject
-              field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
-              field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: ->(record) { record.record_url.present? }
+              field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: lambda { |record|
+                record.record_url.present?
+              }
               field :triggered_by_type_display, label: 'Triggered By'
               field :triggered_by_id, label: 'Triggered By User ID', display_if: ->(record) { record.triggered_by_id.present? }
             end
@@ -59,12 +72,18 @@ module CmAdmin
             cm_show_section 'Recipients' do
               nested_form_field :recipients do
                 field :email, field_type: :link_to_email
-                field :recipient_type, field_type: :tag
-                field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+                field :recipient_type, field_type: :string
+                field :status, field_type: :tag, tag_class: RECIPIENT_STATUS_TAG_COLOR
+                field :processed_at, field_type: :custom, helper_method: :format_recipient_date
+                field :delivered_at, field_type: :custom, helper_method: :format_recipient_date
+                field :last_opened_at, field_type: :custom, helper_method: :format_recipient_date
+                field :failed_at, field_type: :custom, helper_method: :format_recipient_date
               end
             end
 
-            cm_show_section 'Sender Information', display_if: ->(record) { record.from_email.present? || record.from_name.present? || record.reply_to.present? } do
+            cm_show_section 'Sender Information', display_if: lambda { |record|
+              record.from_email.present? || record.from_name.present? || record.reply_to.present?
+            } do
               field :from_email, label: 'From Email', display_if: ->(record) { record.from_email.present? }, field_type: :link_to_email
               field :from_name, label: 'From Name', display_if: ->(record) { record.from_name.present? }
               field :reply_to, label: 'Reply To', display_if: ->(record) { record.reply_to.present? }
@@ -77,7 +96,9 @@ module CmAdmin
               field :raw_error_response
             end
 
-            cm_show_section 'Technical Details', display_if: ->(record) { record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? || record.delivery_method_options.present? || record.attachment_metadata.present? } do
+            cm_show_section 'Technical Details', display_if: lambda { |record|
+              record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? || record.delivery_method_options.present? || record.attachment_metadata.present?
+            } do
               field :template_name, label: 'Template', display_if: ->(record) { record.template_name.present? }
               field :partial_file_path, display_if: ->(record) { record.partial_file_path.present? }
               field :in_reply_to, display_if: ->(record) { record.in_reply_to.present? }
