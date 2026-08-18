@@ -59,7 +59,10 @@ module CmAdmin
           custom_modal_button(custom_action)
         when :link
           path = custom_action.redirect_to.call(@ar_object)
-          link_to custom_action_title(custom_action), path, class: 'btn-secondary ms-2', target: '_blank'
+          link_to path, class: 'btn-secondary ms-2', target: '_blank' do
+            concat(content_tag(:i, '', class: "#{custom_action.icon_name}", style: custom_action.icon_style))
+            concat custom_action_title(custom_action)
+          end
         when :page, :form_page
           custom_page_button(custom_action)
         end
@@ -211,7 +214,7 @@ module CmAdmin
       end
 
       def custom_action_title(custom_action)
-         custom_action.display_name.to_s.presence || custom_action.name.to_s.titleize
+        custom_action.display_name.to_s.presence || custom_action.name.to_s.titleize
       end
 
       def tab_display_name(nav_item_name)
