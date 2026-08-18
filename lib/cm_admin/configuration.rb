@@ -30,16 +30,7 @@ module CmAdmin
       @mcp_system_prompt = nil
       @layout_css_files = []
       @use_catalyst_otp = false
-      @user_lookup = lambda { |identifier|
-        user = ::User.find_by(email: identifier)
-        next user if user
-
-        digits = identifier.gsub(/\D/, '')
-        next if digits.blank?
-
-        sanitized_digits = digits.gsub(/[\\%_]/) { |c| "\\#{c}" }
-        ::User.where('phone_number LIKE ?', "%#{sanitized_digits}").first
-      }
+      @user_lookup = method(:default_user_lookup)
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
     end
@@ -71,6 +62,26 @@ module CmAdmin
       end
 
       @otp_delivery_provider = provider
+    end
+
+    private
+
+    def default_user_lookup(identifier)
+      case otp_delivery_channel
+      when :phone
+        find_user_by_phone(identifier)
+      when :email
+        ::User.find_by(email: identifier)
+      else
+        ::User.find_by(email: identifier) || find_user_by_phone(identifier)
+      end
+    end
+
+    def find_user_by_phone(identifier)
+      digits = identifier.gsub(/\D/, '')
+      return if digits.blank?
+
+      ::User.where('phone_number LIKE ?', "%#{digits}").first
     end
   end
 end
