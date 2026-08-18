@@ -197,23 +197,31 @@ module CmAdmin
 
       case channel
       when :phone
-        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
-        if phone_provider.nil?
-          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone but no otp_delivery_provider configured.')
-          return
-        end
-        phone_provider.deliver(user:, otp:, template:)
+        deliver_otp_via_phone(user:, otp:, template:)
       when :phone_and_email
-        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
-        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
-        if phone_provider.nil?
-          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone_and_email but no otp_delivery_provider configured. Sent email only.')
-          return
-        end
-        phone_provider.deliver(user:, otp:, template:)
+        deliver_otp_via_email(user:, otp:)
+        deliver_otp_via_phone(user:, otp:, template:)
       else
-        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+        deliver_otp_via_email(user:, otp:)
       end
+    end
+
+    def deliver_otp_via_email(user:, otp:)
+      CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+    rescue StandardError => e
+      Rails.logger.error("CmAdmin: OTP email delivery failed: #{e.message}")
+    end
+
+    def deliver_otp_via_phone(user:, otp:, template:)
+      phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
+      if phone_provider.nil?
+        Rails.logger.error("CmAdmin: otp_delivery_channel is #{config.otp_delivery_channel} but no otp_delivery_provider configured.")
+        return
+      end
+
+      phone_provider.deliver(user:, otp:, template:)
+    rescue StandardError => e
+      Rails.logger.error("CmAdmin: OTP phone delivery failed: #{e.message}")
     end
 
     def send_otp_email(email:, otp:)
