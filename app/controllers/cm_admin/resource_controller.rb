@@ -52,8 +52,8 @@ module CmAdmin
           end
         elsif turbo_frame_request?
           format.html { render partial: '/cm_admin/main/table' }
-          else
-            format.html { render "/cm_admin/main/#{action_name}" }
+        else
+          format.html { render "/cm_admin/main/#{action_name}" }
         end
       end
     end
@@ -233,14 +233,31 @@ module CmAdmin
       respond_to do |format|
         if cm_index_preference.save!
           format.html do
-            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+            redirect_back fallback_location: cm_index_path_for(cm_index_preference.ar_model_name) || main_app.root_path,
                           notice: 'Your preferences have been saved!'
           end
         else
           format.html do
-            redirect_back fallback_location: cm_admin.send("cm_index_#{cm_index_preference.ar_model_name.underscore}_path"),
+            redirect_back fallback_location: cm_index_path_for(cm_index_preference.ar_model_name) || main_app.root_path,
                           alert: 'Your preferences is not saved.'
           end
+        end
+      end
+    end
+
+    def reset_cm_index_preference
+      preference_params = params[:cm_index_preference]
+      ar_model_name = preference_params[:associated_ar_model_name].presence || preference_params[:ar_model_name]
+      associated_ar_model_name = preference_params[:associated_ar_model_name].present? ? preference_params[:ar_model_name] : nil
+      cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id,
+                                                      ar_model_name: ar_model_name,
+                                                      associated_ar_model_name: associated_ar_model_name)
+      destroyed = cm_index_preference&.destroy
+
+      respond_to do |format|
+        format.html do
+          message = destroyed ? { notice: 'Your preferences have been reset to default.' } : { alert: 'Unable to reset preferences.' }
+          redirect_back fallback_location: cm_index_path_for(ar_model_name) || main_app.root_path, **message
         end
       end
     end
@@ -758,6 +775,13 @@ module CmAdmin
     end
 
     private
+
+    def cm_index_path_for(ar_model_name)
+      cm_model = CmAdmin::Model.find_by(name: ar_model_name)
+      return unless cm_model
+
+      cm_admin.send("cm_index_#{cm_model.name.underscore}_path")
+    end
 
     def validate_selected_ids(selected_ids, redirect_url)
       referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)

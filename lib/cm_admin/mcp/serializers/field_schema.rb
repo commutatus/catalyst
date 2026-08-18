@@ -24,6 +24,8 @@ module CmAdmin
             acc[key.to_s] = field_schema(field, model)
           end
 
+          properties['id'] = map_column_type_to_json_schema(model.columns_hash['id']&.type) unless properties.key?('id')
+
           if action_name == :show && model.respond_to?(:friendly)
             properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' }
           end
@@ -69,9 +71,7 @@ module CmAdmin
                                                                              array: model.columns_hash[column]&.array)
           end
 
-          if model.respond_to?(:friendly)
-            properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' }
-          end
+          properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' } if model.respond_to?(:friendly)
 
           if model.respond_to?(:rich_text_association_names)
             model.rich_text_association_names.each do |association_name|

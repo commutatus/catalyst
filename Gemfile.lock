@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (7.2.1.beta7)
+    cm-admin (7.2.19)
       blueprinter
       caxlsx_rails
       csv (>= 3.3.0)
@@ -406,7 +406,7 @@ GEM
     zeitwerk (2.8.2)
 
 PLATFORMS
-  aarch64-linux
+  arm64-darwin-23
   arm64-darwin-24
   arm64-darwin-25
   x86_64-linux

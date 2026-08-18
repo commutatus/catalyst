@@ -14,11 +14,21 @@ module Trackable
     private
 
     def set_created_by
-      update_column(:created_by_id, Current.user&.id) if Current.user.present?
+      update_trackable_column(:created_by_id)
     end
 
     def set_updated_by
-      update_column(:updated_by_id, Current.user&.id) if Current.user.present?
+      update_trackable_column(:updated_by_id)
+    end
+
+    def update_trackable_column(column)
+      if has_attribute?(column)
+        update_column(column, Current.user&.id) if Current.user.present?
+      else
+        return if Rails.env.production?
+
+        raise StandardError, "#{column} column is missing. Run `rails g cm_admin:add_trackable_columns`"
+      end
     end
   end
 end

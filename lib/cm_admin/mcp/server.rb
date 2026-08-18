@@ -18,6 +18,13 @@ module CmAdmin
         )
       end
 
+      def server_instructions(project)
+        custom_prompt = ::CmAdmin.config.mcp_system_prompt
+        return custom_prompt if custom_prompt.present?
+
+        "Use these tools to read #{project.name} records (list and show only)."
+      end
+
       def build_tools
         tool_builders = [
           ModelResolver.mcp_models.flat_map { |model| ToolFactory.build(model) },

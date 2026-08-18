@@ -20,7 +20,7 @@ module CmAdmin
         @current_action = current_action
         @cm_model = cm_model
         @html_attrs = html_attrs || {}
-        @display_if = display_if || ->(arg) { true }
+        @display_if = display_if || ->(_arg) { true }
         @current_nested_field = nil
         @nested_sections = []
         @parent_section = nil
@@ -30,6 +30,7 @@ module CmAdmin
       end
 
       def field(field_name, options = {})
+        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
         else
@@ -47,15 +48,17 @@ module CmAdmin
         @widgets << CmAdmin::Models::Chart.new(field_name, options)
       end
 
-      def metric_card(field_name, options = {}, &block)
-        @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &block)
+      def metric_card(field_name, options = {}, &)
+        @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &)
       end
 
-      def table(source_method, options = {}, &block)
-        @widgets << CmAdmin::Models::Table.new(source_method, @current_action.name, options, &block)
+      def table(source_method, options = {}, &)
+        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
+        @widgets << CmAdmin::Models::Table.new(source_method, @current_action.name, options, &)
       end
 
-      def form_field(field_name, options = {}, arg = nil)
+      def form_field(field_name, options = {}, _arg = nil)
+        options[:ar_model] = @cm_model&.ar_model unless options.key?(:ar_model)
         if @current_nested_field
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
@@ -64,7 +67,7 @@ module CmAdmin
         end
       end
 
-      def nested_form_field(field_name, options = {}, &block)
+      def nested_form_field(field_name, options = {}, &)
         nested_field = CmAdmin::Models::NestedField.new(field_name, options)
         if nested_field.parent_field
           @current_nested_field.associated_fields << nested_field
@@ -78,13 +81,13 @@ module CmAdmin
         @current_nested_field = previous_nested_field
       end
 
-      def row(display_if: nil, html_attrs: nil, &block)
+      def row(display_if: nil, html_attrs: nil, &)
         @rows ||= []
-        @rows << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &block)
+        @rows << CmAdmin::Models::Row.new(@current_action, @cm_model, display_if, html_attrs, &)
       end
 
-      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &block)
-        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &block)
+      def nested_form_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, &)
+        nested_section = CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial, &)
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section

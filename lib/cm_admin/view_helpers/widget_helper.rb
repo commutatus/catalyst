@@ -56,7 +56,8 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        ar_object.send(method_name, policy_scoped_records, scoped_filters)
+        scoped_sort = scope_sort_to_table(table_widget)
+        ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 
       private
@@ -113,6 +114,19 @@ module CmAdmin
         end
         scoped_filters[:search] = all_filters[:search] if all_filters[:search].present?
         scoped_filters
+      end
+
+      def scope_sort_to_table(_table_widget)
+        sort_column = params[:sort_column]
+        sort_direction = params[:sort_direction]
+        sort_datatype = params[:sort_datatype]
+        return {} unless sort_column.present?
+
+        {
+          sort_column:,
+          sort_direction:,
+          sort_datatype:
+        }
       end
 
       def fetch_records_with_scopes(table_widget, policy_scoped_records)

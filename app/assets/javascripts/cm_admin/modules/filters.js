@@ -204,7 +204,7 @@ var getFilteredData = function (
   }
 
   const queryParams = jQuery.param(queryString);
-  const filterUrl = url + "?" + queryParams;  
+  const filterUrl = url + "?" + queryParams;
   const frameName = getFilterFrameName();
   Turbo.visit(filterUrl, { frame: frameName });
   window.history.pushState({}, "", filterUrl);
@@ -383,7 +383,7 @@ $(document).on("click", '[data-behaviour="filter-input"]', function (e) {
 // Remove all the applied filters and reload the page
 $(document).on("click", ".clear-btn", function (e) {
   e.preventDefault();
-  var newUrl = window.location.pathname + "?clear_filters=true";  
+  var newUrl = window.location.pathname + "?clear_filters=true";
   Turbo.visit(newUrl);
   window.history.pushState({}, "", newUrl);
 });
@@ -558,7 +558,7 @@ $(document).on("click", ".filter-chip-remove", function (e) {
     if (queryString["filters"][filterType] != undefined) {
       delete queryString["filters"][filterType][filterColumn];
       var queryParam = jQuery.param(queryString);
-      var newUrl = url + "?" + queryParam;      
+      var newUrl = url + "?" + queryParam;
       Turbo.visit(newUrl);
       window.history.pushState({}, "", newUrl);
     }
@@ -611,17 +611,18 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
     fetch(url + "/reset_sort_columns", {
       method: "POST",
       headers: {
-        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "",
-        "Accept": "application/json"
+        "X-CSRF-Token":
+          document.querySelector('meta[name="csrf-token"]')?.content || "",
+        Accept: "application/json"
       }
     })
-    .then(response => {
-      if (!response.ok) throw new Error(response.statusText);
-      window.history.pushState("", "", url + "?" + queryParam);
-      window.location.reload();
-      checkSelectedIds();
-    })
-    .catch(error => console.log(error));
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        window.history.pushState("", "", url + "?" + queryParam);
+        window.location.reload();
+        checkSelectedIds();
+      })
+      .catch((error) => console.log(error));
   }
 });
 

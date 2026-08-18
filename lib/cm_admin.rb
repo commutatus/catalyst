@@ -7,6 +7,8 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/delivery_providers/email'
+require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
@@ -141,7 +143,7 @@ module CmAdmin
                                    }
                                  else
                                    { triggered_by_type: 'system' }
-                                 end
+                                end
 
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -190,9 +192,57 @@ module CmAdmin
       Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
     end
 
+    def send_otp(user:, otp:, template:)
+      channel = config.otp_delivery_channel || :email
+
+      case channel
+      when :phone
+        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
+        if phone_provider.nil?
+          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone but no otp_delivery_provider configured.')
+          return
+        end
+        phone_provider.deliver(user:, otp:, template:)
+      when :phone_and_email
+        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+        phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
+        if phone_provider.nil?
+          Rails.logger.error('CmAdmin: otp_delivery_channel is :phone_and_email but no otp_delivery_provider configured. Sent email only.')
+          return
+        end
+        phone_provider.deliver(user:, otp:, template:)
+      else
+        CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+      end
+    end
+
+    def send_otp_email(email:, otp:)
+      project_name = Rails.configuration.x.project_settings.name
+      CmAdmin.send_email(
+        to: email,
+        subject: "#{otp} is your OTP for #{project_name}",
+        partial_file_path: 'cm_admin/mailers/otp/otp_email',
+        partial_locals: { otp: otp, project_name: project_name }
+      )
+    end
+
+    def resolve_delivery_provider(provider)
+      return provider if provider.nil? || provider.respond_to?(:deliver)
+      return unless provider.is_a?(Symbol)
+
+      CmAdmin::DeliveryProviders.const_get(provider.to_s.camelize).new
+    rescue NameError
+      Rails.logger.error("CmAdmin: Unknown otp_delivery_provider :#{provider}. Available: #{available_delivery_providers.join(', ')}")
+      nil
+    end
+
+    def available_delivery_providers
+      CmAdmin::DeliveryProviders.constants(false).map { |c| c.to_s.underscore.to_sym }
+    end
+
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
