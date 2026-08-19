@@ -1,5 +1,11 @@
 - is_password_based = CmAdmin.config.auth_method == :password
-- is_otp_based = CmAdmin.config.auth_method == :otp
+- is_phone_and_email = CmAdmin.config.otp_delivery_channel == :phone_and_email
+- auth_opts = CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[CmAdmin.config.otp_delivery_channel] || CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[:email]
+- identifier_field_type = CmAdmin.config.otp_delivery_channel == :phone ? 'phone' : 'email'
+- if is_phone_and_email
+  - sub_heading_text = is_password_based ? 'Enter your mobile number to get started' : "Enter your mobile number to continue. You'll receive an OTP to log in."
+- else
+  - sub_heading_text = is_password_based ? "#{auth_opts[:placeholder]} to get started" : "#{auth_opts[:placeholder]} to continue. You'll receive an OTP to log in."
 
 .cm-admin.auth-wrapper#authWrapper class="#{cm_auth_layout_class}" style="#{cm_auth_style_for('background_image')}"
   .auth-image-side style="#{cm_auth_style_for('split_screen')}"
@@ -8,23 +14,42 @@
       .auth-card__header
         - if Rails.configuration.x.project_settings.logo_url
           = image_tag Rails.configuration.x.project_settings.logo_url, class: 'header-logo'
-        h1.heading = Rails.configuration.x.project_settings.name 
-        h5.sub-heading
-          - if is_password_based
-            | #{cm_auth_identifier_placeholder} to get started
-          - elsif is_otp_based
-            | #{cm_auth_identifier_placeholder} to continue. You'll receive an OTP to log in.
+        h1.heading = Rails.configuration.x.project_settings.name
+        h5.sub-heading = sub_heading_text
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = form_with url: validate_email_path, method: :post, data: { turbo: false } do |f|
-          .form-field-wrapper
-            .d-flex
-              = f.label :identifier, cm_auth_identifier_label, class: 'form-label'
-              - if is_password_based
-                - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
-                = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
-            = f.send cm_auth_identifier_field_method, :identifier, required: true, autofocus: true, placeholder: cm_auth_identifier_placeholder, class: 'field-control', oninput: cm_auth_identifier_oninput
-            = hidden_field_tag 'user[email]', nil, id: 'legacy-user-email-field'
+        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions', action: 'submit->auth-sessions#submit' } do |f|
+          - if is_phone_and_email
+            / Phone field — shown by default (phone is prioritized)
+            .form-field-wrapper data-auth-mode="phone"
+              .d-flex
+                = f.label :identifier, 'Mobile Number', class: 'form-label', for: 'auth-identifier-phone'
+                = link_to 'Use email instead', '#', class: 'forgot-password-btn ms-auto auth-toggle-btn', data: { auth_toggle: 'email', action: 'click->auth-sessions#toggle' }
+              = f.telephone_field :identifier, id: 'auth-identifier-phone', required: true, autofocus: true, placeholder: 'Enter your mobile number', class: 'field-control', inputmode: 'tel', data: { auth_field: 'phone' }
+            / Email field — hidden until the user switches
+            .form-field-wrapper.hidden data-auth-mode="email"
+              .d-flex
+                = f.label :identifier, 'Email', class: 'form-label', for: 'auth-identifier-email'
+                .ms-auto.d-flex.gap-2
+                  - if is_password_based
+                    - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
+                    = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn', id: 'forgot-password-btn', data: { turbo: false }
+                  = link_to 'Use phone instead', '#', class: 'auth-toggle-btn', data: { auth_toggle: 'phone', action: 'click->auth-sessions#toggle' }
+              = f.email_field :identifier, id: 'auth-identifier-email', required: true, placeholder: 'Enter your email', class: 'field-control', data: { auth_field: 'email' }
+            = hidden_field_tag :email, '', data: { auth_mirror: 'email' }
+            = hidden_field_tag :phone, '', data: { auth_mirror: 'phone' }
+            = hidden_field_tag 'user[email]', '', data: { auth_mirror: 'email' }
+            = hidden_field_tag 'user[phone_number]', '', data: { auth_mirror: 'phone' }
+          - else
+            .form-field-wrapper
+              .d-flex
+                = f.label :identifier, auth_opts[:label], class: 'form-label'
+                - if is_password_based
+                  - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
+                  = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn ms-auto', id: 'forgot-password-btn', data: { turbo: false }
+              = f.send auth_opts[:field_method], :identifier, required: true, autofocus: true, placeholder: auth_opts[:placeholder], class: 'field-control', data: { auth_field: identifier_field_type }
+            = hidden_field_tag identifier_field_type, '', data: { auth_mirror: identifier_field_type }
+            = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
             = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'

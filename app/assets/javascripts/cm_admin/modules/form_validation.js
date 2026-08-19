@@ -15,7 +15,7 @@ function filterActiveLexxyEditors($editor) {
   return true;
 }
 
-function buildE164Number(iti, nationalNumber) {
+export function buildE164Number(iti, nationalNumber) {
   const countryData = iti.getSelectedCountryData();
   const dialCode = countryData.dialCode;
   // Remove all non-digit characters from national number

@@ -175,33 +175,9 @@ module CmAdmin
     end
 
     CM_AUTH_IDENTIFIER_OPTIONS = {
-      phone: { label: 'Mobile Number', placeholder: 'Enter your mobile number', field_method: :text_field },
-      email: { label: 'Email', placeholder: 'Enter your email', field_method: :email_field },
-      phone_and_email: { label: 'Email or Mobile Number', placeholder: 'Enter your email or mobile number', field_method: :text_field }
+      phone: { label: 'Mobile Number', placeholder: 'Enter your mobile number', field_method: :telephone_field },
+      email: { label: 'Email', placeholder: 'Enter your email', field_method: :email_field }
     }.freeze
-
-    def cm_auth_identifier_options
-      CM_AUTH_IDENTIFIER_OPTIONS.fetch(CmAdmin.config.otp_delivery_channel, CM_AUTH_IDENTIFIER_OPTIONS[:phone_and_email])
-    end
-
-    def cm_auth_identifier_label
-      cm_auth_identifier_options[:label]
-    end
-
-    def cm_auth_identifier_placeholder
-      cm_auth_identifier_options[:placeholder]
-    end
-
-    def cm_auth_identifier_field_method
-      cm_auth_identifier_options[:field_method]
-    end
-
-    def cm_auth_identifier_oninput
-      sync = "document.getElementById('legacy-user-email-field').value = this.value;"
-      return sync unless CmAdmin.config.otp_delivery_channel == :phone
-
-      "this.value = this.value.replace(/[^0-9+\\-\\s]/g, ''); #{sync}"
-    end
 
     def cm_auth_layout_class
       auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'

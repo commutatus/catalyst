@@ -18,7 +18,7 @@ module Devise
       def success!
         if CmAdmin.config.auth_method == :otp
           begin
-            @user.create_otp_request
+            @user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
           rescue StandardError => e
             Rails.logger.error("CmAdmin: OTP delivery failed during sign-in: #{e.message}")
           end
@@ -27,7 +27,8 @@ module Devise
         if CmAdmin.config.auth_method == :custom
           super(@user)
         else
-          redirect!("/sign_in_with_credentials?identifier=#{URI.encode_www_form_component(identifier_value)}")
+          encoded_identifier = URI.encode_www_form_component(identifier_value)
+          redirect!("/sign_in_with_credentials?identifier=#{encoded_identifier}&email=#{encoded_identifier}")
         end
       end
 
