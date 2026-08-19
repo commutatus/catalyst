@@ -135,7 +135,13 @@ export function validateForm(form) {
   form
     .find("select.required")
     .filter(function () {
-      return $(this).parents(".hidden").length === 0;
+      // Tom-select hides the original <select> and renders a .ts-wrapper as
+      // the visible UI, so check the wrapper's visibility when present.
+      // For regular selects, check the select itself. This ensures required
+      // selects inside display:none nested-form rows are skipped, while
+      // visible tom-select fields are still validated.
+      const $tsWrapper = $(this).siblings(".ts-wrapper");
+      return $tsWrapper.length ? $tsWrapper.is(":visible") : $(this).is(":visible");
     })
     .each(function () {
       $(this).removeClass("is-invalid");
