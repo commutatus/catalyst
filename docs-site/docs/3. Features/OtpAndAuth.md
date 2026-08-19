@@ -129,6 +129,11 @@ CmAdmin.configure do |config|
 end
 ```
 
+When `otp_delivery_channel` is `:phone_and_email`, the login screen prioritizes phone:
+- The form shows a **mobile number field** (with the country-code selector used across cm-admin) by default.
+- A **"Use email instead"** link (styled like the "Forgot Password?" link) toggles to an email field; the link then becomes **"Use phone instead"** to switch back.
+- OTP delivery follows the chosen identifier — a phone number sends the OTP via the configured phone provider only, and an email sends it via email only. This is handled automatically by the Devise strategy and `OtpSessions` concern based on whether the identifier contains `@`.
+
 ### 2. Add Gupshup credentials
 
 ```ruby

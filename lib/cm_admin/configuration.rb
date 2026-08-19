@@ -78,6 +78,11 @@ module CmAdmin
     end
 
     def find_user_by_phone(identifier)
+      return if identifier.blank?
+
+      user = ::User.find_by(phone_number: identifier)
+      return user if user
+
       digits = identifier.gsub(/\D/, '')
       return if digits.blank?
 

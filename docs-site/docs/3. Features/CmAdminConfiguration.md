@@ -154,7 +154,7 @@ config.otp_delivery_channel = :phone_and_email
 
 - `:email` — sends OTP via email only (using `CmAdmin::DeliveryProviders::Email`).
 - `:phone` — sends OTP via the configured `otp_delivery_provider` only.
-- `:phone_and_email` — sends OTP via both email and the phone provider.
+- `:phone_and_email` — the login screen shows a phone field (with country-code selector) by default and a "Use email instead" link to switch to email. OTP delivery follows the chosen identifier: phone numbers are sent via the phone provider only, emails via email only.
 
 ### `otp_delivery_provider`
 

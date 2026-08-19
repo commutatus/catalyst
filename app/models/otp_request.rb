@@ -3,6 +3,8 @@ class OtpRequest < ApplicationRecord
 
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
 
+  attr_accessor :delivery_channel
+
   after_create :deliver_otp
 
   validate :validate_otp_sent_recently, on: :create
@@ -12,7 +14,7 @@ class OtpRequest < ApplicationRecord
 
   def deliver_otp
     if user.present?
-      CmAdmin.send_otp(user:, otp:, template: :otp)
+      CmAdmin.send_otp(user:, otp:, template: :otp, channel: delivery_channel)
     elsif email.present?
       CmAdmin.send_otp_email(email:, otp:)
     end

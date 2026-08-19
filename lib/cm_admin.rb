@@ -192,8 +192,8 @@ module CmAdmin
       Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
     end
 
-    def send_otp(user:, otp:, template:)
-      channel = config.otp_delivery_channel || :email
+    def send_otp(user:, otp:, template:, channel: nil)
+      channel = (channel || config.otp_delivery_channel || :email).to_sym
 
       case channel
       when :phone
@@ -204,6 +204,13 @@ module CmAdmin
       else
         deliver_otp_via_email(user:, otp:)
       end
+    end
+
+    def delivery_channel_for(identifier)
+      return config.otp_delivery_channel unless config.otp_delivery_channel == :phone_and_email
+      return :phone if identifier.blank?
+
+      identifier.to_s.include?('@') ? :email : :phone
     end
 
     def deliver_otp_via_email(user:, otp:)
