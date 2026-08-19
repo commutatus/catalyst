@@ -142,10 +142,6 @@ export function validateForm(form) {
   form
     .find("select.required")
     .filter(function () {
-      // Skip selects inside a nested-form row marked for destruction.
-      // The destroy flag is set immediately on click, but the row may still
-      // be visible during the fade-out animation, so a visibility check alone
-      // would incorrectly validate (and block) selects the user just removed.
       const $nestedField = $(this).closest(".nested-fields");
       if ($nestedField.length > 0) {
         const destroyField = $nestedField.find(".destroy-field");
@@ -153,13 +149,6 @@ export function validateForm(form) {
           return false;
         }
       }
-      // Tom-select hides the original <select> and renders a .ts-wrapper as
-      // the visible UI, so check the wrapper's visibility when present.
-      // For regular selects, check the select itself. This ensures required
-      // selects inside display:none nested-form rows are skipped, while
-      // visible tom-select fields are still validated.
-      const $tsWrapper = $(this).siblings(".ts-wrapper");
-      return $tsWrapper.length ? $tsWrapper.is(":visible") : $(this).is(":visible");
     })
     .each(function () {
       $(this).removeClass("is-invalid");
