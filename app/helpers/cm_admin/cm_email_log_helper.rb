@@ -28,5 +28,15 @@ module CmAdmin
 
       record.record.formatted_id.to_s.presence || record.record_id.to_s
     end
+
+    def format_recipient_date(recipient, field_name)
+      value = recipient.send(field_name)
+      return '—' if value.blank?
+
+      parsed = value.is_a?(String) ? DateTime.parse(value) : value
+      parsed.in_time_zone.strftime('%d %b %Y, %I:%M %p')
+    rescue ArgumentError, TypeError
+      '—'
+    end
   end
 end
