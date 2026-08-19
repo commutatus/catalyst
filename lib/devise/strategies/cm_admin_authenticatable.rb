@@ -18,7 +18,7 @@ module Devise
       def success!
         if CmAdmin.config.auth_method == :otp
           begin
-            @user.create_otp_request(delivery_channel: CmAdmin.delivery_channel_for(identifier_value))
+            @user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
           rescue StandardError => e
             Rails.logger.error("CmAdmin: OTP delivery failed during sign-in: #{e.message}")
           end

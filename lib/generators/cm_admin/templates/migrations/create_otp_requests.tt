@@ -7,6 +7,7 @@ class CreateOtpRequests < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_
       t.citext :email
       t.datetime :expired_at
       t.integer :status
+      t.integer :delivery_channel # enum: email=0, phone=1
       t.datetime :verified_at
       t.references :user, null: true, foreign_key: true
 

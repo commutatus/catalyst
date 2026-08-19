@@ -192,69 +192,6 @@ module CmAdmin
       Rails.configuration.x.project_settings.try(:is_bridge_platform) == true
     end
 
-    def send_otp(user:, otp:, template:, channel: nil)
-      channel = (channel || config.otp_delivery_channel || :email).to_sym
-
-      case channel
-      when :phone
-        deliver_otp_via_phone(user:, otp:, template:)
-      when :phone_and_email
-        deliver_otp_via_email(user:, otp:)
-        deliver_otp_via_phone(user:, otp:, template:)
-      else
-        deliver_otp_via_email(user:, otp:)
-      end
-    end
-
-    def delivery_channel_for(identifier)
-      return config.otp_delivery_channel unless config.otp_delivery_channel == :phone_and_email
-      return :phone if identifier.blank?
-
-      identifier.to_s.include?('@') ? :email : :phone
-    end
-
-    def deliver_otp_via_email(user:, otp:)
-      CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
-    rescue StandardError => e
-      Rails.logger.error("CmAdmin: OTP email delivery failed: #{e.message}")
-    end
-
-    def deliver_otp_via_phone(user:, otp:, template:)
-      phone_provider = resolve_delivery_provider(config.otp_delivery_provider)
-      if phone_provider.nil?
-        Rails.logger.error("CmAdmin: otp_delivery_channel is #{config.otp_delivery_channel} but no otp_delivery_provider configured.")
-        return
-      end
-
-      phone_provider.deliver(user:, otp:, template:)
-    rescue StandardError => e
-      Rails.logger.error("CmAdmin: OTP phone delivery failed: #{e.message}")
-    end
-
-    def send_otp_email(email:, otp:)
-      project_name = Rails.configuration.x.project_settings.name
-      CmAdmin.send_email(
-        to: email,
-        subject: "#{otp} is your OTP for #{project_name}",
-        partial_file_path: 'cm_admin/mailers/otp/otp_email',
-        partial_locals: { otp: otp, project_name: project_name }
-      )
-    end
-
-    def resolve_delivery_provider(provider)
-      return provider if provider.nil? || provider.respond_to?(:deliver)
-      return unless provider.is_a?(Symbol)
-
-      CmAdmin::DeliveryProviders.const_get(provider.to_s.camelize).new
-    rescue NameError
-      Rails.logger.error("CmAdmin: Unknown otp_delivery_provider :#{provider}. Available: #{available_delivery_providers.join(', ')}")
-      nil
-    end
-
-    def available_delivery_providers
-      CmAdmin::DeliveryProviders.constants(false).map { |c| c.to_s.underscore.to_sym }
-    end
-
     def bridge_project_key
       if Rails.env.development?
         # TODO: figure out a way to define this at once, for both bundle and CM Support

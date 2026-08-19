@@ -13,9 +13,9 @@ class OtpRequest < ApplicationRecord
 
   def deliver_otp
     if user.present?
-      CmAdmin.send_otp(user:, otp:, template: :otp, channel: delivery_channel)
+      send_otp
     elsif email.present?
-      CmAdmin.send_otp_email(email:, otp:)
+      send_otp_email
     end
   rescue StandardError => e
     Rails.logger.error("CmAdmin: OTP delivery failed: #{e.message}")
@@ -23,7 +23,63 @@ class OtpRequest < ApplicationRecord
     update_column(:status, :cancelled)
   end
 
+  def self.delivery_channel_for(identifier)
+    return CmAdmin.config.otp_delivery_channel unless CmAdmin.config.otp_delivery_channel == :phone_and_email
+    return :phone if identifier.blank?
+
+    identifier.to_s.include?('@') ? :email : :phone
+  end
+
   private
+
+  def send_otp
+    channel = (delivery_channel || CmAdmin.config.otp_delivery_channel || :email).to_sym
+
+    case channel
+    when :phone
+      deliver_via_phone
+    when :phone_and_email
+      deliver_via_email
+      deliver_via_phone
+    else
+      deliver_via_email
+    end
+  end
+
+  def send_otp_email
+    project_name = Rails.configuration.x.project_settings.name
+    CmAdmin.send_email(
+      to: email,
+      subject: "#{otp} is your OTP for #{project_name}",
+      partial_file_path: 'cm_admin/mailers/otp/otp_email',
+      partial_locals: { otp: otp, project_name: project_name }
+    )
+  end
+
+  def deliver_via_email
+    CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+  rescue StandardError => e
+    Rails.logger.error("CmAdmin: OTP email delivery failed: #{e.message}")
+  end
+
+  def deliver_via_phone
+    phone_provider = resolve_delivery_provider(CmAdmin.config.otp_delivery_provider)
+    if phone_provider.nil?
+      Rails.logger.error("CmAdmin: otp_delivery_channel is #{CmAdmin.config.otp_delivery_channel} but no otp_delivery_provider configured.")
+      return
+    end
+
+    phone_provider.deliver(user:, otp:, template: :otp)
+  rescue StandardError => e
+    Rails.logger.error("CmAdmin: OTP phone delivery failed: #{e.message}")
+  end
+
+  def resolve_delivery_provider(provider)
+    return provider if provider.nil? || provider.respond_to?(:deliver)
+    return unless provider.is_a?(Symbol)
+
+    CmAdmin::DeliveryProviders.const_get(provider.to_s.camelize).new
+  end
 
   def validate_otp_sent_recently
     if user.present?
