@@ -149,6 +149,7 @@ export function validateForm(form) {
           return false;
         }
       }
+      return $(this).parents(".hidden").length === 0;
     })
     .each(function () {
       $(this).removeClass("is-invalid");
