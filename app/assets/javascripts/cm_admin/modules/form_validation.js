@@ -177,15 +177,6 @@ export function validateForm(form) {
   return submit;
 }
 
-$(document).on("submit", 'form[data-auth-form]', function () {
-  const $form = $(this);
-  $form.find("[data-auth-field]").each(function () {
-    const fieldType = $(this).data("auth-field");
-    const value = $(this).val();
-    $form.find(`[data-auth-mirror="${fieldType}"]`).val(value);
-  });
-});
-
 $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
   e.preventDefault();
   const commitAction = $(this).data("commit-action");

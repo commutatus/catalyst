@@ -2,8 +2,7 @@ class OtpRequest < ApplicationRecord
   belongs_to :user, optional: true
 
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
-
-  attr_accessor :delivery_channel
+  enum :delivery_channel, { email: 0, phone: 1 }
 
   after_create :deliver_otp
 

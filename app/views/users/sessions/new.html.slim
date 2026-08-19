@@ -19,13 +19,13 @@
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = form_with url: validate_email_path, method: :post, data: { turbo: false, auth_form: true } do |f|
+        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions', action: 'submit->auth-sessions#submit' } do |f|
           - if is_phone_and_email
             / Phone field — shown by default (phone is prioritized)
             .form-field-wrapper data-auth-mode="phone"
               .d-flex
                 = f.label :identifier, 'Mobile Number', class: 'form-label', for: 'auth-identifier-phone'
-                = link_to 'Use email instead', '#', class: 'forgot-password-btn ms-auto auth-toggle-btn', data: { auth_toggle: 'email' }
+                = link_to 'Use email instead', '#', class: 'forgot-password-btn ms-auto auth-toggle-btn', data: { auth_toggle: 'email', action: 'click->auth-sessions#toggle' }
               = f.telephone_field :identifier, id: 'auth-identifier-phone', required: true, autofocus: true, placeholder: 'Enter your mobile number', class: 'field-control', inputmode: 'tel', data: { auth_field: 'phone' }
             / Email field — hidden until the user switches
             .form-field-wrapper.hidden data-auth-mode="email"
@@ -35,7 +35,7 @@
                   - if is_password_based
                     - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
                     = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn', id: 'forgot-password-btn', data: { turbo: false }
-                  = link_to 'Use phone instead', '#', class: 'auth-toggle-btn', data: { auth_toggle: 'phone' }
+                  = link_to 'Use phone instead', '#', class: 'auth-toggle-btn', data: { auth_toggle: 'phone', action: 'click->auth-sessions#toggle' }
               = f.email_field :identifier, id: 'auth-identifier-email', required: true, placeholder: 'Enter your email', class: 'field-control', data: { auth_field: 'email' }
             = hidden_field_tag :email, '', data: { auth_mirror: 'email' }
             = hidden_field_tag :phone, '', data: { auth_mirror: 'phone' }
