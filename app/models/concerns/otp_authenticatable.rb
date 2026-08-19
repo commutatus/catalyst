@@ -17,7 +17,7 @@ module OtpAuthenticatable
 
   def create_otp_request(previous_otp_status = :cancelled, delivery_channel: nil)
     otp = rand(100_000..999_999)
-    otp_request = otp_requests.new(otp:, status: :created, delivery_channel: delivery_channel&.to_sym)
+    otp_request = otp_requests.new(otp:, status: :created, delivery_channel: delivery_channel)
     if otp_request.save
       otp_requests.where.not(id: otp_request.id).timed_out.update_all(status: :time_out, expired_at: DateTime.now)
       otp_requests.where.not(id: otp_request.id).active.update_all(status: previous_otp_status, expired_at: DateTime.now)

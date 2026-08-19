@@ -6,4 +6,3 @@ import "cm_admin/modules/exports";
 import "cm_admin/modules/filters";
 import "cm_admin/modules/form_validation";
 import "cm_admin/modules/custom_action";
-import "cm_admin/modules/auth_sessions";

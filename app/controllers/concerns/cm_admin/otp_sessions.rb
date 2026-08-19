@@ -53,7 +53,7 @@ module CmAdmin
     def resend_otp
       user = find_user_by_identifier
       if user.present?
-        otp_request = user.create_otp_request(delivery_channel: CmAdmin.delivery_channel_for(identifier_value))
+        otp_request = user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
         if otp_request.errors.any?
           flash[:alert] = otp_request.errors.full_messages.join(', ')
         else
