@@ -92,11 +92,11 @@ record.versions.where(action_name: 'approve').order(created_at: :desc)
 ## History Page Display
 
 The cm-admin history tab automatically renders the audit metadata. For standard
-CRUD operations it shows the usual text (e.g. "Jane updated the DemoForm 2
-minutes ago"). For custom and bulk actions it appends **via {display name} {action type}**:
+CRUD operations it shows the usual text (e.g. "Jane updated the Demo Form 2
+minutes ago"). For custom and bulk actions it appends **via the {display name} {action type}**:
 
-> Jane updated the DemoForm via Approve Custom Action 2 minutes ago
-> John updated the DemoForm via Approve Bulk Action 5 minutes ago
+> Jane updated the Demo Form via the Approve Custom Action 2 minutes ago
+> John updated the Demo Form via the Approve Bulk Action 5 minutes ago
 
 The display name is resolved from the cm-admin action's `display_name` (falling
 back to the action name humanized), so it matches what users see on buttons and
