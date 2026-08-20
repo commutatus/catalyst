@@ -1,5 +1,5 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :user, :request_id, :user_agent, :ip_address
+  attribute :user, :request_id, :user_agent, :ip_address, :action_type, :action_name
 
   resets { Time.zone = nil }
 

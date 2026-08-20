@@ -273,7 +273,7 @@ module CmAdmin
                         body: 'Draft demo forms have been published successfully',
                         icon: 'fa fa-check-circle' }
                     } do
-          ::DemoForm.where(status: :draft).update_all(status: :published)
+          ::DemoForm.where(status: :draft).each { |df| df.update!(status: :published) }
           ::DemoForm.all
         end
 
@@ -300,7 +300,7 @@ module CmAdmin
           end
           on_submit do |ids|
             @demo_forms = ::DemoForm.where(id: ids)
-            @demo_forms.update_all(status: params.dig(:demo_form, :status))
+            @demo_forms.each { |df| df.update!(status: params.dig(:demo_form, :status)) }
             @demo_forms
           end
         end
