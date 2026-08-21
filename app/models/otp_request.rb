@@ -24,7 +24,7 @@ class OtpRequest < ApplicationRecord
   end
 
   def self.delivery_channel_for(identifier)
-    return CmAdmin.config.otp_delivery_channel unless CmAdmin.config.otp_delivery_channel == :phone_and_email
+    return CmAdmin.config.otp_delivery_channel unless CmAdmin.config.otp_delivery_channel == :phone_or_email
     return :phone if identifier.blank?
 
     identifier.to_s.include?('@') ? :email : :phone
@@ -38,7 +38,7 @@ class OtpRequest < ApplicationRecord
     case channel
     when :phone
       deliver_via_phone
-    when :phone_and_email
+    when :phone_or_email
       deliver_via_email
       deliver_via_phone
     else
