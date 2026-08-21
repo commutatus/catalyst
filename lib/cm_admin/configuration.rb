@@ -1,7 +1,7 @@
 module CmAdmin
   class Configuration
     VALID_AUTH_METHODS = %i[otp password custom].freeze
-    VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_and_email].freeze
+    VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_or_email].freeze
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :project_name, :sidebar,
                   :email_template_settings, :display_date_format, :display_datetime_format,

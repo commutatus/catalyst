@@ -124,14 +124,14 @@ To deliver OTPs via phone (e.g. WhatsApp through Gupshup):
 CmAdmin.configure do |config|
   config.auth_method = :otp
   config.use_catalyst_otp = true
-  config.otp_delivery_channel = :phone_and_email  # or :phone
+  config.otp_delivery_channel = :phone_or_email  # or :phone
   config.otp_delivery_provider = :gupshup
 end
 ```
 
-When `otp_delivery_channel` is `:phone_and_email`, the login screen prioritizes phone:
+When `otp_delivery_channel` is `:phone_or_email`, the login screen shows a **toggle** that lets the user switch between phone-based and email-based login:
 - The form shows a **mobile number field** (with the country-code selector used across cm-admin) by default.
-- A **"Use email instead"** link (styled like the "Forgot Password?" link) toggles to an email field; the link then becomes **"Use phone instead"** to switch back.
+- A **"Use email instead"** link (styled like the "Forgot Password?" link) toggles to an email field; the link then becomes **"Use phone instead"** to switch back. The user can toggle between the two at any time before submitting.
 - OTP delivery follows the chosen identifier — a phone number sends the OTP via the configured phone provider only, and an email sends it via email only. This is handled automatically by the Devise strategy and `OtpSessions` concern based on whether the identifier contains `@`.
 
 ### 2. Add Gupshup credentials

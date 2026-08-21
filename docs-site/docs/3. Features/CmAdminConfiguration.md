@@ -26,8 +26,8 @@ end
 | `auth_method` | `Symbol` | `:otp` | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`. |
 | `use_catalyst_otp` | `Boolean` | `false` | Opt-in flag to register the gem's Devise strategy and model for OTP auth. |
 | `user_lookup` | `Proc` | email/phone lookup | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic. |
-| `otp_delivery_channel` | `Symbol` | `:email` | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_and_email`. |
-| `otp_delivery_provider` | `Symbol\|Object` | `nil` | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_and_email`. |
+| `otp_delivery_channel` | `Symbol` | `:email` | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`. |
+| `otp_delivery_provider` | `Symbol\|Object` | `nil` | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`. |
 | `display_role_on_sidebar` | `Boolean` | `true` | Whether to show the current user's role on the sidebar. |
 | `display_date_format` | `String` | `'M d, Y'` | Flatpickr/JS date format used when rendering date fields. |
 | `display_datetime_format` | `String` | `'M d, Y, H:i K'` | Flatpickr/JS datetime format used when rendering datetime fields. |
@@ -146,15 +146,15 @@ The lambda is called by the Devise strategy and the `OtpSessions` concern. Overr
 
 ### `otp_delivery_channel`
 
-Controls how OTP codes are delivered. Valid values: `:email` (default), `:phone`, `:phone_and_email`. Setting an invalid value raises `ArgumentError`.
+Controls how OTP codes are delivered. Valid values: `:email` (default), `:phone`, `:phone_or_email`. Setting an invalid value raises `ArgumentError`.
 
 ```ruby
-config.otp_delivery_channel = :phone_and_email
+config.otp_delivery_channel = :phone_or_email
 ```
 
 - `:email` — sends OTP via email only (using `CmAdmin::DeliveryProviders::Email`).
 - `:phone` — sends OTP via the configured `otp_delivery_provider` only.
-- `:phone_and_email` — the login screen shows a phone field (with country-code selector) by default and a "Use email instead" link to switch to email. OTP delivery follows the chosen identifier: phone numbers are sent via the phone provider only, emails via email only.
+- `:phone_or_email` — the login screen shows a toggle between phone and email login. A phone field (with country-code selector) is shown by default, with a "Use email instead" link to switch to an email field (and a "Use phone instead" link to switch back). OTP delivery follows the chosen identifier: phone numbers are sent via the phone provider only, emails via email only.
 
 ### `otp_delivery_provider`
 

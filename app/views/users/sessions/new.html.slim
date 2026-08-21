@@ -1,8 +1,8 @@
 - is_password_based = CmAdmin.config.auth_method == :password
-- is_phone_and_email = CmAdmin.config.otp_delivery_channel == :phone_and_email
+- is_phone_or_email = CmAdmin.config.otp_delivery_channel == :phone_or_email
 - auth_opts = CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[CmAdmin.config.otp_delivery_channel] || CmAdmin::ViewHelpers::CM_AUTH_IDENTIFIER_OPTIONS[:email]
 - identifier_field_type = CmAdmin.config.otp_delivery_channel == :phone ? 'phone' : 'email'
-- if is_phone_and_email
+- if is_phone_or_email
   - sub_heading_text = is_password_based ? 'Enter your mobile number to get started' : "Enter your mobile number to continue. You'll receive an OTP to log in."
 - else
   - sub_heading_text = is_password_based ? "#{auth_opts[:placeholder]} to get started" : "#{auth_opts[:placeholder]} to continue. You'll receive an OTP to log in."
@@ -20,7 +20,7 @@
         .success-alert
           = render '/layouts/shared/error_messages'
         = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions', action: 'submit->auth-sessions#submit' } do |f|
-          - if is_phone_and_email
+          - if is_phone_or_email
             / Phone field — shown by default (phone is prioritized)
             .form-field-wrapper data-auth-mode="phone"
               .d-flex
