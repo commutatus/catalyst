@@ -85,6 +85,13 @@ export function validateForm(form) {
   form
     .find("input.required, textarea.required")
     .filter(function () {
+      const $nestedField = $(this).closest(".nested-fields");
+      if ($nestedField.length > 0) {
+        const destroyField = $nestedField.find(".destroy-field");
+        if (destroyField.length > 0 && destroyField.val() === "1") {
+          return false;
+        }
+      }
       if ($(this).hasClass("flatpickr-input")) {
         return $(this).parents(".hidden").length === 0;
       }
@@ -135,6 +142,13 @@ export function validateForm(form) {
   form
     .find("select.required")
     .filter(function () {
+      const $nestedField = $(this).closest(".nested-fields");
+      if ($nestedField.length > 0) {
+        const destroyField = $nestedField.find(".destroy-field");
+        if (destroyField.length > 0 && destroyField.val() === "1") {
+          return false;
+        }
+      }
       return $(this).parents(".hidden").length === 0;
     })
     .each(function () {
