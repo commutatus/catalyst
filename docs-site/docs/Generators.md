@@ -25,6 +25,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions                             |
 | `rails generate cm_admin:file_import_improvement`         | Migration to add tracking columns to file imports                      |
 | `rails generate cm_admin:file_export_improvement`         | Migration to upgrade file export functionality                         |
+| `rails generate cm_admin:add_otp_requests`                | Creates otp_requests table for OTP-based authentication                |
 
 ---
 
@@ -363,15 +364,50 @@ rails generate cm_admin:file_export_improvement
 
 ---
 
+### 16. Add OTP Requests Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_otp_requests
+```
+
+**What it does:**
+
+- Creates migration for `otp_requests` table with columns: `otp`, `email` (citext), `expired_at`, `status`, `verified_at`, `user_id` (optional foreign key), and timestamps
+- Adds an index on the `email` column
+- Prints post-install instructions reminding you to add `has_many :otp_requests` and `include OtpAuthenticatable` to your User model
+
+**Next steps:**
+
+- Run `rails db:migrate`
+- Add to your User model:
+  ```ruby
+  has_many :otp_requests, dependent: :destroy
+  include OtpAuthenticatable
+  ```
+- Enable in `zcm_admin.rb`:
+  ```ruby
+  config.use_catalyst_otp = true
+  config.auth_method = :otp  # or :password, :custom
+  ```
+
+**Why you need it:**
+
+Set up **OTP-based authentication** in your admin panel. The `otp_requests` table stores one-time codes with expiry and status tracking. Supports both user-associated OTPs and email-only OTPs (for signup flows without a user record). See [OtpAndAuth](./3.%20Features/OtpAndAuth) for the full setup guide.
+
+---
+
 ## Recommended Setup Order
 
 For new projects, run generators in this order:
 
 1. `rails generate cm_admin:install` - Foundation setup
 2. `rails generate cm_admin:add_authentication` - If no auth exists
-3. `rails generate cm_admin:install_role` - For role-based permissions
-4. `rails generate cm_admin:file_import_improvement` - Add tracking columns to file imports
-5. Feature generators as needed (scheduler, comments, support tickets, etc.)
+3. `rails generate cm_admin:add_otp_requests` - For OTP-based auth
+4. `rails generate cm_admin:install_role` - For role-based permissions
+5. `rails generate cm_admin:file_import_improvement` - Add tracking columns to file imports
+6. Feature generators as needed (scheduler, comments, support tickets, etc.)
 
 ## Troubleshooting
 
