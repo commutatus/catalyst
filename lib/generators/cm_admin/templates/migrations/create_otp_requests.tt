@@ -1,0 +1,19 @@
+class CreateOtpRequests < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def change
+    return if ActiveRecord::Base.connection.table_exists?(:otp_requests)
+
+    create_table :otp_requests do |t|
+      t.string :otp
+      t.citext :email
+      t.datetime :expired_at
+      t.integer :status
+      t.integer :delivery_channel # enum: email=0, phone=1
+      t.datetime :verified_at
+      t.references :user, null: true, foreign_key: true
+
+      t.timestamps
+    end
+
+    add_index :otp_requests, :email
+  end
+end

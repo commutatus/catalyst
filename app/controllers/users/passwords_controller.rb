@@ -34,13 +34,13 @@ module Users
     def validate_reset_password_token
       sign_out(current_user) if current_user.present?
 
-      @resource = User.find_by(reset_password_token: params[:reset_password_token])
+      @resource = resource_class.find_by(reset_password_token: params[:reset_password_token])
       if params[:reset_password_token].blank? || @resource.blank?
         flash[:alert] = 'Invalid Password Token'
         return redirect_to '/users/sign_in'
       end
 
-      return if @resource.reset_password_sent_at > 30.minutes.ago
+      return unless @resource.reset_password_sent_at.present? && @resource.reset_password_sent_at > 30.minutes.ago
 
       flash[:alert] = 'Token expired'
       redirect_to '/users/sign_in'
