@@ -7,6 +7,8 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/delivery_providers/email'
+require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
@@ -172,7 +174,7 @@ module CmAdmin
                                    }
                                  else
                                    { triggered_by_type: 'system' }
-                                 end
+                                end
 
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -223,7 +225,7 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)

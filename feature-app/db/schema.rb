@@ -356,6 +356,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
 
   create_table "otp_requests", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "delivery_channel"
     t.datetime "expired_at"
     t.string "otp"
     t.integer "status"
