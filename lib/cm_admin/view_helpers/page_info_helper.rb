@@ -61,11 +61,7 @@ module CmAdmin
           path = custom_action.redirect_to.call(@ar_object)
           link_to path, class: 'btn-secondary ms-2', target: '_blank' do
             concat(content_tag(:span) do
-              if custom_action.icon_style.present?
-                tag.i class: custom_action.icon_name, style: custom_action.icon_style
-              else
-                tag.i class: custom_action.icon_name
-              end
+              tag.i class: custom_action.icon_name, style: custom_action.icon_style
             end)
             concat content_tag(:span, custom_action_title(custom_action))
           end
