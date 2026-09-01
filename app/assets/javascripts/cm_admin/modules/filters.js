@@ -38,14 +38,33 @@ const getFilterFrameName = function () {
   return "index_records";
 };
 
+const getMultiSelectCheckboxes = function (listArea) {
+  return listArea.find(
+    '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]'
+  );
+};
+
+const getSelectAllCheckbox = function (listArea) {
+  return listArea.find(
+    '[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]'
+  );
+};
+
+const updateMultiSelectPreviewFromCheckbox = function (checkbox) {
+  const dropdown = checkbox.closest(
+    '[data-behaviour="multi-select-filter-dropdown"]'
+  );
+  updateMultiSelectChipsPreview(dropdown);
+};
+
 const buildMultiSelectFilterValues = function (selectElement) {
-  var filterValue = [];
-  var filterValueText = [];
+  const filterValue = [];
+  const filterValueText = [];
   selectElement
     .find('[data-behaviour="multi-select-filter-checkbox"]:checked')
     .each(function () {
-      var value = $(this).parent().data("value");
-      var text = $(this).parent().text();
+      const value = $(this).parent().data("value");
+      const text = $(this).parent().text();
       if (value !== "cm_select_all") {
         filterValue.push(value);
         filterValueText.push(text);
@@ -404,30 +423,20 @@ $(document).on(
     var isChecked = checkbox.prop("checked");
 
     if (value === "cm_select_all") {
-      var listArea = checkbox.closest(".list-area");
-      var allCheckboxes = listArea.find(
-        '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]'
-      );
+      const listArea = checkbox.closest(".list-area");
+      const allCheckboxes = getMultiSelectCheckboxes(listArea);
       allCheckboxes.prop("checked", isChecked);
-      var dropdown = checkbox.closest(
-        '[data-behaviour="multi-select-filter-dropdown"]'
-      );
-      updateMultiSelectChipsPreview(dropdown);
+      updateMultiSelectPreviewFromCheckbox(checkbox);
       return;
     }
 
     if (!isChecked) {
-      var listArea = checkbox.closest(".list-area");
-      var selectAllCheckbox = listArea.find(
-        '[data-behaviour="select-option"][data-value="cm_select_all"] [data-behaviour="multi-select-filter-checkbox"]'
-      );
+      const listArea = checkbox.closest(".list-area");
+      const selectAllCheckbox = getSelectAllCheckbox(listArea);
       selectAllCheckbox.prop("checked", false);
     }
 
-    var dropdown = checkbox.closest(
-      '[data-behaviour="multi-select-filter-dropdown"]'
-    );
-    updateMultiSelectChipsPreview(dropdown);
+    updateMultiSelectPreviewFromCheckbox(checkbox);
   }
 );
 
@@ -436,14 +445,12 @@ $(document).on(
   '[data-behaviour="select-option"][data-value="cm_select_all"]',
   function (e) {
     e.stopPropagation();
-    var selectAllCheckbox = $(this).find(
+    const selectAllCheckbox = $(this).find(
       '[data-behaviour="multi-select-filter-checkbox"]'
     );
-    var listArea = $(this).parent();
-    var allCheckboxes = listArea.find(
-      '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]'
-    );
-    var isSelectingAll = !selectAllCheckbox.prop("checked");
+    const listArea = $(this).parent();
+    const allCheckboxes = getMultiSelectCheckboxes(listArea);
+    const isSelectingAll = !selectAllCheckbox.prop("checked");
 
     selectAllCheckbox.prop("checked", isSelectingAll);
 
