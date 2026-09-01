@@ -1,0 +1,450 @@
+import { Controller } from "@hotwired/stimulus";
+
+const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
+const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
+const CHECKBOX_SELECTOR = '[data-behaviour="multi-select-filter-checkbox"]';
+const CHIPS_AREA_SELECTOR = '[data-filter-target="chipsArea"]';
+const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
+
+function hasValue(value) {
+  return (
+    value !== undefined &&
+    value !== null &&
+    value !== "" &&
+    (!Array.isArray(value) || value.length > 0)
+  );
+}
+
+function paramPath(key) {
+  return key.replace(/\]/g, "").split("[").filter(Boolean);
+}
+
+function setParam(object, path, value, append = false) {
+  if (!path.length || path.some((key) => UNSAFE_PARAM_KEYS.includes(key)))
+    return;
+
+  const finalKey = path.at(-1);
+  const parent = path.slice(0, -1).reduce((current, key) => {
+    if (!current[key] || typeof current[key] !== "object") current[key] = {};
+    return current[key];
+  }, object);
+
+  if (append) {
+    if (!Array.isArray(parent[finalKey])) parent[finalKey] = [];
+    parent[finalKey].push(value);
+  } else {
+    parent[finalKey] = value;
+  }
+}
+
+function getParamsAsObject(query) {
+  const params = {};
+  const searchParams = new URLSearchParams(query);
+
+  searchParams.forEach((value, key) => {
+    const append = key.endsWith("[]");
+    setParam(params, paramPath(key), value, append);
+  });
+
+  return params;
+}
+
+function appendSearchParam(searchParams, key, value) {
+  if (Array.isArray(value)) {
+    value.forEach((item) => searchParams.append(`${key}[]`, item));
+    return;
+  }
+
+  if (value && typeof value === "object") {
+    Object.entries(value).forEach(([nestedKey, nestedValue]) => {
+      appendSearchParam(searchParams, `${key}[${nestedKey}]`, nestedValue);
+    });
+    return;
+  }
+
+  if (value !== undefined && value !== null) searchParams.append(key, value);
+}
+
+function serializeParams(params) {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    appendSearchParam(searchParams, key, value);
+  });
+  return searchParams.toString();
+}
+
+function filterFrameName() {
+  if (document.querySelector(".cm-dashboard-page")) return "dashboard_records";
+  if (document.querySelector("turbo-frame#associated_records")) {
+    return "associated_records";
+  }
+  return "index_records";
+}
+
+// Structures the current and newly applied filters before refreshing records.
+export function getFilteredData(
+  filterType,
+  filterValue,
+  filterColumn = null,
+  sortData = null
+) {
+  const params = getParamsAsObject(window.location.search);
+  params.page = "1";
+
+  if (filterType) {
+    const path = filterColumn
+      ? ["filters", filterType, filterColumn]
+      : ["filters", filterType];
+    setParam(params, path, filterValue);
+  }
+
+  if (sortData !== null && sortData !== undefined) {
+    if (
+      typeof sortData === "object" &&
+      !Array.isArray(sortData) &&
+      sortData !== null &&
+      Object.keys(sortData).length > 0
+    ) {
+      params.sort = sortData;
+    } else {
+      delete params.sort;
+    }
+  }
+
+  const query = serializeParams(params);
+  const filterUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  Turbo.visit(filterUrl, { frame: filterFrameName() });
+  window.history.pushState({}, "", filterUrl);
+}
+
+export default class extends Controller {
+  static targets = ["clearButton", "chipsArea", "filter", "filterInput"];
+
+  connect() {
+    this.initializeFilterLabels();
+    this.chipsAreaTargets.forEach((chipsArea) => {
+      chipsArea.classList.add("active");
+    });
+  }
+
+  filterChanged(event) {
+    const input = event.currentTarget;
+    const { filterType, dbColumn } = input.dataset;
+    let filterValue;
+    let displayValue;
+
+    if (filterType === "range") {
+      const rangeInputs = input
+        .closest(".range-container")
+        .querySelectorAll('input[type="number"]');
+      filterValue = `${rangeInputs[0].value} to ${rangeInputs[1].value}`;
+      displayValue = filterValue;
+    } else if (filterType === "date") {
+      const dateValue = input.value;
+      displayValue = dateValue;
+      if (dateValue) {
+        const dates = dateValue.split(" to ");
+        if (dates.length !== 2) return;
+        displayValue = dates
+          .map((dateString) => {
+            const date = new Date(dateString);
+            return Number.isNaN(date.valueOf())
+              ? dateString
+              : date.toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric"
+                });
+          })
+          .join(" to ");
+      }
+      filterValue =
+        input.parentElement.querySelector('input[type="hidden"]')?.value ||
+        dateValue;
+    } else {
+      filterValue = input.value;
+      displayValue = filterValue;
+    }
+
+    this.updateFilterChip(input, displayValue, filterValue);
+    this.showClearButton(filterValue);
+    getFilteredData(filterType, filterValue, dbColumn);
+  }
+
+  search(event) {
+    event.stopPropagation();
+    const searchValue = event.currentTarget.value;
+    this.showClearButton(searchValue);
+    getFilteredData("search", searchValue);
+  }
+
+  showFilter(event) {
+    const option = event.currentTarget;
+    const searchInput = option
+      .closest(".dropdown-menu")
+      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    if (searchInput) {
+      searchInput.value = "";
+      this.filterDropdownOptions(searchInput);
+    }
+
+    const filterInput = this.filterInputTargets.find(
+      (filter) =>
+        filter.dataset.filterType === option.dataset.filterType &&
+        filter.dataset.dbColumn === option.dataset.dbColumn
+    );
+    if (!filterInput) return;
+
+    filterInput.parentElement.classList.remove("hidden");
+    // Defer until the current click finishes propagating, otherwise Bootstrap
+    // and flatpickr treat it as an outside click and close the dropdown we just opened.
+    setTimeout(() => filterInput.click());
+  }
+
+  searchOptions(event) {
+    event.stopPropagation();
+    this.filterDropdownOptions(event.currentTarget);
+  }
+
+  openFilter(event) {
+    const filterInput = event.currentTarget;
+    if (filterInput.dataset.filterType !== "date") return;
+
+    this.filterTargets
+      .find(
+        (filter) =>
+          filter.dataset.filterType === filterInput.dataset.filterType &&
+          filter.dataset.dbColumn === filterInput.dataset.dbColumn
+      )
+      ?.click();
+  }
+
+  clearAll(event) {
+    event.preventDefault();
+    const newUrl = `${window.location.pathname}?clear_filters=true`;
+    Turbo.visit(newUrl);
+    window.history.pushState({}, "", newUrl);
+  }
+
+  selectOption(event) {
+    const option = event.currentTarget;
+    const { filterType, value } = option.dataset;
+
+    if (filterType === "single_select") {
+      event.preventDefault();
+      this.selectSingleOption(option, value);
+    } else if (filterType === "multi_select") {
+      this.selectMultiOption(event, option);
+    }
+  }
+
+  removeFilter(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const filterChip = event.currentTarget.closest(FILTER_INPUT_SELECTOR);
+    const params = getParamsAsObject(window.location.search);
+    const filterParams = params.filters?.[filterChip.dataset.filterType];
+    if (!filterParams || !(filterChip.dataset.dbColumn in filterParams)) return;
+
+    delete filterParams[filterChip.dataset.dbColumn];
+    this.visitWithParams(params);
+  }
+
+  removeSelectedValue(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const selectedChip = event.currentTarget.closest(".chip");
+    const wrapper = selectedChip.closest(".position-relative");
+    const selectedText = selectedChip.querySelector("span")?.textContent.trim();
+    const option = Array.from(
+      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
+    ).find((candidate) => candidate.textContent.trim() === selectedText);
+    if (option) option.querySelector(CHECKBOX_SELECTOR).checked = false;
+    selectedChip.remove();
+
+    const values = this.selectedMultiValues(wrapper);
+    this.updateMultiSelectDisplay(wrapper, values);
+    this.showClearButton(values);
+    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
+    getFilteredData(
+      filterInput.dataset.filterType,
+      values,
+      filterInput.dataset.dbColumn
+    );
+  }
+
+  closeMultiSelect(event) {
+    const wrapper = event.currentTarget.closest(".position-relative");
+    wrapper
+      .querySelector('[data-behaviour="multi-select-filter-dropdown"]')
+      .classList.remove("show");
+    wrapper.querySelector(FILTER_INPUT_SELECTOR).classList.remove("show");
+  }
+
+  clearMultiSelect(event) {
+    event.preventDefault();
+    const wrapper = event.currentTarget.closest(".position-relative");
+    wrapper
+      .querySelectorAll(`${CHECKBOX_SELECTOR}:checked`)
+      .forEach((checkbox) => {
+        checkbox.checked = false;
+      });
+    wrapper
+      .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
+      .forEach((chip) => chip.remove());
+    this.updateMultiSelectDisplay(wrapper, []);
+
+    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
+    getFilteredData(
+      filterInput.dataset.filterType,
+      [],
+      filterInput.dataset.dbColumn
+    );
+  }
+
+  selectSingleOption(option, filterValue) {
+    const wrapper = option.closest(".position-relative");
+    wrapper.querySelector(".list-item.selected")?.classList.remove("selected");
+    option.classList.add("selected");
+
+    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
+    filterInput.querySelector("span:not(.filter-name)").textContent =
+      option.textContent.trim();
+    filterInput.querySelector(".filter-chip-remove").classList.remove("hidden");
+    this.clearDropdownSearch(option);
+    this.setFilterLabelState(filterInput, true);
+    this.showClearButton(filterValue);
+    getFilteredData("single_select", filterValue, filterInput.dataset.dbColumn);
+  }
+
+  selectMultiOption(event, option) {
+    const wrapper = option.closest(".position-relative");
+    const checkbox = option.querySelector(CHECKBOX_SELECTOR);
+    if (!event.target.closest(CHECKBOX_SELECTOR))
+      checkbox.checked = !checkbox.checked;
+
+    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
+    if (checkbox.checked) {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      const label = document.createElement("span");
+      label.textContent = option.textContent.trim();
+      const remove = document.createElement("span");
+      remove.dataset.behaviour = "selected-chip";
+      remove.dataset.action = "click->filter#removeSelectedValue";
+      remove.innerHTML = '<i class="fa fa-times"></i>';
+      chip.append(label, remove);
+      chipsArea.prepend(chip);
+    } else {
+      Array.from(chipsArea.querySelectorAll(".chip"))
+        .find((chip) => chip.textContent.trim() === option.textContent.trim())
+        ?.remove();
+    }
+
+    const values = this.selectedMultiValues(wrapper);
+    this.updateMultiSelectDisplay(wrapper, values);
+    this.clearDropdownSearch(option);
+    this.showClearButton(values);
+    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
+    getFilteredData("multi_select", values, filterInput.dataset.dbColumn);
+  }
+
+  selectedMultiValues(wrapper) {
+    return Array.from(
+      wrapper.querySelectorAll(
+        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
+      )
+    ).map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR).dataset.value);
+  }
+
+  updateMultiSelectDisplay(wrapper, values) {
+    const selectedOptions = Array.from(
+      wrapper.querySelectorAll(
+        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
+      )
+    ).map((checkbox) =>
+      checkbox.closest(SELECT_OPTION_SELECTOR).textContent.trim()
+    );
+    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
+    const display = selectedOptions.length
+      ? `${selectedOptions[0]}${selectedOptions.length > 1 ? ` + ${selectedOptions.length - 1}` : ""}`
+      : "";
+
+    filterInput.querySelector("span:not(.filter-name)").textContent = display;
+    filterInput
+      .querySelector(".filter-chip-remove")
+      .classList.toggle("hidden", values.length === 0);
+    wrapper
+      .querySelector(CHIPS_AREA_SELECTOR)
+      .classList.toggle("active", values.length > 0);
+    wrapper
+      .querySelector(".popup-footer")
+      ?.classList.toggle("active", values.length > 0);
+    this.setFilterLabelState(filterInput, values.length > 0);
+  }
+
+  updateFilterChip(input, displayValue, filterValue) {
+    const filterInput = input
+      .closest(".position-relative")
+      .querySelector(FILTER_INPUT_SELECTOR);
+    filterInput.querySelector("span:not(.filter-name)").textContent =
+      displayValue;
+    filterInput
+      .querySelector(".filter-chip-remove")
+      .classList.toggle("hidden", !filterValue);
+    this.setFilterLabelState(filterInput, hasValue(filterValue));
+  }
+
+  setFilterLabelState(filterInput, active) {
+    const filterName = filterInput.querySelector(".filter-name");
+    const label = filterName.textContent.replace(/\s*is\s*$/, "").trimEnd();
+    filterName.textContent = active ? `${label} is ` : `${label} `;
+    filterName.dataset.appended = active.toString();
+  }
+
+  initializeFilterLabels() {
+    this.filterInputTargets.forEach((filterInput) => {
+      const isActive = !filterInput
+        .querySelector(".filter-chip-remove")
+        .classList.contains("hidden");
+      this.setFilterLabelState(filterInput, isActive);
+    });
+  }
+
+  filterDropdownOptions(searchInput) {
+    const searchValue = searchInput.value.toUpperCase();
+    const options = searchInput
+      .closest(".popup-inner")
+      ?.querySelectorAll(".list-area > *");
+    options?.forEach((option) => {
+      option.style.display = option.textContent
+        .toUpperCase()
+        .includes(searchValue)
+        ? "flex"
+        : "none";
+    });
+  }
+
+  clearDropdownSearch(option) {
+    const searchInput = option
+      .closest(".popup-inner")
+      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    if (!searchInput) return;
+
+    searchInput.value = "";
+    this.filterDropdownOptions(searchInput);
+  }
+
+  showClearButton(value) {
+    if (hasValue(value) && this.hasClearButtonTarget) {
+      this.clearButtonTarget.classList.remove("hidden");
+    }
+  }
+
+  visitWithParams(params) {
+    const query = serializeParams(params);
+    const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    Turbo.visit(newUrl);
+    window.history.pushState({}, "", newUrl);
+  }
+}

@@ -9,6 +9,7 @@ require_relative 'models/form_field'
 require_relative 'models/blocks'
 require_relative 'models/column'
 require_relative 'models/filter'
+require_relative 'models/sort'
 require_relative 'models/export'
 require_relative 'models/section'
 require_relative 'models/row'
@@ -37,11 +38,10 @@ module CmAdmin
 
     attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
                   :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
-                  :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields, :mcp_enabled,
-                  :description
+                  :policy_scopes, :override_policy, :alerts, :sort_columns, :tables, :default_scopes,
+                  :global_search_fields, :mcp_enabled, :description
 
-    attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
+    attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer, :comments_tab
 
     def initialize(entity, &)
       @name = entity.name
@@ -65,7 +65,6 @@ module CmAdmin
       @global_search_fields ||= %i[id created_at updated_at]
       @mcp_enabled = false
       default_sort_columns
-      @default_sort_direction ||= 'desc'
       instance_eval(&) if block_given?
       actions unless @actions_set
       $available_actions = @available_actions.dup
@@ -202,23 +201,11 @@ module CmAdmin
 
     def default_sort_columns
       %i[created_at updated_at].each do |column|
-        if @ar_model.column_names.include?(column.to_s)
-          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
-        end
-      end
-      @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
-    end
+        next if @sort_columns.find { |col| col.column == column }
+        next unless @ar_model.column_names.include?(column.to_s)
 
-    def effective_sort_column(ar_object, requested_column = nil)
-      visible_columns = @sort_columns.select { |c| c[:display_if].call(ar_object) }
-      if requested_column.present?
-        requested_hash = visible_columns.find { |c| c[:column] == requested_column }
-        return requested_column if requested_hash
+        @sort_columns << CmAdmin::Models::Sort.new(column:)
       end
-      default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
-      return @default_sort_column if default_hash
-
-      visible_columns.first&.dig(:column)
     end
 
     def permit_additional_fields(fields = [])

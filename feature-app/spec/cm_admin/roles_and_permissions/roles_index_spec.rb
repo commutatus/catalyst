@@ -105,7 +105,7 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'displays sort buttons for Created At and Updated At' do
           visit '/cm_admin/cm_roles'
 
-          expect(page).to have_css('[data-behaviour="sort-button-toggle"]')
+          expect(page).to have_css('button.sort-button')
         end
       end
 

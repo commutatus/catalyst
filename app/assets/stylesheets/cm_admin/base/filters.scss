@@ -153,12 +153,20 @@
 .sort-button {
   @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
   gap: 4px;
+  align-items: center;
 }
 
 .sort-menu {
   padding: 0;
+  width: 300px;
   &__top {
     @extend .p-3, .d-flex, .flex-column, .gap-3;
+  }
+  &__rows {
+    @extend .d-flex, .flex-column, .gap-2;
+  }
+  &__row {
+    @extend .d-flex, .gap-2, .justify-content-center, .align-items-center;
   }
   &__bottom {
     @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
@@ -167,5 +175,9 @@
     button {
       width: 100%;
     }
+  }
+  &__add-row {
+    @extend .btn, .btn-sm, .btn-ghost;
+    width: fit-content !important;
   }
 }
