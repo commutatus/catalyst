@@ -401,7 +401,7 @@ $(document).on("click", '[data-behaviour="select-option"]', function (e) {
     var filterValue = [];
     var filterValueText = [];
     if (checkboxElement.prop("checked")) {
-      var chip = $('<div class="chip"></div>');
+      var chip = $('<div class="chip" data-value="' + $(this).data("value") + '"></div>');
       var firstSpan = $("<span></span>").text($(this).text());
       var secondSpan = $(
         '<span data-behaviour="selected-chip"><i class="fa fa-times"></i></span>'

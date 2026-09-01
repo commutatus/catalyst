@@ -549,6 +549,7 @@ module CmAdmin
       # @param active_by_default [Boolean] make filter active by default
       # @param collection [Array] the collection of filter, use with single_select or multi_select
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
+      # @param lazy_load [Boolean] when true (single_select/multi_select only), options are fetched via AJAX when the dropdown is opened instead of being rendered at page load. Useful when the helper_method is expensive (e.g. loads many DB records). Defaults to true for single_select and multi_select filters; set to false to eager-load options at page render.
       # @example Creating a filter
       #  filter('name', :search)
       #  filter('created_at', :date)
@@ -560,6 +561,9 @@ module CmAdmin
       #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })
       #  filter('created_at', :date, default_value: -> { "#{30.days.ago.to_date} to #{Date.today}" })
       #  filter('user_id', :single_select, helper_method: 'user_collection', default_value: -> { Current.user.id })
+      # @example Opting out of lazy loading (eager-load options at page render)
+      #  filter('user_id', :single_select, helper_method: 'user_collection', lazy_load: false)
+      #  filter('tag_ids', :multi_select, helper_method: 'tag_collection', lazy_load: false)
       def filter(db_column_name, filter_type = nil, options = {})
         filter_type = default_filter_type(db_column_name, filter_type)
         # Add filter to current action instead of model

@@ -457,6 +457,49 @@ module CmAdmin
       end
     end
 
+    def filter_options
+      @model = Model.find_by({ name: controller_name.classify })
+      return render json: { error: 'Model not found' }, status: :not_found if @model.blank?
+
+      @associated_model = CmAdmin::Model.find_by(name: params[:associated_model_name]) if params[:associated_model_name].present?
+
+      filter_list = if @associated_model.present?
+                      associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
+                      associated_index_action&.filters || []
+                    else
+                      index_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+                      index_action&.filters || []
+                    end
+
+      filter = filter_list.find { |f| f.db_column_name.to_s == params[:db_column].to_s && %i[single_select multi_select].include?(f.filter_type) }
+      return render json: { error: 'Filter not found' }, status: :not_found if filter.blank?
+
+      select_options = view_context.get_select_filter_options(filter)
+
+      if params[:values].present?
+        requested_values = params[:values].is_a?(Array) ? params[:values] : [params[:values]]
+        labels = {}
+        select_options.each do |val|
+          if val.instance_of?(Array)
+            labels[val[1].to_s] = val[0].to_s if requested_values.map(&:to_s).include?(val[1].to_s)
+          elsif val.instance_of?(String)
+            labels[val] = val if requested_values.map(&:to_s).include?(val)
+          end
+        end
+        return render json: { labels: labels }
+      end
+
+      options = select_options.map do |val|
+        if val.instance_of?(Array)
+          { text: val[0].to_s, value: val[1].to_s }
+        elsif val.instance_of?(String)
+          { text: val, value: val }
+        end
+      end.compact
+
+      render json: { options: options }
+    end
+
     def get_nested_table_fields(fields)
       nested_table_fields = []
       fields.each do |field|

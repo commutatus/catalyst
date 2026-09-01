@@ -6,7 +6,7 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
-                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
+                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value, :lazy_load
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
@@ -27,6 +27,7 @@ module CmAdmin
         options.each do |key, value|
           send("#{key}=", value)
         end
+        self.lazy_load = %i[single_select multi_select].include?(filter_type) && helper_method.present? if lazy_load.nil?
       end
 
       def structure_data(db_column_name, filter_type)
@@ -166,9 +167,7 @@ module CmAdmin
           sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
           return records unless sort_config
 
-          if sort_config[:sort_with].present?
-            return records.send(sort_config[:sort_with], sort_direction)
-          end
+          return records.send(sort_config[:sort_with], sort_direction) if sort_config[:sort_with].present?
 
           sort_datatype = sort_datatype.to_s.upcase
           sort_datatype = 'STRING' unless %w[STRING INTEGER NUMERIC DATE TIMESTAMP].include?(sort_datatype)

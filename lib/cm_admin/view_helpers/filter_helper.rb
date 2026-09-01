@@ -165,110 +165,183 @@ module CmAdmin
         value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
 
-        select_options = get_select_filter_options(filter)
+        if filter.lazy_load
+          filter_data = { controller: 'lazy-filter', lazy_load: true, db_column: filter.db_column_name,
+                          lazy_filter_url_value: lazy_filter_options_url, lazy_filter_filter_value_value: value,
+                          lazy_filter_db_column_value: filter.db_column_name }
+          concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: filter_data) do
+            concat filter_chip(value, filter)
 
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          selected_value_text = if value && select_options.first.instance_of?(Array) && select_options.second.instance_of?(Array)
-                                  select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
-                                else
-                                  value
-                                end
-          concat filter_chip(selected_value_text, filter)
-
-          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
-            concat(content_tag(:div, class: 'popup-base') do
-              concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
-                end)
-                concat(content_tag(:div, class: 'list-area') do
-                  select_options.each do |val|
-                    if val.instance_of?(Array)
-                      filter_value = val[1]
-                      filter_text = val[0]
-                    elsif val.instance_of?(String)
-                      filter_value = filter_text = val
-                    end
-                    concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}",
-                                             data: { behaviour: 'select-option', filter_type: filter.filter_type,
-                                                     db_column: filter.db_column_name, value: filter_value }) do
-                             concat tag.span filter_text.to_s
-                           end)
-                  end
+            concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
+              concat(content_tag(:div, class: 'popup-base') do
+                concat(content_tag(:div, class: 'popup-inner') do
+                  concat(content_tag(:div, class: 'search-area') do
+                    concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
+                  end)
+                  concat(content_tag(:div, class: 'list-area', data: { behaviour: 'lazy-filter-list' }) do
+                    concat(content_tag(:div, class: 'lazy-filter-loading text-center p-2') do
+                      tag.span 'Loading...', class: 'text-muted'
+                    end)
+                  end)
                 end)
               end)
             end)
           end)
-        end)
+        else
+          select_options = get_select_filter_options(filter)
+
+          concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
+            selected_value_text = if value && select_options.first.instance_of?(Array) && select_options.second.instance_of?(Array)
+                                    select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
+                                  else
+                                    value
+                                  end
+            concat filter_chip(selected_value_text, filter)
+
+            concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
+              concat(content_tag(:div, class: 'popup-base') do
+                concat(content_tag(:div, class: 'popup-inner') do
+                  concat(content_tag(:div, class: 'search-area') do
+                    concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
+                  end)
+                  concat(content_tag(:div, class: 'list-area') do
+                    select_options.each do |val|
+                      if val.instance_of?(Array)
+                        filter_value = val[1]
+                        filter_text = val[0]
+                      elsif val.instance_of?(String)
+                        filter_value = filter_text = val
+                      end
+                      concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}",
+                                               data: { behaviour: 'select-option', filter_type: filter.filter_type,
+                                                       db_column: filter.db_column_name, value: filter_value }) do
+                               concat tag.span filter_text.to_s
+                             end)
+                    end
+                  end)
+                end)
+              end)
+            end)
+          end)
+        end
         nil
       end
 
       def add_multi_select_filter(filter)
         value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
-        select_options = get_select_filter_options(filter)
 
-        if value && select_options[0].instance_of?(Array)
-          value_mapped_text = []
-          select_options.each do |array|
-            value_mapped_text << array[0] if value.include?(array[1].to_s)
-          end
-        else
+        if filter.lazy_load
           value_mapped_text = value
-        end
+          filter_data = { controller: 'lazy-filter', behaviour: 'multi-select-filter-wrapper', lazy_load: true,
+                          db_column: filter.db_column_name, lazy_filter_url_value: lazy_filter_options_url,
+                          lazy_filter_db_column_value: filter.db_column_name }
+          concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: filter_data) do
+            concat filter_chip(value_mapped_text, filter)
 
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: { behaviour: 'multi-select-filter-wrapper' }) do
-          concat filter_chip(value_mapped_text, filter)
-
-          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup', data: { behaviour: 'multi-select-filter-dropdown' }) do
-            concat(content_tag(:div, class: 'popup-base') do
-              concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div, class: 'chips-area', data: { behaviour: 'multi-select-filter-chips-area' }) do
-                  if value_mapped_text
-                    value_mapped_text.each do |val|
-                      concat(content_tag(:div, class: 'chip') do
-                        concat tag.span val
-                        concat(content_tag(:span, data: { behaviour: 'selected-chip' }) do
-                          tag.i class: 'fa fa-times'
+            concat(content_tag(:div, class: 'dropdown-menu dropdown-popup', data: { behaviour: 'multi-select-filter-dropdown' }) do
+              concat(content_tag(:div, class: 'popup-base') do
+                concat(content_tag(:div, class: 'popup-inner') do
+                  concat(content_tag(:div, class: 'chips-area', data: { behaviour: 'multi-select-filter-chips-area' }) do
+                    if value_mapped_text
+                      value_mapped_text.each do |val|
+                        concat(content_tag(:div, class: 'chip', data: { value: val }) do
+                          concat tag.span val
+                          concat(content_tag(:span, data: { behaviour: 'selected-chip' }) do
+                            tag.i class: 'fa fa-times'
+                          end)
                         end)
-                      end)
+                      end
                     end
-                  end
-                end)
-                concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
-                end)
-                concat(content_tag(:div, class: 'list-area') do
-                  select_options.each do |val|
-                    if val.instance_of?(Array)
-                      filter_value = val[1]
-                      filter_text = val[0]
-                    elsif val.instance_of?(String)
-                      filter_value = filter_text = val
-                    end
-                    concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option',
-                                                                                 filter_type: filter.filter_type,
-                                                                                 db_column: filter.db_column_name,
-                                                                                 value: filter_value }) do
-                             concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
-                                              checked: value ? value.include?(filter_value.to_s) : false,
-                                              data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
-                             concat tag.label filter_text.to_s, class: 'form-check-label pointer'
-                           end)
-                  end
-                end)
-                concat(content_tag(:div, class: 'popup-footer') do
-                  concat tag.button 'Clear', class: 'btn-ghost', data: { behaviour: 'multi-select-filter-clear' }
-                  concat tag.button 'Apply', class: 'btn-primary', data: { behaviour: 'multi-select-filter-apply' }
+                  end)
+                  concat(content_tag(:div, class: 'search-area') do
+                    concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
+                  end)
+                  concat(content_tag(:div, class: 'list-area', data: { behaviour: 'lazy-filter-list' }) do
+                    concat(content_tag(:div, class: 'lazy-filter-loading text-center p-2') do
+                      tag.span 'Loading...', class: 'text-muted'
+                    end)
+                  end)
+                  concat(content_tag(:div, class: 'popup-footer') do
+                    concat tag.button 'Clear', class: 'btn-ghost', data: { behaviour: 'multi-select-filter-clear' }
+                    concat tag.button 'Apply', class: 'btn-primary', data: { behaviour: 'multi-select-filter-apply' }
+                  end)
                 end)
               end)
             end)
           end)
-        end)
+        else
+          select_options = get_select_filter_options(filter)
+
+          if value && select_options[0].instance_of?(Array)
+            value_mapped_text = []
+            select_options.each do |array|
+              value_mapped_text << array[0] if value.include?(array[1].to_s)
+            end
+          else
+            value_mapped_text = value
+          end
+
+          concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: { behaviour: 'multi-select-filter-wrapper' }) do
+            concat filter_chip(value_mapped_text, filter)
+
+            concat(content_tag(:div, class: 'dropdown-menu dropdown-popup', data: { behaviour: 'multi-select-filter-dropdown' }) do
+              concat(content_tag(:div, class: 'popup-base') do
+                concat(content_tag(:div, class: 'popup-inner') do
+                  concat(content_tag(:div, class: 'chips-area', data: { behaviour: 'multi-select-filter-chips-area' }) do
+                    if value_mapped_text
+                      value_mapped_text.each do |val|
+                        concat(content_tag(:div, class: 'chip') do
+                          concat tag.span val
+                          concat(content_tag(:span, data: { behaviour: 'selected-chip' }) do
+                            tag.i class: 'fa fa-times'
+                          end)
+                        end)
+                      end
+                    end
+                  end)
+                  concat(content_tag(:div, class: 'search-area') do
+                    concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
+                  end)
+                  concat(content_tag(:div, class: 'list-area') do
+                    select_options.each do |val|
+                      if val.instance_of?(Array)
+                        filter_value = val[1]
+                        filter_text = val[0]
+                      elsif val.instance_of?(String)
+                        filter_value = filter_text = val
+                      end
+                      concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option',
+                                                                                   filter_type: filter.filter_type,
+                                                                                   db_column: filter.db_column_name,
+                                                                                   value: filter_value }) do
+                               concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
+                                                checked: value ? value.include?(filter_value.to_s) : false,
+                                                data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
+                               concat tag.label filter_text.to_s, class: 'form-check-label pointer'
+                             end)
+                    end
+                  end)
+                  concat(content_tag(:div, class: 'popup-footer') do
+                    concat tag.button 'Clear', class: 'btn-ghost', data: { behaviour: 'multi-select-filter-clear' }
+                    concat tag.button 'Apply', class: 'btn-primary', data: { behaviour: 'multi-select-filter-apply' }
+                  end)
+                end)
+              end)
+            end)
+          end)
+        end
         nil
       end
 
-      private
+      def lazy_filter_options_url
+        model_for_route = @associated_model.presence || @model
+        return '' unless model_for_route
+
+        cm_admin.send("cm_filter_options_#{model_for_route.name.underscore}_path")
+      rescue StandardError
+        ''
+      end
 
       def get_select_filter_options(filter)
         model_to_use = @associated_model.presence || @model
@@ -291,6 +364,8 @@ module CmAdmin
 
         select_options
       end
+
+      private
 
       def filter_param_value(filter_type, column_name = nil)
         if defined?(@applied_filter_params) && @applied_filter_params.present?
