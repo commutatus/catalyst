@@ -140,6 +140,15 @@
             }
           }
         }
+        .auth-toggle-btn {
+          font-size: $t4-text;
+          color: $blue-regular-clr;
+          font-weight: 500;
+          text-decoration: none;
+          &:hover {
+            opacity: 0.8;
+          }
+        }
       }
       .auth-btn-cta {
         width: 100%;
