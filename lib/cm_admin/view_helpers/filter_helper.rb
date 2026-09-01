@@ -179,8 +179,10 @@ module CmAdmin
                     concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
                   end)
                   concat(content_tag(:div, class: 'list-area', data: { behaviour: 'lazy-filter-list' }) do
-                    concat(content_tag(:div, class: 'lazy-filter-loading text-center p-2') do
-                      tag.span 'Loading...', class: 'text-muted'
+                    concat(content_tag(:div, class: 'lazy-filter-loading') do
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
                     end)
                   end)
                 end)
@@ -258,8 +260,10 @@ module CmAdmin
                     concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search' }
                   end)
                   concat(content_tag(:div, class: 'list-area', data: { behaviour: 'lazy-filter-list' }) do
-                    concat(content_tag(:div, class: 'lazy-filter-loading text-center p-2') do
-                      tag.span 'Loading...', class: 'text-muted'
+                    concat(content_tag(:div, class: 'lazy-filter-loading') do
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
+                      concat content_tag(:span, '', class: 'lazy-filter-loading-bar')
                     end)
                   end)
                   concat(content_tag(:div, class: 'popup-footer') do

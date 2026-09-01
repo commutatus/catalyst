@@ -81,7 +81,11 @@ export default class extends Controller {
     if (!listArea) return;
 
     listArea.innerHTML =
-      '<div class="lazy-filter-loading text-center p-2"><span class="text-muted">Loading...</span></div>';
+      '<div class="lazy-filter-loading">' +
+      '<span class="lazy-filter-loading-bar"></span>' +
+      '<span class="lazy-filter-loading-bar"></span>' +
+      '<span class="lazy-filter-loading-bar"></span>' +
+      "</div>";
 
     const url =
       this.urlValue + "?db_column=" + encodeURIComponent(this.dbColumnValue);
