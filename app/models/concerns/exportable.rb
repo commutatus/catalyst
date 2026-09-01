@@ -42,10 +42,10 @@ module Exportable
                     else
                       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
                     end
-    if params[:sort_column].present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
+    sort_params = params[:sort].to_h || {}
+    if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
       sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
-      filtered_data = CmAdmin::Models::Filter.sort_records(sort_model, filtered_data, params[:sort_column],
-                                                           params[:sort_direction], params[:sort_datatype])
+      filtered_data = CmAdmin::Models::Sort.apply_sorts(cm_model: sort_model, records: filtered_data, sort_params:)
     end
     selected_columns = get_selected_columns(class_name: params[:class_name], action_name: params[:action_name],
                                             columns: params[:columns], table_source_method: params[:table_source_method],

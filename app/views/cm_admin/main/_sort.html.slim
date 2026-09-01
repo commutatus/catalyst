@@ -1,30 +1,47 @@
-- visible_sort_columns = sort_entity.sort_columns.select { |c| c[:display_if].call(@ar_object) }
-- sort_column = sort_entity.effective_sort_column(@ar_object, params[:sort_column])
-- sort_direction = params[:sort_direction] || sort_entity.default_sort_direction
-- sort_column_hash = sort_entity.sort_columns.find{ |c| c[:column] == sort_column }
-.dropdown
-  button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside" data-behaviour="sort-button-toggle"
-    - if sort_column.present?
-      span data-behaviour="sort-column-icon"
-        - if sort_direction == 'asc'
-          i.fa-duotone.fa-solid.fa-arrow-up-short-wide
-        - else
-          i.fa-duotone.fa-solid.fa-arrow-down-short-wide
-      span.sort-column-label = "#{sort_column_hash[:display_name]}"
+- available_sorts = visible_sorts(sort_entity: sort_entity, ar_object: ar_object)
+- active_sort_columns = active_sorts(ar_object: ar_object, sort_params: params[:sort], sort_entity: sort_entity)
+- first_sort_column = active_sort_columns.first
+- new_sort_column_options = new_sort_column_options(available_sorts: available_sorts, active_sorts: active_sort_columns)
+
+.dropdown data-controller="sort"
+  button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside"
+    - if first_sort_column.present?
+      - if first_sort_column[:direction] == 'asc'
+        i.fa-duotone.fa-solid.fa-arrow-up-short-wide data-sort-target="icon"
+      - else
+        i.fa-duotone.fa-solid.fa-arrow-down-short-wide data-sort-target="icon"
+      span.sort-column-label data-sort-target="label" = first_sort_column[:display_name]
     - else
-      span data-behaviour="sort-column-icon"
-        i.fa-solid.fa-arrow-down-arrow-up
-      | Sort
+      i.fa-solid.fa-arrow-down-arrow-up data-sort-target="icon"
+      span.sort-column-label data-sort-target="label" Sort
   .dropdown-menu.sort-menu
     div.sort-menu__top
-      - select_options = options_for_select([['Select Column', '']] + visible_sort_columns.map { |column| [column[:display_name], column[:column], { data: { sort_datatype: column[:sort_datatype], display_name: column[:display_name] } }] }, selected: sort_column)
-      = select_tag 'sort_column', select_options, { class: 'form-select form-select-sm', data: { behaviour: 'sort-column' } }
-      .div.btn-group role="group"
-        input.btn-check type="radio" name="sort_direction" id="asc" value="asc" autocomplete="off" data-behaviour="sort-direction" checked=(sort_direction.blank? ? true : (sort_direction == 'asc' ? true : nil))
-        label.btn.btn-outline-dark.btn-sm for="asc" Ascending
+      template data-sort-target="allOptions"
+        - available_sorts.each do |sort|
+          option value=sort.column data-sort-datatype=sort.datatype data-display-name=sort.display_name = sort.display_name
+      .sort-menu__rows data-sort-target="container"
+        - active_sort_columns.each do |sort_column|
+          - sort_row_options = sort_column_options_for_row(available_sorts: available_sorts, active_sorts: active_sort_columns, selected_column: sort_column[:column])
+          .sort-menu__row data-sort-target="row"
+            div.drag-handle.cursor-grab data-sort-target="drag"
+              i.fa-solid.fa-grip-dots-vertical.btn-ghost
+            = select_tag 'sort_column', options_for_select(sort_row_options, selected: sort_column[:column]), { class: 'form-select form-select-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: sort_column[:direction]), { class: 'form-select form-select-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            div data-sort-target="delete" data-action="click->sort#remove"
+              i.fa-regular.fa-trash-can.btn-ghost
 
-        input.btn-check type="radio" name="sort_direction" id="desc" value="desc" autocomplete="off" data-behaviour="sort-direction" checked=(sort_direction == 'desc' ? true : nil)
-        label.btn.btn-outline-dark.btn-sm for="desc" Descending
+        template data-sort-target="template"
+          .sort-menu__row data-sort-target="row"
+            div.drag-handle.cursor-grab data-sort-target="drag"
+              i.fa-solid.fa-grip-dots-vertical.btn-ghost
+            = select_tag 'sort_column', options_for_select(new_sort_column_options), { class: 'form-select form-select-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: ::CmAdmin::Models::Sort::DEFAULT_DIRECTION), { class: 'form-select form-select-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            div data-sort-target="delete" data-action="click->sort#remove"
+              i.fa-regular.fa-trash-can.btn-ghost
+
+      button.sort-menu__add-row data-sort-target="addButton" data-action="click->sort#add"
+        i.fa-solid.fa-plus
+        | Add Sort
     .sort-menu__bottom
-      button.btn.btn-sm.btn-ghost data-behaviour="reset-sort"
+      button.btn.btn-sm.btn-ghost data-action="click->sort#reset"
         | Reset

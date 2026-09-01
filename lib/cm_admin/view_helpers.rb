@@ -17,6 +17,7 @@ module CmAdmin
     include AuthorizationHelper
     include NestedFormHelper
     include SharedHelper
+    include SortHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
