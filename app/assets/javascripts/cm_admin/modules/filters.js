@@ -86,11 +86,11 @@ const updateFilterDisplayState = function (filterName, valueSpan, filterInputEle
 };
 
 const updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue, filterColumn) {
-  var filterInputElement = wrapper.children(":first");
-  var filterName = filterInputElement.children(":first");
-  var valueSpan = filterInputElement.children(":nth(1)");
-  var originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
-  var dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
+  const filterInputElement = wrapper.children(":first");
+  const filterName = filterInputElement.children(":first");
+  const valueSpan = filterInputElement.children(":nth(1)");
+  const originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
+  const dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
 
   if (filterValue.length > 0) {
     filterInputElement.addClass("active");
@@ -100,7 +100,7 @@ const updateMultiSelectDisplay = function (wrapper, filterValueText, filterValue
     dropdown.siblings(":last").removeClass("active");
   }
 
-  var truncatedFilterValue = filterValueText[0] || "";
+  let truncatedFilterValue = filterValueText[0] || "";
   if (filterValue.length > 1) {
     truncatedFilterValue += " + " + (filterValue.length - 1);
   }
@@ -418,9 +418,9 @@ $(document).on(
   '[data-behaviour="select-option"] [data-behaviour="multi-select-filter-checkbox"]',
   function (e) {
     e.stopPropagation();
-    var checkbox = $(this);
-    var value = checkbox.parent().data("value");
-    var isChecked = checkbox.prop("checked");
+    const checkbox = $(this);
+    const value = checkbox.parent().data("value");
+    const isChecked = checkbox.prop("checked");
 
     if (value === "cm_select_all") {
       const listArea = checkbox.closest(".list-area");
@@ -461,9 +461,9 @@ $(document).on(
     updateMultiSelectChipsPreview(listArea.parent());
   }
 );
-var updateMultiSelectChipsPreview = function (dropdown) {
-  var listArea = dropdown.find(".list-area");
-  var chipsArea = dropdown.find(
+const updateMultiSelectChipsPreview = function (dropdown) {
+  const listArea = dropdown.find(".list-area");
+  const chipsArea = dropdown.find(
     '[data-behaviour="multi-select-filter-chips-area"]'
   );
 
@@ -472,12 +472,12 @@ var updateMultiSelectChipsPreview = function (dropdown) {
   listArea
     .find('[data-behaviour="multi-select-filter-checkbox"]:checked')
     .each(function () {
-      var value = $(this).parent().data("value");
-      var text = $(this).parent().text();
+      const value = $(this).parent().data("value");
+      const text = $(this).parent().text();
       if (value !== "cm_select_all" && value !== "cm_empty") {
-        var chip = $('<div class="chip"></div>');
-        var firstSpan = $("<span></span>").text(text);
-        var secondSpan = $(
+        const chip = $('<div class="chip"></div>');
+        const firstSpan = $("<span></span>").text(text);
+        const secondSpan = $(
           '<span data-behaviour="selected-chip"><i class="fa fa-times"></i></span>'
         );
         chipsArea.prepend(chip.append(firstSpan).append(secondSpan));
@@ -486,13 +486,13 @@ var updateMultiSelectChipsPreview = function (dropdown) {
 
   chipsArea.toggleClass("active", chipsArea.find('.chip').length > 0);
 
-  var selectedData = buildMultiSelectFilterValues(listArea);
-  var filterInputElement = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]').children(":first");
-  var filterName = filterInputElement.children(":first");
-  var valueSpan = filterInputElement.children(":nth(1)");
-  var originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
-  
-  var truncatedFilterValue = selectedData.texts[0] || "";
+  const selectedData = buildMultiSelectFilterValues(listArea);
+  const filterInputElement = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]').children(":first");
+  const filterName = filterInputElement.children(":first");
+  const valueSpan = filterInputElement.children(":nth(1)");
+  const originalName = filterInputElement.data("original_filter_name") || filterName.text().replace(/\s+is\s*$/, "").trim();
+
+  let truncatedFilterValue = selectedData.texts[0] || "";
   if (selectedData.values.length > 1) {
     truncatedFilterValue += " + " + (selectedData.values.length - 1);
   }
@@ -575,8 +575,8 @@ $(document).on("click", ".filter-chip-remove", function (e) {
 $(document).on("click", '[data-behaviour="selected-chip"]', function (e) {
   e.stopPropagation();
   var filterValueText = $(this).siblings().text();
-  var dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
-  var selectElement = dropdown.find('[data-behaviour="select-option"]');
+  const dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
+  const selectElement = dropdown.find('[data-behaviour="select-option"]');
 
   for (var i = 0; i < selectElement.length; i++) {
     if ($(selectElement[i]).text() == filterValueText) {
@@ -632,16 +632,16 @@ $(document).on("click", '[data-behaviour="reset-sort"]', function (e) {
   }
 });
 
-var applyMultiSelectFilter = function (wrapper) {
-  var dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
-  var filterChip = wrapper.find('.filter-chip');
-  var filterType = filterChip.data("filter-type");
-  var filterColumn = filterChip.data("db-column");
-  var listArea = dropdown.find('.list-area');
+const applyMultiSelectFilter = function (wrapper) {
+  const dropdown = wrapper.find('[data-behaviour="multi-select-filter-dropdown"]');
+  const filterChip = wrapper.find('.filter-chip');
+  const filterType = filterChip.data("filter-type");
+  const filterColumn = filterChip.data("db-column");
+  const listArea = dropdown.find('.list-area');
 
-  var selectedData = buildMultiSelectFilterValues(listArea);
-  var filterValue = selectedData.values;
-  var filterValueText = selectedData.texts;
+  const selectedData = buildMultiSelectFilterValues(listArea);
+  const filterValue = selectedData.values;
+  const filterValueText = selectedData.texts;
 
   updateMultiSelectDisplay(wrapper, filterValueText, filterValue, filterColumn);
   unhideClearFilterBtn(filterValue);
@@ -653,14 +653,14 @@ $(document).on(
   '[data-behaviour="multi-select-filter-apply"]',
   function (e) {
     e.preventDefault();
-    var dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
-    var wrapper = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]');
+    const dropdown = $(this).closest('[data-behaviour="multi-select-filter-dropdown"]');
+    const wrapper = dropdown.closest('[data-behaviour="multi-select-filter-wrapper"]');
 
     wrapper.data("skip-hidden-apply", true);
 
-    var toggleEl = wrapper.find('[data-bs-toggle="dropdown"]')[0];
+    const toggleEl = wrapper.find('[data-bs-toggle="dropdown"]')[0];
     if (toggleEl) {
-      var bsDropdown = bootstrap.Dropdown.getInstance(toggleEl) || new bootstrap.Dropdown(toggleEl);
+      const bsDropdown = bootstrap.Dropdown.getInstance(toggleEl) || new bootstrap.Dropdown(toggleEl);
       bsDropdown.hide();
     }
 
@@ -672,7 +672,7 @@ $(document).on(
   "hidden.bs.dropdown",
   '[data-behaviour="multi-select-filter-wrapper"]',
   function (e) {
-    var wrapper = $(this);
+    const wrapper = $(this);
     if (wrapper.data("skip-hidden-apply")) {
       wrapper.removeData("skip-hidden-apply");
       return;
