@@ -3,8 +3,5 @@ set -euo pipefail
 
 # Hatchbox CM Admin post-deploy script
 
-PROJECT_NAME=$(bin/rails runner "puts Rails.configuration.x.project_settings.name" 2>/dev/null || true)
-export PROJECT_NAME
-
-ruby "$(dirname "$0")/lib/hatchbox_notification.rb" post_deploy
+"$(dirname "$0")/lib/notify.sh" post_deploy
 # You can add additional commands below

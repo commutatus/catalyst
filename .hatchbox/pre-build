@@ -3,9 +3,6 @@ set -euo pipefail
 
 # Hatchbox CM Admin pre-build script
 
-PROJECT_NAME=$(bin/rails runner "puts Rails.configuration.x.project_settings.name" 2>/dev/null || true)
-export PROJECT_NAME
-
-ruby "$(dirname "$0")/lib/hatchbox_notification.rb" pre_build
+"$(dirname "$0")/lib/notify.sh" pre_build
 
 # You can add additional commands below
