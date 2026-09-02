@@ -83,7 +83,7 @@ module Hatchbox
     def self.send_notification(payload)
       webhook = Config.slack_webhook
       if webhook.empty?
-        warn 'Error: SLACK_WEBHOOK is not set'
+        warn 'Error: SLACK_WEBHOOK_URL is not set'
         return false
       end
 

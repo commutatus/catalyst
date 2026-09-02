@@ -5,7 +5,7 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 ## Setup
 
 1. Copy `.hatchbox/` to your app root
-2. Edit `lib/config.rb` with your `SLACK_WEBHOOK`
+2. Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables (or rely on the default in `lib/config.rb`)
 3. Commit and remove scripts from Hatchbox dashboard
 
 ## Auto-Detected from Hatchbox
@@ -15,20 +15,23 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 | App Name | `Rails.configuration.x.project_settings.name` | "Uddhava Staging" |
 | Environment | `RAILS_ENV` | `staging` → "Staging" |
 | Hatchbox URL | `HATCHBOX_APP_ID` + `LOG_ID` | Built automatically |
+| Slack Webhook | `SLACK_WEBHOOK_URL` env var (falls back to default in `config.rb`) | `https://hooks.slack.com/services/...` |
 
 ## Configuration
 
-**`lib/config.rb`** - only `slack_webhook` is required (same for all apps):
+**`lib/config.rb`** - the Slack webhook is read from the `SLACK_WEBHOOK_URL` environment variable, falling back to a default webhook URL:
 
 ```ruby
 module Hatchbox
   module Config
     def self.slack_webhook
-      'https://hooks.slack.com/services/...'
+      ENV.fetch('SLACK_WEBHOOK_URL', 'https://hooks.slack.com/services/...')
     end
   end
 end
 ```
+
+Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the default webhook is used.
 
 **APP_URL** - auto-detected from the `be_url` credential by `lib/notify.sh` for the "View Application" button:
 
@@ -37,6 +40,19 @@ APP_URL=https://myapp.example.com
 ```
 
 If not set, the button simply won't appear in the Slack notification.
+
+## Skipping Notifications
+
+Set `skip_deployment_alert` in your cm-admin initializer to stop deployment notifications from being sent during Hatchbox builds:
+
+```ruby
+# config/initializers/zcm_admin.rb
+CmAdmin.configure do |config|
+  config.skip_deployment_alert = true
+end
+```
+
+When enabled, `notify.sh` detects the setting via a Rails runner and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ## Files
 

@@ -6,7 +6,7 @@ module CmAdmin
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :project_name, :sidebar,
                   :email_template_settings, :display_date_format, :display_datetime_format,
                   :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
-                  :use_catalyst_otp, :user_lookup
+                  :use_catalyst_otp, :user_lookup, :skip_deployment_alert
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
 
     def initialize
@@ -33,6 +33,7 @@ module CmAdmin
       @user_lookup = method(:default_user_lookup)
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
+      @skip_deployment_alert = false
     end
 
     def auth_method=(method)

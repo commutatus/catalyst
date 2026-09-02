@@ -19,7 +19,7 @@ module Hatchbox
     end
 
     def self.slack_webhook
-      'https://hooks.slack.com/services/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'
+      ENV.fetch('SLACK_WEBHOOK_URL', 'https://hooks.slack.com/services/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')
     end
   end
 end
