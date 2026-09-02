@@ -3,6 +3,6 @@ set -euo pipefail
 
 # Hatchbox CM Admin pre-build script
 
-ruby "$(dirname "$0")/../lib/deploy_scripts/hatchbox_notification.rb" pre_build
+ruby "$(dirname "$0")/lib/hatchbox_notification.rb" pre_build
 
 # You can add additional commands below

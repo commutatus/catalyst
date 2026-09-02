@@ -3,5 +3,5 @@ set -euo pipefail
 
 # Hatchbox CM Admin failed deploy script
 
-ruby "$(dirname "$0")/../lib/deploy_scripts/hatchbox_notification.rb" failed_deploy
+ruby "$(dirname "$0")/lib/hatchbox_notification.rb" failed_deploy
 # You can add additional commands below
