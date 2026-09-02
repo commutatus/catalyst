@@ -1,0 +1,10 @@
+#!/bin/bash
+# Auto-detected from Hatchbox environment variables
+APP_NAME_BASE=$(basename "$DIR" | tr '-' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2); print}')
+
+ENV_NAME="$(echo "${RAILS_ENV:-production}" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')"
+APP_NAME="$APP_NAME_BASE"
+HATCHBOX_URL="https://app.hatchbox.io/apps/${HATCHBOX_APP_ID}/"
+HATCHBOX_LOGS_URL="${HATCHBOX_LOGS_URL:-https://app.hatchbox.io/apps/${HATCHBOX_APP_ID}/logs/${LOG_ID:-}}"
+SLACK_WEBHOOK="https://hooks.slack.com/services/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"
+APP_URL="${APP_URL:-}"
