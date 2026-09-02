@@ -3,6 +3,10 @@
 module Hatchbox
   module Config
     def self.app_name
+      ENV.fetch("PROJECT_NAME", nil) || default_app_name
+    end
+
+    def self.default_app_name
       dir = ENV.fetch("DIR", ".")
       basename = File.basename(dir)
       basename.tr("-", " ").split.map(&:capitalize).join(" ")
