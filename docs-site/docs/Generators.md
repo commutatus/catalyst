@@ -25,6 +25,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions                             |
 | `rails generate cm_admin:file_import_improvement`         | Migration to add tracking columns to file imports                      |
 | `rails generate cm_admin:file_export_improvement`         | Migration to upgrade file export functionality                         |
+| `rails generate cm_admin:add_audit_metadata_to_versions`  | Adds action_type and action_name columns to PaperTrail versions        |
 | `rails generate cm_admin:add_otp_requests`                | Creates otp_requests table for OTP-based authentication                |
 
 ---
@@ -364,7 +365,32 @@ rails generate cm_admin:file_export_improvement
 
 ---
 
-### 16. Add OTP Requests Generator
+### 16. Add Audit Metadata to Versions Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_audit_metadata_to_versions
+```
+
+**What it does:**
+
+- Creates a migration to add `action_type` and `action_name` columns to the PaperTrail `versions` table
+- Adds indexes on both columns for fast audit filtering
+- Checks that the `versions` table exists before generating the migration
+- Only adds columns that are not already present
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+**Upgrade existing installations** to record queryable audit metadata on every PaperTrail version. cm-admin uses these columns to store which admin action (CRUD, custom action, or bulk action) triggered a change. Required for the auditing feature described in [Auditing](./3.%20Features/Auditing).
+
+---
+
+### 17. Add OTP Requests Generator
 
 **Command:**
 

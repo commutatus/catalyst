@@ -10,6 +10,7 @@ module CmAdmin
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
+    after_action :reset_audit_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -121,6 +122,7 @@ module CmAdmin
 
     def cm_update(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
+      set_audit_context(action_type: 'default', action_name: 'update')
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
       @ar_object.assign_attributes(resource_params(params))
       resource_identifier
@@ -129,6 +131,7 @@ module CmAdmin
 
     def cm_create(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
+      set_audit_context(action_type: 'default', action_name: 'create')
       @ar_object = @model.ar_model.name.classify.constantize.new(resource_params(params))
       resource_identifier
       resource_responder
@@ -136,6 +139,7 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
+      set_audit_context(action_type: 'default', action_name: 'destroy')
 
       referrer_query = request.referrer.present? ? Rack::Utils.parse_nested_query(URI.parse(request.referrer).query) : {}
       cm_bc = referrer_query['cm_bc'] || {}
@@ -298,6 +302,7 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
       execution_mode = @action.execution_mode.to_sym
       action_name = @action.display_name || @action.name.humanize
@@ -370,6 +375,7 @@ module CmAdmin
 
     def cm_custom_method(params)
       @current_action = @action
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
         @ar_object = setup_filtered_records(params, records)
@@ -805,6 +811,16 @@ module CmAdmin
       CmCurrent.request_id = request.request_id
       CmCurrent.referrer = request.referer
       CmCurrent.request_params = request.params
+    end
+
+    def set_audit_context(action_type:, action_name:)
+      CmCurrent.action_type = action_type
+      CmCurrent.action_name = action_name
+    end
+
+    def reset_audit_context
+      CmCurrent.action_type = nil
+      CmCurrent.action_name = nil
     end
 
     def set_current_user_permission
