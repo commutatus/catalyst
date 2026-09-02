@@ -3,13 +3,5 @@ set -euo pipefail
 
 # Hatchbox CM Admin failed deploy script
 
-source "$(dirname "$0")/config"
-source "$(dirname "$0")/lib/slack.sh"
-
-send_slack "Deployment Failed" "x" \
-  "$APP_NAME deployment failed via Hatchbox.
-:package: Environment: $ENV_NAME" \
-  "View Hatchbox Log" "$HATCHBOX_LOGS_URL" "danger" \
-  "View Application" "${APP_URL:-}"
-
+ruby "$(dirname "$0")/../lib/deploy_scripts/hatchbox_notification.rb" failed_deploy
 # You can add additional commands below

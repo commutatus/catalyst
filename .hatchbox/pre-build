@@ -3,14 +3,6 @@ set -euo pipefail
 
 # Hatchbox CM Admin pre-build script
 
-source "$(dirname "$0")/config"
-source "$(dirname "$0")/lib/slack.sh"
-
-send_slack "Deployment Started" "hourglass_flowing_sand" \
-  "$APP_NAME has started to deploy via Hatchbox.
-:package: Environment: $ENV_NAME" \
-  "View on Hatchbox" "$HATCHBOX_URL" \
-  "" \
-  "View Application" "${APP_URL:-}"
+ruby "$(dirname "$0")/../lib/deploy_scripts/hatchbox_notification.rb" pre_build
 
 # You can add additional commands below
