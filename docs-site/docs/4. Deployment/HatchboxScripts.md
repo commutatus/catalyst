@@ -4,9 +4,33 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Copy `.hatchbox/` to your app root
+1. Copy `.hatchbox/` to your app root — either:
+   - `rails generate cm_admin:install_hatchbox` (recommended — also records the scripts version), or
+   - manually, per the older setup below
 2. Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables (or rely on the default in `lib/config.rb`)
 3. Commit and remove scripts from Hatchbox dashboard
+
+## Keeping Config Folders in Sync
+
+Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `cm-admin` gem and its bundled config changes, sync it into your app:
+
+```bash
+rake cm_admin:config:sync
+```
+
+| Mechanism | When it runs | Behavior |
+|-----------|--------------|----------|
+| `rake cm_admin:config:sync` | Manual, after each `cm-admin` gem update | Copies the gem's bundled config folders (`.hatchbox/`, anything else in `CmAdmin::ConfigSync::CONFIG_FOLDERS`) into the app root and writes the version marker (`.catalyst-config` at app root) |
+| App boot check (development) | Every boot | Warns like the pending-migrations alert (`ConfigSync.check_config_sync!`) when the app's folders are older than the gem's — sync is never done automatically |
+| `rake cm_admin:config:check` | CI | Fails the build when folders are out of date (add after `bundle update cm-admin`) |
+
+The mechanism is content-agnostic — it copies whatever is inside the bundled folder and only tracks the version via `CmAdmin::CONFIG_VERSION` (in `lib/cm_admin/version.rb`), which the gem team bumps whenever any bundled config folder changes. Because the constant ships inside the gem, updating `cm-admin` in your Gemfile automatically brings the new number along — the boot check shows the difference with no extra work:
+
+1. Bump `cm-admin` in your Gemfile and run `bundle update cm-admin`
+2. If the boot warning appears (marker vs new `CONFIG_VERSION`), run `rake cm_admin:config:sync`
+3. Commit the config folder changes
+
+After syncing, **commit the changes before deploying** — Hatchbox picks them up from git, not from a boot-time copy.
 
 ## Auto-Detected from Hatchbox
 
