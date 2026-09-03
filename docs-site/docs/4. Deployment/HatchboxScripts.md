@@ -40,19 +40,21 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 
 ## Configuration
 
-**`lib/config.rb`** - the Slack webhook is read from the `SLACK_WEBHOOK_URL` environment variable, falling back to a default webhook URL:
+**`lib/config.rb`** - the Slack webhook is read from the `SLACK_WEBHOOK_URL` environment variable, falling back to the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant:
 
 ```ruby
 module Hatchbox
   module Config
+    CM_DEPLOYMENT_SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/...'
+
     def self.slack_webhook
-      ENV.fetch('SLACK_WEBHOOK_URL', 'https://hooks.slack.com/services/...')
+      ENV.fetch('SLACK_WEBHOOK_URL', CM_DEPLOYMENT_SLACK_WEBHOOK_URL)
     end
   end
 end
 ```
 
-Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the default webhook is used.
+Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant is used.
 
 **APP_URL** - auto-detected from the `be_url` credential by `lib/notify.sh` for the "View Application" button:
 
@@ -80,7 +82,7 @@ When disabled, `notify.sh` detects the setting via a Rails runner and exits befo
 ```
 .hatchbox/
 ├── lib/
-│   ├── config.rb                  # Edit SLACK_WEBHOOK here
+│   ├── config.rb                  # Edit CM_DEPLOYMENT_SLACK_WEBHOOK_URL here
 │   ├── event_types.rb             # Slack payload definitions (don't touch)
 │   ├── hatchbox_notification.rb   # Ruby notification entrypoint (don't touch)
 │   └── notify.sh                  # Bash helper (don't touch)
