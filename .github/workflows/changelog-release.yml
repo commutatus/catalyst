@@ -1,0 +1,183 @@
+name: Generate Changelog & Notify
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      changelog_content:
+        required: false
+        type: string
+        default: ""
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+      SLACK_WEBHOOK_URL:
+        required: true
+      MARVIN_GH_PAT:
+        required: true
+
+jobs:
+  changelog:
+    name: Generate Release Notes & Update Docs
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Collect context
+        id: context
+        env:
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+          VERSION: ${{ inputs.version }}
+          CHANGELOG_CONTENT: ${{ inputs.changelog_content }}
+        run: |
+          mkdir -p /tmp/release-context
+
+          # Version
+          echo "$VERSION" > /tmp/release-context/version
+
+          # Changelog content
+          echo "$CHANGELOG_CONTENT" > /tmp/release-context/changelog
+
+          # Previous tag
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+          echo "$PREV_TAG" > /tmp/release-context/prev_tag
+
+          # Git log
+          if [ -n "$PREV_TAG" ]; then
+            git log --oneline --pretty=format:"- %s (%h)" "$PREV_TAG..HEAD" 2>/dev/null | head -50 > /tmp/release-context/git_log
+          else
+            git log --oneline --pretty=format:"- %s (%h)" -50 2>/dev/null > /tmp/release-context/git_log
+          fi
+
+          # Merged PR bodies
+          if [ -n "$PREV_TAG" ]; then
+            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null || echo "[]")
+          else
+            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 20 --json number,title,body 2>/dev/null || echo "[]")
+          fi
+          echo "$PR_LIST" | ruby -rjson -e '
+            data = JSON.parse(STDIN.read)
+            data.each do |pr|
+              puts "### PR ##{pr["number"]}: #{pr["title"]}"
+              body = pr["body"] || "No description provided."
+              puts body[0..2000]
+              puts ""
+              puts "---"
+              puts ""
+            end
+          ' 2>/dev/null > /tmp/release-context/pr_bodies
+
+          # Docs site changes
+          if [ -n "$PREV_TAG" ]; then
+            git diff --stat "$PREV_TAG..HEAD" -- docs-site/ 2>/dev/null > /tmp/release-context/docs_diff_stat
+            git diff "$PREV_TAG..HEAD" -- docs-site/docs/ 2>/dev/null | head -200 > /tmp/release-context/docs_diff_content
+          else
+            touch /tmp/release-context/docs_diff_stat /tmp/release-context/docs_diff_content
+          fi
+
+          # Combined docs diff
+          {
+            cat /tmp/release-context/docs_diff_stat
+            echo ""
+            cat /tmp/release-context/docs_diff_content
+          } > /tmp/release-context/docs_diff
+
+      - name: Generate release notes via OpenRouter
+        id: notes
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-3.5-haiku' }}
+        run: |
+          OUTPUT=$(ruby .github/scripts/generate_release_notes.rb \
+            "$(cat /tmp/release-context/version)" \
+            "$(cat /tmp/release-context/changelog)" \
+            "$(cat /tmp/release-context/git_log)" \
+            "$(cat /tmp/release-context/pr_bodies)" \
+            "$(cat /tmp/release-context/docs_diff)")
+
+          echo "$OUTPUT" | ruby -rjson -e '
+            data = JSON.parse(STDIN.read)
+            puts "docs_markdown<<EOF"
+            puts data["docs_markdown"]
+            puts "EOF"
+            puts "slack_summary<<EOF"
+            puts data["slack_summary"]
+            puts "EOF"
+            puts "slack_highlights<<EOF"
+            puts data["slack_highlights"]
+            puts "EOF"
+          ' >> $GITHUB_OUTPUT
+
+      - name: Update monthly docs page
+        env:
+          VERSION: ${{ inputs.version }}
+          DOCS_MARKDOWN: ${{ steps.notes.outputs.docs_markdown }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          MONTH_DIR="docs-site/docs/Changelog"
+          MONTH_FILE="$MONTH_DIR/$(date +%Y-%m).md"
+          MONTH_LABEL=$(date +"%B %Y")
+          SIDEBAR_POS=$(date +%Y%m)
+
+          mkdir -p "$MONTH_DIR"
+
+          TMP_SECTION=$(mktemp)
+          {
+            echo "## $VERSION ($DATE)"
+            echo ""
+            echo "$DOCS_MARKDOWN"
+            echo ""
+          } > "$TMP_SECTION"
+
+          if [ -f "$MONTH_FILE" ]; then
+            TMP_COMBINED=$(mktemp)
+            cat "$TMP_SECTION" "$MONTH_FILE" > "$TMP_COMBINED"
+            mv "$TMP_COMBINED" "$MONTH_FILE"
+          else
+            {
+              echo "---"
+              echo "sidebar_position: $SIDEBAR_POS"
+              echo "---"
+              echo ""
+              echo "# Release Notes — $MONTH_LABEL"
+              echo ""
+              cat "$TMP_SECTION"
+            } > "$MONTH_FILE"
+          fi
+
+          rm -f "$TMP_SECTION"
+
+      - name: Commit and push docs
+        run: |
+          git config --global user.email "marvin-bot@users.noreply.github.com"
+          git config --global user.name "marvin-bot"
+          git add docs-site/docs/Changelog/
+          git commit -m "docs: update changelog for ${{ inputs.version }}" || echo "No changes to commit"
+          git push origin main
+
+      - name: Send Slack notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_SUMMARY: ${{ steps.notes.outputs.slack_summary }}
+          SLACK_HIGHLIGHTS: ${{ steps.notes.outputs.slack_highlights }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          DOCS_URL="https://cm-admin-docs.commutatus.com/docs/Changelog/$(date +%Y-%m)"
+          ruby .github/scripts/notify_slack_release.rb \
+            "$VERSION" \
+            "${{ github.repository }}" \
+            "$SLACK_WEBHOOK_URL" \
+            "$SLACK_SUMMARY" \
+            "$SLACK_HIGHLIGHTS" \
+            "$DOCS_URL"

@@ -25,7 +25,7 @@ jobs:
             echo "❌ This workflow must run on main branch"
             exit 1
           fi
-          
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -76,6 +76,9 @@ jobs:
     name: Release gem
     runs-on: ubuntu-latest
     needs: build
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      changelog_content: ${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}
 
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +123,6 @@ jobs:
             exit 0
           fi
 
-          # Extract Unreleased content
           CONTENT=$(awk '/^## \[Unreleased\]/{flag=1;next}/^## /{flag=0}flag' "$FILE")
 
           if [ -z "$CONTENT" ]; then
@@ -129,14 +131,10 @@ jobs:
             exit 0
           fi
 
-          # Set local variable to track skipping state
-          SKIPPED="false"
-          echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
+          echo "skipped=false" >> $GITHUB_OUTPUT
 
-          # Prepare new changelog section
           NEW_ENTRY="## $VERSION ($DATE)\n\n$CONTENT\n"
 
-          # Rewrite file: replace Unreleased with empty, add new version, and skip existing content under Unreleased
           awk -v new_entry="$NEW_ENTRY" '
             BEGIN { unreleased=0 }
             /^## \[Unreleased\]/ {
@@ -159,20 +157,15 @@ jobs:
           echo "$CONTENT" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-          if [ "$SKIPPED" != "true" ]; then
-            git config --global user.email "marvin-bot@users.noreply.github.com"
-            git config --global user.name "marvin-bot"
-            git add "$FILE"
-            git commit -m "Update CHANGELOG.md for $VERSION"
-            git push origin main
+          git config --global user.email "marvin-bot@users.noreply.github.com"
+          git config --global user.name "marvin-bot"
+          git add "$FILE"
+          git commit -m "Update CHANGELOG.md for $VERSION"
+          git push origin main
 
-            echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
-            echo "$CONTENT" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-          else
-            echo "Skipped CHANGELOG.md update. No changes committed."
-            echo "NOTIFICATION_MESSAGE=Release v${{ steps.version.outputs.version }}" >> $GITHUB_OUTPUT
-          fi
+          echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
+          echo "$CONTENT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
@@ -191,15 +184,14 @@ jobs:
         run: |
           ./upload.sh $CM_GEMS_PASSWORD $CM_GEMS_HOST
 
-      - name: Send Slack Release Notification
-        if: success()
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: |
-          chmod +x .github/scripts/notify_slack_release.sh
-          if [ "${{ steps.changelog_update.outputs.skipped }}" == "true" ]; then
-            echo "New release: v${{ steps.version.outputs.version }}" > /tmp/notification_content.txt
-          else
-            echo "${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}" > /tmp/notification_content.txt
-          fi
-          .github/scripts/notify_slack_release.sh "v${{ steps.version.outputs.version }}" "${{ github.repository }}" "$SLACK_WEBHOOK_URL" "$(cat /tmp/notification_content.txt)"
+  changelog:
+    name: Generate Changelog & Notify
+    needs: release
+    uses: ./.github/workflows/changelog-release.yml
+    with:
+      version: v${{ needs.release.outputs.version }}
+      changelog_content: ${{ needs.release.outputs.changelog_content }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      MARVIN_GH_PAT: ${{ secrets.MARVIN_GH_PAT }}
