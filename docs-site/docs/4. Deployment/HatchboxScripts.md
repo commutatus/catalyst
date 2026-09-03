@@ -4,9 +4,8 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Copy `.hatchbox/` to your app root
-2. Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables (or rely on the default in `lib/config.rb`)
-3. Commit and remove scripts from Hatchbox dashboard
+1. Run `rake cm_admin:config:sync` in your app to copy `.hatchbox/` to the app root (this also records the version marker `.catalyst-config`)
+2. Commit the changes and remove scripts from the Hatchbox dashboard
 
 ## Keeping Config Folders in Sync
 
