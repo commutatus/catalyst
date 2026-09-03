@@ -38,7 +38,7 @@ end
 | `mcp_enabled` | `Boolean` | `false` | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`. |
 | `mcp_system_prompt` | `String\|nil` | `nil` | Custom system prompt sent to MCP AI clients during the `initialize` handshake. |
 | `layout_css_files` | `Array<String>` | `[]` | Extra host-app SCSS files compiled into the cm-admin CSS bundle. |
-| `skip_deployment_alert` | `Boolean` | `false` | When `true`, suppresses Hatchbox deployment Slack notifications during build. |
+| `deployment_alerts` | `Boolean` | `true` | When `false`, suppresses Hatchbox deployment Slack notifications during build. |
 
 ---
 
@@ -294,12 +294,12 @@ This is used by the cm-admin CSS bundler (`CmAdminCssBundler`) when building the
 
 ## Deployment
 
-### `skip_deployment_alert`
+### `deployment_alerts`
 
-When `true`, the Hatchbox deployment scripts (`.hatchbox/lib/notify.sh`) detect this setting via a Rails runner and exit before sending any Slack notification. Useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+When `false`, the Hatchbox deployment scripts (`.hatchbox/lib/notify.sh`) detect this setting via a Rails runner and exit before sending any Slack notification. Useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ```ruby
-config.skip_deployment_alert = true
+config.deployment_alerts = false
 ```
 
 See [HatchboxScripts](../4.%20Deployment/HatchboxScripts.md) for the full deployment scripts guide.

@@ -4,5 +4,3 @@ set -euo pipefail
 # Hatchbox CM Admin pre-build script
 
 "$(dirname "$0")/lib/notify.sh" pre_build
-
-# You can add additional commands below

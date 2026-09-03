@@ -67,16 +67,16 @@ If not set, the button simply won't appear in the Slack notification.
 
 ## Skipping Notifications
 
-Set `skip_deployment_alert` in your cm-admin initializer to stop deployment notifications from being sent during Hatchbox builds:
+Set `deployment_alerts` to `false` in your cm-admin initializer to stop deployment notifications from being sent during Hatchbox builds:
 
 ```ruby
 # config/initializers/zcm_admin.rb
 CmAdmin.configure do |config|
-  config.skip_deployment_alert = true
+  config.deployment_alerts = false
 end
 ```
 
-When enabled, `notify.sh` detects the setting via a Rails runner and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+When disabled, `notify.sh` detects the setting via a Rails runner and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ## Files
 
