@@ -4,6 +4,7 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -69,12 +70,7 @@ module CmAdmin
         return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
       end
 
-      records = @model.ar_model
-      records = apply_scopes(records) if @current_action.scopes.present?
-      if @current_action.filters.present?
-        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
-      end
-      @ar_object = records
+      @ar_object = load_dashboard_records
       respond_to do |format|
         if turbo_frame_request? || request.xhr?
           format.html { render partial: '/cm_admin/main/dashboard_container' }
@@ -82,6 +78,27 @@ module CmAdmin
           format.html { render '/cm_admin/main/dashboard' }
         end
       end
+    end
+
+    def cm_dashboard_widget
+      @model = Model.find_by({ name: controller_name.classify })
+      return head :not_found if @model.blank?
+
+      dashboard_action_name = params[:dashboard_action_name].presence || action_name
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
+      return head :not_found if @current_action.blank?
+
+      authorize_with_policy
+
+      @ar_object = load_dashboard_records
+      dashboard_fields = @model.available_fields[@current_action.name.to_sym]
+      widgets = collect_dashboard_widgets(dashboard_fields)
+      widget_index = params[:widget_index].to_i
+      @widget = widgets[widget_index]
+
+      return head :not_found unless @widget
+
+      render partial: '/cm_admin/main/dashboard_widget'
     end
 
     def cm_show(params)
@@ -623,6 +640,15 @@ module CmAdmin
       records
     end
 
+    def load_dashboard_records
+      records = @model.ar_model
+      records = apply_scopes(records) if @current_action.scopes.present?
+      if @current_action.filters.present?
+        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
+      end
+      records
+    end
+
     def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
@@ -936,7 +962,8 @@ module CmAdmin
       policy_class = policy_class_name.safe_constantize
       return unless policy_class
 
-      authorize(resource || @model.ar_model, policy_class:)
+      query = @current_action&.name&.then { |name| :"#{name}?" }
+      authorize(resource || @model.ar_model, query, policy_class:)
     end
 
     def filter_definitions

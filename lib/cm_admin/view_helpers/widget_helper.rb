@@ -60,6 +60,32 @@ module CmAdmin
         ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 
+      def collect_dashboard_widgets(fields)
+        widgets = []
+        fields&.each do |field|
+          if field.is_a?(CmAdmin::Models::Row)
+            field.sections&.each { |section| collect_section_widgets(section, widgets) }
+            field.widgets&.each { |widget| widgets << widget }
+          elsif field.is_a?(CmAdmin::Models::Section)
+            collect_section_widgets(field, widgets)
+          end
+        end
+        widgets
+      end
+
+      def collect_section_widgets(section, widgets)
+        section.widgets&.each { |widget| widgets << widget }
+      end
+
+      def widget_name(widget)
+        name = case widget
+               when CmAdmin::Models::Table then widget.source_method
+               when CmAdmin::Models::Alert then widget.header
+               else widget.field_name
+               end
+        name&.to_s&.parameterize&.underscore || 'widget'
+      end
+
       private
 
       def transform_chart_data(data_source, chart_type)
