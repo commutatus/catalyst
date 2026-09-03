@@ -2,12 +2,14 @@
 
 module Hatchbox
   module Config
+    CM_DEPLOYMENT_SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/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'
+
     def self.app_name
-      ENV.fetch('PROJECT_NAME', 'NOT SET')
+      ENV.fetch('PROJECT_NAME', 'N/A')
     end
 
     def self.env_name
-      ENV.fetch('RAILS_ENV', 'production').capitalize
+      ENV.fetch('RAILS_ENV', 'N/A').capitalize
     end
 
     def self.hatchbox_logs_url
@@ -19,7 +21,7 @@ module Hatchbox
     end
 
     def self.slack_webhook
-      ENV.fetch('SLACK_WEBHOOK_URL', 'https://hooks.slack.com/services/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')
+      ENV.fetch('SLACK_WEBHOOK_URL', CM_DEPLOYMENT_SLACK_WEBHOOK_URL)
     end
   end
 end

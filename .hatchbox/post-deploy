@@ -4,4 +4,3 @@ set -euo pipefail
 # Hatchbox CM Admin post-deploy script
 
 "$(dirname "$0")/lib/notify.sh" post_deploy
-# You can add additional commands below
