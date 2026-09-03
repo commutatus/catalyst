@@ -463,6 +463,18 @@ module CmAdmin
       end
     end
 
+    def row_actions
+      @model = Model.find_by({ name: controller_name.classify })
+      return render json: { error: 'Model not found' }, status: :not_found if @model.blank?
+
+      @ar_object = fetch_ar_object(@model.ar_model, params[:id])
+      render partial: 'cm_admin/main/row_action_items',
+             locals: { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
+                       referrer: params[:referrer] }
+    rescue ActiveRecord::RecordNotFound
+      render json: { error: 'Record not found' }, status: :not_found
+    end
+
     def get_nested_table_fields(fields)
       nested_table_fields = []
       fields.each do |field|

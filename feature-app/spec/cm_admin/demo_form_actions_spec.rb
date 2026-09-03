@@ -592,8 +592,10 @@ RSpec.describe 'DemoForm Actions', type: :system do
       form_row.hover
       form_row.find('.btn-ghost.dropdown-toggle').click
 
-      styled_icon = find('.popup-option .fa-palette')
-      expect(styled_icon).to be_present
+      using_wait_time(10) do
+        styled_icon = find('.popup-option .fa-palette')
+        expect(styled_icon).to be_present
+      end
     end
 
     it 'displays styled action in dropdown' do

@@ -32,6 +32,7 @@ CmAdmin::Engine.routes.draw do
       send(:post, 'reset_cm_index_preference', to: "#{model.name.underscore}#reset_cm_index_preference",
                                                as: "reset_cm_index_preference_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
+      send(:get, ':id/row_actions', to: "#{model.name.underscore}#row_actions", as: "cm_row_actions_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
 

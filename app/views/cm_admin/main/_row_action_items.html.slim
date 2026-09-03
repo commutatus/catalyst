@@ -1,0 +1,30 @@
+- edit_action = available_actions(cm_model, ar_object, 'edit')
+- destroy_action = available_actions(cm_model, ar_object, 'destroy')
+- custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
+- show_edit = edit_action.present? && display_action?(action: edit_action.first, record: ar_object, model: cm_model)
+- show_destroy = destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object, model: cm_model)
+- grouped_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: ar_object, model: cm_model) }.group_by(&:group_name)
+- if show_edit
+  - path = referrer.present? ? cm_admin.send("cm_edit_#{cm_model.name.underscore}_path", ar_object, referrer: referrer) : cm_admin.send("cm_edit_#{cm_model.name.underscore}_path", ar_object)
+  = link_to path, data: { turbo_frame: "_top" } do
+    .popup-option.text-primary
+      span
+        i.fa.fa-edit
+      | Edit
+- if show_destroy
+  div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
+    .popup-option.text-danger
+      span
+        i.fa.fa-trash
+      | #{I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)}
+- grouped_custom_actions.each do |group_name, actions|
+  - if group_name.present?
+    li.dropdown-header
+      i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+      | #{group_name}
+  - actions.each do |custom_action|
+    == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: cm_model, ar_object: ar_object, custom_action: custom_action, variant: :popup_option }
+- if !show_edit && !show_destroy && grouped_custom_actions.values.none?
+  li
+    .popup-option.text-muted
+      | No actions available
