@@ -45,7 +45,7 @@ module CmAdmin
     end
 
     def validate_payload
-      return if params[:MessageID].present? && params[:RecordType].present?
+      return if params[:RecordType].present?
 
       head :bad_request
       throw :abort

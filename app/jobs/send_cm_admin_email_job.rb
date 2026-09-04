@@ -60,7 +60,7 @@ class SendCmAdminEmailJob < ApplicationJob
     postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
     inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
     email_job&.update!(
-      status: :success,
+      status: :processing,
       sent_at: Time.current,
       message_id: postmark_message_id,
       to: recipients_with_status(to_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
