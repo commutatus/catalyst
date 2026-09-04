@@ -125,7 +125,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
         run: |
-          OUTPUT=$(ruby .github/scripts/generate_release_notes.rb \
+          OUTPUT=$(ruby .github/lib/generate_release_notes.rb \
             "$(cat /tmp/release-context/version)" \
             "$(cat /tmp/release-context/git_log)" \
             "$(cat /tmp/release-context/pr_bodies)" \
@@ -217,7 +217,7 @@ jobs:
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
           DOCS_URL="https://cm-admin-docs.commutatus.com/docs/Changelog/$(date +%Y-%m)"
-          ruby .github/scripts/notify_slack_release.rb \
+          ruby .github/lib/notify_slack_release.rb \
             "$VERSION" \
             "${{ github.repository }}" \
             "$SLACK_WEBHOOK_URL" \
