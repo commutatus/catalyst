@@ -28,10 +28,6 @@ export default class extends Controller {
         onEnd: () => this.applySort()
       });
     }
-
-    if (!this.hasSortParams()) {
-      this.applySort();
-    }
   }
 
   disconnect() {
@@ -140,11 +136,6 @@ export default class extends Controller {
       this.badgeTarget.classList.toggle("hidden", extraCount === 0);
       this.badgeTarget.textContent = `+ ${extraCount}`;
     }
-  }
-
-  hasSortParams() {
-    const params = new URLSearchParams(window.location.search);
-    return Array.from(params.keys()).some((key) => key.startsWith("sort["));
   }
 
   updateSortColumnOptions() {

@@ -27,12 +27,26 @@ module CmAdmin
       end
 
       class << self
+        def default_sort_params(sort_entity:)
+          default_sorts = sort_entity.sort_columns.select(&:configured_as_default?)
+          default_sorts = [sort_entity.sort_columns.first] if default_sorts.blank?
+          default_sort_hash = {}
+
+          default_sorts.compact.each do |sort|
+            default_sort_hash[sort.column] = {
+              dir: sort.default_direction || CmAdmin::Models::Sort::DEFAULT_DIRECTION,
+              type: sort.datatype
+            }
+          end
+          default_sort_hash
+        end
+
         def apply_sorts(cm_model:, records:, sort_params:, ar_object: nil)
           visible_sorts = cm_model.sort_columns.select { |sort| sort.visible?(ar_object) }
-          return records unless sort_params.present?
+          sort_params = default_sort_params(sort_entity: cm_model) if sort_params.blank?
 
           sort_params.each do |column, params|
-            sort = visible_sorts.find { |candidate| candidate.column == column.to_s }
+            sort = visible_sorts.find { |candidate| candidate.column.to_s == column.to_s }
             next unless sort
 
             records = sort_records(
