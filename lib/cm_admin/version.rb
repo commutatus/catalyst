@@ -1,3 +1,3 @@
 module CmAdmin
-  VERSION = '7.2.25'.freeze
+  VERSION = '7.2.26'
 end

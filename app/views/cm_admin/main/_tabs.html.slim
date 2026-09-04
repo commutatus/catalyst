@@ -1,5 +1,6 @@
 ul.tabs
-  - navigation_query = params.dig(:cm_bc, :model).present? && params.dig(:cm_bc, :id).present? ? "?cm_bc[id]=#{params.dig(:cm_bc, :id)}&cm_bc[model]=#{params.dig(:cm_bc, :model)}&cm_bc[associated]=#{params.dig(:cm_bc, :associated)}" : ""
+  - bc_chain = normalize_cm_bc(params[:cm_bc])
+  - navigation_query = bc_chain.present? ? cm_bc_query_string(bc_chain) : ""
   - available_tabs = @model.available_tabs.dup
   - comment_tab = available_tabs.find { |tab| tab.action_name == 'comments' }
   - if comment_tab.present?
@@ -14,7 +15,7 @@ ul.tabs
         li.nav-item
           - nav_item_action_name = nav_item.action_name.present? ? nav_item.action_name : 'show'
           - unless via_xhr
-            = link_to(cm_admin.send("cm_#{nav_item_action_name}_#{@ar_object.model_name.singular}_path", @ar_object, view_type: params[:view_type])+ navigation_query, class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
+            = link_to(append_query_to_url(cm_admin.send("cm_#{nav_item_action_name}_#{@ar_object.model_name.singular}_path", @ar_object, view_type: params[:view_type]), navigation_query), class: "nav-link #{ nav_item_action_name == action_name ? 'active' : ''}") do
               span = I18n.t(tab_display_name(nav_item.nav_item_name), default: tab_display_name(nav_item.nav_item_name))
               - if nav_item.action_name.present? && nav_item.show_count
                 - association_name = is_comment_tab ? 'comments' : tab_custom_action&.child_records
@@ -32,4 +33,4 @@ ul.tabs
 
   - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
-      = link_to I18n.t('History', default: 'History'), cm_admin.send("cm_history_#{@ar_object.model_name.singular}_path", @ar_object)+ navigation_query, class: "nav-link #{ action_name == 'history' ? 'active' : ''}"
+      = link_to I18n.t('History', default: 'History'), append_query_to_url(cm_admin.send("cm_history_#{@ar_object.model_name.singular}_path", @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"

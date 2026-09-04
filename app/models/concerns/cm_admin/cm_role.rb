@@ -64,8 +64,12 @@ module CmAdmin::CmRole
           cm_show_section 'Role details' do
             field :name
             field :default_redirect_path
+          end
+          cm_show_section 'Log Details' do
             field :created_at, field_type: :date, format: '%d %b, %Y'
+            field :created_by_full_name, label: 'Created By'
             field :updated_at, field_type: :date, format: '%d %b, %Y'
+            field :updated_by_full_name, label: 'Updated By'
           end
         end
         tab :permissions, 'permissions', layout_type: 'cm_association_show', partial: '/cm_admin/roles/permissions'

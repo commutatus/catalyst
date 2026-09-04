@@ -1,5 +1,6 @@
 class CmRole < ApplicationRecord
   include CmAdmin::CmRole
+  include Trackable
 
   has_many :cm_permissions, dependent: :destroy
   has_many :users, dependent: :nullify
