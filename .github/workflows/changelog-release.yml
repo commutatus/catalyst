@@ -72,7 +72,8 @@ jobs:
       - name: Update release registry
         env:
           WARNING: ${{ steps.notes.outputs.warning }}
-        run: ruby .github/lib/update_release_registry.rb "${{ inputs.version }}" "$WARNING"
+          MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
+        run: ruby .github/lib/update_release_registry.rb "${{ inputs.version }}" "$WARNING" "$MIGRATION_COMMANDS"
 
       - name: Commit and push
         run: |
