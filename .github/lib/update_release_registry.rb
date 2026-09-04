@@ -18,7 +18,6 @@ entry = {
   date: Time.now.utc.strftime('%Y-%m-%d'),
   has_breaking_changes: warning.to_s.strip.size.positive?,
   has_migrations: migration_commands.to_s.strip.size.positive?,
-  warning: warning.to_s.strip.empty? ? nil : warning.strip,
   docs_url: "https://cm-admin-docs.commutatus.com/docs/Changelog/#{month}"
 }
 
