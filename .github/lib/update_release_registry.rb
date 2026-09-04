@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Appends release metadata to docs-site/docs/Changelog/releases.json
+# Appends release metadata to docs-site/static/releases.json
 # Usage: ruby update_release_registry.rb <version> <warning> <migration_commands>
 
 require 'json'
@@ -11,7 +11,7 @@ version = ARGV[0] || ''
 warning = ARGV[1] || ''
 migration_commands = ARGV[2] || ''
 
-registry_path = File.expand_path('docs-site/docs/Changelog/releases.json', Dir.pwd)
+registry_path = File.expand_path('docs-site/static/releases.json', Dir.pwd)
 month = Time.now.utc.strftime('%Y-%m')
 
 entry = {
