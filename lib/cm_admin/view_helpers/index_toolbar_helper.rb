@@ -34,15 +34,18 @@ module CmAdmin
         polymorphic_name = polymorphic_association?(association) ? association.inverse_of.name : ''
         foreign_key = association&.foreign_key
 
-        query = {
+        association_query = {
           associated_id: @ar_object.id,
           associated_class: @ar_object.class.name.underscore,
           polymorphic_name: polymorphic_name,
           foreign_key: foreign_key,
           referrer: request.path
-        }
+        }.compact_blank
 
-        "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{query.to_query}"
+        association_query[:view_type] = params[:view_type] if params[:view_type].present?
+        association_query[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
+
+        "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{association_query.to_query}"
       end
 
       def index_toolbar_view_type

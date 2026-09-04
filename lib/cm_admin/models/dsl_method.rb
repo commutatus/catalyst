@@ -645,8 +645,7 @@ module CmAdmin
       def sort(column:, display_name: nil, default: false, default_direction: nil,
                datatype: nil, sort_with: nil, display_if: nil)
         @sort_columns ||= []
-        return if @sort_columns.find { |col| col.column == column }
-
+        @sort_columns.reject! { |col| col.column == column.to_s }
         @sort_columns << CmAdmin::Models::Sort.new(column:, display_name:, default:, default_direction:,
                                                    datatype:, sort_with:, display_if:)
       end

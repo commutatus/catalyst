@@ -13,7 +13,8 @@ export default class extends Controller {
     "direction",
     "icon",
     "label",
-    "addButton"
+    "addButton",
+    "badge"
   ];
 
   connect() {
@@ -133,6 +134,12 @@ export default class extends Controller {
     this.iconTarget.classList.remove(...classesToRemove);
     this.iconTarget.classList.add(...iconClasses[iconDirection].split(" "));
     this.labelTarget.textContent = displayName;
+
+    if (this.hasBadgeTarget) {
+      const extraCount = Math.max(0, Object.keys(sortParams).length - 1);
+      this.badgeTarget.classList.toggle("hidden", extraCount === 0);
+      this.badgeTarget.textContent = `+ ${extraCount}`;
+    }
   }
 
   hasSortParams() {

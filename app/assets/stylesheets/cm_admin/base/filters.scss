@@ -154,6 +154,13 @@
   @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
   gap: 4px;
   align-items: center;
+
+  .active-badge {
+    @extend .badge;
+    background-color: #c6c7c8;
+    color: $primary-text-clr;
+    margin-top: 2px;
+  }
 }
 
 .sort-menu {

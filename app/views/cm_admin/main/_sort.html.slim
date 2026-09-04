@@ -11,6 +11,8 @@
       - else
         i.fa-duotone.fa-solid.fa-arrow-down-short-wide data-sort-target="icon"
       span.sort-column-label data-sort-target="label" = first_sort_column[:display_name]
+      span class="active-badge #{active_sort_columns.count <= 1 ? 'hidden' : ''}" data-sort-target="badge"
+        = "+ #{active_sort_columns.count - 1}"
     - else
       i.fa-solid.fa-arrow-down-arrow-up data-sort-target="icon"
       span.sort-column-label data-sort-target="label" Sort
