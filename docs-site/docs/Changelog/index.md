@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Changelog
 
-Monthly release notes for cm-admin gem. Each page covers releases within that month, with AI-generated summaries of features, bug fixes, and improvements.
+Monthly release notes for Catalyst gem. Each page covers releases within that month, with AI-generated summaries of features, bug fixes, and improvements.
 
 ## Recent Months
 

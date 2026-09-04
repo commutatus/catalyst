@@ -5,6 +5,7 @@
 # Usage: ruby update_release_registry.rb <version> <warning> <migration_commands>
 
 require 'json'
+require 'rubygems'
 
 version = ARGV[0] || ''
 warning = ARGV[1] || ''
@@ -29,7 +30,7 @@ registry = if File.exist?(registry_path)
 
 registry.reject! { |r| r['version'] == version }
 registry.unshift(entry.transform_keys(&:to_s))
-registry.sort_by! { |r| r['version'] }
+registry.sort_by! { |r| Gem::Version.new(r['version'].sub(/^v/, '')) }
 
 File.write(registry_path, JSON.pretty_generate(registry) + "\n")
 puts "Updated releases.json with #{version}"

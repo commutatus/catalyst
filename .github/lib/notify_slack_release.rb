@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Sends a rich Slack notification for a cm-admin release.
+# Sends a rich Slack notification for a Catalyst release.
 # Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <summary> <highlights> [docs_url] [warning] [migration_commands]
 #
 # <summary>             — 1-2 sentence AI-generated summary
@@ -84,27 +84,27 @@ if migration_commands.to_s.strip.size.positive?
   payload[:blocks] << { type: 'divider' }
 end
 
-payload[:blocks].concat([
-                          {
-                            type: 'section',
-                            text: { type: 'mrkdwn', text: summary_text }
-                          },
-                          { type: 'divider' },
-                          {
-                            type: 'section',
-                            text: { type: 'mrkdwn', text: highlights_text }
-                          },
-                          {
-                            type: 'actions',
-                            elements: buttons
-                          },
-                          {
-                            type: 'context',
-                            elements: [
-                              { type: 'mrkdwn', text: "Released on *#{current_date}* | Maintained by *Commutatus Team*" }
-                            ]
-                          }
-                        ])
+payload[:blocks].push(
+  {
+    type: 'section',
+    text: { type: 'mrkdwn', text: summary_text }
+  },
+  { type: 'divider' },
+  {
+    type: 'section',
+    text: { type: 'mrkdwn', text: highlights_text }
+  },
+  {
+    type: 'actions',
+    elements: buttons
+  },
+  {
+    type: 'context',
+    elements: [
+      { type: 'mrkdwn', text: "Released on *#{current_date}* | Maintained by *Commutatus Team*" }
+    ]
+  }
+)
 
 uri = URI(webhook_url)
 http = Net::HTTP.new(uri.host, uri.port)

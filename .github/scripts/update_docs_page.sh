@@ -24,6 +24,7 @@ if [ -f "$MONTH_FILE" ]; then
   TMP_COMBINED=$(mktemp)
   cat "$TMP_SECTION" "$MONTH_FILE" > "$TMP_COMBINED"
   mv "$TMP_COMBINED" "$MONTH_FILE"
+  rm -f "$TMP_COMBINED"
 else
   {
     echo "---"
