@@ -42,82 +42,9 @@ jobs:
           ruby-version: "3.4"
 
       - name: Collect context
-        id: context
         env:
           GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
-          VERSION: ${{ inputs.version }}
-          PR_NUMBER: ${{ inputs.pr_number || '' }}
-        run: |
-          mkdir -p /tmp/release-context
-
-          # Version
-          echo "$VERSION" > /tmp/release-context/version
-
-          # Previous tag
-          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-          echo "$PREV_TAG" > /tmp/release-context/prev_tag
-
-          # Git log
-          if [ -n "$PREV_TAG" ]; then
-            git log --oneline --pretty=format:"- %s (%h)" "$PREV_TAG..HEAD" 2>/dev/null | head -50 > /tmp/release-context/git_log
-          else
-            git log --oneline --pretty=format:"- %s (%h)" -50 2>/dev/null > /tmp/release-context/git_log
-          fi
-
-          # Merged PR bodies
-          if [ -n "$PR_NUMBER" ]; then
-            PR_DATA=$(gh pr view "$PR_NUMBER" --repo ${{ github.repository }} --json number,title,body 2>/dev/null || echo "{}")
-            echo "$PR_DATA" | ruby -rjson -e '
-              pr = JSON.parse(STDIN.read)
-              puts "### PR ##{pr["number"]}: #{pr["title"]}"
-              body = pr["body"] || "No description provided."
-              puts body[0..2000]
-              puts ""
-              puts "---"
-              puts ""
-            ' 2>/dev/null > /tmp/release-context/pr_bodies
-          elif [ -n "$PREV_TAG" ]; then
-            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null || echo "[]")
-            echo "$PR_LIST" | ruby -rjson -e '
-              data = JSON.parse(STDIN.read)
-              data.each do |pr|
-                puts "### PR ##{pr["number"]}: #{pr["title"]}"
-                body = pr["body"] || "No description provided."
-                puts body[0..2000]
-                puts ""
-                puts "---"
-                puts ""
-              end
-            ' 2>/dev/null > /tmp/release-context/pr_bodies
-          else
-            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 20 --json number,title,body 2>/dev/null || echo "[]")
-            echo "$PR_LIST" | ruby -rjson -e '
-              data = JSON.parse(STDIN.read)
-              data.each do |pr|
-                puts "### PR ##{pr["number"]}: #{pr["title"]}"
-                body = pr["body"] || "No description provided."
-                puts body[0..2000]
-                puts ""
-                puts "---"
-                puts ""
-              end
-            ' 2>/dev/null > /tmp/release-context/pr_bodies
-          fi
-
-          # Docs site changes
-          if [ -n "$PREV_TAG" ]; then
-            git diff --stat "$PREV_TAG..HEAD" -- docs-site/ 2>/dev/null > /tmp/release-context/docs_diff_stat
-            git diff "$PREV_TAG..HEAD" -- docs-site/docs/ 2>/dev/null | head -200 > /tmp/release-context/docs_diff_content
-          else
-            touch /tmp/release-context/docs_diff_stat /tmp/release-context/docs_diff_content
-          fi
-
-          # Combined docs diff
-          {
-            cat /tmp/release-context/docs_diff_stat
-            echo ""
-            cat /tmp/release-context/docs_diff_content
-          } > /tmp/release-context/docs_diff
+        run: bash .github/scripts/collect_context.sh "${{ github.repository }}" "${{ inputs.version }}" "${{ inputs.pr_number || '' }}"
 
       - name: Generate release notes via OpenRouter
         id: notes
@@ -133,21 +60,11 @@ jobs:
 
           echo "$OUTPUT" | ruby -rjson -e '
             data = JSON.parse(STDIN.read)
-            puts "docs_markdown<<EOF"
-            puts data["docs_markdown"]
-            puts "EOF"
-            puts "slack_summary<<EOF"
-            puts data["slack_summary"]
-            puts "EOF"
-            puts "slack_highlights<<EOF"
-            puts data["slack_highlights"]
-            puts "EOF"
-            puts "warning<<EOF"
-            puts data["warning"] || ""
-            puts "EOF"
-            puts "migration_commands<<EOF"
-            puts data["migration_commands"] || ""
-            puts "EOF"
+            %w[docs_markdown slack_summary slack_highlights warning migration_commands].each do |key|
+              puts "#{key}<<EOF"
+              puts data[key] || ""
+              puts "EOF"
+            end
           ' >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
@@ -161,42 +78,8 @@ jobs:
 
       - name: Update monthly docs page
         env:
-          VERSION: ${{ inputs.version }}
           DOCS_MARKDOWN: ${{ steps.notes.outputs.docs_markdown }}
-        run: |
-          DATE=$(date +%Y-%m-%d)
-          MONTH_DIR="docs-site/docs/Changelog"
-          MONTH_FILE="$MONTH_DIR/$(date +%Y-%m).md"
-          MONTH_LABEL=$(date +"%B %Y")
-          SIDEBAR_POS=$(date +%Y%m)
-
-          mkdir -p "$MONTH_DIR"
-
-          TMP_SECTION=$(mktemp)
-          {
-            echo "## $VERSION ($DATE)"
-            echo ""
-            echo "$DOCS_MARKDOWN"
-            echo ""
-          } > "$TMP_SECTION"
-
-          if [ -f "$MONTH_FILE" ]; then
-            TMP_COMBINED=$(mktemp)
-            cat "$TMP_SECTION" "$MONTH_FILE" > "$TMP_COMBINED"
-            mv "$TMP_COMBINED" "$MONTH_FILE"
-          else
-            {
-              echo "---"
-              echo "sidebar_position: $SIDEBAR_POS"
-              echo "---"
-              echo ""
-              echo "# Release Notes — $MONTH_LABEL"
-              echo ""
-              cat "$TMP_SECTION"
-            } > "$MONTH_FILE"
-          fi
-
-          rm -f "$TMP_SECTION"
+        run: bash .github/scripts/update_docs_page.sh "${{ inputs.version }}" "$DOCS_MARKDOWN"
 
       - name: Commit and push
         if: ${{ !inputs.pr_number }}
