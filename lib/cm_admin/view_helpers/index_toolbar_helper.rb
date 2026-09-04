@@ -1,0 +1,75 @@
+module CmAdmin
+  module ViewHelpers
+    module IndexToolbarHelper
+      def index_toolbar_filters
+        @filters || @current_action&.filters || []
+      end
+
+      def index_toolbar_export_info
+        if @associated_model.present?
+          { can_export: has_valid_policy(@ar_object, "export_#{@action.name}"), modal_id: 'exportModalAssociated' }
+        else
+          { can_export: has_valid_policy(@ar_object, :export), modal_id: 'exportModalIndex' }
+        end
+      end
+
+      def can_display_new_associated_action?
+        return false unless @associated_model.present?
+        return false unless @associated_model.available_actions&.map(&:name)&.include?('new')
+        return false unless has_valid_policy(@ar_object, "new_#{@action.name}")
+        return false unless @current_action&.allow_create_action&.call
+
+        true
+      end
+
+      def new_associated_record_url
+        association = @ar_object.class.reflect_on_all_associations.find do |assoc|
+          if assoc.polymorphic?
+            assoc.foreign_type == "#{@associated_model.name.underscore}_type"
+          else
+            assoc.table_name == @associated_model.name.tableize && assoc.name.to_s == @action&.child_records.to_s
+          end
+        end
+
+        polymorphic_name = polymorphic_association?(association) ? association.inverse_of.name : ''
+        foreign_key = association&.foreign_key
+
+        query = {
+          associated_id: @ar_object.id,
+          associated_class: @ar_object.class.name.underscore,
+          polymorphic_name: polymorphic_name,
+          foreign_key: foreign_key,
+          referrer: request.path
+        }
+
+        "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{query.to_query}"
+      end
+
+      def index_toolbar_view_type
+        view_type = @current_action.view_type.to_s
+        return 'card' if view_type.in?(%w[card_view card])
+        return 'kanban' if view_type == 'kanban_view' && @current_action.kanban_attr.key?(:column_name).present?
+
+        nil
+      end
+
+      def index_toolbar_sort_entity
+        @associated_model || @model
+      end
+
+      def index_toolbar_sort_ar_object
+        @associated_model.present? ? @associated_ar_object : @ar_object
+      end
+
+      def view_type_to_icon_class
+        { card: 'fa fa-grid', kanban: 'fa-regular fa-chart-kanban' }.with_indifferent_access
+      end
+
+      private
+
+      def polymorphic_association?(association)
+        association&.inverse_of&.options&.dig(:polymorphic)
+      end
+    end
+  end
+end
