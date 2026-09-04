@@ -6,10 +6,6 @@ on:
       version:
         required: true
         type: string
-      changelog_content:
-        required: false
-        type: string
-        default: ""
     secrets:
       OPENROUTER_API_KEY:
         required: true
@@ -17,6 +13,17 @@ on:
         required: true
       MARVIN_GH_PAT:
         required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string (e.g. v7.2.26)"
+        required: true
+        type: string
+      pr_number:
+        description: "PR number to fetch data from (for testing)"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   changelog:
@@ -39,15 +46,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
           VERSION: ${{ inputs.version }}
-          CHANGELOG_CONTENT: ${{ inputs.changelog_content }}
+          PR_NUMBER: ${{ inputs.pr_number || '' }}
         run: |
           mkdir -p /tmp/release-context
 
           # Version
           echo "$VERSION" > /tmp/release-context/version
-
-          # Changelog content
-          echo "$CHANGELOG_CONTENT" > /tmp/release-context/changelog
 
           # Previous tag
           PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
@@ -61,22 +65,44 @@ jobs:
           fi
 
           # Merged PR bodies
-          if [ -n "$PREV_TAG" ]; then
-            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null || echo "[]")
-          else
-            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 20 --json number,title,body 2>/dev/null || echo "[]")
-          fi
-          echo "$PR_LIST" | ruby -rjson -e '
-            data = JSON.parse(STDIN.read)
-            data.each do |pr|
+          if [ -n "$PR_NUMBER" ]; then
+            PR_DATA=$(gh pr view "$PR_NUMBER" --repo ${{ github.repository }} --json number,title,body 2>/dev/null || echo "{}")
+            echo "$PR_DATA" | ruby -rjson -e '
+              pr = JSON.parse(STDIN.read)
               puts "### PR ##{pr["number"]}: #{pr["title"]}"
               body = pr["body"] || "No description provided."
               puts body[0..2000]
               puts ""
               puts "---"
               puts ""
-            end
-          ' 2>/dev/null > /tmp/release-context/pr_bodies
+            ' 2>/dev/null > /tmp/release-context/pr_bodies
+          elif [ -n "$PREV_TAG" ]; then
+            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null || echo "[]")
+            echo "$PR_LIST" | ruby -rjson -e '
+              data = JSON.parse(STDIN.read)
+              data.each do |pr|
+                puts "### PR ##{pr["number"]}: #{pr["title"]}"
+                body = pr["body"] || "No description provided."
+                puts body[0..2000]
+                puts ""
+                puts "---"
+                puts ""
+              end
+            ' 2>/dev/null > /tmp/release-context/pr_bodies
+          else
+            PR_LIST=$(gh pr list --repo ${{ github.repository }} --state merged --limit 20 --json number,title,body 2>/dev/null || echo "[]")
+            echo "$PR_LIST" | ruby -rjson -e '
+              data = JSON.parse(STDIN.read)
+              data.each do |pr|
+                puts "### PR ##{pr["number"]}: #{pr["title"]}"
+                body = pr["body"] || "No description provided."
+                puts body[0..2000]
+                puts ""
+                puts "---"
+                puts ""
+              end
+            ' 2>/dev/null > /tmp/release-context/pr_bodies
+          fi
 
           # Docs site changes
           if [ -n "$PREV_TAG" ]; then
@@ -97,11 +123,10 @@ jobs:
         id: notes
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-3.5-haiku' }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
         run: |
           OUTPUT=$(ruby .github/scripts/generate_release_notes.rb \
             "$(cat /tmp/release-context/version)" \
-            "$(cat /tmp/release-context/changelog)" \
             "$(cat /tmp/release-context/git_log)" \
             "$(cat /tmp/release-context/pr_bodies)" \
             "$(cat /tmp/release-context/docs_diff)")
@@ -118,6 +143,15 @@ jobs:
             puts data["slack_highlights"]
             puts "EOF"
           ' >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: Release ${{ inputs.version }}
+          body: ${{ steps.notes.outputs.docs_markdown }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
 
       - name: Update monthly docs page
         env:
@@ -158,7 +192,8 @@ jobs:
 
           rm -f "$TMP_SECTION"
 
-      - name: Commit and push docs
+      - name: Commit and push
+        if: ${{ !inputs.pr_number }}
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"

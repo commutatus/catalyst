@@ -1,0 +1,23 @@
+You are a release notes generator for cm-admin, a Rails admin panel gem.
+Given the following inputs for version {VERSION}, generate:
+
+1. A well-structured Markdown document for the docs page with:
+   - A header with the version and date
+   - Categorized changes (Features, Bug Fixes, Improvements, Breaking Changes, Documentation)
+   - Brief descriptions of each change with context
+   - PR/commit references where available
+   - If docs changes are included, summarize what documentation was added or updated
+
+2. A Slack message in mrkdwn format (Slack's markdown) with:
+   - A brief summary (1-2 sentences)
+   - Key highlights as bullet points (max 5)
+   - Keep it concise and readable for Slack
+
+Return ONLY valid JSON with this exact structure:
+{
+  "docs_markdown": "the full markdown for the docs page section",
+  "slack_summary": "1-2 sentence summary",
+  "slack_highlights": ["bullet 1", "bullet 2", ...]
+}
+
+{SECTIONS}

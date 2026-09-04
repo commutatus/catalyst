@@ -78,7 +78,6 @@ jobs:
     needs: build
     outputs:
       version: ${{ steps.version.outputs.version }}
-      changelog_content: ${{ steps.changelog_update.outputs.NOTIFICATION_MESSAGE }}
 
     steps:
       - uses: actions/checkout@v4
@@ -110,73 +109,6 @@ jobs:
           VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Update CHANGELOG.md
-        id: changelog_update
-        run: |
-          VERSION="v${{ steps.version.outputs.version }}"
-          DATE=$(date +%Y-%m-%d)
-          FILE="CHANGELOG.md"
-
-          if [ ! -f "$FILE" ]; then
-            echo "⚠️ No CHANGELOG.md found. Skipping changelog update."
-            echo "skipped=true" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          CONTENT=$(awk '/^## \[Unreleased\]/{flag=1;next}/^## /{flag=0}flag' "$FILE")
-
-          if [ -z "$CONTENT" ]; then
-            echo "⚠️ No Unreleased content found. Skipping changelog update."
-            echo "skipped=true" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          echo "skipped=false" >> $GITHUB_OUTPUT
-
-          NEW_ENTRY="## $VERSION ($DATE)\n\n$CONTENT\n"
-
-          awk -v new_entry="$NEW_ENTRY" '
-            BEGIN { unreleased=0 }
-            /^## \[Unreleased\]/ {
-              print "## [Unreleased]\n"
-              unreleased=1
-              print new_entry
-              next
-            }
-            /^## / {
-              unreleased=0
-              print
-              next
-            }
-            !unreleased {
-              print
-            }
-          ' "$FILE" > tmp && mv tmp "$FILE"
-
-          echo "notes<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          git config --global user.email "marvin-bot@users.noreply.github.com"
-          git config --global user.name "marvin-bot"
-          git add "$FILE"
-          git commit -m "Update CHANGELOG.md for $VERSION"
-          git push origin main
-
-          echo "NOTIFICATION_MESSAGE<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: Release v${{ steps.version.outputs.version }}
-          body: |
-            ${{ steps.changelog_update.outputs.skipped == 'true' && 'New release version' || steps.changelog_update.outputs.notes }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
       - name: Push gem
         env:
           CM_GEMS_PASSWORD: ${{ vars.CM_GEMS_PASSWORD }}
@@ -190,7 +122,6 @@ jobs:
     uses: ./.github/workflows/changelog-release.yml
     with:
       version: v${{ needs.release.outputs.version }}
-      changelog_content: ${{ needs.release.outputs.changelog_content }}
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

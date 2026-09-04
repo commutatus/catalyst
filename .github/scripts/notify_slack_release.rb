@@ -13,7 +13,7 @@ require 'uri'
 require 'json'
 
 def escape_md(text)
-  text.to_s.gsub('\\', '\\\\\\\\').gsub('"', '\\"')
+  text.to_s.gsub('\\', '\\\\\\\\')
 end
 
 version = ARGV[0]
@@ -44,7 +44,7 @@ buttons = [
   }
 ]
 
-if docs_url.to_s.strip.any?
+if docs_url.to_s.strip.size.positive?
   buttons << {
     type: 'button',
     text: { type: 'plain_text', text: '📖 Changelog Docs', emoji: true },
