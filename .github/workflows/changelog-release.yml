@@ -142,6 +142,12 @@ jobs:
             puts "slack_highlights<<EOF"
             puts data["slack_highlights"]
             puts "EOF"
+            puts "warning<<EOF"
+            puts data["warning"] || ""
+            puts "EOF"
+            puts "migration_commands<<EOF"
+            puts data["migration_commands"] || ""
+            puts "EOF"
           ' >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
@@ -207,6 +213,8 @@ jobs:
           SLACK_SUMMARY: ${{ steps.notes.outputs.slack_summary }}
           SLACK_HIGHLIGHTS: ${{ steps.notes.outputs.slack_highlights }}
           VERSION: ${{ inputs.version }}
+          WARNING: ${{ steps.notes.outputs.warning }}
+          MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
           DOCS_URL="https://cm-admin-docs.commutatus.com/docs/Changelog/$(date +%Y-%m)"
           ruby .github/scripts/notify_slack_release.rb \
@@ -215,4 +223,6 @@ jobs:
             "$SLACK_WEBHOOK_URL" \
             "$SLACK_SUMMARY" \
             "$SLACK_HIGHLIGHTS" \
-            "$DOCS_URL"
+            "$DOCS_URL" \
+            "$WARNING" \
+            "$MIGRATION_COMMANDS"

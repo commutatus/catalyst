@@ -3,7 +3,7 @@
 
 # Generates well-formatted release notes using OpenRouter API.
 # Usage: ruby generate_release_notes.rb <version> <git_log> [pr_bodies] [docs_diff]
-# Outputs JSON to stdout: { "docs_markdown": "...", "slack_summary": "...", "slack_highlights": [...] }
+# Outputs JSON to stdout: { "docs_markdown": "...", "slack_summary": "...", "slack_highlights": [...], "warning": "...", "migration_commands": [...] }
 
 require 'net/http'
 require 'uri'
@@ -75,7 +75,9 @@ def fallback_output(version, git_log)
   {
     'docs_markdown' => git_log,
     'slack_summary' => "New release #{version} is now available.",
-    'slack_highlights' => git_log.lines.first(5).map(&:strip).reject(&:empty?)
+    'slack_highlights' => git_log.lines.first(5).map(&:strip).reject(&:empty?),
+    'warning' => nil,
+    'migration_commands' => nil
   }
 end
 

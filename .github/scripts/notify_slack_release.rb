@@ -2,11 +2,13 @@
 # frozen_string_literal: true
 
 # Sends a rich Slack notification for a cm-admin release.
-# Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <summary> <highlights> [docs_url]
+# Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <summary> <highlights> [docs_url] [warning] [migration_commands]
 #
-# <summary>    — 1-2 sentence AI-generated summary
-# <highlights> — newline-separated bullet points
-# [docs_url]   — optional URL to the changelog docs page
+# <summary>             — 1-2 sentence AI-generated summary
+# <highlights>          — newline-separated bullet points
+# [docs_url]            — optional URL to the changelog docs page
+# [warning]             — optional warning text for breaking changes or migrations
+# [migration_commands]  — optional newline-separated rake/migration commands to run
 
 require 'net/http'
 require 'uri'
@@ -22,9 +24,11 @@ webhook_url = ARGV[2]
 summary = ARGV[3] || ''
 highlights = ARGV[4] || ''
 docs_url = ARGV[5] || ''
+warning = ARGV[6] || ''
+migration_commands = ARGV[7] || ''
 
 if !version || !repository || !webhook_url
-  warn 'Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <summary> <highlights> [docs_url]'
+  warn 'Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <summary> <highlights> [docs_url] [warning] [migration_commands]'
   exit 1
 end
 
@@ -57,28 +61,50 @@ payload = {
     {
       type: 'header',
       text: { type: 'plain_text', text: "🚀 cm-admin #{version} released", emoji: true }
-    },
-    {
-      type: 'section',
-      text: { type: 'mrkdwn', text: summary_text }
-    },
-    { type: 'divider' },
-    {
-      type: 'section',
-      text: { type: 'mrkdwn', text: highlights_text }
-    },
-    {
-      type: 'actions',
-      elements: buttons
-    },
-    {
-      type: 'context',
-      elements: [
-        { type: 'mrkdwn', text: "Released on *#{current_date}* | Maintained by *Commutatus Team*" }
-      ]
     }
   ]
 }
+
+if warning.to_s.strip.size.positive?
+  warning_text = escape_md("⚠️ *WARNING:* #{warning}")
+  payload[:blocks] << {
+    type: 'section',
+    text: { type: 'mrkdwn', text: warning_text }
+  }
+end
+
+if migration_commands.to_s.strip.size.positive?
+  cmd_lines = migration_commands.to_s.lines.map(&:strip).reject(&:empty?).map { |cmd| "`#{cmd}`" }
+  migration_text = "🔄 *Migration Required — run the following:*
+#{cmd_lines.join("\n")}"
+  payload[:blocks] << {
+    type: 'section',
+    text: { type: 'mrkdwn', text: escape_md(migration_text) }
+  }
+  payload[:blocks] << { type: 'divider' }
+end
+
+payload[:blocks].concat([
+                          {
+                            type: 'section',
+                            text: { type: 'mrkdwn', text: summary_text }
+                          },
+                          { type: 'divider' },
+                          {
+                            type: 'section',
+                            text: { type: 'mrkdwn', text: highlights_text }
+                          },
+                          {
+                            type: 'actions',
+                            elements: buttons
+                          },
+                          {
+                            type: 'context',
+                            elements: [
+                              { type: 'mrkdwn', text: "Released on *#{current_date}* | Maintained by *Commutatus Team*" }
+                            ]
+                          }
+                        ])
 
 uri = URI(webhook_url)
 http = Net::HTTP.new(uri.host, uri.port)

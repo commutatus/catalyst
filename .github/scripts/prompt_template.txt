@@ -3,21 +3,34 @@ Given the following inputs for version {VERSION}, generate:
 
 1. A well-structured Markdown document for the docs page with:
    - A header with the version and date
-   - Categorized changes (Features, Bug Fixes, Improvements, Breaking Changes, Documentation)
+   - If there are breaking changes or migrations required, add a prominent warning badge at the top:
+     - ⚠️ **WARNING: Breaking Changes** — if any breaking changes
+     - 🔄 **WARNING: Migration Required** — if any database migrations or rake tasks need to be run
+     - Include the reason for the warning and exact migration/rake commands to run
+   - Categorized changes with emoji section headers:
+     - 🚀 Features
+     - 🐛 Bug Fixes
+     - ✨ Improvements
+     - ⚠️ Breaking Changes
+     - 📚 Documentation
+   - Each item should start with an appropriate emoji
    - Brief descriptions of each change with context
    - PR/commit references where available
    - If docs changes are included, summarize what documentation was added or updated
 
 2. A Slack message in mrkdwn format (Slack's markdown) with:
-   - A brief summary (1-2 sentences)
-   - Key highlights as bullet points (max 5)
+   - A brief summary (1-2 sentences) with emojis
+   - If there are breaking changes or migrations, add a ⚠️ warning line at the top with the reason and any rake/migration commands needed
+   - Key highlights as bullet points (max 5), each starting with an emoji
    - Keep it concise and readable for Slack
 
 Return ONLY valid JSON with this exact structure:
 {
   "docs_markdown": "the full markdown for the docs page section",
-  "slack_summary": "1-2 sentence summary",
-  "slack_highlights": ["bullet 1", "bullet 2", ...]
+  "slack_summary": "1-2 sentence summary with emojis",
+  "slack_highlights": ["emoji bullet 1", "emoji bullet 2", ...],
+  "warning": "warning text if breaking changes or migrations needed, null otherwise",
+  "migration_commands": ["rake db:migrate", "rake some:task", ...] or null
 }
 
 {SECTIONS}
