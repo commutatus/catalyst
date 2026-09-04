@@ -13,18 +13,6 @@ on:
         required: true
       MARVIN_GH_PAT:
         required: true
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version string (e.g. v7.2.26)"
-        required: true
-        type: string
-      pr_number:
-        description: "PR number to fetch data from (for testing)"
-        required: false
-        type: string
-        default: ""
-
 jobs:
   changelog:
     name: Generate Release Notes & Update Docs
@@ -44,7 +32,7 @@ jobs:
       - name: Collect context
         env:
           GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
-        run: bash .github/scripts/collect_context.sh "${{ github.repository }}" "${{ inputs.version }}" "${{ inputs.pr_number || '' }}"
+        run: bash .github/scripts/collect_context.sh "${{ github.repository }}" "${{ inputs.version }}"
 
       - name: Generate release notes via OpenRouter
         id: notes
@@ -82,7 +70,6 @@ jobs:
         run: bash .github/scripts/update_docs_page.sh "${{ inputs.version }}" "$DOCS_MARKDOWN"
 
       - name: Commit and push
-        if: ${{ !inputs.pr_number }}
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"

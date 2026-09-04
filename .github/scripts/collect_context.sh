@@ -3,7 +3,6 @@ set -euo pipefail
 
 REPO="$1"
 VERSION="$2"
-PR_NUMBER="${3:-}"
 
 mkdir -p /tmp/release-context
 echo "$VERSION" > /tmp/release-context/version
@@ -32,9 +31,7 @@ format_pr_body() {
   '
 }
 
-if [ -n "$PR_NUMBER" ]; then
-  gh pr view "$PR_NUMBER" --repo "$REPO" --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
-elif [ -n "$PREV_TAG" ]; then
+if [ -n "$PREV_TAG" ]; then
   gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
 else
   gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
