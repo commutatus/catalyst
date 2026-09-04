@@ -69,6 +69,11 @@ jobs:
           DOCS_MARKDOWN: ${{ steps.notes.outputs.docs_markdown }}
         run: bash .github/scripts/update_docs_page.sh "${{ inputs.version }}" "$DOCS_MARKDOWN"
 
+      - name: Update release registry
+        env:
+          WARNING: ${{ steps.notes.outputs.warning }}
+        run: ruby .github/lib/update_release_registry.rb "${{ inputs.version }}" "$WARNING"
+
       - name: Commit and push
         run: |
           git config --global user.email "marvin-bot@users.noreply.github.com"
