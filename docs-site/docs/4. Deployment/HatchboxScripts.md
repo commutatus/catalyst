@@ -4,7 +4,7 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Run `rake cm_admin:config:sync` in your app to copy `.hatchbox/` to the app root (this also records the version marker `.catalyst-config`)
+1. Run `rake cm_admin:config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
 2. Commit the changes and remove scripts from the Hatchbox dashboard
 
 ## Keeping Config in Sync
@@ -15,21 +15,21 @@ Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems instal
 rake cm_admin:config:sync
 ```
 
-The gem stores all deploy config files in a `catalyst-config/` directory at the gem root. The sync task copies everything inside `catalyst-config/` to your app root and writes a `.catalyst-config` marker file tracking the gem's `CONFIG_VERSION`.
+The gem stores all deploy config files in a `deploy-config/` directory at the gem root. The sync task copies everything inside `deploy-config/` to your app root and writes a `.deploy-config` marker file tracking a SHA256 checksum of the bundled config.
 
 | Mechanism | When it runs | Behavior |
 |-----------|--------------|----------|
-| `rake cm_admin:config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `catalyst-config/` directory into the app root and writes the version marker (`.catalyst-config` at app root) |
-| App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker version is older than the gem's `CONFIG_VERSION` — sync is never done automatically |
+| `rake cm_admin:config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
+| App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker checksum differs from the gem's `deploy-config/` checksum — sync is never done automatically |
 | `rake cm_admin:config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
 
-The mechanism is content-agnostic — it copies whatever is inside `catalyst-config/` and only tracks the version via `CmAdmin::CONFIG_VERSION` (in `lib/cm_admin/version.rb`), which the gem team bumps whenever any bundled config changes. Because the constant ships inside the gem, updating `cm-admin` in your Gemfile automatically brings the new number along — the boot check shows the difference with no extra work:
+The mechanism is content-agnostic — it copies whatever is inside `deploy-config/` and tracks the directory checksum via SHA256. Updating `cm-admin` in your Gemfile automatically brings the new checksum along — the boot check shows the difference with no extra work:
 
 1. Bump `cm-admin` in your Gemfile and run `bundle update cm-admin`
-2. If the boot warning appears (marker vs new `CONFIG_VERSION`), run `rake cm_admin:config:sync`
+2. If the boot warning appears (marker checksum differs from the gem's `deploy-config/` checksum), run `rake cm_admin:config:sync`
 3. Commit the config folder changes
 
-To add new deploy config files in the future, just drop them into `catalyst-config/` in the gem source — no code changes needed. Bump `CONFIG_VERSION` and all apps will get the sync warning on next boot.
+To add new deploy config files in the future, just drop them into `deploy-config/` in the gem source — no code changes needed. The checksum changes automatically and all apps will get the sync warning on next boot.
 
 After syncing, **commit the changes before deploying** — Hatchbox picks them up from git, not from a boot-time copy.
 
