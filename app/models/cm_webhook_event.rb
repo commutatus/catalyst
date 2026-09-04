@@ -9,6 +9,19 @@ class CmWebhookEvent < ApplicationRecord
   validates :payload, presence: true
   validate :exactly_one_service_present
 
+  scope :search_across, lambda { |query|
+    where(
+      'id::text ILIKE :q OR event_type ILIKE :q OR event_id ILIKE :q OR error_message ILIKE :q',
+      q: "%#{query}%"
+    )
+  }
+
+  scope :for_service, lambda { |service|
+    scope = where(cm_service: service)
+    scope = scope.or(where(host_service: service)) if respond_to?(:host_services)
+    scope
+  }
+
   def display_name
     return "#{service_name} - #{id}" unless eventable.present?
 
@@ -38,15 +51,6 @@ class CmWebhookEvent < ApplicationRecord
     update!(status: :failed, error_message: e.message, processed_at: Time.current)
   end
 
-  def retry!
-    update!(status: :received, error_message: nil, processed_at: nil)
-    if defined?(ProcessWebhookEventJob)
-      ProcessWebhookEventJob.perform_later(self)
-    else
-      Rails.logger.warn("ProcessWebhookEventJob not defined — webhook #{id} left in received state")
-    end
-  end
-
   def perform_processing
     if cm_service.present?
       public_send("process_#{cm_service}_event")
@@ -59,28 +63,7 @@ class CmWebhookEvent < ApplicationRecord
 
   def process_postmark_event
     ProcessPostmarkWebhookJob.perform_now(payload)
-    return if eventable.present?
-
-    email_log = CmEmailLog.find_by(message_id: event_id)
-    update!(eventable: email_log) if email_log
   end
-
-  scope :search_across, lambda { |query|
-    where(
-      'id::text ILIKE :q OR event_type ILIKE :q OR event_id ILIKE :q OR error_message ILIKE :q',
-      q: "%#{query}%"
-    )
-  }
-
-  scope :for_service, lambda { |service|
-    scope = where(cm_service: service)
-    scope = scope.or(where(host_service: service)) if respond_to?(:host_services)
-    scope
-  }
-
-  scope :stale, lambda {
-    received.where('created_at < ?', 24.hours.ago)
-  }
 
   private
 

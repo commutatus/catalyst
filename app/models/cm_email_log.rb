@@ -42,10 +42,6 @@ class CmEmailLog < ApplicationRecord
     )
   }
 
-  def record_display
-    record_url.present? ? "#{module_name} ##{record_id}" : '-'
-  end
-
   def message_id_display
     return '-' if message_id.blank? || message_id.starts_with?('/cm_admin/cm_email_logs/')
 
@@ -100,17 +96,17 @@ class CmEmailLog < ApplicationRecord
   def calculate_overall_status
     statuses = recipients.map(&:status)
 
-    return 'processing' if statuses.any?(&:blank?)
+    return :processing if statuses.any?(&:blank?)
 
     negative_count = statuses.count { |s| NEGATIVE_RECIPIENT_STATUSES.include?(s) }
     failed_count = statuses.count { |s| s == 'failed' }
 
     if failed_count == statuses.size
-      'failed'
+      :failed
     elsif negative_count.positive?
-      'partial_success'
+      :partial_success
     else
-      'success'
+      :success
     end
   end
 
