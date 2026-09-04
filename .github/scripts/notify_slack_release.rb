@@ -60,7 +60,7 @@ payload = {
   blocks: [
     {
       type: 'header',
-      text: { type: 'plain_text', text: "🚀 cm-admin #{version} released", emoji: true }
+      text: { type: 'plain_text', text: "🚀 Catalyst #{version} released", emoji: true }
     }
   ]
 }

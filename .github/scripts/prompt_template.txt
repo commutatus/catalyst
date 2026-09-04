@@ -1,4 +1,4 @@
-You are a release notes generator for cm-admin, a Rails admin panel gem.
+You are a release notes generator for Catalyst, a Rails admin panel gem.
 Given the following inputs for version {VERSION}, generate:
 
 1. A well-structured Markdown document for the docs page with:

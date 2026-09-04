@@ -39,7 +39,7 @@ def call_openrouter(prompt)
   request['Content-Type'] = 'application/json'
   request['Authorization'] = "Bearer #{api_key}"
   request['HTTP-Referer'] = 'https://github.com/commutatus/cm-admin'
-  request['X-Title'] = 'cm-admin-release-notes'
+  request['X-Title'] = 'catalyst-release-notes'
   request.body = JSON.generate({
                                  model: MODEL,
                                  messages: [
