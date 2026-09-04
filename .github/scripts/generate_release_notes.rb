@@ -18,7 +18,7 @@ def build_prompt(version, git_log, pr_bodies = '', docs_diff = '')
   sections << "Merged PR bodies:\n#{pr_bodies}" if pr_bodies&.strip&.size&.positive?
   sections << "Docs site changes (diff):\n#{docs_diff}" if docs_diff&.strip&.size&.positive?
 
-  template_path = File.expand_path('prompt_template.txt', __dir__)
+  template_path = File.expand_path('../prompts/prompt_template.txt', __dir__)
   template = File.read(template_path)
   template.gsub('{VERSION}', version).gsub('{SECTIONS}', sections.join("\n\n"))
 end
@@ -45,11 +45,38 @@ def call_openrouter(prompt)
                                  messages: [
                                    { role: 'system',
                                      content: 'You are a technical writer who creates clear, ' \
-                                              'concise release notes. Always respond with valid JSON only.' },
+                                              'concise release notes.' },
                                    { role: 'user', content: prompt }
                                  ],
                                  temperature: 0.3,
-                                 max_tokens: 4000
+                                 max_tokens: 5000,
+                                 response_format: {
+                                   type: 'json_schema',
+                                   json_schema: {
+                                     name: 'release_notes',
+                                     strict: true,
+                                     schema: {
+                                       type: 'object',
+                                       properties: {
+                                         docs_markdown: { type: 'string' },
+                                         slack_summary: { type: 'string' },
+                                         slack_highlights: {
+                                           type: 'array',
+                                           items: { type: 'string' }
+                                         },
+                                         warning: {
+                                           type: %w[string null]
+                                         },
+                                         migration_commands: {
+                                           type: %w[array null],
+                                           items: { type: 'string' }
+                                         }
+                                       },
+                                       required: %w[docs_markdown slack_summary slack_highlights warning migration_commands],
+                                       additionalProperties: false
+                                     }
+                                   }
+                                 }
                                })
 
   response = http.request(request)

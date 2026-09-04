@@ -24,13 +24,4 @@ Given the following inputs for version {VERSION}, generate:
    - Key highlights as bullet points (max 5), each starting with an emoji
    - Keep it concise and readable for Slack
 
-Return ONLY valid JSON with this exact structure:
-{
-  "docs_markdown": "the full markdown for the docs page section",
-  "slack_summary": "1-2 sentence summary with emojis",
-  "slack_highlights": ["emoji bullet 1", "emoji bullet 2", ...],
-  "warning": "warning text if breaking changes or migrations needed, null otherwise",
-  "migration_commands": ["rake db:migrate", "rake some:task", ...] or null
-}
-
 {SECTIONS}
