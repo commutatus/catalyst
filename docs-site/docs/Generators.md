@@ -26,6 +26,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:file_import_improvement`         | Migration to add tracking columns to file imports                      |
 | `rails generate cm_admin:file_export_improvement`         | Migration to upgrade file export functionality                         |
 | `rails generate cm_admin:add_otp_requests`                | Creates otp_requests table for OTP-based authentication                |
+| `rails generate cm_admin:ct_page_view`                    | Creates ct_page_views table with owner, name, filter/sort params       |
 
 ---
 
@@ -395,6 +396,30 @@ rails generate cm_admin:add_otp_requests
 **Why you need it:**
 
 Set up **OTP-based authentication** in your admin panel. The `otp_requests` table stores one-time codes with expiry and status tracking. Supports both user-associated OTPs and email-only OTPs (for signup flows without a user record). See [OtpAndAuth](./3.%20Features/OtpAndAuth) for the full setup guide.
+
+### 17. CT Page View Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:ct_page_view
+```
+
+**What it does:**
+
+- Drops the legacy `cm_index_preferences` table if it exists
+- Creates the `ct_page_views` table with the same columns plus:
+  - `owner` as a polymorphic reference (nullable)
+  - `name` (string, nullable)
+  - `filter_params` and `sort_params` as `jsonb` columns with default `{}`
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Sets up the `ct_page_views` table for saved filter, sort, and column preferences with a generic polymorphic owner association. Safely removes the legacy `cm_index_preferences` table if it is still present.
 
 ---
 

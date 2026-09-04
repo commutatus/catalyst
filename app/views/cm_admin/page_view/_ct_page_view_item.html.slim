@@ -1,0 +1,19 @@
+- is_active = ct_page_view == current_ct_page_view
+
+li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom_id(ct_page_view)
+  = link_to ct_page_view.apply_url, class: "ct-page-view-item__link", data: { turbo_frame: "_top" } do
+    span.ct-page-view-item__name = ct_page_view.name
+  .dropdown.ct-page-view-item__actions
+    button.ct-page-view-item__action type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions"
+      i.fa-regular.fa-ellipsis-stroke-vertical
+    ul.dropdown-menu.dropdown-menu-end.ct-page-view-item__menu
+      li
+        = link_to "#", class: "ct-page-view-item__menu-option" do
+          i.fa-regular.fa-copy
+          | Duplicate
+      li
+        = link_to cm_admin.send("destroy_ct_page_view_#{ct_page_view.ar_model_name.underscore}_path", ct_page_view),
+                  class: "ct-page-view-item__menu-option",
+                  data: { turbo_method: :delete, turbo_confirm: "Delete this saved view?" } do
+          i.fa-regular.fa-trash-can
+          | Delete

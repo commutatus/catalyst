@@ -4,12 +4,14 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+    include CmAdmin::CtPageViews
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
     skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
+    before_action :set_current_ct_page_view, only: %i[index custom_method list_ct_page_view]
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')

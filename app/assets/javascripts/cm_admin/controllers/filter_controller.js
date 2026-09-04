@@ -37,7 +37,7 @@ function setParam(object, path, value, append = false) {
   }
 }
 
-function getParamsAsObject(query) {
+export function getParamsAsObject(query) {
   const params = {};
   const searchParams = new URLSearchParams(query);
 
@@ -65,7 +65,7 @@ function appendSearchParam(searchParams, key, value) {
   if (value !== undefined && value !== null) searchParams.append(key, value);
 }
 
-function serializeParams(params) {
+export function serializeParams(params) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     appendSearchParam(searchParams, key, value);
