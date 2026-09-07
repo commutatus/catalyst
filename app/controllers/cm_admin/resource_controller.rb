@@ -430,13 +430,6 @@ module CmAdmin
       end
     end
 
-    def reset_sort_columns
-      @model = Model.find_by({ name: controller_name.classify })
-      @model.default_sort_column = nil
-      @model.default_sort_direction = nil
-      @model.default_sort_datatype = 'STRING'
-    end
-
     def fetch_drawer
       @model = Model.find_by({ name: controller_name.classify })
       return if @model.blank?

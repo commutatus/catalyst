@@ -18,20 +18,12 @@ module CmAdmin
           send("#{key}=", value) if respond_to?("#{key}=")
         end
 
-        if @default_sort.is_a?(Hash)
-          @default_sort_column = @default_sort[:column]
-          @default_sort_direction = @default_sort[:direction] || 'desc'
-        end
-
         instance_eval(&) if block_given?
       end
 
       def set_default_values
         @per_page ||= 20
         @display_if ||= ->(_obj) { true }
-        @default_sort ||= nil
-        @default_sort_column ||= nil
-        @default_sort_direction ||= 'desc'
         @title ||= "#{@source_method.to_s.titleize} Table"
         @table_id = "widget_table_#{"#{@parent_action_name}_#{@source_method}".parameterize.underscore}"
         @eager_load_associations ||= []
