@@ -23,6 +23,36 @@ def build_prompt(version, git_log, pr_bodies = '', docs_diff = '')
   template.gsub('{VERSION}', version).gsub('{SECTIONS}', sections.join("\n\n"))
 end
 
+def response_format
+  {
+    type: 'json_schema',
+    json_schema: {
+      name: 'release_notes',
+      strict: true,
+      schema: {
+        type: 'object',
+        properties: {
+          docs_markdown: { type: 'string' },
+          slack_summary: { type: 'string' },
+          slack_highlights: {
+            type: 'array',
+            items: { type: 'string' }
+          },
+          warning: {
+            type: %w[string null]
+          },
+          migration_commands: {
+            type: %w[array null],
+            items: { type: 'string' }
+          }
+        },
+        required: %w[docs_markdown slack_summary slack_highlights warning migration_commands],
+        additionalProperties: false
+      }
+    }
+  }
+end
+
 def call_openrouter(prompt)
   api_key = ENV.fetch('OPENROUTER_API_KEY', nil)
   unless api_key
@@ -50,33 +80,7 @@ def call_openrouter(prompt)
                                  ],
                                  temperature: 0.3,
                                  max_tokens: 5000,
-                                 response_format: {
-                                   type: 'json_schema',
-                                   json_schema: {
-                                     name: 'release_notes',
-                                     strict: true,
-                                     schema: {
-                                       type: 'object',
-                                       properties: {
-                                         docs_markdown: { type: 'string' },
-                                         slack_summary: { type: 'string' },
-                                         slack_highlights: {
-                                           type: 'array',
-                                           items: { type: 'string' }
-                                         },
-                                         warning: {
-                                           type: %w[string null]
-                                         },
-                                         migration_commands: {
-                                           type: %w[array null],
-                                           items: { type: 'string' }
-                                         }
-                                       },
-                                       required: %w[docs_markdown slack_summary slack_highlights warning migration_commands],
-                                       additionalProperties: false
-                                     }
-                                   }
-                                 }
+                                 response_format: response_format
                                })
 
   response = http.request(request)

@@ -11,9 +11,9 @@ PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
 echo "$PREV_TAG" > /tmp/release-context/prev_tag
 
 if [ -n "$PREV_TAG" ]; then
-  git log --oneline --pretty=format:"- %s (%h)" "$PREV_TAG..HEAD" 2>/dev/null | head -50 > /tmp/release-context/git_log
+  git log --oneline --pretty=format:"- %s (%h)%n" "$PREV_TAG..HEAD" 2>/dev/null | head -50 > /tmp/release-context/git_log
 else
-  git log --oneline --pretty=format:"- %s (%h)" -50 2>/dev/null > /tmp/release-context/git_log
+  git log --oneline --pretty=format:"- %s (%h)%n" -50 2>/dev/null > /tmp/release-context/git_log
 fi
 
 format_pr_body() {
@@ -32,7 +32,12 @@ format_pr_body() {
 }
 
 if [ -n "$PREV_TAG" ]; then
-  gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body --search "merged:>${PREV_TAG}" 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+  TAG_DATE=$(git log -1 --format=%cd --date=short "$PREV_TAG" 2>/dev/null || true)
+  if [ -n "$TAG_DATE" ]; then
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body --search "merged:>=$TAG_DATE" 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+  else
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+  fi
 else
   gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
 fi
