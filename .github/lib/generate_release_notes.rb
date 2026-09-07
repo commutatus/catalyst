@@ -80,7 +80,7 @@ def call_openrouter(prompt)
                                  ],
                                  temperature: 0.3,
                                  max_tokens: 5000,
-                                 response_format: response_format
+                                 response_format:
                                })
 
   response = http.request(request)
@@ -94,7 +94,6 @@ def call_openrouter(prompt)
   content = data.dig('choices', 0, 'message', 'content')
   return nil unless content
 
-  # Strip any markdown code fences if present
   content = content.gsub(/^```json\s*\n?/, '').gsub(/\n?```\s*$/, '')
   JSON.parse(content)
 rescue StandardError => e
