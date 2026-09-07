@@ -322,7 +322,7 @@ GEM
       monetize (~> 1.9)
       money (~> 6.13)
       railties (>= 3.0)
-    msgpack (1.8.0)
+    msgpack (1.8.2)
     net-imap (0.5.12)
       date
       net-protocol
