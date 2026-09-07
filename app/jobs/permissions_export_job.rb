@@ -3,6 +3,8 @@
 class PermissionsExportJob < ApplicationJob
   queue_as :default
 
+  UNUSED_ACTIONS = %w[custom_action_modal custom_action create update].freeze
+
   def perform(file_export, role_ids)
     xlsx_content = generate_xlsx_content(role_ids)
     xlsx_filename = "permissions_export_#{Date.current.strftime('%Y%m%d')}.xlsx"
@@ -26,7 +28,9 @@ class PermissionsExportJob < ApplicationJob
 
   def generate_xlsx_content(role_ids)
     roles_to_export = CmRole.where(id: role_ids).order(:name)
-    all_scopes = CmPermission.distinct.pluck(:scope_name).compact.sort.map(&:titleize)
+    cm_models = CmAdmin.config.cm_admin_models.sort_by(&:display_name)
+                       .reject { |model| model.override_policy == true }
+    all_scopes = (cm_models.flat_map(&:policy_scopes).pluck(:scope_name).compact.map(&:to_s).uniq.sort + [CmAdmin::NO_ACCESS]).uniq
 
     package = Axlsx::Package.new do |p|
       p.workbook.add_worksheet(name: 'Permissions Export') do |sheet|
@@ -41,32 +45,53 @@ class PermissionsExportJob < ApplicationJob
           ['Role Name', 'Default Redirect Path', 'Model Name', 'Action Name', 'Scope Name'],
           style: header_style
         )
-        roles_to_export.includes(:cm_permissions).each do |role|
-          permissions = role.cm_permissions
 
-          if permissions.any?
-            permissions.each do |permission|
+        roles_to_export.includes(:cm_permissions).each do |role|
+          saved_permissions = role.cm_permissions.group_by(&:ar_model_name)
+
+          cm_models.each do |model|
+            model_saved = saved_permissions[model.name] || []
+            available_actions = model.available_actions.reject do |action|
+              UNUSED_ACTIONS.include?(action.name) || !action.display_on_permission_page?
+            end
+
+            if available_actions.empty?
               sheet.add_row([
-                              role.name&.titleize || 'N/A',
+                              role.name || 'N/A',
                               role.default_redirect_path || 'N/A',
-                              permission.ar_model_name&.titleize || 'N/A',
-                              permission.action_name&.titleize || 'N/A',
-                              permission.scope_name&.titleize || 'N/A'
+                              model.name,
+                              'N/A',
+                              'N/A'
+                            ])
+              next
+            end
+
+            available_actions.each do |action|
+              permission = model_saved.find { |perm| perm.action_name == action.name }
+              sheet.add_row([
+                              role.name || 'N/A',
+                              role.default_redirect_path || 'N/A',
+                              model.name,
+                              action.name,
+                              permission&.scope_name || CmAdmin::NO_ACCESS
                             ])
             end
-          else
+
+            next unless model.name == 'CmEmailLog'
+
+            notify_permission = model_saved.find { |perm| perm.action_name == 'receive_email_notifications' }
             sheet.add_row([
-                            role.name&.titleize || 'N/A',
+                            role.name || 'N/A',
                             role.default_redirect_path || 'N/A',
-                            'N/A',
-                            'N/A',
-                            'N/A'
+                            model.name,
+                            'receive_email_notifications',
+                            notify_permission&.scope_name || CmAdmin::NO_ACCESS
                           ])
           end
         end
 
         sheet.add_data_validation(
-          'E2:E1000',
+          'E2:E10000',
           type: :list,
           formula1: %("#{all_scopes.join(',')}"),
           showDropDown: false,

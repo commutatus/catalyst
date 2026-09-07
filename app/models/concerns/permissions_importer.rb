@@ -68,11 +68,15 @@ class PermissionsImporter
           end
 
           if row_data['ar_model_name']&.strip.present? && row_data['action_name']&.strip.present?
+            scope_name = row_data['scope_name']&.strip
+            # Skip rows with "No Access" scope — means the permission should not be granted
+            next if scope_name.blank? || scope_name == CmAdmin::NO_ACCESS
+
             role_permissions_map[role.name] ||= []
             role_permissions_map[role.name] << {
               ar_model_name: row_data['ar_model_name']&.strip,
               action_name: row_data['action_name']&.strip,
-              scope_name: row_data['scope_name']&.strip || 'all',
+              scope_name: scope_name,
               line_number: index + 2,
               identifier: "#{row_data['role_name']} - #{row_data['ar_model_name']}##{row_data['action_name']}"
             }

@@ -12,10 +12,8 @@ module CmAdmin
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           column :full_name
           column :email
@@ -28,10 +26,8 @@ module CmAdmin
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           row do
             cm_section 'Charts' do
@@ -72,10 +68,8 @@ module CmAdmin
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           row do
             cm_section 'Charts' do

@@ -9,7 +9,7 @@ module CmAdmin
         actions only: %i[index show history]
         set_icon 'fa fa-file-export'
         set_policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
-        sortable_columns [{ column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }]
+        sort column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc'
 
         cm_index do
           page_description 'Manage all File Exports here'

@@ -12,9 +12,9 @@ module CmAdmin
 
     def send_export_email
       begin
-        export_params = params.permit(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
-                                      :action_name, :table_source_method, :filters, :url, :selected_ids,
-                                      :sort_column, :sort_direction, :sort_datatype, columns: []).to_h
+        export_params = params.to_unsafe_h.slice(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,
+                                                 :action_name, :table_source_method, :filters, :url, :selected_ids,
+                                                 :sort, :columns)
         associated_model_name = params[:associated_class_name].presence || params[:class_name]
         expires_at = DateTime.now + 1.day
         file_export = ::FileExport.create!(associated_model_name:, exported_by: Current.user, expires_at:, params: export_params,
