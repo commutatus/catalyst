@@ -88,8 +88,7 @@ When disabled, `hatchbox_notification.rb` detects the setting via `CmAdmin.confi
 ├── lib/
 │   ├── config.rb                  # Edit CM_DEPLOYMENT_SLACK_WEBHOOK_URL here
 │   ├── event_types.rb             # Slack payload definitions (don't touch)
-│   ├── hatchbox_notification.rb   # Ruby notification entrypoint (don't touch)
-│   └── notify.sh                  # Bash helper (don't touch)
+│   └── hatchbox_notification.rb   # Notification entrypoint, run via bin/rails runner (don't touch)
 ├── pre-build                      # Deployment started
 ├── post-deploy                    # Deployment complete
 └── failed-deploy                  # Deployment failed

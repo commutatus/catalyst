@@ -296,7 +296,7 @@ This is used by the cm-admin CSS bundler (`CmAdminCssBundler`) when building the
 
 ### `deployment_alerts`
 
-When `false`, the Hatchbox deployment scripts (`.hatchbox/lib/notify.sh`) detect this setting via a Rails runner and exit before sending any Slack notification. Useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+When `false`, the Hatchbox deployment scripts (`.hatchbox/lib/hatchbox_notification.rb`) detect this setting via `CmAdmin.config.deployment_alerts` and exit before sending any Slack notification. Useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ```ruby
 config.deployment_alerts = false

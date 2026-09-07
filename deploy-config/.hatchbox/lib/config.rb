@@ -9,7 +9,7 @@ module Hatchbox
     end
 
     def self.env_name
-      ENV.fetch('RAILS_ENV', 'N/A').capitalize
+      Rails.env.capitalize
     end
 
     def self.hatchbox_logs_url
@@ -17,7 +17,7 @@ module Hatchbox
     end
 
     def self.app_url
-      ENV.fetch('APP_URL', Rails.application.credentials.dig(:be_url).to_s)
+      ENV.fetch('APP_URL') { Rails.application.credentials[:be_url].to_s }
     end
 
     def self.slack_webhook

@@ -3,4 +3,4 @@ set -euo pipefail
 
 # Hatchbox CM Admin pre-build script
 
-"$(dirname "$0")/lib/notify.sh" pre_build
+RAILS_LOG_LEVEL=fatal HATCHBOX_EVENT_TYPE=pre_build bin/rails runner "$(dirname "$0")/lib/hatchbox_notification.rb"

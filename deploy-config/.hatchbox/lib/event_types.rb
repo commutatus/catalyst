@@ -97,7 +97,7 @@ module Hatchbox
       response = http.request(request)
 
       if response.code.to_i.between?(200, 299)
-        warn "Slack response: #{response.body}" if response.body && !response.body.empty? && response.body != 'ok'
+        puts "Slack response: #{response.body}" if response.body && !response.body.empty? && response.body != 'ok'
         true
       else
         warn "Error: Slack notification failed (HTTP #{response.code})"
