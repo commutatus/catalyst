@@ -15,7 +15,13 @@ Given the following inputs for version {VERSION}, generate:
      - 📚 Documentation
    - Each item should start with an appropriate emoji
    - Brief descriptions of each change with context
-   - PR/commit references where available
+   - Link every change to its source PR using the PR URLs provided in the input
+     (format: [#1234](https://github.com/.../pull/1234)); fall back to commit
+     hashes only when no PR reference exists
+   - Preserve and embed any images or media found in PR bodies — especially
+     GitHub attachment URLs (https://github.com/user-attachments/assets/... or
+     markdown image syntax) — as inline images (![alt](url)) placed directly
+     under the change they illustrate. Do not drop or rewrite these URLs.
    - If docs changes are included, summarize what documentation was added or updated
 
 2. A Slack message in mrkdwn format (Slack's markdown) with:

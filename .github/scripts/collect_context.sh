@@ -22,6 +22,7 @@ format_pr_body() {
     items = data.is_a?(Array) ? data : [data]
     items.each do |pr|
       puts "### PR ##{pr["number"]}: #{pr["title"]}"
+      puts "URL: #{pr["url"]}"
       body = pr["body"] || "No description provided."
       puts body[0..2000]
       puts ""
@@ -34,12 +35,12 @@ format_pr_body() {
 if [ -n "$PREV_TAG" ]; then
   TAG_DATE=$(git log -1 --format=%cd --date=short "$PREV_TAG" 2>/dev/null || true)
   if [ -n "$TAG_DATE" ]; then
-    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body --search "merged:>=$TAG_DATE" 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url --search "merged:>=$TAG_DATE" 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
   else
-    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
   fi
 else
-  gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
+  gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body,url 2>/dev/null | format_pr_body > /tmp/release-context/pr_bodies
 fi
 
 if [ -n "$PREV_TAG" ]; then
