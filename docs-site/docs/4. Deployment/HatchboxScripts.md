@@ -60,7 +60,7 @@ end
 
 Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant is used.
 
-**APP_URL** - auto-detected from the `be_url` credential by `lib/notify.sh` for the "View Application" button:
+**APP_URL** - auto-detected from the `be_url` credential inside `lib/config.rb` for the "View Application" button:
 
 ```
 APP_URL=https://myapp.example.com
@@ -79,7 +79,7 @@ CmAdmin.configure do |config|
 end
 ```
 
-When disabled, `notify.sh` detects the setting via a Rails runner and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+When disabled, `hatchbox_notification.rb` detects the setting via `CmAdmin.config.deployment_alerts` and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ## Files
 
