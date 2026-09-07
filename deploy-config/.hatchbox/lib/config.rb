@@ -25,7 +25,7 @@ module Hatchbox
     end
 
     def self.deployment_alerts?
-      !CmAdmin.config.respond_to?(:deployment_alerts) || CmAdmin.config.deployment_alerts
+      CmAdmin.config.deployment_alerts
     end
   end
 end

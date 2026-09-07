@@ -9,7 +9,7 @@ module CmAdmin
   # root. A single `.deploy-config` marker at app root tracks a SHA256 checksum
   # of the bundled deploy-config directory so drift is detected when the gem
   # updates without requiring a manual version bump.
-  module ConfigSync
+  module ConfigDeploySync
     MARKER_FILE = '.deploy-config'
     SOURCE_DIR = File.expand_path('../../deploy-config', __dir__)
 
@@ -42,7 +42,7 @@ module CmAdmin
         true
       end
 
-      def check_config_sync!
+      def check_config_deploy_sync!
         return unless Rails.env.development?
         return if synced?
 

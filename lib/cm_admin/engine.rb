@@ -158,7 +158,7 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
-      CmAdmin::ConfigSync.check_config_sync!
+      CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
       if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
            defined?(::CmPlatformSetting))
