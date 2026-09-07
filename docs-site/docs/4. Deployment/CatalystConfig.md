@@ -11,7 +11,7 @@ deploy-config/            ← gem source (ships with cm-admin)
 ```
 
 1. The gem stores all deploy config files in `deploy-config/` at the gem root
-2. `rake cm_admin:config:sync` copies everything inside `deploy-config/` to your app root
+2. `rake cm_admin:deploy_config:sync` copies everything inside `deploy-config/` to your app root
 3. A `.deploy-config` marker file at your app root records a SHA256 checksum of the bundled config
 4. On every boot in development, cm-admin compares the stored checksum against the current checksum of the gem's `deploy-config/` directory and warns if they differ
 
@@ -29,8 +29,8 @@ No manual version bump is needed — changing any file inside `deploy-config/` p
 
 | Task | Command | Description |
 |------|---------|-------------|
-| Sync | `rake cm_admin:config:sync` | Copies everything from `deploy-config/` to app root and writes the marker |
-| Check | `rake cm_admin:config:check` | Fails (non-zero exit) if config is out of date — use in CI |
+| Sync | `rake cm_admin:deploy_config:sync` | Copies everything from `deploy-config/` to app root and writes the marker |
+| Check | `rake cm_admin:deploy_config:check` | Fails (non-zero exit) if config is out of date — use in CI |
 
 ## Boot Check
 
@@ -38,7 +38,7 @@ In development, cm-admin checks config sync on every boot. If the marker checksu
 
 ```
 ⚠️  Deploy Config is out of date
-  Run `rake cm_admin:config:sync` and commit the changes.
+  Run `rake cm_admin:deploy_config:sync` and commit the changes.
 ```
 
 This never runs in production and never syncs automatically — you must run the sync task manually and commit the result.
@@ -48,14 +48,14 @@ This never runs in production and never syncs automatically — you must run the
 When updating the cm-admin gem:
 
 1. Run `bundle update cm-admin`
-2. Start the app — if the boot warning appears, run `rake cm_admin:config:sync`
+2. Start the app — if the boot warning appears, run `rake cm_admin:deploy_config:sync`
 3. Commit the synced files (e.g. `.hatchbox/`, `.deploy-config`)
 4. Deploy
 
 For CI, add a check after `bundle update`:
 
 ```bash
-bundle exec rake cm_admin:config:check
+bundle exec rake cm_admin:deploy_config:check
 ```
 
 This fails the build if config is out of date, preventing deploying stale config.
@@ -76,7 +76,7 @@ deploy-config/
 
 2. Commit and release a new gem version
 
-That's it — no code changes needed. The checksum changes automatically, so all apps will get the sync warning on next boot and `rake cm_admin:config:sync` will copy the new files to their app root.
+That's it — no code changes needed. The checksum changes automatically, so all apps will get the sync warning on next boot and `rake cm_admin:deploy_config:sync` will copy the new files to their app root.
 
 ### Modifying an Existing Config File
 

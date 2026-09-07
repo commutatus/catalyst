@@ -1,5 +1,5 @@
 namespace :cm_admin do
-  namespace :config do
+  namespace :deploy_config do
     desc 'Sync cm-admin bundled deploy config folders (e.g. .hatchbox) into the app root'
     task sync: :environment do
       CmAdmin::ConfigDeploySync.sync!
@@ -12,7 +12,7 @@ namespace :cm_admin do
         puts '✅ Deploy config is up to date.'
       else
         abort '❌ Deploy config is out of date. ' \
-              'Run `rake cm_admin:config:sync` and commit.'
+              'Run `rake cm_admin:deploy_config:sync` and commit.'
       end
     end
   end

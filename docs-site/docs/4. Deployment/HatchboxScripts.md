@@ -4,7 +4,7 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 
 ## Setup
 
-1. Run `rake cm_admin:config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
+1. Run `rake cm_admin:deploy_config:sync` in your app to copy `.hatchbox/` to the app root (this also records the checksum marker `.deploy-config`)
 2. Commit the changes and remove scripts from the Hatchbox dashboard
 
 ## Keeping Config in Sync
@@ -12,21 +12,21 @@ Version-control your Hatchbox build/deploy scripts. Hatchbox auto-detects these 
 Hatchbox reads `.hatchbox/` from the **deployed app's git repo** — gems installed via Bundler are never scanned. So when you update the `cm-admin` gem and its bundled config changes, sync it into your app:
 
 ```bash
-rake cm_admin:config:sync
+rake cm_admin:deploy_config:sync
 ```
 
 The gem stores all deploy config files in a `deploy-config/` directory at the gem root. The sync task copies everything inside `deploy-config/` to your app root and writes a `.deploy-config` marker file tracking a SHA256 checksum of the bundled config.
 
 | Mechanism | When it runs | Behavior |
 |-----------|--------------|----------|
-| `rake cm_admin:config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
+| `rake cm_admin:deploy_config:sync` | Manual, after each `cm-admin` gem update | Copies everything from the gem's `deploy-config/` directory into the app root and writes the checksum marker (`.deploy-config` at app root) |
 | App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker checksum differs from the gem's `deploy-config/` checksum — sync is never done automatically |
-| `rake cm_admin:config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
+| `rake cm_admin:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
 
 The mechanism is content-agnostic — it copies whatever is inside `deploy-config/` and tracks the directory checksum via SHA256. Updating `cm-admin` in your Gemfile automatically brings the new checksum along — the boot check shows the difference with no extra work:
 
 1. Bump `cm-admin` in your Gemfile and run `bundle update cm-admin`
-2. If the boot warning appears (marker checksum differs from the gem's `deploy-config/` checksum), run `rake cm_admin:config:sync`
+2. If the boot warning appears (marker checksum differs from the gem's `deploy-config/` checksum), run `rake cm_admin:deploy_config:sync`
 3. Commit the config folder changes
 
 To add new deploy config files in the future, just drop them into `deploy-config/` in the gem source — no code changes needed. The checksum changes automatically and all apps will get the sync warning on next boot.
@@ -73,7 +73,7 @@ If not set, the button simply won't appear in the Slack notification.
 Set `deployment_alerts` to `false` in your cm-admin initializer to stop deployment notifications from being sent during Hatchbox builds:
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.deployment_alerts = false
 end

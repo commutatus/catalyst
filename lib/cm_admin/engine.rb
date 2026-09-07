@@ -144,7 +144,7 @@ module CmAdmin
 
     rake_tasks do
       load CmAdmin::Engine.root.join('lib/tasks/cm_admin_css.rake')
-      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_config.rake')
+      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_deploy_config.rake')
     end
 
     initializer 'cm_admin.action_text' do
