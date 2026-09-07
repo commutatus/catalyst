@@ -18,11 +18,9 @@ module CmAdmin
           filter :last_run_status, :single_select, placeholder: 'Last Run Status',
                                                    collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :filter_last_run_status
 
-          sortable_columns [
-            { column: 'name', display_name: 'Name' },
-            { column: 'updated_at', display_name: 'Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'name', display_name: 'Name'
+          sort column: 'updated_at', display_name: 'Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           column :name
           column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Job Status'

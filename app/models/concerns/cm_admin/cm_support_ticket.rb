@@ -52,9 +52,6 @@ module CmAdmin
                                                  display_if: ->(_) { ::CmAdmin.bridge_platform? }
           filter :updated_at, :date, placeholder: 'Updated at'
 
-          sort_column :created_at
-          sort_direction :desc
-
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
                           display_type: :button, icon_name: 'fa-solid fa-magnifying-glass',

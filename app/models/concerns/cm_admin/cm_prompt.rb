@@ -19,7 +19,7 @@ module CmAdmin
           filter :category_ids, :multi_select, helper_method: :select_options_for_cm_prompt_category,
                                                active_by_default: true
 
-          sortable_columns [{ column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc' }]
+          sort column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc'
 
           column :name
           column :slug

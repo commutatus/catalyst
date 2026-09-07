@@ -1,9 +1,12 @@
-- bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
-- has_export = has_valid_policy(@associated_ar_object, :export)
-- show_checkboxes = bulk_actions.present? || has_export
-== render partial: 'cm_admin/main/actions_associated', locals: { bulk_actions: bulk_actions }
-== render partial: 'cm_admin/main/alerts', locals: { alert_class: 'me-4' }
 = turbo_frame_tag 'associated_records'
+  - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
+  - has_export = has_valid_policy(@ar_object, "export_#{@action.name}")
+  - show_checkboxes = bulk_actions.present? || has_export
+  div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
+    p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+    - if bulk_actions.present?
+      .bulk-action-bar.hidden data-section="cm-bulk-action"
+        = bulk_action_items(bulk_actions, 'index')
   .table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
     table.index-table data-bulk-actions=(bulk_actions.present? && "present")
       thead.cm-table__header

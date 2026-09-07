@@ -51,17 +51,6 @@ html
               == render 'cm_admin/main/top_navbar'
               - if @ar_object.model_name
                 == render 'cm_admin/main/tabs', via_xhr: false
-              - if @associated_model
-                - associated_index_filters = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.filters
-                - if associated_index_filters.present? || has_valid_policy(@associated_ar_object, :export)
-                  .cm-index-page__filters
-                    .filters-bar.w-100
-                      == render partial: 'cm_admin/main/filters', locals: { filters: associated_index_filters }
-                    - if has_valid_policy(@ar_object, "export_#{@action.name}")
-                      .export-container
-                        button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModalAssociated"
-                          i.fa-regular.fa-file-export.me-1
-                          | Export
             = yield
         - else
           = yield

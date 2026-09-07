@@ -12,20 +12,15 @@ module CmAdmin
         set_display_name 'Cron Job Log'
         visible_on_sidebar false
         cm_index do
-          sortable_columns [
-            { column: 'started_at', display_name: 'Started At' },
-            { column: 'completed_at', display_name: 'Completed At', default: true, default_direction: 'desc' },
-            { column: 'updated_at', display_name: 'Updated At' },
-            { column: 'created_at', display_name: 'Created At' }
-          ]
+          sort column: 'started_at', display_name: 'Started At'
+          sort column: 'completed_at', display_name: 'Completed At', default: true, default_direction: 'desc'
+          sort column: 'updated_at', display_name: 'Updated At'
+          sort column: 'created_at', display_name: 'Created At'
 
           filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
           filter :completed_at, :date, placeholder: 'Completed At'
-
-          sort_column :last_run_at
-          sort_direction :desc
 
           column :cron_job_name, header: 'Cron Job'
           column :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
