@@ -38,6 +38,7 @@ end
 | `mcp_enabled` | `Boolean` | `false` | Mounts the built-in MCP server endpoint at `<mount_path>/mcp`. |
 | `mcp_system_prompt` | `String\|nil` | `nil` | Custom system prompt sent to MCP AI clients during the `initialize` handshake. |
 | `layout_css_files` | `Array<String>` | `[]` | Extra host-app SCSS files compiled into the cm-admin CSS bundle. |
+| `deployment_alerts` | `Boolean` | `true` | When `false`, suppresses Hatchbox deployment Slack notifications during build. |
 
 ---
 
@@ -288,3 +289,17 @@ config.layout_css_files = ['application.scss', 'theme_overrides.scss']
 ```
 
 This is used by the cm-admin CSS bundler (`CmAdminCssBundler`) when building the Tailwind/Sass output. Each file is compiled to `app/assets/builds/<name>.css`.
+
+---
+
+## Deployment
+
+### `deployment_alerts`
+
+When `false`, the Hatchbox deployment scripts (`.hatchbox/lib/hatchbox_notification.rb`) detect this setting via `CmAdmin.config.deployment_alerts` and exit before sending any Slack notification. Useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+
+```ruby
+config.deployment_alerts = false
+```
+
+See [HatchboxScripts](../4.%20Deployment/HatchboxScripts.md) for the full deployment scripts guide.
