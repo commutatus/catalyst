@@ -7,8 +7,8 @@ module CmAdmin
     included do
       cm_admin do
         actions except: %i[new]
-        set_display_name 'Platform Setting'
-        set_icon 'fa-solid fa-gear'
+        display_name 'Platform Setting'
+        icon_name 'fa-solid fa-gear'
 
         cm_index do
           page_title 'Platform Settings'

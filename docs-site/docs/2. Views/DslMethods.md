@@ -108,7 +108,7 @@ cm_show page_title: :title do
       field :title
       field :body, field_type: :rich_text
       field :is_featured
-      field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+      field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
     end
   end
 end
@@ -467,7 +467,7 @@ Create a new column for index layout.
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
 | `viewable`              | `Boolean`                  | Whether the column is viewable. Default is `true`.                                                                                                                                                                                                                                                            |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `tag_class`             | `Hash`                     | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                                                                               |
 | `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
 | `association_type`      | `Symbol`                   | Type of the association (`:belongs_to`, `:has_one`, `:has_many`).                                                                                                                                                                                                                                             |
@@ -885,7 +885,7 @@ cm_index do
   sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
   column :name
-  column :status, field_type: :tag
+  column :status, field_type: :badge
   column :created_at, field_type: :date, format: '%d %b, %Y'
 end
 ```
@@ -942,7 +942,7 @@ Add a field to the show page to display model data.
 | `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
 | `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
 | `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `tag_class`             | `Hash`                     | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                                                              |
+| `badge_class`           | `Hash`                     | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                                                              |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
 | `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
 | `association_type`      | `Symbol`                   | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                                                                              |
@@ -962,7 +962,7 @@ field :created_at, field_type: :date, format: '%d %b, %Y'
 2. Field with tag styling
 
 ```ruby
-field :status, field_type: :tag, tag_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
+field :status, field_type: :badge, badge_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
 ```
 
 3. Field with custom helper

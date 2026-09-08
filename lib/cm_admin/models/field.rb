@@ -14,7 +14,7 @@ module CmAdmin
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :label, :label_method, :header, :field_type, :format, :precision,
-                    :width, :helper_method, :preview, :link_text, :prefix, :suffix, :tag_class, :height,
+                    :width, :helper_method, :preview, :link_text, :prefix, :suffix, :badge_class, :height,
                     :display_if, :association_name, :association_type, :col_size, :header_html_attrs,
                     :display_as_local_time, :copyable, :copy_format, :timezone
 
@@ -40,12 +40,12 @@ module CmAdmin
 
         validation_for_association
         validate_field_type
-        validate_tag_classes
+        validate_badge_classes
       end
 
       def set_default_values
         self.precision = 2
-        self.tag_class = {}
+        self.badge_class = {}
         self.header_html_attrs = {}
         self.col_size = nil
         self.field_type = :string

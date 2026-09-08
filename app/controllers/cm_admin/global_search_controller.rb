@@ -130,7 +130,7 @@ module CmAdmin
 
     def find_matching_models(query)
       CmAdmin.config.cm_admin_models.filter_map do |model|
-        next unless model.is_visible_on_sidebar
+        next unless model.visible_on_sidebar
 
         searchable_name = model.formatted_name.downcase
         next unless searchable_name.include?(query.downcase)

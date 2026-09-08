@@ -4,10 +4,11 @@ module CmAdmin::CmRole
     cm_admin do
       actions only: []
       mcp_actions
-      set_icon 'fa fa-database'
+      icon_name 'fa fa-database'
+      display_name 'Role'
+
       cm_index do
         page_title 'Roles & Permissions'
-        set_display_name 'Role'
 
         filter [:name], :search, placeholder: 'Search'
 
