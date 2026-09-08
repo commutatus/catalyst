@@ -20,9 +20,12 @@ class SendCmAdminEmailJob < ApplicationJob
               record_url: nil, triggered_by_type: 'system', triggered_by_id: nil,
               notify_on_failure: true)
     @notify_on_failure = notify_on_failure
-    to_recipients = Array(to).map { |email| { 'email' => email, 'status' => 'processing' } }
-    cc_recipients = Array(cc).map { |email| { 'email' => email, 'status' => 'processing' } }
-    bcc_recipients = Array(bcc).map { |email| { 'email' => email, 'status' => 'processing' } }
+    to = Array(to).map { |email| email.to_s.strip }
+    cc = Array(cc).map { |email| email.to_s.strip } if cc
+    bcc = Array(bcc).map { |email| email.to_s.strip } if bcc
+    to_recipients = to.map { |email| { 'email' => email, 'status' => 'processing' } }
+    cc_recipients = (cc || []).map { |email| { 'email' => email, 'status' => 'processing' } }
+    bcc_recipients = (bcc || []).map { |email| { 'email' => email, 'status' => 'processing' } }
 
     email_job = create_email_log(
       to_recipients: to_recipients,

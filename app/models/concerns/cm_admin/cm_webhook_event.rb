@@ -21,6 +21,8 @@ module CmAdmin
           filter :service, :multi_select, placeholder: 'Service', display_name: 'Service',
                                           helper_method: :cm_webhook_event_service_options,
                                           filter_with: ->(scope, value) { scope.for_service(value) }
+          filter :event_type, :multi_select, placeholder: 'Event Type', display_name: 'Event Type',
+                                             helper_method: :cm_webhook_event_type_options
           filter :created_at, :date, placeholder: 'Created At'
 
           column :id

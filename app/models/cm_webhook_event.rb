@@ -7,7 +7,7 @@ class CmWebhookEvent < ApplicationRecord
   belongs_to :eventable, polymorphic: true, optional: true
 
   validates :payload, presence: true
-  validate :exactly_one_service_present
+  validates :event_type, presence: true
 
   scope :search_across, lambda { |query|
     where(
@@ -16,10 +16,16 @@ class CmWebhookEvent < ApplicationRecord
     )
   }
 
+  scope :for_cm_service, ->(service) { where(cm_service: service) }
+
+  scope :for_host_service, lambda { |service|
+    return none unless defined_enums.key?('host_service')
+
+    where(host_service: service)
+  }
+
   scope :for_service, lambda { |service|
-    scope = where(cm_service: service)
-    scope = scope.or(where(host_service: service)) if respond_to?(:host_services)
-    scope
+    for_cm_service(service).or(for_host_service(service))
   }
 
   def display_name
@@ -29,19 +35,28 @@ class CmWebhookEvent < ApplicationRecord
   end
 
   def service_name
-    cm_service.present? ? cm_service.to_s : host_service.to_s.presence || 'unknown'
+    return cm_service.to_s if cm_service.present?
+    return 'unknown' if host_service.blank?
+
+    host_service_enum_defined? ? host_service.to_s : "host_service_#{host_service}"
   end
 
   def display_service
     service_name.titleize
   end
 
-  def cm_service?
-    cm_service.present?
+  def host_service_enum_defined?
+    defined_enums.key?('host_service')
   end
 
-  def host_service?
-    host_service.present?
+  def host_service_name
+    return nil if host_service.blank?
+
+    host_service_enum_defined? ? host_service.to_s : "host_service_#{host_service}"
+  end
+
+  def log_only?
+    cm_service.blank? && host_service.blank?
   end
 
   def process!
@@ -52,27 +67,16 @@ class CmWebhookEvent < ApplicationRecord
   end
 
   def perform_processing
-    if cm_service.present?
+    return if log_only?
+
+    if cm_service.present? && respond_to?("process_#{cm_service}_event")
       public_send("process_#{cm_service}_event")
-    elsif host_service.present?
-      public_send("process_#{host_service}_event")
-    else
-      raise NotImplementedError, 'No service defined for this webhook event'
+    elsif host_service.present? && respond_to?("process_#{host_service_name}_event")
+      public_send("process_#{host_service_name}_event")
     end
   end
 
   def process_postmark_event
     ProcessPostmarkWebhookJob.perform_now(payload)
-  end
-
-  private
-
-  def exactly_one_service_present
-    services = [cm_service, host_service].compact
-    if services.empty?
-      errors.add(:base, 'Either cm_service or host_service must be present')
-    elsif services.size > 1
-      errors.add(:base, 'Only one of cm_service or host_service can be present')
-    end
   end
 end
