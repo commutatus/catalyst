@@ -386,7 +386,7 @@ rails generate cm_admin:add_audit_metadata_to_versions
 
 **Why you need it:**
 
-**Upgrade existing installations** to record queryable audit metadata on every PaperTrail version. cm-admin uses these columns to store which admin action (CRUD, custom action, or bulk action) triggered a change. Required for the auditing feature described in [Auditing](./3.%20Features/Auditing).
+**Upgrade existing installations** to record queryable audit metadata on every PaperTrail version. cm-admin uses these columns to store which admin action (CRUD, custom action, or bulk action) triggered a change. Required for the auditing feature described in [Auditing](./Features/Auditing).
 
 ---
 
@@ -420,7 +420,7 @@ rails generate cm_admin:add_otp_requests
 
 **Why you need it:**
 
-Set up **OTP-based authentication** in your admin panel. The `otp_requests` table stores one-time codes with expiry and status tracking. Supports both user-associated OTPs and email-only OTPs (for signup flows without a user record). See [OtpAndAuth](./3.%20Features/OtpAndAuth) for the full setup guide.
+Set up **OTP-based authentication** in your admin panel. The `otp_requests` table stores one-time codes with expiry and status tracking. Supports both user-associated OTPs and email-only OTPs (for signup flows without a user record). See [OtpAndAuth](./Features/OtpAndAuth) for the full setup guide.
 
 ---
 
