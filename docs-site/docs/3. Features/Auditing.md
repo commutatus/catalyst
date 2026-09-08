@@ -7,7 +7,7 @@ cm-admin extends PaperTrail to record **two first-class audit dimensions** on ev
 - `action_type` — the category of operation (`default`, `custom`, `bulk_action`, or `tab`)
 - `action_name` — the specific action (`create`, `update`, `destroy`, or the name of a custom action like `approve`)
 
-These are stored as queryable columns on the PaperTrail `versions` table, so you can filter and report on audit history by what kind of action triggered each change — not just *who* did it (`whodunnit`) and *what* changed (`object` / `object_changes`).
+These are stored as queryable columns on the PaperTrail `versions` table, so you can filter and report on audit history by what kind of action triggered each change — not just _who_ did it (`whodunnit`) and _what_ changed (`object` / `object_changes`).
 
 Best of all, **developers keep writing bare `has_paper_trail`** — the engine auto-injects the metadata configuration. No per-model setup is required.
 
@@ -52,9 +52,9 @@ Any model that already declares `has_paper_trail` will now automatically record 
    - `cm_create` → `action_type: 'default'`, `action_name: 'create'`
    - `cm_update` → `action_type: 'default'`, `action_name: 'update'`
    - `cm_destroy` → `action_type: 'default'`, `action_name: 'destroy'`
-   - `cm_custom_method` → `action_type: 'custom'`, `action_name: <the custom action's name>`
-   - `cm_bulk_action` → `action_type: 'bulk_action'`, `action_name: <the bulk action's name>`
-   They are reset to `nil` at the end of the request.
+   - `cm_custom_method` → `action_type: 'custom'`, `action_name: &lt;the custom action's name&gt;`
+   - `cm_bulk_action` → `action_type: 'bulk_action'`, `action_name: &lt;the bulk action's name&gt;`
+     They are reset to `nil` at the end of the request.
 3. **`has_paper_trail` is auto-wrapped** by the engine. When called on a model, it injects:
    ```ruby
    meta: {
@@ -93,7 +93,7 @@ record.versions.where(action_name: 'approve').order(created_at: :desc)
 
 The cm-admin history tab automatically renders the audit metadata. For standard
 CRUD operations it shows the usual text (e.g. "Jane updated the Demo Form 2
-minutes ago"). For custom and bulk actions it appends **via the {display name} {action type}**:
+minutes ago"). For custom and bulk actions it appends **via the \{display name\} \{action type\}**:
 
 > Jane updated the Demo Form via the Approve Custom Action 2 minutes ago
 > John updated the Demo Form via the Approve Bulk Action 5 minutes ago
@@ -107,14 +107,14 @@ whether the change was made through a custom action or a bulk action.
 
 ## Values Reference
 
-| `action_type`   | `action_name`        | When                                          |
-|-----------------|----------------------|-----------------------------------------------|
-| `default`       | `create`             | Record created via cm-admin new/create        |
-| `default`       | `update`             | Record updated via cm-admin edit/update       |
-| `default`       | `destroy`            | Record destroyed via cm-admin destroy         |
-| `custom`        | `<action name>`      | A cm-admin `custom_action` mutated the record |
-| `bulk_action`   | `<action name>`      | A cm-admin `bulk_action` mutated the record   |
-| `nil`           | `nil`                | Change made outside a cm-admin request (e.g. background job, console, seeds) |
+| `action_type` | `action_name`   | When                                                                         |
+| ------------- | --------------- | ---------------------------------------------------------------------------- |
+| `default`     | `create`        | Record created via cm-admin new/create                                       |
+| `default`     | `update`        | Record updated via cm-admin edit/update                                      |
+| `default`     | `destroy`       | Record destroyed via cm-admin destroy                                        |
+| `custom`      | `<action name>` | A cm-admin `custom_action` mutated the record                                |
+| `bulk_action` | `<action name>` | A cm-admin `bulk_action` mutated the record                                  |
+| `nil`         | `nil`           | Change made outside a cm-admin request (e.g. background job, console, seeds) |
 
 ---
 
