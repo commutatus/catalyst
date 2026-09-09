@@ -4,13 +4,14 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
-
+    include CmAdmin::CtPageViews
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
     before_action :set_current_user_permission
     before_action :set_current_request_context
     after_action :reset_audit_context
+    before_action :set_current_ct_page_view, only: %i[index custom_method list_ct_page_view destroy_ct_page_view]
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
