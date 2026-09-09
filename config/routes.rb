@@ -36,6 +36,12 @@ CmAdmin::Engine.routes.draw do
       send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
       send(:post, 'reset_cm_index_preference', to: "#{model.name.underscore}#reset_cm_index_preference",
                                                as: "reset_cm_index_preference_#{model.name.underscore}")
+      send(:get, 'ct_page_views', to: "#{model.name.underscore}#list_ct_page_view",
+                                  as: "ct_page_view_#{model.name.underscore}")
+      send(:post, 'ct_page_views', to: "#{model.name.underscore}#create_ct_page_view",
+                                   as: "create_ct_page_view_#{model.name.underscore}")
+      send(:delete, 'ct_page_views/:id', to: "#{model.name.underscore}#destroy_ct_page_view",
+                                         as: "destroy_ct_page_view_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
