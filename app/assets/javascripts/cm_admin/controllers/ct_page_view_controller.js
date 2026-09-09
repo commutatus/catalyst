@@ -1,0 +1,96 @@
+import { Controller } from "@hotwired/stimulus";
+import { getParamsAsObject } from "./filter_controller";
+import * as bootstrap from "bootstrap";
+
+export default class extends Controller {
+  static targets = [
+    "list",
+    "searchInput",
+    "filterParams",
+    "sortParams",
+    "nameInput",
+    "destroyModal",
+    "destroyForm",
+    "destroyName"
+  ];
+
+  search() {
+    const term = this.searchInputTarget.value.trim();
+    const url = new URL(
+      this.searchInputTarget.dataset.listUrl,
+      window.location.href
+    );
+
+    if (term) {
+      url.searchParams.set("search", term);
+    } else {
+      url.searchParams.delete("search");
+    }
+
+    fetch(url, {
+      headers: { Accept: "text/vnd.turbo-stream.html" }
+    })
+      .then((response) => response.text())
+      .then((html) => Turbo.renderStreamMessage(html))
+      .catch((error) => {
+        console.error("Error searching saved views:", error);
+      });
+  }
+
+  reset() {
+    this.searchInputTarget.value = "";
+    this.search();
+  }
+
+  captureCurrentView() {
+    const viewParams = getParamsAsObject(window.location.search);
+
+    this.filterParamsTarget.value = JSON.stringify(viewParams.filters || {});
+    this.sortParamsTarget.value = JSON.stringify(viewParams.sort || {});
+
+    if (this.hasNameInputTarget) {
+      this.nameInputTarget.value = "";
+      this.nameInputTarget.focus();
+    }
+  }
+
+  openDeleteModal(event) {
+    event.preventDefault();
+
+    const link = event.currentTarget;
+    const url = link.dataset.destroyUrl;
+    const name = link.dataset.destroyName;
+
+    if (!url || !this.hasDestroyFormTarget) return;
+
+    this.destroyFormTarget.action = url;
+    if (this.hasDestroyNameTarget) {
+      this.destroyNameTarget.textContent = name || "";
+    }
+
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(
+      this.destroyModalTarget
+    );
+    modalInstance.show();
+  }
+
+  hideModal(event) {
+    const modalElement = event.target.closest(".modal");
+    if (!modalElement) return;
+
+    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+    if (modalInstance) {
+      modalInstance.hide();
+    }
+
+    // Remove the modal and backdrop synchronously so that a Turbo frame
+    // replacement does not leave orphaned modal backdrops behind.
+    modalElement.classList.remove("show");
+    modalElement.setAttribute("aria-hidden", "true");
+    modalElement.style.display = "none";
+    document.body.classList.remove("modal-open");
+    document
+      .querySelectorAll(".modal-backdrop")
+      .forEach((backdrop) => backdrop.remove());
+  }
+}

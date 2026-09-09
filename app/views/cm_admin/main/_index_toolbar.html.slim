@@ -30,5 +30,6 @@
       i.fa-solid.fa-sliders-simple
     - sort_entity = index_toolbar_sort_entity
     - sort_ar_object = index_toolbar_sort_ar_object
+    = render 'cm_admin/page_view/ct_page_view', model: @model, associated_model: @associated_model, current_ct_page_view: @current_ct_page_view
     - if sort_entity.sort_columns.present?
       = render 'cm_admin/main/sort', sort_entity: sort_entity, ar_object: sort_ar_object
