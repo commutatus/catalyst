@@ -1,12 +1,13 @@
 PATH
   remote: ..
   specs:
-    cm-admin (7.2.26)
+    cm-admin (8.0.1)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
       csv (>= 3.3.0)
       csv-importer (>= 0.8.2)
+      devise (>= 4.9)
       dry-swagger
       dry-validation
       groupdate (>= 5.1.0)
@@ -16,6 +17,7 @@ PATH
       lexxy (~> 0.8)
       local_time (~> 3.0.2)
       mcp (>= 0.23.0)
+      ostruct (>= 0.6.0)
       pagy (~> 4.11.0)
       pundit (~> 2.5.0)
       rails (>= 7.0)
@@ -338,6 +340,7 @@ GEM
     nokogiri (1.18.10-x86_64-linux-gnu)
       racc (~> 1.4)
     orm_adapter (0.5.0)
+    ostruct (0.6.3)
     pagy (4.11.0)
     paper_trail (17.0.0)
       activerecord (>= 7.1)

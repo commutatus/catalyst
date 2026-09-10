@@ -4,10 +4,6 @@ module CmAdmin
       ::CmSupportTicket.priorities.keys.map { |key| [key.humanize, key] }
     end
 
-    def all_users(_record = nil, _field = nil)
-      ::User.all.map { |user| [user.cm_display_name, user.id] }
-    end
-
     def installation_list_for_select(_record = nil, _field = nil)
       ::CmAdminInstallation.all.map { |installation| [installation.installation_name, installation.id] }
     end

@@ -25,6 +25,7 @@ end
 | `sidebar`                 | `Array`                 | `[]`                                            | Custom sidebar navigation entries. When empty, the sidebar is auto-generated from `included_models`.                                                     |
 | `auth_method`             | `Symbol`                | `:otp`                                          | Authentication strategy. Valid values: `:otp`, `:password`, `:custom`.                                                                                   |
 | `use_catalyst_otp`        | `Boolean`               | `false`                                         | Opt-in flag to register the gem's Devise strategy and model for OTP auth.                                                                                |
+| `user_class`              | `String\|Class`         | `'User'`                                        | The host app user model. Used by auth lookup, mentions, support tickets, and history. Accepts a class or the model name as a string.                     |
 | `user_lookup`             | `Proc`                  | email/phone lookup                              | Lambda that resolves a user from an identifier (email or phone). Override for custom lookup logic.                                                       |
 | `otp_delivery_channel`    | `Symbol`                | `:email`                                        | How OTPs are delivered. Valid values: `:email`, `:phone`, `:phone_or_email`.                                                                             |
 | `otp_delivery_provider`   | `Symbol\|Object`        | `nil`                                           | Phone delivery provider. `:gupshup` or any object responding to `#deliver`. Required when channel is `:phone` or `:phone_or_email`.                      |
@@ -134,17 +135,29 @@ Opt-in flag that registers the gem's Devise strategy (`CmAdminAuthenticatable`) 
 config.use_catalyst_otp = true
 ```
 
+### `user_class`
+
+The host app's user model. Defaults to `'User'` and is lazily constantized, so it can be set before the model is loaded or after a Rails code reload. Pass either the class or its name as a string.
+
+```ruby
+config.user_class = 'AdminUser'
+# or
+config.user_class = AdminUser
+```
+
+This value is used by the default `user_lookup`, the support-ticket @mentions model, the history page (`whodunnit` resolution), and any other cm-admin feature that needs to talk to the user table. Changing it avoids hardcoded `::User` references.
+
 ### `user_lookup`
 
-A lambda that resolves a user from an identifier string (email or phone). The default lookup tries `User.find_by(email:)` first, then falls back to a `LIKE` match on `phone_number` using the trailing digits.
+A lambda that resolves a user from an identifier string (email or phone). The default lookup tries `config.user_class.find_by(email:)` first, then falls back to a `LIKE` match on `phone_number` using the trailing digits.
 
 ```ruby
 config.user_lookup = lambda { |identifier|
-  User.find_by(email: identifier) || User.find_by(phone_number: identifier)
+  AdminUser.find_by(email: identifier) || AdminUser.find_by(phone_number: identifier)
 }
 ```
 
-The lambda is called by the Devise strategy and the `OtpSessions` concern. Override it to customize lookup logic (e.g. multiple User models, normalized phone formats).
+The lambda is called by the Devise strategy and the `OtpSessions` concern. Override it to customize lookup logic (e.g. normalized phone formats).
 
 ### `otp_delivery_channel`
 

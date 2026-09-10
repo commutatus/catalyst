@@ -1,4 +1,5 @@
 require 'rails'
+require 'devise'
 require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
