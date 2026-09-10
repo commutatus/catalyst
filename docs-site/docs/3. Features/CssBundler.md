@@ -124,6 +124,32 @@ config.layout_css_files = ['layouts/public.scss', 'layouts/embedded.scss']
 
 > **Note:** The output file name is derived from the base name only, regardless of subdirectory depth.
 
+## Stylesheet Import Paths
+
+If your application depends on stylesheets provided by Ruby gems (e.g., `bootstrap`, `select2-rails`, `intl-tel-input-rails`), you can register their stylesheet directories so the cm-admin Sass build can resolve `@import`/`@use` directives.
+
+### Configuration
+
+Add the `stylesheet_import_paths` option in your CM Admin initializer:
+
+```ruby
+# config/initializers/zcm_admin.rb
+
+CmAdmin.configure do |config|
+  config.stylesheet_import_paths = [
+    "#{Gem.loaded_specs['bootstrap'].full_gem_path}/assets/stylesheets",
+    "#{Gem.loaded_specs['select2-rails'].full_gem_path}/vendor/assets/stylesheets",
+    "#{Gem.loaded_specs['intl-tel-input-rails'].full_gem_path}/app/assets/stylesheets"
+  ]
+end
+```
+
+### How It Works
+
+Each entry is a directory path. During the Sass build, each directory is passed to the compiler as a `--load-path=<path>` flag, so any `@import` in `application.scss` or `layout_css_files` can resolve partials located in those directories.
+
+> **Note:** These are paths, not full flags. For example, `assets/stylesheets` not `--load-path=assets/stylesheets`.
+
 ## Rake Commands
 
 ### Build Commands
