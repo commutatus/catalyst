@@ -37,6 +37,7 @@ module CmAdminCssBundler
     end
 
     node_load_path = ["--load-path=#{engine_root}/node_modules"]
+    stylesheet_import_paths = CmAdmin.config.stylesheet_import_paths.map { |path| "--load-path=#{path}" }
 
     flags = %w[
       --no-source-map
@@ -48,6 +49,6 @@ module CmAdminCssBundler
       --silence-deprecation=if-function
     ]
 
-    (mappings + node_load_path + flags).join(" ")
+    (mappings + node_load_path + stylesheet_import_paths + flags).join(" ")
   end
 end
