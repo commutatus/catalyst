@@ -8,9 +8,9 @@ module CmAdmin
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
-    skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
+    after_action :reset_audit_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -122,6 +122,7 @@ module CmAdmin
 
     def cm_update(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
+      set_audit_context(action_type: 'default', action_name: 'update')
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
       @ar_object.assign_attributes(resource_params(params))
       resource_identifier
@@ -130,6 +131,7 @@ module CmAdmin
 
     def cm_create(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
+      set_audit_context(action_type: 'default', action_name: 'create')
       @ar_object = @model.ar_model.name.classify.constantize.new(resource_params(params))
       resource_identifier
       resource_responder
@@ -137,6 +139,7 @@ module CmAdmin
 
     def cm_destroy(params)
       @ar_object = fetch_ar_object(@model.ar_model.name.classify.constantize, params[:id])
+      set_audit_context(action_type: 'default', action_name: 'destroy')
 
       referrer_query = request.referrer.present? ? Rack::Utils.parse_nested_query(URI.parse(request.referrer).query) : {}
       bc_chain = normalize_cm_bc(referrer_query['cm_bc'])
@@ -302,6 +305,7 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       @bulk_action_processor = CmAdmin::BulkActionProcessor.new(@action, @model, params)
       execution_mode = @action.execution_mode.to_sym
       action_name = @action.display_name || @action.name.humanize
@@ -374,6 +378,7 @@ module CmAdmin
 
     def cm_custom_method(params)
       @current_action = @action
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       records = fetch_records_for_show_or_associated_action
       if @action.parent == 'index'
         @ar_object = setup_filtered_records(params, records)
@@ -424,13 +429,6 @@ module CmAdmin
                locals: { custom_action: @current_action,
                          ar_object: @ar_object }
       end
-    end
-
-    def reset_sort_columns
-      @model = Model.find_by({ name: controller_name.classify })
-      @model.default_sort_column = nil
-      @model.default_sort_direction = nil
-      @model.default_sort_datatype = 'STRING'
     end
 
     def fetch_drawer
@@ -580,6 +578,7 @@ module CmAdmin
 
       associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
       filter_action = associated_index_action || @current_action
+      @filters = filter_action.filters
       @applied_filter_params = @associated_model.filter_params(params, action: filter_action)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
@@ -628,16 +627,13 @@ module CmAdmin
     def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
       context_object = @ar_object || cm_model.ar_model.new
-      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
-      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
-      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+      sort_params = params[:sort]&.permit!&.to_h
       if records.nil?
         records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user,
                                                                                                        @model.name.constantize).resolve
       end
-      records = CmAdmin::Models::Filter.sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
+      records = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
       filter_definition_list ||= if @associated_model.present?
                                    associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
                                    associated_index_action&.filters || []
@@ -657,19 +653,13 @@ module CmAdmin
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       context_object = @ar_object || cm_model.ar_model.new
-      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
-      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
-      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+      sort_params = params[:sort]&.permit!&.to_h
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       filter_definition_list = filter_definitions
       records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       final_data_without_sort = records
-      final_data = if sort_column.present?
-                     CmAdmin::Models::Filter.sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-                   else
-                     records
-                   end
+      final_data = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
 
       filtered_result.data = {}
       filtered_result.paging = {}
@@ -803,6 +793,16 @@ module CmAdmin
       CmCurrent.request_id = request.request_id
       CmCurrent.referrer = request.referer
       CmCurrent.request_params = request.params
+    end
+
+    def set_audit_context(action_type:, action_name:)
+      CmCurrent.action_type = action_type
+      CmCurrent.action_name = action_name
+    end
+
+    def reset_audit_context
+      CmCurrent.action_type = nil
+      CmCurrent.action_name = nil
     end
 
     def set_current_user_permission

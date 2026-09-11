@@ -18,7 +18,7 @@ module CmAdmin
 
       def default_navigation_links(navigation_type)
         CmAdmin.config.cm_admin_models.map do |model|
-          next unless model.is_visible_on_sidebar
+          next unless model.visible_on_sidebar
 
           path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
 

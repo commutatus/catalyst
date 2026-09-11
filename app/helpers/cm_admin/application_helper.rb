@@ -41,12 +41,12 @@ module CmAdmin
 
     def formatted_error_message(model_name, field_name)
       invalid_rows = model_name.send(field_name)
-      if invalid_rows.present?
+      return unless invalid_rows.present?
+
         content_tag(:table, class: 'cm-error-table') do
           concat error_header
           concat error_items(invalid_rows)
         end
-      end
     end
 
     def error_header
@@ -95,6 +95,28 @@ module CmAdmin
         format_association_label(ar_object, key, value)
       else
         value.presence || '-'
+      end
+    end
+
+    def history_action_label(version)
+      return if version.action_type.blank? || version.action_type == 'default'
+
+      cm_model = CmAdmin::Model.find_by(name: version.item_type)
+      action_name = version.action_name&.humanize
+      if cm_model
+        action = CmAdmin::Models::Action.find_by(cm_model, name: version.action_name)
+        action_name = action.formatted_name if action&.display_name.present?
+      end
+
+      { label: action_name, type_label: history_action_type_label(version.action_type) }
+    end
+
+    def history_action_type_label(action_type)
+      case action_type.to_s
+      when 'custom' then 'Custom Action'
+      when 'bulk_action' then 'Bulk Action'
+      when 'tab' then 'Tab Action'
+      else action_type.to_s.titleize
       end
     end
 
@@ -258,11 +280,11 @@ module CmAdmin
     end
 
     def link_to_associated_model(record, _field_name)
-      if record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+      return unless record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+
         content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
           record.associated_model_id.to_s
         end
-      end
     end
 
     def email_safe_html(content)

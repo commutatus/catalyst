@@ -37,10 +37,6 @@ CmAdmin::Engine.routes.draw do
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
 
-      if model.sort_columns.present?
-        send(:post, 'reset_sort_columns', to: "#{model.name.underscore}#reset_sort_columns", as: "cm_reset_sort_columns_#{model.name.underscore}")
-      end
-
       model.available_actions.sort_by(&:name).each do |act|
         next if act.action_type.to_s == 'tab_scoped'
 

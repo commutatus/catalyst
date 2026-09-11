@@ -7,6 +7,7 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/config_deploy_sync'
 require 'cm_admin/delivery_providers/email'
 require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
@@ -14,6 +15,37 @@ require 'rails_charts'
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
+      # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
+      # attach `action_type` and `action_name` audit metadata sourced from
+      # `CmCurrent`. This lets every CRUD and custom-action mutation be
+      # queried as a first-class dimension on the `versions` table without
+      # developers repeating `meta:` configuration on every model.
+      #
+      # Meta is only injected when the host app's `versions` table actually
+      # has the `action_type` / `action_name` columns (added by the
+      # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
+      # haven't run it are not broken. Developer-supplied meta keys for
+      # `action_type` / `action_name` are always respected.
+      def self.has_paper_trail(**options, &)
+        if cm_admin_audit_metadata_available?
+          existing_meta = options[:meta] || {}
+          injected_meta = {
+            action_type: ->(_record) { ::CmCurrent.action_type },
+            action_name: ->(_record) { ::CmCurrent.action_name }
+          }
+          options[:meta] = injected_meta.merge(existing_meta)
+        end
+        super
+      end
+
+      def self.cm_admin_audit_metadata_available?
+        return false unless defined?(::PaperTrail::Version)
+        return false unless ::PaperTrail::Version.table_exists?
+
+        ::PaperTrail::Version.column_names.include?('action_type') &&
+          ::PaperTrail::Version.column_names.include?('action_name')
+      end
+
       def self.cm_admin(&block)
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?

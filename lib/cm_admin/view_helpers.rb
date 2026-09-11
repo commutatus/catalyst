@@ -10,6 +10,7 @@ module CmAdmin
     include FilterHelper
     include FormHelper
     include IndexPreferencePopupHelper
+    include IndexToolbarHelper
     include NavigationHelper
     include PageInfoHelper
     include WidgetHelper
@@ -17,6 +18,7 @@ module CmAdmin
     include AuthorizationHelper
     include NestedFormHelper
     include SharedHelper
+    include SortHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper

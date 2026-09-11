@@ -49,4 +49,5 @@ module CmAdmin
     }
   }.freeze
   REJECTABLE_FIELDS = %w[id created_at updated_at].freeze
+  NO_ACCESS = 'No Access'.freeze
 end
