@@ -5,10 +5,6 @@ module CmAdmin
 
     private
 
-    def webhook_cm_service
-      :postmark
-    end
-
     def webhook_event_id
       params[:MessageID]
     end
@@ -26,9 +22,32 @@ module CmAdmin
                     :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, :Metadata).to_h
     end
 
+    def process_webhook_inline
+      ProcessPostmarkWebhookJob.perform_now(webhook_payload)
+    end
+
+    # Postmark sends separate webhooks per recipient for the same MessageID.
+    # No unique constraint — each webhook is logged as a separate event.
+    # Processing idempotency is handled by update_recipient_delivery_status.
+    def find_existing_webhook_event
+      event = ::CmWebhookEvent.create!(
+        cm_service: :postmark,
+        event_type: webhook_event_type,
+        event_id: webhook_event_id,
+        eventable: webhook_eventable,
+        status: :received
+      )
+      event.raw_payload.attach(
+        io: StringIO.new(webhook_payload.to_json),
+        filename: 'payload.json',
+        content_type: 'application/json'
+      )
+      event
+    end
+
     def authenticate_webhook
-      username = CmAdmin.config.postmark_webhook_username
-      password = CmAdmin.config.postmark_webhook_password
+      username = Rails.application.credentials.dig(:postmark, :webhook_username)
+      password = Rails.application.credentials.dig(:postmark, :webhook_password)
       if username.blank? || password.blank?
         head :not_found
         throw :abort

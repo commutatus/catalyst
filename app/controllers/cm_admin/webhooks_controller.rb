@@ -3,8 +3,12 @@ module CmAdmin
     skip_forgery_protection
 
     def create
-      log_webhook
-      process_webhook_event
+      if CmAdmin.config.enable_webhook_logging
+        log_webhook
+        process_webhook_event
+      else
+        process_webhook_inline
+      end
       head :ok
     rescue StandardError => e
       Rails.logger.error("Webhook processing failed: #{e.class} #{e.message}")
@@ -15,46 +19,31 @@ module CmAdmin
     private
 
     def log_webhook
-      return unless CmAdmin.config.enable_webhook_logging
-
       @webhook_event = find_existing_webhook_event
-      return if @webhook_event
+      return unless @webhook_event
+      return if @webhook_event.received?
 
-      @webhook_event = ::CmWebhookEvent.create!(
-        cm_service: webhook_cm_service,
-        host_service: webhook_host_service,
-        event_type: webhook_event_type,
-        payload: webhook_payload,
-        event_id: webhook_event_id,
-        eventable: webhook_eventable,
-        status: :received
-      )
-    rescue ActiveRecord::RecordNotUnique
-      @webhook_event = find_existing_webhook_event
+      @webhook_event.update!(status: :received)
     end
 
     def process_webhook_event
       return unless @webhook_event
-      return unless @webhook_event.cm_service.present?
+      return if @webhook_event.log_only?
 
       ProcessWebhookEventJob.perform_later(@webhook_event.id)
     end
 
-    # Override in subclass to find an existing webhook event instead of creating
-    # a new one. Used by host apps that pre-create events before calling external
-    # services (e.g. embedding event.id in the callback URL).
+    # Override in subclass to process webhooks without logging when
+    # enable_webhook_logging is disabled.
+    def process_webhook_inline
+    end
+
+    # Override in subclass to find an existing webhook event.
+    # Host apps that pre-create events before calling external services
+    # (e.g. embedding event.id in the callback URL) should override this
+    # to return the pre-created event.
     # Returns CmWebhookEvent or nil.
     def find_existing_webhook_event
-      nil
-    end
-
-    # Override in subclass for gem-managed services (e.g. :postmark)
-    def webhook_cm_service
-      nil
-    end
-
-    # Override in subclass for host-app services (e.g. :chatgpt, :gemini_batch)
-    def webhook_host_service
       nil
     end
 

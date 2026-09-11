@@ -2,7 +2,7 @@
 
 ## Overview
 
-CM Admin provides a base `WebhooksController` that handles incoming webhook requests with automatic logging, async processing, and a debug UI. Vendor-specific webhook controllers inherit from this base class and override the methods they need.
+CM Admin provides a base `WebhooksController` that handles incoming webhook requests with async processing and a debug UI. Vendor-specific webhook controllers inherit from this base class and override the methods they need.
 
 ## Configuration
 
@@ -14,16 +14,21 @@ By default, webhook logging is disabled. To enable it, add the following to your
 CmAdmin.config.enable_webhook_logging = true
 ```
 
-When enabled, all incoming webhook requests processed through `CmAdmin::WebhooksController` subclasses will be logged in the `cm_webhook_events` table with service, event type, payload, status, and error information.
+When enabled, webhook events are stored as `CmWebhookEvent` records and processed asynchronously via `ProcessWebhookEventJob`. The **Webhook Events** admin panel shows all logged events with their service, event type, payload, status, and error information.
+
+When disabled, webhooks are still processed — but synchronously via `process_webhook_inline` (no `CmWebhookEvent` record is created). This separates **logging** from **processing**: the flag controls whether events are persisted, not whether they're handled.
 
 ### Postmark Webhook Credentials
 
-For the built-in Postmark webhook integration, configure the HTTP Basic Auth credentials:
+The built-in Postmark webhook integration uses HTTP Basic Auth. Credentials are stored in Rails encrypted credentials. Add the following to your credentials file (`rails credentials:edit`):
 
-```ruby
-CmAdmin.config.postmark_webhook_username = 'your_username'
-CmAdmin.config.postmark_webhook_password = 'your_password'
+```yaml
+postmark:
+  webhook_username: your_username
+  webhook_password: your_password
 ```
+
+The controller reads these via `Rails.application.credentials.dig(:postmark, :webhook_username)` and `Rails.application.credentials.dig(:postmark, :webhook_password)`.
 
 ### Setting Up the Database Table
 
@@ -34,12 +39,14 @@ rails g cm_admin:add_webhook_events
 rails db:migrate
 ```
 
+> **Note:** Webhook payloads are stored as ActiveStorage attachments (`raw_payload`). Ensure ActiveStorage is installed and configured in your host app (`rails active_storage:install`).
+
 ### Host App Services
 
 The gem defines `cm_service` for gem-managed services (e.g. `postmark`). Host apps can define their own `host_service` enum for their own webhook sources:
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 Rails.application.reloader.to_prepare do
   CmWebhookEvent.class_eval do
     enum :host_service, { chatgpt: 0, gemini: 1, gemini_batch: 2 }
@@ -55,29 +62,36 @@ Integer values are scoped per-column — `cm_service` and `host_service` are ind
 
 `CmAdmin::WebhooksController` provides the shared flow for all webhook endpoints:
 
-1. **Logs** the incoming webhook (if `enable_webhook_logging` is enabled)
-2. **Enqueues** `ProcessWebhookEventJob` for gem-managed (`cm_service`) events only
-3. Returns `200 OK` immediately
+**When `enable_webhook_logging` is enabled (default flow):**
 
-For gem-managed services, the job calls `event.process!` which:
-- Dispatches to `process_#{cm_service}_event` (e.g. `process_postmark_event`)
+1. **Finds** the existing webhook event via `find_existing_webhook_event` (override in subclass)
+2. **Updates** the event status to `received`
+3. **Enqueues** `ProcessWebhookEventJob` for any non-log-only event
+4. Returns `200 OK` immediately
+
+**When `enable_webhook_logging` is disabled:**
+
+1. Calls `process_webhook_inline` (override in subclass — synchronous, no record created)
+2. Returns `200 OK`
+
+The base controller does **not** create webhook events — the record must already exist. Host apps pre-create events before calling external services (e.g. embedding event.id in the callback URL). For gem-managed services like Postmark where no pre-creation is possible, the subclass overrides `find_existing_webhook_event` to create on demand.
+
+The job calls `event.process!` which:
+- Returns early if the event is log-only (no service set)
+- Calls `perform_cm_processing` (dispatches to `process_#{cm_service}_event`)
+- Calls `perform_host_processing` (empty by default — override in host app via class_eval)
 - Updates status to `processed` on success or `failed` on error
-
-For host-service and log-only events, the gem does **not** enqueue the processing job. The event stays at `received` and the host app is responsible for updating the status to `processed` or `failed` after its own processing completes.
 
 #### Methods to Override
 
 | Method | Required | Description |
 | --- | --- | --- |
-| `webhook_cm_service` | For gem services | Returns the cm_service symbol (e.g. `:postmark`). Defaults to `nil`. |
-| `webhook_host_service` | For host services | Returns the host_service symbol (e.g. `:chatgpt`). Defaults to `nil`. |
+| `find_existing_webhook_event` | Yes | Returns the existing `CmWebhookEvent` or `nil`. The base controller does not create events. |
+| `process_webhook_inline` | When logging disabled | Processes the webhook synchronously without creating a record. Override when `enable_webhook_logging` is `false`. Defaults to no-op. |
 | `webhook_event_type` | Yes | Returns the event type string. Defaults to `params[:event_type]`. |
-| `webhook_payload` | Recommended | Returns the permitted params hash to store. Defaults to `params.permit!.to_h` — override to restrict stored fields. |
+| `webhook_payload` | Recommended | Returns the webhook payload as a hash. Defaults to `params.permit!.to_h`. Stored as a JSON attachment via `raw_payload`. |
 | `webhook_event_id` | Optional | Returns the external ID for deduplication. Defaults to `nil`. |
 | `webhook_eventable` | Optional | Returns the associated record (polymorphic). Defaults to `nil`. |
-| `find_existing_webhook_event` | Optional | Override to find an existing event instead of creating a new one. Used by host apps that pre-create events before calling external services. Returns `CmWebhookEvent` or `nil`. |
-
-At least one of `webhook_cm_service` or `webhook_host_service` should be set (unless the event is log-only with no service).
 
 ### Example: Custom Webhook Controller
 
@@ -88,8 +102,8 @@ module CmAdmin
 
     private
 
-    def webhook_host_service
-      :stripe
+    def find_existing_webhook_event
+      ::CmWebhookEvent.find_by(host_service: :stripe, event_id: webhook_event_id)
     end
 
     def webhook_event_type
@@ -98,10 +112,6 @@ module CmAdmin
 
     def webhook_event_id
       request.headers['Stripe-Idempotency-Key']
-    end
-
-    def webhook_payload
-      params.permit(:type, :id, data: {}).to_h
     end
 
     def authenticate_webhook
@@ -113,19 +123,29 @@ end
 
 ### Pre-create Pattern (Host App)
 
-Some host apps pre-create webhook events before calling external services, embedding the event ID in the callback URL. Override `find_existing_webhook_event` to support this:
+Host apps pre-create webhook events before calling external services, embedding the event ID in the callback URL. When the webhook arrives, the controller finds the existing event and processes it:
 
 ```ruby
+# Before calling the external service:
+event = CmWebhookEvent.create!(
+  host_service: :chatgpt,
+  event_type: 'BrightData',
+  event_id: 'evt_123',
+  status: :created
+)
+event.raw_payload.attach(
+  io: StringIO.new('{}'),
+  filename: 'payload.json',
+  content_type: 'application/json'
+)
+
+# In the webhook controller:
 module CmAdmin
   class BrightDataWebhooksController < WebhooksController
     private
 
     def find_existing_webhook_event
       ::CmWebhookEvent.find_by(event_id: params[:event_id])
-    end
-
-    def webhook_host_service
-      :chatgpt
     end
 
     def webhook_event_type
@@ -157,11 +177,12 @@ post '/webhook/bright_data/:event_id', to: 'cm_admin/bright_data_webhooks#create
 
 CM Admin includes a `PostmarkWebhooksController` that inherits from `WebhooksController`. It:
 
-- Authenticates using HTTP Basic Auth with configured credentials
+- Authenticates using HTTP Basic Auth with credentials from Rails encrypted credentials
 - Validates the presence of `RecordType` parameter
-- Sets `cm_service` to `:postmark`
+- Finds or creates the webhook event with `cm_service: :postmark` (Postmark sends webhooks without pre-creation)
 - Extracts `MessageID` as the event ID for deduplication
 - Links to the associated `CmEmailLog` via polymorphic `eventable`
+- When logging is disabled, processes inline via `ProcessPostmarkWebhookJob.perform_now` with the parsed payload
 
 The route is available at `POST /cm_admin/webhooks/postmark`.
 
@@ -174,38 +195,55 @@ The `CmWebhookEvent` model stores the following fields:
 | `cm_service` | integer (enum) | Gem-managed service (e.g. `postmark: 0`) |
 | `host_service` | integer (enum) | Host-app service — defined by host app |
 | `event_type` | string | Event type from the webhook payload (required) |
-| `payload` | jsonb | Full webhook payload (required) |
-| `status` | integer (enum) | `received` (0), `processed` (1), or `failed` (2) |
+| `raw_payload` | ActiveStorage attachment | Full webhook payload stored as a file attachment |
+| `status` | integer (enum) | `created` (0), `received` (1), `processed` (2), or `failed` (3) |
 | `event_id` | string | External ID for deduplication |
 | `error_message` | text | Error message if processing failed |
 | `processed_at` | datetime | When the webhook was processed |
 | `eventable` | polymorphic | Optional associated record |
 
+The `payload` method reads and parses the attachment on demand (cached per instance):
+
+```ruby
+event.payload # => { "MessageID" => "...", "RecordType" => "Delivery", ... }
+```
+
 Unique composite indexes on `[:cm_service, :event_id, :event_type]` and `[:host_service, :event_id, :event_type]` prevent duplicate webhook processing (when `event_id` is present).
 
 ### Processing Dispatch
 
-The gem only processes events with `cm_service` set. When `process!` is called:
+When `process!` is called (via `ProcessWebhookEventJob`):
 
-1. **cm_service** — calls `process_#{cm_service}_event` (e.g. `process_postmark_event`), updates status to `processed` or `failed`
-2. **host_service only** — gem does not enqueue the processing job. The event stays at `received` until the host app updates the status
-3. **Neither set (log-only)** — same as host-service, stays at `received`
+1. Returns early if the event is log-only (neither `cm_service` nor `host_service` set)
+2. **perform_cm_processing** — if `cm_service` is set, calls `process_#{cm_service}_event` (e.g. `process_postmark_event`)
+3. **perform_host_processing** — empty by default; host apps override via class_eval to add app-specific processing
+4. Updates status to `processed` on success or `failed` on error
 
-### Host-Service Events
+### Host-Service Processing
 
-Events with `host_service` set (but no `cm_service`) are logged by the gem but not processed. The host app owns the full lifecycle — it should update the status after its own processing:
+Host apps override `perform_host_processing` to add their own processing logic. Reopen the model via class_eval and override the method:
 
 ```ruby
-# after successful processing
-event.update!(status: :processed, processed_at: Time.current)
+# In the host app
+Rails.application.reloader.to_prepare do
+  CmWebhookEvent.class_eval do
+    def perform_host_processing
+      return unless host_service.present?
+      return unless respond_to?("process_#{host_service_name}_event")
 
-# after failed processing
-event.update!(status: :failed, error_message: e.message, processed_at: Time.current)
+      public_send("process_#{host_service_name}_event")
+    end
+
+    def process_chatgpt_event
+      # App-specific processing logic
+    end
+  end
+end
 ```
 
 ### Log-only Events
 
-Events with neither `cm_service` nor `host_service` set are treated as log-only — they record the webhook receipt and payload without any processing. The status stays at `received`. This is useful for host apps that handle processing separately and just want the audit trail in the admin UI.
+Events with neither `cm_service` nor `host_service` set are treated as log-only — they record the webhook receipt and payload without any processing. The `process!` method returns early and the status stays at `received`. This is useful for host apps that handle processing separately and just want the audit trail in the admin UI.
 
 ## Admin UI
 
@@ -213,4 +251,4 @@ When webhook logging is enabled, a **Webhook Events** section appears in the CM 
 
 - **Index view** — filterable by search, status, service, event type, and created date
 - **Show view** — detailed view with payload, error information, and processing timestamps
-- **Status badges** — color-coded: blue (received), green (processed), red (failed)
+- **Status badges** — color-coded: gray (created), blue (received), green (processed), red (failed)

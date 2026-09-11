@@ -1,12 +1,15 @@
 class CmWebhookEvent < ApplicationRecord
-  enum :status, { received: 0, processed: 1, failed: 2 }
+  enum :status, { created: 0, received: 1, processed: 2, failed: 3 }
   enum :cm_service, { postmark: 0 }
 
   include CmAdmin::CmWebhookEvent
 
+  has_one_attached :raw_payload
+
+  attr_accessor :processing_note
+
   belongs_to :eventable, polymorphic: true, optional: true
 
-  validates :payload, presence: true
   validates :event_type, presence: true
 
   scope :search_across, lambda { |query|
@@ -16,17 +19,21 @@ class CmWebhookEvent < ApplicationRecord
     )
   }
 
-  scope :for_cm_service, ->(service) { where(cm_service: service) }
-
-  scope :for_host_service, lambda { |service|
-    return none unless defined_enums.key?('host_service')
-
-    where(host_service: service)
-  }
-
   scope :for_service, lambda { |service|
-    for_cm_service(service).or(for_host_service(service))
+    query = where(cm_service: service)
+    query = query.or(where(host_service: service)) if defined_enums.key?('host_service')
+    query
   }
+
+  def payload
+    @payload ||= begin
+      return {} unless raw_payload.attached?
+
+      JSON.parse(raw_payload.download).with_indifferent_access
+    rescue JSON::ParserError
+      {}
+    end
+  end
 
   def display_name
     return "#{service_name} - #{id}" unless eventable.present?
@@ -60,20 +67,28 @@ class CmWebhookEvent < ApplicationRecord
   end
 
   def process!
+    return if log_only?
+
     perform_processing
-    update!(status: :processed, processed_at: Time.current, error_message: nil)
+    update!(status: :processed, processed_at: Time.current, error_message: processing_note)
   rescue StandardError => e
     update!(status: :failed, error_message: e.message, processed_at: Time.current)
   end
 
   def perform_processing
-    return if log_only?
+    perform_cm_processing
+    perform_host_processing
+  end
 
-    if cm_service.present? && respond_to?("process_#{cm_service}_event")
-      public_send("process_#{cm_service}_event")
-    elsif host_service.present? && respond_to?("process_#{host_service_name}_event")
-      public_send("process_#{host_service_name}_event")
-    end
+  def perform_cm_processing
+    return unless cm_service.present?
+    return unless respond_to?("process_#{cm_service}_event")
+
+    public_send("process_#{cm_service}_event")
+  end
+
+  # Override in host app to add application-specific webhook processing.
+  def perform_host_processing
   end
 
   def process_postmark_event

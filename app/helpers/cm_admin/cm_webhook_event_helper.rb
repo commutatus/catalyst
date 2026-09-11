@@ -36,7 +36,8 @@ module CmAdmin
       path = "cm_show_#{model_name}_path"
 
       link_to display_text, cm_admin.send(path, linkable.id), data: { turbo_frame: "_top" }
-    rescue StandardError
+    rescue NoMethodError, NameError => e
+      Airbrake.notify(e, context: { message: 'CmWebhookEventHelper#format_eventable failed' }) if defined?(Airbrake)
       record.eventable_type&.presence || '-'
     end
 
@@ -48,12 +49,7 @@ module CmAdmin
         model_name = current.class.name.underscore
         return current if cm_admin.respond_to?("cm_show_#{model_name}_path")
 
-        parent_ref = current.class.reflect_on_all_associations(:belongs_to).find do |ref|
-          %i[ai_response project].include?(ref.name)
-        end
-        break if parent_ref.nil?
-
-        current = current.public_send(parent_ref.name)
+        break
       end
       nil
     end

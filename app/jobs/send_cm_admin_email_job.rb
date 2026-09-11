@@ -153,7 +153,7 @@ class SendCmAdminEmailJob < ApplicationJob
 
     recipients.map do |recipient|
       if inactive_emails&.include?(recipient['email'].to_s.downcase)
-        recipient.merge('status' => 'inactive_recipient', 'failed_at' => Time.current.iso8601)
+        recipient.merge('status' => 'inactive_recipient', 'processed_at' => timestamp_value, 'failed_at' => Time.current.iso8601)
       else
         recipient.merge('status' => status).tap do |r|
           r[timestamp_field] = timestamp_value if timestamp_field.present?

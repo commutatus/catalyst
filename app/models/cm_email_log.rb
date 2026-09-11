@@ -7,6 +7,7 @@ class CmEmailLog < ApplicationRecord
   NEGATIVE_RECIPIENT_STATUSES = %w[failed hard_bounce inactive_recipient undeliverable].freeze
 
   RECIPIENT_STATUS_TRANSITIONS = {
+    'processing' => %w[processed failed delivered opened hard_bounce inactive_recipient undeliverable],
     'processed' => %w[delivered opened hard_bounce inactive_recipient undeliverable],
     'delivered' => %w[opened],
     'opened' => [],
@@ -78,10 +79,12 @@ class CmEmailLog < ApplicationRecord
 
         updated = recipients.map do |recipient|
           next recipient unless recipient.is_a?(Hash) && recipient['email'] == email
-          next recipient unless can_transition_recipient_status?(recipient['status'], new_status)
 
-          recipient['status'] = new_status
           recipient[timestamp_field] ||= timestamp_value if timestamp_field.present?
+
+          if can_transition_recipient_status?(recipient['status'], new_status)
+            recipient['status'] = new_status
+          end
           recipient
         end
 
