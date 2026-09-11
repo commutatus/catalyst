@@ -23,7 +23,7 @@ class ProcessPostmarkWebhookJob < ApplicationJob
         email: recipient_email,
         new_status: 'opened',
         timestamp_field: 'last_opened_at',
-        timestamp_value: event['ReceivedAt'] || event['OpenedAt']
+        timestamp_value: event['ReceivedAt']
       )
     when 'Bounce'
       handle_bounce(email_log, event, recipient_email)

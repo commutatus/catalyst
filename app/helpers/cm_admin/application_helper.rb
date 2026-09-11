@@ -3,6 +3,7 @@ module CmAdmin
     include EnvironmentHelper
     include SupportTicketHelper
     include CmEmailLogHelper
+    include CmWebhookEventHelper
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
@@ -427,7 +428,7 @@ module CmAdmin
     end
 
     def fallback_label(ar_model)
-      "#{ar_model.class.name.titleize} ##{ar_model.id}"
+      "#{ar_model.class.name.titleize} - #{ar_model.id}"
     end
 
     def fetch_model_record(model_object, id)

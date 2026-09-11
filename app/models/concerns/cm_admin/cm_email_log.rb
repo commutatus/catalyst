@@ -44,8 +44,8 @@ module CmAdmin
           column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
-          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-          column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+          column :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
+          column :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
           column :from_email, header: 'Sender', copyable: true
@@ -59,8 +59,8 @@ module CmAdmin
               field :id
               field :message_id_display, label: 'Message ID', copyable: true
               field :subject
-              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
-              field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+              field :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
+              field :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
               field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: lambda { |record|
                 record.record_url.present?
@@ -72,8 +72,12 @@ module CmAdmin
             cm_show_section 'Recipients' do
               nested_form_field :recipients do
                 field :email, field_type: :link_to_email
-                field :recipient_type, field_type: :badge
-                field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+                field :recipient_type, field_type: :string
+                field :status, field_type: :badge, badge_class: RECIPIENT_STATUS_TAG_COLOR
+                field :processed_at, field_type: :custom, helper_method: :format_recipient_date
+                field :delivered_at, field_type: :custom, helper_method: :format_recipient_date
+                field :last_opened_at, field_type: :custom, helper_method: :format_recipient_date
+                field :failed_at, field_type: :custom, helper_method: :format_recipient_date
               end
             end
 
@@ -86,7 +90,7 @@ module CmAdmin
             end
 
             cm_show_section 'Failure Information', display_if: ->(record) { record.failed? } do
-              field :failed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+              field :failed_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
               field :failure_reason
               field :error_code
               field :raw_error_response
