@@ -12,8 +12,8 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show]
-        set_display_name 'Webhook Events'
-        set_icon 'fa-solid fa-webhook'
+        display_name 'Webhook Events'
+        icon_name 'fa-solid fa-webhook'
 
         cm_index do
           filter :search_across, :search, filter_with: :search_across,
@@ -29,7 +29,7 @@ module CmAdmin
           column :id
           column :display_service, header: 'Service'
           column :event_type, header: 'Event Type'
-          column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :event_id, header: 'Event ID', copyable: true
           column :eventable, header: 'Associated Record', field_type: :custom, helper_method: :format_eventable
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
@@ -43,7 +43,7 @@ module CmAdmin
               field :id
               field :display_service, label: 'Service'
               field :event_type, label: 'Event Type'
-              field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :event_id, label: 'Event ID', copyable: true
               field :eventable, label: 'Associated Record', field_type: :custom, helper_method: :format_eventable
               field :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
