@@ -1,6 +1,10 @@
 - bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
+p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+- if bulk_actions.present?
+  .bulk-action-bar.hidden data-section="cm-bulk-action"
+    - bulk_actions.each do |action|
+      = custom_action_items(action, 'index')
 .card-list-container
-  == render partial: 'cm_admin/main/actions_associated', locals: { cm_model: @model, bulk_actions: bulk_actions }
   .card-grid
     - @associated_ar_object.data.each do |ar_object|
       .col

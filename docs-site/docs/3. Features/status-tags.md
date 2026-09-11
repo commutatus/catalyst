@@ -2,7 +2,7 @@
 
 ## Overview
 
-CmAdmin provides a set of Catalyst Tag classes used to display enum or state values with a colored badge. These are rendered via the `:tag` field type and are controlled using the `tag_class` option.
+CmAdmin provides a set of Catalyst Tag classes used to display enum or state values with a colored badge. These are rendered via the `:tag` field type and are controlled using the `badge_class` option.
 
 All tag classes use a `cm-badge-` prefix (Catalyst Tag) to avoid conflicts with generic CSS utility classes.
 

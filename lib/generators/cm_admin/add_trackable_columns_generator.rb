@@ -18,10 +18,10 @@ module CmAdmin
         end
 
         timestamp = Time.current.strftime('%Y%m%d%H%M%S')
-        migration_name = "add_trackable_columns_to_models"
+        migration_name = next_migration_name
         migration_file = "db/migrate/#{timestamp}_#{migration_name}.rb"
 
-        create_file migration_file, build_migration_content(models_missing_columns)
+        create_file migration_file, build_migration_content(models_missing_columns, migration_name)
 
         say "\n✅ Migration created: #{migration_file}"
         say "⚙️  Run `rails db:migrate`\n"
@@ -45,7 +45,22 @@ module CmAdmin
         end
       end
 
-      def build_migration_content(models_missing_columns)
+      def next_migration_name
+        base = 'add_trackable_columns_to_models'
+        migrate_dir = File.join(destination_root, 'db/migrate')
+        existing = Dir.glob("#{migrate_dir}/*_*.rb").map { |f| File.basename(f, '.rb') }
+        matched = existing.select { |name| name.end_with?(base) || name.match?(/#{base}_v\d+/) }
+        say "  Existing trackable migrations found: #{matched}" if matched.any?
+        return base unless matched.any?
+
+        max_version = matched.filter_map do |name|
+          name.match(/#{base}_v(\d+)$/)&.captures&.first&.to_i
+        end.max || 0
+
+        max_version.zero? ? "#{base}_v2" : "#{base}_v#{max_version + 1}"
+      end
+
+      def build_migration_content(models_missing_columns, migration_name)
         changes = models_missing_columns.map do |model, missing|
           table = model.table_name
           lines = missing.map do |col|
@@ -55,8 +70,10 @@ module CmAdmin
           lines.join("\n")
         end.join("\n\n")
 
+        class_name = migration_name.camelize
+
         <<~RUBY
-          class AddTrackableColumnsToModels < ActiveRecord::Migration[#{Rails::VERSION::STRING.to_f}]
+          class #{class_name} < ActiveRecord::Migration[#{Rails::VERSION::STRING.to_f}]
             def change
           #{changes}
             end
