@@ -32,11 +32,11 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-life-ring'
-        set_display_name 'Support Ticket'
-        self.comments_tab = { mentions_model: ::User, position: 1, default_scopes: %i[active] }
+        icon_name 'fa fa-life-ring'
+        display_name 'Support Ticket'
+        comments_tab mentions_model: ::User, position: 1, default_scopes: %i[active]
 
-        set_policy_scopes [
+        policy_scopes [
           { scope_name: 'by_current_user', display_name: 'User Only' },
           { scope_name: 'assigned_to_employee', display_name: 'Assignee Only' }
         ]
@@ -51,9 +51,6 @@ module CmAdmin
                                                  filter_with: :project_filter, active_by_default: true,
                                                  display_if: ->(_) { ::CmAdmin.bridge_platform? }
           filter :updated_at, :date, placeholder: 'Updated at'
-
-          sort_column :created_at
-          sort_direction :desc
 
           action_group 'Status', icon_name: 'fa-light fa-arrow-progress' do
             custom_action name: 'investigating', route_type: 'member', verb: 'post', path: ':id/investigating',
@@ -88,10 +85,10 @@ module CmAdmin
 
           column :id
           column :name
-          column :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status',
+          column :platform_status, field_type: :badge, badge_class: PLATFORM_STATUS_TAG_COLOR, header: 'Status',
                                    display_if: ->(_) { !::CmAdmin.bridge_platform? }
-          column :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR, header: 'Priority'
-          column :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR,
+          column :priority, field_type: :badge, badge_class: PRIORITY_TAG_COLOR, header: 'Priority'
+          column :bridge_status, field_type: :badge, badge_class: BRIDGE_STATUS_TAG_COLOR,
                                  display_if: ->(_) { ::CmAdmin.bridge_platform? }
           column :assignee_names, header: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
           column :cm_admin_installation_installation_name, header: 'Project',
@@ -125,10 +122,10 @@ module CmAdmin
               field :project, field_type: :custom, helper_method: :link_to_project,
                               display_if: ->(_) { ::CmAdmin.bridge_platform? }
               field :assignee_names, label: 'Assignees', display_if: ->(_) { ::CmAdmin.bridge_platform? }
-              field :priority, field_type: :tag, tag_class: PRIORITY_TAG_COLOR
-              field :bridge_status, field_type: :tag, tag_class: BRIDGE_STATUS_TAG_COLOR,
+              field :priority, field_type: :badge, badge_class: PRIORITY_TAG_COLOR
+              field :bridge_status, field_type: :badge, badge_class: BRIDGE_STATUS_TAG_COLOR,
                                     display_if: ->(_) { ::CmAdmin.bridge_platform? }
-              field :platform_status, field_type: :tag, tag_class: PLATFORM_STATUS_TAG_COLOR
+              field :platform_status, field_type: :badge, badge_class: PLATFORM_STATUS_TAG_COLOR
               field :attachments, field_type: :attachment
               field :description
             end
@@ -158,17 +155,17 @@ module CmAdmin
             column :task_type, field_type: :enum
             column :assignee_names, header: 'Assignees'
             column :due_date, field_type: :date, format: '%d %b, %Y'
-            column :status, field_type: :tag, tag_class: TASK_STATUS_TAG_CLASS
+            column :status, field_type: :badge, badge_class: TASK_STATUS_TAG_CLASS
             column :total_time_tracked, header: 'Time Tracked'
             column :project_category_name, header: 'Project Category', no_wrap: true
             column :company_name, header: 'Client'
-            column :priority, field_type: :tag, tag_class: TASK_PRIORITY_TAG_CLASS
+            column :priority, field_type: :badge, badge_class: TASK_PRIORITY_TAG_CLASS
             column :time_tracked, header: 'Time Tracked (without subtasks)'
             column :hourly_rate, header: 'Hourly Rate'
             column :invoice_number
             column :invoice_currency_display_name, header: 'Invoice Amount Currency'
             column :invoice_amount
-            column :invoice_status, field_type: :tag, tag_class: TASK_INVOICE_STATUS_TAG_CLASS
+            column :invoice_status, field_type: :badge, badge_class: TASK_INVOICE_STATUS_TAG_CLASS
             column :created_by_full_name, header: 'Created By'
             column :created_at, field_type: :date, format: '%d %b, %Y'
             column :updated_by_full_name, header: 'Updated By'

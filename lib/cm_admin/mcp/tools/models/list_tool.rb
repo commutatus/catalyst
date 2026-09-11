@@ -13,7 +13,12 @@ module CmAdmin
               description: tool_description(cm_model),
               input_schema: { type: 'object', properties: input_schema },
               output_schema:,
-              annotations: { read_only_hint: true, idempotent_hint: true }
+              annotations: { 
+                read_only_hint: true,
+                idempotent_hint: true,
+                destructive_hint: false,
+                open_world_hint: false
+              }
             ) do |args, _ctx|
               records = Authorization.policy_scope(model)
               records = ModelResolver.apply_filters(records, model, args['filters'] || {})
@@ -49,7 +54,7 @@ module CmAdmin
           end
 
           def build_input_schema(model)
-            sort_columns = model.sort_columns.map { |sc| sc[:column] }
+            sort_columns = model.sort_columns.map(&:column)
             properties = {
               page: { type: 'integer', description: 'Page number (default: 1)' },
               per_page: { type: 'integer', description: 'Records per page (default: 20, max: 100)' },

@@ -1,6 +1,6 @@
 .pagination-bar
   .pagination-content
-    .dropdown.show
+    .dropdown.show data-controller="index-preference"
       button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
         = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
         i.fa-solid.fa-angle-down

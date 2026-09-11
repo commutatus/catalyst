@@ -8,12 +8,16 @@ module CmAdmin
           fields = FieldSchema.action_fields(cm_model, action_name)
           return record.as_json if fields.blank?
 
-          fields.each_with_object({}) do |field, acc|
+          result = fields.each_with_object({}) do |field, acc|
             key = FieldSchema.field_key(field)
             next if key.blank?
 
             acc[key.to_s] = field_value(record, field)
           end
+
+          # Always include `id` in MCP responses so consumers can reference
+          result['id'] = record.id unless result.key?('id')
+          result
         end
 
         def field_value(record, field)

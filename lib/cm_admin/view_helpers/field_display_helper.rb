@@ -78,10 +78,10 @@ module CmAdmin
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
-        when :tag
-          tag_class = field.tag_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
-          tag_class = 'cm-badge-gray' if tag_class.blank?
-          content_tag :span, class: "status-tag #{tag_class}" do
+        when :badge
+          badge_class = field.badge_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
+          badge_class = 'cm-badge-gray' if badge_class.blank?
+          content_tag :span, class: "status-tag #{badge_class}" do
             ar_object.send(field.field_name).to_s.titleize.upcase
           end
         when :color_picker
@@ -179,6 +179,15 @@ module CmAdmin
         end
       rescue StandardError
         nil
+      end
+
+      def evaluate_dynamic_fields(section, ar_object)
+        return unless section.dynamic_fields.present?
+
+        section.section_fields = []
+        section.widgets = []
+        associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+        section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
       end
 
       def show_field(ar_object, field)

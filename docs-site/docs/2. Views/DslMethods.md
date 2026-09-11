@@ -30,9 +30,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`page_title`](#page_title)                           | Set page title.                                               |
 | [`row`](#row)                                         | Add a row wrapper for layout.                                 |
 | [`scope_list`](#scope_list)                           | Add scopes for index action.                                  |
-| [`sort_column`](#sort_column)                         | **⚠️ Deprecated** Set default sort column (deprecated).       |
-| [`sort_direction`](#sort_direction)                   | **⚠️ Deprecated** Set default sort direction (deprecated).    |
-| [`sortable_columns`](#sortable_columns)               | Configure sortable columns (preferred alternative).           |
+| [`sort`](#sort)                                       | Configure sortable columns (preferred alternative).           |
 | [`tab`](#tab)                                         | Add tabs on show page, usually for associations.              |
 
 ## `cm_index`
@@ -110,7 +108,7 @@ cm_show page_title: :title do
       field :title
       field :body, field_type: :rich_text
       field :is_featured
-      field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+      field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
     end
   end
 end
@@ -421,10 +419,8 @@ cm_dashboard :my_dashboard, display_name: 'User Dashboard' do
   page_title 'User Dashboard'
   filter %i[email first_name], :search, placeholder: 'Search'
 
-  sortable_columns [
-    { column: 'updated_at', display_name: 'Last Updated At' },
-    { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-  ]
+  sort column: 'updated_at', display_name: 'Last Updated At'
+  sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
   row do
     cm_section 'Charts' do
@@ -471,7 +467,7 @@ Create a new column for index layout.
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
 | `viewable`              | `Boolean`                  | Whether the column is viewable. Default is `true`.                                                                                                                                                                                                                                                            |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `tag_class`             | `Hash`                     | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                                                                               |
 | `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
 | `association_type`      | `Symbol`                   | Type of the association (`:belongs_to`, `:has_one`, `:has_many`).                                                                                                                                                                                                                                             |
@@ -743,14 +739,14 @@ filter(db_column_name, filter_type = nil, options = {})
 ## `sort_direction`
 
 Note: ⚠️ This is a deprecated method.
-Set sort direction for filters. Use `sortable_columns` instead.
+Set sort direction for filters. Use `sort` instead.
 
 ---
 
 ## `sort_column`
 
 Note: ⚠️ This is a deprecated method.
-Set sort column for filters. Use `sortable_columns` instead.
+Set sort column for filters. Use `sort` instead.
 
 ---
 
@@ -817,67 +813,87 @@ alert_box(header: nil, body: nil, type: nil, icon_name: nil, partial: nil, parti
 
 ---
 
-## `sortable_columns`
+## `sort`
 
-Configure sortable columns for a model.
+Configure a sortable column for a model. Call it once for each column you want to make sortable.
 
 ### Parameters
 
 > **Note:** Default sort direction will be ascending.
 
-| Name      | Type    | Description                                                            |
-| --------- | ------- | ---------------------------------------------------------------------- |
-| `columns` | `Array` | An array of hashes defining the columns and display names for sorting. |
-
-#### Options inside Hash
-
-| Name                 | Type      | Description                                                             |
-| -------------------- | --------- | ----------------------------------------------------------------------- |
-| `:column`            | `String`  | The database column name.                                               |
-| `:display_name`      | `String`  | The display name for the sort option.                                   |
-| `:default`           | `Boolean` | Whether this is the default sort column.                                |
-| `:default_direction` | `String`  | Default sort direction. Can be `'asc'` or `'desc'`. Default is `'asc'`. |
-| `:sort_datatype`     | `String`  | The SQL datatype for JSONB columns (e.g., `'TIMESTAMP'`, `'INTEGER'`).  |
-| `:sort_with`         | `Symbol`  | Custom scope method name on the model for custom sorting logic.         |
-| `:display_if`        | `Proc`    | Condition to display this sort option.                                  |
+| Name                | Type      | Description                                                             |
+| ------------------- | --------- | ----------------------------------------------------------------------- |
+| `column`            | `String`  | The database column name. **Required**.                                 |
+| `display_name`      | `String`  | The display name for the sort option.                                   |
+| `default`           | `Boolean` | Whether this is the default sort column. Default is `false`.            |
+| `default_direction` | `String`  | Default sort direction. Can be `'asc'` or `'desc'`. Default is `'asc'`. |
+| `datatype`          | `String`  | The SQL datatype for JSONB columns (e.g., `'TIMESTAMP'`, `'INTEGER'`).  |
+| `sort_with`         | `Symbol`  | Custom scope method name on the model for custom sorting logic.         |
+| `display_if`        | `Proc`    | Condition to display this sort option.                                  |
 
 ### Examples
 
-1. Sortable Columns
+1. Sortable columns
 
 ```ruby
-sortable_columns([{column: 'id', display_name: 'ID'},
-                  {column: 'updated_at', display_name: 'Last Updated At'}])
+sort column: 'id', display_name: 'ID'
+sort column: 'updated_at', display_name: 'Last Updated At'
 ```
 
-2. Sortable Columns with default column and direction
-   verified_at is a JSONB column, so we need to specify the sort_datatype
+2. Sortable columns with default column and direction
 
 ```ruby
-sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
-{column: 'updated_at', display_name: 'Last Updated At'},
-{column: 'verified_at', display_name: 'Verified At', sort_datatype: 'TIMESTAMP'}])
+sort column: 'id', display_name: 'ID', default: true, default_direction: 'desc'
+sort column: 'updated_at', display_name: 'Last Updated At'
 ```
 
-3. Sortable Columns with display_if condition
+3. Sortable column on a JSONB attribute
+
+`verified_at` is a JSONB column, so specify the `datatype` of the underlying value:
 
 ```ruby
-sortable_columns([{column: 'id', display_name: 'ID'},
-{column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
+sort column: 'verified_at', display_name: 'Verified At', datatype: 'TIMESTAMP'
 ```
 
-4. Sortable Columns with custom sort logic
+4. Sortable column with display_if condition
 
 ```ruby
-sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date', sort_with: :sort_by_due_date_nulls_first}])
+sort column: 'id', display_name: 'ID'
+sort column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }
 ```
 
-**Note**: In you model define a scope `sort_by_due_date_nulls_first`
+5. Sortable column with custom sort logic
+
+```ruby
+sort column: 'request_due_date', display_name: 'Request Due Date', sort_with: :sort_by_due_date_nulls_first
+```
+
+**Note**: Define the corresponding scope on your model:
+
+```ruby
+scope :sort_by_due_date_nulls_first, ->(direction) {
+  order(Arel.sql("request_due_date #{direction} NULLS FIRST"))
+}
+```
+
+6. Full example within `cm_index`
+
+```ruby
+cm_index do
+  sort column: 'name', display_name: 'Name'
+  sort column: 'updated_at', display_name: 'Updated At'
+  sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
+
+  column :name
+  column :status, field_type: :badge
+  column :created_at, field_type: :date, format: '%d %b, %Y'
+end
+```
 
 ### Method Signature
 
 ```ruby
-sortable_columns(columns)
+sort(column:, display_name: nil, default: false, default_direction: nil, datatype: nil, sort_with: nil, display_if: nil)
 ```
 
 ---
@@ -926,7 +942,7 @@ Add a field to the show page to display model data.
 | `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
 | `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
 | `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `tag_class`             | `Hash`                     | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                                                              |
+| `badge_class`           | `Hash`                     | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                                                              |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
 | `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
 | `association_type`      | `Symbol`                   | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                                                                              |
@@ -946,7 +962,7 @@ field :created_at, field_type: :date, format: '%d %b, %Y'
 2. Field with tag styling
 
 ```ruby
-field :status, field_type: :tag, tag_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
+field :status, field_type: :badge, badge_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
 ```
 
 3. Field with custom helper
@@ -1026,9 +1042,10 @@ Add a field to the new or edit form for user input.
 | `helper_text`           | `String`                   | Helper text displayed below the input field.                                                                                                                                                                                                                                                                                                                                                                  |
 | `image_preview`         | `Boolean`                  | Show image preview for file upload fields. Default: `false`.                                                                                                                                                                                                                                                                                                                                                  |
 | `can_create_new_entity` | `Boolean`                  | Allow creating a new entity from select fields via a drawer form. Default: `false`.                                                                                                                                                                                                                                                                                                                           |
-| `is_required`           | `Boolean`                  | Mark field as required. If omitted, the field is automatically marked required when the model has a `presence` validator for it, or when the field is a non-optional `belongs_to` foreign key. Default: `false` when no automatic condition is met. |
+| `is_required`           | `Boolean`                  | Mark field as required. If omitted, the field is automatically marked required when the model has a `presence` validator for it, or when the field is a non-optional `belongs_to` foreign key. Default: `false` when no automatic condition is met.                                                                                                                                                           |
 | `default_value`         | `Proc`, `String`, `Symbol` | Default value for the field, can be a string, symbol or a proc. proc takes an argument and returns a value. symbol will be called as a method from `custom_helper.rb`.                                                                                                                                                                                                                                        |
 | `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying and submitting `:date_time` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string.                                                                                                                    |
+| `label_link`            | `Hash`                     | Renders a link next to the field label. Accepts `:url` (required), `:text` (default: `'Download'`), `:icon` (CSS icon class), and `:html_attrs` (extra HTML attributes for the link). The link opens in a new tab by default and downloads the file at `:url`.                                                                                                                                                |
 
 ### Examples
 
@@ -1096,6 +1113,13 @@ form_field :theme_color, input_type: :color_picker
 form_field :name, input_type: :string, default_value: 'draft'
 form_field :name, input_type: :string, default_value: :user_name
 form_field :name, input_type: :string, default_value: ->(record) { record.name }
+```
+
+10. Field with a label link
+
+```ruby
+form_field :resume, input_type: :single_file_upload,
+                     label_link: { url: 'https://example.com/resume-template.docx', text: 'Download Template', icon: 'fa fa-download' }
 ```
 
 ### Automatic required detection

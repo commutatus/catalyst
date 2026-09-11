@@ -6,8 +6,8 @@ module CmAdmin::FileImport
   included do
     cm_admin do
       actions only: %i[index show history]
-      set_icon 'fa fa-file-upload'
-      set_policy_scopes [
+      icon_name 'fa fa-file-upload'
+      policy_scopes [
         { display_name: 'User Only', scope_name: :only_current_user }
       ]
       cm_index do
@@ -22,7 +22,7 @@ module CmAdmin::FileImport
         column :id
         column :imported_file_name, header: 'File'
         column :created_at, header: 'Created At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
-        column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+        column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
         column :display_name, header: 'Model name'
         column :action_name, header: 'Action'
         column :import_type, field_type: :enum
@@ -44,7 +44,7 @@ module CmAdmin::FileImport
             field :importer_class_name, label: 'Importer Class'
             field :import_type, field_type: :enum
             field :added_by_name, label: 'Uploaded By'
-            field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+            field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           end
           cm_section 'Errors', display_if: ->(record) { record.invalid_row_items.present? } do
             field :invalid_row_items, field_type: :custom, helper_method: :formatted_error_message

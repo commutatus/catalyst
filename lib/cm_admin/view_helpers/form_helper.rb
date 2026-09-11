@@ -6,6 +6,7 @@ module CmAdmin
   module ViewHelpers
     module FormHelper
       include FormFieldHelper
+
       REJECTABLE = %w[id created_at updated_at].freeze
       attr_accessor :is_drawer_form
 
@@ -185,7 +186,35 @@ module CmAdmin
         translated_label = I18n.t(field.label, default: field.label)
         content_tag(:div, class: 'd-flex') do
           concat form_obj.label field.label.underscore, translated_label, class: "field-label #{is_required ? 'required-label' : ''}"
+          concat set_label_link(field)
           concat set_drawer_form_button(field, form_obj)
+        end
+      end
+
+      def set_label_link(field)
+        return unless field.label_link.is_a?(Hash)
+
+        link_options = field.label_link
+        url = link_options[:url]
+        return if url.blank?
+
+        text = link_options[:text] || 'Download'
+        icon = link_options[:icon]
+        filename = begin
+          uri_path = URI.parse(url).path
+          File.basename(uri_path.presence || url).presence || File.basename(url)
+        rescue URI::InvalidURIError
+          File.basename(url)
+        end
+        custom_html_attrs = link_options[:html_attrs] || {}
+        html_attrs = { download: filename }.merge(custom_html_attrs)
+        html_attrs[:class] = ['label-link btn-link', custom_html_attrs[:class]].compact.join(' ')
+        html_attrs[:target] = '_blank' unless html_attrs.key?(:target)
+        html_attrs[:rel] = 'noopener' if html_attrs[:target] == '_blank' && !html_attrs.key?(:rel)
+
+        link_to(url, html_attrs) do
+          concat content_tag(:i, '', class: icon) if icon.present?
+          concat content_tag(:span, text)
         end
       end
 
@@ -286,6 +315,7 @@ module CmAdmin
         query_params[:associated_id] = params[:associated_id]
         query_params[:associated_class] = params[:associated_class]
         query_params[:referrer] = params[:referrer] if params[:referrer].present?
+        query_params[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?
       end

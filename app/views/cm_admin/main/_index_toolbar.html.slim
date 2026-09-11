@@ -1,22 +1,25 @@
-- if (@current_action.filters.present? || has_valid_policy(@ar_object, :export)) && @action.partial.nil?
+- toolbar_filters = index_toolbar_filters
+- export_info = index_toolbar_export_info
+
+- if (toolbar_filters.present? || export_info[:can_export])
   .cm-index-page__filters
     .filters-bar.w-100
-      == render partial: 'cm_admin/main/filters', locals: { filters: @current_action.filters }
-    - if has_valid_policy(@ar_object, :export)
+      == render partial: 'cm_admin/main/filters', locals: { filters: toolbar_filters }
+    - if export_info[:can_export]
       .export-container
-        button.btn-dark data-bs-toggle="modal" data-bs-target="#exportModalIndex"
+        button.btn-dark data-bs-toggle="modal" data-bs-target="##{export_info[:modal_id]}"
           i.fa-regular.fa-file-export.me-1
           | Export
 = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
 .table-top.index-page-table-top
   .table-top__column-action
-    - view_type = nil
-    - view_type_to_icon_class = { 'card': 'fa fa-grid', 'kanban': 'fa-regular fa-chart-kanban' }.with_indifferent_access
-    - if @current_action.view_type.to_s == 'card_view'
-      - view_type = 'card'
-    - elsif @current_action.view_type.to_s == 'kanban_view' && @current_action.kanban_attr.key?(:column_name).present?
-      - view_type = 'kanban'
+    - if can_display_new_associated_action?
+      a href=new_associated_record_url
+        button.btn-secondary
+          i.fa-regular.fa-plus
+          span.action-label #{I18n.t("new", default: "Add")}
 
+    - view_type = index_toolbar_view_type
     - if %w[card kanban].include?(view_type)
       .view-modes-group
         .btn.btn-ghost data-behaviour="table-view" class="#{params[:view_type].blank? ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type].blank? ? 'true' : 'false'}"
@@ -25,5 +28,7 @@
           i class="#{view_type_to_icon_class[view_type]}"
     button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
       i.fa-solid.fa-sliders-simple
-    - if @model.sort_columns.present?
-      = render 'cm_admin/main/sort', model: @model, ar_object: @ar_object
+    - sort_entity = index_toolbar_sort_entity
+    - sort_ar_object = index_toolbar_sort_ar_object
+    - if sort_entity.sort_columns.present?
+      = render 'cm_admin/main/sort', sort_entity: sort_entity, ar_object: sort_ar_object

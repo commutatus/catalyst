@@ -6,10 +6,10 @@ module CmAdmin
       include Actions::Blocks
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
                     :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-                    :display_type, :action_type, :redirection_url, :sort_direction, :sort_column, :icon_name, :icon_style,
-                    :scopes, :view_type, :kanban_attr, :model_name, :redirect_to, :execution_mode, :eager_load_associations,
-                    :parent_path, :associated_model_name, :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text,
-                    :group_name, :relationship_type, :show_on_index
+                    :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
+                    :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
+                    :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
+                    :show_on_index
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -42,8 +42,6 @@ module CmAdmin
         self.display_if = ->(_arg) { true }
         self.display_type = :button
         self.action_type = :default
-        self.sort_column = :created_at
-        self.sort_direction = :desc
         self.scopes ||= []
         self.icon_name = 'fa fa-th-large'
         self.alerts = []
@@ -69,6 +67,14 @@ module CmAdmin
         relationship_type.to_sym == :has_many
       end
       # rubocop:enable Naming/PredicateName
+
+      def import?
+        name == 'import'
+      end
+
+      def export?
+        name == 'export'
+      end
 
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,
                      display_if: nil)
@@ -120,8 +126,6 @@ module CmAdmin
                             'new'
                           elsif name.to_s.start_with?('export_')
                             'export'
-                          else
-                            nil
                           end
         associated_model.available_actions.any? { |action| action.name == action_to_check }
       end

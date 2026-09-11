@@ -6,6 +6,7 @@ module CmAdmin
 
         VALID_FIELD_TYPES = %i[association
                                attachment
+                               badge
                                boolean
                                color_picker
                                custom
@@ -23,12 +24,11 @@ module CmAdmin
                                money_with_symbol
                                rich_text
                                string
-                               tag
                                text].freeze
 
-        VALID_TAG_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
+        VALID_BADGE_COLORS = %w[blue yellow orange purple cyan green gray red].freeze
 
-        VALID_TAG_CLASSES = VALID_TAG_COLORS.map { |color| "cm-badge-#{color}" }.freeze
+        VALID_BADGE_CLASSES = VALID_BADGE_COLORS.map { |color| "cm-badge-#{color}" }.freeze
 
         def validate_field_type
           return if VALID_FIELD_TYPES.include?(field_type&.to_sym)
@@ -37,14 +37,14 @@ module CmAdmin
                 "Kindly select a valid field type like #{VALID_FIELD_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{field_type} for field #{field_name}"
         end
 
-        def validate_tag_classes
-          return if tag_class.blank?
+        def validate_badge_classes
+          return if badge_class.blank?
 
-          values = tag_class.values
-          return if values.all? { |value| VALID_TAG_CLASSES.include?(value.to_s) }
+          values = badge_class.values
+          return if values.all? { |value| VALID_BADGE_CLASSES.include?(value.to_s) }
 
           raise ArgumentError,
-                "tag_class must contain only valid tag classes like #{VALID_TAG_CLASSES.sort.to_sentence(last_word_connector: ', or ')}, error in #{tag_class} for field #{field_name}"
+                "badge_class must contain only valid badge classes like #{VALID_BADGE_CLASSES.sort.to_sentence(last_word_connector: ', or ')}, error in #{badge_class} for field #{field_name}"
         end
       end
     end

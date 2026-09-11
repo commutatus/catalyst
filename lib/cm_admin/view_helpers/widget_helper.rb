@@ -40,8 +40,7 @@ module CmAdmin
       def render_table(ar_object, table_widget)
         table_records = fetch_table_records(table_widget, ar_object)
         table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
-        sorted_records = apply_table_sorting(table_records, table_widget, table_model)
-        pagy, paginated_records = paginate_table_records(sorted_records, table_widget)
+        pagy, paginated_records = paginate_table_records(table_records, table_widget)
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
           records: paginated_records,
@@ -56,7 +55,8 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        ar_object.send(method_name, policy_scoped_records, scoped_filters)
+        scoped_sort = params[:sort]&.permit!.to_h || {}
+        ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 
       private
@@ -137,24 +137,6 @@ module CmAdmin
         else
           table_records
         end
-      end
-
-      def apply_table_sorting(table_records, table_widget, table_model)
-        return table_records if table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
-
-        sort_column = params[:sort_column] || table_widget.default_sort_column
-        sort_direction = params[:sort_direction] || table_widget.default_sort_direction || 'desc'
-
-        return table_records unless sort_column.present?
-
-        sort_table_records(table_records, table_model, sort_column, sort_direction)
-      end
-
-      def sort_table_records(table_records, table_model, sort_column, sort_direction)
-        return table_records unless table_model.column_names.include?(sort_column.to_s)
-
-        table_name = table_model.table_name
-        table_records.order("#{table_name}.#{sort_column} #{sort_direction} NULLS LAST")
       end
 
       def paginate_table_records(table_records, table_widget)

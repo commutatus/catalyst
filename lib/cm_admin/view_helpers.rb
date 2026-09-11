@@ -12,6 +12,7 @@ module CmAdmin
     include FilterHelper
     include FormHelper
     include IndexPreferencePopupHelper
+    include IndexToolbarHelper
     include NavigationHelper
     include PageInfoHelper
     include WidgetHelper
@@ -19,6 +20,7 @@ module CmAdmin
     include AuthorizationHelper
     include NestedFormHelper
     include SharedHelper
+    include SortHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
@@ -175,6 +177,11 @@ module CmAdmin
     def title_name_with_env
       "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || CmAdmin.config.project_name}"
     end
+
+    CM_AUTH_IDENTIFIER_OPTIONS = {
+      phone: { label: 'Mobile Number', placeholder: 'Enter your mobile number', field_method: :telephone_field },
+      email: { label: 'Email', placeholder: 'Enter your email', field_method: :email_field }
+    }.freeze
 
     def cm_auth_layout_class
       auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'

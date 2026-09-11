@@ -9,6 +9,7 @@
         .card-body
           - if section.partial.present?
             = render partial: section.partial, locals: { ar_object: object_for_display }
+          - evaluate_dynamic_fields(section, object_for_display)
           - if section.section_fields.present?
             - section.section_fields.each do |item|
               - if item[:type] == :field

@@ -42,12 +42,12 @@ module CmAdmin
 
     def formatted_error_message(model_name, field_name)
       invalid_rows = model_name.send(field_name)
-      if invalid_rows.present?
+      return unless invalid_rows.present?
+
         content_tag(:table, class: 'cm-error-table') do
           concat error_header
           concat error_items(invalid_rows)
         end
-      end
     end
 
     def error_header
@@ -76,9 +76,13 @@ module CmAdmin
 
     def format_error(errors)
       content_tag :div do
-        errors.each do |error|
-          message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
-          concat content_tag(:div, error[0].titleize + ' - ' + message)
+        if errors.is_a?(String)
+          concat content_tag(:div, errors)
+        else
+          errors.each do |error|
+            message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
+            concat content_tag(:div, "#{error[0].titleize} - #{message}")
+          end
         end
       end
     end
@@ -95,12 +99,93 @@ module CmAdmin
       end
     end
 
+    def history_action_label(version)
+      return if version.action_type.blank? || version.action_type == 'default'
+
+      cm_model = CmAdmin::Model.find_by(name: version.item_type)
+      action_name = version.action_name&.humanize
+      if cm_model
+        action = CmAdmin::Models::Action.find_by(cm_model, name: version.action_name)
+        action_name = action.formatted_name if action&.display_name.present?
+      end
+
+      { label: action_name, type_label: history_action_type_label(version.action_type) }
+    end
+
+    def history_action_type_label(action_type)
+      case action_type.to_s
+      when 'custom' then 'Custom Action'
+      when 'bulk_action' then 'Bulk Action'
+      when 'tab' then 'Tab Action'
+      else action_type.to_s.titleize
+      end
+    end
+
     def is_show_action_available(model, ar_object)
       model && model.available_actions.map(&:name).include?('show') && has_valid_policy(ar_object, 'show')
     end
 
     def actions_filter(model, ar_object, action_type)
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
+    end
+
+    def normalize_cm_bc(cm_bc_param)
+      return [] if cm_bc_param.blank?
+
+      if cm_bc_param.is_a?(Array)
+        return cm_bc_param.map do |e|
+          e.is_a?(ActionController::Parameters) ? e.to_unsafe_h : e
+        end
+      end
+
+      hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
+      return [] unless hash.is_a?(Hash)
+
+      if hash.key?('model') || hash.key?(:model)
+        [hash]
+      else
+        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
+          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
+        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
+      end
+    end
+
+    def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
+      chain = normalize_cm_bc(existing_cm_bc)
+      new_model = new_entry['model'] || new_entry[:model]
+      new_id = new_entry['id'] || new_entry[:id]
+      truncate_idx = chain.index do |entry|
+        (entry['model'] || entry[:model]) == new_model && (entry['id'] || entry[:id]) == new_id
+      end
+      chain = chain[0...truncate_idx] if truncate_idx
+      chain + [new_entry]
+    end
+
+    def cm_bc_query_string(chain)
+      return '' if chain.blank?
+
+      chain.each_with_index.map do |entry, idx|
+        entry.to_query("cm_bc[#{idx}]")
+      end.join('&')
+    end
+
+    def append_query_to_url(url, query_string)
+      return url if query_string.blank?
+
+      separator = url.include?('?') ? '&' : '?'
+      "#{url}#{separator}#{query_string}"
+    end
+
+    def append_cm_bc_to_url(url, chain)
+      return url if url.blank? || chain.blank?
+
+      uri = URI.parse(url)
+      query_params = Rack::Utils.parse_nested_query(uri.query)
+      query_params['cm_bc'] = chain
+      uri.query = query_params.to_query
+      uri.to_s
+    rescue URI::InvalidURIError
+      url
     end
 
     def cm_breadcrumb(model, params, ar_object)
@@ -117,38 +202,52 @@ module CmAdmin
                       cm_admin.send("cm_show_#{model_name}_path", params[:id])
                     end
 
-        if params[:cm_bc].present? && %i[model id associated].all? { |k| params[:cm_bc][k].present? }
-          bc_model     = params.dig(:cm_bc, :model)
-          bc_id        = params.dig(:cm_bc, :id)
-          bc_assoc     = params.dig(:cm_bc, :associated)
-          bc_parent    = CmAdmin::Model.find_by(name: bc_model.classify)
-          bc_plural    = bc_parent&.model_name&.pluralize || bc_model.pluralize
-          bc_obj       = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
-          bc_show_key  = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
+        bc_chain = normalize_cm_bc(params[:cm_bc])
 
-          links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+        if bc_chain.present?
+          bc_chain.each_with_index do |entry, idx|
+            bc_model    = entry['model'] || entry[:model]
+            bc_id       = entry['id'] || entry[:id]
+            bc_assoc    = entry['associated'] || entry[:associated]
+            bc_parent   = CmAdmin::Model.find_by(name: bc_model.classify)
+            bc_plural   = bc_parent&.model_name&.pluralize || bc_model.pluralize
+            bc_obj      = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
+            bc_show_key = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
-          bc_title = bc_id.to_s.titleize
-          if bc_obj && bc_show_key.is_a?(Symbol)
-            bc_title = begin
-              bc_obj.send(bc_show_key)
-            rescue StandardError
-              bc_id.to_s
+            partial_chain = bc_chain[0...idx]
+
+            prev_assoc = idx > 0 ? (bc_chain[idx - 1]['associated'] || bc_chain[idx - 1][:associated]) : nil
+            skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
+
+            unless skip_index
+              links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
+            end
+
+            bc_title = bc_id.to_s.titleize
+            if bc_obj && bc_show_key.is_a?(Symbol)
+              bc_title = begin
+                bc_obj.send(bc_show_key)
+              rescue StandardError
+                bc_id.to_s
+              end
+            end
+            bc_show_path = cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
+            links << { text: "#{bc_title} /", path: bc_show_path }
+
+            if bc_assoc.present?
+              association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+                                   bc_assoc.pluralize
+                                 else
+                                   bc_assoc
+                                 end
+              path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+              path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
+              links << { text: "#{bc_assoc.titleize} /", path: path }
             end
           end
-          links << { text: "#{bc_title} /", path: cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type]) }
 
-          if bc_assoc.pluralize != model_name.pluralize
-            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
-                                 bc_assoc.pluralize
-                               else
-                                 bc_assoc
-                               end
-            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
-            links << { text: "#{bc_assoc.titleize} /", path: path }
-          end
-
-          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: { model: bc_model, id: bc_id, associated: bc_assoc })
+          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
         else
           links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type]) }
         end
@@ -182,11 +281,11 @@ module CmAdmin
     end
 
     def link_to_associated_model(record, _field_name)
-      if record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+      return unless record.respond_to?(:associated_model_id) && record.associated_model_id.present?
+
         content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
           record.associated_model_id.to_s
         end
-      end
     end
 
     def email_safe_html(content)
@@ -200,151 +299,60 @@ module CmAdmin
       return content if content.blank?
 
       html = content.to_s
-      
-      # Process action-text-attachment elements
-      html = html.gsub(/<action-text-attachment([^>]*)>(.*?)<\/action-text-attachment>/m) do |attachment_tag|
-        attachment_attrs = $1
-        attachment_content = $2
-        
-        # Extract sgid from the attachment
+
+      html = html.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
+        attachment_attrs = ::Regexp.last_match(1)
+        attachment_content = ::Regexp.last_match(2)
+
         sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        if sgid_match
-          sgid = sgid_match[1]
-          # Extract blob from sgid
-          blob = extract_blob_from_sgid(sgid)
-          
-          if blob
-            # Extract filename and filesize from the attachment
-            filename_match = attachment_tag.match(/filename="([^"]+)"/)
-            filesize_match = attachment_tag.match(/filesize="(\d+)"/)
-            
-            filename = filename_match ? filename_match[1] : blob.filename
-            filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
-            
-            # Use Rails blob URL with disposition=attachment to force download
-            download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
-            
-            # Replace only the figcaption content in the existing figure
-            modified_content = attachment_content.gsub(/<figcaption[^>]*>.*?<\/figcaption>/m) do |figcaption_tag|
-              new_caption = content_tag(:figcaption, class: 'attachment__caption') do
-                content_tag(:div, class: 'attachment__info') do
-                  concat(
-                    link_to(download_url, 
-                      class: 'attachment__name', 
-                      title: "Download #{filename}"
-                    ) { filename }
-                  )
-                  concat(
-                    link_to(download_url, 
-                      class: 'attachment__download', 
-                      title: "Download #{filename}"
-                    ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-                  )
-                  concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+        next attachment_tag unless sgid_match
+
+        sgid = sgid_match[1]
+        blob = extract_blob_from_sgid(sgid)
+        next attachment_tag unless blob
+
+        filename_match = attachment_tag.match(/filename="([^"]+)"/)
+        filesize_match = attachment_tag.match(/filesize="(\d+)"/)
+
+        filename = filename_match ? filename_match[1] : blob.filename
+        filesize = filesize_match ? filesize_match[1].to_i : blob.byte_size
+
+        download_url = blob.url(disposition: :attachment)
+
+        modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
+          new_caption = content_tag(:figcaption, class: 'attachment__caption') do
+            content_tag(:div, class: 'attachment__info') do
+              concat(
+                link_to(download_url, class: 'attachment__name', title: "Download #{filename}") do
+                  filename
                 end
-              end
-              new_caption
+              )
+              concat(
+                link_to(download_url, class: 'attachment__download', title: "Download #{filename}") do
+                  content_tag(:i, '', class: 'fa-solid fa-download')
+                end
+              )
+              concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
             end
-            
-            # Return the complete action-text-attachment with modified figure
-            "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
-          else
-            attachment_tag
           end
-        else
-          attachment_tag
+          new_caption
         end
+
+        "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
       end
-      
+
       html.html_safe
     end
 
     private
 
     def extract_blob_from_sgid(sgid)
-      begin
-        # Use ActionText's Attachable.from_attachable_sgid to extract the blob
-        attachable = ActionText::Attachable.from_attachable_sgid(sgid)
-        # If it's a blob, return it
-        attachable if attachable.is_a?(ActiveStorage::Blob)
-      rescue => e
-        Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
-        nil
-      end
+      attachable = ActionText::Attachable.from_attachable_sgid(sgid)
+      attachable if attachable.is_a?(ActiveStorage::Blob)
+    rescue StandardError => e
+      Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
+      nil
     end
-
-    def create_enhanced_figure(blob, url, filename, filesize)
-      content_tag(:figure, class: "attachment attachment--#{blob.representable? ? 'preview' : 'file'} attachment--#{blob.filename.extension}") do
-        if blob.representable?
-          concat(image_tag(blob.representation(resize_to_limit: [1024, 768])))
-        end
-        
-        concat(
-          content_tag(:figcaption, class: 'attachment__caption') do
-            content_tag(:div, class: 'attachment__info') do
-              concat(
-                link_to(url, 
-                  class: 'attachment__name', 
-                  title: "Download #{filename}"
-                ) { filename }
-              )
-              concat(
-                link_to(url, 
-                  class: 'attachment__download', 
-                  title: "Download #{filename}"
-                ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-              )
-              concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
-            end
-          end
-        )
-      end.html_safe
-    end
-
-    def create_enhanced_attachment(blob, url, filename, filesize)
-      content_tag(:div, class: 'lexxy-attachment') do
-        concat(create_enhanced_figure(blob, url, filename, filesize))
-      end.html_safe
-    end
-
-    def create_attachment_with_download(original_figure, blob)
-      # Extract the original figure content
-      doc = Nokogiri::HTML::DocumentFragment.parse(original_figure)
-      figure = doc.at_css('figure')
-      
-      # Find or create the caption
-      caption = figure.at_css('figcaption') || figure.add_child('<figcaption></figcaption>').first
-      
-      # Clear existing caption content
-      caption.inner_html = ''
-      
-      # Create new attachment info with download functionality
-      download_url = Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "attachment")
-      attachment_info = content_tag(:div, class: 'attachment__info') do
-        concat(
-          link_to(download_url, 
-            class: 'attachment__name', 
-            title: "Download #{blob.filename}"
-          ) { blob.filename }
-        )
-        concat(
-          link_to(download_url, 
-            class: 'attachment__download', 
-            title: "Download #{blob.filename}"
-          ) { content_tag(:i, '', class: 'fa-solid fa-download') }
-        )
-        concat(content_tag(:span, number_to_human_size(blob.byte_size), class: 'attachment__size'))
-      end
-      
-      caption.inner_html = attachment_info
-      
-      # Add CSS classes for styling
-      figure['class'] = figure['class'] + ' lexxy-attachment'
-      
-      doc.to_html.html_safe
-    end
-
-    private
 
     def boolean_or_enum?(model, key, value)
       value.in?([true, false]) || model.class.defined_enums.key?(key)

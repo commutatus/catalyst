@@ -25,6 +25,30 @@ module CmAdmin
       end
     end
 
+    # Register the gem's Devise strategy + model only when the host app
+    # has opted in via config.use_catalyst_otp = true. Uses ActiveSupport::Reloader.to_prepare
+    # (registered during an engine initializer) so it runs after app initializers
+    # (where the host sets the flag) but before eager_load! (where the User model
+    # needs the module registered). Host apps that haven't opted in keep using
+    # their own Devise strategy/model — the gem doesn't interfere.
+    initializer 'cm_admin.otp_auth' do
+      ActiveSupport::Reloader.to_prepare do
+        next unless CmAdmin.config.use_catalyst_otp
+
+        require 'devise/strategies/cm_admin_authenticatable'
+        require 'devise/models/cm_admin_authenticatable'
+        Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+        next if Devise::ALL.include?(:cm_admin_authenticatable)
+
+        Devise.add_module(:cm_admin_authenticatable, {
+                            strategy: true,
+                            controller: :sessions,
+                            model: 'devise/models/cm_admin_authenticatable',
+                            route: :session
+                          })
+      end
+    end
+
     initializer 'cm_admin.api_docs_routes' do |app|
       app.routes.prepend do
         get '/api-docs/v1/swagger.yaml', to: 'cm_api/api_docs#swagger_v1'
@@ -120,6 +144,7 @@ module CmAdmin
 
     rake_tasks do
       load CmAdmin::Engine.root.join('lib/tasks/cm_admin_css.rake')
+      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_deploy_config.rake')
     end
 
     initializer 'cm_admin.action_text' do
@@ -133,12 +158,11 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
+      CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
-      unless ActiveRecord::Base.db_task_running?
-        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-           defined?(::CmPlatformSetting)
-          ::CmPlatformSetting.sync_project_settings_to_config
-        end
+      if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+           defined?(::CmPlatformSetting))
+        ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
   end

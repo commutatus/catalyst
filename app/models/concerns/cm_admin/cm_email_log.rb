@@ -22,8 +22,8 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show]
-        set_display_name 'Email Logs'
-        set_icon 'fa-solid fa-envelope-circle-check'
+        display_name 'Email Logs'
+        icon_name 'fa-solid fa-envelope-circle-check'
 
         cm_index do
           eager_load_associations [:record]
@@ -44,7 +44,7 @@ module CmAdmin
           column :message_id_display, header: 'Message ID', copyable: true
           column :subject
           column :to, header: 'Recipient'
-          column :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
+          column :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
           column :module_name, header: 'Module'
           column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
@@ -59,7 +59,7 @@ module CmAdmin
               field :id
               field :message_id_display, label: 'Message ID', copyable: true
               field :subject
-              field :status, field_type: :tag, tag_class: OVERALL_STATUS_TAG_COLOR
+              field :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
               field :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
               field :module_name, label: 'Module', display_if: ->(record) { record.module_name.present? }
               field :record_url, field_type: :link, label: 'Record', link_text: :cm_email_log_record_link_text, display_if: lambda { |record|
@@ -73,7 +73,7 @@ module CmAdmin
               nested_form_field :recipients do
                 field :email, field_type: :link_to_email
                 field :recipient_type, field_type: :string
-                field :status, field_type: :tag, tag_class: RECIPIENT_STATUS_TAG_COLOR
+                field :status, field_type: :badge, badge_class: RECIPIENT_STATUS_TAG_COLOR
                 field :processed_at, field_type: :custom, helper_method: :format_recipient_date
                 field :delivered_at, field_type: :custom, helper_method: :format_recipient_date
                 field :last_opened_at, field_type: :custom, helper_method: :format_recipient_date

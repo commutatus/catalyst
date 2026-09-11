@@ -38,10 +38,8 @@ module CmAdmin
       #    filter %i[email first_name last_name], :search, placeholder: 'Search'
       #    filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role
       #
-      #    sortable_columns [
-      #      { column: 'updated_at', display_name: 'Last Updated At' },
-      #      { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-      #    ]
+      #    sort column: 'updated_at', display_name: 'Last Updated At'
+      #    sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
       #
       #    row do
       #      cm_section 'Charts' do
@@ -104,7 +102,7 @@ module CmAdmin
       #         field :title
       #         field :body, field_type: :rich_text
       #         field :is_featured
-      #         field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+      #         field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
       #       end
       #     end
       #   end
@@ -285,7 +283,7 @@ module CmAdmin
       #  end
       def row(display_if: nil, html_attrs: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, @model, display_if, html_attrs, &)
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
       end
 
       # Create a new section on page or form.
@@ -300,7 +298,7 @@ module CmAdmin
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
         @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, @model, display_if, html_attrs,
+        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
                                                                                        col_size, partial, dynamic_fields, &)
       end
 
@@ -319,7 +317,7 @@ module CmAdmin
       # @param height [Integer] the height of field for image field
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field
-      # @params tag_class [Hash] the tag class for field, example: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }, this will add css class to tag
+      # @params badge_class [Hash] the tag class for field, example: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }, this will add css class to tag
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
@@ -356,6 +354,7 @@ module CmAdmin
         add_to_filter = options[:add_to_filter].nil? || options[:add_to_filter]
         generate_filter_for_columns(field_name, add_to_filter: add_to_filter)
 
+        options[:ar_model] = ar_model unless options.key?(:ar_model)
         @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Column.new(field_name, options)
       end
 
@@ -571,29 +570,6 @@ module CmAdmin
         end
       end
 
-      # @deprecated: use {#sortable_columns} instead of this method
-      # Set sort direction for filters
-      # @param direction [Symbol] the direction of sort, +:asc+, +:desc+
-      # @example Setting sort direction
-      #  sort_direction(:asc)
-      def sort_direction(direction = :desc)
-        unless CmAdmin::Models::Action::VALID_SORT_DIRECTION.include?(direction.to_sym.downcase)
-          raise ArgumentError,
-                "Select a valid sort direction like #{CmAdmin::Models::Action::VALID_SORT_DIRECTION.join(' or ')} instead of #{direction}"
-        end
-
-        @current_action.sort_direction = direction.to_sym if @current_action
-      end
-
-      # @deprecated: use {#sortable_columns} instead of this method
-      # Set sort column for filters
-      # @param column [Symbol] the column name
-      # @example Setting sort column
-      #   sort_column(:created_at)
-      def sort_column(column = :created_at)
-        @current_action.sort_column = column.to_sym if @current_action
-      end
-
       # Adds a new alert to the current section.
       #
       # @param [String, nil] header The title text for the alert.
@@ -634,56 +610,44 @@ module CmAdmin
                                                              partial_locals:, display_if:, html_attrs:)
       end
 
-      # Configure sortable columns for model
+      # Configure a sortable column for the model.
+      # Call once per column to add multiple sort options.
       # @note default sort direction will be ascending
-      # @param columns [Array] the array of hash for column and display name
-      # @option columns [String] :column the database column name
-      # @option columns [String] :display_name the display name for the sort option
-      # @option columns [Boolean] :default whether this is the default sort column
-      # @option columns [String] :default_direction ('asc') default sort direction ('asc' or 'desc')
-      # @option columns [String] :sort_datatype the SQL datatype for JSONB columns (e.g., 'TIMESTAMP', 'INTEGER')
-      # @option columns [Symbol] :sort_with custom scope method name on the model for custom sorting logic
-      # @option columns [Proc] :display_if condition to display this sort option
+      # @param column [String] the database column name
+      # @param display_name [String] the display name for the sort option
+      # @param default [Boolean] whether this is the default sort column
+      # @param default_direction [String] ('asc') default sort direction ('asc' or 'desc')
+      # @param datatype [String] the SQL datatype for JSONB columns (e.g., 'TIMESTAMP', 'INTEGER')
+      # @param sort_with [Symbol] custom scope method name on the model for custom sorting logic
+      # @param display_if [Proc] condition to display this sort option
       #
-      # @example Sortable Columns
-      #   sortable_columns([{column: 'id', display_name: 'ID'},
-      #                     {column: 'updated_at', display_name: 'Last Updated At'}])
+      # @example Sortable columns
+      #   sort column: 'id', display_name: 'ID'
+      #   sort column: 'updated_at', display_name: 'Last Updated At'
       #
-      # @example Sortable Columns with default column and direction
-      # verified_at is a JSONB column, so we need to specify the sort_datatype
-      #   sortable_columns([{column: 'id', display_name: 'ID', default: true, default_direction: 'desc'},
-      #                     {column: 'updated_at', display_name: 'Last Updated At'},
-      #                     {column: 'verified_at', display_name: 'Verified At', sort_datatype: 'TIMESTAMP'}])
+      # @example Sortable columns with default column and direction
+      # verified_at is a JSONB column, so we need to specify the datatype
+      #   sort column: 'id', display_name: 'ID', default: true, default_direction: 'desc'
+      #   sort column: 'updated_at', display_name: 'Last Updated At'
+      #   sort column: 'verified_at', display_name: 'Verified At', datatype: 'TIMESTAMP'
       #
-      # @example Sortable Columns with display_if condition
-      #   sortable_columns([{column: 'id', display_name: 'ID'},
-      #                     {column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }}])
+      # @example Sortable column with display_if condition
+      #   sort column: 'id', display_name: 'ID'
+      #   sort column: 'created_at', display_name: 'Created At', display_if: ->(obj) { current_user.admin? }
       #
-      # @example Sortable Columns with custom sort logic
-      #   sortable_columns([{column: 'request_due_date', display_name: 'Request Due Date',
-      #                      sort_with: :sort_by_due_date_nulls_first}])
+      # @example Sortable column with custom sort logic
+      #   sort column: 'request_due_date', display_name: 'Request Due Date',
+      #                   sort_with: :sort_by_due_date_nulls_first
       #   # In your model, define the scope:
       #   # scope :sort_by_due_date_nulls_first, ->(direction) {
       #   #   order(Arel.sql("request_due_date #{direction} NULLS FIRST"))
       #   # }
-      def sortable_columns(columns)
-        @sort_columns = columns.map do |column|
-          column[:display_if] ||= ->(_arg) { true }
-          column
-        end
-        default_column = @sort_columns.filter do |column|
-          column.key?(:default) || column.key?(:default_direction)
-        end
-        raise ArgumentError, 'only one column can be default' if default_column.size > 1
-
-        if default_column.blank?
-          @default_sort_column = nil
-          @default_sort_direction = 'asc'
-          return
-        end
-        default_column = default_column.first
-        @default_sort_column = default_column[:column]
-        @default_sort_direction = default_column[:default_direction] if default_column[:default_direction].present?
+      def sort(column:, display_name: nil, default: false, default_direction: nil,
+               datatype: nil, sort_with: nil, display_if: nil)
+        @sort_columns ||= []
+        @sort_columns.reject! { |col| col.column == column.to_s }
+        @sort_columns << CmAdmin::Models::Sort.new(column:, display_name:, default:, default_direction:,
+                                                   datatype:, sort_with:, display_if:)
       end
 
       # Configure Eager load associations for action
