@@ -51,43 +51,6 @@ function formatUtcValue(utcDate, includeTime) {
   return `${dd}-${mm}-${yyyy} ${hh}:${min}`;
 }
 
-function parseUtcValue(value, includeTime) {
-  if (!value) return null;
-  const parts = value.split(" ");
-  const [dd, mm, yyyy] = parts[0].split("-").map(Number);
-  if (!includeTime) return new Date(Date.UTC(yyyy, mm - 1, dd));
-  const [hh, min] = (parts[1] || "0:0").split(":").map(Number);
-  return new Date(Date.UTC(yyyy, mm - 1, dd, hh, min));
-}
-
-function convertFromUtc(utcDate, timezone) {
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false
-  });
-
-  const parts = formatter.formatToParts(utcDate);
-  const get = (type) => parts.find((p) => p.type === type)?.value ?? "00";
-
-  let tzHour = parseInt(get("hour"), 10);
-  if (tzHour === 24) tzHour = 0;
-
-  return new Date(
-    parseInt(get("year"), 10),
-    parseInt(get("month"), 10) - 1,
-    parseInt(get("day"), 10),
-    tzHour,
-    parseInt(get("minute"), 10),
-    parseInt(get("second"), 10)
-  );
-}
-
 export default class extends Controller {
   static targets = ["input", "clearBtn"];
 
@@ -98,19 +61,6 @@ export default class extends Controller {
     const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const timezone = el.dataset.timezone || browserTimezone;
     const floatingWrapper = el.closest(".form-floating");
-
-    if (userTimezone && el.value) {
-      const utcDate = parseUtcValue(el.value, isDateTime);
-      if (utcDate) {
-        const localDate = convertFromUtc(utcDate, browserTimezone);
-        const dd = String(localDate.getDate()).padStart(2, "0");
-        const mm = String(localDate.getMonth() + 1).padStart(2, "0");
-        const yyyy = localDate.getFullYear();
-        const hh = String(localDate.getHours()).padStart(2, "0");
-        const min = String(localDate.getMinutes()).padStart(2, "0");
-        el.value = `${dd}-${mm}-${yyyy} ${hh}:${min}`;
-      }
-    }
 
     const toggleFloatingLabel = (hasValue) => {
       if (!floatingWrapper) return;
@@ -139,8 +89,14 @@ export default class extends Controller {
         if (floatingWrapper) {
           fp.altInput.placeholder = " ";
         }
+        if (userTimezone && selectedDates.length) {
+          const utcDate = convertToUtc(selectedDates[0], "UTC");
+          fp.setDate(utcDate, false);
+          writeUtcValue(fp.selectedDates);
+        } else {
+          writeUtcValue(selectedDates);
+        }
         toggleFloatingLabel(fp.selectedDates.length > 0);
-        writeUtcValue(selectedDates);
       },
       onOpen: (_selectedDates, _dateStr, fp) => {
         toggleFloatingLabel(true);
