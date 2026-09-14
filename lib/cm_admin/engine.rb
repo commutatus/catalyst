@@ -34,7 +34,7 @@ module CmAdmin
     # their own Devise strategy/model — the gem doesn't interfere.
     initializer 'cm_admin.otp_auth' do
       ActiveSupport::Reloader.to_prepare do
-        next unless CmAdmin.config.use_catalyst_otp
+        next unless CmAdmin.config.auth_method == :otp && CmAdmin.config.use_catalyst_otp
 
         require 'devise/strategies/cm_admin_authenticatable'
         require 'devise/models/cm_admin_authenticatable'
