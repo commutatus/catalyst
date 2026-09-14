@@ -3,7 +3,7 @@ class CmRole < ApplicationRecord
   include Trackable
 
   has_many :cm_permissions, dependent: :destroy
-  has_many :users, dependent: :nullify
+  has_many :users, dependent: :nullify, class_name: CmAdmin.config.user_class.to_s
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path

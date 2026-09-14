@@ -174,9 +174,9 @@ module CmAdmin
 
     def cm_import(params)
       @model = Model.find_by({ name: controller_name.classify })
-      params[:file_import][:associated_model_name] ||= @model.name
-      allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
-      file_import = ::FileImport.new(allowed_params[:file_import])
+      params[:ct_file_import][:associated_model_name] ||= @model.name
+      allowed_params = params.permit(ct_file_import: %i[associated_model_name associated_model_id import_file]).to_h
+      file_import = ::CtFileImport.new(allowed_params[:ct_file_import])
       file_import.added_by = Current.user
       if @model.importer.present?
         file_import.action_name = @model.current_action&.formatted_name
@@ -186,7 +186,7 @@ module CmAdmin
       respond_to do |format|
         if file_import.save! && has_valid_policy(file_import, 'show')
           format.html do
-            redirect_to cm_admin.send("cm_show_file_import_path", file_import.id),
+            redirect_to cm_admin.send("cm_show_ct_file_import_path", file_import.id),
                         flash: { success: 'Your import is queued, it will be processed soon!' }
           end
         else
@@ -205,7 +205,7 @@ module CmAdmin
       @model.current_action = @current_action
       @importer = @model.importer
       @submit_button_text = @model.instance_variable_get(:@submit_button_text) || 'Import'
-      @ar_object = ::FileImport.new
+      @ar_object = ::CtFileImport.new
       @ar_object.associated_model_name = params[:associated_model_name] || @model&.name
       @ar_object.associated_model_id = params[:associated_model_id]
       respond_to do |format|

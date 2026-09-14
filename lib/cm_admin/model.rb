@@ -68,7 +68,6 @@ module CmAdmin
       default_sort_columns
       instance_eval(&) if block_given?
       actions unless @actions_set
-      $available_actions = @available_actions.dup
       define_controller
       define_pundit_policy(@ar_model) unless @override_policy
     end
@@ -336,12 +335,13 @@ module CmAdmin
     # Controller defined for each model
     # If model is User, controller will be UsersController
     def define_controller
-      if $available_actions.present?
+      available_actions = @available_actions
+      if available_actions.present?
         klass = Class.new(CmAdmin::ResourceController) do
           include Pundit::Authorization
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
-          $available_actions.each do |action|
+          available_actions.each do |action|
             define_method action.name.to_sym do
               # controller_name & action_name from ActionController
               @model = CmAdmin::Model.find_by(name: controller_name.classify)
@@ -369,10 +369,11 @@ module CmAdmin
     end
 
     def define_pundit_policy(ar_model)
-      if $available_actions.present?
+      available_actions = @available_actions
+      if available_actions.present?
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
-          $available_actions.each do |action|
+          available_actions.each do |action|
             define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
@@ -385,7 +386,7 @@ module CmAdmin
       end
       policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
 
-      $available_actions.each do |action|
+      available_actions.each do |action|
         next if %w[custom_action_modal custom_action create update].include?(action.name)
 
         klass = Class.new(policy) do

@@ -1,6 +1,6 @@
-class CreateFileExports < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
+class CreateCtFileExports < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
   def change
-    create_table :file_exports do |t|
+    create_table :ct_file_exports do |t|
       t.string :associated_model_name
       t.integer :associated_model_id
       t.references :exported_by, polymorphic: true, null: false
