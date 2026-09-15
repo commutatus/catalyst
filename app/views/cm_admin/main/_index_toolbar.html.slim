@@ -4,7 +4,7 @@
 - if (toolbar_filters.present? || export_info[:can_export])
   .cm-index-page__filters
     .filters-bar.w-100
-      == render partial: 'cm_admin/main/filters', locals: { filters: toolbar_filters }
+      == render partial: 'cm_admin/main/filters/filters', locals: { filters: toolbar_filters }
     - if export_info[:can_export]
       .export-container
         button.btn-dark data-bs-toggle="modal" data-bs-target="##{export_info[:modal_id]}"

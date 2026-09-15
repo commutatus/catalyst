@@ -1,0 +1,8 @@
+- value = filter_param_value(:search)
+
+.filter-search
+  .input-group.input-group-sm
+    span.input-group-text
+      i.fa.fa-search
+    = tag.input type: 'string', class: 'form-control', value: value.to_s, placeholder: filter.placeholder,
+                data: { 'filter-target' => 'searchInput', action: 'keyup->filter#search' }
