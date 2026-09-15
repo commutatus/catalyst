@@ -89,8 +89,8 @@ module CmAdmin
     end
 
     def each_row(&block)
-      with_downloaded_file do |path, extension|
-        extension == :csv ? each_csv_row(path, &block) : each_excel_row(path, extension, &block)
+      with_downloaded_file do |path, extension, content|
+        extension == :csv ? each_csv_row(path, content, &block) : each_excel_row(path, extension, &block)
       end
     end
 
@@ -100,7 +100,7 @@ module CmAdmin
       Tempfile.create(["cm_admin_import_#{file_import.id}", ".#{extension}"], binmode: true) do |tempfile|
         tempfile.write(content)
         tempfile.flush
-        yield tempfile.path, extension
+        yield tempfile.path, extension, content
       end
     end
 
@@ -111,10 +111,11 @@ module CmAdmin
       :csv
     end
 
-    def each_csv_row(path)
-      col_sep = detect_delimiter(path)
-      validate_headers!(csv_headers(path, col_sep))
-      CSV.foreach(path, headers: true, col_sep:, encoding: csv_encoding(path)).with_index(2) do |row, line_number|
+    def each_csv_row(path, content)
+      encoding = csv_encoding(content)
+      col_sep = detect_delimiter(path, encoding)
+      validate_headers!(csv_headers(path, col_sep, encoding))
+      CSV.foreach(path, headers: true, col_sep:, encoding:).with_index(2) do |row, line_number|
         yield row.to_h.transform_keys(&:to_s), line_number
       end
     end
@@ -152,19 +153,18 @@ module CmAdmin
       end
     end
 
-    def csv_headers(path, col_sep)
-      first_line = File.open(path, "r:#{csv_encoding(path)}", &:gets).to_s
+    def csv_headers(path, col_sep, encoding)
+      first_line = File.open(path, "r:#{encoding}", &:gets).to_s
       CSV.parse_line(first_line, col_sep:).to_a.map(&:to_s)
     end
 
-    def detect_delimiter(path)
-      first_line = File.open(path, "r:#{csv_encoding(path)}", &:gets).to_s
+    def detect_delimiter(path, encoding)
+      first_line = File.open(path, "r:#{encoding}", &:gets).to_s
       first_line.include?("\t") ? "\t" : ','
     end
 
-    def csv_encoding(path)
-      sample = File.binread(path, 4096)
-      return 'bom|utf-8' if sample.force_encoding('UTF-8').valid_encoding?
+    def csv_encoding(content)
+      return 'bom|utf-8' if content.dup.force_encoding('UTF-8').valid_encoding?
 
       'Windows-1252:UTF-8'
     end
