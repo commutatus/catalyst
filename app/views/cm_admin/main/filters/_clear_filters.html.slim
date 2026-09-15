@@ -1,0 +1,4 @@
+- has_filters = filters_applied?
+
+.clear-btn class=(has_filters ? '' : 'hidden') data={ 'filter-target' => 'clearButton', action: 'click->filter#clearAll' }
+  span Clear all

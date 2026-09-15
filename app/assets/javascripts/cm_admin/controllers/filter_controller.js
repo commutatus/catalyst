@@ -91,7 +91,6 @@ function filterFrameName() {
   return "index_records";
 }
 
-// Structures the current and newly applied filters before refreshing records.
 export function getFilteredData(
   filterType,
   filterValue,
@@ -106,6 +105,9 @@ export function getFilteredData(
       ? ["filters", filterType, filterColumn]
       : ["filters", filterType];
     setParam(params, path, filterValue);
+
+    if (hasActiveFilters(params.filters)) delete params.clear_filters;
+    else params.clear_filters = "true";
   }
 
   if (sortData !== null && sortData !== undefined) {
@@ -128,7 +130,14 @@ export function getFilteredData(
 }
 
 export default class extends Controller {
-  static targets = ["clearButton", "chipsArea", "filter", "filterInput"];
+  static targets = [
+    "clearButton",
+    "chipsArea",
+    "filter",
+    "filterInput",
+    "dropdownSearch",
+    "searchInput"
+  ];
 
   connect() {
     this.initializeFilterLabels();
@@ -147,8 +156,12 @@ export default class extends Controller {
       const rangeInputs = input
         .closest(".range-container")
         .querySelectorAll('input[type="number"]');
-      filterValue = `${rangeInputs[0].value} to ${rangeInputs[1].value}`;
-      displayValue = filterValue;
+      const fromValue = rangeInputs[0].value;
+      const toValue = rangeInputs[1].value;
+      if (fromValue || toValue) {
+        filterValue = `${fromValue} to ${toValue}`;
+        displayValue = filterValue;
+      }
     } else if (filterType === "date") {
       const dateValue = input.value;
       displayValue = dateValue;
@@ -181,6 +194,13 @@ export default class extends Controller {
     getFilteredData(filterType, filterValue, dbColumn);
   }
 
+  restrictRangeInput(event) {
+    const key = event.key;
+    if (key && key.length === 1 && !/[\d.-]/.test(key)) {
+      event.preventDefault();
+    }
+  }
+
   search(event) {
     event.stopPropagation();
     const searchValue = event.currentTarget.value;
@@ -190,9 +210,7 @@ export default class extends Controller {
 
   showFilter(event) {
     const option = event.currentTarget;
-    const searchInput = option
-      .closest(".dropdown-menu")
-      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    const searchInput = this.dropdownSearchWithin(option);
     if (searchInput) {
       searchInput.value = "";
       this.filterDropdownOptions(searchInput);
@@ -232,8 +250,8 @@ export default class extends Controller {
   clearAll(event) {
     event.preventDefault();
     const newUrl = `${window.location.pathname}?clear_filters=true`;
+    Turbo.cache.clear();
     Turbo.visit(newUrl);
-    window.history.pushState({}, "", newUrl);
   }
 
   selectOption(event) {
@@ -422,6 +440,11 @@ export default class extends Controller {
     });
   }
 
+  dropdownSearchWithin(element) {
+    const scope = element.closest(".popup-inner");
+    return this.dropdownSearchTargets.find((input) => scope?.contains(input));
+  }
+
   filterDropdownOptions(searchInput) {
     const searchValue = searchInput.value.toUpperCase();
     const options = searchInput
@@ -437,9 +460,7 @@ export default class extends Controller {
   }
 
   clearDropdownSearch(option) {
-    const searchInput = option
-      .closest(".popup-inner")
-      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    const searchInput = this.dropdownSearchWithin(option);
     if (!searchInput) return;
 
     searchInput.value = "";
@@ -455,7 +476,7 @@ export default class extends Controller {
   visitWithParams(params) {
     const query = serializeParams(params);
     const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    Turbo.cache.clear();
     Turbo.visit(newUrl);
-    window.history.pushState({}, "", newUrl);
   }
 }
