@@ -11,3 +11,7 @@ button.dropdown.btn-ghost data={ 'bs-toggle' => 'dropdown' }
         - filters.each do |filter|
           .pointer.list-item data={ action: 'click->filter#showFilter', 'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
             span = filter.display_name
+      .filters-dropdown__footer
+        button type="button" data={ action: 'click->filter#openAdvancedFilters' }
+          i.fa-solid.fa-plus
+          | Add advanced filter

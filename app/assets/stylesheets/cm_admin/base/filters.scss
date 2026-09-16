@@ -320,3 +320,109 @@
     width: fit-content !important;
   }
 }
+
+.filters-dropdown {
+  &__footer {
+    @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
+    justify-content: center;
+    align-items: center;
+    button {
+      @extend .btn, .btn-sm, .btn-ghost;
+      width: 100%;
+    }
+  }
+}
+
+.advanced-filters {
+  &__toggle {
+    @extend .filter-chip;
+    border-color: #9ec5fe !important;
+    background-color: $white !important;
+    span {
+      color: #052c65 !important;
+    }
+  }
+
+  &__menu {
+    width: 720px;
+    max-width: calc(100vw - 32px);
+    padding: 0;
+  }
+
+  &__body {
+    @extend .d-flex, .flex-column, .gap-2;
+    max-height: 480px;
+    padding: 12px 16px;
+    overflow-y: auto;
+  }
+
+  &__conditions {
+    @extend .d-flex, .flex-column, .gap-2;
+  }
+
+  &__condition {
+    @extend .d-flex, .align-items-center, .gap-2;
+    &--group {
+      align-items: flex-start;
+    }
+  }
+
+  &__connector {
+    @extend .d-flex, .align-items-center, .flex-shrink-0;
+    width: 76px;
+    min-height: 31px;
+  }
+
+  &__connector-label {
+    @include font($size: $t4-text, $color: $ink-lighter-clr);
+    line-height: 22px;
+  }
+
+  &__connector-select {
+    @extend .form-select, .form-select-sm;
+    width: 100%;
+  }
+
+  &__field,
+  &__operator,
+  &__value {
+    @extend .flex-grow-1;
+    min-width: 0;
+  }
+
+  &__remove {
+    @extend .btn, .btn-ghost, .flex-shrink-0;
+    color: $ink-lighter-clr;
+  }
+
+  &__group {
+    @extend .d-flex, .flex-column, .gap-2, .flex-grow-1, .rounded-2;
+    min-width: 0;
+    padding: 8px 12px;
+    background-color: $grey-lighter-clr;
+  }
+
+  &__actions {
+    @extend .d-flex, .gap-2;
+  }
+
+  &__add {
+    @extend .btn, .btn-sm, .btn-ghost;
+    width: fit-content;
+    background-color: $white;
+  }
+
+  &__footer {
+    @extend .d-flex, .align-items-center, .gap-2;
+    padding: 12px 16px;
+    border-top: 1px solid $dropdown-border-clr;
+  }
+
+  &__clear {
+    @extend .btn, .btn-ghost, .flex-grow-1;
+  }
+
+  &__apply {
+    @extend .btn, .btn-sm, .btn-outline-primary, .flex-grow-1;
+  }
+}

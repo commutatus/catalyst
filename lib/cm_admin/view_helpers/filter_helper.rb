@@ -22,6 +22,10 @@ module CmAdmin
         end
       end
 
+      def advanced_filter_conjunction_options
+        [%w[And and], %w[Or or]]
+      end
+
       def filter_options_for(filter)
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)

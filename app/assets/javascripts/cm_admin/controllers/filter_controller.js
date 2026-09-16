@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import * as bootstrap from "bootstrap";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
@@ -131,6 +132,8 @@ export function getFilteredData(
 
 export default class extends Controller {
   static targets = [
+    "advancedFiltersMenu",
+    "advancedFiltersToggle",
     "clearButton",
     "chipsArea",
     "filter",
@@ -232,6 +235,16 @@ export default class extends Controller {
   searchOptions(event) {
     event.stopPropagation();
     this.filterDropdownOptions(event.currentTarget);
+  }
+
+  openAdvancedFilters() {
+    this.advancedFiltersToggleTarget.classList.remove("hidden");
+    this.advancedFiltersMenuTarget.classList.remove("hidden");
+    setTimeout(() =>
+      bootstrap.Dropdown.getOrCreateInstance(
+        this.advancedFiltersToggleTarget
+      ).toggle()
+    );
   }
 
   openFilter(event) {
