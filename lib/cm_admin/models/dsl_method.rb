@@ -318,6 +318,7 @@ module CmAdmin
       # @param width [Integer] the width of field for image field
       # @params custom_link [String] the custom link for field
       # @params badge_class [Hash] the tag class for field, example: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }, this will add css class to tag
+      # @params badge_helper_texts [Hash] the helper text shown as a tooltip icon next to the badge, example: { approved: 'Reviewed by admin', rejected: 'Check rejection reason' }
       # @params display_if [Proc] A lambda that takes the current object and return true or false
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
