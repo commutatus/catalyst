@@ -1,0 +1,21 @@
+.dropdown.advanced-filters data-controller="advanced-filters" data-action="change->advanced-filters#connectorChanged"
+  = button_tag class: "advanced-filters__toggle hidden", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "dropdown", "bs-auto-close": "outside", "bs-expanded": "false" } do
+    span Advanced Filters
+  .dropdown-menu.advanced-filters__menu.hidden data-filter-target="advancedFiltersMenu"
+    .advanced-filters__body
+      .advanced-filters__conditions data-advanced-filters-target="conditions rootConditions"
+        = render 'cm_admin/main/filters/advanced_filter_condition'
+      template data-advanced-filters-target="conditionTemplate"
+        = render 'cm_admin/main/filters/advanced_filter_condition'
+      template data-advanced-filters-target="groupTemplate"
+        = render 'cm_admin/main/filters/advanced_filter_group'
+      .advanced-filters__actions
+        button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
+          i.fa-solid.fa-plus
+          | Add condition
+        button.advanced-filters__add type="button" data-action="click->advanced-filters#addGroup"
+          i.fa-solid.fa-plus
+          | Add condition group
+    .advanced-filters__footer
+      button.advanced-filters__clear type="button" data-action="click->advanced-filters#clear" Clear
+      button.advanced-filters__apply type="button" data-action="click->advanced-filters#apply" Apply
