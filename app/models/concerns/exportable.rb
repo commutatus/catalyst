@@ -37,6 +37,7 @@ module Exportable
     end
 
     filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
+    filter_params = filter_params.slice('search', 'advanced') if filter_params['advanced'].present?
     filtered_data = if params[:table_source_method].present?
                       records
                     else

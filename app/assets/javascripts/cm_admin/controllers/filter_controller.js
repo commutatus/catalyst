@@ -139,6 +139,10 @@ export function getFilteredData(
     }
   }
 
+  visitWithFilterParams(params);
+}
+
+export function visitWithFilterParams(params) {
   const query = serializeParams(params);
   const filterUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
   Turbo.visit(filterUrl, { frame: filterFrameName() });
