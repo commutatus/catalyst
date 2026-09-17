@@ -11,7 +11,7 @@ class CtPageView < ApplicationRecord
 
   def to_query
     query = { ct_page_view: id }
-    query[:filters] = filter_params if filter_params.present?
+    query[:filters] = CmAdmin::Utils.encode_filter_params(filter_params) if filter_params.present?
     query[:sort] = sort_params if sort_params.present?
     Rack::Utils.build_nested_query(query)
   end

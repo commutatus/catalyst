@@ -4,11 +4,11 @@
   .dropdown-menu.advanced-filters__menu.hidden data-filter-target="advancedFiltersMenu"
     .advanced-filters__body
       .advanced-filters__conditions data-advanced-filters-target="conditions rootConditions"
-        = render 'cm_admin/main/filters/advanced_filter_condition'
+        = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
       template data-advanced-filters-target="conditionTemplate"
-        = render 'cm_admin/main/filters/advanced_filter_condition'
+        = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
       template data-advanced-filters-target="groupTemplate"
-        = render 'cm_admin/main/filters/advanced_filter_group'
+        = render 'cm_admin/main/filters/advanced_filter_group', filters: filters
       .advanced-filters__actions
         button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
           i.fa-solid.fa-plus

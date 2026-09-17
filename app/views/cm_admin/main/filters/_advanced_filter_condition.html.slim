@@ -1,9 +1,10 @@
+- filters_options = filters.map { |f| [f.display_name, f.db_column_name] }
+
 .advanced-filters__condition data-advanced-filters-target="condition"
   .advanced-filters__connector
     span.advanced-filters__connector-label Where
     = select_tag 'advanced_filter_conjunction', options_for_select(advanced_filter_conjunction_options, 'and'), id: nil, hidden: true, class: 'advanced-filters__connector-select', aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' }
-  select.advanced-filters__field.form-select.form-select-sm aria-label="Filter field"
-    option value="" Option
+  = select_tag 'advanced_filter_field', options_for_select(filters_options, ''), id: nil, include_blank: 'Option', class: 'advanced-filters__field tom-select', aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field', 'tom-select-placeholder' => 'Option' }
   select.advanced-filters__operator.form-select.form-select-sm aria-label="Filter operator"
     option value="is" Is
     option value="is_not" Is Not
