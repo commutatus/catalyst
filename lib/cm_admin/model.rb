@@ -262,17 +262,30 @@ module CmAdmin
     end
 
     def filter_params(params, action: nil)
+      params = params.with_indifferent_access if params.is_a?(Hash)
       filter_list = (action&.filters || []).compact
       date_columns = extract_filter_columns(filter_list, :date)
       range_columns = extract_filter_columns(filter_list, :range)
       single_select_columns = extract_filter_columns(filter_list, :single_select)
       multi_select_columns = extract_multi_select_columns(filter_list)
-      if params[:filters]
-        permitted_params = params.require(:filters).permit(:search,
-                                                           date: date_columns,
-                                                           range: range_columns,
-                                                           single_select: single_select_columns,
-                                                           multi_select: multi_select_columns)
+      raw_filters = CmAdmin::Utils.decode_filter_params(params[:filters])
+      if raw_filters.present?
+        filter_parameters = if raw_filters.is_a?(ActionController::Parameters)
+                              raw_filters
+                            else
+                              ActionController::Parameters.new(raw_filters)
+                            end
+        permitted_params = filter_parameters.permit(:search,
+                                                    date: date_columns,
+                                                    range: range_columns,
+                                                    single_select: single_select_columns,
+                                                    multi_select: multi_select_columns)
+        advanced = filter_parameters[:advanced]
+        permitted_params[:advanced] = if advanced.present? && advanced.respond_to?(:to_unsafe_h)
+                                        advanced.to_unsafe_h
+                                      else
+                                        advanced
+                                      end
       end
       permitted_params = permitted_params&.to_h&.with_indifferent_access
       return permitted_params if params[:clear_filters].present?

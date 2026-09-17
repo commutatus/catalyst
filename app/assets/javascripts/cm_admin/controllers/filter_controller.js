@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
+import {
+  decodeFilterParams,
+  encodeFilterParams
+} from "cm_admin/utils/filter_params";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
@@ -57,6 +61,10 @@ export function getParamsAsObject(query) {
     setParam(params, paramPath(key), value, append);
   });
 
+  if (typeof params.filters === "string") {
+    params.filters = decodeFilterParams(params.filters);
+  }
+
   return params;
 }
 
@@ -79,6 +87,13 @@ function appendSearchParam(searchParams, key, value) {
 export function serializeParams(params) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
+    if (key === "filters") {
+      if (value && typeof value === "object" && Object.keys(value).length) {
+        searchParams.append("filters", encodeFilterParams(value));
+      }
+      return;
+    }
+
     appendSearchParam(searchParams, key, value);
   });
   return searchParams.toString();

@@ -1,3 +1,5 @@
+import { decodeFilterParams } from "cm_admin/utils/filter_params";
+
 $(document).on("click", '[data-behaviour="export-select-all"]', function (e) {
   if ($(this).is(":checked")) {
     $('[data-behaviour="export-checkbox"]').prop("checked", true);
@@ -97,12 +99,7 @@ function getCurrentFilters() {
   const urlParams = new URLSearchParams(window.location.search);
   const urlFilters = urlParams.get("filters");
   if (urlFilters) {
-    try {
-      const urlFiltersObj = JSON.parse(urlFilters);
-      Object.assign(filters, urlFiltersObj);
-    } catch (e) {
-      console.error("Error parsing URL filters:", e);
-    }
+    Object.assign(filters, decodeFilterParams(urlFilters));
   }
 
   $('[data-behaviour="multi-select-filter-wrapper"]').each(function () {
