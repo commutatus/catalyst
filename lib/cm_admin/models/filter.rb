@@ -10,6 +10,14 @@ module CmAdmin
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
+      FILTER_METHOD_TYPES = {
+        date: 'date_and_range',
+        range: 'date_and_range',
+        single_select: 'dropdown',
+        multi_select: 'dropdown',
+        advanced: 'advanced',
+        search: 'search'
+      }.with_indifferent_access.freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
@@ -62,14 +70,7 @@ module CmAdmin
       class << self
         def filtered_data(filter_params, records, filters)
           filter_params&.each do |scope_type, scope_value|
-            filter_method = case scope_type
-                            when 'date', 'range'
-                              'date_and_range'
-                            when 'single_select', 'multi_select'
-                              'dropdown'
-                            else
-                              scope_type
-                            end
+            filter_method = FILTER_METHOD_TYPES[scope_type]
             records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
@@ -150,6 +151,32 @@ module CmAdmin
             end
           end
           records
+        end
+
+        def cm_advanced_filter(params, records, filters)
+          # return records if params.blank? || filters.blank?
+
+          # first_condition_applied = false
+
+          # params.each do |param|
+          #   filter = filters.find { |f| f.db_column_name.to_s == param[:filter_name].to_s }
+          #   next unless filter.present?
+
+          #   filter_scope_value = { filter.db_column_name.to_s => param[:value] }
+          #   filter_method = FILTER_METHOD_TYPES[filter.filter_type]
+          #   filtered_records = send("cm_#{filter_method}_filter", filter_scope_value, records, filters)
+          #   unless first_condition_applied
+          #     records = filtered_records
+          #     first_condition_applied = true
+          #   end
+
+          #   records = if param[:operator] == 'or'
+          #               records.or(filtered_records)
+          #             else
+          #               filtered_records
+          #             end
+          # end
+          records.distinct
         end
       end
     end
