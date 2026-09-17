@@ -25,17 +25,19 @@ export default class extends Controller {
 
   addCondition(event) {
     event.preventDefault();
-    this.conditionsContainerFor(event.currentTarget)?.appendChild(
-      this.conditionTemplateTarget.content.firstElementChild.cloneNode(true)
-    );
+    const condition =
+      this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
+    this.conditionsContainerFor(event.currentTarget)?.appendChild(condition);
+    this.initializeSelects(condition);
     this.syncAllConnectors();
   }
 
   addGroup(event) {
     event.preventDefault();
-    this.conditionsContainerFor(event.currentTarget)?.appendChild(
-      this.groupTemplateTarget.content.firstElementChild.cloneNode(true)
-    );
+    const group =
+      this.groupTemplateTarget.content.firstElementChild.cloneNode(true);
+    this.conditionsContainerFor(event.currentTarget)?.appendChild(group);
+    this.initializeSelects(group);
     this.syncAllConnectors();
   }
 
@@ -59,11 +61,19 @@ export default class extends Controller {
     event.preventDefault();
     if (!this.hasRootConditionsTarget) return;
 
-    this.rootConditionsTarget.replaceChildren(
-      this.conditionTemplateTarget.content.firstElementChild.cloneNode(true)
-    );
+    const condition =
+      this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
+    this.rootConditionsTarget.replaceChildren(condition);
+    this.initializeSelects(condition);
     delete this.rootConditionsTarget.dataset.conjunction;
     this.syncAllConnectors();
+  }
+
+  initializeSelects(element) {
+    if (!window.cmSelect) return;
+    element.querySelectorAll(".tom-select").forEach((el) => {
+      if (!el.tomselect) window.cmSelect(el);
+    });
   }
 
   apply(event) {

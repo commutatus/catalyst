@@ -28,7 +28,8 @@ module CmAdmin
 
       @applied_filter_params = @model.filter_params(params, action: @current_action)
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
-        return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+        decoded_filter_params = CmAdmin::Utils.encode_filter_params(@applied_filter_params)
+        return redirect_to "#{request.path}?#{{ filters: decoded_filter_params }.to_query}"
       end
 
       @ar_object = if params[:view_type] == 'kanban'
@@ -67,7 +68,7 @@ module CmAdmin
 
       @applied_filter_params = @model.filter_params(params, action: @current_action)
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
-        return redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+        return redirect_to "#{request.path}?#{{ filters: CmAdmin::Utils.encode_filter_params(@applied_filter_params) }.to_query}"
       end
 
       @ar_object = load_dashboard_records
@@ -897,7 +898,7 @@ module CmAdmin
     end
 
     def handle_filter_redirect
-      redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+      redirect_to "#{request.path}?#{{ filters: CmAdmin::Utils.encode_filter_params(@applied_filter_params) }.to_query}"
     end
 
     def fetch_records_for_show_or_associated_action

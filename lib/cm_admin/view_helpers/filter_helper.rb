@@ -15,10 +15,14 @@ module CmAdmin
           return value unless value.nil?
         end
 
+        filters = CmAdmin::Utils.decode_filter_params(params[:filters])
+        filters = filters.to_unsafe_h if filters.respond_to?(:to_unsafe_h)
+        filters = (filters || {}).with_indifferent_access
+
         if column_name
-          params.dig(:filters, filter_type, :"#{column_name}")
+          filters.dig(filter_type, column_name)
         else
-          params.dig(:filters, filter_type)
+          filters[filter_type]
         end
       end
 

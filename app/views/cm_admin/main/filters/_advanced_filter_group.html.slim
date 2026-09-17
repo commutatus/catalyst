@@ -7,7 +7,7 @@
   .advanced-filters__group
     .advanced-filters__conditions data-advanced-filters-target="conditions"
       - condition_rows.times do
-        = render 'cm_admin/main/filters/advanced_filter_condition'
+        = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
     .advanced-filters__actions
       button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
         i.fa-solid.fa-plus
