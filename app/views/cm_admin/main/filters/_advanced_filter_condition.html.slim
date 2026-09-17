@@ -1,4 +1,4 @@
-- filters_options = filters.map { |f| [f.display_name, f.db_column_name] }
+- filters_options = filters.map { |f| [f.display_name, f.db_column_name, { 'data-filter-type' => f.filter_type }] }
 
 .advanced-filters__condition data-advanced-filters-target="condition"
   .advanced-filters__connector
@@ -8,6 +8,6 @@
   select.advanced-filters__operator.form-select.form-select-sm aria-label="Filter operator"
     option value="is" Is
     option value="is_not" Is Not
-  input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" aria-label="Filter value"
+  input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" aria-label="Filter value" readonly="readonly" data-advanced-filters-target="value"
   button.advanced-filters__remove type="button" title="Remove condition" data-action="click->advanced-filters#remove"
     i.fa-regular.fa-trash-can
