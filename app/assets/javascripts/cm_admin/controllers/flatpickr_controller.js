@@ -57,7 +57,7 @@ export default class extends Controller {
   connect() {
     const el = this.inputTarget;
     const isDateTime = el.dataset.behaviour === "date-time";
-    const userTimezone = el.dataset.userTimezone === "true";
+    const useUserTimezone = el.dataset.userTimezone === "true";
     const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const timezone = el.dataset.timezone || browserTimezone;
     const floatingWrapper = el.closest(".form-floating");
@@ -89,7 +89,7 @@ export default class extends Controller {
         if (floatingWrapper) {
           fp.altInput.placeholder = " ";
         }
-        if (userTimezone && selectedDates.length) {
+        if (useUserTimezone && selectedDates.length) {
           const utcDate = convertToUtc(selectedDates[0], "UTC");
           fp.setDate(utcDate, false);
           writeUtcValue(fp.selectedDates);
