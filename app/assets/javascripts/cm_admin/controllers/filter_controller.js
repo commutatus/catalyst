@@ -157,6 +157,7 @@ export default class extends Controller {
     "chipsArea",
     "filter",
     "filterInput",
+    "filtersToggle",
     "dropdownSearch",
     "searchInput"
   ];
@@ -259,10 +260,68 @@ export default class extends Controller {
   openAdvancedFilters() {
     this.advancedFiltersToggleTarget.classList.remove("hidden");
     this.advancedFiltersMenuTarget.classList.remove("hidden");
+    this.hideFiltersDropdown();
+    this.hideAndClearFilterInputs();
+    this.prefillAdvancedConditions();
     setTimeout(() =>
       bootstrap.Dropdown.getOrCreateInstance(
         this.advancedFiltersToggleTarget
       ).toggle()
+    );
+  }
+
+  hideFiltersDropdown() {
+    const toggle = this.hasFiltersToggleTarget
+      ? this.filtersToggleTarget
+      : this.element.querySelector(
+          ":scope > .cm-filters-v2__inner > button.dropdown"
+        );
+    if (!toggle) return;
+
+    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    toggle.style.setProperty("display", "none", "important");
+  }
+
+  hideAndClearFilterInputs() {
+    this.filterInputTargets.forEach((filterInput) => {
+      const wrapper = filterInput.closest(".position-relative");
+      if (!wrapper) return;
+
+      wrapper.classList.add("hidden");
+      this.clearFilterInput(filterInput, wrapper);
+    });
+  }
+
+  clearFilterInput(filterInput, wrapper) {
+    if (filterInput.dataset.filterType === "multi_select") {
+      wrapper
+        .querySelectorAll(
+          `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
+        )
+        .forEach((checkbox) => (checkbox.checked = false));
+      wrapper
+        .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
+        .forEach((chip) => chip.remove());
+      this.updateMultiSelectDisplay(wrapper, []);
+      return;
+    }
+
+    wrapper.querySelector(".list-item.selected")?.classList.remove("selected");
+    wrapper.querySelectorAll("input").forEach((input) => {
+      input.value = "";
+    });
+    this.updateFilterChip(filterInput, "", "");
+  }
+
+  prefillAdvancedConditions() {
+    const element =
+      this.advancedFiltersToggleTarget.closest(".advanced-filters");
+    const controller = this.application.getControllerForElementAndIdentifier(
+      element,
+      "advanced-filters"
+    );
+    controller?.prefillFromParams(
+      getParamsAsObject(window.location.search).filters
     );
   }
 

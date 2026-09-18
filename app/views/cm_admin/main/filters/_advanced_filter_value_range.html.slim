@@ -1,9 +1,12 @@
+- value = local_assigns[:value]
+- from_value, to_value = value.to_s.split(' to ')
+
 .advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  input type="hidden" name="advanced_filter_value" data={ behaviour: 'value-input' }
+  input type="hidden" name="advanced_filter_value" value=value data={ behaviour: 'value-input' }
   .advanced-filters__range
-    = tag.input type: 'number', min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'From', aria: { label: 'Range from' },
+    = tag.input type: 'number', value: from_value, min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'From', aria: { label: 'Range from' },
                 data: { behaviour: 'range-input',
                         action: 'input->advanced-filters#rangeValueChanged keypress->advanced-filters#restrictRangeValue' }
-    = tag.input type: 'number', min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'To', aria: { label: 'Range to' },
+    = tag.input type: 'number', value: to_value, min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'To', aria: { label: 'Range to' },
                 data: { behaviour: 'range-input',
                         action: 'input->advanced-filters#rangeValueChanged keypress->advanced-filters#restrictRangeValue' }

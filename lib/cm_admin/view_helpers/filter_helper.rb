@@ -6,6 +6,8 @@ module CmAdmin
       end
 
       def filter_param_value(filter_type, column_name = nil)
+        return if advanced_filters_active? && %i[search advanced].exclude?(filter_type.to_sym)
+
         if defined?(@applied_filter_params) && @applied_filter_params.present?
           value = if column_name
                     @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s)
@@ -24,10 +26,6 @@ module CmAdmin
         else
           filters[filter_type]
         end
-      end
-
-      def advanced_filter_conjunction_options
-        [%w[And and], %w[Or or]]
       end
 
       def filter_options_for(filter)
@@ -62,6 +60,8 @@ module CmAdmin
       end
 
       def filter_active?(filter)
+        return false if advanced_filters_active? && %i[search advanced].exclude?(filter.filter_type)
+
         filter_param_value(filter.filter_type, filter.db_column_name).present? || filter.active_by_default
       end
 
