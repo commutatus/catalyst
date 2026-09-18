@@ -1,10 +1,10 @@
-class FileExport < ApplicationRecord
+class CtFileExport < ApplicationRecord
   enum :status, %i[queued in_progress success failed partial_success]
   enum :export_type, %i[default_export custom_export]
 
   include CmAdmin::CustomHelper
   include Exportable
-  include CmAdmin::FileExport
+  include CmAdmin::CtFileExport
 
   store_accessor :error_report, :error_message, :processing_errors
 

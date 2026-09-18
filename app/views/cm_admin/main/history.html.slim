@@ -9,7 +9,7 @@
           - @ar_object.respond_to?(:versions) && @ar_object.versions.reorder('created_at DESC').each do |version|
             li.history-item
               .d-inline-flex.flex-wrap.mb-2
-                - whodunnit_user = User.find_by(id: version.whodunnit)
+                - whodunnit_user = CmAdmin.config.user_class.find_by(id: version.whodunnit)
                 span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "Anonymous"
                 span.me-1 = version.event == 'update' ? 'updated' : 'created'
                 span.me-1 the

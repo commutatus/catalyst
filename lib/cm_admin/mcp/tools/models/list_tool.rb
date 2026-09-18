@@ -54,7 +54,7 @@ module CmAdmin
           end
 
           def build_input_schema(model)
-            sort_columns = model.sort_columns.map { |sc| sc[:column] }
+            sort_columns = model.sort_columns.map(&:column)
             properties = {
               page: { type: 'integer', description: 'Page number (default: 1)' },
               per_page: { type: 'integer', description: 'Records per page (default: 20, max: 100)' },

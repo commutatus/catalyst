@@ -1,5 +1,5 @@
 module CmAdmin
-  module FileExport
+  module CtFileExport
     extend ActiveSupport::Concern
     STATUS_TAG_COLOR = { queued: 'cm-badge-blue', in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red',
                          partial_success: 'cm-badge-orange' }.freeze
@@ -7,9 +7,10 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show history]
-        set_icon 'fa fa-file-export'
-        set_policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
-        sortable_columns [{ column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc' }]
+        icon_name 'fa fa-file-export'
+        display_name 'File Export'
+        policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
+        sort column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc'
 
         cm_index do
           page_description 'Manage all File Exports here'
@@ -26,7 +27,7 @@ module CmAdmin
           column :associated_model_id, header: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
           column :action_name, header: 'Action', field_type: :enum
           column :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', header: 'Export URL'
-          column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>', header: 'Exported File'
           column :created_at, header: 'Exported At', field_type: :datetime, format: '%B %d, %Y, %H:%M %p'
           column :exported_by_name, header: 'Exported By'
@@ -41,7 +42,7 @@ module CmAdmin
               field :associated_model_id, label: 'Record ID', field_type: :custom, helper_method: :link_to_associated_model
               field :action_name, label: 'Action', field_type: :enum
               field :url, field_type: :link, link_text: 'Link <i class="fa fa-arrow-up-right-from-square"></i>', label: 'Export URL'
-              field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :export_file_url, field_type: :link, link_text: 'Download <i class="fa fa-download"></i>', label: 'Exported File'
               field :exported_by_name, label: 'Exported By'
             end
