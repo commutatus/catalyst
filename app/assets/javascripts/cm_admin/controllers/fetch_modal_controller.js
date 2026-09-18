@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus";
-import * as bootstrap from "bootstrap";
 import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 const LOADING_OVERLAY_HTML = `
@@ -51,7 +50,7 @@ export default class extends Controller {
         this.removeLoadingOverlay();
         modalContainer.innerHTML = html;
         const modalElement = modalContainer.children[0];
-        const actionModal = new bootstrap.Modal(modalElement);
+        const actionModal = new window.bootstrap.Modal(modalElement);
         actionModal.show();
         initializeComponents(modalElement);
       })
