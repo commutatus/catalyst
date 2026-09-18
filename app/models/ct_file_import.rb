@@ -1,5 +1,5 @@
-class FileImport < ApplicationRecord
-  include CmAdmin::FileImport
+class CtFileImport < ApplicationRecord
+  include CmAdmin::CtFileImport
 
   belongs_to :added_by, polymorphic: true
 
@@ -36,7 +36,7 @@ class FileImport < ApplicationRecord
 
   def import_link
     be_url = Rails.application.credentials[:be_url]
-    import_path = CmAdmin::Engine.routes.url_helpers.cm_show_file_import_path(id)
+    import_path = CmAdmin::Engine.routes.url_helpers.cm_show_ct_file_import_path(id)
     "#{be_url}#{import_path}"
   end
 

@@ -34,7 +34,7 @@ module CmAdmin
         actions only: []
         icon_name 'fa fa-life-ring'
         display_name 'Support Ticket'
-        comments_tab mentions_model: ::User, position: 1, default_scopes: %i[active]
+        comments_tab mentions_model: ::CmAdmin.config.user_class, position: 1, default_scopes: %i[active]
 
         policy_scopes [
           { scope_name: 'by_current_user', display_name: 'User Only' },
