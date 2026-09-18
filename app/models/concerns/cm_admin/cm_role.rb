@@ -27,7 +27,7 @@ module CmAdmin::CmRole
                     success_message: lambda { |_|
                       {
                         body: "Your Export Permission request is being processed. " \
-                              "<a href='/cm_admin/file_exports/#{FileExport.last.id}'>View the File Export record for more details.</a>"
+                              "<a href='/cm_admin/ct_file_exports/#{CtFileExport.last.id}'>View the File Export record for more details.</a>"
                       }
                     },
                     icon_name: 'fa-solid fa-file-excel',
@@ -38,7 +38,7 @@ module CmAdmin::CmRole
                       confirmation_text: 'Export'
                     } do |selected_ids|
           @roles = ::CmRole.where(id: selected_ids)
-          file_export = FileExport.create!(
+          file_export = CtFileExport.create!(
             associated_model_name: 'CmRole',
             exported_by: Current.user,
             action_name: 'permissions_export',

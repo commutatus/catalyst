@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = ["cmHidden", "cmVisible", "cmFilter"];
   static values = {
     url: String,
-    paramPrefix: { type: String, default: "cm_pf" }
+    paramPrefix: { type: String, default: "cm_pf" },
   };
 
   connect() {
@@ -19,14 +19,14 @@ export default class extends Controller {
     });
 
     const hideFields = this.element.querySelectorAll(
-      '[data-action*="->fields#hide"]'
+      '[data-action*="->fields#hide"]',
     );
     hideFields.forEach((field) => {
       this.hide({ target: field });
     });
 
     const showFields = this.element.querySelectorAll(
-      '[data-action*="->fields#show"]'
+      '[data-action*="->fields#show"]',
     );
     showFields.forEach((field) => {
       this.show({ target: field });
@@ -59,11 +59,11 @@ export default class extends Controller {
 
     const toggleValue = inputElement.dataset.cmToggleValue;
     const toggleValues = JSON.parse(
-      inputElement.dataset.cmToggleValues || "{}"
+      inputElement.dataset.cmToggleValues || "{}",
     );
 
     const targetFields = targetElements.filter((targetElement) =>
-      targetIds.includes(targetElement.dataset.cmId)
+      targetIds.includes(targetElement.dataset.cmId),
     );
 
     if (!targetFields || targetFields.length === 0) return;
@@ -105,22 +105,29 @@ export default class extends Controller {
   }
 
   updateRequiredStatus(element, isVisible) {
-    const input = element.querySelector("input, select, textarea") || element;
-    const shouldBeRequired = isVisible && input.dataset.cmRequired === "true";
+    const inputs = element.matches("input, select, textarea")
+      ? [element]
+      : Array.from(element.querySelectorAll("input, select, textarea"));
+    if (inputs.length === 0) inputs.push(element);
+
     const row = element.closest(".row");
     const label = row ? row.querySelector("label") : null;
-    if (shouldBeRequired) {
-      input.setAttribute("required", "required");
-      input.classList.add("required");
-      if (label) {
-        label.classList.add("required-label");
+    let anyRequired = false;
+
+    inputs.forEach((input) => {
+      const shouldBeRequired = isVisible && input.dataset.cmRequired === "true";
+      if (shouldBeRequired) {
+        anyRequired = true;
+        input.setAttribute("required", "required");
+        input.classList.add("required");
+      } else {
+        input.removeAttribute("required");
+        input.classList.remove("required");
       }
-    } else {
-      input.removeAttribute("required");
-      input.classList.remove("required");
-      if (label) {
-        label.classList.remove("required-label");
-      }
+    });
+
+    if (label) {
+      label.classList.toggle("required-label", anyRequired);
     }
   }
 
@@ -188,7 +195,7 @@ export default class extends Controller {
     } else {
       url = new URL(
         window.cmAdminConfig.mountPath + "/requests/options",
-        window.location.origin
+        window.location.origin,
       );
     }
 
@@ -208,13 +215,13 @@ export default class extends Controller {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        "X-CM-Helper-Method": helperMethod
-      }
+        "X-CM-Helper-Method": helperMethod,
+      },
     })
       .then((response) => {
         if (!response.ok) {
           throw new Error(
-            `Server returned ${response.status}: ${response.statusText}`
+            `Server returned ${response.status}: ${response.statusText}`,
           );
         }
         const contentType = response.headers.get("content-type");
@@ -226,7 +233,11 @@ export default class extends Controller {
         }
       })
       .then((data) => {
-        const selectController = this.application.getControllerForElementAndIdentifier(field, 'select');
+        const selectController =
+          this.application.getControllerForElementAndIdentifier(
+            field,
+            "select",
+          );
         if (selectController) {
           selectController.populateOptions(field, data);
         } else {

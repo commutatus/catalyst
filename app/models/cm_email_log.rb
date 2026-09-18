@@ -23,7 +23,8 @@ class CmEmailLog < ApplicationRecord
   serialize :cc, coder: JSON
   serialize :bcc, coder: JSON
 
-  belongs_to :triggered_by, class_name: 'User', optional: true, foreign_key: :triggered_by_id
+  belongs_to :triggered_by, class_name: CmAdmin.config.user_class.to_s, optional: true,
+                            foreign_key: :triggered_by_id
   belongs_to :record, polymorphic: true, optional: true
 
   scope :search_across, lambda { |query|
