@@ -22,12 +22,12 @@
           - if section.widgets.present?
             - section.widgets.each do |widget|
               - if is_dashboard
-                = turbo_frame_tag "dashboard_widget_#{widget_name(widget)}_#{@widget_counter}", src: "#{widget_path_base}/widget/#{@widget_counter}?#{request.query_string}", loading: "lazy"
+                - widget_index = dashboard_widget_index(widget)
+                = turbo_frame_tag "dashboard_widget_#{widget_name(widget)}_#{widget_index}", src: "#{widget_path_base}/widget/#{widget_index}?#{request.query_string}", loading: "lazy"
                   .cm-dashboard-skeleton
                     .cm-dashboard-skeleton__line
                     .cm-dashboard-skeleton__line
                     .cm-dashboard-skeleton__line
-                - @widget_counter += 1
               - else
                 = show_widget(object_for_display, widget)
           - if section.rows.present?

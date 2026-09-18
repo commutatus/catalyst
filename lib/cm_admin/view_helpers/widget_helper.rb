@@ -86,6 +86,14 @@ module CmAdmin
         name&.to_s&.parameterize&.underscore || 'widget'
       end
 
+      def dashboard_widget_path_base
+        "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/#{@current_action.name}"
+      end
+
+      def dashboard_widget_index(widget)
+        collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym]).index(widget)
+      end
+
       private
 
       def transform_chart_data(data_source, chart_type)
