@@ -4,6 +4,7 @@ pin 'jquery', to: 'https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js', preload:
 pin 'bootstrap', to: 'https://ga.jspm.io/npm:bootstrap@5.1.3/dist/js/bootstrap.esm.js', preload: true
 pin '@popperjs/core', to: 'https://ga.jspm.io/npm:@popperjs/core@2.11.5/lib/index.js', preload: true
 pin 'flatpickr', to: 'https://ga.jspm.io/npm:flatpickr@4.6.13/dist/esm/index.js'
+pin 'flatpickr-year-select-plugin', to: 'https://ga.jspm.io/npm:flatpickr-year-select-plugin@1.3.1/dist/flatpickr-year-select-plugin.mjs'
 pin 'moment', to: 'https://ga.jspm.io/npm:moment@2.29.4/moment.js'
 pin 'lexxy', to: 'lexxy.js' # 0.8.6.beta
 pin '@rails/actiontext', to: 'https://ga.jspm.io/npm:@rails/actiontext@8.1.100/app/assets/javascripts/actiontext.esm.js'
