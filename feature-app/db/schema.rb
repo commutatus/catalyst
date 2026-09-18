@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -182,6 +182,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
     t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
   end
 
+  create_table "cm_notifications", force: :cascade do |t|
+    t.string "action_text"
+    t.string "action_url"
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.boolean "is_read", default: false, null: false
+    t.string "kind", null: false
+    t.bigint "notifiable_id"
+    t.string "notifiable_type"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["is_read"], name: "index_cm_notifications_on_is_read"
+    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifications_on_notifiable"
+    t.index ["user_id", "created_at"], name: "index_cm_notifications_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_cm_notifications_on_user_id"
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_display_name"
     t.string "action_name"
@@ -229,9 +247,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
 
   create_table "cm_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/cm_admin/users"
     t.string "name"
     t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_cm_roles_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_cm_roles_on_updated_by_id"
   end
 
   create_table "cm_support_ticket_employees", force: :cascade do |t|
@@ -298,33 +320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
     t.index ["parent_id"], name: "index_constants_on_parent_id"
   end
 
-  create_table "demo_forms", force: :cascade do |t|
-    t.integer "age"
-    t.string "api_token"
-    t.date "birth_date"
-    t.bigint "category_ids", default: [], array: true
-    t.datetime "created_at", null: false
-    t.bigint "currency_id"
-    t.text "description"
-    t.string "email"
-    t.string "form_url"
-    t.boolean "is_active"
-    t.boolean "is_featured"
-    t.datetime "last_login_at"
-    t.string "name"
-    t.string "phone"
-    t.string "preference"
-    t.decimal "price"
-    t.integer "status", default: 0
-    t.bigint "tag_ids", default: [], array: true
-    t.string "theme_color"
-    t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
-    t.index ["user_id"], name: "index_demo_forms_on_user_id"
-  end
-
-  create_table "file_exports", force: :cascade do |t|
+  create_table "ct_file_exports", force: :cascade do |t|
     t.string "action_name"
     t.integer "associated_model_id"
     t.string "associated_model_name"
@@ -342,7 +338,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
     t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
   end
 
-  create_table "file_imports", force: :cascade do |t|
+  create_table "ct_file_imports", force: :cascade do |t|
     t.bigint "added_by_id", null: false
     t.string "added_by_type", null: false
     t.string "associated_model_name"
@@ -352,6 +348,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
     t.integer "status"
     t.datetime "updated_at", null: false
     t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
+  end
+
+  create_table "demo_forms", force: :cascade do |t|
+    t.integer "age"
+    t.string "api_token"
+    t.date "birth_date"
+    t.bigint "category_ids", default: [], array: true
+    t.datetime "created_at", null: false
+    t.bigint "currency_id"
+    t.text "description"
+    t.string "email"
+    t.string "form_url"
+    t.boolean "is_active"
+    t.boolean "is_featured"
+    t.datetime "last_login_at"
+    t.string "name"
+    t.string "phone"
+    t.integer "position", default: 0
+    t.string "preference"
+    t.decimal "price"
+    t.integer "status", default: 0
+    t.bigint "tag_ids", default: [], array: true
+    t.string "theme_color"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
+    t.index ["position"], name: "index_demo_forms_on_position"
+    t.index ["user_id"], name: "index_demo_forms_on_user_id"
   end
 
   create_table "otp_requests", force: :cascade do |t|
@@ -536,8 +560,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
   add_foreign_key "cm_ai_messages", "cm_ai_conversations"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
+  add_foreign_key "cm_notifications", "users"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
+  add_foreign_key "cm_roles", "users", column: "created_by_id"
+  add_foreign_key "cm_roles", "users", column: "updated_by_id"
   add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
   add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
   add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"

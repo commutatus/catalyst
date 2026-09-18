@@ -23,7 +23,7 @@ end
 | `display_if`         | No       | Lambda controlling whether the import action is visible.                                                        |
 | `page_configuration` | No       | Import page settings such as `title`, `description`, and `submit_button_text`.                                  |
 
-The uploaded file is stored as a `FileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
+The uploaded file is stored as a `CtFileImport` and processed asynchronously by `FileImportProcessorJob`. The importer class must be autoloadable and accept `file_import:` in its initializer.
 
 ## Use `CmAdmin::BaseImporter`
 
@@ -128,7 +128,7 @@ end
 
 The processor expects:
 
-- **`initialize(file_import:)`** — Receives the persisted `FileImport` containing the uploaded `import_file` attachment.
+- **`initialize(file_import:)`** — Receives the persisted `CtFileImport` containing the uploaded `import_file` attachment.
 - **`run!`** — Performs the import.
 - **`invalid_rows`** — Returns objects exposing `line_number`, `identifier`, and `errors`.
 - **`import_status`** — Optional. Return `:success`, `:partial_success`, or `:failed`. Without it, CM Admin returns `:success` when `invalid_rows` is empty and `:failed` otherwise.

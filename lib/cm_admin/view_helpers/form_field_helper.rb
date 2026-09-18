@@ -184,7 +184,8 @@ module CmAdmin
                        end
 
         timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
-        display_value = if parsed_value.present? && timezone_value.present?
+        user_timezone = timezone_value.to_s == 'user_timezone'
+        display_value = if parsed_value.present? && timezone_value.present? && !user_timezone
                           parsed_value.in_time_zone(timezone_value)
                         else
                           parsed_value
@@ -198,8 +199,12 @@ module CmAdmin
         }
         data_attributes = { behaviour: "date-time" }
         if cm_field.timezone.present?
-          data_attributes[:timezone] = timezone_value
           data_attributes[:converted_time] = true
+          if user_timezone
+            data_attributes[:user_timezone] = true
+          else
+            data_attributes[:timezone] = timezone_value
+          end
         end
         options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
         options[:data]&.merge!('flatpickr-target': "input", flatpickr_managed: true)

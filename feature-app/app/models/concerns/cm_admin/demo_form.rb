@@ -8,8 +8,8 @@ module CmAdmin
       cm_admin do
         actions only: []
         mcp_actions
-        set_icon 'fa fa-database'
-        @description = 'Demo forms for testing all cm-admin field types and features.'
+        icon_name 'fa fa-database'
+        description 'Demo forms for testing all cm-admin field types and features.'
 
         cm_index do
           page_title 'Demo Form'
@@ -23,7 +23,7 @@ module CmAdmin
 
           column :id
           column :name
-          column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :email
           column :user_id
         end
@@ -33,7 +33,7 @@ module CmAdmin
             cm_section 'Demo Form details' do
               field :id
               field :name
-              field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
               field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
               field :currency_name

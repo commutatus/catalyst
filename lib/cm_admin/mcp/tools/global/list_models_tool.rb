@@ -17,7 +17,7 @@ module CmAdmin
                 {
                   name: model.name,
                   slug: model.name.underscore,
-                  actions: model.mcp_action_list,
+                  actions: model.available_mcp_actions,
                   description: model.description
                 }
               end

@@ -8,29 +8,25 @@ module CmAdmin
     included do
       cm_admin do
         actions only: %i[index show export]
-        set_icon 'fa-regular fa-clock'
-        set_display_name 'Cron Job Log'
+        icon_name 'fa-regular fa-clock'
+        display_name 'Cron Job Log'
         visible_on_sidebar false
+
         cm_index do
-          sortable_columns [
-            { column: 'started_at', display_name: 'Started At' },
-            { column: 'completed_at', display_name: 'Completed At', default: true, default_direction: 'desc' },
-            { column: 'updated_at', display_name: 'Updated At' },
-            { column: 'created_at', display_name: 'Created At' }
-          ]
+          sort column: 'started_at', display_name: 'Started At'
+          sort column: 'completed_at', display_name: 'Completed At', default: true, default_direction: 'desc'
+          sort column: 'updated_at', display_name: 'Updated At'
+          sort column: 'created_at', display_name: 'Created At'
 
           filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
                                           collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]]
           filter :completed_at, :date, placeholder: 'Completed At'
 
-          sort_column :last_run_at
-          sort_direction :desc
-
           column :cron_job_name, header: 'Cron Job'
           column :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-          column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
+          column :status, field_type: :badge, header: 'Status', badge_class: STATUS_TAG_COLOR
         end
 
         cm_show page_title: :cron_job_name do
@@ -39,7 +35,7 @@ module CmAdmin
               field :cron_job_name, label: 'Cron Job'
               field :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
               field :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-              field :status, field_type: :tag, label: 'Status', tag_class: STATUS_TAG_COLOR
+              field :status, field_type: :badge, label: 'Status', badge_class: STATUS_TAG_COLOR
             end
             cm_show_section 'Job Run Results' do
               field :format_log_output, label: 'Logs', field_type: :rich_text

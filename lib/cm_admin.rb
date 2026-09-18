@@ -7,6 +7,7 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/config_deploy_sync'
 require 'cm_admin/delivery_providers/email'
 require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
@@ -25,7 +26,7 @@ ActiveSupport.on_load(:active_record) do
       # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
       # haven't run it are not broken. Developer-supplied meta keys for
       # `action_type` / `action_name` are always respected.
-      def self.has_paper_trail(**options, &block)
+      def self.has_paper_trail(**options, &)
         if cm_admin_audit_metadata_available?
           existing_meta = options[:meta] || {}
           injected_meta = {
@@ -34,7 +35,7 @@ ActiveSupport.on_load(:active_record) do
           }
           options[:meta] = injected_meta.merge(existing_meta)
         end
-        super(**options, &block)
+        super
       end
 
       def self.cm_admin_audit_metadata_available?
@@ -43,6 +44,8 @@ ActiveSupport.on_load(:active_record) do
 
         ::PaperTrail::Version.column_names.include?('action_type') &&
           ::PaperTrail::Version.column_names.include?('action_name')
+      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+        false
       end
 
       def self.cm_admin(&block)

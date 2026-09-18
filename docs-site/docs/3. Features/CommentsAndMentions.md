@@ -34,7 +34,7 @@ end
 
 ```ruby
 cm_admin do
-  self.comments_tab = { mentions_model: ::User }
+  comments_tab mentions_model: ::User
 
   cm_index do
     column :id
@@ -58,7 +58,7 @@ end
 ### Example with All Options
 
 ```ruby
-self.comments_tab = { mentions_model: ::User, position: 2, default_scopes: %i[active verified] }
+comments_tab mentions_model: ::User, position: 2, default_scopes: %i[active verified]
 ```
 
 ---

@@ -27,10 +27,10 @@ module CmAdmin
   module DashboardHelper
     # Dashboard helper methods receive (scoped_ar_object, scoped_filters)
     # scoped_ar_object is already permission-scoped based on user permissions
-    
+
     def total_users_metric(scoped_ar_object, scoped_filters = {})
       base_query = scoped_ar_object # Already permission-scoped
-      
+
       # Apply dashboard filters
       if scoped_filters[:single_select].present?
         scoped_filters[:single_select].each do |key, value|
@@ -38,22 +38,22 @@ module CmAdmin
           base_query = base_query.where(key => value)
         end
       end
-      
+
       if scoped_filters[:search].present?
         search_term = scoped_filters[:search]
-        base_query = base_query.where("email ILIKE ? OR first_name ILIKE ?", 
+        base_query = base_query.where("email ILIKE ? OR first_name ILIKE ?",
                                      "%#{search_term}%", "%#{search_term}%")
       end
-      
+
       base_query.count
     end
-    
+
     def users_by_role_chart_data(scoped_ar_object, scoped_filters = {})
       base_query = scoped_ar_object
-      
+
       # Apply filters similar to above
       # ... filter logic ...
-      
+
       base_query.joins(:cm_role).group('cm_roles.name').count
     end
   end
@@ -102,8 +102,8 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-graduation-cap'
-        
+        icon_name 'fa fa-graduation-cap'
+
         cm_dashboard :dashboard_student_type,
                      display_name: 'Dashboard',
                      page_title: 'Dashboard',
@@ -163,7 +163,7 @@ module CmAdmin
                     chart_type: :pie_chart
             end
           end
-          
+
           row do
             cm_section '' do
               chart :prospects_by_status_chart_data,
@@ -181,10 +181,10 @@ module CmAdmin
             end
           end
         end
-        
+
         cm_index do
           page_title 'Students'
-          
+
           # These same filters will be used for dashboard filtering
           filter %i[first_name last_name email], :search, placeholder: 'Search'
           filter :office_id, :multi_select, helper_method: :select_options_for_office
@@ -257,7 +257,7 @@ module CmAdmin
       if scoped_filters[:multi_select].present?
         scoped_filters[:multi_select].each do |key, values|
           next if values.blank?
-          
+
           case key.to_s
           when 'office_id'
             base_query = base_query.where(office_id: values)
@@ -334,24 +334,24 @@ Dashboard filters are automatically passed to helper methods:
 ```ruby
 def filtered_users_metric(scoped_ar_object, scoped_filters = {})
   base_query = scoped_ar_object
-  
+
   # Single select filters
   if scoped_filters[:single_select]&.dig(:cm_role_id).present?
     base_query = base_query.where(cm_role_id: scoped_filters[:single_select][:cm_role_id])
   end
-  
+
   # Date filters
   if scoped_filters[:date]&.dig(:created_at).present?
     date_range = scoped_filters[:date][:created_at]
     base_query = base_query.where(created_at: date_range)
   end
-  
+
   # Search filters
   if scoped_filters[:search].present?
     search_term = scoped_filters[:search]
     base_query = base_query.where("email ILIKE ?", "%#{search_term}%")
   end
-  
+
   base_query.count
 end
 ```
@@ -366,7 +366,7 @@ def department_users_metric(scoped_ar_object, scoped_filters = {})
   # scoped_ar_object is already filtered based on:
   # 1. Dashboard-specific permission scope (if configured)
   # 2. Model policy scope (fallback)
-  
+
   scoped_ar_object.where(department: 'Engineering').count
 end
 ```
