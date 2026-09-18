@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { handleFetchModalClick } from "cm_admin/modules/custom_action";
+import { Turbo } from "@hotwired/turbo-rails";
 
 const SKELETON_HTML =
   '<li><div class="lazy-row-actions-loading">' +
@@ -9,6 +9,8 @@ const SKELETON_HTML =
   "</div></li>";
 
 export default class extends Controller {
+  static targets = ["list"];
+
   static values = {
     url: String,
     kanban: Boolean,
@@ -34,9 +36,7 @@ export default class extends Controller {
   }
 
   async loadItems() {
-    const listArea = this.element.querySelector(
-      '[data-behaviour="lazy-row-actions-list"]',
-    );
+    const listArea = this.listTarget;
     if (!listArea) return;
 
     listArea.innerHTML = SKELETON_HTML;
@@ -52,13 +52,12 @@ export default class extends Controller {
 
     try {
       const res = await fetch(url, {
-        headers: { Accept: "text/html" },
+        headers: { Accept: "text/vnd.turbo-stream.html" },
         signal: this.abortController.signal,
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      listArea.innerHTML = await res.text();
+      Turbo.renderStreamMessage(await res.text());
       this.loaded = true;
-      handleFetchModalClick();
     } catch (e) {
       if (e.name === "AbortError") return;
       listArea.innerHTML =

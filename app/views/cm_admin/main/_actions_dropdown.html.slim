@@ -1,10 +1,10 @@
 td.row-action-cell
   .row-action-tool
-    .btn-group.dropstart data-controller="lazy-row-actions" data-lazy-row-actions-url-value=cm_admin.send("cm_row_actions_#{cm_model.name.underscore}_path", ar_object.id) data-lazy-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-lazy-row-actions-referrer-value=request.fullpath
+    .btn-group.dropstart data-controller="row-actions" data-row-actions-url-value=cm_admin.send("cm_row_actions_#{cm_model.name.underscore}_path", ar_object.id) data-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-row-actions-referrer-value=request.fullpath
       button.btn-ghost.dropdown-toggle[type="button" data-bs-toggle="dropdown" aria-expanded="false"]
         span
           i.fa.fa-bars.bolder
-      ul.dropdown-menu.table-action-dropdown[data-behaviour="lazy-row-actions-list"]
+      ul.dropdown-menu.table-action-dropdown id="row-actions-#{ar_object.id}" data-row-actions-target="list"
         li
           .lazy-row-actions-loading
             span.lazy-row-actions-loading-bar

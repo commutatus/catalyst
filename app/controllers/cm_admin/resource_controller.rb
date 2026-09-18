@@ -467,9 +467,20 @@ module CmAdmin
                 referrer_query = URI.parse(referrer).query
                 referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)['cm_bc'] : nil
               end
-      render partial: 'cm_admin/main/row_action_items',
-             locals: { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
-                       referrer: referrer, cm_bc: cm_bc }
+      locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
+                 referrer: referrer, cm_bc: cm_bc }
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update(
+            "row-actions-#{@ar_object.id}",
+            partial: 'cm_admin/main/row_action_items',
+            locals: locals
+          )
+        end
+        format.html do
+          render partial: 'cm_admin/main/row_action_items', locals: locals
+        end
+      end
     rescue ActiveRecord::RecordNotFound
       render json: { error: 'Record not found' }, status: :not_found
     end

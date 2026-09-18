@@ -53,5 +53,18 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       get :row_actions, params: merge_params(id: 999_999, referrer: '/cm_admin/demo_forms')
       expect(response).to have_http_status(:not_found)
     end
+
+    context 'when requested as a turbo stream' do
+      before do
+        get :row_actions, params: merge_params(id: demo_form.id, referrer: '/cm_admin/demo_forms'), format: :turbo_stream
+      end
+
+      it 'returns a turbo stream that updates the row actions list' do
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+        expect(response.body).to include('turbo-stream')
+        expect(response.body).to include("row-actions-#{demo_form.id}")
+      end
+    end
   end
 end

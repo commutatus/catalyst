@@ -31,8 +31,8 @@ RSpec.describe 'Row Actions - Lazy Load', type: :system do
     it 'has the row actions URL data attribute' do
       visit '/cm_admin/demo_forms'
 
-      dropdown = find('[data-controller="lazy-row-actions"]', match: :first, visible: false)
-      expect(dropdown['data-lazy-row-actions-url-value']).to be_present
+      dropdown = find('[data-controller="row-actions"]', match: :first, visible: false)
+      expect(dropdown['data-row-actions-url-value']).to be_present
     end
   end
 
