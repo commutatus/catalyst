@@ -1,4 +1,5 @@
-button.dropdown.btn-ghost data={ 'bs-toggle' => 'dropdown' }
+- hidden_style = advanced_filters_active? ? 'display: none !important;' : ''
+button.dropdown.btn-ghost style=hidden_style data={ 'bs-toggle' => 'dropdown', 'filter-target' => 'filtersToggle' }
   i.fas.fa-filter
   span Filters
 

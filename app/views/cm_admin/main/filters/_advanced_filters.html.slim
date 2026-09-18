@@ -1,14 +1,23 @@
 - select_filters = filters.select { |f| %i[single_select multi_select].include?(f.filter_type) }
 - range_filters = filters.select { |f| f.filter_type == :range }
 - date_filters = filters.select { |f| f.filter_type == :date }
+- advanced_conditions = advanced_filter_conditions
+- advanced_active = advanced_conditions.present?
+- hidden_class = 'hidden' unless advanced_active
+- badge_class = advanced_active ? 'active-badge' : 'hidden'
 
 .dropdown.advanced-filters data-controller="advanced-filters" data-action="change->advanced-filters#connectorChanged change->advanced-filters#fieldChanged show.bs.dropdown->advanced-filters#teleportValueDropdown hidden.bs.dropdown->advanced-filters#restoreValueDropdown"
-  = button_tag class: "advanced-filters__toggle hidden", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "dropdown", "bs-auto-close": "outside", "bs-expanded": "false" } do
+  = button_tag class: "advanced-filters__toggle #{hidden_class}", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "dropdown", "bs-auto-close": "outside", "bs-expanded": "false" } do
     span Advanced Filters
-  .dropdown-menu.advanced-filters__menu.hidden data-filter-target="advancedFiltersMenu"
+    span.active-badge class=badge_class data={ 'advanced-filters-target' => 'badge' } = advanced_conditions.size
+  .dropdown-menu.advanced-filters__menu data-filter-target="advancedFiltersMenu" class=hidden_class
     .advanced-filters__body
-      .advanced-filters__conditions data-advanced-filters-target="conditions rootConditions"
-        = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
+      .advanced-filters__conditions data-advanced-filters-target="conditions rootConditions" data={ conjunction: advanced_filter_operator(advanced_conditions.first) }
+        - if advanced_active
+          - advanced_conditions.each do |condition|
+            = render 'cm_admin/main/filters/advanced_filter_row', filters: filters, condition: condition
+        - else
+          = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
       template data-advanced-filters-target="conditionTemplate"
         = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
       template data-advanced-filters-target="groupTemplate"

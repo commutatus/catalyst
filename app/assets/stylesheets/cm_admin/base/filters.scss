@@ -335,11 +335,32 @@
 
 .advanced-filters {
   &__toggle {
-    @extend .filter-chip;
-    border-color: #9ec5fe !important;
-    background-color: $white !important;
-    span {
-      color: #052c65 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    height: 32px;
+    padding: 4px 12px;
+    color: #052c65;
+    font-size: $t4-text;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    background-color: $white;
+    border: 1px solid #9ec5fe;
+    border-radius: $radius-4;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s linear;
+
+    &:hover {
+      background-color: #cfe2ff;
+    }
+
+    .active-badge {
+      @extend .badge;
+      color: $white;
+      background-color: #0d6efd;
     }
   }
 

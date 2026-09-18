@@ -1,28 +1,35 @@
-- options = filter_options_for(filter)
-- multi = filter.filter_type == :multi_select
+- dropdown = advanced_filter_dropdown_data(filter, local_assigns[:value])
+- multi = dropdown[:multi]
+- selected_texts = dropdown[:selected_texts]
+- badge_class = 'hidden' if selected_texts.size <= 1
+- chips_class = 'active' if selected_texts.any?
 
 .advanced-filters__value.position-relative data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  input type="hidden" name="advanced_filter_value" data={ behaviour: 'value-input' }
+  input type="hidden" name="advanced_filter_value" value=dropdown[:input_value] data={ behaviour: 'value-input' }
   button.advanced-filters__value-btn.form-control.form-control-sm.text-start type="button" aria-label="Filter value" data={ 'bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside', 'bs-boundary' => 'viewport' }
-    span data={ behaviour: 'value-label', placeholder: filter.placeholder } = filter.placeholder
+    span data={ behaviour: 'value-label', placeholder: filter.placeholder } = selected_texts.first || filter.placeholder
     - if multi
-      span.active-badge.hidden data={ behaviour: 'value-badge' }
+      span.active-badge class=badge_class data={ behaviour: 'value-badge' } = "+ #{selected_texts.size - 1}"
   .dropdown-menu.dropdown-popup.dropdown-menu-end data={ behaviour: 'value-dropdown' }
     .popup-base
       .popup-inner
         - if multi
-          .chips-area data={ behaviour: 'value-chips' }
+          .chips-area class=chips_class data={ behaviour: 'value-chips' }
+            - selected_texts.each do |text|
+              .chip
+                span = text
+                span data={ behaviour: 'selected-chip', action: 'click->advanced-filters#removeValueChip' }
+                  i.fa.fa-times
         .search-area
           = tag.input placeholder: 'Search', data: { action: 'keyup->advanced-filters#searchValueOptions' }
         .list-area
-          - options.each do |option|
-            - filter_text, filter_value = filter_option_pair(option)
-            .pointer.list-item data={ behaviour: 'value-option', action: 'click->advanced-filters#selectValueOption', value: filter_value }
+          - dropdown[:options].each do |option|
+            .pointer.list-item class=('selected' if !multi && option[:selected]) data={ behaviour: 'value-option', action: 'click->advanced-filters#selectValueOption', value: option[:value] }
               - if multi
-                = tag.input class: 'form-check-input m-0 pointer', type: 'checkbox', value: filter_value, data: { behaviour: 'value-checkbox' }
-                = tag.label filter_text, class: 'form-check-label pointer'
+                = tag.input class: 'form-check-input m-0 pointer', type: 'checkbox', value: option[:value], checked: option[:selected], data: { behaviour: 'value-checkbox' }
+                = tag.label option[:text], class: 'form-check-label pointer'
               - else
-                span = filter_text
+                span = option[:text]
         - if multi
           .popup-footer
             button.btn-ghost type="button" data={ action: 'click->advanced-filters#clearValueOptions' } Clear

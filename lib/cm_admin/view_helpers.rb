@@ -6,6 +6,7 @@ module CmAdmin
     require_relative '../../app/helpers/cm_admin/cm_webhook_event_helper'
 
     include ActionDropdownHelper
+    include AdvancedFilterHelper
     include CmEmailLogHelper
     include CmWebhookEventHelper
     include FieldDisplayHelper
