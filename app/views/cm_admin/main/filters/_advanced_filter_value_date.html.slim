@@ -1,4 +1,4 @@
 .advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  = tag.input type: 'text', name: 'advanced_filter_value', class: 'form-control form-control-sm',
+  = tag.input type: 'text', name: 'advanced_filter_value', value: local_assigns[:value], class: 'form-control form-control-sm',
               placeholder: filter.placeholder, aria: { label: 'Filter value' },
               data: { behaviour: 'value-input', date_picker: true }

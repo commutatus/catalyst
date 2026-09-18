@@ -1,13 +1,22 @@
+- condition = local_assigns.fetch(:condition, nil)
+- selected_filter = condition ? filters.find { |f| f.db_column_name.to_s == condition['filter_name'].to_s } : nil
 - filters_options = filters.map { |f| [f.display_name, f.db_column_name, { 'data-filter-type' => f.filter_type }] }
+- selected_operator = condition&.dig('condition').presence || 'is'
 
 .advanced-filters__condition data-advanced-filters-target="condition"
   .advanced-filters__connector
     span.advanced-filters__connector-label Where
-    = select_tag 'advanced_filter_conjunction', options_for_select(advanced_filter_conjunction_options, 'and'), id: nil, hidden: true, class: 'advanced-filters__connector-select', aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' }
-  = select_tag 'advanced_filter_field', options_for_select(filters_options, ''), id: nil, include_blank: 'Option', class: 'advanced-filters__field tom-select', aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field', 'tom-select-placeholder' => 'Option' }
-  select.advanced-filters__operator.form-select.form-select-sm aria-label="Filter operator"
-    option value="is" Is
-    option value="is_not" Is Not
-  input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" aria-label="Filter value" readonly="readonly" data-advanced-filters-target="value"
+    = select_tag 'advanced_filter_conjunction', options_for_select(advanced_filter_conjunction_options, advanced_filter_operator(condition)), id: nil, hidden: true, class: 'advanced-filters__connector-select', aria: { label: 'Condition conjunction' }, data: { 'advanced-filters-target' => 'connector' }
+  = select_tag 'advanced_filter_field', options_for_select(filters_options, condition&.dig('filter_name') || ''), id: nil, include_blank: 'Option', class: 'advanced-filters__field tom-select', aria: { label: 'Filter field' }, data: { 'advanced-filters-target' => 'field', 'tom-select-placeholder' => 'Option' }
+  = select_tag 'advanced_filter_operator', options_for_select([['Is', 'is'], ['Is Not', 'is_not']], selected_operator), id: nil, class: 'advanced-filters__operator form-select form-select-sm', aria: { label: 'Filter operator' }
+  - case selected_filter&.filter_type
+  - when :single_select, :multi_select
+    = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value']
+  - when :range
+    = render 'cm_admin/main/filters/advanced_filter_value_range', filter: selected_filter, value: condition['value']
+  - when :date
+    = render 'cm_admin/main/filters/advanced_filter_value_date', filter: selected_filter, value: condition['value']
+  - else
+    input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" value=(condition&.dig('value')) aria-label="Filter value" readonly="readonly" data-advanced-filters-target="value"
   button.advanced-filters__remove type="button" title="Remove condition" data-action="click->advanced-filters#remove"
     i.fa-regular.fa-trash-can
