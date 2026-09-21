@@ -50,7 +50,21 @@ end
 
 ---
 
-## 5. References
+## 5. Year Select Dropdown
+
+By default, date pickers include a year-select dropdown in the month navigation, making it easy to jump to years far in the past or future.
+
+To use flatpickr's **default** year navigation for a specific field instead, set the `data-default-year-selector` attribute on the input:
+
+```ruby
+form_field :birth_date, input_type: :date, html_attrs: { data: { default_year_selector: true } }
+```
+
+The attribute can be combined with `data-min-date` / `data-max-date` to constrain the selectable range.
+
+---
+
+## 6. References
 
 - [flatpickr Date Formatting Docs](https://flatpickr.js.org/formatting/)
 - [Ruby Date and Time Formats](https://ruby-doc.org/3.4/Time.html#method-i-strftime)

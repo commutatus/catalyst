@@ -124,6 +124,8 @@ module CmAdmin
             form_field :preference, input_type: :radio_button_group,
                                     collection: [['Option A', 'option_a'], ['Option B', 'option_b']],
                                     header_html_attrs: { class: 'btn btn-outline-primary btn-sm' }
+            form_field :birth_date, input_type: :date, label: 'Birth date (default year selector)',
+                                    html_attrs: { data: { default_year_selector: true, min_date: '2000-01-01', max_date: '2025-12-31' } }
           end
         end
 

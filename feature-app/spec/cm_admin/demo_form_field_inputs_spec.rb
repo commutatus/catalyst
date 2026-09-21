@@ -298,10 +298,32 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays date input with correct value" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        date_field = find("input[name='demo_form[birth_date]']", visible: false)
+        date_field = page.all("input[name='demo_form[birth_date]']", visible: false).first
         expect(date_field).to be_present
         expect(date_field["data-behaviour"]).to eq("date-only")
         expect(Date.parse(date_field.value).strftime("%b %d, %Y")).to eq("Jan 15, 2000")
+      end
+
+      it "uses flatpickr's default year selector when data-default-year-selector is set" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        default_selector_field = find("input[data-default-year-selector='true']", visible: false)
+        expect(default_selector_field).to be_present
+        expect(default_selector_field["data-behaviour"]).to eq("date-only")
+        expect(default_selector_field["data-min-date"]).to eq("2000-01-01")
+        expect(default_selector_field["data-max-date"]).to eq("2025-12-31")
+
+        default_selector_plugins = page.execute_script(<<~JS)
+          const el = document.querySelector("input[data-default-year-selector='true']");
+          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
+        JS
+        expect(default_selector_plugins).to eq(0)
+
+        plugin_plugins = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
+        JS
+        expect(plugin_plugins).to be > 0
       end
     end
 
