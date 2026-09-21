@@ -22,7 +22,7 @@ const VALUE_DROPDOWN_SELECTOR = '[data-behaviour="value-dropdown"]';
 const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="dropdown"]';
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
 const DATE_PICKER_SELECTOR = "[data-date-picker]";
-const OPERATOR_SELECTOR = ".advanced-filters__operator";
+const OPERATOR_SELECTOR = "select.advanced-filters__operator";
 const GROUP_SELECTOR = ":scope > .advanced-filters__group";
 const GROUP_CONDITIONS_SELECTOR =
   ":scope > .advanced-filters__group > .advanced-filters__conditions";
@@ -40,14 +40,19 @@ export default class extends Controller {
     "textValueTemplate",
     "connector",
     "toggle",
+    "toggleRemove",
     "badge"
   ];
+  static values = { operators: Object };
 
   connect() {
     this._teleportedValueMenus = new Set();
     this.element
       .querySelectorAll(DATE_PICKER_SELECTOR)
       .forEach((input) => this.initializeDateInput(input));
+    this.conditionTargets.forEach((condition) =>
+      this.syncConditionOperators(condition)
+    );
     this.syncAllConnectors();
   }
 
@@ -57,6 +62,7 @@ export default class extends Controller {
     this.element
       .querySelectorAll(DATE_PICKER_SELECTOR)
       .forEach((input) => input._flatpickr?.destroy());
+    this.destroySelects(this.element);
   }
 
   addCondition(event) {
@@ -81,6 +87,7 @@ export default class extends Controller {
     event.preventDefault();
     const condition = event.currentTarget.closest(CONDITION_SELECTOR);
     this.cleanupValueControls(condition);
+    this.destroySelects(condition);
     condition?.remove();
     this.syncAllConnectors();
   }
@@ -89,12 +96,132 @@ export default class extends Controller {
     if (!event.target.matches(FIELD_SELECTOR)) return;
 
     const condition = event.target.closest(CONDITION_SELECTOR);
+    this.syncOperatorOptions(
+      condition,
+      event.target.selectedOptions[0]?.dataset.filterType
+    );
     const newControl = this.swapValueControl(condition, event.target.value);
     if (!newControl) return;
 
     if (newControl instanceof HTMLInputElement)
       newControl.readOnly = event.target.value === "";
+    this.syncOperatorValueControl(condition);
     this.initializeValueControl(newControl);
+  }
+
+  operatorChanged(event) {
+    if (!event.target.matches(OPERATOR_SELECTOR)) return;
+    this.syncOperatorValueControl(event.target.closest(CONDITION_SELECTOR));
+  }
+
+  syncConditionOperators(condition) {
+    if (condition?.querySelector(GROUP_SELECTOR)) return;
+
+    const field = condition.querySelector(FIELD_SELECTOR);
+    this.syncOperatorOptions(
+      condition,
+      field?.selectedOptions[0]?.dataset.filterType,
+      true
+    );
+    this.syncOperatorValueControl(condition);
+  }
+
+  syncOperatorOptions(condition, filterType, preserve = false) {
+    const select = condition?.querySelector(OPERATOR_SELECTOR);
+    if (!select || !this.hasOperatorsValue) return;
+
+    const configs =
+      (filterType && this.operatorsValue[filterType]) ||
+      this.operatorsValue.default ||
+      [];
+    if (!configs.length) return;
+
+    const previous = select.value;
+    select.tomselect?.clear(true);
+    select.tomselect?.clearOptions(() => false);
+    select.replaceChildren(
+      ...configs.map((config) => {
+        const option = new Option(config.label, config.key);
+        if (config.value_mode) option.dataset.valueMode = config.value_mode;
+        return option;
+      })
+    );
+    if (preserve && configs.some((config) => String(config.key) === previous)) {
+      select.value = previous;
+    } else {
+      const fallback =
+        configs.find((config) => config.default)?.key ?? configs[0]?.key;
+      if (fallback != null) select.value = String(fallback);
+    }
+    select.tomselect?.sync();
+    this.syncOperatorValueControl(condition);
+  }
+
+  syncOperatorValueControl(condition) {
+    const operator = condition?.querySelector(OPERATOR_SELECTOR);
+    const control = condition?.querySelector(VALUE_SELECTOR);
+    if (!operator || !control) return;
+
+    const mode = operator.selectedOptions[0]?.dataset.valueMode ?? "single";
+    this.setValueControlDisabled(control, mode === "none");
+    if (mode === "none") {
+      this.hideValueDropdown(control);
+      this.clearValueControl(control);
+    }
+
+    const rangeInputs = control.querySelectorAll(RANGE_INPUT_SELECTOR);
+    if (rangeInputs.length > 1) {
+      const dual = mode === "range";
+      rangeInputs[1].disabled = !dual;
+      if (!dual) rangeInputs[1].value = "";
+      this.syncRangeValue(control);
+      this.validateRangeControl(control);
+    }
+  }
+
+  setValueControlDisabled(control, disabled) {
+    const elements =
+      control instanceof HTMLInputElement ||
+      control instanceof HTMLButtonElement
+        ? [control]
+        : control.querySelectorAll("input, button");
+    elements.forEach((element) => {
+      element.disabled = disabled;
+      if (
+        disabled &&
+        element instanceof HTMLInputElement &&
+        !["hidden", "checkbox"].includes(element.type)
+      ) {
+        if (element._flatpickr) element._flatpickr.clear();
+        else element.value = "";
+      }
+    });
+  }
+
+  clearValueControl(control) {
+    const input = control.querySelector(VALUE_INPUT_SELECTOR);
+    if (input) input.value = "";
+
+    const label = control.querySelector(VALUE_LABEL_SELECTOR);
+    if (label) label.textContent = label.dataset.placeholder ?? "";
+
+    const badge = control.querySelector(VALUE_BADGE_SELECTOR);
+    if (badge) {
+      badge.textContent = "";
+      badge.classList.add("hidden");
+    }
+
+    const menu = this.valueMenuFor(control);
+    menu
+      ?.querySelectorAll(`${VALUE_CHECKBOX_SELECTOR}:checked`)
+      .forEach((checkbox) => (checkbox.checked = false));
+    menu
+      ?.querySelectorAll(".list-item.selected")
+      .forEach((option) => option.classList.remove("selected"));
+
+    const chips = menu?.querySelector(VALUE_CHIPS_SELECTOR);
+    chips?.replaceChildren();
+    chips?.classList.remove("active");
   }
 
   swapValueControl(condition, dbColumn) {
@@ -116,7 +243,11 @@ export default class extends Controller {
 
   rangeValueChanged(event) {
     const control = this.valueControlFor(event.currentTarget);
-    if (control) this.syncRangeValue(control);
+    if (!control) return;
+
+    this.syncRangeValue(control);
+    if (control.querySelector(`${RANGE_INPUT_SELECTOR}.is-invalid`))
+      this.validateRangeControl(control);
   }
 
   restrictRangeValue(event) {
@@ -128,9 +259,61 @@ export default class extends Controller {
     const inputs = control.querySelectorAll(RANGE_INPUT_SELECTOR);
     const from = inputs[0]?.value ?? "";
     const to = inputs[1]?.value ?? "";
+    const dual = inputs.length > 1 && !inputs[1].disabled;
 
-    control.querySelector(VALUE_INPUT_SELECTOR).value =
-      from !== "" || to !== "" ? `${from} to ${to}` : "";
+    control.querySelector(VALUE_INPUT_SELECTOR).value = dual
+      ? from !== "" || to !== ""
+        ? `${from} to ${to}`
+        : ""
+      : from;
+  }
+
+  validateRangeControls() {
+    if (!this.hasRootConditionsTarget) return true;
+
+    return Array.from(
+      this.rootConditionsTarget.querySelectorAll(VALUE_SELECTOR)
+    ).reduce(
+      (valid, control) => this.validateRangeControl(control, true) && valid,
+      true
+    );
+  }
+
+  validateRangeControl(control, report = false) {
+    const inputs = control.querySelectorAll(RANGE_INPUT_SELECTOR);
+    if (inputs.length < 2 || inputs[1].disabled) {
+      inputs.forEach((input) => {
+        input.classList.remove("is-invalid");
+        input.setCustomValidity("");
+      });
+      return true;
+    }
+
+    const [from, to] = inputs;
+    const fromValue = from.value.trim();
+    const toValue = to.value.trim();
+    let invalidInput = null;
+    let message = "";
+
+    if (fromValue === "" && toValue !== "") {
+      invalidInput = from;
+      message = "Enter a min value";
+    } else if (fromValue !== "" && toValue === "") {
+      invalidInput = to;
+      message = "Enter a max value";
+    } else if (fromValue !== "" && toValue !== "") {
+      if (Number(toValue) <= Number(fromValue)) {
+        invalidInput = to;
+        message = "Max should be greater than min";
+      }
+    }
+
+    [from, to].forEach((input) => {
+      input.classList.toggle("is-invalid", input === invalidInput);
+      input.setCustomValidity(input === invalidInput ? message : "");
+    });
+    if (invalidInput && report) invalidInput.reportValidity();
+    return !invalidInput;
   }
 
   initializeValueControl(control) {
@@ -144,7 +327,16 @@ export default class extends Controller {
   initializeDateInput(input) {
     if (input._flatpickr) return;
 
-    const fp = flatpickr(input, { mode: "range", allowInput: true });
+    const fp = flatpickr(input, {
+      mode: "range",
+      allowInput: true,
+      altInput: true,
+      altInputClass: "form-control form-control-sm",
+      altFormat: "M j, Y",
+      dateFormat: "Y-m-d"
+    });
+    const ariaLabel = input.getAttribute("aria-label");
+    if (ariaLabel) fp.altInput.setAttribute("aria-label", ariaLabel);
     fp.calendarContainer.addEventListener("click", (e) => e.stopPropagation());
     fp.calendarContainer.addEventListener("keyup", (e) => e.stopPropagation());
   }
@@ -279,7 +471,7 @@ export default class extends Controller {
 
   hideValueDropdown(control) {
     const trigger = control.querySelector(VALUE_TRIGGER_SELECTOR);
-    if (trigger) bootstrap.Dropdown.getOrCreateInstance(trigger).hide();
+    if (trigger) bootstrap.Dropdown.getInstance(trigger)?.hide();
   }
 
   teleportValueDropdown(event) {
@@ -353,6 +545,12 @@ export default class extends Controller {
       .forEach((control) => this.teardownValueControl(control));
   }
 
+  destroySelects(scope) {
+    scope
+      ?.querySelectorAll(".tom-select")
+      .forEach((el) => el.tomselect?.destroy());
+  }
+
   connectorChanged(event) {
     if (!event.target.matches(CONNECTOR_SELECT_SELECTOR)) return;
 
@@ -368,6 +566,7 @@ export default class extends Controller {
     if (!this.hasRootConditionsTarget) return;
 
     this.cleanupValueControls(this.rootConditionsTarget);
+    this.destroySelects(this.rootConditionsTarget);
     const condition =
       this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
     this.rootConditionsTarget.replaceChildren(condition);
@@ -395,6 +594,7 @@ export default class extends Controller {
     if (!entries.length) return;
 
     this.cleanupValueControls(this.rootConditionsTarget);
+    this.destroySelects(this.rootConditionsTarget);
     this.rootConditionsTarget.replaceChildren();
     this.rootConditionsTarget.dataset.conjunction = "and";
 
@@ -406,11 +606,13 @@ export default class extends Controller {
       const field = condition.querySelector(FIELD_SELECTOR);
       field.value = column;
       this.initializeSelects(condition);
+      this.syncOperatorOptions(condition, filterType);
 
       const control = this.swapValueControl(condition, column);
       const dateInput = control?.querySelector(DATE_PICKER_SELECTOR);
       if (dateInput) this.initializeDateInput(dateInput);
       this.setConditionValue(condition, filterType, value);
+      this.syncOperatorValueControl(condition);
     });
 
     this.syncAllConnectors();
@@ -472,6 +674,8 @@ export default class extends Controller {
 
   apply(event) {
     event.preventDefault();
+    if (!this.validateRangeControls()) return;
+
     bootstrap.Dropdown.getOrCreateInstance(this.toggleTarget).hide();
 
     const params = getParamsAsObject(window.location.search);
@@ -499,10 +703,34 @@ export default class extends Controller {
 
   syncToggleState(advanced) {
     this.toggleTarget.classList.toggle("hidden", advanced.length === 0);
+    if (this.hasToggleRemoveTarget)
+      this.toggleRemoveTarget.classList.toggle("hidden", advanced.length === 0);
     if (this.hasBadgeTarget) {
       this.badgeTarget.textContent = advanced.length;
       this.badgeTarget.classList.toggle("hidden", advanced.length === 0);
     }
+  }
+
+  removeAdvancedFilters(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const params = getParamsAsObject(window.location.search);
+    if (!params.filters?.advanced) return;
+
+    delete params.filters.advanced;
+    params.page = "1";
+    if (Object.keys(params.filters).length) {
+      delete params.clear_filters;
+    } else {
+      delete params.filters;
+      params.clear_filters = "true";
+    }
+
+    const query = serializeParams(params);
+    const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    Turbo.cache.clear();
+    Turbo.visit(url);
   }
 
   serializeConditions(container) {
@@ -537,14 +765,18 @@ export default class extends Controller {
     const filterType =
       field.selectedOptions[0]?.dataset.filterType ??
       control?.dataset.filterType;
-    const value = this.conditionValue(control, filterType);
-    if (value === "" || (Array.isArray(value) && !value.length)) return null;
+    const operator = row.querySelector(OPERATOR_SELECTOR);
+    const valueless =
+      operator?.selectedOptions[0]?.dataset.valueMode === "none";
+    const value = valueless ? null : this.conditionValue(control, filterType);
+    if (!valueless && (value === "" || (Array.isArray(value) && !value.length)))
+      return null;
 
     return {
       filter_name: field.value,
       filter_type: filterType,
       operator: conjunction,
-      condition: row.querySelector(OPERATOR_SELECTOR)?.value,
+      condition: operator?.value,
       value
     };
   }
