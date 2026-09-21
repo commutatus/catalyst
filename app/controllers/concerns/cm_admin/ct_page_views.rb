@@ -13,7 +13,7 @@ module CmAdmin
       @model = Model.find_by({ name: controller_name.classify })
       ct_page_view = CtPageView.create!(ct_page_view_params)
 
-      redirect_to ct_page_view.apply_url
+      redirect_to ct_page_view.apply_url(request.referrer)
     end
 
     def destroy_ct_page_view
@@ -22,7 +22,7 @@ module CmAdmin
       ct_page_view.destroy
 
       if params[:ct_page_view].to_s == ct_page_view.id.to_s
-        redirect_to cm_admin.send("cm_index_#{ct_page_view.ar_model_name.underscore}_path")
+        redirect_to ct_page_view.cleared_url(request.referrer)
       else
         saved_views = page_views_for(ct_page_view.ar_model_name, ct_page_view.associated_ar_model_name)
         render_page_view_list(saved_views)
