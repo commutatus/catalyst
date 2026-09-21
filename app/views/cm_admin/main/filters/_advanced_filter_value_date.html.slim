@@ -1,4 +1,5 @@
+- disabled = local_assigns[:value_mode] == :none
 .advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
   = tag.input type: 'text', name: 'advanced_filter_value', value: local_assigns[:value], class: 'form-control form-control-sm',
-              placeholder: filter.placeholder, aria: { label: 'Filter value' },
+              placeholder: filter.placeholder, aria: { label: 'Filter value' }, disabled: disabled,
               data: { behaviour: 'value-input', date_picker: true }

@@ -3,10 +3,11 @@
 - selected_texts = dropdown[:selected_texts]
 - badge_class = 'hidden' if selected_texts.size <= 1
 - chips_class = 'active' if selected_texts.any?
+- disabled = local_assigns[:value_mode] == :none
 
 .advanced-filters__value.position-relative data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
   input type="hidden" name="advanced_filter_value" value=dropdown[:input_value] data={ behaviour: 'value-input' }
-  button.advanced-filters__value-btn.form-control.form-control-sm.text-start type="button" aria-label="Filter value" data={ 'bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside', 'bs-boundary' => 'viewport' }
+  button.advanced-filters__value-btn.form-control.form-control-sm.text-start type="button" aria-label="Filter value" disabled=disabled data={ 'bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside', 'bs-boundary' => 'viewport' }
     span data={ behaviour: 'value-label', placeholder: filter.placeholder } = selected_texts.first || filter.placeholder
     - if multi
       span.active-badge class=badge_class data={ behaviour: 'value-badge' } = "+ #{selected_texts.size - 1}"

@@ -24,6 +24,25 @@
   }
 }
 
+.ts-wrapper.tom-select--ellipsis {
+  .ts-control {
+    flex-wrap: nowrap;
+    overflow: hidden;
+
+    > .item {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > input {
+      min-width: 0;
+    }
+  }
+}
+
 .ts-dropdown-content {
   .option {
     color: $primary-text-clr;

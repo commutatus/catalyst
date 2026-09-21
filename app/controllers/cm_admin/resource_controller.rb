@@ -11,7 +11,7 @@ module CmAdmin
     before_action :set_current_user_permission
     before_action :set_current_request_context
     after_action :reset_audit_context
-    before_action :set_current_ct_page_view, only: %i[index custom_method list_ct_page_view destroy_ct_page_view]
+    before_action :set_current_ct_page_view, only: %i[index list_ct_page_view destroy_ct_page_view]
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -390,6 +390,8 @@ module CmAdmin
     end
 
     def cm_custom_method(params)
+      set_current_ct_page_view
+
       @current_action = @action
       set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       records = fetch_records_for_show_or_associated_action

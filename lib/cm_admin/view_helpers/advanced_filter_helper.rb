@@ -27,6 +27,16 @@ module CmAdmin
         condition&.dig('operator') || DEFAULT_OPERATOR
       end
 
+      def advanced_filter_operator_options(filter)
+        CmAdmin::Models::Filter.operator_options_for(filter&.filter_type).map do |config|
+          [config[:label], config[:key].to_s, { 'data-value-mode' => config[:value_mode] }]
+        end
+      end
+
+      def advanced_filter_operators_json
+        CmAdmin::Models::Filter.operator_options_map.to_json
+      end
+
       def advanced_filter_dropdown_data(filter, value)
         selected_values = Array(value).map(&:to_s)
         options = filter_options_for(filter).map do |option|
