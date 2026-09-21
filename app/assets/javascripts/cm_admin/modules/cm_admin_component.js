@@ -156,6 +156,9 @@ window.cmSelect = function (element, options = {}) {
       this.dropdown.style.left = `${rect.left}px`;
       this.dropdown.style.top = `${rect.bottom}px`;
       this.dropdown.style.width = `${rect.width}px`;
+      this.dropdown.style.minWidth = el.dataset.dropdownMinWidth
+        ? `${el.dataset.dropdownMinWidth}px`
+        : "";
     };
 
     this._cmSyncFixedDropdownPosition = setFixedDropdownPosition;
