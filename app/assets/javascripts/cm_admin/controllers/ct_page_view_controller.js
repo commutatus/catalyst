@@ -42,6 +42,31 @@ export default class extends Controller {
     this.search();
   }
 
+  applyView(event) {
+    event.preventDefault();
+
+    const url = new URL(window.location.href);
+    const viewParams = new URLSearchParams(
+      event.currentTarget.dataset.viewParams || ""
+    );
+
+    for (const key of [...url.searchParams.keys()]) {
+      if (
+        key === "ct_page_view" ||
+        key === "filters" ||
+        key === "page" ||
+        key === "sort" ||
+        key.startsWith("sort[")
+      ) {
+        url.searchParams.delete(key);
+      }
+    }
+
+    viewParams.forEach((value, key) => url.searchParams.append(key, value));
+
+    Turbo.visit(url.toString());
+  }
+
   captureCurrentView() {
     const viewParams = getParamsAsObject(window.location.search);
 
