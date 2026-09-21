@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -315,6 +315,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_053240) do
     t.string "phone"
     t.string "preference"
     t.decimal "price"
+    t.date "renewal_date"
     t.integer "status", default: 0
     t.bigint "tag_ids", default: [], array: true
     t.string "theme_color"

@@ -124,8 +124,8 @@ module CmAdmin
             form_field :preference, input_type: :radio_button_group,
                                     collection: [['Option A', 'option_a'], ['Option B', 'option_b']],
                                     header_html_attrs: { class: 'btn btn-outline-primary btn-sm' }
-            form_field :birth_date, input_type: :date, label: 'Birth date (default year selector)',
-                                    html_attrs: { data: { default_year_selector: true } }
+            form_field :renewal_date, input_type: :date, label: 'Renewal date (default year selector)',
+                                      html_attrs: { data: { default_year_selector: true } }
           end
         end
 
