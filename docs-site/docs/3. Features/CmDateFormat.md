@@ -60,7 +60,7 @@ To use flatpickr's **default** year navigation for a specific field instead, set
 form_field :birth_date, input_type: :date, html_attrs: { data: { default_year_selector: true } }
 ```
 
-The default year navigation lets users type any year in the month header. Unlike the year-select dropdown, it is not limited to a ±50-year window, so set `data-min-date` / `data-max-date` if the field needs an explicit range.
+The default year navigation lets users type any year in the month header. Unlike the year-select dropdown, it is not limited to a ±50-year window, so set `data-min-date` / `data-max-date` (ISO `YYYY-MM-DD`) if the field needs an explicit range.
 
 ---
 
