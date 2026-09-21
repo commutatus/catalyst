@@ -345,6 +345,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_10_000000) do
     t.string "phone"
     t.string "preference"
     t.decimal "price"
+    t.date "renewal_date"
     t.integer "status", default: 0
     t.bigint "tag_ids", default: [], array: true
     t.string "theme_color"
