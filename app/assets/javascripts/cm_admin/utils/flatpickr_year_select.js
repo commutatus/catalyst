@@ -9,18 +9,26 @@ function relocateYearSelect(_selectedDates, _dateStr, fp) {
   }
 }
 
+function markDefaultYearSelector(_selectedDates, _dateStr, fp) {
+  fp.calendarContainer?.classList.add("flatpickr-default-year-selector");
+}
+
 export function yearSelectOptions(el, extraHooks = {}) {
   const useDefaultYearSelector = el?.dataset?.defaultYearSelector === "true";
 
   const opts = {
-    minDate:
-      el?.dataset?.minDate || new Date(new Date().getFullYear() - 50, 0, 1),
-    maxDate:
-      el?.dataset?.maxDate || new Date(new Date().getFullYear() + 50, 11, 31),
     onReady: extraHooks.onReady || [],
   };
 
-  if (!useDefaultYearSelector) {
+  if (useDefaultYearSelector) {
+    opts.minDate = el?.dataset?.minDate;
+    opts.maxDate = el?.dataset?.maxDate;
+    opts.onReady = [markDefaultYearSelector].concat(extraHooks.onReady || []);
+  } else {
+    opts.minDate =
+      el?.dataset?.minDate || new Date(new Date().getFullYear() - 50, 0, 1);
+    opts.maxDate =
+      el?.dataset?.maxDate || new Date(new Date().getFullYear() + 50, 11, 31);
     opts.plugins = [yearSelectPlugin({ start: 50, end: 50 })];
     opts.onReady = [relocateYearSelect].concat(extraHooks.onReady || []);
   }

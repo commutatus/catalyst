@@ -310,8 +310,6 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         default_selector_field = find("input[data-default-year-selector='true']", visible: false)
         expect(default_selector_field).to be_present
         expect(default_selector_field["data-behaviour"]).to eq("date-only")
-        expect(default_selector_field["data-min-date"]).to eq("2000-01-01")
-        expect(default_selector_field["data-max-date"]).to eq("2025-12-31")
 
         default_selector_plugins = page.execute_script(<<~JS)
           const el = document.querySelector("input[data-default-year-selector='true']");
@@ -324,6 +322,32 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
           return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
         JS
         expect(plugin_plugins).to be > 0
+
+        default_selector_year_input = page.execute_script(<<~JS)
+          const el = document.querySelector("input[data-default-year-selector='true']");
+          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
+          return wrapper ? getComputedStyle(wrapper).display : null;
+        JS
+        expect(default_selector_year_input).not_to eq("none")
+
+        plugin_year_input = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
+          return wrapper ? getComputedStyle(wrapper).display : null;
+        JS
+        expect(plugin_year_input).to eq("none")
+
+        manually_entered_year = page.execute_script(<<~JS)
+          const el = document.querySelector("input[data-default-year-selector='true']");
+          const fp = el._flatpickr;
+          fp.open();
+          const yearInput = fp.calendarContainer.querySelector(".flatpickr-current-month input.cur-year");
+          yearInput.focus();
+          yearInput.value = "1945";
+          yearInput.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "5" }));
+          return fp.currentYear;
+        JS
+        expect(manually_entered_year).to eq(1945)
       end
     end
 
