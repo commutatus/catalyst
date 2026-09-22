@@ -47,6 +47,10 @@
         color: var(--bs-white) !important;
       }
     }
+
+    [type="button"], .btn-secondary {
+      @extend .btn, .btn-outline-dark, .btn-sm, .btn-icon-spacing;
+    }
   }
 
   input {
