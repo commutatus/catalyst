@@ -3,6 +3,7 @@ class CmWebhookEvent < ApplicationRecord
   enum :cm_service, { postmark: 0 }
 
   include CmAdmin::CmWebhookEvent
+  include CmAdmin::CmWebhookEventHandler
 
   has_one_attached :raw_payload
 
@@ -26,13 +27,11 @@ class CmWebhookEvent < ApplicationRecord
   }
 
   def payload
-    @payload ||= begin
-      return {} unless raw_payload.attached?
+    return {} unless raw_payload.attached?
 
-      JSON.parse(raw_payload.download).with_indifferent_access
-    rescue JSON::ParserError
-      {}
-    end
+    @payload ||= JSON.parse(raw_payload.download).with_indifferent_access
+  rescue JSON::ParserError
+    {}
   end
 
   def display_name
@@ -53,7 +52,7 @@ class CmWebhookEvent < ApplicationRecord
   end
 
   def host_service_enum_defined?
-    defined_enums.key?('host_service')
+    self.class.defined_enums.key?('host_service')
   end
 
   def host_service_name
@@ -64,34 +63,5 @@ class CmWebhookEvent < ApplicationRecord
 
   def log_only?
     cm_service.blank? && host_service.blank?
-  end
-
-  def process!
-    return if log_only?
-
-    perform_processing
-    update!(status: :processed, processed_at: Time.current, error_message: processing_note)
-  rescue StandardError => e
-    update!(status: :failed, error_message: e.message, processed_at: Time.current)
-  end
-
-  def perform_processing
-    perform_cm_processing
-    perform_host_processing
-  end
-
-  def perform_cm_processing
-    return unless cm_service.present?
-    return unless respond_to?("process_#{cm_service}_event")
-
-    public_send("process_#{cm_service}_event")
-  end
-
-  # Override in host app to add application-specific webhook processing.
-  def perform_host_processing
-  end
-
-  def process_postmark_event
-    ProcessPostmarkWebhookJob.perform_now(payload)
   end
 end

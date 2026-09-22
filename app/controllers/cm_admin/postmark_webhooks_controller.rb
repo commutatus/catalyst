@@ -30,19 +30,17 @@ module CmAdmin
     # No unique constraint — each webhook is logged as a separate event.
     # Processing idempotency is handled by update_recipient_delivery_status.
     def find_existing_webhook_event
-      event = ::CmWebhookEvent.create!(
+      nil
+    end
+
+    def create_webhook_event
+      ::CmWebhookEvent.create!(
         cm_service: :postmark,
         event_type: webhook_event_type,
         event_id: webhook_event_id,
         eventable: webhook_eventable,
-        status: :received
+        status: :created
       )
-      event.raw_payload.attach(
-        io: StringIO.new(webhook_payload.to_json),
-        filename: 'payload.json',
-        content_type: 'application/json'
-      )
-      event
     end
 
     def authenticate_webhook
@@ -57,10 +55,10 @@ module CmAdmin
         ActiveSupport::SecurityUtils.secure_compare(u.to_s, username.to_s) &&
           ActiveSupport::SecurityUtils.secure_compare(p.to_s, password.to_s)
       end
-      unless authenticated
-        head :unauthorized
-        throw :abort
-      end
+      return if authenticated
+
+      head :unauthorized
+      throw :abort
     end
 
     def validate_payload

@@ -65,16 +65,18 @@ Integer values are scoped per-column — `cm_service` and `host_service` are ind
 **When `enable_webhook_logging` is enabled (default flow):**
 
 1. **Finds** the existing webhook event via `find_existing_webhook_event` (override in subclass)
-2. **Updates** the event status to `received`
-3. **Enqueues** `ProcessWebhookEventJob` for any non-log-only event
-4. Returns `200 OK` immediately
+2. **Creates** one via `create_webhook_event` when no pre-created event exists (override in subclass — e.g. Postmark)
+3. **Attaches** the incoming payload via `attach_webhook_payload`
+4. **Updates** the event status to `received`
+5. **Enqueues** `ProcessWebhookEventJob` for any non-log-only event
+6. Returns `200 OK` immediately
 
 **When `enable_webhook_logging` is disabled:**
 
 1. Calls `process_webhook_inline` (override in subclass — synchronous, no record created)
 2. Returns `200 OK`
 
-The base controller does **not** create webhook events — the record must already exist. Host apps pre-create events before calling external services (e.g. embedding event.id in the callback URL). For gem-managed services like Postmark where no pre-creation is possible, the subclass overrides `find_existing_webhook_event` to create on demand.
+Host apps should pre-create webhook events before calling external services (e.g. embedding event.id in the callback URL); the controller then finds the existing event via `find_existing_webhook_event`. For gem-managed services like Postmark where no pre-creation is possible, the subclass implements `create_webhook_event` to create the record when the webhook arrives.
 
 The job calls `event.process!` which:
 - Returns early if the event is log-only (no service set)
@@ -86,10 +88,12 @@ The job calls `event.process!` which:
 
 | Method | Required | Description |
 | --- | --- | --- |
-| `find_existing_webhook_event` | Yes | Returns the existing `CmWebhookEvent` or `nil`. The base controller does not create events. |
+| `find_existing_webhook_event` | Yes | Returns the pre-created `CmWebhookEvent` or `nil`. Defaults to `nil`. |
+| `create_webhook_event` | When not pre-created | Creates a `CmWebhookEvent` when `find_existing_webhook_event` returns `nil`. Used by gem-managed services that cannot pre-create (e.g. Postmark). Defaults to `nil`. |
+| `attach_webhook_payload` | Recommended | Attaches the incoming webhook payload to `raw_payload`. Called after the event is found or created. Default implementation attaches `webhook_payload.to_json`. Override if you need custom attachment logic. |
 | `process_webhook_inline` | When logging disabled | Processes the webhook synchronously without creating a record. Override when `enable_webhook_logging` is `false`. Defaults to no-op. |
 | `webhook_event_type` | Yes | Returns the event type string. Defaults to `params[:event_type]`. |
-| `webhook_payload` | Recommended | Returns the webhook payload as a hash. Defaults to `params.permit!.to_h`. Stored as a JSON attachment via `raw_payload`. |
+| `webhook_payload` | Yes | Returns the webhook payload as a hash. Must be implemented by every subclass to explicitly permit safe fields. Stored as a JSON attachment via `raw_payload`. |
 | `webhook_event_id` | Optional | Returns the external ID for deduplication. Defaults to `nil`. |
 | `webhook_eventable` | Optional | Returns the associated record (polymorphic). Defaults to `nil`. |
 
@@ -162,7 +166,7 @@ Webhook endpoints are namespaced under `webhooks`:
 ```ruby
 # config/routes.rb (inside CmAdmin::Engine.routes.draw)
 scope :webhooks do
-  post 'postmark', to: 'postmark_webhooks#create', as: :postmark_webhook
+  post 'postmark', to: 'postmark_webhooks#receive', as: :postmark_webhook
 end
 ```
 
@@ -170,7 +174,7 @@ Host apps can add their own routes in the host app's routes file:
 
 ```ruby
 # config/routes.rb (host app)
-post '/webhook/bright_data/:event_id', to: 'cm_admin/bright_data_webhooks#create'
+post '/webhook/bright_data/:event_id', to: 'cm_admin/bright_data_webhooks#receive'
 ```
 
 ### Built-in Postmark Integration
@@ -208,7 +212,7 @@ The `payload` method reads and parses the attachment on demand (cached per insta
 event.payload # => { "MessageID" => "...", "RecordType" => "Delivery", ... }
 ```
 
-Unique composite indexes on `[:cm_service, :event_id, :event_type]` and `[:host_service, :event_id, :event_type]` prevent duplicate webhook processing (when `event_id` is present).
+There are no unique constraints on webhook events — each incoming webhook is logged as a separate record. Processing idempotency (e.g. updating the same `CmEmailLog` recipient status for duplicate Postmark webhooks) must be handled by the service-specific processing job.
 
 ### Processing Dispatch
 

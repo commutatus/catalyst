@@ -81,7 +81,10 @@ class CmEmailLog < ApplicationRecord
         updated = recipients.map do |recipient|
           next recipient unless recipient.is_a?(Hash) && recipient['email'] == email
 
-          recipient[timestamp_field] ||= timestamp_value if timestamp_field.present?
+          if timestamp_field.present?
+            recipient[timestamp_field] = timestamp_value if timestamp_field == 'last_opened_at'
+            recipient[timestamp_field] ||= timestamp_value if timestamp_field != 'last_opened_at'
+          end
 
           if can_transition_recipient_status?(recipient['status'], new_status)
             recipient['status'] = new_status
@@ -103,9 +106,8 @@ class CmEmailLog < ApplicationRecord
     return :processing if statuses.any?(&:blank?)
 
     negative_count = statuses.count { |s| NEGATIVE_RECIPIENT_STATUSES.include?(s) }
-    failed_count = statuses.count { |s| s == 'failed' }
 
-    if failed_count == statuses.size
+    if negative_count == statuses.size
       :failed
     elsif negative_count.positive?
       :partial_success
