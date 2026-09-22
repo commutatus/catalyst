@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :file_export do
+  factory :ct_file_export do
     associated_model_name { 'DemoForm' }
     action_name { 'export' }
     status { :queued }

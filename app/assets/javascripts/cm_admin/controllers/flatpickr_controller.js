@@ -57,8 +57,9 @@ export default class extends Controller {
   connect() {
     const el = this.inputTarget;
     const isDateTime = el.dataset.behaviour === "date-time";
-    const timezone =
-      el.dataset.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const useUserTimezone = el.dataset.userTimezone === "true";
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timezone = el.dataset.timezone || browserTimezone;
     const floatingWrapper = el.closest(".form-floating");
 
     const toggleFloatingLabel = (hasValue) => {
@@ -88,8 +89,14 @@ export default class extends Controller {
         if (floatingWrapper) {
           fp.altInput.placeholder = " ";
         }
+        if (useUserTimezone && selectedDates.length) {
+          const utcDate = convertToUtc(selectedDates[0], "UTC");
+          fp.setDate(utcDate, false);
+          writeUtcValue(fp.selectedDates);
+        } else {
+          writeUtcValue(selectedDates);
+        }
         toggleFloatingLabel(fp.selectedDates.length > 0);
-        writeUtcValue(selectedDates);
       },
       onOpen: (_selectedDates, _dateStr, fp) => {
         toggleFloatingLabel(true);

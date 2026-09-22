@@ -1,5 +1,5 @@
 module CmAdmin
-  module FileExport
+  module CtFileExport
     extend ActiveSupport::Concern
     STATUS_TAG_COLOR = { queued: 'cm-badge-blue', in_progress: 'cm-badge-yellow', success: 'cm-badge-green', failed: 'cm-badge-red',
                          partial_success: 'cm-badge-orange' }.freeze
@@ -8,6 +8,7 @@ module CmAdmin
       cm_admin do
         actions only: %i[index show history]
         icon_name 'fa fa-file-export'
+        display_name 'File Export'
         policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
         sort column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc'
 

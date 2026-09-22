@@ -44,6 +44,8 @@ ActiveSupport.on_load(:active_record) do
 
         ::PaperTrail::Version.column_names.include?('action_type') &&
           ::PaperTrail::Version.column_names.include?('action_name')
+      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+        false
       end
 
       def self.cm_admin(&block)

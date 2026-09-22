@@ -8,11 +8,11 @@ Cm-admin provides built-in OTP and password authentication flows that can be opt
 
 The auth system supports three methods configured via `CmAdmin.config.auth_method`:
 
-| Method | Flow |
-| --- | --- |
-| `:otp` | User enters email or phone → receives OTP → enters OTP to sign in |
-| `:password` | User enters email or phone → enters password to sign in |
-| `:custom` | Host app provides its own flow — the Devise strategy signs the user in directly |
+| Method      | Flow                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `:otp`      | User enters email or phone → receives OTP → enters OTP to sign in               |
+| `:password` | User enters email or phone → enters password to sign in                         |
+| `:custom`   | Host app provides its own flow — the Devise strategy signs the user in directly |
 
 OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [CmAdminConfiguration](./CmAdminConfiguration) for all config options.
 
@@ -62,6 +62,7 @@ end
 ```
 
 The `OtpAuthenticatable` concern provides:
+
 - `create_otp_request` — generates a 6-digit OTP, creates an `OtpRequest`, and delivers it
 - `verify_otp?(otp)` — validates the OTP against the latest active request
 - `verify_otp_with_email?(email, otp)` — validates OTP for email-based (no user) flows
@@ -130,6 +131,7 @@ end
 ```
 
 When `otp_delivery_channel` is `:phone_or_email`, the login screen shows a **toggle** that lets the user switch between phone-based and email-based login:
+
 - The form shows a **mobile number field** (with the country-code selector used across cm-admin) by default.
 - A **"Use email instead"** link (styled like the "Forgot Password?" link) toggles to an email field; the link then becomes **"Use phone instead"** to switch back. The user can toggle between the two at any time before submitting.
 - OTP delivery follows the chosen identifier — a phone number sends the OTP via the configured phone provider only, and an email sends it via email only. This is handled automatically by the Devise strategy and `OtpSessions` concern based on whether the identifier contains `@`.
@@ -165,14 +167,26 @@ config.otp_delivery_provider = MySmsProvider.new
 
 ---
 
+## Custom User Model
+
+By default cm-admin uses the `User` model for authentication lookups, mentions, support tickets, and the history page. Override `user_class` with the model name or class:
+
+```ruby
+config.user_class = 'AdminUser'
+# or
+config.user_class = AdminUser
+```
+
+`user_class` is lazily constantized, so it can be set before the model is loaded or after a Rails code reload.
+
 ## Custom User Lookup
 
-The default `user_lookup` lambda resolves users by email first, then by phone number (trailing digits match). Override it for custom logic:
+The default `user_lookup` lambda resolves users against `config.user_class` by email first, then by phone number (trailing digits match). Override it for custom logic:
 
 ```ruby
 config.user_lookup = lambda { |identifier|
-  User.find_by(email: identifier.downcase) ||
-    User.find_by(phone_number: identifier.gsub(/\D/, ''))
+  AdminUser.find_by(email: identifier.downcase) ||
+    AdminUser.find_by(phone_number: identifier.gsub(/\D/, ''))
 }
 ```
 

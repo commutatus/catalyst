@@ -8,26 +8,27 @@ Generators automate the setup process by creating necessary migrations, configur
 
 ## Quick Reference
 
-| Command                                                   | Description                                                                 |
-| --------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `rails generate cm_admin:install`                         | Initial setup - creates migrations, initializer, and mounts the engine      |
-| `rails generate cm_admin:install_role`                    | Sets up role-based access control with permissions                          |
-| `rails generate cm_admin:add_authentication`              | Adds Devise authentication if no auth system exists                         |
-| `rails generate cm_admin:add_graphql`                     | Installs GraphQL API with types, mutations, and queries                     |
-| `rails generate cm_admin:add_scheduler`                   | Creates cron job and job log tables for scheduled tasks                     |
-| `rails generate cm_admin:add_comments_with_mentions`      | Adds commenting system with @mentions support                               |
-| `rails generate cm_admin:add_cm_support_ticket`           | Sets up support ticket system for customer requests                         |
-| `rails generate cm_admin:add_cm_platform_setting`         | Creates platform settings table for app configuration                       |
-| `rails generate cm_admin:add_cm_index_preference`         | Adds user-customizable column preferences for lists                         |
-| `rails generate cm_admin:add_cron_job_notifications`      | Creates notification system for cron job alerts                             |
-| `rails generate cm_admin:add_prompts_with_constants`      | Adds Lexxy rich text templates with category support                        |
-| `rails generate cm_admin:add_token_type_to_api_token`     | Migration to add token types to API tokens                                  |
-| `rails generate cm_admin:add_unique_index_to_permissions` | Migration to prevent duplicate permissions                                  |
-| `rails generate cm_admin:file_import_improvement`         | Migration to add tracking columns to file imports                           |
-| `rails generate cm_admin:file_export_improvement`         | Migration to upgrade file export functionality                              |
-| `rails generate cm_admin:add_audit_metadata_to_versions`  | Adds action_type and action_name columns to PaperTrail versions             |
-| `rails generate cm_admin:add_otp_requests`                | Creates otp_requests table for OTP-based authentication                     |
-| `rails generate cm_admin:add_email_logs`                  | Creates the cm_email_logs table for recording CmAdmin.send_email deliveries |
+| Command                                                        | Description                                                                 |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `rails generate cm_admin:install`                              | Initial setup - creates migrations, initializer, and mounts the engine      |
+| `rails generate cm_admin:install_role`                         | Sets up role-based access control with permissions                          |
+| `rails generate cm_admin:add_authentication`                   | Adds Devise authentication if no auth system exists                         |
+| `rails generate cm_admin:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                     |
+| `rails generate cm_admin:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                     |
+| `rails generate cm_admin:add_comments_with_mentions`           | Adds commenting system with @mentions support                               |
+| `rails generate cm_admin:add_cm_support_ticket`                | Sets up support ticket system for customer requests                         |
+| `rails generate cm_admin:add_cm_platform_setting`              | Creates platform settings table for app configuration                       |
+| `rails generate cm_admin:add_cm_index_preference`              | Adds user-customizable column preferences for lists                         |
+| `rails generate cm_admin:add_cron_job_notifications`           | Creates notification system for cron job alerts                             |
+| `rails generate cm_admin:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                        |
+| `rails generate cm_admin:add_token_type_to_api_token`          | Migration to add token types to API tokens                                  |
+| `rails generate cm_admin:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                  |
+| `rails generate cm_admin:file_import_improvement`              | Migration to add tracking columns to file imports                           |
+| `rails generate cm_admin:file_export_improvement`              | Migration to upgrade file export functionality                              |
+| `rails generate cm_admin:add_audit_metadata_to_versions`       | Adds action_type and action_name columns to PaperTrail versions             |
+| `rails generate cm_admin:add_otp_requests`                     | Creates otp_requests table for OTP-based authentication                     |
+| `rails generate cm_admin:add_email_logs`                       | Creates the cm_email_logs table for recording CmAdmin.send_email deliveries |
+| `rails generate cm_admin:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                 |
 
 ---
 
@@ -444,6 +445,30 @@ rails generate cm_admin:add_email_logs
 **Why you need it:**
 
 Enable **email delivery logging** for your admin panel. This stores delivery status, recipients, failure reasons, and record associations, which is useful for auditing and debugging outgoing emails. See [CmAdminEmail](./Features/CmAdminEmail) for the full email sending API.
+
+---
+
+### 19. Rename File Import and Export Tables Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:rename_file_import_and_export_tables
+```
+
+**What it does:**
+
+- Creates a reversible migration that renames `file_imports` to `ct_file_imports` and `file_exports` to `ct_file_exports`
+- Updates persisted model names from `FileImport` and `FileExport` to `CtFileImport` and `CtFileExport` in Active Storage, PaperTrail, permissions, and index preferences
+
+**Next steps:**
+
+- Run `rails db:migrate`
+- Replace application references to `FileImport` and `FileExport` with `CtFileImport` and `CtFileExport`
+
+**Why you need it:**
+
+Use this generator when upgrading an existing installation to the `CtFileImport` and `CtFileExport` model names.
 
 ---
 
