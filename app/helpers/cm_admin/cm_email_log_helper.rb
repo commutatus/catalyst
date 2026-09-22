@@ -29,6 +29,16 @@ module CmAdmin
       record.record.formatted_id.to_s.presence || record.record_id.to_s
     end
 
+    def cm_email_log_module_name_display(record, _field_name)
+      record.module_name.presence || '-'
+    end
+
+    def cm_email_log_record_display(record, field_name)
+      return '-' if record.record_url.blank?
+
+      link_to cm_email_log_record_link_text(record, field_name), record.record_url, target: '_blank', data: { turbo_frame: '_top' }
+    end
+
     def format_recipient_date(recipient, field_name)
       value = recipient.send(field_name)
       return '—' if value.blank?
