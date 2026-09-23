@@ -97,6 +97,8 @@ module Hatchbox
     end
 
     def self.send_notification(payload)
+      return false unless payload
+
       webhook = Config.slack_webhook
       if webhook.empty?
         warn 'Error: SLACK_WEBHOOK_URL is not set'
@@ -115,15 +117,11 @@ module Hatchbox
       response = http.request(request)
 
       if response.code.to_i.between?(200, 299)
-        puts "Slack response: #{response.body}" if response.body && !response.body.empty? && response.body != 'ok'
         true
       else
-        warn "Error: Slack notification failed (HTTP #{response.code})"
-        warn "Response: #{response.body}"
         false
       end
-    rescue StandardError => e
-      warn "Error: Slack notification failed (#{e.message})"
+    rescue StandardError
       false
     end
   end
