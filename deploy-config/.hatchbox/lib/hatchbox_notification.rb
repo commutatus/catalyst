@@ -2,9 +2,8 @@
 
 # Hatchbox deployment notification script
 # Sends Slack notifications for deployment lifecycle events.
-# Runs inside `bin/rails runner` so Rails config/credentials are available.
 #
-# Usage: HATCHBOX_EVENT_TYPE=<event_type> bin/rails runner hatchbox_notification.rb
+# Usage: HATCHBOX_EVENT_TYPE=<event_type> ruby hatchbox_notification.rb
 # event_type: "pre_build", "post_deploy", or "failed_deploy"
 
 require_relative "config"
@@ -18,8 +17,15 @@ module Hatchbox
         return
       end
 
+      missing_values = Config.missing_config_values
+      unless missing_values.empty?
+        warn "Deployment notification config not available: #{missing_values.join(', ')}"
+        EventTypes.send_notification(EventTypes.build_config_unavailable_payload(missing_values))
+        exit 0
+      end
+
       unless EventTypes::EVENTS.key?(event_type)
-        warn "Usage: HATCHBOX_EVENT_TYPE=<event_type> bin/rails runner hatchbox_notification.rb"
+        warn "Usage: HATCHBOX_EVENT_TYPE=<event_type> ruby hatchbox_notification.rb"
         warn "Event types: #{EventTypes::EVENTS.keys.join(', ')}"
         exit 1
       end

@@ -23,33 +23,34 @@ The gem stores all deploy config files in a `deploy-config/` directory at the ge
 | App boot check (development) | Every boot | Warns like the pending-migrations alert when the marker checksum differs from the gem's `deploy-config/` checksum — sync is never done automatically |
 | `rake cm_admin:deploy_config:check` | CI | Fails the build when config is out of date (add after `bundle update cm-admin`) |
 
-The mechanism is content-agnostic — it copies whatever is inside `deploy-config/` and tracks the directory checksum via SHA256. Updating `cm-admin` in your Gemfile automatically brings the new checksum along — the boot check shows the difference with no extra work:
-
-1. Bump `cm-admin` in your Gemfile and run `bundle update cm-admin`
-2. If the boot warning appears (marker checksum differs from the gem's `deploy-config/` checksum), run `rake cm_admin:deploy_config:sync`
-3. Commit the config folder changes
-
 To add new deploy config files in the future, just drop them into `deploy-config/` in the gem source — no code changes needed. The checksum changes automatically and all apps will get the sync warning on next boot.
 
 After syncing, **commit the changes before deploying** — Hatchbox picks them up from git, not from a boot-time copy.
 
-## Auto-Detected from Hatchbox
+## Environment Variables
 
-| Variable | Source | Example |
-|----------|--------|---------|
-| App Name | `Rails.configuration.x.project_settings.name` | "Uddhava Staging" |
-| Environment | `RAILS_ENV` | `staging` → "Staging" |
-| Hatchbox URL | `HATCHBOX_APP_ID` + `LOG_ID` | Built automatically |
-| Slack Webhook | `SLACK_WEBHOOK_URL` env var (falls back to default in `config.rb`) | `https://hooks.slack.com/services/...` |
+| Variable                            | Used for                                                                            | Example                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| `APP_NAME`                          | App name shown in the notification message                                           | `Uddhava Staging`                       |
+| `APP_URL`                           | "View Application" button                                                            | `https://myapp-staging.com`             |
+| `SLACK_WEBHOOK_URL`                 | Slack webhook to post to (falls back to `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` in `config.rb`) | `https://hooks.slack.com/services/...`  |
+| `HATCHBOX_APP_ID` + `LOG_ID`        | "View Hatchbox Log" button                                                           | Provided by Hatchbox                    |
+| `HATCHBOX_SERVER_NAME`              | Server name shown in the config-not-available notice (needs `~/.asdf-vars` sourced)  | `staging-web-1`                         |
+| `RAILS_ENV`                         | Environment name shown in the notification                                           | `staging` → "Staging"                   |
+| `DEPLOYMENT_ALERTS`                 | Set to `false` to skip notifications entirely                                        | `true`                                  |
 
 ## Configuration
 
-**`lib/config.rb`** - the Slack webhook is read from the `SLACK_WEBHOOK_URL` environment variable, falling back to the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant:
+**`lib/config.rb`** - every value is read from the environment, so the scripts stay independent of the host app:
 
 ```ruby
 module Hatchbox
   module Config
     CM_DEPLOYMENT_SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/...'
+
+    def self.app_name
+      ENV.fetch('APP_NAME', nil)
+    end
 
     def self.slack_webhook
       ENV.fetch('SLACK_WEBHOOK_URL', CM_DEPLOYMENT_SLACK_WEBHOOK_URL)
@@ -60,35 +61,37 @@ end
 
 Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant is used.
 
-**APP_URL** - auto-detected from the `be_url` credential inside `lib/config.rb` for the "View Application" button:
+## Config Not Available
 
-```
-APP_URL=https://myapp.example.com
-```
+A notification needs `APP_NAME`, `APP_URL` and `SLACK_WEBHOOK_URL`. As soon as the config is loaded, the scripts check for these values. If any is blank for the current environment, they post a single Slack message and exit without sending the usual started/complete/failed notification:
 
-If not set, the button simply won't appear in the Slack notification.
+> :warning: Deployment notification config for **Staging** is not available. These values need to be updated for this environment:
+> • `APP_NAME`
+> • `APP_URL`
+> :desktop_computer: Server: **staging-web-1**
+
+Set the missing values under **Environment Variables** in the Hatchbox dashboard for that environment. `SLACK_WEBHOOK_URL` counts as configured when it falls back to `CM_DEPLOYMENT_SLACK_WEBHOOK_URL`.
+
+The server name comes from `HATCHBOX_SERVER_NAME`, which Hatchbox only exposes after `~/.asdf-vars` is sourced — the hook scripts do this when the file exists. If it isn't available, the line is omitted.
 
 ## Skipping Notifications
 
-Set `deployment_alerts` to `false` in your cm-admin initializer to stop deployment notifications from being sent during Hatchbox builds:
+Set `DEPLOYMENT_ALERTS` to `false` in your Hatchbox environment variables to stop deployment notifications from being sent during Hatchbox builds:
 
-```ruby
-# config/initializers/cm_admin.rb
-CmAdmin.configure do |config|
-  config.deployment_alerts = false
-end
+```
+DEPLOYMENT_ALERTS=false
 ```
 
-When disabled, `hatchbox_notification.rb` detects the setting via `CmAdmin.config.deployment_alerts` and exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
+When it's disabled, `hatchbox_notification.rb` exits before sending any Slack notification. This is useful for suppressing notifications in certain environments (e.g. CI builds, preview apps).
 
 ## Files
 
 ```
 .hatchbox/
 ├── lib/
-│   ├── config.rb                  # Edit CM_DEPLOYMENT_SLACK_WEBHOOK_URL here
+│   ├── config.rb                  # Env-var values for the notifications (APP_NAME, APP_URL, etc.)
 │   ├── event_types.rb             # Slack payload definitions (don't touch)
-│   └── hatchbox_notification.rb   # Notification entrypoint, run via bin/rails runner (don't touch)
+│   └── hatchbox_notification.rb   # Notification entrypoint, run via ruby (don't touch)
 ├── pre-build                      # Deployment started
 ├── post-deploy                    # Deployment complete
 └── failed-deploy                  # Deployment failed
@@ -102,4 +105,6 @@ The scripts send Slack notifications with the following format:
 - **Message**: App name with environment (e.g., "Uddhava Staging has started to deploy via Hatchbox. Environment: Staging")
 - **Buttons**:
   - "View Hatchbox Log" - Links to the Hatchbox deployment log page
-  - "View Application" - Links to the deployed app (only if APP_URL is set)
+  - "View Application" - Links to the deployed app (`APP_URL`)
+
+If the environment's config isn't available, a "Deployment Notification Config Not Available" message is sent instead and the script exits — see [Config Not Available](#config-not-available).

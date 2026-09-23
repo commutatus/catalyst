@@ -182,6 +182,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_10_000000) do
     t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
   end
 
+  create_table "cm_notifications", force: :cascade do |t|
+    t.string "action_text"
+    t.string "action_url"
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.boolean "is_read", default: false, null: false
+    t.string "kind", null: false
+    t.bigint "notifiable_id"
+    t.string "notifiable_type"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["is_read"], name: "index_cm_notifications_on_is_read"
+    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifications_on_notifiable"
+    t.index ["user_id", "created_at"], name: "index_cm_notifications_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_cm_notifications_on_user_id"
+  end
+
   create_table "cm_permissions", force: :cascade do |t|
     t.string "action_display_name"
     t.string "action_name"
@@ -343,6 +361,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_10_000000) do
     t.datetime "last_login_at"
     t.string "name"
     t.string "phone"
+    t.integer "position", default: 0
     t.string "preference"
     t.decimal "price"
     t.integer "status", default: 0
@@ -351,6 +370,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_10_000000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
+    t.index ["position"], name: "index_demo_forms_on_position"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
   end
 
@@ -536,6 +556,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_10_000000) do
   add_foreign_key "cm_ai_messages", "cm_ai_conversations"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
+  add_foreign_key "cm_notifications", "users"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"

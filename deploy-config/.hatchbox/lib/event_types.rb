@@ -56,6 +56,22 @@ module Hatchbox
       }
     end
 
+    def self.build_config_unavailable_payload(missing_values)
+      missing_list = missing_values.map { |name| "• `#{name}`" }.join("\n")
+
+      text = ":warning: Deployment notification config for *#{Config.env_name}* is not available. " \
+             "These values need to be updated for this environment:\n#{missing_list}\n"
+      text += ":desktop_computer: Server: *#{Config.server_name}*\n" if Config.server_name
+      text += 'Set them under Environment Variables in the Hatchbox dashboard.'
+
+      {
+        blocks: [
+          { type: 'header', text: { type: 'plain_text', text: 'Deployment Notification Config Not Available', emoji: true } },
+          { type: 'section', text: { type: 'mrkdwn', text: text } }
+        ]
+      }
+    end
+
     def self.build_buttons(event)
       buttons = []
 
@@ -90,6 +106,8 @@ module Hatchbox
       uri = URI.parse(webhook)
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = true if uri.scheme == 'https'
+      http.open_timeout = 5
+      http.read_timeout = 10
 
       request = Net::HTTP::Post.new(uri.path, 'Content-Type' => 'application/json')
       request.body = JSON.generate(payload)
