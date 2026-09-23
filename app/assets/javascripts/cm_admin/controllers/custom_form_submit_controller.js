@@ -22,8 +22,10 @@ export default class extends Controller {
     if (submitErrors.length === 0) {
       submitButton.classList.add("visually-hidden");
       spinnerButton.classList.remove("visually-hidden");
-      errorContainer.classList.add("hidden");
-      errorContainer.innerHTML = "";
+      if (errorContainer) {
+        errorContainer.classList.add("hidden");
+        errorContainer.innerHTML = "";
+      }
 
       let url = form.getAttribute("action");
       if (url.charAt(url.length - 1) === "/") {
@@ -76,13 +78,18 @@ export default class extends Controller {
           spinnerButton.classList.add("visually-hidden");
           const errorMessage =
             error?.message || "An error occurred. Please try again.";
-          errorContainer.classList.remove("hidden");
-          errorContainer.innerHTML = `
-          <div class="d-flex align-items-start">
-            <i class="fa fa-circle-xmark me-2 mt-1"></i>
-            <div>${errorMessage}</div>
-          </div>`;
+
           if (errorContainer) {
+            errorContainer.classList.remove("hidden");
+            errorContainer.innerHTML = `
+            <div class="alert-banner-body">
+              <div class="alert-banner-icon">
+                <i class="fa fa-circle-xmark fs-5 ms-2"></i>
+              </div>
+              <div class="alert-banner-content">
+                <div class="alert-banner-text">${errorMessage}</div>
+              </div>
+            </div>`;
             errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         });
