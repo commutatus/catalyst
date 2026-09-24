@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (8.0.8)
+    cm-admin (8.0.9)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
