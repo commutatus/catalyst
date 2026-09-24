@@ -22,6 +22,7 @@ module CmAdmin
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'index')
         @current_action.set_values(display_name, page_title, page_description, partial, nil, view_type)
         yield
+        validate_index_default_visibility
       end
 
       # Create a dashboard page with widgets, filters, and sortable columns
@@ -663,6 +664,13 @@ module CmAdmin
       end
 
       private
+
+      def validate_index_default_visibility
+        columns = (@available_fields[:index] || []).select { |field| field.is_a?(CmAdmin::Models::Column) }
+        return if columns.empty? || columns.any? { |column| !column.hidden_by_default && column.viewable }
+
+        raise "At least one column must be visible by default in cm_index for #{name}."
+      end
 
       def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &)
         return unless block_given?

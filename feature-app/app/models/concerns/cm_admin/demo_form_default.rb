@@ -24,6 +24,7 @@ module CmAdmin
           column :name
           column :status
           column :user_id
+          column :age, hidden_by_default: true
         end
       end
     end

@@ -284,17 +284,27 @@ module CmAdmin
         # Find any new fields not present in either visible or hidden columns
         new_fields = available_field_names - (visible_columns + hidden_columns)
 
-        # Add new fields to selected_columns by default
+        # Add new fields to selected_columns by default, unless configured as hidden_by_default
         @selected_columns = visible_columns.map do |column_name|
           @available_fields.select { |field| field.field_name.to_s == column_name }
         end.flatten
 
-        @selected_columns += @available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
-
         @hidden_columns = hidden_columns.map do |column_name|
           @available_fields.select { |field| field.field_name.to_s == column_name }
         end.flatten
+
+        new_columns = @available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
+
+        @selected_columns += new_columns.reject { |field| field_hidden_by_default?(field) }
+        @hidden_columns += new_columns.select { |field| field_hidden_by_default?(field) }
       else
+        @selected_columns = @available_fields.reject { |field| field_hidden_by_default?(field) }
+        @hidden_columns = @available_fields.select { |field| field_hidden_by_default?(field) }
+      end
+
+      # Fail-safe: never render a table with zero visible columns
+      if @selected_columns.empty? && @hidden_columns.present?
+        Rails.logger.warn("[CmAdmin] All columns configured hidden for #{ar_model_name}; falling back to default visibility.")
         @selected_columns = @available_fields
         @hidden_columns = []
       end
@@ -773,6 +783,10 @@ module CmAdmin
     end
 
     private
+
+    def field_hidden_by_default?(field)
+      field.respond_to?(:hidden_by_default) && field.hidden_by_default
+    end
 
     def cm_index_path_for(ar_model_name)
       cm_model = CmAdmin::Model.find_by(name: ar_model_name)

@@ -178,7 +178,7 @@ module CmAdmin
           end)
           concat(tag.div(class: 'hidden-columns-list') do
             @hidden_columns.each_with_index do |column, index|
-              next unless column.display_if.call(form_obj.object)
+              next unless column.display_if.call(form_obj.object) && column.viewable
 
               concat index_preference_body_list(column, form_obj, index_preference, index, 'hidden_columns')
             end

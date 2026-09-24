@@ -15,7 +15,7 @@ module CmAdmin
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
                     :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
-                    :timezone, :precision, :badge_helper_texts
+                    :timezone, :precision, :badge_helper_texts, :hidden_by_default
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -53,6 +53,7 @@ module CmAdmin
         self.copyable = copyable_by_default?(field_type) if copyable.nil?
 
         validate_kanban_columns
+        validate_column_constraints
         validation_for_association
         validate_field_type
         validate_badge_classes
@@ -82,11 +83,16 @@ module CmAdmin
         self.add_to_filter = true
         self.no_wrap = false
         self.precision = 2
+        self.hidden_by_default = false
       end
 
       def validate_kanban_columns
         raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
         raise 'Only card image can only be field type image.' if card_image && field_type != :image
+      end
+
+      def validate_column_constraints
+        raise "'hidden_by_default' cannot be combined with 'lockable' for #{field_name}." if hidden_by_default && lockable
       end
 
       class << self
