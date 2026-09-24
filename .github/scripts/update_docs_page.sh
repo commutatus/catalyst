@@ -12,6 +12,13 @@ DATE=$(date +%Y-%m-%d)
 
 mkdir -p "$MONTH_DIR"
 
+# Idempotency guard: skip if this version is already documented (e.g. on job re-runs)
+VERSION_ESC=$(printf '%s' "$VERSION" | sed 's/[][\\.^*$+?()|{}]/\\&/g')
+if [ -f "$MONTH_FILE" ] && grep -q "^## ${VERSION_ESC} (" "$MONTH_FILE"; then
+  echo "Version $VERSION already documented in $MONTH_FILE; skipping."
+  exit 0
+fi
+
 TMP_SECTION=$(mktemp)
 {
   echo "## $VERSION ($DATE)"
@@ -35,6 +42,19 @@ else
     echo ""
     cat "$TMP_SECTION"
   } > "$MONTH_FILE"
+fi
+
+# Keep the "Recent Months" links in index.md in sync so it never points at a missing file.
+# Note: index.md is served at /docs/Changelog (no trailing slash), so relative links must
+# include the Changelog/ segment to resolve to /docs/Changelog/<month>.
+INDEX_FILE="$MONTH_DIR/index.md"
+MONTH_LINK=$(basename "$MONTH_FILE" .md)
+if [ -f "$INDEX_FILE" ]; then
+  # Migrate any legacy link (./<month>) for this month to avoid duplicates
+  perl -i -pe "s|\(\./$MONTH_LINK\)|(./Changelog/$MONTH_LINK)|g" "$INDEX_FILE"
+  if ! grep -qF "](./Changelog/$MONTH_LINK)" "$INDEX_FILE"; then
+    perl -i -pe "s|^## Recent Months$|## Recent Months\n\n- [$MONTH_LABEL](./Changelog/$MONTH_LINK)|" "$INDEX_FILE"
+  fi
 fi
 
 rm -f "$TMP_SECTION"

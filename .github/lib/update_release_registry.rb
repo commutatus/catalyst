@@ -8,6 +8,8 @@ require 'json'
 require 'rubygems'
 
 version = ARGV[0] || ''
+# Store versions without the leading "v" so consumers can compare them numerically
+version = version.sub(/^v/, '')
 warning = ARGV[1] || ''
 migration_commands = ARGV[2] || ''
 
@@ -19,7 +21,7 @@ entry = {
   date: Time.now.utc.strftime('%Y-%m-%d'),
   has_breaking_changes: warning.to_s.strip.size.positive?,
   has_migrations: migration_commands.to_s.strip.size.positive?,
-  docs_url: "https://cm-admin-docs.commutatus.com/docs/Changelog/#{month}"
+  docs_url: "https://docs.cm-admin.commutatus.com/docs/Changelog/#{month}"
 }
 
 registry = if File.exist?(registry_path)
@@ -28,7 +30,7 @@ registry = if File.exist?(registry_path)
              []
            end
 
-registry.reject! { |r| r['version'] == version }
+registry.reject! { |r| r['version'].sub(/^v/, '') == version }
 registry.unshift(entry.transform_keys(&:to_s))
 registry.sort_by! { |r| Gem::Version.new(r['version'].sub(/^v/, '')) }
 
