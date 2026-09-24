@@ -1,0 +1,104 @@
+name: Generate Changelog & Notify
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+      SLACK_WEBHOOK_URL:
+        required: true
+      MARVIN_GH_PAT:
+        required: true
+jobs:
+  changelog:
+    name: Generate Release Notes & Update Docs
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Collect context
+        env:
+          GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+        run: bash .github/scripts/collect_context.sh "${{ github.repository }}" "${{ inputs.version }}"
+
+      - name: Generate release notes via OpenRouter
+        id: notes
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+        run: |
+          OUTPUT=$(ruby .github/lib/generate_release_notes.rb \
+            "$(cat /tmp/release-context/version)" \
+            "$(cat /tmp/release-context/git_log)" \
+            "$(cat /tmp/release-context/pr_bodies)" \
+            "$(cat /tmp/release-context/docs_diff)")
+
+          echo "$OUTPUT" | ruby -rjson -e '
+            data = JSON.parse(STDIN.read)
+            %w[docs_markdown slack_summary slack_highlights warning migration_commands].each do |key|
+              puts "#{key}<<EOF"
+              puts data[key] || ""
+              puts "EOF"
+            end
+          ' >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: Release ${{ inputs.version }}
+          body: ${{ steps.notes.outputs.docs_markdown }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.MARVIN_GH_PAT }}
+
+      - name: Update monthly docs page
+        env:
+          DOCS_MARKDOWN: ${{ steps.notes.outputs.docs_markdown }}
+        run: bash .github/scripts/update_docs_page.sh "${{ inputs.version }}" "$DOCS_MARKDOWN"
+
+      - name: Update release registry
+        env:
+          WARNING: ${{ steps.notes.outputs.warning }}
+          MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
+        run: ruby .github/lib/update_release_registry.rb "${{ inputs.version }}" "$WARNING" "$MIGRATION_COMMANDS"
+
+      - name: Commit and push
+        run: |
+          git config --global user.email "marvin-bot@users.noreply.github.com"
+          git config --global user.name "marvin-bot"
+          git add docs-site/docs/Changelog/ docs-site/static/
+          git commit -m "docs: update changelog for ${{ inputs.version }}" || echo "No changes to commit"
+          git push origin main
+
+      - name: Send Slack notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_SUMMARY: ${{ steps.notes.outputs.slack_summary }}
+          SLACK_HIGHLIGHTS: ${{ steps.notes.outputs.slack_highlights }}
+          VERSION: ${{ inputs.version }}
+          WARNING: ${{ steps.notes.outputs.warning }}
+          MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
+        run: |
+          DOCS_URL="https://cm-admin-docs.commutatus.com/docs/Changelog/$(date +%Y-%m)"
+          ruby .github/lib/notify_slack_release.rb \
+            "$VERSION" \
+            "${{ github.repository }}" \
+            "$SLACK_WEBHOOK_URL" \
+            "$SLACK_SUMMARY" \
+            "$SLACK_HIGHLIGHTS" \
+            "$DOCS_URL" \
+            "$WARNING" \
+            "$MIGRATION_COMMANDS"
