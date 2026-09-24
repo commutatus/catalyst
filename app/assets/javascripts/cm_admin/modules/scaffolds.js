@@ -70,10 +70,14 @@ document.addEventListener("turbo:load", function () {
         }
       });
     });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
-    ...yearSelectOptions()
-  });
+  document
+    .querySelectorAll("[data-behaviour='filter'][data-filter-type='date']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        mode: "range",
+        ...yearSelectOptions(el)
+      });
+    });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
   });
