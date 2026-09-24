@@ -46,8 +46,8 @@ module CmAdmin
           column :to, header: 'Recipient'
           column :status, field_type: :badge, badge_class: OVERALL_STATUS_TAG_COLOR
           column :created_at, field_type: :datetime, format: '%I:%M:%S %p, %d %b, %Y'
-          column :module_name, header: 'Module'
-          column :record_url, field_type: :link, link_text: :cm_email_log_record_link_text, header: 'Record'
+          column :module_name, field_type: :custom, helper_method: :cm_email_log_module_name_display, header: 'Module'
+          column :record_url, field_type: :custom, helper_method: :cm_email_log_record_display, header: 'Record'
           column :from_email, header: 'Sender', copyable: true
           column :triggered_by_type_display, header: 'Triggered By'
           column :failure_reason

@@ -9,7 +9,7 @@ CmAdmin::Engine.routes.draw do
   end
 
   scope :webhooks do
-    post 'postmark', to: 'postmark_webhooks#create', as: :postmark_webhook
+    post 'postmark', to: 'postmark_webhooks#receive', as: :postmark_webhook
   end
 
   controller 'global_search' do
