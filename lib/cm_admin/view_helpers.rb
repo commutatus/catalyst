@@ -10,6 +10,7 @@ module CmAdmin
     include FilterHelper
     include FormHelper
     include IndexPreferencePopupHelper
+    include IndexToolbarHelper
     include NavigationHelper
     include PageInfoHelper
     include WidgetHelper
@@ -17,6 +18,7 @@ module CmAdmin
     include AuthorizationHelper
     include NestedFormHelper
     include SharedHelper
+    include SortHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
@@ -84,7 +86,7 @@ module CmAdmin
 
     def modal_footer
       tag.div class: 'modal-footer', data: { behaviour: 'export-modal-footer' } do
-        concat tag.button 'Close', type: 'button', class: 'btn btn-secondary', data: { bs_dismiss: 'modal' }
+        concat tag.button 'Close', type: 'button', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
         concat tag.button 'Export', type: 'submit', class: 'btn btn-primary', data: { behaviour: 'export-submit' }
       end
     end

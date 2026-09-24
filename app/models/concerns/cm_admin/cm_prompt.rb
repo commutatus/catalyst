@@ -7,10 +7,9 @@ module CmAdmin
     included do
       cm_admin do
         actions except: []
-        set_display_name 'Prompt'
-        set_icon 'fa-solid fa-wand-magic-sparkles'
-
-        permit_additional_fields [category_ids: []]
+        display_name 'Prompt'
+        icon_name 'fa-solid fa-wand-magic-sparkles'
+        additional_permitted_fields [category_ids: []]
 
         cm_index do
           page_title 'Prompts'
@@ -19,7 +18,7 @@ module CmAdmin
           filter :category_ids, :multi_select, helper_method: :select_options_for_cm_prompt_category,
                                                active_by_default: true
 
-          sortable_columns [{ column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc' }]
+          sort column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc'
 
           column :name
           column :slug

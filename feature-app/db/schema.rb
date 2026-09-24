@@ -298,6 +298,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.index ["parent_id"], name: "index_constants_on_parent_id"
   end
 
+  create_table "ct_file_exports", force: :cascade do |t|
+    t.string "action_name"
+    t.integer "associated_model_id"
+    t.string "associated_model_name"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.jsonb "error_report", default: {}
+    t.datetime "expires_at"
+    t.integer "export_type", default: 0
+    t.bigint "exported_by_id", null: false
+    t.string "exported_by_type", null: false
+    t.jsonb "params", default: {}
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
+  end
+
+  create_table "ct_file_imports", force: :cascade do |t|
+    t.bigint "added_by_id", null: false
+    t.string "added_by_type", null: false
+    t.string "associated_model_name"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.jsonb "error_report"
+    t.integer "status"
+    t.datetime "updated_at", null: false
+    t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
+  end
+
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
     t.string "api_token"
@@ -323,36 +353,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.bigint "user_id", null: false
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
-  end
-
-  create_table "file_exports", force: :cascade do |t|
-    t.string "action_name"
-    t.integer "associated_model_id"
-    t.string "associated_model_name"
-    t.datetime "completed_at"
-    t.datetime "created_at", null: false
-    t.jsonb "error_report", default: {}
-    t.datetime "expires_at"
-    t.integer "export_type", default: 0
-    t.bigint "exported_by_id", null: false
-    t.string "exported_by_type", null: false
-    t.jsonb "params", default: {}
-    t.integer "status", default: 0
-    t.datetime "updated_at", null: false
-    t.string "url"
-    t.index ["exported_by_type", "exported_by_id"], name: "index_file_exports_on_exported_by"
-  end
-
-  create_table "file_imports", force: :cascade do |t|
-    t.bigint "added_by_id", null: false
-    t.string "added_by_type", null: false
-    t.string "associated_model_name"
-    t.datetime "completed_at"
-    t.datetime "created_at", null: false
-    t.jsonb "error_report"
-    t.integer "status"
-    t.datetime "updated_at", null: false
-    t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
   end
 
   create_table "otp_requests", force: :cascade do |t|

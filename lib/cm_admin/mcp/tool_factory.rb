@@ -12,7 +12,7 @@ module CmAdmin
 
       def build(cm_model)
         model = cm_model.name.constantize
-        cm_model.mcp_action_list.filter_map { |action| ACTION_BUILDERS[action].build(cm_model, model) }
+        cm_model.available_mcp_actions.filter_map { |action| ACTION_BUILDERS[action].build(cm_model, model) }
       rescue StandardError => e
         Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
         []

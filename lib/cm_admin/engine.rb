@@ -1,4 +1,5 @@
 require 'rails'
+require 'devise'
 require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
@@ -33,7 +34,7 @@ module CmAdmin
     # their own Devise strategy/model — the gem doesn't interfere.
     initializer 'cm_admin.otp_auth' do
       ActiveSupport::Reloader.to_prepare do
-        next unless CmAdmin.config.use_catalyst_otp
+        next unless CmAdmin.config.auth_method == :otp && CmAdmin.config.use_catalyst_otp
 
         require 'devise/strategies/cm_admin_authenticatable'
         require 'devise/models/cm_admin_authenticatable'
@@ -144,6 +145,7 @@ module CmAdmin
 
     rake_tasks do
       load CmAdmin::Engine.root.join('lib/tasks/cm_admin_css.rake')
+      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_deploy_config.rake')
     end
 
     initializer 'cm_admin.action_text' do
@@ -157,6 +159,7 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
+      CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
       if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
            defined?(::CmPlatformSetting))

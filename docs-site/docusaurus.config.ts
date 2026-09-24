@@ -41,6 +41,19 @@ const config: Config = {
     ]
   ],
 
+  plugins: [
+    [
+      require.resolve("docusaurus-plugin-search-local"),
+      {
+        indexDocs: true,
+        indexBlog: false,
+        indexPages: false,
+        docsRouteBasePath: "/docs",
+        hashed: true
+      }
+    ]
+  ],
+
   themeConfig: {
     colorMode: {
       respectPrefersColorScheme: true

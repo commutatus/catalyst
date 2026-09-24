@@ -4,10 +4,10 @@ module CmAdmin
 
     included do
       cm_admin do
-        set_icon 'fa fa-key'
-        set_display_name 'API Tokens'
+        icon_name 'fa fa-key'
+        display_name 'API Tokens'
         actions except: %i[edit update history mention]
-        set_policy_scopes [
+        policy_scopes [
           { scope_name: 'user_only', display_name: 'User Only' },
           { scope_name: 'pat', display_name: 'Personal Access Token Only' }
         ]
@@ -15,7 +15,7 @@ module CmAdmin
         cm_index page_title: 'API Tokens' do
           column :token
           column :token_type, field_type: :enum
-          column :status, field_type: :tag
+          column :status, field_type: :badge
           column :user_full_name
           column :expires_at, field_type: :datetime
           column :created_at, field_type: :datetime
@@ -25,7 +25,7 @@ module CmAdmin
           tab :profile, '' do
             cm_section 'Token Details' do
               field :token
-              field :status, field_type: :tag
+              field :status, field_type: :badge
               field :token_type, field_type: :enum
               field :user_full_name
               field :expires_at, field_type: :datetime

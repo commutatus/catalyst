@@ -8,8 +8,8 @@ module CmAdmin
     included do
       cm_admin do
         actions except: %i[import]
-        set_display_name 'Cron Job'
-        set_icon 'fa-regular fa-clock'
+        display_name 'Cron Job'
+        icon_name 'fa-regular fa-clock'
         cm_index do
           filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
@@ -18,16 +18,14 @@ module CmAdmin
           filter :last_run_status, :single_select, placeholder: 'Last Run Status',
                                                    collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :filter_last_run_status
 
-          sortable_columns [
-            { column: 'name', display_name: 'Name' },
-            { column: 'updated_at', display_name: 'Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'name', display_name: 'Name'
+          sort column: 'updated_at', display_name: 'Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           column :name
-          column :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Job Status'
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, header: 'Job Status'
           column :cron_string
-          column :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, header: 'Run Status'
+          column :last_run_status, field_type: :badge, badge_class: STATUS_TAG_COLOR, header: 'Run Status'
           column :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
         end
 
@@ -61,9 +59,9 @@ module CmAdmin
               field :name
               field :cron_string
               field :command
-              field :status, field_type: :tag, tag_class: STATUS_TAG_COLOR, label: 'Job Status'
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, label: 'Job Status'
               field :last_run_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-              field :last_run_status, field_type: :tag, tag_class: STATUS_TAG_COLOR, display_if: lambda { |record|
+              field :last_run_status, field_type: :badge, badge_class: STATUS_TAG_COLOR, display_if: lambda { |record|
                 record.last_run_log.present?
               }
               field :last_run_output, display_if: ->(record) { record.last_run_log.present? }
@@ -86,7 +84,7 @@ module CmAdmin
                                          associated_model_name: 'CmCronJobLog' do
             column :started_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
             column :completed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-            column :status, field_type: :tag, header: 'Status', tag_class: STATUS_TAG_COLOR
+            column :status, field_type: :badge, header: 'Status', badge_class: STATUS_TAG_COLOR
             column :cron_job_link, field_type: :link, header: 'Logs', link_text: 'View Logs'
           end
         end
