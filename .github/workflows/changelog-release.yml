@@ -81,7 +81,19 @@ jobs:
           git config --global user.name "marvin-bot"
           git add docs-site/docs/Changelog/ docs-site/static/
           git commit -m "docs: update changelog for ${{ inputs.version }}" || echo "No changes to commit"
-          git push origin main
+          # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main; then
+              if git push origin main; then
+                echo "Pushed successfully on attempt $attempt"
+                exit 0
+              fi
+            fi
+            echo "Sync/push failed on attempt $attempt, retrying after re-sync..."
+            sleep 5
+          done
+          echo "Failed to sync and push changelog after 5 attempts" >&2
+          exit 1
 
       - name: Send Slack notification
         env:
@@ -92,7 +104,7 @@ jobs:
           WARNING: ${{ steps.notes.outputs.warning }}
           MIGRATION_COMMANDS: ${{ steps.notes.outputs.migration_commands }}
         run: |
-          DOCS_URL="https://cm-admin-docs.commutatus.com/docs/Changelog/$(date +%Y-%m)"
+          DOCS_URL="https://docs.cm-admin.commutatus.com/docs/Changelog/$(date +%Y-%m)"
           ruby .github/lib/notify_slack_release.rb \
             "$VERSION" \
             "${{ github.repository }}" \

@@ -75,11 +75,11 @@ Appends release metadata to `docs-site/static/releases.json`:
 
 ```json
 {
-  "version": "v7.2.26",
+  "version": "7.2.26",
   "date": "2026-09-07",
   "has_breaking_changes": false,
   "has_migrations": false,
-  "docs_url": "https://cm-admin-docs.commutatus.com/docs/Changelog/2026-09"
+  "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-09"
 }
 ```
 
