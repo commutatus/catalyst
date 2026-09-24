@@ -29,7 +29,6 @@ p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_objec
                   th = "#{column.header.titleize}:"
                   span.cell-content-wrapper
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
                       - bc_chain = build_cm_bc_chain(new_entry, params[:cm_bc])
                       - bc_qs = cm_bc_query_string(bc_chain)

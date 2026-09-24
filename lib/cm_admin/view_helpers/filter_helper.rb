@@ -78,14 +78,12 @@ module CmAdmin
                       filter_type: filter.filter_type, db_column: filter.db_column_name }
         data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
 
-        if value && filter.filter_type.to_s.eql?('multi_select')
+        if value.present? && filter.filter_type.to_s.eql?('multi_select')
           truncated_value = value[0]
           truncated_value += " + #{value.size - 1}" if value.size > 1
         end
 
-        if value && filter.filter_type.to_s.eql?('date')
-          return unless value.present?
-
+        if value.present? && filter.filter_type.to_s.eql?('date')
           value = value.split(' to ')
           start_date = Date.parse(value[0])
           end_date = value[1].present? ? Date.parse(value[1]) : nil
@@ -301,6 +299,7 @@ module CmAdmin
 
         if empty_option_allowed?(filter) && !select_options.frozen?
           select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.unshift(['(Select All)', 'cm_select_all']) if filter.filter_type == :multi_select
           select_options.uniq!
         end
 

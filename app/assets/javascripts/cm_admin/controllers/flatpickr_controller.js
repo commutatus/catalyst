@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 
 function convertToUtc(date, timezone) {
   const year = date.getFullYear();
@@ -77,6 +78,15 @@ export default class extends Controller {
     };
 
     const options = {
+      ...yearSelectOptions(el, {
+        onReady: (selectedDates, _dateStr, fp) => {
+          if (floatingWrapper) {
+            fp.altInput.placeholder = " ";
+          }
+          toggleFloatingLabel(fp.selectedDates.length > 0);
+          writeUtcValue(selectedDates);
+        }
+      }),
       altInput: true,
       altInputClass: "field-control",
       dateFormat: isDateTime ? "d-m-Y H:i" : "d-m-Y",
