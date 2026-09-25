@@ -55,7 +55,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }
+      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }.with_indifferent_access
       @params = nil
       @override_policy = false
       @filters ||= []

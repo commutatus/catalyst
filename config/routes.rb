@@ -42,6 +42,10 @@ CmAdmin::Engine.routes.draw do
                                    as: "create_ct_page_view_#{model.name.underscore}")
       send(:delete, 'ct_page_views/:id', to: "#{model.name.underscore}#destroy_ct_page_view",
                                          as: "destroy_ct_page_view_#{model.name.underscore}")
+      send(:put, 'ct_page_views/:id', to: "#{model.name.underscore}#update_ct_page_view",
+                                      as: "update_ct_page_view_#{model.name.underscore}")
+      send(:post, 'ct_page_views/:id/duplicate', to: "#{model.name.underscore}#duplicate_ct_page_view",
+                                                 as: "duplicate_ct_page_view_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")

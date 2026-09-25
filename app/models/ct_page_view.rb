@@ -3,6 +3,10 @@ class CtPageView < ApplicationRecord
 
   belongs_to :owner, polymorphic: true
 
+  enum :view_type, { table: 0, card: 1, kanban: 2 }, prefix: true
+
+  before_save :unset_other_defaults, if: -> { is_default? && will_save_change_to_is_default? }
+
   scope :search_filter, lambda { |query|
     return all if query.blank?
 
@@ -10,9 +14,10 @@ class CtPageView < ApplicationRecord
   }
 
   def apply_params
-    query = { ct_page_view: id }
+    query = { current_ct_page_view_id: id }
     query[:filters] = CmAdmin::Utils.encode_filter_params(filter_params) if filter_params.present?
     query[:sort] = sort_params if sort_params.present?
+    query[:view_type] = view_type unless view_type_table?
     query
   end
 
@@ -26,7 +31,7 @@ class CtPageView < ApplicationRecord
 
     uri = URI.parse(current_url)
     query = Rack::Utils.parse_nested_query(uri.query.to_s)
-                       .except('ct_page_view', 'filters', 'sort', 'page')
+                       .except('current_ct_page_view_id', 'filters', 'sort', 'page', 'view_type', 'per_page')
                        .merge(apply_params)
     "#{uri.path}?#{query.to_query}"
   rescue URI::InvalidURIError
@@ -38,9 +43,17 @@ class CtPageView < ApplicationRecord
     return base_path if associated_ar_model_name.blank? || current_url.blank?
 
     uri = URI.parse(current_url)
-    query = Rack::Utils.parse_nested_query(uri.query.to_s).except('ct_page_view')
+    query = Rack::Utils.parse_nested_query(uri.query.to_s).except('current_ct_page_view_id')
     uri.path + (query.present? ? "?#{query.to_query}" : '')
   rescue URI::InvalidURIError
     base_path
+  end
+
+  private
+
+  def unset_other_defaults
+    self.class.where(owner: owner, ar_model_name: ar_model_name, associated_ar_model_name: associated_ar_model_name, is_default: true)
+        .where.not(id: id)
+        .update_all(is_default: false)
   end
 end

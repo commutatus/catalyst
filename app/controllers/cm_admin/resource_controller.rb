@@ -11,7 +11,6 @@ module CmAdmin
     before_action :set_current_user_permission
     before_action :set_current_request_context
     after_action :reset_audit_context
-    before_action :set_current_ct_page_view, only: %i[index list_ct_page_view destroy_ct_page_view]
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -24,7 +23,7 @@ module CmAdmin
       records = records.includes(@current_action.eager_load_associations) if @current_action.eager_load_associations.present?
       records = apply_scopes(records)
 
-      assign_user_cm_index_preferences(@model.name) if @model.present?
+      set_current_ct_page_view
 
       @applied_filter_params = @model.filter_params(params, action: @current_action)
       if @applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !request.xhr?
@@ -390,8 +389,6 @@ module CmAdmin
     end
 
     def cm_custom_method(params)
-      set_current_ct_page_view
-
       @current_action = @action
       set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       records = fetch_records_for_show_or_associated_action
@@ -576,6 +573,8 @@ module CmAdmin
 
       child_records = @ar_object.send(@current_action.child_records)
 
+      set_current_ct_page_view
+
       # Handle has_one relationship differently - no pagination/filtering needed
       if @current_action.has_one?
         @associated_ar_object = load_has_one_record(child_records, action_name)
@@ -589,7 +588,6 @@ module CmAdmin
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
       child_records = apply_scopes(child_records)
-      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
       associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
       filter_action = associated_index_action || @current_action
