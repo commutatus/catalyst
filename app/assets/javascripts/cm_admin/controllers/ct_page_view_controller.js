@@ -8,6 +8,10 @@ export default class extends Controller {
     "searchInput",
     "filterParams",
     "sortParams",
+    "visibleColumns",
+    "hiddenColumns",
+    "recordsPerPage",
+    "viewType",
     "nameInput",
     "destroyModal",
     "destroyForm",
@@ -52,10 +56,12 @@ export default class extends Controller {
 
     for (const key of [...url.searchParams.keys()]) {
       if (
-        key === "ct_page_view" ||
+        key === "current_ct_page_view_id" ||
         key === "filters" ||
         key === "page" ||
         key === "sort" ||
+        key === "view_type" ||
+        key === "per_page" ||
         key.startsWith("sort[")
       ) {
         url.searchParams.delete(key);
@@ -72,11 +78,34 @@ export default class extends Controller {
 
     this.filterParamsTarget.value = JSON.stringify(viewParams.filters || {});
     this.sortParamsTarget.value = JSON.stringify(viewParams.sort || {});
+    this.visibleColumnsTarget.value = JSON.stringify(
+      this.columnNames(".visible-columns-list")
+    );
+    this.hiddenColumnsTarget.value = JSON.stringify(
+      this.columnNames(".hidden-columns-list")
+    );
+    this.recordsPerPageTarget.value = this.currentPerPage(viewParams);
+    this.viewTypeTarget.value = viewParams.view_type;
 
     if (this.hasNameInputTarget) {
       this.nameInputTarget.value = "";
       this.nameInputTarget.focus();
     }
+  }
+
+  columnNames(listSelector) {
+    return [
+      ...document.querySelectorAll(
+        `#columnActionModal ${listSelector} [data-behaviour="manage-column-checkbox"]`
+      )
+    ].map((checkbox) => checkbox.value);
+  }
+
+  currentPerPage(viewParams) {
+    const activePerPage = document.querySelector(
+      '[data-behaviour="cm-per-page"].active'
+    );
+    return viewParams.per_page || activePerPage?.dataset.perPage || "";
   }
 
   openDeleteModal(event) {
