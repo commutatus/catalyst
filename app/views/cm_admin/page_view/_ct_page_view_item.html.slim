@@ -1,5 +1,7 @@
 - is_active = ct_page_view == current_ct_page_view
 - destroy_url = cm_admin.send("destroy_ct_page_view_#{ct_page_view.ar_model_name.underscore}_path", ct_page_view)
+- duplicate_url = cm_admin.send("duplicate_ct_page_view_#{ct_page_view.ar_model_name.underscore}_path", ct_page_view, current_ct_page_view_id: current_ct_page_view&.id)
+- update_url = cm_admin.send("update_ct_page_view_#{ct_page_view.ar_model_name.underscore}_path", ct_page_view, current_ct_page_view_id: current_ct_page_view&.id)
 - page_view_query = "?#{ct_page_view.to_query}"
 
 li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom_id(ct_page_view)
@@ -11,9 +13,19 @@ li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom
       i.fa-regular.fa-ellipsis-stroke-vertical
     ul.dropdown-menu.dropdown-menu-end.ct-page-view-item__menu
       li
-        = link_to "#", class: "ct-page-view-item__menu-option" do
+        = button_to duplicate_url, method: :post, class: "ct-page-view-item__menu-option" do
           i.fa-regular.fa-copy
           | Duplicate
+      - if ct_page_view.is_default?
+        li
+          = button_to update_url, method: :put, params: { ct_page_view: { is_default: false } }, class: "ct-page-view-item__menu-option" do
+            i.fa-regular.fa-star
+            | Unmark as default
+      - else
+        li
+          = button_to update_url, method: :put, params: { ct_page_view: { is_default: true } }, class: "ct-page-view-item__menu-option" do
+            i.fa-regular.fa-star
+            | Mark as default
       li
         = link_to "#", class: "ct-page-view-item__menu-option",
                   data: { action: "click->ct-page-view#openDeleteModal", destroy_url: destroy_url, destroy_name: ct_page_view.name } do

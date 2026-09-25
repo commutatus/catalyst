@@ -2,7 +2,7 @@
 - associated_ar_model_name = associated_model&.name.to_s
 - current_view_id = current_ct_page_view&.id
 - list_url_params = { associated_ar_model_name: associated_ar_model_name }
-- list_url_params[:ct_page_view] = current_view_id if current_view_id
+- list_url_params[:current_ct_page_view_id] = current_view_id if current_view_id
 - list_url = cm_admin.send("ct_page_view_#{model.name.underscore}_path", list_url_params)
 
 .dropdown data-controller="ct-page-view"
@@ -16,7 +16,7 @@
     .ct-page-view-menu__top
       .ct-page-view-menu__search.mb-2
         = text_field_tag :search, nil, class: "form-control form-control-sm", placeholder: "Search saved views", data: { ct_page_view_target: "searchInput", action: "input->ct-page-view#search", list_url: list_url }
-      = turbo_frame_tag 'ct_page_views_content', src: list_url, data: { ct_page_view_target: 'frame' } do
+      = turbo_frame_tag 'ct_page_views_content', src: list_url, loading: :lazy, data: { ct_page_view_target: 'frame' } do
         .ct-page-view-list__empty Loading saved views...
     .ct-page-view-menu__bottom
       button.ct-page-view-menu__save type="button" data-bs-toggle="modal" data-bs-target="#ctPageViewSaveModal"
@@ -41,11 +41,18 @@
                   li Search
                   li Filters
                   li Sort order
+                  li Visible and hidden columns
+                  li Records per page
+                  li View type
           .modal-body
             = f.hidden_field :ar_model_name, value: ar_model_name
             = f.hidden_field :associated_ar_model_name, value: associated_ar_model_name
             = f.hidden_field :filter_params, value: "{}", data: { ct_page_view_target: "filterParams" }
             = f.hidden_field :sort_params, value: "{}", data: { ct_page_view_target: "sortParams" }
+            = f.hidden_field :visible_columns, value: "[]", data: { ct_page_view_target: "visibleColumns" }
+            = f.hidden_field :hidden_columns, value: "[]", data: { ct_page_view_target: "hiddenColumns" }
+            = f.hidden_field :records_per_page, value: "", data: { ct_page_view_target: "recordsPerPage" }
+            = f.hidden_field :view_type, value: "table", data: { ct_page_view_target: "viewType" }
             .mb-3
               = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "nameInput" }
           .modal-footer
@@ -66,5 +73,5 @@
         .modal-footer
           button.btn.btn-secondary type="button" data-bs-dismiss="modal" Close
           = form_with url: "#", method: :delete, data: { ct_page_view_target: "destroyForm", action: "submit->ct-page-view#hideModal" } do |f|
-            = hidden_field_tag :ct_page_view, current_view_id
+            = hidden_field_tag :current_ct_page_view_id, current_view_id
             = f.submit "Delete", class: "btn btn-danger"

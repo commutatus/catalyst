@@ -2,11 +2,11 @@
   .pagination-content
     .dropdown.show data-controller="index-preference"
       button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
-        = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
+        = (@current_ct_page_view&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
         i.fa-solid.fa-angle-down
       .dropdown-menu[aria-labelledby="dropdownMenuLink"]
         - (defined?(PER_PAGE_OPTIONS) ? PER_PAGE_OPTIONS : [10, 20, 50, 100]).each do |per_page|
-          - active_class = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''
+          - active_class = (@current_ct_page_view&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''
           - data_attrs = { behaviour: 'cm-per-page', 'per-page': per_page }
           - data_attrs['ar-model-name'] = local_assigns[:model_name] if local_assigns[:model_name]
           - data_attrs['associated-ar-model-name'] = local_assigns[:associated_model_name] if local_assigns[:associated_model_name]
