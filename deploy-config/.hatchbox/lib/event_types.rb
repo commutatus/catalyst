@@ -59,9 +59,10 @@ module Hatchbox
     def self.build_config_unavailable_payload(missing_values)
       missing_list = missing_values.map { |name| "• `#{name}`" }.join("\n")
 
-      text = ":warning: Deployment notification config for *#{Config.env_name}* is not available. " \
+      text = ":warning: Deployment notification config for *#{Config.hatchbox_app_name}* is not available. " \
              "These values need to be updated for this environment:\n#{missing_list}\n"
-      text += ":desktop_computer: Server: *#{Config.server_name}*\n" if Config.server_name
+      text += ":package: Environment: *#{Config.env_name}*\n"
+      text += ":desktop_computer: Server: *#{Config.server_name}*\n"
       text += 'Set them under Environment Variables in the Hatchbox dashboard.'
 
       {

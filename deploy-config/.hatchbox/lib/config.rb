@@ -16,6 +16,10 @@ module Hatchbox
       ENV.fetch('HATCHBOX_SERVER_NAME', nil)
     end
 
+    def self.hatchbox_app_name
+      ENV.fetch('DIR', '').split('/').last
+    end
+
     def self.hatchbox_app_id
       ENV.fetch('HATCHBOX_APP_ID', nil)
     end
