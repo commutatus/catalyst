@@ -4,7 +4,7 @@
 // don't load the plugin, so restore the native year input for them.
 .flatpickr-calendar.flatpickr-default-year-selector {
   .flatpickr-current-month input.cur-year {
-    padding: 0 0 0 0.5ch;
+    padding: 0 0 0 4px;
     pointer-events: auto;
   }
 
