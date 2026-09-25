@@ -8,6 +8,8 @@ module CmAdmin
 
     InvalidRow = Struct.new(:line_number, :identifier, :errors)
 
+    CSV_ENCODING = 'UTF-8'.freeze
+
     attr_reader :file_import, :invalid_rows, :row_count, :success_count
 
     class << self
@@ -89,8 +91,8 @@ module CmAdmin
     end
 
     def each_row(&block)
-      with_downloaded_file do |path, extension, content|
-        extension == :csv ? each_csv_row(path, content, &block) : each_excel_row(path, extension, &block)
+      with_downloaded_file do |path, extension|
+        extension == :csv ? each_csv_row(path, &block) : each_excel_row(path, extension, &block)
       end
     end
 
@@ -98,9 +100,9 @@ module CmAdmin
       content = file_import.import_file.download
       extension = detect_extension(content)
       Tempfile.create(["cm_admin_import_#{file_import.id}", ".#{extension}"], binmode: true) do |tempfile|
-        tempfile.write(content)
+        tempfile.write(extension == :csv ? normalize_to_utf8(content) : content)
         tempfile.flush
-        yield tempfile.path, extension, content
+        yield tempfile.path, extension
       end
     end
 
@@ -111,11 +113,10 @@ module CmAdmin
       :csv
     end
 
-    def each_csv_row(path, content)
-      encoding = csv_encoding(content)
-      col_sep = detect_delimiter(path, encoding)
-      validate_headers!(csv_headers(path, col_sep, encoding))
-      CSV.foreach(path, headers: true, col_sep:, encoding:).with_index(2) do |row, line_number|
+    def each_csv_row(path)
+      col_sep = detect_delimiter(path)
+      validate_headers!(csv_headers(path, col_sep))
+      CSV.foreach(path, headers: true, col_sep:, encoding: CSV_ENCODING).with_index(2) do |row, line_number|
         yield row.to_h.transform_keys(&:to_s), line_number
       end
     end
@@ -153,20 +154,22 @@ module CmAdmin
       end
     end
 
-    def csv_headers(path, col_sep, encoding)
-      first_line = File.open(path, "r:#{encoding}", &:gets).to_s
-      CSV.parse_line(first_line, col_sep:).to_a.map(&:to_s)
+    def csv_headers(path, col_sep)
+      CSV.parse_line(csv_first_line(path), col_sep:).to_a.map(&:to_s)
     end
 
-    def detect_delimiter(path, encoding)
-      first_line = File.open(path, "r:#{encoding}", &:gets).to_s
-      first_line.include?("\t") ? "\t" : ','
+    def detect_delimiter(path)
+      csv_first_line(path).include?("\t") ? "\t" : ','
     end
 
-    def csv_encoding(content)
-      return 'bom|utf-8' if content.dup.force_encoding('UTF-8').valid_encoding?
+    def csv_first_line(path)
+      File.open(path, "r:#{CSV_ENCODING}", &:gets).to_s
+    end
 
-      'Windows-1252:UTF-8'
+    def normalize_to_utf8(content)
+      content.dup.force_encoding('UTF-8').delete_prefix("\uFEFF").scrub do |bytes|
+        bytes.force_encoding('Windows-1252').encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
+      end
     end
 
     def cell_value(cell)
