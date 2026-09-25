@@ -15,6 +15,7 @@ import "moment";
 import "bootstrap";
 import "@popperjs/core";
 import "flatpickr";
+import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import "lexxy";
 import "@rails/actiontext";
 import LocalTime from "local-time";
@@ -40,6 +41,7 @@ document.addEventListener("turbo:load", function () {
     .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
+        ...yearSelectOptions(el),
         altInput: true,
         altInputClass: "field-control",
         dateFormat: "d-m-Y",
@@ -55,6 +57,7 @@ document.addEventListener("turbo:load", function () {
     .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
     .forEach(function (el) {
       flatpickr(el, {
+        ...yearSelectOptions(el),
         enableTime: true,
         altInput: true,
         altInputClass: "field-control",
@@ -67,9 +70,14 @@ document.addEventListener("turbo:load", function () {
         }
       });
     });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range"
-  });
+  document
+    .querySelectorAll("[data-behaviour='filter'][data-filter-type='date']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        mode: "range",
+        ...yearSelectOptions(el)
+      });
+    });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
   });

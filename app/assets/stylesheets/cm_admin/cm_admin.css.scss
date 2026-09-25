@@ -22,5 +22,7 @@
 @import "./base/alertbanner";
 @import "./components/index";
 @import "./dependency/flatpickr.min";
+@import "./dependency/flatpickr-year-select-plugin.min";
+@import "./base/flatpickr";
 @import url("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css");
 @import "./scaffold";
