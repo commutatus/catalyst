@@ -21,7 +21,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       before do
-        get :row_actions, params: request_params
+        get :row_actions, params: request_params, format: :turbo_stream
       end
 
       it 'returns an OK status response' do
@@ -39,7 +39,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       let(:request_params) { merge_params(id: demo_form.id, referrer: '/cm_admin/demo_forms') }
 
       before do
-        get :row_actions, params: request_params
+        get :row_actions, params: request_params, format: :turbo_stream
       end
 
       it 'renders an edit link with the referrer but no cm_bc param' do
@@ -50,7 +50,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
 
     it 'returns a 404 for a missing record' do
-      get :row_actions, params: merge_params(id: 999_999, referrer: '/cm_admin/demo_forms')
+      get :row_actions, params: merge_params(id: 999_999, referrer: '/cm_admin/demo_forms'), format: :turbo_stream
       expect(response).to have_http_status(:not_found)
     end
 

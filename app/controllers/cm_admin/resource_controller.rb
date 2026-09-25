@@ -417,15 +417,21 @@ module CmAdmin
                                                                                                           @model.name.constantize).resolve
       @ar_object = fetch_ar_object(scoped_model, params[:id])
       @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name])
-      if params[:action_name] == 'destroy'
-        render partial: '/layouts/destroy_action_modal',
-               locals: { ar_object: @ar_object,
-                         from_action: 'custom_action_modal',
-                         current_action: @current_action }
-      else
-        render partial: '/layouts/custom_action_modal',
-               locals: { custom_action: @current_action,
-                         ar_object: @ar_object }
+      modal_partial = if params[:action_name] == 'destroy'
+                        { partial: '/layouts/destroy_action_modal',
+                          locals: { ar_object: @ar_object,
+                                    from_action: 'custom_action_modal',
+                                    current_action: @current_action } }
+                      else
+                        { partial: '/layouts/custom_action_modal',
+                          locals: { custom_action: @current_action,
+                                    ar_object: @ar_object } }
+                      end
+
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update('custom-action-modal-container', **modal_partial)
+        end
       end
     end
 
@@ -476,9 +482,6 @@ module CmAdmin
             partial: 'cm_admin/main/row_action_items',
             locals: locals
           )
-        end
-        format.html do
-          render partial: 'cm_admin/main/row_action_items', locals: locals
         end
       end
     rescue ActiveRecord::RecordNotFound

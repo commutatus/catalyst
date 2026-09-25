@@ -1,13 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Turbo } from "@hotwired/turbo-rails";
 
-const SKELETON_HTML =
-  '<li><div class="lazy-row-actions-loading">' +
-  '<span class="lazy-row-actions-loading-bar"></span>' +
-  '<span class="lazy-row-actions-loading-bar"></span>' +
-  '<span class="lazy-row-actions-loading-bar"></span>' +
-  "</div></li>";
-
 export default class extends Controller {
   static targets = ["list"];
 
@@ -20,6 +13,7 @@ export default class extends Controller {
   connect() {
     this.loaded = false;
     this.abortController = null;
+    this.skeletonHtml = this.listTarget.innerHTML;
 
     this.showHandler = this.onShow.bind(this);
     this.element.addEventListener("show.bs.dropdown", this.showHandler);
@@ -39,7 +33,7 @@ export default class extends Controller {
     const listArea = this.listTarget;
     if (!listArea) return;
 
-    listArea.innerHTML = SKELETON_HTML;
+    listArea.innerHTML = this.skeletonHtml;
 
     this.abortController?.abort();
     this.abortController = new AbortController();

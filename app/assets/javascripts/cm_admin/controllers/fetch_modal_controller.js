@@ -1,15 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
+import { Turbo } from "@hotwired/turbo-rails";
 import { initializeComponents } from "cm_admin/modules/initialize_components";
-
-const LOADING_OVERLAY_HTML = `
-  <div class="custom-action-loading-overlay" data-behaviour="custom-action-loading-overlay">
-    <div class="custom-action-loading-spinner">
-      <div class="spinner-border" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-    </div>
-  </div>
-`;
 
 export default class extends Controller {
   static values = {
@@ -36,11 +27,11 @@ export default class extends Controller {
     this.fetching = true;
 
     const routeMount = document.location.href.split("/")[3];
-    document.body.insertAdjacentHTML("beforeend", LOADING_OVERLAY_HTML);
+    this.showLoadingOverlay();
 
     fetch(
       `/${routeMount}/${this.modelNameValue}/${this.recordIdValue}/custom_action_modal/${this.actionNameValue}`,
-      { headers: { Accept: "text/html" } },
+      { headers: { Accept: "text/vnd.turbo-stream.html" } },
     )
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -48,7 +39,7 @@ export default class extends Controller {
       })
       .then((html) => {
         this.removeLoadingOverlay();
-        modalContainer.innerHTML = html;
+        Turbo.renderStreamMessage(html);
         const modalElement = modalContainer.children[0];
         const actionModal = new window.bootstrap.Modal(modalElement);
         actionModal.show();
@@ -61,6 +52,15 @@ export default class extends Controller {
         this.removeLoadingOverlay();
         this.fetching = false;
       });
+  }
+
+  showLoadingOverlay() {
+    const template = document.querySelector(
+      "#custom-action-loading-overlay-template",
+    );
+    if (!template) return;
+
+    document.body.appendChild(template.content.cloneNode(true));
   }
 
   removeLoadingOverlay() {
