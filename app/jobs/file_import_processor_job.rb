@@ -15,7 +15,7 @@ class FileImportProcessorJob < ApplicationJob
   rescue StandardError => e
     Airbrake.notify(e)
     file_import.update(status: :failed, completed_at: DateTime.now,
-                       invalid_row_items: [{ line_number: 1, identifier: 'Unknown', errors: [e.message] }])
+                       invalid_row_items: [[1, 'Unknown', [e.message]]])
   end
 
   def run_importer(importer, file_import)
