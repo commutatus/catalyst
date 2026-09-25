@@ -18,6 +18,14 @@ fi
 
 format_pr_body() {
   ruby -rjson -e '
+    def extract_media_urls(body)
+      urls = body.scan(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/).flatten
+      urls += body.scan(/<(?:img|video|source)[^>]+src=["\x27]([^"\x27]+)["\x27]/i).flatten
+      urls += body.scan(%r{https?://github\.com/user-attachments/assets/[A-Za-z0-9-]+})
+      urls += body.scan(%r{https?://\S+?\.(?:mp4|mov|webm|m4v)(?:[?#]\S*)?}i)
+      urls.uniq
+    end
+
     data = JSON.parse(STDIN.read)
     items = data.is_a?(Array) ? data : [data]
     items.each do |pr|
@@ -25,6 +33,8 @@ format_pr_body() {
       puts "URL: #{pr["url"]}"
       body = pr["body"] || "No description provided."
       puts body[0..2000]
+      media_urls = extract_media_urls(body)
+      puts "Media attachments: #{media_urls.join(", ")}" if media_urls.any?
       puts ""
       puts "---"
       puts ""
