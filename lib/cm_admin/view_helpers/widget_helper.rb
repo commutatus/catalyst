@@ -89,8 +89,14 @@ module CmAdmin
         "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/#{@current_action.name}"
       end
 
-      def dashboard_widget_index(widget)
-        collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym]).index(widget)
+      def dashboard_widgets
+        @dashboard_widgets ||= collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym])
+      end
+
+      def dashboard_widget_id(widget)
+        name = widget_name(widget)
+        digest = Digest::SHA256.hexdigest("#{name}-#{dashboard_widgets.index(widget)}").first(8)
+        "#{name}_#{digest}"
       end
 
       private

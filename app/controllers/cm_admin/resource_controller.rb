@@ -90,10 +90,7 @@ module CmAdmin
       authorize_with_policy
 
       @ar_object = load_dashboard_records
-      dashboard_fields = @model.available_fields[@current_action.name.to_sym]
-      widgets = collect_dashboard_widgets(dashboard_fields)
-      widget_index = params[:widget_index].to_i
-      @widget = widgets[widget_index]
+      @widget = dashboard_widgets.find { |widget| dashboard_widget_id(widget) == params[:widget_id] }
 
       return head :not_found unless @widget
 

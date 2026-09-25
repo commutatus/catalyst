@@ -47,7 +47,7 @@ CmAdmin::Engine.routes.draw do
         elsif act.action_type.to_s == 'dashboard'
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")
-          send(:get, "#{act.name}/widget/:widget_index", to: "#{model.name.underscore}#cm_dashboard_widget",
+          send(:get, "#{act.name}/widget/:widget_id", to: "#{model.name.underscore}#cm_dashboard_widget",
                                                          as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
                                                          defaults: { dashboard_action_name: act.name })
         else

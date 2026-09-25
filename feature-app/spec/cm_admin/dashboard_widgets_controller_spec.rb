@@ -22,26 +22,28 @@ RSpec.describe CmAdmin::UserController, type: :controller do
       expect(response).to have_http_status(:ok)
     end
 
-    it 'renders lazy widget frames with concrete widget indexes' do
+    it 'renders lazy widget frames with concrete widget ids' do
       expect(response.body).to include('loading="lazy"')
-      expect(response.body).to include('/cm_admin/users/dashboard_user/widget/0')
-      expect(response.body).to include('/cm_admin/users/dashboard_user/widget/1')
-      expect(response.body).to include('dashboard_widget_chart_data_0')
-      expect(response.body).to include('dashboard_widget_summary_data_1')
-      expect(response.body).to include('dashboard_widget_recent_activity_2')
-      expect(response.body).to include('dashboard_widget_recent_activity_3')
+      widget_ids = response.body.scan(%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
+      expect(widget_ids.size).to eq(4)
+      expect(widget_ids.uniq.size).to eq(4)
+      expect(widget_ids).to all(match(/^[a-z0-9_]+_[0-9a-f]{8}$/))
+      frame_ids = response.body.scan(/id="dashboard_widget_([a-z0-9_]+)"/).flatten
+      expect(frame_ids).to match_array(widget_ids)
     end
   end
 
   describe 'GET #cm_dashboard_widget' do
-    it 'renders the widget partial for a valid index' do
-      get :cm_dashboard_widget, params: default_params.merge(widget_index: 0, dashboard_action_name: 'dashboard_user')
+    it 'renders the widget partial for a valid widget id' do
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}, 1]
+      get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: 'dashboard_user')
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('dashboard_widget_chart_data_0')
+      expect(response.body).to include("dashboard_widget_#{widget_id}")
     end
 
-    it 'returns 404 for an out-of-range index' do
-      get :cm_dashboard_widget, params: default_params.merge(widget_index: 99, dashboard_action_name: 'dashboard_user')
+    it 'returns 404 for an unknown widget id' do
+      get :cm_dashboard_widget, params: default_params.merge(widget_id: 'does_not_exist', dashboard_action_name: 'dashboard_user')
       expect(response).to have_http_status(:not_found)
     end
   end
