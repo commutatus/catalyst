@@ -72,6 +72,8 @@ A notification needs `APP_NAME`, `APP_URL` and `SLACK_WEBHOOK_URL`. As soon as t
 
 Set the missing values under **Environment Variables** in the Hatchbox dashboard for that environment. `SLACK_WEBHOOK_URL` counts as configured when it falls back to `CM_DEPLOYMENT_SLACK_WEBHOOK_URL`.
 
+The message includes an **Environment Variables** button that opens the app's env-vars page (`https://hatchbox.io/apps/<APP_ID>/env_vars`) — the URL is built the same way as the "View Hatchbox Log" button's.
+
 The server name comes from `HATCHBOX_SERVER_NAME`, which Hatchbox only exposes after `~/.asdf-vars` is sourced — the hook scripts do this when the file exists. If it isn't available, the line is omitted.
 
 ## Skipping Notifications

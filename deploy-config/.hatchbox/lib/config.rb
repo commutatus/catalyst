@@ -16,8 +16,16 @@ module Hatchbox
       ENV.fetch('HATCHBOX_SERVER_NAME', nil)
     end
 
+    def self.hatchbox_app_id
+      ENV.fetch('HATCHBOX_APP_ID', nil)
+    end
+
     def self.hatchbox_logs_url
-      "https://app.hatchbox.io/apps/#{ENV.fetch('HATCHBOX_APP_ID', '')}/logs/#{ENV.fetch('LOG_ID', '')}"
+      "https://app.hatchbox.io/apps/#{hatchbox_app_id}/logs/#{ENV.fetch('LOG_ID', '')}"
+    end
+
+    def self.hatchbox_env_vars_url
+      "https://hatchbox.io/apps/#{hatchbox_app_id}/env_vars"
     end
 
     def self.app_url

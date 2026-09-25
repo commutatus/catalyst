@@ -67,7 +67,15 @@ module Hatchbox
       {
         blocks: [
           { type: 'header', text: { type: 'plain_text', text: 'Deployment Notification Config Not Available', emoji: true } },
-          { type: 'section', text: { type: 'mrkdwn', text: text } }
+          { type: 'section', text: { type: 'mrkdwn', text: text } },
+          { type: 'actions', elements: [
+            {
+              type: 'button',
+              text: { type: 'plain_text', text: 'Environment Variables' },
+              url: Config.hatchbox_env_vars_url,
+              style: 'primary'
+            }
+          ] }
         ]
       }
     end
