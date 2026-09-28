@@ -11,12 +11,26 @@ require 'json'
 
 API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
 MODEL = ENV.fetch('OPENROUTER_MODEL', 'anthropic/claude-3.5-haiku')
+MAX_OUTPUT_TOKENS = 8_000
+
+# Per-section character budgets keep the prompt bounded so the model always
+# has room to return the complete JSON payload instead of being truncated.
+SECTION_CHAR_LIMITS = {
+  git_log: 10_000,
+  pr_bodies: 40_000,
+  docs_diff: 10_000
+}.freeze
+
+def truncate_input(text, limit)
+  text = text.to_s
+  text.length <= limit ? text : "#{text[0...limit]}\n[... truncated]"
+end
 
 def build_prompt(version, git_log, pr_bodies = '', docs_diff = '')
   sections = []
-  sections << "Git log (last 50 commits since last tag):\n#{git_log}" if git_log&.strip&.size&.positive?
-  sections << "Merged PR bodies:\n#{pr_bodies}" if pr_bodies&.strip&.size&.positive?
-  sections << "Docs site changes (diff):\n#{docs_diff}" if docs_diff&.strip&.size&.positive?
+  sections << "Git log (last 50 commits since last tag):\n#{truncate_input(git_log, SECTION_CHAR_LIMITS[:git_log])}" if git_log&.strip&.size&.positive?
+  sections << "Merged PR bodies:\n#{truncate_input(pr_bodies, SECTION_CHAR_LIMITS[:pr_bodies])}" if pr_bodies&.strip&.size&.positive?
+  sections << "Docs site changes (diff):\n#{truncate_input(docs_diff, SECTION_CHAR_LIMITS[:docs_diff])}" if docs_diff&.strip&.size&.positive?
 
   template_path = File.expand_path('../prompts/prompt_template.txt', __dir__)
   template = File.read(template_path)
@@ -63,7 +77,7 @@ def call_openrouter(prompt)
   uri = URI(API_ENDPOINT)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
-  http.read_timeout = 30
+  http.read_timeout = 60
 
   request = Net::HTTP::Post.new(uri)
   request['Content-Type'] = 'application/json'
@@ -79,7 +93,7 @@ def call_openrouter(prompt)
                                    { role: 'user', content: prompt }
                                  ],
                                  temperature: 0.3,
-                                 max_tokens: 5000,
+                                 max_tokens: MAX_OUTPUT_TOKENS,
                                  response_format:
                                })
 
@@ -91,6 +105,7 @@ def call_openrouter(prompt)
   end
 
   data = JSON.parse(response.body)
+  warn 'OpenRouter response truncated (max_tokens hit)' if data.dig('choices', 0, 'finish_reason') == 'length'
   content = data.dig('choices', 0, 'message', 'content')
   return nil unless content
 
