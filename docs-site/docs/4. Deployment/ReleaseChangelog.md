@@ -55,10 +55,10 @@ Sends the collected context to OpenRouter with a strict JSON schema (`response_f
 
 ```json
 {
-  "docs_markdown": "...",        // full changelog page content
-  "slack_summary": "...",        // 1-2 sentence summary
-  "slack_highlights": ["..."],   // up to 5 bullet points
-  "warning": "..." | null,       // breaking-change warning, if any
+  "docs_markdown": "...",          // full changelog page content
+  "slack_highlights": "...",       // 1-2 sentence paragraph for the ✨ Highlights section
+  "slack_details": ["..."],        // bullet items for the 📋 Details section
+  "warning": "..." | null,         // breaking-change warning, if any
   "migration_commands": ["..."] | null
 }
 ```
@@ -90,14 +90,15 @@ Entries are deduplicated by version and sorted with `Gem::Version` semantics.
 Posts a Block Kit message to the Slack webhook containing:
 
 - Header with the version
-- Optional ⚠️ warning block (breaking changes)
-- Optional 🔄 migration block with commands in backticks
-- AI summary and highlight bullets
+- ✨ Highlights paragraph summarizing the release
+- ⚠️ Breaking Changes block (shows a "✅ No breaking changes" fallback when there are none)
+- 📋 Details bullets with emoji and PR links
 - Buttons linking to the GitHub release and the changelog docs page
+- Context footer with the release date
 
 ## Prompt Template
 
-The AI prompt lives at `.github/prompts/prompt_template.txt`. It instructs the model to produce categorized release notes (🚀 Features, 🐛 Bug Fixes, ✨ Improvements, ⚠️ Breaking Changes, 📚 Documentation) plus a concise Slack-formatted summary. Edit this file to tune the tone or structure of generated notes.
+The AI prompt lives at `.github/prompts/prompt_template.txt`. It instructs the model to produce categorized release notes (🚀 Features, 🐛 Bug Fixes, ✨ Improvements, ⚠️ Breaking Changes, 📚 Documentation) plus Slack content: a highlights paragraph, detail bullets with PR links, and breaking-change/migration info. The Slack Blocks themselves are built by `notify_slack_release.rb`. Edit this file to tune the tone or structure of generated notes.
 
 ## Changelog Docs
 

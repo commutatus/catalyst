@@ -24,10 +24,26 @@ Given the following inputs for version {VERSION}, generate:
      under the change they illustrate. Do not drop or rewrite these URLs.
    - If docs changes are included, summarize what documentation was added or updated
 
-2. A Slack message in mrkdwn format (Slack's markdown) with:
-   - A brief summary (1-2 sentences) with emojis
-   - If there are breaking changes or migrations, add a ⚠️ warning line at the top with the reason and any rake/migration commands needed
-   - Key highlights as bullet points (max 5), each starting with an emoji
-   - Keep it concise and readable for Slack
+2. Slack content for the release announcement (the Slack Blocks, section
+   headings, buttons, and footer are built by the notifier script — only
+   provide the content fields below):
+   - `slack_highlights`: one concise paragraph (1-2 sentences, with emojis)
+     summarizing the most important highlights of the release
+   - `slack_details`: an array of bullet items for the Details section, one
+     per meaningful change. Each item must:
+     - start with a relevant emoji (e.g. 🚀 feature, 🐛 bug fix,
+       ✨ improvement, 🛡️ hardening, ♻️ refactor, 📚 docs)
+     - be a brief, self-contained description
+     - end with a Slack link to its source PR when available, using the PR
+       URLs provided in the input, in the form `— <URL|#NNNN>` (e.g.
+       `— <https://github.com/commutatus/cm-admin/pull/1576|#1576>`);
+       fall back to a commit hash only when no PR reference exists
+     - include an item for docs/changelog updates when applicable
+     - maximum 8 items
+   - `warning`: if there are breaking changes or required migrations, a short
+     line explaining the reason — plain text only, the ⚠️ heading is added by
+     the notifier; otherwise null
+   - `migration_commands`: array of exact rake/migration commands users must
+     run, or null when none are required
 
 {SECTIONS}

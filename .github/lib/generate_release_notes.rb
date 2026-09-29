@@ -3,7 +3,7 @@
 
 # Generates well-formatted release notes using OpenRouter API.
 # Usage: ruby generate_release_notes.rb <version> <git_log> [pr_bodies] [docs_diff]
-# Outputs JSON to stdout: { "docs_markdown": "...", "slack_summary": "...", "slack_highlights": [...], "warning": "...", "migration_commands": [...] }
+# Outputs JSON to stdout: { "docs_markdown": "...", "slack_highlights": "...", "slack_details": [...], "warning": "...", "migration_commands": [...] }
 
 require 'net/http'
 require 'uri'
@@ -47,8 +47,8 @@ def response_format
         type: 'object',
         properties: {
           docs_markdown: { type: 'string' },
-          slack_summary: { type: 'string' },
-          slack_highlights: {
+          slack_highlights: { type: 'string' },
+          slack_details: {
             type: 'array',
             items: { type: 'string' }
           },
@@ -60,7 +60,7 @@ def response_format
             items: { type: 'string' }
           }
         },
-        required: %w[docs_markdown slack_summary slack_highlights warning migration_commands],
+        required: %w[docs_markdown slack_highlights slack_details warning migration_commands],
         additionalProperties: false
       }
     }
@@ -117,10 +117,11 @@ rescue StandardError => e
 end
 
 def fallback_output(version, git_log)
+  lines = git_log.lines.map(&:strip).reject(&:empty?)
   {
     'docs_markdown' => git_log,
-    'slack_summary' => "New release #{version} is now available.",
-    'slack_highlights' => git_log.lines.first(5).map(&:strip).reject(&:empty?),
+    'slack_highlights' => "New release #{version} is now available.",
+    'slack_details' => lines.first(8),
     'warning' => nil,
     'migration_commands' => nil
   }
