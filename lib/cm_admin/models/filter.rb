@@ -262,9 +262,9 @@ module CmAdmin
             records.where("#{key} > ?", from_value)
           when 'less_than'
             records.where("#{key} < ?", from_value)
-          when 'greater_than_or_equal'
+          when 'greater_than_or_equal_to'
             records.where("#{key} >= ?", from_value)
-          when 'less_than_or_equal'
+          when 'less_than_or_equal_to'
             records.where("#{key} <= ?", from_value)
           when 'is'
             records.where(key => value)
@@ -275,7 +275,7 @@ module CmAdmin
           when 'is_not_empty'
             records.where.not(key => nil)
           else
-            records
+            records.where(key => from_value..to_value)
           end
         end
 

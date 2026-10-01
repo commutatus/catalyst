@@ -167,6 +167,45 @@
   @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
   gap: 4px;
   align-items: center;
+
+  &--selected {
+    color: $primary-text-clr;
+    background-color: $blue-light-clr;
+    border-color: $blue-regular-clr;
+    box-shadow: 0 0 0 1px $blue-regular-clr;
+    &:hover,
+    &:focus,
+    &:active,
+    &.show {
+      color: $primary-text-clr !important;
+      background-color: $blue-light-clr !important;
+      border-color: $blue-regular-clr !important;
+      box-shadow: 0 0 0 1px $blue-regular-clr;
+    }
+  }
+
+  &__name {
+    max-width: 60px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__clear {
+    @extend .d-flex, .justify-content-center, .align-items-center;
+    color: $ink-lighter-clr;
+    margin-right: 4px;
+    cursor: pointer;
+    &:hover {
+      color: $primary-text-clr;
+    }
+  }
+
+  &__primary {
+    @extend .btn, .btn-primary, .btn-sm, .d-flex;
+    gap: 4px;
+    align-items: center;
+  }
 }
 
 .ct-page-view-menu {
@@ -197,6 +236,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
   &__empty {
     padding: 8px;
     text-align: center;
@@ -232,9 +273,15 @@
     z-index: 0;
     display: flex;
     align-items: center;
+    gap: 8px;
     padding: 8px 44px 8px 8px;
     color: inherit;
     text-decoration: none;
+  }
+  &__view-type {
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
   }
   &__name {
     @include font($size: $t4-text, $color: $primary-text-clr);
@@ -272,6 +319,9 @@
     width: max-content;
     min-width: 160px;
     pointer-events: auto;
+  }
+  &__default {
+    color: $informative-clr;
   }
   &__menu-option {
     display: flex;

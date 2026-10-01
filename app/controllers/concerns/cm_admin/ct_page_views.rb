@@ -23,7 +23,12 @@ module CmAdmin
       set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
-      ct_page_view.update!(params.require(:ct_page_view).permit(:name, :is_default))
+      attributes = if params[:ct_page_view]&.key?(:filter_params)
+                     ct_page_view_params.compact
+                   else
+                     params.require(:ct_page_view).permit(:name, :is_default)
+                   end
+      ct_page_view.update!(attributes)
 
       saved_views = page_views_for(ct_page_view.ar_model_name, ct_page_view.associated_ar_model_name)
       render_page_view_list(saved_views)
@@ -63,7 +68,8 @@ module CmAdmin
     def set_current_ct_page_view
       @current_ct_page_view = CtPageView.find_by(id: params[:current_ct_page_view_id], owner: Current.user)
 
-      Pagy::VARS[:items] = @current_ct_page_view&.records_per_page || ::DEFAULT_PER_PAGE
+      @records_per_page = requested_per_page || @current_ct_page_view&.records_per_page || ::DEFAULT_PER_PAGE
+      Pagy::VARS[:items] = @records_per_page
 
       @available_fields = @model.available_fields[@action&.name] || []
 
@@ -78,8 +84,8 @@ module CmAdmin
 
       available_field_names = @available_fields.map { |field| field.field_name.to_s }
 
-      visible_columns = visible_columns & available_field_names
-      hidden_columns = hidden_columns & available_field_names
+      visible_columns &= available_field_names
+      hidden_columns &= available_field_names
 
       new_fields = available_field_names - (visible_columns + hidden_columns)
 
@@ -91,6 +97,31 @@ module CmAdmin
       @hidden_columns = hidden_columns.map do |column_name|
         @available_fields.select { |field| field.field_name.to_s == column_name }
       end.flatten
+    end
+
+    def default_ct_page_view_url
+      return unless apply_default_ct_page_view?
+
+      page_views_for(@model.name, @associated_model&.name || '')
+        .find_by(is_default: true)
+        &.apply_url(request.url)
+    end
+
+    def apply_default_ct_page_view?
+      request.get? && request.format.html? && !request.xhr? && !turbo_frame_request? &&
+        params[:current_ct_page_view_id].blank? &&
+        params[CtPageView::CLEARED_PARAM].blank? &&
+        params[:filters].blank? &&
+        params[:clear_filters].blank?
+    end
+
+    def requested_per_page
+      per_page = params[:per_page].to_i
+      per_page if per_page_options.include?(per_page)
+    end
+
+    def per_page_options
+      defined?(::PER_PAGE_OPTIONS) ? ::PER_PAGE_OPTIONS : [10, 20, 50, 100]
     end
 
     def page_views_for(ar_model_name, associated_ar_model_name)

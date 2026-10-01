@@ -4,46 +4,54 @@
 - list_url_params = { associated_ar_model_name: associated_ar_model_name }
 - list_url_params[:current_ct_page_view_id] = current_view_id if current_view_id
 - list_url = cm_admin.send("ct_page_view_#{model.name.underscore}_path", list_url_params)
+- has_saved_views = CtPageView.exists?(owner: Current.user, ar_model_name: ar_model_name, associated_ar_model_name: associated_ar_model_name)
+- update_url = cm_admin.send("update_ct_page_view_#{model.name.underscore}_path", current_ct_page_view, current_ct_page_view_id: current_view_id) if current_ct_page_view.present?
 
-.dropdown data-controller="ct-page-view"
-  button.ct-page-view-button data-bs-toggle="dropdown" data-bs-auto-close="outside"
-    - if current_ct_page_view.present?
-      = current_ct_page_view.name
-    - else
+.dropdown data-controller="ct-page-view" data-storage-key=index_view_state_key data-current-view-update-url=update_url
+  - if has_saved_views
+    button.ct-page-view-button class=("ct-page-view-button--selected" if current_ct_page_view.present?) data-bs-toggle="dropdown" data-bs-auto-close="outside" data-ct-page-view-target="viewButton"
+      - if current_ct_page_view.present?
+        span.ct-page-view-button__name title=current_ct_page_view.name = current_ct_page_view.name
+        span.ct-page-view-button__clear role="button" aria-label="Clear saved view" data-action="click->ct-page-view#clearView"
+          i.fa-solid.fa-xmark
+      - else
+        | Save View
+      i.fa-solid.fa-caret-down
+    .dropdown-menu.ct-page-view-menu
+      .ct-page-view-menu__top
+        .ct-page-view-menu__search.mb-2
+          = text_field_tag :search, nil, class: "form-control form-control-sm", placeholder: "Search saved views", data: { ct_page_view_target: "searchInput", action: "input->ct-page-view#search", list_url: list_url }
+        = turbo_frame_tag 'ct_page_views_content', src: list_url, loading: :lazy, data: { ct_page_view_target: 'frame' } do
+          .ct-page-view-list__empty Loading saved views...
+      .ct-page-view-menu__bottom
+        button.ct-page-view-menu__save type="button" data-bs-toggle="modal" data-bs-target="#ctPageViewSaveModal" disabled=current_ct_page_view.present?
+          i.fa-solid.fa-bookmark.me-1
+          | Save Current View
+  - else
+    button.ct-page-view-button__primary type="button" data-bs-toggle="modal" data-bs-target="#ctPageViewSaveModal"
+      i.fa-solid.fa-bookmark
       | Save View
-    i.fa-solid.fa-caret-down
-  .dropdown-menu.ct-page-view-menu
-    .ct-page-view-menu__top
-      .ct-page-view-menu__search.mb-2
-        = text_field_tag :search, nil, class: "form-control form-control-sm", placeholder: "Search saved views", data: { ct_page_view_target: "searchInput", action: "input->ct-page-view#search", list_url: list_url }
-      = turbo_frame_tag 'ct_page_views_content', src: list_url, loading: :lazy, data: { ct_page_view_target: 'frame' } do
-        .ct-page-view-list__empty Loading saved views...
-    .ct-page-view-menu__bottom
-      button.ct-page-view-menu__save type="button" data-bs-toggle="modal" data-bs-target="#ctPageViewSaveModal"
-        i.fa-regular.fa-floppy-disk.me-1
-        | Save Current View
 
   .modal.fade id="ctPageViewSaveModal" tabindex="-1" data-ct-page-view-target="saveModal" data-action="shown.bs.modal->ct-page-view#captureCurrentView"
     .modal-dialog
       .modal-content
         = form_with model: CtPageView.new,
                     url: cm_admin.send("create_ct_page_view_#{model.name.underscore}_path"),
-                    method: :post do |f|
+                    method: :post,
+                    html: { novalidate: true },
+                    data: { action: "submit->ct-page-view#validateSave" } do |f|
           .modal-header
             .w-100
               .d-flex.justify-content-between.align-items-center
                 h5.modal-title New Saved View
                 button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-              div
-                p Save your current view to quickly return to this setup later.
-                p This view includes:
-                ul
-                  li Search
-                  li Filters
-                  li Sort order
-                  li Visible and hidden columns
-                  li Records per page
-                  li View type
+              .alert.alert-info.mt-3.mb-0
+                .alert-banner-body
+                  .alert-banner-icon
+                    i class="fa fa-info-circle fs-5 ms-2"
+                  .alert-banner-content
+                    .alert-banner-text
+                      | Save your current view configuration to return to this setup later quickly. This includes Search, Filters, Sort, Columns, and Page Count.
           .modal-body
             = f.hidden_field :ar_model_name, value: ar_model_name
             = f.hidden_field :associated_ar_model_name, value: associated_ar_model_name
@@ -54,10 +62,30 @@
             = f.hidden_field :records_per_page, value: "", data: { ct_page_view_target: "recordsPerPage" }
             = f.hidden_field :view_type, value: "table", data: { ct_page_view_target: "viewType" }
             .mb-3
-              = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "nameInput" }
+              = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "nameInput", action: "input->ct-page-view#clearNameError" }
+              .invalid-feedback Name is required
+              small.form-text.text-muted Provide a short, unique name to identify this view easily.
           .modal-footer
             button.btn.btn-secondary type="button" data-bs-dismiss="modal" Close
-            = f.submit "Save", class: "btn btn-primary", data: { bs_dismiss: "modal" }
+            = f.submit "Save", class: "btn btn-primary"
+
+  .modal.fade id="ctPageViewEditModal" tabindex="-1" data-ct-page-view-target="editModal" data-action="shown.bs.modal->ct-page-view#focusEditName"
+    .modal-dialog
+      .modal-content
+        = form_with scope: :ct_page_view, url: "#", method: :put,
+                    html: { novalidate: true },
+                    data: { ct_page_view_target: "editForm", action: "submit->ct-page-view#validateEdit" } do |f|
+          .modal-header
+            h5.modal-title Update Saved View
+            button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+          .modal-body
+            .mb-3
+              = f.text_field :name, class: "form-control", placeholder: "Name saved view", required: true, data: { ct_page_view_target: "editNameInput", action: "input->ct-page-view#clearEditNameError" }
+              .invalid-feedback Name is required
+              small.form-text.text-muted Provide a short, unique name to identify this view easily.
+          .modal-footer
+            button.btn.btn-secondary type="button" data-bs-dismiss="modal" Close
+            = f.submit "Update", class: "btn btn-primary"
 
   .modal.fade id="ctPageViewDestroyModal" tabindex="-1" data-ct-page-view-target="destroyModal"
     .modal-dialog

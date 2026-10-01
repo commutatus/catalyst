@@ -41,7 +41,7 @@ module CmAdmin
         selected_values = Array(value).map(&:to_s)
         options = filter_options_for(filter).map do |option|
           text, option_value = filter_option_pair(option)
-          { text: text, value: option_value, selected: selected_values.include?(option_value.to_s) }
+          { text: text, value: option_value.to_s, selected: selected_values.include?(option_value.to_s) }
         end
         selected_options = options.select { |option| option[:selected] }
         multi = filter.filter_type == :multi_select

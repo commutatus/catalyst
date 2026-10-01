@@ -53,9 +53,9 @@ module CmAdmin
 
       def filter_option_pair(option)
         if option.is_a?(Array)
-          [option[0], option[1]]
+          [option[0], option[1].to_s]
         else
-          [option, option]
+          [option, option.to_s]
         end
       end
 

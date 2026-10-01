@@ -4,6 +4,7 @@ import {
   decodeFilterParams,
   encodeFilterParams
 } from "cm_admin/utils/filter_params";
+import { markViewChanged } from "cm_admin/utils/view_state";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
@@ -145,6 +146,7 @@ export function getFilteredData(
 export function visitWithFilterParams(params) {
   const query = serializeParams(params);
   const filterUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  markViewChanged();
   Turbo.visit(filterUrl, { frame: filterFrameName() });
   window.history.pushState({}, "", filterUrl);
 }
@@ -340,9 +342,10 @@ export default class extends Controller {
 
   clearAll(event) {
     event.preventDefault();
-    const newUrl = `${window.location.pathname}?clear_filters=true`;
-    Turbo.cache.clear();
-    Turbo.visit(newUrl);
+    const params = getParamsAsObject(window.location.search);
+    delete params.filters;
+    delete params.page;
+    this.visitWithParams({ ...params, clear_filters: "true" });
   }
 
   selectOption(event) {
@@ -567,6 +570,7 @@ export default class extends Controller {
   visitWithParams(params) {
     const query = serializeParams(params);
     const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    markViewChanged();
     Turbo.cache.clear();
     Turbo.visit(newUrl);
   }
