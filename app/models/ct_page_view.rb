@@ -1,6 +1,8 @@
 class CtPageView < ApplicationRecord
   has_paper_trail
 
+  CLEARED_PARAM = 'clear_ct_page_view'.freeze
+
   belongs_to :owner, polymorphic: true
 
   enum :view_type, { table: 0, card: 1, kanban: 2 }, prefix: true
@@ -31,7 +33,7 @@ class CtPageView < ApplicationRecord
 
     uri = URI.parse(current_url)
     query = Rack::Utils.parse_nested_query(uri.query.to_s)
-                       .except('current_ct_page_view_id', 'filters', 'sort', 'page', 'view_type', 'per_page')
+                       .except('current_ct_page_view_id', 'filters', 'sort', 'page', 'view_type', 'per_page', CLEARED_PARAM)
                        .merge(apply_params)
     "#{uri.path}?#{query.to_query}"
   rescue URI::InvalidURIError
@@ -40,13 +42,14 @@ class CtPageView < ApplicationRecord
 
   def cleared_url(current_url = nil)
     base_path = CmAdmin::Engine.routes.url_helpers.send("cm_index_#{ar_model_name.underscore}_path")
-    return base_path if associated_ar_model_name.blank? || current_url.blank?
+    cleared_query = { CLEARED_PARAM => 'true' }
+    return "#{base_path}?#{cleared_query.to_query}" if associated_ar_model_name.blank? || current_url.blank?
 
     uri = URI.parse(current_url)
-    query = Rack::Utils.parse_nested_query(uri.query.to_s).except('current_ct_page_view_id')
-    uri.path + (query.present? ? "?#{query.to_query}" : '')
+    query = Rack::Utils.parse_nested_query(uri.query.to_s).except('current_ct_page_view_id').merge(cleared_query)
+    "#{uri.path}?#{query.to_query}"
   rescue URI::InvalidURIError
-    base_path
+    "#{base_path}?#{cleared_query.to_query}"
   end
 
   private

@@ -1,5 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
-import { getParamsAsObject } from "./filter_controller";
+import { getParamsAsObject } from "cm_admin/controllers/filter_controller";
+import {
+  CLEARED_VIEW_PARAM,
+  clearViewState,
+  takeViewChanged,
+  VIEW_CHANGED_EVENT
+} from "cm_admin/utils/view_state";
 import * as bootstrap from "bootstrap";
 
 export default class extends Controller {
@@ -15,8 +21,77 @@ export default class extends Controller {
     "nameInput",
     "destroyModal",
     "destroyForm",
-    "destroyName"
+    "destroyName",
+    "editModal",
+    "editForm",
+    "editNameInput",
+    "viewButton"
   ];
+
+  connect() {
+    this.autoSave = this.autoSave.bind(this);
+    document.addEventListener("turbo:frame-load", this.autoSave);
+    document.addEventListener(VIEW_CHANGED_EVENT, this.autoSave);
+    this.autoSave();
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:frame-load", this.autoSave);
+    document.removeEventListener(VIEW_CHANGED_EVENT, this.autoSave);
+    clearTimeout(this.savedTimeout);
+  }
+
+  autoSave(event) {
+    const afterSave = event?.detail?.afterSave;
+    const url = this.element.dataset.currentViewUpdateUrl;
+    if (!takeViewChanged() || !url) return afterSave?.();
+
+    this.fillViewFields();
+    const body = new FormData();
+    [
+      this.filterParamsTarget,
+      this.sortParamsTarget,
+      this.visibleColumnsTarget,
+      this.hiddenColumnsTarget,
+      this.recordsPerPageTarget,
+      this.viewTypeTarget
+    ].forEach((field) => body.append(field.name, field.value));
+
+    fetch(url, {
+      method: "PUT",
+      headers: {
+        Accept: "text/vnd.turbo-stream.html",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
+          ?.content
+      },
+      body
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.text();
+      })
+      .then((html) => {
+        Turbo.renderStreamMessage(html);
+        this.showSavedState();
+      })
+      .catch((error) => console.error("Error auto-saving view:", error))
+      .finally(() => afterSave?.());
+  }
+
+  showSavedState() {
+    if (!this.hasViewButtonTarget) return;
+
+    clearTimeout(this.savedTimeout);
+    this.originalViewButtonContent =
+      this.originalViewButtonContent || this.viewButtonTarget.innerHTML;
+    this.viewButtonTarget.innerHTML =
+      'Saved <i class="fa-regular fa-circle-check"></i>';
+
+    this.savedTimeout = setTimeout(() => {
+      this.viewButtonTarget.innerHTML = this.originalViewButtonContent;
+      this.originalViewButtonContent = null;
+    }, 3000);
+  }
 
   search() {
     const term = this.searchInputTarget.value.trim();
@@ -49,14 +124,35 @@ export default class extends Controller {
   applyView(event) {
     event.preventDefault();
 
-    const url = new URL(window.location.href);
+    const url = this.urlWithoutViewParams();
     const viewParams = new URLSearchParams(
       event.currentTarget.dataset.viewParams || ""
     );
 
+    viewParams.forEach((value, key) => url.searchParams.append(key, value));
+
+    clearViewState(this.element.dataset.storageKey);
+    Turbo.visit(url.toString());
+  }
+
+  clearView(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const url = this.urlWithoutViewParams();
+    url.searchParams.set(CLEARED_VIEW_PARAM, "true");
+
+    clearViewState(this.element.dataset.storageKey);
+    Turbo.visit(url.toString());
+  }
+
+  urlWithoutViewParams() {
+    const url = new URL(window.location.href);
+
     for (const key of [...url.searchParams.keys()]) {
       if (
         key === "current_ct_page_view_id" ||
+        key === CLEARED_VIEW_PARAM ||
         key === "filters" ||
         key === "page" ||
         key === "sort" ||
@@ -68,12 +164,19 @@ export default class extends Controller {
       }
     }
 
-    viewParams.forEach((value, key) => url.searchParams.append(key, value));
-
-    Turbo.visit(url.toString());
+    return url;
   }
 
   captureCurrentView() {
+    this.fillViewFields();
+    if (this.hasNameInputTarget) {
+      this.nameInputTarget.classList.remove("is-invalid");
+      this.nameInputTarget.value = "";
+      this.nameInputTarget.focus();
+    }
+  }
+
+  fillViewFields() {
     const viewParams = getParamsAsObject(window.location.search);
 
     this.filterParamsTarget.value = JSON.stringify(viewParams.filters || {});
@@ -85,12 +188,23 @@ export default class extends Controller {
       this.columnNames(".hidden-columns-list")
     );
     this.recordsPerPageTarget.value = this.currentPerPage(viewParams);
-    this.viewTypeTarget.value = viewParams.view_type;
+    this.viewTypeTarget.value = viewParams.view_type || "table";
+  }
 
-    if (this.hasNameInputTarget) {
-      this.nameInputTarget.value = "";
-      this.nameInputTarget.focus();
+  validateSave(event) {
+    if (!this.nameInputTarget.value.trim()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.nameInputTarget.classList.add("is-invalid");
+      return;
     }
+
+    clearViewState(this.element.dataset.storageKey);
+    this.hideModal(event);
+  }
+
+  clearNameError() {
+    this.nameInputTarget.classList.remove("is-invalid");
   }
 
   columnNames(listSelector) {
@@ -106,6 +220,34 @@ export default class extends Controller {
       '[data-behaviour="cm-per-page"].active'
     );
     return viewParams.per_page || activePerPage?.dataset.perPage || "";
+  }
+
+  prepareActionMenu(event) {
+    const button = event.currentTarget;
+    const gap =
+      button.closest(".dropdown-menu").getBoundingClientRect().right -
+      button.getBoundingClientRect().right +
+      4;
+
+    bootstrap.Dropdown.getOrCreateInstance(button, {
+      popperConfig: (config) => ({
+        ...config,
+        placement: "right-start",
+        modifiers: [
+          ...config.modifiers,
+          { name: "offset", options: { offset: [0, gap] } }
+        ]
+      })
+    });
+  }
+
+  showActionMenu({ currentTarget }) {
+    currentTarget.menu = currentTarget.querySelector(".dropdown-menu");
+    currentTarget.closest("turbo-frame").append(currentTarget.menu);
+  }
+
+  hideActionMenu({ currentTarget }) {
+    currentTarget.append(currentTarget.menu);
   }
 
   openDeleteModal(event) {
@@ -126,6 +268,52 @@ export default class extends Controller {
       this.destroyModalTarget
     );
     modalInstance.show();
+  }
+
+  openEditModal(event) {
+    event.preventDefault();
+
+    const link = event.currentTarget;
+    const url = link.dataset.editUrl;
+
+    if (!url || !this.hasEditFormTarget) return;
+
+    this.editFormTarget.action = url;
+    this.editFormTarget.dataset.editCurrent = link.dataset.editCurrent;
+    this.editNameInputTarget.value = link.dataset.editName || "";
+    this.editNameInputTarget.classList.remove("is-invalid");
+
+    bootstrap.Modal.getOrCreateInstance(this.editModalTarget).show();
+  }
+
+  focusEditName() {
+    this.editNameInputTarget.focus();
+  }
+
+  validateEdit(event) {
+    const name = this.editNameInputTarget.value.trim();
+    if (!name) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.editNameInputTarget.classList.add("is-invalid");
+      return;
+    }
+
+    if (this.editFormTarget.dataset.editCurrent === "true") {
+      const nameElement = this.element.querySelector(
+        ".ct-page-view-button__name"
+      );
+      if (nameElement) {
+        nameElement.textContent = name;
+        nameElement.title = name;
+      }
+    }
+
+    this.hideModal(event);
+  }
+
+  clearEditNameError() {
+    this.editNameInputTarget.classList.remove("is-invalid");
   }
 
   hideModal(event) {

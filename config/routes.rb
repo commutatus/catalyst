@@ -33,9 +33,6 @@ CmAdmin::Engine.routes.draw do
   # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|
     scope model.name.tableize do
-      send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
-      send(:post, 'reset_cm_index_preference', to: "#{model.name.underscore}#reset_cm_index_preference",
-                                               as: "reset_cm_index_preference_#{model.name.underscore}")
       send(:get, 'ct_page_views', to: "#{model.name.underscore}#list_ct_page_view",
                                   as: "ct_page_view_#{model.name.underscore}")
       send(:post, 'ct_page_views', to: "#{model.name.underscore}#create_ct_page_view",
