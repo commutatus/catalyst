@@ -6,6 +6,7 @@ require 'sidekiq-cron'
 require 'lexxy'
 require 'rswag/ui'
 require_relative 'cm_mcp'
+require_relative 'webhook_router'
 
 module Contracts
 end

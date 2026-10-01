@@ -3,7 +3,7 @@ module CmAdmin
     VALID_AUTH_METHODS = %i[otp password custom].freeze
     VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_or_email].freeze
 
-    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :enable_webhook_logging, :project_name, :sidebar,
+    attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
                   :email_template_settings, :display_date_format, :display_datetime_format,
                   :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
                   :stylesheet_import_paths, :use_catalyst_otp, :user_lookup, :deployment_alerts
@@ -16,7 +16,7 @@ module CmAdmin
       @cm_admin_models = []
       @enable_tracking = false
       @enable_email_logging = false
-      @enable_webhook_logging = false
+      @enable_webhook_processing = false
       @project_name = ''
       @sidebar = []
       @display_role_on_sidebar = true

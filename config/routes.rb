@@ -9,7 +9,8 @@ CmAdmin::Engine.routes.draw do
   end
 
   scope :webhooks do
-    post 'postmark', to: 'postmark_webhooks#receive', as: :postmark_webhook
+    post ':service/:event_id', to: CmAdmin::WebhookRouter, as: :webhook_event
+    post ':service', to: CmAdmin::WebhookRouter, as: :webhook
   end
 
   scope :cm_api, as: :cm_api do
