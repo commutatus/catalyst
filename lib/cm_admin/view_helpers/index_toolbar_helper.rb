@@ -5,6 +5,10 @@ module CmAdmin
         @filters || @current_action&.filters || []
       end
 
+      def index_view_state_key
+        [@model&.name, @action&.name].compact.join(':')
+      end
+
       def index_toolbar_export_info
         if @associated_model.present?
           { can_export: has_valid_policy(@ar_object, "export_#{@action.name}"), modal_id: 'exportModalAssociated' }
@@ -65,7 +69,7 @@ module CmAdmin
       end
 
       def view_type_to_icon_class
-        { card: 'fa fa-grid', kanban: 'fa-regular fa-chart-kanban' }.with_indifferent_access
+        { table: 'fa fa-table', card: 'fa fa-grid', kanban: 'fa-regular fa-chart-kanban' }.with_indifferent_access
       end
 
       private

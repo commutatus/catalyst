@@ -5,6 +5,7 @@ import {
   getParamsAsObject,
   serializeParams
 } from "cm_admin/controllers/filter_controller";
+import { markViewChanged } from "cm_admin/utils/view_state";
 
 const CONDITION_SELECTOR = '[data-advanced-filters-target="condition"]';
 const CONNECTOR_SELECTOR = ":scope > .advanced-filters__connector";
@@ -698,6 +699,7 @@ export default class extends Controller {
     }
 
     const query = serializeParams(params);
+    markViewChanged();
     Turbo.visit(`${window.location.pathname}${query ? `?${query}` : ""}`);
   }
 
@@ -729,6 +731,7 @@ export default class extends Controller {
 
     const query = serializeParams(params);
     const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    markViewChanged();
     Turbo.cache.clear();
     Turbo.visit(url);
   }

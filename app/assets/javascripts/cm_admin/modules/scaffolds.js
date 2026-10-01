@@ -1,4 +1,5 @@
 import jQuery from "jquery";
+import { markViewChanged } from "cm_admin/utils/view_state";
 window.jQuery = jQuery;
 window.$ = jQuery;
 
@@ -515,6 +516,7 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.delete("view_type");
       if (view_type === "kanban") url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
+      markViewChanged();
       window.location.replace(url.toString());
     }
   );
@@ -522,6 +524,7 @@ document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
+    markViewChanged();
     window.location.replace(url.toString());
   });
 });
