@@ -72,7 +72,6 @@ module CmAdmin
         @current_action = CmAdmin::Models::Action.find_by(self, name: name.to_s)
 
         unless @current_action
-          # Create new dashboard action
           @current_action = CmAdmin::Models::Action.new(
             name: name.to_s,
             verb: :get,

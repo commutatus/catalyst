@@ -44,6 +44,12 @@ CmAdmin::Engine.routes.draw do
           post_import_path = act.route_type&.to_sym == :member ? ':id/import' : 'import'
           send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
           send(:post, post_import_path, to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
+        elsif act.action_type.to_s == 'dashboard'
+          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
+                                                                  as: "cm_#{act.name}_#{model.name.underscore}")
+          send(:get, "#{act.name}/widget/:widget_id", to: "#{model.name.underscore}#cm_dashboard_widget",
+                                                         as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
+                                                         defaults: { dashboard_action_name: act.name })
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")
