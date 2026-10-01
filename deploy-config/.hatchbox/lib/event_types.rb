@@ -56,6 +56,31 @@ module Hatchbox
       }
     end
 
+    def self.build_config_unavailable_payload(missing_values)
+      missing_list = missing_values.map { |name| "• `#{name}`" }.join("\n")
+
+      text = ":warning: Deployment notification config for *#{Config.hatchbox_app_name}* is not available. " \
+             "These values need to be updated for this environment:\n#{missing_list}\n"
+      text += ":package: Environment: *#{Config.env_name}*\n"
+      text += ":desktop_computer: Server: *#{Config.server_name}*\n"
+      text += 'Set them under Environment Variables in the Hatchbox dashboard.'
+
+      {
+        blocks: [
+          { type: 'header', text: { type: 'plain_text', text: 'Deployment Notification Config Not Available', emoji: true } },
+          { type: 'section', text: { type: 'mrkdwn', text: text } },
+          { type: 'actions', elements: [
+            {
+              type: 'button',
+              text: { type: 'plain_text', text: 'Environment Variables' },
+              url: Config.hatchbox_env_vars_url,
+              style: 'primary'
+            }
+          ] }
+        ]
+      }
+    end
+
     def self.build_buttons(event)
       buttons = []
 
@@ -81,6 +106,8 @@ module Hatchbox
     end
 
     def self.send_notification(payload)
+      return false unless payload
+
       webhook = Config.slack_webhook
       if webhook.empty?
         warn 'Error: SLACK_WEBHOOK_URL is not set'
@@ -90,6 +117,8 @@ module Hatchbox
       uri = URI.parse(webhook)
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = true if uri.scheme == 'https'
+      http.open_timeout = 5
+      http.read_timeout = 10
 
       request = Net::HTTP::Post.new(uri.path, 'Content-Type' => 'application/json')
       request.body = JSON.generate(payload)
@@ -97,15 +126,11 @@ module Hatchbox
       response = http.request(request)
 
       if response.code.to_i.between?(200, 299)
-        puts "Slack response: #{response.body}" if response.body && !response.body.empty? && response.body != 'ok'
         true
       else
-        warn "Error: Slack notification failed (HTTP #{response.code})"
-        warn "Response: #{response.body}"
         false
       end
-    rescue StandardError => e
-      warn "Error: Slack notification failed (#{e.message})"
+    rescue StandardError
       false
     end
   end
