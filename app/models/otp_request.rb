@@ -1,5 +1,6 @@
 class OtpRequest < ApplicationRecord
-  belongs_to :user, optional: true
+  belongs_to :user, class_name: CmAdmin.config.user_class.to_s, optional: true
+  OTP_EXPIRY_IN_MINUTES = 15
 
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
   enum :delivery_channel, { email: 0, phone: 1 }
@@ -8,15 +9,11 @@ class OtpRequest < ApplicationRecord
 
   validate :validate_otp_sent_recently, on: :create
 
-  scope :timed_out, -> { where(status: :created).where('created_at < ?', 15.minutes.ago) }
-  scope :active, -> { where(status: :created).where('created_at > ?', 15.minutes.ago) }
+  scope :timed_out, -> { where(status: :created).where('created_at < ?', OTP_EXPIRY_IN_MINUTES.minutes.ago) }
+  scope :active, -> { where(status: :created).where('created_at > ?', OTP_EXPIRY_IN_MINUTES.minutes.ago) }
 
   def deliver_otp
-    if user.present?
-      send_otp
-    elsif email.present?
-      send_otp_email
-    end
+    send_otp
   rescue StandardError => e
     Rails.logger.error("CmAdmin: OTP delivery failed: #{e.message}")
     Airbrake.notify(e) if defined?(Airbrake)
@@ -28,6 +25,40 @@ class OtpRequest < ApplicationRecord
     return :phone if identifier.blank?
 
     identifier.to_s.include?('@') ? :email : :phone
+  end
+
+  def self.generate!(email:, delivery_channel: :email)
+    user = CmAdmin.config.user_class.find_by(email: email)
+    conditions = user.present? ? { user_id: user.id } : { email: }
+    otp_requests = where(conditions)
+    otp = rand(100_000..999_999)
+
+    transaction do
+      otp_requests.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
+      otp_requests.active.update_all(status: :cancelled, expired_at: DateTime.now)
+
+      create!(otp:, status: :created, delivery_channel:, **conditions)
+    end
+  end
+
+  def self.verify?(email:, otp:)
+    return false if email.blank? || otp.blank?
+
+    user = CmAdmin.config.user_class.find_by(email: email)
+    conditions = user.present? ? { user_id: user.id } : { email: }
+
+    otp_requests = where(conditions)
+    otp_requests.timed_out.update_all(status: :time_out, expired_at: DateTime.now)
+
+    active_otp = otp_requests.active.last
+    return false unless active_otp.present? && active_otp.otp.to_s == otp
+
+    verified = otp_requests.active.where(id: active_otp.id, status: :created)
+                           .update_all(status: :verified, verified_at: DateTime.now)
+    return false unless verified == 1
+
+    otp_requests.active.update_all(status: :cancelled, expired_at: DateTime.now)
+    true
   end
 
   private
@@ -57,7 +88,7 @@ class OtpRequest < ApplicationRecord
   end
 
   def deliver_via_email
-    CmAdmin::DeliveryProviders::Email.new.deliver(user:, otp:)
+    CmAdmin::DeliveryProviders::Email.new.deliver(email: email.presence || user&.email, otp: otp)
   rescue StandardError => e
     Rails.logger.error("CmAdmin: OTP email delivery failed: #{e.message}")
   end
@@ -82,13 +113,17 @@ class OtpRequest < ApplicationRecord
   end
 
   def validate_otp_sent_recently
-    if user.present?
-      return unless user.otp_requests.where('created_at >= ?', 30.seconds.ago).count >= 5
-    elsif email.present?
-      return unless OtpRequest.where(email: email).where('created_at >= ?', 30.seconds.ago).count >= 5
-    else
-      return
-    end
+    condition = if user.present?
+                  { user_id: user.id }
+                elsif email.present?
+                  { email: email }
+                else
+                  errors.add(:base, "User or email is required")
+                  return errors
+                end
+    otp_requests = OtpRequest.where(condition).where('created_at >= ?', 30.seconds.ago)
+
+    return if otp_requests.count < 5
 
     errors.add(:base, "You've reached the resend limit. Please wait 30 seconds before trying again.")
   end
