@@ -71,7 +71,7 @@ class CmEmailLog < ApplicationRecord
   end
 
   def update_recipient_delivery_status(email:, new_status:, timestamp_field:, timestamp_value:)
-    transaction do
+    with_lock do
       updates = {}
 
       %i[to cc bcc].each do |column|
@@ -79,7 +79,7 @@ class CmEmailLog < ApplicationRecord
         next if recipients.blank?
 
         updated = recipients.map do |recipient|
-          next recipient unless recipient.is_a?(Hash) && recipient['email'] == email
+          next recipient unless recipient.is_a?(Hash) && recipient['email'].to_s.downcase == email.to_s.downcase
 
           if timestamp_field.present?
             recipient[timestamp_field] = timestamp_value if timestamp_field == 'last_opened_at'

@@ -29,7 +29,7 @@ module CmAdmin
       if CmAdmin.config.enable_webhook_processing
         super
       else
-        ProcessPostmarkWebhookJob.perform_now(webhook_payload)
+        PostmarkWebhookService.process(webhook_payload)
       end
     end
 

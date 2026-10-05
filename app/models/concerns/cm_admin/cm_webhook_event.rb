@@ -17,7 +17,7 @@ module CmAdmin
 
         cm_index do
           filter :search_across, :search, filter_with: :search_across,
-                                          placeholder: 'Search by ID, Event Type, Event ID, Error'
+                                          placeholder: 'Search by ID, UUID, Event Type, Event ID, Error'
           filter :status, :multi_select, placeholder: 'Status'
           filter :service, :multi_select, placeholder: 'Service', display_name: 'Service',
                                           helper_method: :cm_webhook_event_service_options,
@@ -41,6 +41,7 @@ module CmAdmin
           tab :profile, '' do
             cm_show_section 'General Information' do
               field :id
+              field :uuid, label: 'UUID', copyable: true
               field :display_service, label: 'Service'
               field :event_type, label: 'Event Type'
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR

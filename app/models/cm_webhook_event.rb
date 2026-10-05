@@ -11,11 +11,13 @@ class CmWebhookEvent < ApplicationRecord
 
   belongs_to :eventable, polymorphic: true, optional: true
 
+  before_create :assign_uuid
+
   validates :event_type, presence: true
 
   scope :search_across, lambda { |query|
     where(
-      'id::text ILIKE :q OR event_type ILIKE :q OR event_id ILIKE :q OR error_message ILIKE :q',
+      'id::text ILIKE :q OR uuid ILIKE :q OR event_type ILIKE :q OR event_id ILIKE :q OR error_message ILIKE :q',
       q: "%#{query}%"
     )
   }
@@ -63,5 +65,11 @@ class CmWebhookEvent < ApplicationRecord
 
   def log_only?
     cm_service.blank? && host_service.blank?
+  end
+
+  private
+
+  def assign_uuid
+    self.uuid ||= SecureRandom.uuid
   end
 end

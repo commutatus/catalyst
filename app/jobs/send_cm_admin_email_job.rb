@@ -73,7 +73,7 @@ class SendCmAdminEmailJob < ApplicationJob
     inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
     has_invalid_domain_recipients = (to_invalid + cc_invalid + bcc_invalid).any?
     email_job&.update!(
-      status: :processing,
+      status: has_invalid_domain_recipients ? :failed : :processing,
       sent_at: Time.current,
       failure_reason: has_invalid_domain_recipients ? 'Invalid recipient address' : nil,
       failed_at: has_invalid_domain_recipients ? Time.current : nil,
