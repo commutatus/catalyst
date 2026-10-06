@@ -50,6 +50,10 @@ class CmEmailLog < ApplicationRecord
     message_id
   end
 
+  def display_title
+    "[#{id}] #{subject}"
+  end
+
   def triggered_by_type_display
     triggered_by_type&.titleize
   end

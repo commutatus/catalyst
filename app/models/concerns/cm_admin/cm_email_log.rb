@@ -53,7 +53,7 @@ module CmAdmin
           column :failure_reason
         end
 
-        cm_show page_title: :subject do
+        cm_show page_title: :display_title do
           tab :profile, '' do
             cm_show_section 'General Information' do
               field :id
