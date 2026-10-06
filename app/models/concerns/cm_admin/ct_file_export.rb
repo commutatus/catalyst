@@ -13,8 +13,6 @@ module CmAdmin
         sort column: 'created_at', display_name: 'Exported At', default: true, default_direction: 'desc'
 
         cm_index do
-          page_description 'Manage all File Exports here'
-
           filter %i[id associated_model_name action_name], :search, placeholder: 'ID, Table Name'
 
           filter :associated_model_name, :single_select,
