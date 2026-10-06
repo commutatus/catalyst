@@ -50,7 +50,7 @@ class CmEmailLog < ApplicationRecord
     message_id
   end
 
-  def display_title
+  def cm_display_name
     "[#{id}] #{subject}"
   end
 
