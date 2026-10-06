@@ -8,6 +8,11 @@ CmAdmin::Engine.routes.draw do
     post '/send_export_email', action: 'send_export_email'
   end
 
+  scope :webhooks do
+    post ':service/:event_id', to: CmAdmin::WebhookRouter, as: :webhook_event
+    post ':service', to: CmAdmin::WebhookRouter, as: :webhook
+  end
+
   scope :cm_api, as: :cm_api do
     post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
     post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
