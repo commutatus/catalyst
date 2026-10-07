@@ -21,7 +21,7 @@ function hasValue(value) {
   );
 }
 
-function hasActiveFilters(filters = {}) {
+export function hasActiveFilters(filters = {}) {
   return Object.values(filters).some((value) => {
     if (value && typeof value === "object" && !Array.isArray(value)) {
       return Object.values(value).some(hasValue);

@@ -1,8 +1,12 @@
 import { Controller } from "@hotwired/stimulus";
-import { getParamsAsObject } from "cm_admin/controllers/filter_controller";
+import {
+  getParamsAsObject,
+  hasActiveFilters
+} from "cm_admin/controllers/filter_controller";
 import {
   CLEARED_VIEW_PARAM,
   clearViewState,
+  getViewState,
   takeViewChanged,
   VIEW_CHANGED_EVENT
 } from "cm_admin/utils/view_state";
@@ -25,7 +29,8 @@ export default class extends Controller {
     "editModal",
     "editForm",
     "editNameInput",
-    "viewButton"
+    "viewButton",
+    "viewButtonLabel"
   ];
 
   connect() {
@@ -42,20 +47,14 @@ export default class extends Controller {
   }
 
   autoSave(event) {
+    this.updateViewButtonLabel();
     const afterSave = event?.detail?.afterSave;
     const url = this.element.dataset.currentViewUpdateUrl;
     if (!takeViewChanged() || !url) return afterSave?.();
 
     this.fillViewFields();
     const body = new FormData();
-    [
-      this.filterParamsTarget,
-      this.sortParamsTarget,
-      this.visibleColumnsTarget,
-      this.hiddenColumnsTarget,
-      this.recordsPerPageTarget,
-      this.viewTypeTarget
-    ].forEach((field) => body.append(field.name, field.value));
+    this.viewFields().forEach((field) => body.append(field.name, field.value));
 
     fetch(url, {
       method: "PUT",
@@ -76,6 +75,29 @@ export default class extends Controller {
       })
       .catch((error) => console.error("Error auto-saving view:", error))
       .finally(() => afterSave?.());
+  }
+
+  viewFields() {
+    return [
+      this.filterParamsTarget,
+      this.sortParamsTarget,
+      this.visibleColumnsTarget,
+      this.hiddenColumnsTarget,
+      this.recordsPerPageTarget,
+      this.viewTypeTarget
+    ];
+  }
+
+  updateViewButtonLabel() {
+    if (!this.hasViewButtonLabelTarget) return;
+
+    this.fillViewFields();
+    const isDefaultView = this.viewFields().every(
+      (field) => field.value === field.dataset.default
+    );
+    this.viewButtonLabelTarget.textContent = isDefaultView
+      ? "Saved Views"
+      : "Save View";
   }
 
   showSavedState() {
@@ -135,6 +157,22 @@ export default class extends Controller {
     Turbo.visit(url.toString());
   }
 
+  async copyLink(event) {
+    event.preventDefault();
+
+    const url = new URL(
+      event.currentTarget.dataset.viewParams,
+      window.location.href
+    );
+
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      window.toastMessage?.("Link copied to clipboard.", "success");
+    } catch (error) {
+      console.error("Error copying view link:", error);
+    }
+  }
+
   clearView(event) {
     event.preventDefault();
     event.stopPropagation();
@@ -179,14 +217,21 @@ export default class extends Controller {
   fillViewFields() {
     const viewParams = getParamsAsObject(window.location.search);
 
-    this.filterParamsTarget.value = JSON.stringify(viewParams.filters || {});
-    this.sortParamsTarget.value = JSON.stringify(viewParams.sort || {});
-    this.visibleColumnsTarget.value = JSON.stringify(
-      this.columnNames(".visible-columns-list")
+    const columns = getViewState(this.element.dataset.storageKey).columns || {
+      visible: this.columnNames(".visible-columns-list"),
+      hidden: this.columnNames(".hidden-columns-list")
+    };
+
+    this.filterParamsTarget.value = JSON.stringify(
+      hasActiveFilters(viewParams.filters)
+        ? viewParams.filters
+        : JSON.parse(this.filterParamsTarget.dataset.default)
     );
-    this.hiddenColumnsTarget.value = JSON.stringify(
-      this.columnNames(".hidden-columns-list")
-    );
+    this.sortParamsTarget.value = viewParams.sort
+      ? JSON.stringify(viewParams.sort)
+      : this.sortParamsTarget.dataset.default;
+    this.visibleColumnsTarget.value = JSON.stringify(columns.visible);
+    this.hiddenColumnsTarget.value = JSON.stringify(columns.hidden);
     this.recordsPerPageTarget.value = this.currentPerPage(viewParams);
     this.viewTypeTarget.value = viewParams.view_type || "table";
   }
@@ -219,7 +264,11 @@ export default class extends Controller {
     const activePerPage = document.querySelector(
       '[data-behaviour="cm-per-page"].active'
     );
-    return viewParams.per_page || activePerPage?.dataset.perPage || "";
+    return (
+      viewParams.per_page ||
+      activePerPage?.dataset.perPage ||
+      this.recordsPerPageTarget.dataset.default
+    );
   }
 
   prepareActionMenu(event) {
