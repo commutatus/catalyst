@@ -2,6 +2,15 @@ class CtPageView < ApplicationRecord
   has_paper_trail
 
   CLEARED_PARAM = 'clear_ct_page_view'.freeze
+  VIEW_QUERY_KEYS = ['current_ct_page_view_id', 'filters', 'sort', 'page', 'view_type', 'per_page', CLEARED_PARAM].freeze
+  VIEW_STATE_DEFAULTS = {
+    filter_params: {},
+    sort_params: {},
+    visible_columns: [],
+    hidden_columns: [],
+    records_per_page: ::DEFAULT_PER_PAGE,
+    view_type: 'table'
+  }.freeze
 
   belongs_to :owner, polymorphic: true
 
@@ -28,12 +37,12 @@ class CtPageView < ApplicationRecord
   end
 
   def apply_url(current_url = nil)
-    base_path = CmAdmin::Engine.routes.url_helpers.send("cm_index_#{ar_model_name.underscore}_path")
+    base_path = index_base_path
     return "#{base_path}?#{to_query}" if associated_ar_model_name.blank? || current_url.blank?
 
     uri = URI.parse(current_url)
     query = Rack::Utils.parse_nested_query(uri.query.to_s)
-                       .except('current_ct_page_view_id', 'filters', 'sort', 'page', 'view_type', 'per_page', CLEARED_PARAM)
+                       .except(*VIEW_QUERY_KEYS)
                        .merge(apply_params)
     "#{uri.path}?#{query.to_query}"
   rescue URI::InvalidURIError
@@ -41,7 +50,7 @@ class CtPageView < ApplicationRecord
   end
 
   def cleared_url(current_url = nil)
-    base_path = CmAdmin::Engine.routes.url_helpers.send("cm_index_#{ar_model_name.underscore}_path")
+    base_path = index_base_path
     cleared_query = { CLEARED_PARAM => 'true' }
     return "#{base_path}?#{cleared_query.to_query}" if associated_ar_model_name.blank? || current_url.blank?
 
@@ -53,6 +62,12 @@ class CtPageView < ApplicationRecord
   end
 
   private
+
+  def index_base_path
+    helpers = CmAdmin::Engine.routes.url_helpers
+    helper_name = "cm_index_#{ar_model_name.to_s.underscore}_path"
+    helpers.respond_to?(helper_name) ? helpers.send(helper_name) : '/'
+  end
 
   def unset_other_defaults
     self.class.where(owner: owner, ar_model_name: ar_model_name, associated_ar_model_name: associated_ar_model_name, is_default: true)

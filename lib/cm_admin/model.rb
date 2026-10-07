@@ -271,8 +271,8 @@ module CmAdmin
       apply_default_filters(permitted_params, action:)
     end
 
-    def default_filters(action: nil)
-      filter_list = (action&.filters || []).compact
+    def default_filters(action: nil, filter_list: action&.filters)
+      filter_list = Array(filter_list).compact
       default_filter_params = {}
       filter_list.each do |filter|
         next unless filter.default_value.present?
@@ -318,7 +318,7 @@ module CmAdmin
       advanced = filter_parameters[:advanced]
       if advanced.present? && advanced.is_a?(Array)
         processed_advanced = advanced.filter_map do |item|
-          item.respond_to?(:to_unsafe_h) ? item.to_unsafe_h : item
+          item = item.to_unsafe_h if item.respond_to?(:to_unsafe_h)
           item.presence
         end
 

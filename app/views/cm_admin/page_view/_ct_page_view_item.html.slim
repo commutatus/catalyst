@@ -27,6 +27,11 @@ li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom
             | Set as Default
       li
         = link_to "#", class: "ct-page-view-item__menu-option",
+                  data: { action: "click->ct-page-view#copyLink", view_params: page_view_query } do
+          i.fa-regular.fa-link
+          | Copy Link
+      li
+        = link_to "#", class: "ct-page-view-item__menu-option",
                   data: { action: "click->ct-page-view#openEditModal", edit_url: update_url, edit_name: ct_page_view.name, edit_current: is_active } do
           i.fa-regular.fa-pen
           | Edit

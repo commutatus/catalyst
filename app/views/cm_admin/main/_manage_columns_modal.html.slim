@@ -1,5 +1,5 @@
 - default_columns = @available_fields.map(&:field_name).to_json
-.modal.fade.form-modal.manage-column-modal#columnActionModal role="dialog" data-controller="index-preference" data-storage-key=index_view_state_key data-default-columns=default_columns data-has-current-view=@current_ct_page_view.present?.to_s data-default-per-page=::DEFAULT_PER_PAGE
+.modal.fade.form-modal.manage-column-modal#columnActionModal role="dialog" data-controller="index-preference" data-storage-key=index_view_state_key data-default-columns=default_columns data-has-current-view=@current_ct_page_view.present?.to_s data-default-per-page=CtPageView::VIEW_STATE_DEFAULTS[:records_per_page]
   .modal-dialog.modal-dialog-scrollable role="document"
     .modal-content
       .modal-header
