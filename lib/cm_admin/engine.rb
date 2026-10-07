@@ -28,27 +28,32 @@ module CmAdmin
     end
 
     # Register the gem's Devise strategy + model only when the host app
-    # has opted in via config.use_catalyst_otp = true. Uses ActiveSupport::Reloader.to_prepare
-    # (registered during an engine initializer) so it runs after app initializers
-    # (where the host sets the flag) but before eager_load! (where the User model
-    # needs the module registered). Host apps that haven't opted in keep using
-    # their own Devise strategy/model — the gem doesn't interfere.
+    # has opted in via config.use_catalyst_otp = true. Uses config.to_prepare, whose
+    # blocks are registered by Rails' Finisher after every app initializer, so it runs
+    # after the host's own to_prepare blocks (where CmAdmin.configure sets the flag)
+    # but before eager_load!. The autoload lets the User model reference the module
+    # before registration; a host's own Devise.add_module overrides it. Host apps that
+    # haven't opted in keep using their own Devise strategy/model — the gem doesn't interfere.
     initializer 'cm_admin.otp_auth' do
-      ActiveSupport::Reloader.to_prepare do
-        next unless CmAdmin.config.auth_method == :otp && CmAdmin.config.use_catalyst_otp
+      Devise::Models.autoload(:CmAdminAuthenticatable, 'devise/models/cm_admin_authenticatable')
+    end
 
-        require 'devise/strategies/cm_admin_authenticatable'
-        require 'devise/models/cm_admin_authenticatable'
-        Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
-        next if Devise::ALL.include?(:cm_admin_authenticatable)
+    config.to_prepare do
+      next if CmAdmin.config.auth_method == :custom
 
-        Devise.add_module(:cm_admin_authenticatable, {
-                            strategy: true,
-                            controller: :sessions,
-                            model: 'devise/models/cm_admin_authenticatable',
-                            route: :session
-                          })
-      end
+      next unless CmAdmin.config.use_catalyst_otp
+
+      require 'devise/strategies/cm_admin_authenticatable'
+      require 'devise/models/cm_admin_authenticatable'
+      Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+      next if Devise::ALL.include?(:cm_admin_authenticatable)
+
+      Devise.add_module(:cm_admin_authenticatable, {
+                          strategy: true,
+                          controller: :sessions,
+                          model: 'devise/models/cm_admin_authenticatable',
+                          route: :session
+                        })
     end
 
     initializer 'cm_admin.api_docs_routes' do |app|
