@@ -29,6 +29,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_otp_requests`                     | Creates otp_requests table for OTP-based authentication                     |
 | `rails generate cm_admin:add_email_logs`                       | Creates the cm_email_logs table for recording CmAdmin.send_email deliveries |
 | `rails generate cm_admin:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                 |
+| `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 
 ---
 
@@ -469,6 +470,31 @@ rails generate cm_admin:rename_file_import_and_export_tables
 **Why you need it:**
 
 Use this generator when upgrading an existing installation to the `CtFileImport` and `CtFileExport` model names.
+
+---
+
+### 20. Add Webhook Events Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_webhook_events
+```
+
+**What it does:**
+
+- Creates the `cm_webhook_events` table used to log incoming webhook events when `config.enable_webhook_processing` is `true`
+- Adds columns for `cm_service` (gem-managed service enum, e.g. `postmark`), `host_service` (host-app service enum), `event_type`, `status`, `event_id`, `uuid` (auto-assigned via `SecureRandom`, unique index), `error_message`, `processed_at`, and a polymorphic `eventable` association
+- Adds indexes on status, both services, event type, event ID, UUID (unique), created date, the `eventable` association, and composite service + event ID + event type lookups
+
+**Next steps:**
+
+- Run `rails db:migrate`
+- Ensure ActiveStorage is installed and configured (`rails active_storage:install`) — webhook payloads are stored as `raw_payload` attachments
+
+**Why you need it:**
+
+Enable **webhook logging** for your admin panel. Incoming webhooks are persisted with their payload, status, and error information, and processed asynchronously via `ProcessWebhookEventJob`. See [CmAdminWebhooks](./Features/CmAdminWebhooks) for the full webhook setup guide.
 
 ---
 
