@@ -229,6 +229,11 @@
     @extend .btn, .btn-sm, .btn-ghost;
     width: 100%;
     color: $informative-clr !important;
+    &:not(:disabled) {
+      --bs-btn-border-color: #{$informative-clr};
+      --bs-btn-hover-border-color: #{$informative-clr};
+      --bs-btn-active-border-color: #{$informative-clr};
+    }
   }
 }
 
