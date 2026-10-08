@@ -1,6 +1,7 @@
 module CmAdmin
   class GlobalSearchController < ApplicationController
     include Pundit::Authorization
+    include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
@@ -129,19 +130,39 @@ module CmAdmin
     end
 
     def find_matching_models(query)
-      CmAdmin.config.cm_admin_models.filter_map do |model|
+      sidebar_links = searchable_sidebar_links(CmAdmin.config.sidebar)
+      sidebar_links_by_url = sidebar_links.index_by { |link| link[:url] }
+      model_links = CmAdmin.config.cm_admin_models.filter_map do |model|
         next unless model.visible_on_sidebar
 
-        searchable_name = model.formatted_name.downcase
-        next unless searchable_name.include?(query.downcase)
-
+        model_name = translate_name(model.formatted_name.pluralize)
+        next unless model_name.downcase.include?(query.downcase)
         next unless has_valid_policy(model.ar_model.new, :index)
 
-        {
-          model_name: model.formatted_name,
-          url: "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}",
-          icon: model.icon_name
-        }
+        url = "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}"
+        sidebar_links_by_url[url] || { model_name: model_name, url: url, icon: model.icon_name }
+      end
+      matching_sidebar_links = sidebar_links.select { |link| link[:model_name].downcase.include?(query.downcase) }
+
+      (matching_sidebar_links + model_links).uniq { |suggestion| suggestion[:url] }
+    end
+
+    def searchable_sidebar_links(items)
+      items.to_a.flat_map do |item|
+        suggestions = searchable_sidebar_links(item[:children])
+        next suggestions unless item[:path].present?
+
+        @policy_model = nil
+        next suggestions unless should_display_item?(item)
+
+        display_name = translate_name(item[:display_name])
+        next suggestions if display_name.blank?
+
+        suggestions.unshift(
+          model_name: display_name,
+          url: get_route(item[:path], item[:query]),
+          icon: extract_icon_class(item[:icon_name])
+        )
       end
     end
   end
