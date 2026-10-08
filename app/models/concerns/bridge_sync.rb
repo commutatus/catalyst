@@ -42,13 +42,13 @@ module BridgeSync
   def should_sync_ticket?
     return false if skip_bridge_sync
 
-    self.class.name == 'CmSupportTicket'
+    instance_of?(::CmSupportTicket)
   end
 
   def should_sync_comment?
-    return false if skip_bridge_sync == true
+    return false if skip_bridge_sync
 
-    self.class.name == 'CmComment' && commentable_type == 'CmSupportTicket'
+    instance_of?(::CmComment) && commentable_type == 'CmSupportTicket'
   end
 
   def sync_ticket
@@ -65,7 +65,7 @@ module BridgeSync
     raise "Sync failed: empty response for #{request_payload}" if response_json.blank?
     raise "Sync failed for ticket #{response_json['errors']}" if response_json['errors'].present?
 
-    return unless self.class.name == 'CmSupportTicket'
+    return unless instance_of?(::CmSupportTicket)
 
     bridge_ticket_id = response_json['id'] || response_json.dig('data', 'id')
     raise "Sync failed for missing ticket #{request_payload}" if bridge_ticket_id.blank?
