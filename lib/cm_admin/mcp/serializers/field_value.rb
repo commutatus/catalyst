@@ -6,7 +6,7 @@ module CmAdmin
 
         def record_with_fields(record, cm_model, action_name)
           fields = FieldSchema.action_fields(cm_model, action_name)
-          return record.as_json if fields.blank?
+          return record.serializable_hash.transform_values { |value| normalize_value(value) } if fields.blank?
 
           result = fields.each_with_object({}) do |field, acc|
             key = FieldSchema.field_key(field)
@@ -32,9 +32,13 @@ module CmAdmin
 
           value = value.body.to_s if field_type == :rich_text && value.respond_to?(:body)
           value = attachment_value(value) if field_type.to_s.in?(%w[attachment image])
-          value
+          normalize_value(value)
         rescue StandardError
           nil
+        end
+
+        def normalize_value(value)
+          value.is_a?(BigDecimal) ? value.to_f : value
         end
 
         def attachment_value(value)
