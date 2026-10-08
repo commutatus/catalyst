@@ -16,9 +16,9 @@ MAX_OUTPUT_TOKENS = 80_000
 # Per-section character budgets keep the prompt bounded so the model always
 # has room to return the complete JSON payload instead of being truncated.
 SECTION_CHAR_LIMITS = {
-  git_log: 15_000,
+  git_log: 6_000,
   pr_bodies: 50_000,
-  docs_diff: 15_000
+  docs_diff: 24_000
 }.freeze
 
 def truncate_input(text, limit)

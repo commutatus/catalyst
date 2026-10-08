@@ -45,7 +45,7 @@ fi
 
 if [ -n "$PREV_TAG" ]; then
   git diff --stat "$PREV_TAG..HEAD" -- docs-site/ 2>/dev/null > /tmp/release-context/docs_diff_stat
-  git diff "$PREV_TAG..HEAD" -- docs-site/docs/ 2>/dev/null | head -200 > /tmp/release-context/docs_diff_content || true
+  git diff "$PREV_TAG..HEAD" -- docs-site/docs/ 2>/dev/null | head -500 > /tmp/release-context/docs_diff_content || true
 else
   touch /tmp/release-context/docs_diff_stat /tmp/release-context/docs_diff_content
 fi
