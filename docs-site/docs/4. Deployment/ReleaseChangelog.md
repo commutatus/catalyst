@@ -37,7 +37,7 @@ A reusable workflow (`workflow_call`) invoked by `release-cm-gem.yml` after the 
 
 | Variable           | Purpose                                                        |
 | ------------------ | -------------------------------------------------------------- |
-| `OPENROUTER_MODEL` | Overrides the default model (`anthropic/claude-3.5-haiku`)     |
+| `OPENROUTER_MODEL` | Overrides the default model (`openai/gpt-6-luna`)             |
 
 ## Components
 

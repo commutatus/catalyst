@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Generates well-formatted release notes using OpenRouter API.
-# Usage: ruby generate_release_notes.rb <version> <git_log> [pr_bodies] [docs_diff]
+# Usage: ruby generate_release_notes.rb <version> <git_log_path> [pr_bodies_path] [docs_diff_path]
+# Context files are passed as paths (not contents) to avoid the ~128KB per-argument OS limit.
 # Outputs JSON to stdout: { "docs_markdown": "...", "slack_highlights": "...", "slack_details": [...], "warning": "...", "migration_commands": [...] }
 
 require 'net/http'
@@ -18,7 +19,7 @@ MAX_OUTPUT_TOKENS = 80_000
 SECTION_CHAR_LIMITS = {
   git_log: 6_000,
   pr_bodies: 50_000,
-  docs_diff: 24_000
+  docs_diff: 100_000
 }.freeze
 
 def truncate_input(text, limit)
@@ -127,10 +128,16 @@ def fallback_output(version, git_log)
   }
 end
 
+def read_context(path)
+  return '' if path.nil? || path.empty? || !File.exist?(path)
+
+  File.read(path)
+end
+
 version = ARGV[0] || 'unknown'
-git_log = ARGV[1] || ''
-pr_bodies = ARGV[2] || ''
-docs_diff = ARGV[3] || ''
+git_log = read_context(ARGV[1])
+pr_bodies = read_context(ARGV[2])
+docs_diff = read_context(ARGV[3])
 
 prompt = build_prompt(version, git_log, pr_bodies, docs_diff)
 result = call_openrouter(prompt) || fallback_output(version, git_log)
