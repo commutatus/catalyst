@@ -95,7 +95,7 @@ module CmAdmin
                    end
 
           if enum_values.present?
-            schema = { type: %w[string null], enum: enum_values.keys }
+            schema = { type: %w[string null], enum: enum_values.keys + [nil] }
           else
             schema[:type] = [schema[:type], 'null'].flatten.uniq
           end

@@ -8,7 +8,7 @@ module CmAdmin
           fields = FieldSchema.action_fields(cm_model, action_name)
           if fields.blank?
             return record.serializable_hash.to_h do |key, value|
-              [key, decimal_value(value, record.class.columns_hash[key]&.type)]
+              [key, cast_value(value, record.class.columns_hash[key]&.type)]
             end
           end
 
@@ -36,13 +36,19 @@ module CmAdmin
 
           value = value.body.to_s if field_type == :rich_text && value.respond_to?(:body)
           value = attachment_value(value) if field_type.to_s.in?(%w[attachment image])
-          decimal_value(value, field_type)
+          cast_value(value, field_type)
         rescue StandardError
           nil
         end
 
-        def decimal_value(value, type)
-          type.to_s == 'decimal' && value.is_a?(Numeric) ? value.to_f : value
+        def cast_value(value, type)
+          return value if value.nil?
+
+          case type.to_s
+          when 'decimal' then value.is_a?(Numeric) ? value.to_f : value
+          when 'string' then value.to_s
+          else value
+          end
         end
 
         def attachment_value(value)
