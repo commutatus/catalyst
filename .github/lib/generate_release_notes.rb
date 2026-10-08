@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Generates well-formatted release notes using OpenRouter API.
-# Usage: ruby generate_release_notes.rb <version> <git_log> [pr_bodies] [docs_diff]
+# Usage: ruby generate_release_notes.rb <version> <git_log_path> [pr_bodies_path] [docs_diff_path]
+# Context files are passed as paths (not contents) to avoid the ~128KB per-argument OS limit.
 # Outputs JSON to stdout: { "docs_markdown": "...", "slack_highlights": "...", "slack_details": [...], "warning": "...", "migration_commands": [...] }
 
 require 'net/http'
@@ -10,15 +11,15 @@ require 'uri'
 require 'json'
 
 API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
-MODEL = ENV.fetch('OPENROUTER_MODEL', 'anthropic/claude-3.5-haiku')
-MAX_OUTPUT_TOKENS = 8_000
+MODEL = ENV.fetch('OPENROUTER_MODEL', 'openai/gpt-6-luna')
+MAX_OUTPUT_TOKENS = 80_000
 
 # Per-section character budgets keep the prompt bounded so the model always
 # has room to return the complete JSON payload instead of being truncated.
 SECTION_CHAR_LIMITS = {
-  git_log: 10_000,
-  pr_bodies: 40_000,
-  docs_diff: 10_000
+  git_log: 6_000,
+  pr_bodies: 50_000,
+  docs_diff: 100_000
 }.freeze
 
 def truncate_input(text, limit)
@@ -77,7 +78,7 @@ def call_openrouter(prompt)
   uri = URI(API_ENDPOINT)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
-  http.read_timeout = 60
+  http.read_timeout = 120
 
   request = Net::HTTP::Post.new(uri)
   request['Content-Type'] = 'application/json'
@@ -127,10 +128,16 @@ def fallback_output(version, git_log)
   }
 end
 
+def read_context(path)
+  return '' if path.nil? || path.empty? || !File.exist?(path)
+
+  File.read(path)
+end
+
 version = ARGV[0] || 'unknown'
-git_log = ARGV[1] || ''
-pr_bodies = ARGV[2] || ''
-docs_diff = ARGV[3] || ''
+git_log = read_context(ARGV[1])
+pr_bodies = read_context(ARGV[2])
+docs_diff = read_context(ARGV[3])
 
 prompt = build_prompt(version, git_log, pr_bodies, docs_diff)
 result = call_openrouter(prompt) || fallback_output(version, git_log)

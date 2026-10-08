@@ -42,9 +42,9 @@ jobs:
         run: |
           OUTPUT=$(ruby .github/lib/generate_release_notes.rb \
             "$(cat /tmp/release-context/version)" \
-            "$(cat /tmp/release-context/git_log)" \
-            "$(cat /tmp/release-context/pr_bodies)" \
-            "$(cat /tmp/release-context/docs_diff)")
+            /tmp/release-context/git_log \
+            /tmp/release-context/pr_bodies \
+            /tmp/release-context/docs_diff)
 
           echo "$OUTPUT" | ruby -rjson -rsecurerandom -e '
             data = JSON.parse(STDIN.read)
