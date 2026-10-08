@@ -10,7 +10,7 @@ require 'uri'
 require 'json'
 
 API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
-MODEL = ENV['OPENROUTER_MODEL'].to_s.empty? ? 'openai/gpt-6-luna' : ENV['OPENROUTER_MODEL']
+MODEL = ENV.fetch('OPENROUTER_MODEL', 'openai/gpt-6-luna')
 MAX_OUTPUT_TOKENS = 80_000
 
 # Per-section character budgets keep the prompt bounded so the model always
