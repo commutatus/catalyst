@@ -94,7 +94,11 @@ module CmAdmin
                    else { type: 'string' }
                    end
 
-          schema[:enum] = enum_values.keys if enum_values.present?
+          if enum_values.present?
+            schema = { type: %w[string null], enum: enum_values.keys }
+          else
+            schema[:type] = [schema[:type], 'null'].flatten.uniq
+          end
           return { type: 'array', items: schema } if array
 
           schema
