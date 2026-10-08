@@ -10,15 +10,15 @@ require 'uri'
 require 'json'
 
 API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
-MODEL = ENV.fetch('OPENROUTER_MODEL', 'anthropic/claude-3.5-haiku')
-MAX_OUTPUT_TOKENS = 8_000
+MODEL = ENV['OPENROUTER_MODEL'].to_s.empty? ? 'openai/gpt-6-luna' : ENV['OPENROUTER_MODEL']
+MAX_OUTPUT_TOKENS = 80_000
 
 # Per-section character budgets keep the prompt bounded so the model always
 # has room to return the complete JSON payload instead of being truncated.
 SECTION_CHAR_LIMITS = {
-  git_log: 10_000,
-  pr_bodies: 40_000,
-  docs_diff: 10_000
+  git_log: 15_000,
+  pr_bodies: 50_000,
+  docs_diff: 15_000
 }.freeze
 
 def truncate_input(text, limit)
@@ -77,7 +77,7 @@ def call_openrouter(prompt)
   uri = URI(API_ENDPOINT)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
-  http.read_timeout = 60
+  http.read_timeout = 120
 
   request = Net::HTTP::Post.new(uri)
   request['Content-Type'] = 'application/json'
