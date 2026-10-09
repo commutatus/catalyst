@@ -14,7 +14,7 @@ PATH
       i18n-active_record (~> 1.4.0)
       importmap-rails
       jwt (~> 2.7)
-      lexxy (~> 0.8)
+      lexxy (~> 1.0)
       local_time (~> 3.0.2)
       mcp (>= 0.23.0)
       ostruct (>= 0.6.0)
@@ -231,8 +231,8 @@ GEM
     jwt (2.10.3)
       base64
     language_server-protocol (3.17.0.3)
-    lexxy (0.9.23)
-      rails (>= 8.0.2)
+    lexxy (1.0.0)
+      railties (>= 8.0.2)
     local_time (3.0.3)
     logger (1.7.0)
     loofah (2.25.1)
