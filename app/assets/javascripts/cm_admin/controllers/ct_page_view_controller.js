@@ -12,6 +12,16 @@ import {
 } from "cm_admin/utils/view_state";
 import * as bootstrap from "bootstrap";
 
+const VIEW_QUERY_KEYS = [
+  "current_ct_page_view_id",
+  CLEARED_VIEW_PARAM,
+  "filters",
+  "page",
+  "sort",
+  "view_type",
+  "per_page"
+];
+
 export default class extends Controller {
   static targets = [
     "list",
@@ -188,16 +198,7 @@ export default class extends Controller {
     const url = new URL(window.location.href);
 
     for (const key of [...url.searchParams.keys()]) {
-      if (
-        key === "current_ct_page_view_id" ||
-        key === CLEARED_VIEW_PARAM ||
-        key === "filters" ||
-        key === "page" ||
-        key === "sort" ||
-        key === "view_type" ||
-        key === "per_page" ||
-        key.startsWith("sort[")
-      ) {
+      if (VIEW_QUERY_KEYS.includes(key) || key.startsWith("sort[")) {
         url.searchParams.delete(key);
       }
     }
