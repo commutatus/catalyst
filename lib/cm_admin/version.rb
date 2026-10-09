@@ -1,3 +1,3 @@
 module CmAdmin
-  VERSION = '8.1.10'
+  VERSION = '8.1.11'
 end
