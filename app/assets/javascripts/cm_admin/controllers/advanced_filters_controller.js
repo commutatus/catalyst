@@ -15,6 +15,7 @@ const FIELD_SELECTOR = '[data-advanced-filters-target="field"]';
 const VALUE_SELECTOR = '[data-advanced-filters-target="value"]';
 const VALUE_OPTION_SELECTOR = '[data-behaviour="value-option"]';
 const VALUE_CHECKBOX_SELECTOR = '[data-behaviour="value-checkbox"]';
+const CHECKED_VALUE_CHECKBOX_SELECTOR = `${VALUE_CHECKBOX_SELECTOR}:checked`;
 const VALUE_INPUT_SELECTOR = '[data-behaviour="value-input"]';
 const VALUE_LABEL_SELECTOR = '[data-behaviour="value-label"]';
 const VALUE_BADGE_SELECTOR = '[data-behaviour="value-badge"]';
@@ -67,20 +68,18 @@ export default class extends Controller {
   }
 
   addCondition(event) {
-    event.preventDefault();
-    const condition =
-      this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
-    this.conditionsContainerFor(event.currentTarget)?.appendChild(condition);
-    this.initializeSelects(condition);
-    this.syncAllConnectors();
+    this.appendTemplate(event, this.conditionTemplateTarget);
   }
 
   addGroup(event) {
+    this.appendTemplate(event, this.groupTemplateTarget);
+  }
+
+  appendTemplate(event, template) {
     event.preventDefault();
-    const group =
-      this.groupTemplateTarget.content.firstElementChild.cloneNode(true);
-    this.conditionsContainerFor(event.currentTarget)?.appendChild(group);
-    this.initializeSelects(group);
+    const element = template.content.firstElementChild.cloneNode(true);
+    this.conditionsContainerFor(event.currentTarget)?.appendChild(element);
+    this.initializeSelects(element);
     this.syncAllConnectors();
   }
 
@@ -152,7 +151,7 @@ export default class extends Controller {
     } else {
       const fallback =
         configs.find((config) => config.default)?.key ?? configs[0]?.key;
-      if (fallback != null) select.value = String(fallback);
+      if (fallback !== null) select.value = String(fallback);
     }
     select.tomselect?.sync();
     this.syncOperatorValueControl(condition);
@@ -214,7 +213,7 @@ export default class extends Controller {
 
     const menu = this.valueMenuFor(control);
     menu
-      ?.querySelectorAll(`${VALUE_CHECKBOX_SELECTOR}:checked`)
+      ?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR)
       .forEach((checkbox) => (checkbox.checked = false));
     menu
       ?.querySelectorAll(".list-item.selected")
@@ -274,10 +273,9 @@ export default class extends Controller {
 
     return Array.from(
       this.rootConditionsTarget.querySelectorAll(VALUE_SELECTOR)
-    ).reduce(
-      (valid, control) => this.validateRangeControl(control, true) && valid,
-      true
-    );
+    )
+      .map((control) => this.validateRangeControl(control, true))
+      .every(Boolean);
   }
 
   validateRangeControl(control, report = false) {
@@ -389,7 +387,7 @@ export default class extends Controller {
     if (!control) return;
 
     this.valueMenuFor(control)
-      ?.querySelectorAll(`${VALUE_CHECKBOX_SELECTOR}:checked`)
+      ?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR)
       .forEach((checkbox) => (checkbox.checked = false));
     this.syncValueControl(control);
   }
@@ -429,7 +427,7 @@ export default class extends Controller {
   syncValueControl(control) {
     const menu = this.valueMenuFor(control);
     const checked = Array.from(
-      menu?.querySelectorAll(`${VALUE_CHECKBOX_SELECTOR}:checked`) ?? []
+      menu?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR) ?? []
     );
     const selectedTexts = checked.map((checkbox) =>
       checkbox.closest(VALUE_OPTION_SELECTOR).textContent.trim()
@@ -738,10 +736,9 @@ export default class extends Controller {
 
   serializeConditions(container) {
     if (!container) return [];
-    const conjunction = container.dataset.conjunction === "or" ? "or" : "and";
+    const conjunction = this.conjunctionFor(container);
 
-    return Array.from(container.children)
-      .filter((row) => row.matches(CONDITION_SELECTOR))
+    return this.conditionRows(container)
       .map((row) => this.serializeCondition(row, conjunction))
       .filter(Boolean);
   }
@@ -808,6 +805,16 @@ export default class extends Controller {
       ?.querySelector(":scope > .advanced-filters__conditions");
   }
 
+  conditionRows(container) {
+    return Array.from(container.children).filter((element) =>
+      element.matches(CONDITION_SELECTOR)
+    );
+  }
+
+  conjunctionFor(container) {
+    return container.dataset.conjunction === "or" ? "or" : "and";
+  }
+
   syncAllConnectors() {
     this.conditionsTargets.forEach((container) =>
       this.syncConnectors(container)
@@ -815,10 +822,8 @@ export default class extends Controller {
   }
 
   syncConnectors(container) {
-    const rows = Array.from(container.children).filter((element) =>
-      element.matches(CONDITION_SELECTOR)
-    );
-    const conjunction = container.dataset.conjunction === "or" ? "or" : "and";
+    const rows = this.conditionRows(container);
+    const conjunction = this.conjunctionFor(container);
     const conjunctionText = conjunction === "or" ? "Or" : "And";
 
     rows.forEach((row, index) => {
