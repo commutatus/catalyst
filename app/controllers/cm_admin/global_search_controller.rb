@@ -152,6 +152,9 @@ module CmAdmin
         suggestions = searchable_sidebar_links(item[:children])
         next suggestions unless item[:path].present?
 
+        # Reset the fallback model: should_display_item? may set @policy_model via
+        # validate_cm_path_policy, which translate_name/extract_icon_class use when
+        # the item lacks a display_name or icon_name.
         @policy_model = nil
         next suggestions unless should_display_item?(item)
 
