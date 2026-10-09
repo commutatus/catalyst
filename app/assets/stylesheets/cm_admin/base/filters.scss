@@ -509,14 +509,8 @@
     width: 100%;
   }
 
-  &__field {
-    min-width: 0;
-  }
-
-  &__operator {
-    min-width: 0;
-  }
-
+  &__field,
+  &__operator,
   &__value {
     min-width: 0;
   }
