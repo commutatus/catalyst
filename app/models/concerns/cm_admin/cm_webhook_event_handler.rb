@@ -27,7 +27,7 @@ module CmAdmin
     def perform_host_processing; end
 
     def process_postmark_event
-      ProcessPostmarkWebhookJob.perform_now(payload)
+      PostmarkWebhookService.process(payload)
     end
   end
 end

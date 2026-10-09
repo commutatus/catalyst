@@ -12,6 +12,10 @@ class FileImportProcessorJob < ApplicationJob
     importer = importer_class_name.classify.constantize.new(file_import: file_import)
     run_importer(importer, file_import)
     send_import_completion_email(file_import)
+  rescue StandardError => e
+    Airbrake.notify(e)
+    file_import.update(status: :failed, completed_at: DateTime.now,
+                       invalid_row_items: [[1, 'Unknown', [e.message]]])
   end
 
   def run_importer(importer, file_import)

@@ -9,9 +9,9 @@ class CreateCmSupportTickets < ActiveRecord::Migration[<%= Rails::VERSION::STRIN
       t.string :cm_admin_version
       t.string :browser_name
       t.string :browser_version
-      t.integer :cm_bridge_ticket_id
-      t.integer :platform_ticket_id
-      t.integer :cm_admin_installation_id
+      t.bigint :cm_bridge_ticket_id
+      t.bigint :platform_ticket_id
+      t.bigint :cm_admin_installation_id
       t.integer :platform_status, default: 0
       t.integer :bridge_status, default: 0
       t.integer :priority, default: 0

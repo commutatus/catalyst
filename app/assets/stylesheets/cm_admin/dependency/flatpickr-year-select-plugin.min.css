@@ -74,7 +74,7 @@
   font-weight: 300;
   line-height: inherit;
   margin: -1px 0 0;
-  padding: 0 0 0 0.5ch;
+  padding: 0 0 0 4px;
   max-height: 200px;
   overflow-y: auto;
 }

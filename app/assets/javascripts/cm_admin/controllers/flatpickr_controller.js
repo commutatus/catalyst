@@ -83,8 +83,14 @@ export default class extends Controller {
           if (floatingWrapper) {
             fp.altInput.placeholder = " ";
           }
+          if (useUserTimezone && selectedDates.length) {
+            const utcDate = convertToUtc(selectedDates[0], "UTC");
+            fp.setDate(utcDate, false);
+            writeUtcValue(fp.selectedDates);
+          } else {
+            writeUtcValue(selectedDates);
+          }
           toggleFloatingLabel(fp.selectedDates.length > 0);
-          writeUtcValue(selectedDates);
         }
       }),
       altInput: true,

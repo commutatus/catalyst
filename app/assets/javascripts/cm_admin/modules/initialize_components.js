@@ -10,7 +10,9 @@ export function initializeComponents(reinitializeSelect = true) {
   });
 
   document
-    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-only']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
         ...yearSelectOptions(el),
@@ -26,7 +28,9 @@ export function initializeComponents(reinitializeSelect = true) {
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-time']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
         ...yearSelectOptions(el),
@@ -41,10 +45,14 @@ export function initializeComponents(reinitializeSelect = true) {
         }
       });
     });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
-    ...yearSelectOptions()
-  });
+  document
+    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        mode: "range",
+        ...yearSelectOptions(el)
+      });
+    });
   var el = document.getElementsByClassName("visible-columns-list");
   if (el[0]) {
     Sortable.create(el[0], {

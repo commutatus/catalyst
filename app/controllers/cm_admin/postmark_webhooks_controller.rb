@@ -1,9 +1,37 @@
 module CmAdmin
   class PostmarkWebhooksController < WebhooksController
-    before_action :authenticate_webhook
     before_action :validate_payload
 
     private
+
+    def authenticate_webhook
+      username = Rails.application.credentials.dig(:postmark, :webhook_username)
+      password = Rails.application.credentials.dig(:postmark, :webhook_password)
+      if username.blank? || password.blank?
+        head :not_found
+        throw :abort
+      end
+
+      authenticate_or_request_with_http_basic do |u, p|
+        ActiveSupport::SecurityUtils.secure_compare(u.to_s, username.to_s) &&
+          ActiveSupport::SecurityUtils.secure_compare(p.to_s, password.to_s)
+      end
+    end
+
+    def validate_payload
+      return if params[:RecordType].present?
+
+      head :bad_request
+      throw :abort
+    end
+
+    def process_webhook
+      if CmAdmin.config.enable_webhook_processing
+        super
+      else
+        PostmarkWebhookService.process(webhook_payload)
+      end
+    end
 
     def webhook_event_id
       params[:MessageID]
@@ -19,11 +47,7 @@ module CmAdmin
 
     def webhook_payload
       params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
-                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, :Metadata).to_h
-    end
-
-    def process_webhook_inline
-      ProcessPostmarkWebhookJob.perform_now(webhook_payload)
+                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, Metadata: {}).to_h
     end
 
     # Postmark sends separate webhooks per recipient for the same MessageID.
@@ -41,31 +65,6 @@ module CmAdmin
         eventable: webhook_eventable,
         status: :created
       )
-    end
-
-    def authenticate_webhook
-      username = Rails.application.credentials.dig(:postmark, :webhook_username)
-      password = Rails.application.credentials.dig(:postmark, :webhook_password)
-      if username.blank? || password.blank?
-        head :not_found
-        throw :abort
-      end
-
-      authenticated = authenticate_or_request_with_http_basic do |u, p|
-        ActiveSupport::SecurityUtils.secure_compare(u.to_s, username.to_s) &&
-          ActiveSupport::SecurityUtils.secure_compare(p.to_s, password.to_s)
-      end
-      return if authenticated
-
-      head :unauthorized
-      throw :abort
-    end
-
-    def validate_payload
-      return if params[:RecordType].present?
-
-      head :bad_request
-      throw :abort
     end
   end
 end

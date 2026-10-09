@@ -1,4 +1,5 @@
 import jQuery from "jquery";
+import { markViewChanged } from "cm_admin/utils/view_state";
 window.jQuery = jQuery;
 window.$ = jQuery;
 
@@ -38,7 +39,9 @@ document.addEventListener("turbo:load", function () {
   }
 
   document
-    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-only']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
         ...yearSelectOptions(el),
@@ -54,7 +57,9 @@ document.addEventListener("turbo:load", function () {
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-time']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
         ...yearSelectOptions(el),
@@ -70,10 +75,14 @@ document.addEventListener("turbo:load", function () {
         }
       });
     });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range",
-    ...yearSelectOptions()
-  });
+  document
+    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        mode: "range",
+        ...yearSelectOptions(el)
+      });
+    });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
   });
@@ -507,6 +516,7 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.delete("view_type");
       if (view_type === "kanban") url.searchParams.delete("page");
       url.searchParams.set("view_type", view_type);
+      markViewChanged();
       window.location.replace(url.toString());
     }
   );
@@ -514,6 +524,7 @@ document.addEventListener("turbo:load", () => {
   $(document).on("click", "[data-behaviour='table-view']", function () {
     const url = new URL(window.location.href);
     url.searchParams.delete("view_type");
+    markViewChanged();
     window.location.replace(url.toString());
   });
 });

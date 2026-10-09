@@ -1,3 +1,4 @@
+import { addYears, endOfYear, startOfYear, subYears } from "date-fns";
 import yearSelectPlugin from "flatpickr-year-select-plugin";
 
 function relocateYearSelect(_selectedDates, _dateStr, fp) {
@@ -34,8 +35,8 @@ export function yearSelectOptions(el, extraHooks = {}) {
     opts.maxDate = maxDate;
     opts.onReady = [markDefaultYearSelector].concat(onReadyHooks);
   } else {
-    opts.minDate = minDate || new Date(new Date().getFullYear() - 50, 0, 1);
-    opts.maxDate = maxDate || new Date(new Date().getFullYear() + 50, 11, 31);
+    opts.minDate = minDate || startOfYear(subYears(new Date(), 50));
+    opts.maxDate = maxDate || endOfYear(addYears(new Date(), 50));
     opts.plugins = [yearSelectPlugin({ start: 50, end: 50 })];
     opts.onReady = [relocateYearSelect].concat(onReadyHooks);
   }

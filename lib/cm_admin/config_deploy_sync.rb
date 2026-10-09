@@ -47,7 +47,7 @@ module CmAdmin
         return if synced?
 
         puts "\n\e[33m⚠️  Deploy Config is out of date\e[0m"
-        puts "  Run `rake cm_admin:deploy_config:sync` and commit the changes.\n\n"
+        puts "  Run `rails cm_admin:deploy_config:sync` and commit the changes.\n\n"
         puts '-' * 80
       end
 

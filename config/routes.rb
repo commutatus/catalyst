@@ -9,7 +9,8 @@ CmAdmin::Engine.routes.draw do
   end
 
   scope :webhooks do
-    post 'postmark', to: 'postmark_webhooks#receive', as: :postmark_webhook
+    post ':service/:event_id', to: CmAdmin::WebhookRouter, as: :webhook_event
+    post ':service', to: CmAdmin::WebhookRouter, as: :webhook
   end
 
   controller 'global_search' do
@@ -32,9 +33,16 @@ CmAdmin::Engine.routes.draw do
   # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|
     scope model.name.tableize do
-      send(:post, 'cm_index_preference', to: "#{model.name.underscore}#cm_index_preference", as: "cm_index_preference_#{model.name.underscore}")
-      send(:post, 'reset_cm_index_preference', to: "#{model.name.underscore}#reset_cm_index_preference",
-                                               as: "reset_cm_index_preference_#{model.name.underscore}")
+      send(:get, 'ct_page_views', to: "#{model.name.underscore}#list_ct_page_view",
+                                  as: "ct_page_view_#{model.name.underscore}")
+      send(:post, 'ct_page_views', to: "#{model.name.underscore}#create_ct_page_view",
+                                   as: "create_ct_page_view_#{model.name.underscore}")
+      send(:delete, 'ct_page_views/:id', to: "#{model.name.underscore}#destroy_ct_page_view",
+                                         as: "destroy_ct_page_view_#{model.name.underscore}")
+      send(:put, 'ct_page_views/:id', to: "#{model.name.underscore}#update_ct_page_view",
+                                      as: "update_ct_page_view_#{model.name.underscore}")
+      send(:post, 'ct_page_views/:id/duplicate', to: "#{model.name.underscore}#duplicate_ct_page_view",
+                                                 as: "duplicate_ct_page_view_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
@@ -48,6 +56,12 @@ CmAdmin::Engine.routes.draw do
           post_import_path = act.route_type&.to_sym == :member ? ':id/import' : 'import'
           send(:get, 'import', to: "#{model.name.underscore}#import_form", as: "cm_import_form_#{model.name.underscore}")
           send(:post, post_import_path, to: "#{model.name.underscore}#import", as: "cm_import_#{model.name.underscore}")
+        elsif act.action_type.to_s == 'dashboard'
+          send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
+                                                                  as: "cm_#{act.name}_#{model.name.underscore}")
+          send(:get, "#{act.name}/widget/:widget_id", to: "#{model.name.underscore}#cm_dashboard_widget",
+                                                         as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
+                                                         defaults: { dashboard_action_name: act.name })
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")

@@ -1,289 +1,34 @@
 module CmAdmin
   module ViewHelpers
     module FilterHelper
-      def generate_filters(filters)
-        return '' if filters.blank?
-
-        visible_filters = filters.select { |f| f.display_if.call(@ar_object) }
-        search_filter = visible_filters.find { |x| x.filter_type.eql?(:search) }
-        other_filters = visible_filters.reject { |x| x.filter_type.eql?(:search) }
-        concat(content_tag(:div, class: 'cm-filters-v2', data: { controller: 'filter' }) do
-          concat(content_tag(:div, class: 'cm-filters-v2__inner') do
-            concat add_search_filter(search_filter) if search_filter
-            if other_filters.any?
-              concat filter_ui(other_filters)
-              concat add_filters_dropdown(other_filters)
-            end
-            concat clear_filters
-          end)
-        end)
-        nil
+      def visible_filters(filters)
+        filters.select { |f| f.display_if.call(@ar_object) }
       end
 
-      def add_filters_dropdown(filters)
-        concat(content_tag(:button, class: 'dropdown btn-ghost', data: { bs_toggle: 'dropdown' }) do
-          concat tag.i(class: 'fas fa-filter')
-          concat tag.span 'Filters'
-        end)
+      def filter_param_value(filter_type, column_name = nil)
+        return if advanced_filters_active? && %i[search advanced].exclude?(filter_type.to_sym)
 
-        concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
-          concat(content_tag(:div, class: 'popup-base') do
-            concat(content_tag(:div, class: 'popup-inner') do
-              concat(content_tag(:div, class: 'search-area') do
-                concat tag.input placeholder: 'Search', data: { behaviour: 'dropdown-filter-search', action: 'keyup->filter#searchOptions' }
-              end)
-              concat(content_tag(:div, class: 'list-area') do
-                filters.each do |filter|
-                  concat(content_tag(:div, class: 'pointer list-item', data: { behaviour: 'filter-option',
-                                                                               action: 'click->filter#showFilter',
-                                                                               filter_type: filter.filter_type,
-                                                                               db_column: filter.db_column_name }) do
-                           tag.span filter.display_name.to_s
-                         end)
-                end
-              end)
-            end)
-          end)
-        end)
-        nil
-      end
-
-      def clear_filters
-        has_filters = @applied_filter_params.present? || params[:filters].present?
-        clear_filter_data = { filter_target: 'clearButton', action: 'click->filter#clearAll' }
-        concat(content_tag(:div, class: "clear-btn #{has_filters ? '' : 'hidden'}", data: clear_filter_data) do
-          tag.span 'Clear all'
-        end)
-        nil
-      end
-
-      def filter_ui(filters)
-        filters.each do |filter|
-          case filter.filter_type
-          when :date
-            concat add_date_filter(filter)
-          when :range
-            concat add_range_filter(filter)
-          when :single_select
-            concat add_single_select_filter(filter)
-          when :multi_select
-            concat add_multi_select_filter(filter)
-          end
-        end
-        nil
-      end
-
-      def filter_chip(value, filter)
-        data_hash = { behaviour: 'filter-input', 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
-                      filter_type: filter.filter_type, db_column: filter.db_column_name }
-        data_hash.merge!(bs_toggle: 'dropdown', bs_auto_close: 'outside') if %w[single_select multi_select range].include?(filter.filter_type.to_s)
-
-        if value.present? && filter.filter_type.to_s.eql?('multi_select')
-          truncated_value = value[0]
-          truncated_value += " + #{value.size - 1}" if value.size > 1
+        if defined?(@applied_filter_params) && @applied_filter_params.present?
+          value = if column_name
+                    @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s)
+                  else
+                    @applied_filter_params[filter_type.to_s]
+                  end
+          return value unless value.nil?
         end
 
-        if value.present? && filter.filter_type.to_s.eql?('date')
-          value = value.split(' to ')
-          start_date = Date.parse(value[0])
-          end_date = value[1].present? ? Date.parse(value[1]) : nil
-          truncated_value = "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
-        end
+        filters = CmAdmin::Utils.decode_filter_params(params[:filters])
+        filters = filters.to_unsafe_h if filters.respond_to?(:to_unsafe_h)
+        filters = (filters || {}).with_indifferent_access
 
-        concat(content_tag(:div, class: "filter-chip #{filter.filter_type.to_s.eql?('single_select') ? 'dropdown' : ''}", data: data_hash) do
-          concat tag.span "#{filter.display_name} ", class: 'filter-name'
-          concat tag.span (filter.filter_type.to_s.in?(%w[multi_select date]) ? truncated_value : value).to_s
-          remove_class = "filter-chip-remove #{value ? '' : 'hidden'}"
-          concat(content_tag(:div, class: remove_class, data: { action: 'click->filter#removeFilter' }) do
-            tag.i class: 'fa fa-times bolder'
-          end)
-        end)
-        nil
-      end
-
-      def add_search_filter(filter)
-        tag.div class: 'filter-search' do
-          concat(content_tag(:div, class: 'input-group input-group-sm') do
-            concat(content_tag(:span, class: 'input-group-text') do
-              tag.i class: 'fa fa-search'
-            end)
-            concat tag.input type: 'string', class: 'form-control', value: filter_param_value(:search).to_s,
-                             placeholder: filter.placeholder,
-                             data: { behaviour: 'input-search', action: 'keyup->filter#search' }
-          end)
-        end
-      end
-
-      def add_range_filter(filter)
-        value = filter_param_value(:range, filter.db_column_name)
-        is_active = value || filter.active_by_default
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          concat filter_chip(value, filter)
-
-          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
-            concat(content_tag(:div, class: 'popup-base') do
-              concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div, class: 'range-container') do
-                  from_value = value ? value.split(' to ')[0] : ''
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: from_value,
-                                   placeholder: 'From', data: { behaviour: 'filter', 'filter-target' => 'filter',
-                                                                action: 'change->filter#filterChanged',
-                                                                filter_type: filter.filter_type,
-                                                                db_column: filter.db_column_name }
-                  to_value = value ? value.split(' to ')[1] : ''
-                  concat tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: to_value,
-                                   placeholder: 'To', data: { behaviour: 'filter', 'filter-target' => 'filter',
-                                                              action: 'change->filter#filterChanged',
-                                                              filter_type: filter.filter_type,
-                                                              db_column: filter.db_column_name }
-                end)
-              end)
-            end)
-          end)
-        end)
-        nil
-      end
-
-      def add_date_filter(filter)
-        value = filter_param_value(:date, filter.db_column_name)
-        is_active = value || filter.active_by_default
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          concat filter_chip(value, filter)
-
-          concat(content_tag(:div, class: 'date-filter-wrapper w-100') do
-            concat tag.input class: 'w-100 pb-1', value: value || '',
-                             data: { behaviour: 'filter', 'filter-target' => 'filter', action: 'change->filter#filterChanged',
-                                     filter_type: filter.filter_type, db_column: filter.db_column_name }
-          end)
-        end)
-        nil
-      end
-
-      def empty_option_allowed?(filter)
-        if filter.allow_empty_option.present?
-          filter.allow_empty_option
-        elsif filter.filter_with.present?
-          false
+        if column_name
+          filters.dig(filter_type, column_name)
         else
-          true
+          filters[filter_type]
         end
       end
 
-      def add_single_select_filter(filter)
-        value = filter_param_value(filter.filter_type, filter.db_column_name)
-        is_active = value || filter.active_by_default
-
-        select_options = get_select_filter_options(filter)
-
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          selected_value_text = if value && select_options.first.instance_of?(Array) && select_options.second.instance_of?(Array)
-                                  select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
-                                else
-                                  value
-                                end
-          concat filter_chip(selected_value_text, filter)
-
-          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
-            concat(content_tag(:div, class: 'popup-base') do
-              concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search', action: 'keyup->filter#searchOptions' }
-                end)
-                concat(content_tag(:div, class: 'list-area') do
-                  select_options.each do |val|
-                    if val.instance_of?(Array)
-                      filter_value = val[1]
-                      filter_text = val[0]
-                    elsif val.instance_of?(String)
-                      filter_value = filter_text = val
-                    end
-                    concat(content_tag(:div, class: "pointer list-item #{value.present? && value.eql?(filter_value.to_s) ? 'selected' : ''}",
-                                             data: { behaviour: 'select-option', action: 'click->filter#selectOption',
-                                                     filter_type: filter.filter_type, db_column: filter.db_column_name,
-                                                     value: filter_value }) do
-                             concat tag.span filter_text.to_s
-                           end)
-                  end
-                end)
-              end)
-            end)
-          end)
-        end)
-        nil
-      end
-
-      def add_multi_select_filter(filter)
-        value = filter_param_value(filter.filter_type, filter.db_column_name)
-        is_active = value || filter.active_by_default
-        select_options = get_select_filter_options(filter)
-
-        if value && select_options[0].instance_of?(Array)
-          value_mapped_text = []
-          select_options.each do |array|
-            value_mapped_text << array[0] if value.include?(array[1].to_s)
-          end
-        else
-          value_mapped_text = value
-        end
-
-        concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}", data: { behaviour: 'multi-select-filter-wrapper' }) do
-          concat filter_chip(value_mapped_text, filter)
-
-          concat(content_tag(:div, class: 'dropdown-menu dropdown-popup', data: { behaviour: 'multi-select-filter-dropdown' }) do
-            concat(content_tag(:div, class: 'popup-base') do
-              concat(content_tag(:div, class: 'popup-inner') do
-                concat(content_tag(:div, class: 'chips-area', data: { 'filter-target' => 'chipsArea' }) do
-                  if value_mapped_text
-                    value_mapped_text.each do |val|
-                      concat(content_tag(:div, class: 'chip') do
-                        concat tag.span val
-                        selected_chip_data = { behaviour: 'selected-chip', action: 'click->filter#removeSelectedValue' }
-                        concat(content_tag(:span, data: selected_chip_data) do
-                          tag.i class: 'fa fa-times'
-                        end)
-                      end)
-                    end
-                  end
-                end)
-                concat(content_tag(:div, class: 'search-area') do
-                  concat tag.input placeholder: "Search", data: { behaviour: 'dropdown-filter-search', action: 'keyup->filter#searchOptions' }
-                end)
-                concat(content_tag(:div, class: 'list-area') do
-                  select_options.each do |val|
-                    if val.instance_of?(Array)
-                      filter_value = val[1]
-                      filter_text = val[0]
-                    elsif val.instance_of?(String)
-                      filter_value = filter_text = val
-                    end
-                    concat(content_tag(:div, class: "list-item pointer", data: { behaviour: 'select-option',
-                                                                                 action: 'click->filter#selectOption',
-                                                                                 filter_type: filter.filter_type,
-                                                                                 db_column: filter.db_column_name,
-                                                                                 value: filter_value }) do
-                             concat tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
-                                              checked: value ? value.include?(filter_value.to_s) : false,
-                                              data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
-                             concat tag.label filter_text.to_s, class: 'form-check-label pointer'
-                           end)
-                  end
-                end)
-                concat(content_tag(:div, class: 'popup-footer') do
-                  clear_button_data = { behaviour: 'multi-select-filter-clear', action: 'click->filter#clearMultiSelect' }
-                  apply_button_data = { behaviour: 'multi-select-filter-apply', action: 'click->filter#closeMultiSelect' }
-                  concat tag.button 'Clear', class: 'btn-ghost', data: clear_button_data
-                  concat tag.button 'Apply', class: 'btn-primary', data: apply_button_data
-                end)
-              end)
-            end)
-          end)
-        end)
-        nil
-      end
-
-      private
-
-      def get_select_filter_options(filter)
+      def filter_options_for(filter)
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
 
@@ -297,7 +42,8 @@ module CmAdmin
                            []
                          end
 
-        if empty_option_allowed?(filter) && !select_options.frozen?
+        if filter_empty_option_allowed?(filter) && !select_options.frozen?
+          select_options = select_options.dup
           select_options.unshift(['(Empty)', 'cm_empty'])
           select_options.unshift(['(Select All)', 'cm_select_all']) if filter.filter_type == :multi_select
           select_options.uniq!
@@ -306,20 +52,78 @@ module CmAdmin
         select_options
       end
 
-      def filter_param_value(filter_type, column_name = nil)
-        if defined?(@applied_filter_params) && @applied_filter_params.present?
-          value = if column_name
-                    @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s) || @applied_filter_params[filter_type.to_sym]&.dig(column_name.to_sym)
-                  else
-                    @applied_filter_params[filter_type.to_s] || @applied_filter_params[filter_type.to_sym]
-                  end
-          return value unless value.nil?
-        end
-        if column_name
-          params.dig(:filters, filter_type, :"#{column_name}") || params.dig(:filters, filter_type.to_s, column_name.to_s)
+      def filter_option_pair(option)
+        if option.is_a?(Array)
+          [option[0], option[1].to_s]
         else
-          params.dig(:filters, filter_type) || params.dig(:filters, filter_type.to_s)
+          [option, option.to_s]
         end
+      end
+
+      def filter_active?(filter)
+        return false if advanced_filters_active? && %i[search advanced].exclude?(filter.filter_type)
+
+        filter_param_value(filter.filter_type, filter.db_column_name).present? || filter.active_by_default
+      end
+
+      def filter_selected_display_text(value, options)
+        return value unless value.present? && options.first.is_a?(Array) && options[1].is_a?(Array)
+
+        options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
+      end
+
+      def filter_selected_display_texts(value, options)
+        return value unless value.present? && options[0].is_a?(Array)
+
+        options.each_with_object([]) do |array, result|
+          result << array[0] if value.include?(array[1].to_s)
+        end
+      end
+
+      def filter_input_data(filter)
+        data = { 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
+                 'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
+        data.merge!('bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
+        data
+      end
+
+      def filter_chip_classes(filter)
+        "filter-chip #{filter.filter_type == :single_select ? 'dropdown' : ''}"
+      end
+
+      def filter_chip_display_value(filter, value)
+        return nil unless value.present?
+
+        case filter.filter_type
+        when :multi_select
+          text = value[0].to_s
+          text += " + #{value.size - 1}" if value.size > 1
+          text
+        when :date
+          dates = value.split(' to ')
+          start_date = Date.parse(dates[0])
+          end_date = dates[1].present? ? Date.parse(dates[1]) : nil
+          "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
+        else
+          value.to_s
+        end
+      end
+
+      def filter_chip_remove_classes(value)
+        "filter-chip-remove #{value.present? ? '' : 'hidden'}"
+      end
+
+      def filters_applied?
+        @applied_filter_params.present? || params[:filters].present?
+      end
+
+      private
+
+      def filter_empty_option_allowed?(filter)
+        return filter.allow_empty_option unless filter.allow_empty_option.nil?
+        return false if filter.filter_with.present?
+
+        true
       end
     end
   end

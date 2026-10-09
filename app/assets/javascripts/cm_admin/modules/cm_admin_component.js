@@ -18,7 +18,7 @@ window.cmSelect = function (element, options = {}) {
   }
 
   let settings = {
-    plugins: ["dropdown_input"],
+    plugins: ["dropdown_input"]
   };
 
   const modal = el.closest(".modal");
@@ -68,11 +68,11 @@ window.cmSelect = function (element, options = {}) {
     };
 
     window.addEventListener("resize", this._cmDropdownSyncHandler, {
-      passive: true,
+      passive: true
     });
     window.addEventListener("scroll", this._cmDropdownSyncHandler, {
       passive: true,
-      capture: true,
+      capture: true
     });
   };
 
@@ -156,6 +156,9 @@ window.cmSelect = function (element, options = {}) {
       this.dropdown.style.left = `${rect.left}px`;
       this.dropdown.style.top = `${rect.bottom}px`;
       this.dropdown.style.width = `${rect.width}px`;
+      this.dropdown.style.minWidth = el.dataset.dropdownMinWidth
+        ? `${el.dataset.dropdownMinWidth}px`
+        : "";
     };
 
     this._cmSyncFixedDropdownPosition = setFixedDropdownPosition;
@@ -184,6 +187,7 @@ window.cmSelect = function (element, options = {}) {
   settings.onDropdownOpen = function () {
     existingOnDropdownOpen?.apply(this, arguments);
     enableDropdownSync.call(this);
+    if (this._cmSyncFixedDropdownPosition) this._cmSyncFixedDropdownPosition();
     requestAnimationFrame(() => {
       if (this._cmSyncFixedDropdownPosition)
         this._cmSyncFixedDropdownPosition();

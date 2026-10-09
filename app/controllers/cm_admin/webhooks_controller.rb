@@ -2,42 +2,63 @@ module CmAdmin
   class WebhooksController < ActionController::Base
     skip_forgery_protection
 
+    before_action :authenticate_webhook
+
     def receive
-      if CmAdmin.config.enable_webhook_logging
-        log_webhook
-        process_webhook_event
-      else
-        process_webhook_inline
-      end
-      head :ok
+      log_webhook if CmAdmin.config.enable_webhook_processing
+      process_webhook
+      webhook_success_response
     rescue StandardError => e
       Rails.logger.error("Webhook processing failed: #{e.class} #{e.message}")
       Airbrake.notify(e, context: { message: 'Webhook processing failed' }) if defined?(Airbrake)
-      head :internal_server_error
+      webhook_error_response(e)
     end
 
     private
+
+    # Override in subclass to authenticate the incoming webhook
+    # (e.g. HTTP Basic credentials, HMAC signature verification).
+    # Runs before the webhook is logged or processed, so
+    # unauthenticated requests never create CmWebhookEvent records.
+    # Render a response to reject the request.
+    def authenticate_webhook; end
 
     def log_webhook
       @webhook_event = find_existing_webhook_event || create_webhook_event
       return unless @webhook_event
 
       attach_webhook_payload unless @webhook_event.raw_payload.attached?
-      return if @webhook_event.received?
+      return if @webhook_event.received? || @webhook_event.processed?
 
       @webhook_event.update!(status: :received)
+      @should_process_webhook = true
     end
 
-    def process_webhook_event
-      return unless @webhook_event
+    # Override in subclass to customise how the webhook is processed.
+    # Called after authentication and after the event is logged (when
+    # enable_webhook_processing is on). The default implementation
+    # enqueues ProcessWebhookEventJob for the logged event, so call
+    # super to keep async processing. When logging is disabled no
+    # event record exists — override to process webhook_payload
+    # synchronously instead.
+    def process_webhook
+      return unless @should_process_webhook
       return if @webhook_event.log_only?
 
       ProcessWebhookEventJob.perform_later(@webhook_event.id)
     end
 
-    # Override in subclass to process webhooks without logging when
-    # enable_webhook_logging is disabled.
-    def process_webhook_inline; end
+    # Override in subclass to customise the response sent when the
+    # webhook was received successfully.
+    def webhook_success_response
+      head :ok
+    end
+
+    # Override in subclass to customise the response sent when
+    # webhook processing raises an error.
+    def webhook_error_response(_error)
+      head :internal_server_error
+    end
 
     # Override in subclass to find an existing webhook event.
     # Host apps that pre-create events before calling external services
@@ -67,19 +88,26 @@ module CmAdmin
       )
     end
 
+    # Override in subclass to return the webhook event type.
+    # Defaults to params[:event_type].
     def webhook_event_type
       params[:event_type]
     end
 
+    # Override in subclass to return the permitted webhook payload.
     def webhook_payload
       raise NotImplementedError,
             "#{self.class.name} must implement #webhook_payload to explicitly permit safe fields"
     end
 
+    # Override in subclass to return the external event ID used for
+    # deduplication. Defaults to nil.
     def webhook_event_id
       nil
     end
 
+    # Override in subclass to return the record associated with the
+    # webhook, stored on the polymorphic eventable. Defaults to nil.
     def webhook_eventable
       nil
     end

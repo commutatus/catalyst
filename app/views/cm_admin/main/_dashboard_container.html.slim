@@ -1,10 +1,11 @@
 = turbo_frame_tag 'dashboard_records'
+  - widget_path_base = dashboard_widget_path_base
   - @model.available_fields[@current_action.name.to_sym]&.each do |field|
     - if field.is_a?(CmAdmin::Models::Row)
       - if field.display_if.call(@ar_object)
         .row.mb-3
           - field.sections.each do |section|
-            = render partial: '/cm_admin/main/show_section', locals: { section: section }
+            = render partial: '/cm_admin/main/show_section', locals: { section: section, widget_path_base: widget_path_base }
           - if field.widgets.present?
             - field.widgets.each do |widget|
               - if widget.display_if.call(@ar_object)
@@ -12,8 +13,13 @@
                   .section
                     .card
                       .card-body
-                        = show_widget(@ar_object, widget)
+                        - widget_id = dashboard_widget_id(widget)
+                        = turbo_frame_tag "dashboard_widget_#{widget_id}", src: "#{widget_path_base}/widget/#{widget_id}?#{request.query_string}", loading: "lazy"
+                          .cm-dashboard-skeleton
+                            .cm-dashboard-skeleton__line
+                            .cm-dashboard-skeleton__line
+                            .cm-dashboard-skeleton__line
     - elsif field.is_a?(CmAdmin::Models::Section)
       - if field.display_if.call(@ar_object)
         .row.mb-3
-          = render partial: '/cm_admin/main/show_section', locals: { section: field }
+          = render partial: '/cm_admin/main/show_section', locals: { section: field, widget_path_base: widget_path_base }

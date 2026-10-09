@@ -30,7 +30,7 @@ module Blueprints
           end
         end
 
-        field :project_key do |ticket|
+        field :project_key do |_ticket|
           CmAdmin.bridge_project_key
         end
       end
