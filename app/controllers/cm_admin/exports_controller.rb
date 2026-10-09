@@ -23,11 +23,11 @@ module CmAdmin
         flash[:custom_action_success] = render_alert_flash(
           header: 'Export Queued',
           body: "You'll receive the exported file in the File Exports tab and your email shortly.
-          <a href='#{cm_admin.cm_show_file_export_path(file_export)}'>View the File Export record.</a>",
+          <a href='#{cm_admin.cm_show_ct_file_export_path(file_export)}'>View the File Export record.</a>",
           icon: 'fa fa-check-circle'
         )
       end
-      redirect_to request.referrer || cm_admin.cm_index_file_export_path
+      redirect_to request.referrer || cm_admin.cm_index_ct_file_export_path
     end
 
     private

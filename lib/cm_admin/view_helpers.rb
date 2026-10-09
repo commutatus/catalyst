@@ -3,13 +3,16 @@ module CmAdmin
     Dir["#{File.expand_path('view_helpers', __dir__)}/*.rb"].each { |f| require f }
     require_relative '../../app/helpers/environment_helper'
     require_relative '../../app/helpers/cm_admin/cm_email_log_helper'
+    require_relative '../../app/helpers/cm_admin/cm_webhook_event_helper'
 
     include ActionDropdownHelper
     include CmEmailLogHelper
+    include CmWebhookEventHelper
     include FieldDisplayHelper
     include FilterHelper
     include FormHelper
     include IndexPreferencePopupHelper
+    include IndexToolbarHelper
     include NavigationHelper
     include PageInfoHelper
     include WidgetHelper
@@ -17,6 +20,7 @@ module CmAdmin
     include AuthorizationHelper
     include NestedFormHelper
     include SharedHelper
+    include SortHelper
 
     # Included Rails view helper
     include ActionView::Helpers::AssetTagHelper
@@ -84,7 +88,7 @@ module CmAdmin
 
     def modal_footer
       tag.div class: 'modal-footer', data: { behaviour: 'export-modal-footer' } do
-        concat tag.button 'Close', type: 'button', class: 'btn btn-secondary', data: { bs_dismiss: 'modal' }
+        concat tag.button 'Close', type: 'button', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
         concat tag.button 'Export', type: 'submit', class: 'btn btn-primary', data: { behaviour: 'export-submit' }
       end
     end
@@ -173,6 +177,11 @@ module CmAdmin
     def title_name_with_env
       "#{env_prefix}#{Loofah.fragment(action_title.to_s).text(encode_special_chars: false).presence || CmAdmin.config.project_name}"
     end
+
+    CM_AUTH_IDENTIFIER_OPTIONS = {
+      phone: { label: 'Mobile Number', placeholder: 'Enter your mobile number', field_method: :telephone_field },
+      email: { label: 'Email', placeholder: 'Enter your email', field_method: :email_field }
+    }.freeze
 
     def cm_auth_layout_class
       auth_layout = PLATFORM_SETTINGS['login-layout'] || 'background_image'

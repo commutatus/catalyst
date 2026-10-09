@@ -5,11 +5,13 @@ module CmAdmin
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
     include CmAdmin::ProgressiveForm
+
+    helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
-    skip_before_action :verify_authenticity_token, only: :reset_sort_columns
     before_action :set_current_user_permission
     before_action :set_current_request_context
+    after_action :reset_audit_context
 
     def cm_index(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
@@ -61,6 +63,24 @@ module CmAdmin
       end
     end
 
+    def cm_dashboard_widget
+      @model = Model.find_by({ name: controller_name.classify })
+      return head :not_found if @model.blank?
+
+      dashboard_action_name = params[:dashboard_action_name].presence || action_name
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
+      return head :not_found if @current_action.blank?
+
+      authorize_with_policy
+
+      @ar_object = load_dashboard_records
+      @widget = dashboard_widgets.find { |widget| dashboard_widget_id(widget) == params[:widget_id] }
+
+      return head :not_found unless @widget
+
+      render partial: '/cm_admin/main/dashboard_widget'
+    end
+
     def cm_show(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
       result = CmAdmin::Actions::Record.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
@@ -98,6 +118,7 @@ module CmAdmin
 
     def cm_update(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
+      set_audit_context(action_type: 'default', action_name: 'update')
       result = CmAdmin::Actions::Update.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       return progressive_form_responder(params) if result.progressive
@@ -107,6 +128,7 @@ module CmAdmin
 
     def cm_create(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
+      set_audit_context(action_type: 'default', action_name: 'create')
       result = CmAdmin::Actions::Create.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       return progressive_form_responder(params) if result.progressive
@@ -116,6 +138,7 @@ module CmAdmin
 
     def cm_destroy(params)
       @current_action = CmAdmin::Models::Action.find_by(@model, name: 'destroy')
+      set_audit_context(action_type: 'default', action_name: 'destroy')
       result = CmAdmin::Actions::Destroy.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       respond_to do |format|
@@ -143,7 +166,7 @@ module CmAdmin
       respond_to do |format|
         if result.success
           format.html do
-            redirect_to cm_admin.send("cm_show_file_import_path", result.ar_object.id),
+            redirect_to cm_admin.send("cm_show_ct_file_import_path", result.ar_object.id),
                         flash: { success: 'Your import is queued, it will be processed soon!' }
           end
         else
@@ -234,6 +257,7 @@ module CmAdmin
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       result = CmAdmin::Actions::Bulk.new(action: @action, ar_model: @model.ar_model, params:, controller: self).call
       successful_records = result.successful_records
       failed_records = result.failed_records
@@ -292,6 +316,7 @@ module CmAdmin
 
     def cm_custom_method(params)
       @current_action = @action
+      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       result = CmAdmin::Actions::CustomMethod.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       return if result.performed
 
@@ -326,11 +351,6 @@ module CmAdmin
                locals: { custom_action: @current_action,
                          ar_object: @ar_object }
       end
-    end
-
-    def reset_sort_columns
-      @model = Model.find_by({ name: controller_name.classify })
-      CmAdmin::Actions::ResetSortColumns.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
     end
 
     def fetch_drawer
@@ -389,15 +409,16 @@ module CmAdmin
     def resource_responder
       respond_to do |format|
         if @ar_object.save
-          redirect_url = if @current_action.redirect_to.present?
-                           @current_action.redirect_to.call(@ar_object)
-                         elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
-                           request.referrer
-                         elsif params['referrer']
-                           params['referrer']
-                         else
-                           cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
-                         end
+          base_redirect_url = if @current_action.redirect_to.present?
+                                @current_action.redirect_to.call(@ar_object)
+                              elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
+                                request.referrer
+                              elsif params['referrer']
+                                params['referrer']
+                              else
+                                cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object)
+                              end
+          redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
           ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
           success = if @current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
                       "#{@model&.formatted_name} was created. <a class='toast-link' href='#{cm_admin.send("cm_show_#{@model.name.underscore}_path",
@@ -417,7 +438,10 @@ module CmAdmin
                  else
                    @ar_object&.id
                  end
-          reload_url =  cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object) if params['commit_action'] == 'save_and_continue'
+          if params['commit_action'] == 'save_and_continue'
+            base_reload_url = cm_admin.send("cm_edit_#{@model.name.underscore}_path", @ar_object)
+            reload_url = append_cm_bc_to_redirect_url(base_reload_url)
+          end
           format.json { render json: { message: success, data: { id: @ar_object&.id, name: }, reload_url: }, status: :ok }
         else
           format.html do
@@ -475,6 +499,7 @@ module CmAdmin
 
       associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
       filter_action = associated_index_action || @current_action
+      @filters = filter_action.filters
       @applied_filter_params = @associated_model.filter_params(params, action: filter_action)
       @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
                                 filter_by(params, child_records, parent_record: @ar_object, filter_params: @applied_filter_params)
@@ -520,19 +545,25 @@ module CmAdmin
       records
     end
 
+    def load_dashboard_records
+      records = @model.ar_model
+      records = apply_scopes(records) if @current_action.scopes.present?
+      if @current_action.filters.present?
+        records = CmAdmin::Models::Filter.filtered_data(@model.filter_params(params, action: @current_action), records, @current_action.filters)
+      end
+      records
+    end
+
     def filter_by(params, records, parent_record: nil, filter_params: {}, _sort_params: {}, filter_definition_list: nil)
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
-      cm_model.ar_model&.columns&.map { |x| x.name.to_sym }
       context_object = @ar_object || cm_model.ar_model.new
-      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
-      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
-      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+      sort_params = params[:sort]&.permit!&.to_h
       if records.nil?
         records = "CmAdmin::#{@model.name}Policy#{@current_action.name.classify}Scope".constantize.new(Current.user,
                                                                                                        @model.name.constantize).resolve
       end
-      records = CmAdmin::Models::Filter.sort_records(cm_model, records, sort_column, sort_direction, sort_datatype) if sort_column.present?
+      records = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
       filter_definition_list ||= if @associated_model.present?
                                    associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
                                    associated_index_action&.filters || []
@@ -552,19 +583,13 @@ module CmAdmin
       filtered_result = OpenStruct.new
       cm_model = @associated_model || @model
       context_object = @ar_object || cm_model.ar_model.new
-      sort_column = cm_model.effective_sort_column(context_object, params[:sort_column])
-      sort_direction = params[:sort_direction] || cm_model.default_sort_direction
-      sort_datatype = params[:sort_datatype] || cm_model.default_sort_datatype
+      sort_params = params[:sort]&.permit!&.to_h
 
       records = "CmAdmin::#{@model.name}Policy::Scope".constantize.new(Current.user, @model.name.constantize).resolve if records.nil?
       filter_definition_list = filter_definitions
       records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
       final_data_without_sort = records
-      final_data = if sort_column.present?
-                     CmAdmin::Models::Filter.sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-                   else
-                     records
-                   end
+      final_data = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
 
       filtered_result.data = {}
       filtered_result.paging = {}
@@ -710,6 +735,16 @@ module CmAdmin
       CmCurrent.request_params = request.params
     end
 
+    def set_audit_context(action_type:, action_name:)
+      CmCurrent.action_type = action_type
+      CmCurrent.action_name = action_name
+    end
+
+    def reset_audit_context
+      CmCurrent.action_type = nil
+      CmCurrent.action_name = nil
+    end
+
     def set_current_user_permission
       cm_role = Current.user.cm_role
       return unless cm_role.present?
@@ -823,7 +858,8 @@ module CmAdmin
       policy_class = policy_class_name.safe_constantize
       return unless policy_class
 
-      authorize(resource || @model.ar_model, policy_class:)
+      query = @current_action&.name&.then { |name| :"#{name}?" }
+      authorize(resource || @model.ar_model, query, policy_class:)
     end
 
     def filter_definitions
@@ -984,7 +1020,7 @@ module CmAdmin
         icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
       )
       row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
-      format.html { redirect_to "#{redirect_url}#{row_anchor}" }
+      format.html { redirect_to "#{redirect_url}#{row_anchor}", allow_other_host: true }
       format.json { render json: { status: 'success', redirect_url: "#{redirect_url}#{row_anchor}" } }
     end
 
@@ -1038,6 +1074,12 @@ module CmAdmin
       format.json do
         render json: { status: 'error', message: error_msg }, status: :unprocessable_entity
       end
+    end
+
+    def append_cm_bc_to_redirect_url(redirect_url)
+      return redirect_url if redirect_url.blank? || params[:cm_bc].blank?
+
+      append_cm_bc_to_url(redirect_url, normalize_cm_bc(params[:cm_bc]))
     end
   end
 end

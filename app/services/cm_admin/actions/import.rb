@@ -5,9 +5,9 @@ module CmAdmin
 
       def call
         model = controller.instance_variable_get(:@model)
-        params[:file_import][:associated_model_name] ||= model.name
-        allowed_params = params.permit(file_import: %i[associated_model_name associated_model_id import_file]).to_h
-        file_import = ::FileImport.new(allowed_params[:file_import])
+        params[:ct_file_import][:associated_model_name] ||= model.name
+        allowed_params = params.permit(ct_file_import: %i[associated_model_name associated_model_id import_file]).to_h
+        file_import = ::CtFileImport.new(allowed_params[:ct_file_import])
         file_import.added_by = Current.user
 
         if model.importer.present?
@@ -23,7 +23,7 @@ module CmAdmin
       def form
         import_action = CmAdmin::Models::Action.find_by(model, name: 'import')
         model.current_action = import_action
-        ar_object = ::FileImport.new
+        ar_object = ::CtFileImport.new
         ar_object.associated_model_name = params[:associated_model_name] || model.name
         ar_object.associated_model_id = params[:associated_model_id]
         FormResult.new(action: import_action,

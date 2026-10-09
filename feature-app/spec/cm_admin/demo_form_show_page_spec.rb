@@ -175,7 +175,7 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
         # Check Active Section display (conditional)
         expect(page).to have_content("Active Section")
         expect(page).to have_content("Is Active")
-        expect(page).to have_content("true")
+        expect(page).to have_content("Yes")
       end
     end
   end

@@ -376,13 +376,6 @@
   }
 }
 
-// This is a style override for the intl-tel-input library
-.iti {
-  width: 100% !important;
-}
-.iti__search-input {
-  @extend .form-control;
-}
 
 .cm-switch-label {
   font-size: $t4-text;

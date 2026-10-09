@@ -5,9 +5,9 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-database'
+        icon_name 'fa fa-database'
         visible_on_sidebar false
-        set_policy_scopes [{ scope_name: 'by_current_user', display_name: 'User Only' }]
+        policy_scopes [{ scope_name: 'by_current_user', display_name: 'User Only' }]
 
         cm_index do
           page_title 'Comments'

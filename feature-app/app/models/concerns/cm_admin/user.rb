@@ -5,17 +5,15 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        set_icon 'fa fa-user'
-        set_policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
+        icon_name 'fa fa-user'
+        policy_scopes [{ scope_name: 'admin_role', display_name: 'Admin Role Only' }]
         mcp_actions
         cm_index do
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           column :full_name
           column :email
@@ -28,10 +26,8 @@ module CmAdmin
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           row do
             cm_section 'Charts' do
@@ -72,10 +68,8 @@ module CmAdmin
           filter %i[email first_name last_name], :search, placeholder: 'Search'
           filter :cm_role_id, :single_select, helper_method: :select_options_for_cm_role, placeholder: 'Role', display_name: 'Role'
 
-          sortable_columns [
-            { column: 'updated_at', display_name: 'Last Updated At' },
-            { column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc' }
-          ]
+          sort column: 'updated_at', display_name: 'Last Updated At'
+          sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
 
           row do
             cm_section 'Charts' do
@@ -128,7 +122,7 @@ module CmAdmin
           tab :user_tokens, 'user_tokens', associated_model: :user_pat_tokens, layout_type: 'cm_association_index' do
             column :token
             column :token_type, field_type: :enum
-            column :status, field_type: :tag
+            column :status, field_type: :badge
             column :expires_at
             column :created_at
           end

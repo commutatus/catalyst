@@ -15,12 +15,12 @@ that the user could not otherwise see.
 
 ## What you get
 
-| Tool | Description |
-| --- | --- |
-| `list_models` | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery. |
-| `fetch_options` | Fetches options for select filters given a helper method name. |
-| `<model>_list` | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`. |
-| `<model>_show` | Full record by ID, including nested-field associations and tab data. Honors `CmAdmin::<Model>Policy#show?`. |
+| Tool            | Description                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `list_models`   | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery.            |
+| `fetch_options` | Fetches options for select filters given a helper method name.                                              |
+| `<model>_list`  | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`.       |
+| `<model>_show`  | Full record by ID, including nested-field associations and tab data. Honors `CmAdmin::<Model>Policy#show?`. |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
 `ApiToken` → `api_token_show`). Names longer than 64 characters are truncated
@@ -250,18 +250,16 @@ curl -s -X POST "$HOST/cm_admin/mcp" \
 Returns:
 
 ```json
-{ "models": [
-  { "name": "User", "slug": "user", "actions": ["list", "show"] }
-]}
+{ "models": [{ "name": "User", "slug": "user", "actions": ["list", "show"] }] }
 ```
 
 ### `fetch_options`
 
-| Argument | Type | Default | Description |
-| --- | --- | --- | --- |
-| `helper_method` | string | — | Required. The helper method name (e.g., `select_options_for_currency`) |
-| `model_name` | string | — | Optional. Model name (e.g., `User`, `DemoForm`) |
-| `context` | object | — | Optional. Record-like context for parent-dependent helpers |
+| Argument        | Type   | Default | Description                                                            |
+| --------------- | ------ | ------- | ---------------------------------------------------------------------- |
+| `helper_method` | string | —       | Required. The helper method name (e.g., `select_options_for_currency`) |
+| `model_name`    | string | —       | Optional. Model name (e.g., `User`, `DemoForm`)                        |
+| `context`       | object | —       | Optional. Record-like context for parent-dependent helpers             |
 
 Returns:
 
@@ -277,13 +275,13 @@ Returns:
 
 ### `<model>_list`
 
-| Argument | Type | Default | Description |
-| --- | --- | --- | --- |
-| `page` | integer | 1 | 1-indexed page number |
-| `per_page` | integer | 20 | Records per page (max 100) |
-| `sort_column` | string | — | Column to sort by (enum of model's `sortable_columns`) |
-| `sort_direction` | string | `asc` | `asc` or `desc` |
-| `filters` | object | `{}` | Filter parameters based on cm_index filters |
+| Argument         | Type    | Default | Description                                               |
+| ---------------- | ------- | ------- | --------------------------------------------------------- |
+| `page`           | integer | 1       | 1-indexed page number                                     |
+| `per_page`       | integer | 20      | Records per page (max 100)                                |
+| `sort_column`    | string  | —       | Column to sort by (enum of columns configured via `sort`) |
+| `sort_direction` | string  | `asc`   | `asc` or `desc`                                           |
+| `filters`        | object  | `{}`    | Filter parameters based on cm_index filters               |
 
 Records are filtered through `CmAdmin::<Model>PolicyIndexScope` — the same
 scope used by the cm-admin index page and exports.
@@ -321,10 +319,10 @@ always fresh.
 
 ### `<model>_show`
 
-| Argument | Type | Default | Description |
-| --- | --- | --- | --- |
-| `id` | string | — | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
-| `per_tab` | integer | 50 | Max records returned per tab association (max 200) |
+| Argument  | Type    | Default | Description                                                     |
+| --------- | ------- | ------- | --------------------------------------------------------------- |
+| `id`      | string  | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
+| `per_tab` | integer | 50      | Max records returned per tab association (max 200)              |
 
 Returns the record's `as_json`, plus:
 
@@ -376,11 +374,11 @@ end
 
 The MCP server respects the same policy classes used by the web UI:
 
-| Action | Policy hook |
-| --- | --- |
-| `<model>_list` | `CmAdmin::<Model>PolicyIndexScope#resolve` |
-| `<model>_show` | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
-| Tab association records | `CmAdmin::<AssocModel>PolicyIndexScope#resolve` |
+| Action                  | Policy hook                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `<model>_list`          | `CmAdmin::<Model>PolicyIndexScope#resolve`                                  |
+| `<model>_show`          | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
+| Tab association records | `CmAdmin::<AssocModel>PolicyIndexScope#resolve`                             |
 
 If a policy class is missing, the call falls back to `Model.all` (matches
 cm-admin's existing `authorize_with_policy` behavior). If
@@ -393,13 +391,13 @@ error to the client (not a 500).
 
 Errors are returned as MCP tool errors with a JSON-encoded body:
 
-| Scenario | HTTP status | Body |
-| --- | --- | --- |
-| Missing `Authorization` header | 401 | `{ "error": "Authorization token required" }` |
-| Unknown / expired PAT | 401 | `{ "error": "Invalid or expired token" }` |
-| `ActiveRecord::RecordNotFound` | 200 (tool error) | `{ "error": "Record not found", "message": "..." }` |
-| `Pundit::NotAuthorizedError` | 200 (tool error) | `{ "error": "Forbidden", "message": "..." }` |
-| Other `StandardError` | 200 (tool error) | `{ "error": "<class>", "message": "..." }` and a `Rails.logger.error` entry |
+| Scenario                       | HTTP status      | Body                                                                        |
+| ------------------------------ | ---------------- | --------------------------------------------------------------------------- |
+| Missing `Authorization` header | 401              | `{ "error": "Authorization token required" }`                               |
+| Unknown / expired PAT          | 401              | `{ "error": "Invalid or expired token" }`                                   |
+| `ActiveRecord::RecordNotFound` | 200 (tool error) | `{ "error": "Record not found", "message": "..." }`                         |
+| `Pundit::NotAuthorizedError`   | 200 (tool error) | `{ "error": "Forbidden", "message": "..." }`                                |
+| Other `StandardError`          | 200 (tool error) | `{ "error": "<class>", "message": "..." }` and a `Rails.logger.error` entry |
 
 ---
 

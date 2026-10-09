@@ -4,10 +4,11 @@ module CmAdmin::CmRole
     cm_admin do
       actions only: []
       mcp_actions
-      set_icon 'fa fa-database'
+      icon_name 'fa fa-database'
+      display_name 'Role'
+
       cm_index do
         page_title 'Roles & Permissions'
-        set_display_name 'Role'
 
         filter [:name], :search, placeholder: 'Search'
 
@@ -26,7 +27,7 @@ module CmAdmin::CmRole
                     success_message: lambda { |_|
                       {
                         body: "Your Export Permission request is being processed. " \
-                              "<a href='/cm_admin/file_exports/#{FileExport.last.id}'>View the File Export record for more details.</a>"
+                              "<a href='/cm_admin/ct_file_exports/#{CtFileExport.last.id}'>View the File Export record for more details.</a>"
                       }
                     },
                     icon_name: 'fa-solid fa-file-excel',
@@ -37,7 +38,7 @@ module CmAdmin::CmRole
                       confirmation_text: 'Export'
                     } do |selected_ids|
           @roles = ::CmRole.where(id: selected_ids)
-          file_export = FileExport.create!(
+          file_export = CtFileExport.create!(
             associated_model_name: 'CmRole',
             exported_by: Current.user,
             action_name: 'permissions_export',
@@ -64,8 +65,12 @@ module CmAdmin::CmRole
           cm_show_section 'Role details' do
             field :name
             field :default_redirect_path
+          end
+          cm_show_section 'Log Details' do
             field :created_at, field_type: :date, format: '%d %b, %Y'
+            field :created_by_full_name, label: 'Created By'
             field :updated_at, field_type: :date, format: '%d %b, %Y'
+            field :updated_by_full_name, label: 'Updated By'
           end
         end
         tab :permissions, 'permissions', layout_type: 'cm_association_show', partial: '/cm_admin/roles/permissions'

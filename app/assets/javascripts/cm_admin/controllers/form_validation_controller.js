@@ -52,7 +52,14 @@ export function validateForm(form) {
     hidden.value = formatted;
   });
 
+  const inDestroyedNestedField = (field) => {
+    const nestedField = field.closest(".nested-fields");
+    return (
+      nestedField?.querySelector(".destroy-field")?.value === "1"
+    );
+  };
   const visibleRequired = (field) =>
+    !inDestroyedNestedField(field) &&
     !field.closest(".hidden") &&
     (field.type !== "file" || !field.closest(".hidden"));
   element
@@ -96,7 +103,7 @@ export function validateForm(form) {
     });
 
   element.querySelectorAll("select.required").forEach((field) => {
-    if (field.closest(".hidden")) return;
+    if (inDestroyedNestedField(field) || field.closest(".hidden")) return;
     field.classList.remove("is-invalid");
     field.parentElement
       .querySelector(".ts-control")

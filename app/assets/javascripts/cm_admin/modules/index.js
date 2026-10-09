@@ -3,5 +3,4 @@ import "cm_admin/modules/scaffolds";
 import "cm_admin/modules/shared_scaffolds";
 import "cm_admin/modules/bulk_actions";
 import "cm_admin/modules/exports";
-import "cm_admin/modules/filters";
 import "cm_admin/modules/custom_action";

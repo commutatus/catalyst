@@ -9,6 +9,7 @@ require_relative 'models/form_field'
 require_relative 'models/blocks'
 require_relative 'models/column'
 require_relative 'models/filter'
+require_relative 'models/sort'
 require_relative 'models/export'
 require_relative 'models/section'
 require_relative 'models/row'
@@ -35,20 +36,20 @@ module CmAdmin
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
     MCP_ALL_ACTIONS = %i[list get aggregate].freeze
+    CONFIG_OPTION_NOT_SET = Object.new.freeze
 
-    attr_accessor :available_actions, :actions_set, :available_fields, :additional_permitted_fields,
-                  :current_action, :params, :filters, :available_tabs, :icon_name, :bulk_actions, :display_name,
-                  :policy_scopes, :override_policy, :alerts, :sort_columns, :default_sort_column, :default_sort_direction,
-                  :default_sort_datatype, :tables, :default_scopes, :comments_tab, :global_search_fields, :mcp_enabled,
-                  :description
+    attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
+                  :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
+    attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
+                :global_search_fields, :mcp_enabled, :description
 
-    attr_reader :name, :ar_model, :is_visible_on_sidebar, :importer
+    attr_reader :name, :ar_model, :importer
 
     def initialize(entity, &)
       @name = entity.name
       @display_name = entity.name.titleize
       @ar_model = entity
-      @is_visible_on_sidebar = true
+      @visible_on_sidebar = true
       @icon_name = 'fa fa-th-large'
       @available_actions ||= []
       @bulk_actions ||= []
@@ -66,10 +67,8 @@ module CmAdmin
       @global_search_fields ||= %i[id created_at updated_at]
       @mcp_enabled = false
       default_sort_columns
-      @default_sort_direction ||= 'desc'
       instance_eval(&) if block_given?
       actions unless @actions_set
-      $available_actions = @available_actions.dup
       define_controller
       define_pundit_policy(@ar_model) unless @override_policy
     end
@@ -84,26 +83,77 @@ module CmAdmin
       end
     end
 
-    def custom_controller_action(action_name, params)
-      current_action = CmAdmin::Models::Action.find_by(self, name: action_name.to_s)
-      return unless current_action
+    def icon_name(value = CONFIG_OPTION_NOT_SET)
+      return @icon_name if value.equal?(CONFIG_OPTION_NOT_SET)
 
-      @current_action = current_action
-      @ar_object = @ar_model.name.classify.constantize.find(params[:id])
-      if @current_action.child_records
-        child_records = @ar_object.send(@current_action.child_records)
-        @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
-        @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-                                  filter_by(params, child_records)
-                                else
-                                  child_records
-                                end
-        return @ar_object, @associated_model, @associated_ar_object
-      end
-      @ar_object
+      self.icon_name = value
     end
 
-    # Insert into actions according to config block
+    def display_name(value = CONFIG_OPTION_NOT_SET)
+      return @display_name if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.display_name = value
+    end
+
+    def visible_on_sidebar(value = CONFIG_OPTION_NOT_SET)
+      return @visible_on_sidebar if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.visible_on_sidebar = value
+    end
+
+    def comments_tab(value = CONFIG_OPTION_NOT_SET)
+      return @comments_tab if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      action = CmAdmin::Models::Action.new(name: 'comments', verb: 'get', path: ':id/comments', partial: 'cm_admin/main/comments',
+                                           layout_type: 'cm_association_index', action_type: :tab, display_type: :page,
+                                           model_name: name, associated_model_name: 'CmComment')
+      @available_actions << action
+      @available_tabs << CmAdmin::Models::Tab.new(value[:tab_name].presence || 'Comments', 'comments', nil, true)
+      @comments_tab = value.with_indifferent_access
+    end
+
+    def policy_scopes(value = CONFIG_OPTION_NOT_SET)
+      return @policy_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      @policy_scopes = ([{ display_name: 'Full Access', scope_name: 'all' }] + value).uniq
+    end
+
+    def default_scopes(value = CONFIG_OPTION_NOT_SET)
+      return @default_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      @default_scopes = Array(value)
+    end
+
+    def additional_permitted_fields(value = CONFIG_OPTION_NOT_SET)
+      return @additional_permitted_fields if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.additional_permitted_fields = value
+    end
+
+    def override_policy(value = CONFIG_OPTION_NOT_SET)
+      return @override_policy if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.override_policy = value
+    end
+
+    def global_search_fields(value = CONFIG_OPTION_NOT_SET)
+      return @global_search_fields if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.global_search_fields = value
+    end
+
+    def mcp_enabled(value = CONFIG_OPTION_NOT_SET)
+      return @mcp_enabled if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.mcp_enabled = value
+    end
+
+    def description(value = CONFIG_OPTION_NOT_SET)
+      return @description if value.equal?(CONFIG_OPTION_NOT_SET)
+
+      self.description = value
+    end
+
     def actions(only: [], except: [])
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
@@ -124,13 +174,16 @@ module CmAdmin
       @actions_set = true
     end
 
-    def comments_tab=(config_hash)
-      action = CmAdmin::Models::Action.new(name: 'comments', verb: 'get', path: ':id/comments', partial: 'cm_admin/main/comments',
-                                           layout_type: 'cm_association_index', action_type: :tab, display_type: :page,
-                                           model_name: name, associated_model_name: 'CmComment')
-      @available_actions << action
-      @available_tabs << CmAdmin::Models::Tab.new(config_hash[:tab_name].presence || 'Comments', 'comments', nil, true)
-      @comments_tab = config_hash.with_indifferent_access
+    def mcp_actions(only: [], except: [])
+      @mcp_enabled = true
+      acts = MCP_ALL_ACTIONS.dup
+      acts &= Array(only).map(&:to_sym) if only.present?
+      acts -= Array(except).map(&:to_sym) if except.present?
+      @available_mcp_actions = acts
+    end
+
+    def available_mcp_actions
+      @available_mcp_actions ||= MCP_ALL_ACTIONS
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
@@ -169,61 +222,36 @@ module CmAdmin
       @current_action = previous_action
     end
 
-    def mcp_actions(only: nil, except: nil)
-      @mcp_enabled = true
-      acts = MCP_ALL_ACTIONS.dup
-      acts &= Array(only).map(&:to_sym) if only
-      acts -= Array(except).map(&:to_sym) if except
-      @mcp_action_list = acts
-    end
+    def custom_controller_action(action_name, params)
+      current_action = CmAdmin::Models::Action.find_by(self, name: action_name.to_s)
+      return unless current_action
 
-    def mcp_action_list
-      @mcp_action_list ||= MCP_ALL_ACTIONS
+      @current_action = current_action
+      @ar_object = @ar_model.name.classify.constantize.find(params[:id])
+      if @current_action.child_records
+        child_records = @ar_object.send(@current_action.child_records)
+        @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
+        @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
+                                  filter_by(params, child_records)
+                                else
+                                  child_records
+                                end
+        return @ar_object, @associated_model, @associated_ar_object
+      end
+      @ar_object
     end
 
     def mcp_enabled?
       CmAdmin.config.mcp_enabled && @mcp_enabled
     end
 
-    def visible_on_sidebar(visible_option)
-      @is_visible_on_sidebar = visible_option
-    end
-
-    def set_icon(name)
-      @icon_name = name
-    end
-
-    def override_pundit_policy(override_status = false)
-      @override_policy = override_status
-    end
-
-    def set_display_name(name)
-      @display_name = name
-    end
-
     def default_sort_columns
       %i[created_at updated_at].each do |column|
-        if @ar_model.column_names.include?(column.to_s)
-          @sort_columns << { column: column.to_s, display_name: column.to_s.humanize, display_if: ->(_arg) { true } }
-        end
+        next if @sort_columns.find { |col| col.column == column }
+        next unless @ar_model.column_names.include?(column.to_s)
+
+        @sort_columns << CmAdmin::Models::Sort.new(column:)
       end
-      @default_sort_column = @sort_columns.first[:column] if @sort_columns.any?
-    end
-
-    def effective_sort_column(ar_object, requested_column = nil)
-      visible_columns = @sort_columns.select { |c| c[:display_if].call(ar_object) }
-      if requested_column.present?
-        requested_hash = visible_columns.find { |c| c[:column] == requested_column }
-        return requested_column if requested_hash
-      end
-      default_hash = visible_columns.find { |c| c[:column] == @default_sort_column }
-      return @default_sort_column if default_hash
-
-      visible_columns.first&.dig(:column)
-    end
-
-    def permit_additional_fields(fields = [])
-      @additional_permitted_fields = fields
     end
 
     def formatted_name
@@ -232,14 +260,6 @@ module CmAdmin
 
     def model_name
       @display_name.present? ? @display_name : @name
-    end
-
-    def set_policy_scopes(scopes = [])
-      @policy_scopes = ([{ display_name: 'Full Access', scope_name: 'all' }] + scopes).uniq
-    end
-
-    def set_default_scope(scopes)
-      @default_scopes = Array(scopes)
     end
 
     def filter_params(params, action: nil)
@@ -316,12 +336,13 @@ module CmAdmin
     # Controller defined for each model
     # If model is User, controller will be UsersController
     def define_controller
-      if $available_actions.present?
+      available_actions = @available_actions
+      if available_actions.present?
         klass = Class.new(CmAdmin::ResourceController) do
           include Pundit::Authorization
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
-          $available_actions.each do |action|
+          available_actions.each do |action|
             define_method action.name.to_sym do
               # controller_name & action_name from ActionController
               @model = CmAdmin::Model.find_by(name: controller_name.classify)
@@ -349,10 +370,11 @@ module CmAdmin
     end
 
     def define_pundit_policy(ar_model)
-      if $available_actions.present?
+      available_actions = @available_actions
+      if available_actions.present?
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
-          $available_actions.each do |action|
+          available_actions.each do |action|
             define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
               return false if Current.user.cm_role.nil?
@@ -365,7 +387,7 @@ module CmAdmin
       end
       policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
 
-      $available_actions.each do |action|
+      available_actions.each do |action|
         next if %w[custom_action_modal custom_action create update].include?(action.name)
 
         klass = Class.new(policy) do
