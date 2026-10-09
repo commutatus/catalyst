@@ -61,12 +61,17 @@
 
   .table-top {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 64px;
-    padding: 21px 24px 21px 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 24px 0 0;
     background-color: transparent;
     flex-shrink: 0;
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     &__total-count {
       @include font($size: $t4-text, $color: $ink-lighter-clr);
       line-height: 22px;
@@ -313,6 +318,10 @@
   .table-description {
     color: $text-muted;
     margin-bottom: 12px;
+    max-width: 75%;
+    @media screen and (max-width: 991px) {
+      max-width: 100%;
+    }
   }
 }
 
