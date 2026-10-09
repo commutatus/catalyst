@@ -131,7 +131,11 @@ module CmAdmin
                          field.field_name
                        end
 
-          link_to(associated_record.send(field_name),
+          display_text = associated_record.send(field_name)
+          cm_model = CmAdmin::Model.find_by(name: associated_record.class.name)
+          return display_text unless is_show_action_available(cm_model, associated_record)
+
+          link_to(display_text,
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
         end
