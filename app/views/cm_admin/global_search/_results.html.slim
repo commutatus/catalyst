@@ -1,4 +1,4 @@
-- if results.blank?
+- if results.blank? && model_suggestions.blank?
   p.global-search__status No results found
 - results.each do |group|
   - group[:records].each do |record|

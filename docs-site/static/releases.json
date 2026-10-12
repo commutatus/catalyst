@@ -96,5 +96,26 @@
     "has_breaking_changes": false,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.1.10",
+    "date": "2026-10-09",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.1.11",
+    "date": "2026-10-09",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.1.12",
+    "date": "2026-10-09",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
   }
 ]

@@ -9,7 +9,7 @@ module CmAdmin
       cm_admin do
         actions except: %i[import]
         display_name 'Cron Job'
-        icon_name 'fa-regular fa-clock'
+        icon_name 'fa-solid fa-clock'
         cm_index do
           filter %i[], :search, placeholder: 'Search'
           filter :status, :single_select, placeholder: 'Status',
