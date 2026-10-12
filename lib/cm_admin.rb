@@ -8,6 +8,7 @@ require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
 require 'cm_admin/config_deploy_sync'
+require 'cm_admin/filter_conditions'
 require 'cm_admin/delivery_providers/email'
 require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
@@ -15,6 +16,8 @@ require 'rails_charts'
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
+      extend CmAdmin::FilterConditions
+
       # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
       # attach `action_type` and `action_name` audit metadata sourced from
       # `CmCurrent`. This lets every CRUD and custom-action mutation be

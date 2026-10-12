@@ -221,62 +221,27 @@ module CmAdmin
         end
 
         def apply_dropdown_condition(records, filter, key, value, condition)
-          if filter.filter_with.present?
-            return records unless value.present?
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
 
-            return records.send(filter.filter_with, value, condition)
-          end
-
-          value = nil if value == 'cm_empty'
-          value = value.map { |v| v == 'cm_empty' ? nil : v } if value.is_a?(Array)
-
-          case condition.to_s
-          when 'is_not'
-            records.where.not(key => value)
-          when 'is_empty'
-            records.where(key => nil)
-          when 'is_not_empty'
-            records.where.not(key => nil)
-          else
-            records.where(key => value)
-          end
+          records.dropdown_filter_condition(column: key, value:, condition:)
         end
 
         def apply_date_and_range_condition(records, filter, key, value, condition)
-          if filter.filter_with.present?
-            return records unless value.present?
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
 
-            return records.send(filter.filter_with, value, condition)
-          end
+          records.range_filter_condition(column: key, value:, condition:)
+        end
 
-          values = value&.split(' to ')
-          from_value = values&.first&.presence
-          to_value = values&.last&.presence
-
-          case condition.to_s
-          when 'between'
-            records.where("#{key} BETWEEN ? AND ?", from_value, to_value)
-          when 'not_between'
-            records.where.not("#{key} BETWEEN ? AND ?", from_value, to_value)
-          when 'greater_than'
-            records.where("#{key} > ?", from_value)
-          when 'less_than'
-            records.where("#{key} < ?", from_value)
-          when 'greater_than_or_equal_to'
-            records.where("#{key} >= ?", from_value)
-          when 'less_than_or_equal_to'
-            records.where("#{key} <= ?", from_value)
-          when 'is'
-            records.where(key => value)
-          when 'is_not'
-            records.where.not(key => value)
-          when 'is_empty'
-            records.where(key => nil)
-          when 'is_not_empty'
-            records.where.not(key => nil)
+        def apply_filter_with(records, filter, value, condition)
+          if value.present? || valueless_condition?(condition)
+            records.send(filter.filter_with, value, condition)
           else
-            records.where(key => from_value..to_value)
+            records
           end
+        end
+
+        def valueless_condition?(condition)
+          condition.present? && operator_value_mode(condition) == :none
         end
 
         def operator_option(key, default_key)
