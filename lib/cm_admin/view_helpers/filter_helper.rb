@@ -211,12 +211,6 @@ module CmAdmin
         nil
       end
 
-      def selected_value_text(select_options, value)
-        return value unless value && select_options.first.instance_of?(Array)
-
-        select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
-      end
-
       def add_multi_select_filter(filter)
         value = filter_param_value(filter.filter_type, filter.db_column_name)
         is_active = value || filter.active_by_default
@@ -287,6 +281,12 @@ module CmAdmin
       end
 
       private
+
+      def selected_value_text(select_options, value)
+        return value unless value && select_options.first.instance_of?(Array)
+
+        select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
+      end
 
       def get_select_filter_options(filter)
         model_to_use = @associated_model.presence || @model
