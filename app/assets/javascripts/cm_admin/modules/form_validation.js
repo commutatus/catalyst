@@ -157,6 +157,7 @@ export function validateForm(form) {
         .siblings(".ts-wrapper")
         .find(".ts-control")
         .removeClass("is-invalid");
+      $(this).siblings(".ct-select-wrapper").removeClass("is-invalid");
       let selected_value = $(this).val();
       if (!Array.isArray(selected_value)) {
         selected_value = selected_value.trim();
@@ -166,6 +167,7 @@ export function validateForm(form) {
           .siblings(".ts-wrapper")
           .find(".ts-control")
           .addClass("is-invalid");
+        $(this).siblings(".ct-select-wrapper").addClass("is-invalid");
         $(this)[0].scrollIntoView(true);
         submit.push(true);
       }
