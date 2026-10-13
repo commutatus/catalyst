@@ -8,29 +8,20 @@ module Hatchbox
   module EventTypes
     EVENTS = {
       'pre_build' => {
-        title: 'Deployment Started',
+        title: 'Deploy started',
         emoji: 'hourglass_flowing_sand',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* has started to deploy via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
         button_text: 'View Hatchbox Log',
         button_style: nil
       },
       'post_deploy' => {
-        title: 'Deployment Complete',
-        emoji: 'done',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* has been deployed successfully via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
+        title: 'Deploy complete',
+        emoji: 'white_check_mark',
         button_text: 'View Hatchbox Log',
         button_style: nil
       },
       'failed_deploy' => {
-        title: 'Deployment Failed',
+        title: 'Deploy failed',
         emoji: 'x',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* deployment failed via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
         button_text: 'View Hatchbox Log',
         button_style: 'danger'
       }
@@ -40,18 +31,13 @@ module Hatchbox
       event = EVENTS[event_type]
       return nil unless event
 
-      app_name = Config.app_name
-      env_name = Config.env_name
-
-      message = event[:message].call(app_name, env_name)
-      buttons = build_buttons(event)
+      text = ":#{event[:emoji]}: *#{event[:title]}* — *#{Config.app_name}* (#{Config.env_name})"
 
       {
+        text: "#{event[:title]}: #{Config.app_name} (#{Config.env_name})",
         blocks: [
-          { type: 'header', text: { type: 'plain_text', text: event[:title], emoji: true } },
-          { type: 'section', text: { type: 'mrkdwn', text: ":#{event[:emoji]}: #{message}" } },
-          { type: 'divider' },
-          { type: 'actions', elements: buttons }
+          { type: 'section', text: { type: 'mrkdwn', text: text } },
+          { type: 'actions', elements: build_buttons(event) }
         ]
       }
     end
@@ -125,11 +111,7 @@ module Hatchbox
 
       response = http.request(request)
 
-      if response.code.to_i.between?(200, 299)
-        true
-      else
-        false
-      end
+      response.code.to_i.between?(200, 299)
     rescue StandardError
       false
     end

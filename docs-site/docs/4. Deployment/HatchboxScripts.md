@@ -101,10 +101,9 @@ When it's disabled, `hatchbox_notification.rb` exits before sending any Slack no
 
 ## Slack Notification Format
 
-The scripts send Slack notifications with the following format:
+The scripts send compact Slack notifications with the following format:
 
-- **Title**: Deployment status header (Deployment Started, Deployment Complete, Deployment Failed)
-- **Message**: App name with environment (e.g., "Uddhava Staging has started to deploy via Hatchbox. Environment: Staging")
+- **Message**: One line with the status, app name and environment (e.g., ":hourglass_flowing_sand: *Deploy started* — *Uddhava* (Staging)")
 - **Buttons**:
   - "View Hatchbox Log" - Links to the Hatchbox deployment log page
   - "View Application" - Links to the deployed app (`APP_URL`)
