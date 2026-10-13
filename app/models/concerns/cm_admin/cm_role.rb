@@ -4,7 +4,7 @@ module CmAdmin::CmRole
     cm_admin do
       actions only: []
       mcp_actions
-      icon_name 'fa fa-database'
+      icon_name 'fa-solid fa-id-badge'
       display_name 'Role'
 
       cm_index do
