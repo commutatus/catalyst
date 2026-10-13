@@ -162,6 +162,8 @@ module CmAdmin
       end
 
       def empty_option_allowed?(filter)
+        return false if filter.allow_empty_option == false
+
         if filter.allow_empty_option.present?
           filter.allow_empty_option
         elsif filter.filter_with.present?
@@ -178,12 +180,7 @@ module CmAdmin
         select_options = get_select_filter_options(filter)
 
         concat(content_tag(:div, class: "position-relative #{is_active ? '' : 'hidden'}") do
-          selected_value_text = if value && select_options.first.instance_of?(Array) && select_options.second.instance_of?(Array)
-                                  select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
-                                else
-                                  value
-                                end
-          concat filter_chip(selected_value_text, filter)
+          concat filter_chip(selected_value_text(select_options, value), filter)
 
           concat(content_tag(:div, class: 'dropdown-menu dropdown-popup') do
             concat(content_tag(:div, class: 'popup-base') do
@@ -284,6 +281,12 @@ module CmAdmin
       end
 
       private
+
+      def selected_value_text(select_options, value)
+        return value unless value && select_options.first.instance_of?(Array)
+
+        select_options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
+      end
 
       def get_select_filter_options(filter)
         model_to_use = @associated_model.presence || @model
