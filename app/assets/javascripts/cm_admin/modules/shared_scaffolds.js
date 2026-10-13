@@ -9,7 +9,7 @@ $.ajaxSetup({
 
 $(document).on(
   "keypress keyup blur",
-  "[data-behaviour='decimal-only'], [data-behaviour='filter'][data-filter-type='range']",
+  "[data-behaviour='decimal-only']",
   function (e) {
     var charCode = e.which ? e.which : e.keyCode;
     if (

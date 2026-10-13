@@ -1,0 +1,16 @@
+- value = local_assigns[:value]
+- value_mode = local_assigns[:value_mode] || :range
+- dual = value_mode == :range
+- from_value, to_value = value.to_s.split(' to ')
+- from_value = nil if value_mode == :none
+- to_value = nil unless dual
+
+.advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
+  input type="hidden" name="advanced_filter_value" value=value data={ behaviour: 'value-input' }
+  .advanced-filters__range
+    = tag.input type: 'number', value: from_value, min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'From', disabled: value_mode == :none, aria: { label: 'Range from' },
+                data: { behaviour: 'range-input',
+                        action: 'input->advanced-filters#rangeValueChanged keypress->advanced-filters#restrictRangeValue' }
+    = tag.input type: 'number', value: to_value, min: '0', step: '1', class: 'form-control form-control-sm', placeholder: 'To', disabled: !dual, aria: { label: 'Range to' },
+                data: { behaviour: 'range-input',
+                        action: 'input->advanced-filters#rangeValueChanged keypress->advanced-filters#restrictRangeValue' }

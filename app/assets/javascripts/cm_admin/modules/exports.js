@@ -1,3 +1,5 @@
+import { decodeFilterParams } from "cm_admin/utils/filter_params";
+
 $(document).on("click", '[data-behaviour="export-select-all"]', function (e) {
   if ($(this).is(":checked")) {
     $('[data-behaviour="export-checkbox"]').prop("checked", true);
@@ -88,7 +90,7 @@ function buildSortInputs($form) {
 function getCurrentFilters() {
   const filters = {};
 
-  const searchInput = $('[data-behaviour="input-search"]');
+  const searchInput = $('[data-filter-target="searchInput"]');
   if (searchInput.length && searchInput.val().trim()) {
     filters.search = searchInput.val().trim();
   }
@@ -97,18 +99,13 @@ function getCurrentFilters() {
   const urlParams = new URLSearchParams(window.location.search);
   const urlFilters = urlParams.get("filters");
   if (urlFilters) {
-    try {
-      const urlFiltersObj = JSON.parse(urlFilters);
-      Object.assign(filters, urlFiltersObj);
-    } catch (e) {
-      console.error("Error parsing URL filters:", e);
-    }
+    Object.assign(filters, decodeFilterParams(urlFilters));
   }
 
   $('[data-behaviour="multi-select-filter-wrapper"]').each(function () {
     const $wrapper = $(this);
     const dbColumn = $wrapper
-      .find('[data-behaviour="filter-input"]')
+      .find('[data-filter-target="filterInput"]')
       .data("db-column");
     if (dbColumn) {
       const selectedValues = [];
@@ -124,24 +121,24 @@ function getCurrentFilters() {
     }
   });
 
-  $('[data-behaviour="filter-input"][data-filter-type="single_select"]').each(
-    function () {
-      const $chip = $(this);
-      const dbColumn = $chip.data("db-column");
-      const value = $chip.find("span:last").text().trim();
-      if (value && value !== dbColumn) {
-        if (!filters.single_select) filters.single_select = {};
-        const selectedOption = $(
-          `.list-item[data-value][data-db-column="${dbColumn}"].selected`
-        ).data("value");
-        if (selectedOption) {
-          filters.single_select[dbColumn] = selectedOption;
-        }
+  $(
+    '[data-filter-target="filterInput"][data-filter-type="single_select"]'
+  ).each(function () {
+    const $chip = $(this);
+    const dbColumn = $chip.data("db-column");
+    const value = $chip.find("span:last").text().trim();
+    if (value && value !== dbColumn) {
+      if (!filters.single_select) filters.single_select = {};
+      const selectedOption = $(
+        `.list-item[data-value][data-db-column="${dbColumn}"].selected`
+      ).data("value");
+      if (selectedOption) {
+        filters.single_select[dbColumn] = selectedOption;
       }
     }
-  );
+  });
 
-  $('[data-behaviour="filter-input"][data-filter-type="date"]').each(
+  $('[data-filter-target="filterInput"][data-filter-type="date"]').each(
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");
@@ -153,7 +150,7 @@ function getCurrentFilters() {
     }
   );
 
-  $('[data-behaviour="filter-input"][data-filter-type="range"]').each(
+  $('[data-filter-target="filterInput"][data-filter-type="range"]').each(
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");

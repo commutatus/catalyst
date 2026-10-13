@@ -4,7 +4,7 @@
 - if (toolbar_filters.present? || export_info[:can_export])
   .cm-index-page__filters
     .filters-bar.w-100
-      == render partial: 'cm_admin/main/filters', locals: { filters: toolbar_filters }
+      == render partial: 'cm_admin/main/filters/filters', locals: { filters: toolbar_filters }
     - if export_info[:can_export]
       .export-container
         button.btn-dark data-bs-toggle="modal" data-bs-target="##{export_info[:modal_id]}"
@@ -30,5 +30,6 @@
       i.fa-solid.fa-sliders-simple
     - sort_entity = index_toolbar_sort_entity
     - sort_ar_object = index_toolbar_sort_ar_object
+    = render 'cm_admin/page_view/ct_page_view', model: @model, associated_model: @associated_model, current_ct_page_view: @current_ct_page_view
     - if sort_entity.sort_columns.present?
       = render 'cm_admin/main/sort', sort_entity: sort_entity, ar_object: sort_ar_object
