@@ -24,8 +24,8 @@ module Hatchbox
       ENV.fetch('HATCHBOX_APP_ID', nil)
     end
 
-    def self.hatchbox_logs_url
-      "https://app.hatchbox.io/apps/#{hatchbox_app_id}/logs/#{ENV.fetch('LOG_ID', '')}"
+    def self.hatchbox_app_url
+      "https://app.hatchbox.io/apps/#{hatchbox_app_id}/"
     end
 
     def self.hatchbox_env_vars_url
@@ -48,7 +48,7 @@ module Hatchbox
       {
         'APP_NAME' => app_name,
         'APP_URL' => app_url,
-        'SLACK_WEBHOOK_URL' => slack_webhook,
+        'SLACK_WEBHOOK_URL' => slack_webhook
       }.select { |_name, value| value.to_s.strip.empty? }.keys
     end
   end

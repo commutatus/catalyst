@@ -34,12 +34,16 @@ module Hatchbox
       event = EVENTS[event_type]
       return nil unless event
 
-      text = "*#{event[:title]}*\n:#{event[:emoji]}: *#{Config.app_name}* #{event[:message]}"
-
       {
         text: "#{Config.app_name} #{event[:message]}",
         blocks: [
-          { type: 'section', text: { type: 'mrkdwn', text: text } },
+          { type: 'header', text: { type: 'plain_text', text: event[:title], emoji: true } },
+          { type: 'rich_text', elements: [
+            { type: 'rich_text_section', elements: [
+              { type: 'emoji', name: event[:emoji] },
+              { type: 'text', text: " #{Config.app_name} #{event[:message]}" }
+            ] }
+          ] },
           { type: 'actions', elements: build_buttons(event) }
         ]
       }
@@ -59,12 +63,10 @@ module Hatchbox
           { type: 'header', text: { type: 'plain_text', text: 'Deployment Notification Config Not Available', emoji: true } },
           { type: 'section', text: { type: 'mrkdwn', text: text } },
           { type: 'actions', elements: [
-            {
-              type: 'button',
+            { type: 'button',
               text: { type: 'plain_text', text: 'Environment Variables' },
               url: Config.hatchbox_env_vars_url,
-              style: 'primary'
-            }
+              style: 'primary' }
           ] }
         ]
       }
@@ -76,7 +78,7 @@ module Hatchbox
       button = {
         type: 'button',
         text: { type: 'plain_text', text: event[:button_text] },
-        url: Config.hatchbox_logs_url
+        url: Config.hatchbox_app_url
       }
       button[:style] = event[:button_style] if event[:button_style]
       buttons << button
