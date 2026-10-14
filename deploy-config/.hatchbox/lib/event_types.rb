@@ -78,7 +78,7 @@ module Hatchbox
       button = {
         type: 'button',
         text: { type: 'plain_text', text: event[:button_text] },
-        url: Config.hatchbox_app_url
+        url: Config.hatchbox_logs_url
       }
       button[:style] = event[:button_style] if event[:button_style]
       buttons << button
