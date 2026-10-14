@@ -4,7 +4,7 @@ module CmAdmin
       def call
         ar_object = if action.name == 'show'
                       scoped_model = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, model.name.constantize).resolve
-                      controller.send(:fetch_ar_object, scoped_model, params[:id])
+                      fetch_ar_object(scoped_model, params[:id])
                     else
                       controller.instance_variable_get(:@ar_object)
                     end

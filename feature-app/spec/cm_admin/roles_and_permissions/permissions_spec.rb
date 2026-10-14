@@ -512,8 +512,6 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
 
         click_link 'Discard'
 
-        page.driver.browser.switch_to.alert.accept if page.driver.browser.switch_to.alert.present?
-
         expect(page).to have_current_path('/cm_admin/cm_roles')
         expect(page).to have_content('Roles & Permissions')
       end

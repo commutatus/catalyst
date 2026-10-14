@@ -14,9 +14,15 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
   end
 
   def fill_in_search_field(text)
-    fill_in_search_box = find('[data-behaviour="input-search"]')
-    fill_in_search_box.set(text)
-    fill_in_search_box.send_keys(:return)
+    # Set the value in one shot - per-keystroke typing races with the Turbo
+    # re-render that replaces the search input after each keyup.
+    page.execute_script(<<~JS)
+      const input = document.querySelector('input[data-filter-target="searchInput"]');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(input, #{text.inspect});
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    JS
   end
 
   describe 'Basic Index Page Display' do

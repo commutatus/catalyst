@@ -36,7 +36,7 @@ module CmAdmin
         @submit_button_text = submit_button_text
         @progressive_form = @current_action.progressive?
         if @progressive_form
-          @current_step_index = @current_action.clamp_step_index(params[:step])
+          @current_step_index = progressive_current_step_index
           @current_step = @current_action.steps[@current_step_index]
           @is_last_progressive_step = (@current_step_index + 1) >= @current_action.steps.size
           return form_with_mentioned_fields(resource, @current_step.entities, method, @current_action, progressive: true)
@@ -74,6 +74,8 @@ module CmAdmin
               previous_index = index
               status = if index == @current_step_index
                          has_errors ? 'active error' : 'active'
+                       elsif progressive_step_has_errors?(action, index)
+                         'error'
                        else
                          (index < @current_step_index ? 'completed' : 'upcoming')
                        end
@@ -88,7 +90,15 @@ module CmAdmin
                                       (index + 1).to_s
                                     end
                 concat content_tag(:span, indicator_content, class: 'cm-form-stepper__indicator')
-                concat content_tag(:span, step.name, class: 'cm-form-stepper__label', title: step.name) if show_progressive_step_label?(action, index)
+                if show_progressive_step_label?(action, index)
+                  label_content = if index != @current_step_index && progressive_step_has_errors?(action, index)
+                                    link_to step.name, '#', class: 'cm-form-stepper__label cm-form-stepper__label--link', title: step.name,
+                                                            data: progressive_jump_step_data(index)
+                                  else
+                                    content_tag(:span, step.name, class: 'cm-form-stepper__label', title: step.name)
+                                  end
+                  concat label_content
+                end
               end)
             end
           end)
@@ -100,6 +110,65 @@ module CmAdmin
         return true unless index == last_index
 
         index == @current_step_index
+      end
+
+      def progressive_session_prefix
+        "#{CmAdmin::ProgressiveFormHelper::SESSION_KEY_PREFIX}_#{@model.name.underscore}_#{@current_action.name}_#{params[:id] || 'new'}"
+      end
+
+      def progressive_step_key
+        :"#{progressive_session_prefix}_step"
+      end
+
+      def progressive_current_step_index
+        @current_action.clamp_step_index(session[progressive_step_key])
+      end
+
+      # Returns the step index (if any) whose fields include the given error
+      # attribute, so validation errors can point back to the step they belong to.
+      def progressive_step_index_for(attribute)
+        return unless @current_action&.progressive?
+
+        @current_action.steps.each_with_index do |step, index|
+          return index if step.field_for_error?(attribute)
+        end
+        nil
+      end
+
+      def progressive_step_has_errors?(action, index)
+        return false unless @ar_object&.errors&.any?
+
+        step = action.steps[index]
+        @ar_object.errors.any? { |error| step.field_for_error?(error.attribute) }
+      end
+
+      def progressive_error_step_link(step_index, text)
+        step = @current_action.steps[step_index]
+        return unless step
+
+        link_to text, '#', class: 'cm-error-step-link', title: "Go to #{step.name}",
+                           data: progressive_jump_step_data(step_index)
+      end
+
+      def progressive_jump_step_data(step_index)
+        {
+          controller: 'jump-to-step',
+          action: 'click->jump-to-step#go',
+          'jump-to-step-index-value': step_index,
+          'jump-to-step-url-value': progressive_form_path_for(@ar_object),
+          'jump-to-step-model-name-value': @model.name.underscore,
+          'jump-to-step-action-name-value': @current_action.name,
+          'jump-to-step-record-id-value': @ar_object.persisted? ? @ar_object.id : nil
+        }
+      end
+
+      def progressive_form_path_for(resource)
+        table_name = @model.ar_model.table_name
+        if resource.persisted?
+          "#{CmAdmin::Engine.mount_path}/#{table_name}/#{resource.id}/edit"
+        else
+          "#{CmAdmin::Engine.mount_path}/#{table_name}/new"
+        end
       end
 
       def progressive_stepper_ellipsis
@@ -129,7 +198,7 @@ module CmAdmin
           discard_data[:'discard-form-action-name-value'] = @current_action.name
           discard_data[:'discard-form-record-id-value'] = resource.persisted? ? resource.id : nil
         end
-        button_tag(type: 'button', class: 'btn-secondary discard-form', data: discard_data) do
+        button_tag(type: 'button', class: 'btn btn-danger discard-form', data: discard_data) do
           concat content_tag(:i, '', class: 'fa-regular fa-trash-can')
           concat 'Discard'
         end
@@ -276,10 +345,8 @@ module CmAdmin
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
-              if resource.errors[field.field_name].present?
-                error_message = resource.errors[field.field_name].first
-                concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback'))
-              end
+              error_message = field_error_messages(resource, field.field_name).first
+              concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback')) if error_message
             end)
           end
         end
@@ -369,6 +436,7 @@ module CmAdmin
           form_data[:progressive_form_action_name_value] = @current_action&.name
           form_data[:progressive_form_record_id_value] = resource.persisted? ? resource.id : nil
         end
+        form_data[:progressive_form_step_value] = @current_step_index if progressive
         form_for(resource, url: url_with_query_params || url, method:, html: { class: html_class },
                            data: form_data) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]

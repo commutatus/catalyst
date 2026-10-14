@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -157,20 +157,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.index ["triggered_by_id"], name: "index_cm_email_logs_on_triggered_by_id"
   end
 
-  create_table "cm_index_preferences", force: :cascade do |t|
-    t.string "ar_model_name", null: false
-    t.string "associated_ar_model_name"
-    t.datetime "created_at", null: false
-    t.string "hidden_columns", default: [], array: true
-    t.integer "records_per_page", default: 20
-    t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.string "visible_columns", default: [], array: true
-    t.index ["ar_model_name"], name: "index_cm_index_preferences_on_ar_model_name"
-    t.index ["associated_ar_model_name"], name: "index_cm_index_preferences_on_associated_ar_model_name"
-    t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
-  end
-
   create_table "cm_notifiables", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "notifiable_id", null: false
@@ -247,9 +233,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
 
   create_table "cm_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/cm_admin/users"
     t.string "name"
     t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_cm_roles_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_cm_roles_on_updated_by_id"
   end
 
   create_table "cm_support_ticket_employees", force: :cascade do |t|
@@ -292,6 +282,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.datetime "updated_at", null: false
     t.index ["mentionable_type", "mentionable_id"], name: "index_cm_user_mentions_on_mentionable"
     t.index ["mentioned_type", "mentioned_id"], name: "index_cm_user_mentions_on_mentioned"
+  end
+
+  create_table "cm_webhook_events", force: :cascade do |t|
+    t.integer "cm_service"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.string "event_id"
+    t.string "event_type", null: false
+    t.bigint "eventable_id"
+    t.string "eventable_type"
+    t.integer "host_service"
+    t.datetime "processed_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "uuid", null: false
+    t.index ["cm_service", "event_id", "event_type"], name: "idx_on_cm_service_event_id_event_type_a39dc27451"
+    t.index ["cm_service"], name: "index_cm_webhook_events_on_cm_service"
+    t.index ["created_at"], name: "index_cm_webhook_events_on_created_at"
+    t.index ["event_id"], name: "index_cm_webhook_events_on_event_id"
+    t.index ["event_type"], name: "index_cm_webhook_events_on_event_type"
+    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable"
+    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable_type_and_eventable_id"
+    t.index ["host_service", "event_id", "event_type"], name: "idx_on_host_service_event_id_event_type_5ad8fb1d14"
+    t.index ["host_service"], name: "index_cm_webhook_events_on_host_service"
+    t.index ["status"], name: "index_cm_webhook_events_on_status"
+    t.index ["uuid"], name: "index_cm_webhook_events_on_uuid", unique: true
   end
 
   create_table "constant_maps", force: :cascade do |t|
@@ -346,6 +362,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
   end
 
+  create_table "ct_page_views", force: :cascade do |t|
+    t.string "ar_model_name", null: false
+    t.string "associated_ar_model_name", default: "", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "filter_params", default: {}
+    t.string "hidden_columns", default: [], array: true
+    t.boolean "is_default", default: false, null: false
+    t.citext "name", null: false
+    t.bigint "owner_id", null: false
+    t.string "owner_type", null: false
+    t.integer "records_per_page", default: 20
+    t.json "sort_params", default: {}
+    t.datetime "updated_at", null: false
+    t.integer "view_type", default: 0
+    t.string "visible_columns", default: [], array: true
+    t.index ["ar_model_name"], name: "index_ct_page_views_on_ar_model_name"
+    t.index ["associated_ar_model_name"], name: "index_ct_page_views_on_associated_ar_model_name"
+    t.index ["owner_type", "owner_id", "ar_model_name", "associated_ar_model_name"], name: "index_ct_page_views_on_unique_default", unique: true, where: "(is_default = true)"
+    t.index ["owner_type", "owner_id"], name: "index_ct_page_views_on_owner"
+  end
+
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
     t.string "api_token"
@@ -375,6 +412,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
   end
 
+  create_table "file_exports", force: :cascade do |t|
+    t.string "action_name"
+    t.integer "associated_model_id"
+    t.string "associated_model_name"
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.jsonb "error_report", default: {}
+    t.datetime "expires_at", precision: nil
+    t.integer "export_type", default: 0
+    t.bigint "exported_by_id", null: false
+    t.string "exported_by_type", null: false
+    t.jsonb "params", default: {}
+    t.integer "status", default: 0
+    t.datetime "updated_at", precision: nil, null: false
+    t.string "url"
+  end
+
+  create_table "file_imports", force: :cascade do |t|
+    t.bigint "added_by_id", null: false
+    t.string "added_by_type", null: false
+    t.string "associated_model_name"
+    t.datetime "completed_at", precision: nil
+    t.datetime "created_at", precision: nil, null: false
+    t.jsonb "error_report"
+    t.integer "status"
+    t.datetime "updated_at", precision: nil, null: false
+  end
+
   create_table "otp_requests", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "delivery_channel"
@@ -385,6 +450,2006 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
     t.bigint "user_id", null: false
     t.datetime "verified_at"
     t.index ["user_id"], name: "index_otp_requests_on_user_id"
+  end
+
+  create_table "performance_resources_1", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_1_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_1_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_1_on_priority"
+    t.index ["status"], name: "index_performance_resources_1_on_status"
+  end
+
+  create_table "performance_resources_10", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_10_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_10_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_10_on_priority"
+    t.index ["status"], name: "index_performance_resources_10_on_status"
+  end
+
+  create_table "performance_resources_100", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_100_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_100_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_100_on_priority"
+    t.index ["status"], name: "index_performance_resources_100_on_status"
+  end
+
+  create_table "performance_resources_11", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_11_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_11_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_11_on_priority"
+    t.index ["status"], name: "index_performance_resources_11_on_status"
+  end
+
+  create_table "performance_resources_12", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_12_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_12_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_12_on_priority"
+    t.index ["status"], name: "index_performance_resources_12_on_status"
+  end
+
+  create_table "performance_resources_13", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_13_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_13_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_13_on_priority"
+    t.index ["status"], name: "index_performance_resources_13_on_status"
+  end
+
+  create_table "performance_resources_14", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_14_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_14_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_14_on_priority"
+    t.index ["status"], name: "index_performance_resources_14_on_status"
+  end
+
+  create_table "performance_resources_15", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_15_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_15_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_15_on_priority"
+    t.index ["status"], name: "index_performance_resources_15_on_status"
+  end
+
+  create_table "performance_resources_16", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_16_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_16_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_16_on_priority"
+    t.index ["status"], name: "index_performance_resources_16_on_status"
+  end
+
+  create_table "performance_resources_17", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_17_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_17_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_17_on_priority"
+    t.index ["status"], name: "index_performance_resources_17_on_status"
+  end
+
+  create_table "performance_resources_18", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_18_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_18_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_18_on_priority"
+    t.index ["status"], name: "index_performance_resources_18_on_status"
+  end
+
+  create_table "performance_resources_19", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_19_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_19_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_19_on_priority"
+    t.index ["status"], name: "index_performance_resources_19_on_status"
+  end
+
+  create_table "performance_resources_2", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_2_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_2_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_2_on_priority"
+    t.index ["status"], name: "index_performance_resources_2_on_status"
+  end
+
+  create_table "performance_resources_20", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_20_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_20_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_20_on_priority"
+    t.index ["status"], name: "index_performance_resources_20_on_status"
+  end
+
+  create_table "performance_resources_21", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_21_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_21_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_21_on_priority"
+    t.index ["status"], name: "index_performance_resources_21_on_status"
+  end
+
+  create_table "performance_resources_22", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_22_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_22_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_22_on_priority"
+    t.index ["status"], name: "index_performance_resources_22_on_status"
+  end
+
+  create_table "performance_resources_23", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_23_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_23_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_23_on_priority"
+    t.index ["status"], name: "index_performance_resources_23_on_status"
+  end
+
+  create_table "performance_resources_24", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_24_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_24_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_24_on_priority"
+    t.index ["status"], name: "index_performance_resources_24_on_status"
+  end
+
+  create_table "performance_resources_25", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_25_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_25_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_25_on_priority"
+    t.index ["status"], name: "index_performance_resources_25_on_status"
+  end
+
+  create_table "performance_resources_26", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_26_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_26_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_26_on_priority"
+    t.index ["status"], name: "index_performance_resources_26_on_status"
+  end
+
+  create_table "performance_resources_27", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_27_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_27_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_27_on_priority"
+    t.index ["status"], name: "index_performance_resources_27_on_status"
+  end
+
+  create_table "performance_resources_28", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_28_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_28_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_28_on_priority"
+    t.index ["status"], name: "index_performance_resources_28_on_status"
+  end
+
+  create_table "performance_resources_29", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_29_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_29_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_29_on_priority"
+    t.index ["status"], name: "index_performance_resources_29_on_status"
+  end
+
+  create_table "performance_resources_3", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_3_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_3_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_3_on_priority"
+    t.index ["status"], name: "index_performance_resources_3_on_status"
+  end
+
+  create_table "performance_resources_30", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_30_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_30_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_30_on_priority"
+    t.index ["status"], name: "index_performance_resources_30_on_status"
+  end
+
+  create_table "performance_resources_31", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_31_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_31_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_31_on_priority"
+    t.index ["status"], name: "index_performance_resources_31_on_status"
+  end
+
+  create_table "performance_resources_32", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_32_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_32_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_32_on_priority"
+    t.index ["status"], name: "index_performance_resources_32_on_status"
+  end
+
+  create_table "performance_resources_33", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_33_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_33_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_33_on_priority"
+    t.index ["status"], name: "index_performance_resources_33_on_status"
+  end
+
+  create_table "performance_resources_34", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_34_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_34_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_34_on_priority"
+    t.index ["status"], name: "index_performance_resources_34_on_status"
+  end
+
+  create_table "performance_resources_35", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_35_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_35_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_35_on_priority"
+    t.index ["status"], name: "index_performance_resources_35_on_status"
+  end
+
+  create_table "performance_resources_36", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_36_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_36_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_36_on_priority"
+    t.index ["status"], name: "index_performance_resources_36_on_status"
+  end
+
+  create_table "performance_resources_37", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_37_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_37_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_37_on_priority"
+    t.index ["status"], name: "index_performance_resources_37_on_status"
+  end
+
+  create_table "performance_resources_38", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_38_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_38_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_38_on_priority"
+    t.index ["status"], name: "index_performance_resources_38_on_status"
+  end
+
+  create_table "performance_resources_39", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_39_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_39_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_39_on_priority"
+    t.index ["status"], name: "index_performance_resources_39_on_status"
+  end
+
+  create_table "performance_resources_4", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_4_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_4_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_4_on_priority"
+    t.index ["status"], name: "index_performance_resources_4_on_status"
+  end
+
+  create_table "performance_resources_40", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_40_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_40_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_40_on_priority"
+    t.index ["status"], name: "index_performance_resources_40_on_status"
+  end
+
+  create_table "performance_resources_41", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_41_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_41_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_41_on_priority"
+    t.index ["status"], name: "index_performance_resources_41_on_status"
+  end
+
+  create_table "performance_resources_42", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_42_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_42_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_42_on_priority"
+    t.index ["status"], name: "index_performance_resources_42_on_status"
+  end
+
+  create_table "performance_resources_43", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_43_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_43_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_43_on_priority"
+    t.index ["status"], name: "index_performance_resources_43_on_status"
+  end
+
+  create_table "performance_resources_44", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_44_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_44_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_44_on_priority"
+    t.index ["status"], name: "index_performance_resources_44_on_status"
+  end
+
+  create_table "performance_resources_45", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_45_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_45_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_45_on_priority"
+    t.index ["status"], name: "index_performance_resources_45_on_status"
+  end
+
+  create_table "performance_resources_46", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_46_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_46_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_46_on_priority"
+    t.index ["status"], name: "index_performance_resources_46_on_status"
+  end
+
+  create_table "performance_resources_47", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_47_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_47_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_47_on_priority"
+    t.index ["status"], name: "index_performance_resources_47_on_status"
+  end
+
+  create_table "performance_resources_48", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_48_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_48_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_48_on_priority"
+    t.index ["status"], name: "index_performance_resources_48_on_status"
+  end
+
+  create_table "performance_resources_49", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_49_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_49_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_49_on_priority"
+    t.index ["status"], name: "index_performance_resources_49_on_status"
+  end
+
+  create_table "performance_resources_5", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_5_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_5_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_5_on_priority"
+    t.index ["status"], name: "index_performance_resources_5_on_status"
+  end
+
+  create_table "performance_resources_50", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_50_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_50_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_50_on_priority"
+    t.index ["status"], name: "index_performance_resources_50_on_status"
+  end
+
+  create_table "performance_resources_51", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_51_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_51_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_51_on_priority"
+    t.index ["status"], name: "index_performance_resources_51_on_status"
+  end
+
+  create_table "performance_resources_52", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_52_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_52_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_52_on_priority"
+    t.index ["status"], name: "index_performance_resources_52_on_status"
+  end
+
+  create_table "performance_resources_53", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_53_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_53_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_53_on_priority"
+    t.index ["status"], name: "index_performance_resources_53_on_status"
+  end
+
+  create_table "performance_resources_54", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_54_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_54_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_54_on_priority"
+    t.index ["status"], name: "index_performance_resources_54_on_status"
+  end
+
+  create_table "performance_resources_55", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_55_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_55_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_55_on_priority"
+    t.index ["status"], name: "index_performance_resources_55_on_status"
+  end
+
+  create_table "performance_resources_56", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_56_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_56_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_56_on_priority"
+    t.index ["status"], name: "index_performance_resources_56_on_status"
+  end
+
+  create_table "performance_resources_57", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_57_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_57_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_57_on_priority"
+    t.index ["status"], name: "index_performance_resources_57_on_status"
+  end
+
+  create_table "performance_resources_58", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_58_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_58_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_58_on_priority"
+    t.index ["status"], name: "index_performance_resources_58_on_status"
+  end
+
+  create_table "performance_resources_59", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_59_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_59_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_59_on_priority"
+    t.index ["status"], name: "index_performance_resources_59_on_status"
+  end
+
+  create_table "performance_resources_6", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_6_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_6_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_6_on_priority"
+    t.index ["status"], name: "index_performance_resources_6_on_status"
+  end
+
+  create_table "performance_resources_60", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_60_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_60_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_60_on_priority"
+    t.index ["status"], name: "index_performance_resources_60_on_status"
+  end
+
+  create_table "performance_resources_61", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_61_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_61_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_61_on_priority"
+    t.index ["status"], name: "index_performance_resources_61_on_status"
+  end
+
+  create_table "performance_resources_62", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_62_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_62_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_62_on_priority"
+    t.index ["status"], name: "index_performance_resources_62_on_status"
+  end
+
+  create_table "performance_resources_63", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_63_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_63_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_63_on_priority"
+    t.index ["status"], name: "index_performance_resources_63_on_status"
+  end
+
+  create_table "performance_resources_64", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_64_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_64_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_64_on_priority"
+    t.index ["status"], name: "index_performance_resources_64_on_status"
+  end
+
+  create_table "performance_resources_65", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_65_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_65_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_65_on_priority"
+    t.index ["status"], name: "index_performance_resources_65_on_status"
+  end
+
+  create_table "performance_resources_66", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_66_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_66_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_66_on_priority"
+    t.index ["status"], name: "index_performance_resources_66_on_status"
+  end
+
+  create_table "performance_resources_67", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_67_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_67_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_67_on_priority"
+    t.index ["status"], name: "index_performance_resources_67_on_status"
+  end
+
+  create_table "performance_resources_68", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_68_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_68_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_68_on_priority"
+    t.index ["status"], name: "index_performance_resources_68_on_status"
+  end
+
+  create_table "performance_resources_69", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_69_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_69_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_69_on_priority"
+    t.index ["status"], name: "index_performance_resources_69_on_status"
+  end
+
+  create_table "performance_resources_7", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_7_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_7_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_7_on_priority"
+    t.index ["status"], name: "index_performance_resources_7_on_status"
+  end
+
+  create_table "performance_resources_70", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_70_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_70_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_70_on_priority"
+    t.index ["status"], name: "index_performance_resources_70_on_status"
+  end
+
+  create_table "performance_resources_71", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_71_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_71_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_71_on_priority"
+    t.index ["status"], name: "index_performance_resources_71_on_status"
+  end
+
+  create_table "performance_resources_72", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_72_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_72_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_72_on_priority"
+    t.index ["status"], name: "index_performance_resources_72_on_status"
+  end
+
+  create_table "performance_resources_73", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_73_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_73_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_73_on_priority"
+    t.index ["status"], name: "index_performance_resources_73_on_status"
+  end
+
+  create_table "performance_resources_74", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_74_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_74_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_74_on_priority"
+    t.index ["status"], name: "index_performance_resources_74_on_status"
+  end
+
+  create_table "performance_resources_75", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_75_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_75_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_75_on_priority"
+    t.index ["status"], name: "index_performance_resources_75_on_status"
+  end
+
+  create_table "performance_resources_76", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_76_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_76_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_76_on_priority"
+    t.index ["status"], name: "index_performance_resources_76_on_status"
+  end
+
+  create_table "performance_resources_77", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_77_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_77_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_77_on_priority"
+    t.index ["status"], name: "index_performance_resources_77_on_status"
+  end
+
+  create_table "performance_resources_78", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_78_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_78_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_78_on_priority"
+    t.index ["status"], name: "index_performance_resources_78_on_status"
+  end
+
+  create_table "performance_resources_79", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_79_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_79_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_79_on_priority"
+    t.index ["status"], name: "index_performance_resources_79_on_status"
+  end
+
+  create_table "performance_resources_8", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_8_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_8_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_8_on_priority"
+    t.index ["status"], name: "index_performance_resources_8_on_status"
+  end
+
+  create_table "performance_resources_80", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_80_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_80_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_80_on_priority"
+    t.index ["status"], name: "index_performance_resources_80_on_status"
+  end
+
+  create_table "performance_resources_81", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_81_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_81_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_81_on_priority"
+    t.index ["status"], name: "index_performance_resources_81_on_status"
+  end
+
+  create_table "performance_resources_82", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_82_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_82_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_82_on_priority"
+    t.index ["status"], name: "index_performance_resources_82_on_status"
+  end
+
+  create_table "performance_resources_83", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_83_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_83_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_83_on_priority"
+    t.index ["status"], name: "index_performance_resources_83_on_status"
+  end
+
+  create_table "performance_resources_84", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_84_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_84_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_84_on_priority"
+    t.index ["status"], name: "index_performance_resources_84_on_status"
+  end
+
+  create_table "performance_resources_85", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_85_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_85_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_85_on_priority"
+    t.index ["status"], name: "index_performance_resources_85_on_status"
+  end
+
+  create_table "performance_resources_86", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_86_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_86_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_86_on_priority"
+    t.index ["status"], name: "index_performance_resources_86_on_status"
+  end
+
+  create_table "performance_resources_87", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_87_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_87_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_87_on_priority"
+    t.index ["status"], name: "index_performance_resources_87_on_status"
+  end
+
+  create_table "performance_resources_88", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_88_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_88_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_88_on_priority"
+    t.index ["status"], name: "index_performance_resources_88_on_status"
+  end
+
+  create_table "performance_resources_89", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_89_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_89_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_89_on_priority"
+    t.index ["status"], name: "index_performance_resources_89_on_status"
+  end
+
+  create_table "performance_resources_9", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_9_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_9_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_9_on_priority"
+    t.index ["status"], name: "index_performance_resources_9_on_status"
+  end
+
+  create_table "performance_resources_90", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_90_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_90_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_90_on_priority"
+    t.index ["status"], name: "index_performance_resources_90_on_status"
+  end
+
+  create_table "performance_resources_91", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_91_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_91_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_91_on_priority"
+    t.index ["status"], name: "index_performance_resources_91_on_status"
+  end
+
+  create_table "performance_resources_92", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_92_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_92_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_92_on_priority"
+    t.index ["status"], name: "index_performance_resources_92_on_status"
+  end
+
+  create_table "performance_resources_93", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_93_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_93_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_93_on_priority"
+    t.index ["status"], name: "index_performance_resources_93_on_status"
+  end
+
+  create_table "performance_resources_94", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_94_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_94_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_94_on_priority"
+    t.index ["status"], name: "index_performance_resources_94_on_status"
+  end
+
+  create_table "performance_resources_95", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_95_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_95_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_95_on_priority"
+    t.index ["status"], name: "index_performance_resources_95_on_status"
+  end
+
+  create_table "performance_resources_96", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_96_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_96_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_96_on_priority"
+    t.index ["status"], name: "index_performance_resources_96_on_status"
+  end
+
+  create_table "performance_resources_97", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_97_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_97_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_97_on_priority"
+    t.index ["status"], name: "index_performance_resources_97_on_status"
+  end
+
+  create_table "performance_resources_98", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_98_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_98_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_98_on_priority"
+    t.index ["status"], name: "index_performance_resources_98_on_status"
+  end
+
+  create_table "performance_resources_99", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "email"
+    t.boolean "is_active", default: true
+    t.boolean "is_featured", default: false
+    t.string "name"
+    t.bigint "parent_resource_id"
+    t.integer "priority", default: 0
+    t.integer "rating"
+    t.decimal "score", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_performance_resources_99_on_category"
+    t.index ["parent_resource_id"], name: "index_performance_resources_99_on_parent_resource_id"
+    t.index ["priority"], name: "index_performance_resources_99_on_priority"
+    t.index ["status"], name: "index_performance_resources_99_on_status"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -560,6 +2625,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_073707) do
   add_foreign_key "cm_notifications", "users"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
+  add_foreign_key "cm_roles", "users", column: "created_by_id"
+  add_foreign_key "cm_roles", "users", column: "updated_by_id"
   add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
   add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
   add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"

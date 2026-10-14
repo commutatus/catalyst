@@ -6,7 +6,7 @@ RSpec.describe CmAdmin::Models::Sort do
       sort = described_class.new(column: :created_at)
 
       expect(sort.column).to eq('created_at')
-      expect(sort.display_name).to eq('Created at')
+      expect(sort.display_name).to eq('Created At')
       expect(sort).to be_visible(nil)
       expect(sort).not_to be_configured_as_default
     end
@@ -43,7 +43,7 @@ RSpec.describe CmAdmin::Models::Sort do
       )
 
       expect(sorted_records.to_sql).to include('age DESC NULLS FIRST')
-      expect(sorted_records.to_sql).to include('user_forms.created_at asc NULLS LAST')
+      expect(sorted_records.to_sql).to include('demo_forms.created_at asc NULLS LAST')
     end
 
     it 'ignores columns that are not configured' do

@@ -235,6 +235,25 @@
       font-weight: 600;
     }
   }
+
+  &__label--link {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Validation error entries point back to the step containing the field
+.cm-error-step-link {
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--bs-danger);
+  }
 }
 
 // Progressive form: sections are bordered cards with stacked fields
@@ -433,10 +452,6 @@
   padding: 1.5rem;
   border: 1px solid $gray-300;
   background-color: $gray-100;
-}
-
-.discard-form {
-  margin-left: 16px;
 }
 
 .dropdown-toggle {

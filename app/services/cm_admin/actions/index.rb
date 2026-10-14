@@ -4,11 +4,11 @@ module CmAdmin
       Result = Struct.new(:records, :ar_object, :filters, :applied_filter_params, :redirect_url, keyword_init: true)
 
       def call
-        controller.send(:authorize_with_policy, controller.instance_variable_get(:@ar_object))
+        authorize_with_policy(controller.instance_variable_get(:@ar_object))
         records = policy_scope
         records = records.includes(action.eager_load_associations) if action.eager_load_associations.present?
-        records = controller.send(:apply_scopes, records)
-        controller.send(:assign_user_cm_index_preferences, model.name) if model.present?
+        records = apply_scopes(records)
+        set_current_ct_page_view
         applied_filter_params = model.filter_params(params, action:)
 
         Result.new(
@@ -16,7 +16,7 @@ module CmAdmin
           ar_object: filtered_object(records, applied_filter_params),
           filters: action.filters,
           applied_filter_params:,
-          redirect_url: filter_redirect(applied_filter_params)
+          redirect_url: default_ct_page_view_url || filter_redirect(applied_filter_params)
         )
       end
 
@@ -28,9 +28,9 @@ module CmAdmin
 
       def filtered_object(records, applied_filter_params)
         if params[:view_type] == 'kanban'
-          controller.send(:kanban_filter_by, params, records, model.filter_params(params), is_turbo_stream: controller.request.format.turbo_stream?)
+          kanban_filter_by(params, records, model.filter_params(params), is_turbo_stream: controller.request.format.turbo_stream?)
         else
-          controller.send(:filter_by, params, records, filter_params: applied_filter_params)
+          filter_by(params, records, filter_params: applied_filter_params)
         end
       end
     end

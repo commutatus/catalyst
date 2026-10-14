@@ -15,7 +15,7 @@ module CmAdmin
         redirect_url = URI.parse(controller.request.referrer)
         query_params = URI.decode_www_form(redirect_url.query || '').to_h
         selected_ids = params[:selected_ids]&.split(',') || []
-        valid_ids = controller.send(:validate_selected_ids, selected_ids, redirect_url)
+        valid_ids = validate_selected_ids(selected_ids, redirect_url)
         query_params['selected_ids'] = valid_ids.join(',') if valid_ids.present?
         query_params.delete('selected_ids') if valid_ids.blank?
 

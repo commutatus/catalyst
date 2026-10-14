@@ -7,15 +7,15 @@ module CmAdmin
         authorize_resource
         records = policy_scope
         records = records.includes(action.eager_load_associations) if action.eager_load_associations.present?
-        records = controller.send(:apply_scopes, records)
+        records = apply_scopes(records)
         search_query = params.delete(:filter)
         params[:filters] = { search: search_query } if search_query.present?
         index_action = CmAdmin::Models::Action.find_by(model, name: 'index')
         applied_filter_params = model.filter_params(params, action: index_action)
 
         Result.new(
-          ar_object: controller.send(:filter_by, params, records, filter_params: applied_filter_params,
-                                                                  filter_definition_list: index_action&.filters),
+          ar_object: filter_by(params, records, filter_params: applied_filter_params,
+                                              filter_definition_list: index_action&.filters),
           applied_filter_params:
         )
       end

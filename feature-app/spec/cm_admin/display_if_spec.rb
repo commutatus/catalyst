@@ -86,6 +86,7 @@ RSpec.describe 'DisplayIf', type: :system do
     it 'shows description field when is_active is true' do
       visit "/cm_admin/demo_forms/#{active_form.id}/edit"
 
+      navigate_to_progressive_field('description')
       description_field = page.find("textarea[name='demo_form[description]']")
       expect(description_field).to be_present
     end
@@ -93,6 +94,8 @@ RSpec.describe 'DisplayIf', type: :system do
     it 'hides description field when is_active is false' do
       visit "/cm_admin/demo_forms/#{inactive_form.id}/edit"
 
+      # Description lives on the 'Content & Media' step (index 3) when rendered.
+      navigate_to_progressive_step(3)
       expect(page).to have_no_selector("textarea[name='demo_form[description]']")
     end
   end

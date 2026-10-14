@@ -16,9 +16,10 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       post :create, params: merge_params(step: 4, commit_action: 'submit', wizard_action_back: 'Back')
     end
 
-    it 'redirects back to the previous step' do
+    it 'redirects back to the previous step without a step query param' do
       expect(response).to have_http_status(:found)
-      expect(response.location).to end_with('/cm_admin/demo_forms/new?step=3')
+      expect(response.location).to end_with('/cm_admin/demo_forms/new')
+      expect(session['cm_admin_progressive_form_demo_form_new_new_step']).to eq(3)
     end
   end
 
@@ -47,10 +48,10 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       post :save_progressive_form, params: merge_params(step: 2, model_name: 'demo_form', action_name: 'edit', record_id: demo_form.id, demo_form: { name: 'Edited Draft' })
     end
 
-    it 'redirects to the saved step' do
+    it 'renders the saved step directly without redirecting' do
       get :edit, params: merge_params(id: demo_form.id)
-      expect(response).to have_http_status(:found)
-      expect(response.location).to end_with("/cm_admin/demo_forms/#{demo_form.id}/edit?step=2")
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:ar_object).name).to eq('Edited Draft')
     end
   end
 
@@ -59,10 +60,10 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       post :save_progressive_form, params: merge_params(step: 1, model_name: 'demo_form', action_name: 'new', demo_form: { name: 'Draft Name' })
     end
 
-    it 'redirects to the saved step' do
+    it 'renders the saved step directly without redirecting' do
       get :new, params: default_params
-      expect(response).to have_http_status(:found)
-      expect(response.location).to end_with('/cm_admin/demo_forms/new?step=1')
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:ar_object).name).to eq('Draft Name')
     end
   end
 
@@ -70,17 +71,19 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     render_views
 
     it 'shows Back and Next with icons on a middle step' do
-      get :new, params: merge_params(step: 1)
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 1
+      get :new, params: default_params
       expect(response.body).to include('wizard_action_back', 'fa-solid fa-chevron-left', 'fa-solid fa-chevron-right')
     end
 
     it 'hides Back on the first step' do
-      get :new, params: merge_params(step: 0)
+      get :new, params: default_params
       expect(response.body).not_to include('wizard_action_back')
     end
 
     it 'shows a check icon on the last step' do
-      get :new, params: merge_params(step: 6)
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 6
+      get :new, params: default_params
       expect(response.body).to include('wizard_action_next', 'fa-solid fa-check')
     end
   end
@@ -89,7 +92,8 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     render_views
 
     it 'shows up to four steps with labels on all but the last, dropping the first after the second step' do
-      get :new, params: merge_params(step: 2)
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 2
+      get :new, params: default_params
       expect(response.body).to include('cm-form-stepper__label" title="Timeline')
       expect(response.body).to include('cm-form-stepper__label" title="Content')
       expect(response.body).not_to include('cm-form-stepper__label" title="Details')
@@ -97,7 +101,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
 
     it 'labels the first three steps on the first step and leaves the last step unlabeled' do
-      get :new, params: merge_params(step: 0)
+      get :new, params: default_params
       expect(response.body).to include('cm-form-stepper__label" title="Details')
       expect(response.body).to include('cm-form-stepper__label" title="Attributes')
       expect(response.body).to include('cm-form-stepper__label" title="Timeline')
@@ -105,7 +109,8 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
 
     it 'shows only the final three steps with the last step label when it is active' do
-      get :new, params: merge_params(step: 6)
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 6
+      get :new, params: default_params
       expect(response.body).to include('cm-form-stepper__label" title="Contact')
       expect(response.body).not_to include('cm-form-stepper__label" title="Details')
     end
@@ -114,10 +119,40 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   describe 'form toolbar' do
     render_views
 
-    it 'shows Save draft, Discard and the autosaved state' do
+    it 'shows Save Draft, Discard and the autosaved state' do
       post :save_progressive_form, params: merge_params(step: 0, model_name: 'demo_form', action_name: 'new', demo_form: { name: 'Draft Name' })
       get :new, params: merge_params(step: 0)
-      expect(response.body).to include('Save draft', 'Discard', 'Autosaved')
+      expect(response.body).to include('Save Draft', 'Discard', 'Autosaved', 'btn btn-danger discard-form')
+    end
+  end
+
+  describe 'progressive step tracking without query params' do
+    render_views
+
+    it 'exposes the current step index on the form tag' do
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 2
+      get :new, params: default_params
+      expect(response.body).to include('data-progressive-form-step-value="2"')
+    end
+
+    it 'advances by redirecting to the plain form path and saving the step in the session' do
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 0
+      post :create, params: merge_params(step: 0, commit_action: 'submit', demo_form: { name: 'Test Form', age: 30, currency_id: 1 })
+      expect(response).to have_http_status(:found)
+      expect(response.location).to end_with('/cm_admin/demo_forms/new')
+      expect(session['cm_admin_progressive_form_demo_form_new_new_step']).to eq(1)
+    end
+  end
+
+  describe 'progressive error step links' do
+    render_views
+
+    it 'links validation errors to the step containing the field' do
+      session['cm_admin_progressive_form_demo_form_new_new_step'] = 6
+      post :create, params: merge_params(step: 6, demo_form: { name: '', age: 25, form_url: 'https://example.com' })
+      expect(response.body).to include('Name can&#39;t be blank')
+      expect(response.body).to include('cm-error-step-link')
+      expect(response.body).to include('Details')
     end
   end
 
