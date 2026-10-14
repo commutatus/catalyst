@@ -5,7 +5,7 @@ module CmAdmin
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
     include CmAdmin::ProgressiveFormHelper
-
+    include CmAdmin::CtPageViews
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -190,70 +190,6 @@ module CmAdmin
       end
     end
 
-    def cm_index_preference
-      result = CmAdmin::Actions::IndexPreference.new(action: nil, ar_model: nil, params:, controller: self).call
-      respond_to do |format|
-        if result.success
-          format.html do
-            redirect_back fallback_location: cm_index_path_for(result.preference.ar_model_name) || main_app.root_path,
-                          notice: 'Your preferences have been saved!'
-          end
-        else
-          format.html do
-            redirect_back fallback_location: cm_index_path_for(result.preference.ar_model_name) || main_app.root_path,
-                          alert: 'Your preferences is not saved.'
-          end
-        end
-      end
-    end
-
-    def reset_cm_index_preference
-      result = CmAdmin::Actions::IndexPreference.new(action: nil, ar_model: nil, params:, controller: self).reset
-      respond_to do |format|
-        format.html do
-          message = result.success ? { notice: 'Your preferences have been reset to default.' } : { alert: 'Unable to reset preferences.' }
-          redirect_back fallback_location: cm_index_path_for(result.ar_model_name) || main_app.root_path, **message
-        end
-      end
-    end
-
-    def assign_user_cm_index_preferences(ar_model_name)
-      if @associated_model.present?
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: @model.name,
-                                                         associated_ar_model_name: @associated_model.name)
-        @available_fields = @model.available_fields[@action.name.to_sym]
-      else
-        @cm_index_preference = CmIndexPreference.find_by(user_id: Current.user.id, ar_model_name: ar_model_name,
-                                                         associated_ar_model_name: nil)
-        @available_fields = @model.available_fields[:index]
-      end
-      if @cm_index_preference&.visible_columns.present? || @cm_index_preference&.hidden_columns.present?
-        # Find all field names from available_fields
-        available_field_names = @available_fields.map { |field| field.field_name.to_s }
-
-        # Ensure visible_columns and hidden_columns only contain valid fields
-        visible_columns = @cm_index_preference.visible_columns & available_field_names
-        hidden_columns = @cm_index_preference.hidden_columns & available_field_names
-
-        # Find any new fields not present in either visible or hidden columns
-        new_fields = available_field_names - (visible_columns + hidden_columns)
-
-        # Add new fields to selected_columns by default
-        @selected_columns = visible_columns.map do |column_name|
-          @available_fields.select { |field| field.field_name.to_s == column_name }
-        end.flatten
-
-        @selected_columns += @available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
-
-        @hidden_columns = hidden_columns.map do |column_name|
-          @available_fields.select { |field| field.field_name.to_s == column_name }
-        end.flatten
-      else
-        @selected_columns = @available_fields
-        @hidden_columns = []
-      end
-      Pagy::VARS[:items] = @cm_index_preference&.records_per_page || ::DEFAULT_PER_PAGE
-    end
 
     def cm_bulk_action(params)
       @model = Model.find_by({ name: controller_name.classify })
@@ -389,6 +325,7 @@ module CmAdmin
       if !@ar_object.present? && params[:id].present?
         @ar_object, @associated_model, @associated_ar_object = load_custom_action_records(action_name,
                                                                                           params.permit!)
+        return if performed?
       end
       if defined? "CmAdmin::#{controller_name.classify}Policy".constantize
         authorize @ar_object,
@@ -483,11 +420,16 @@ module CmAdmin
 
       child_records = @ar_object.send(@current_action.child_records)
 
+      set_current_ct_page_view
+
       # Handle has_one relationship differently - no pagination/filtering needed
       if @current_action.has_one?
         @associated_ar_object = load_has_one_record(child_records, action_name)
         return [@ar_object, @associated_model, @associated_ar_object]
       end
+
+      default_view_url = default_ct_page_view_url
+      return redirect_to(default_view_url) if default_view_url.present?
 
       eager_load_associations = @current_action.eager_load_associations.presence ||
                                 CmAdmin::Models::Action.find_by(@associated_model, name: 'index')&.eager_load_associations.presence
@@ -496,7 +438,6 @@ module CmAdmin
                                                                                  .new(Current.user, child_records)
                                                                                  .resolve
       child_records = apply_scopes(child_records)
-      assign_user_cm_index_preferences(@associated_model.name) if @associated_model.present?
 
       associated_index_action = CmAdmin::Models::Action.find_by(@associated_model, name: 'index')
       filter_action = associated_index_action || @current_action
@@ -707,17 +648,10 @@ module CmAdmin
 
     private
 
-    private :assign_user_cm_index_preferences, :get_nested_table_fields, :resource_identifier,
+    private :get_nested_table_fields, :resource_identifier,
             :resource_responder, :load_custom_action_records, :load_has_one_record, :apply_scopes,
             :load_dashboard_records, :filter_by, :kanban_filter_by, :generate_nested_params,
             :resource_params, :fetch_ar_object, :set_alert, :set_flash_alert_content
-
-    def cm_index_path_for(ar_model_name)
-      cm_model = CmAdmin::Model.find_by(name: ar_model_name)
-      return unless cm_model
-
-      cm_admin.send("cm_index_#{cm_model.name.underscore}_path")
-    end
 
     def validate_selected_ids(selected_ids, redirect_url)
       referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
@@ -812,7 +746,7 @@ module CmAdmin
     end
 
     def handle_filter_redirect
-      redirect_to "#{request.path}?#{{ filters: @applied_filter_params }.to_query}"
+      redirect_to "#{request.path}?#{{ filters: CmAdmin::Utils.encode_filter_params(@applied_filter_params) }.to_query}"
     end
 
     def fetch_records_for_show_or_associated_action

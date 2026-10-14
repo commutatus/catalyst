@@ -1,7 +1,20 @@
 import { Controller } from "@hotwired/stimulus";
+import * as bootstrap from "bootstrap";
+import {
+  clearViewState,
+  getViewState,
+  markViewChanged,
+  setViewState,
+  VIEW_CHANGED_EVENT
+} from "cm_admin/utils/view_state";
+
+const ITEM_SELECTOR = "[data-section='cm-index-preference-item']";
+const CHECKBOX_SELECTOR = '[data-behaviour="manage-column-checkbox"]';
 
 export default class extends Controller {
   connect() {
+    this.storageKey = this.element.dataset.storageKey;
+
     if (this.element.id === "columnActionModal") {
       this.connectModal();
     } else if (this.element.querySelector('[data-behaviour="cm-per-page"]')) {
@@ -15,38 +28,50 @@ export default class extends Controller {
   }
 
   connectModal() {
+    this.serverColumns = this.modalColumns();
+
     this.searchInput = this.element.querySelector("#manage-column-search");
     this.searchInputHandler = (event) => this.searchColumns(event);
     this.searchInput?.addEventListener("input", this.searchInputHandler);
 
     this.columnCheckboxHandler = (event) => this.toggleColumn(event);
-    this.columnCheckboxes = this.element.querySelectorAll(
-      '[data-behaviour="manage-column-checkbox"]',
-    );
+    this.columnCheckboxes = this.element.querySelectorAll(CHECKBOX_SELECTOR);
     this.columnCheckboxes.forEach((checkbox) => {
       checkbox.addEventListener("change", this.columnCheckboxHandler);
     });
 
-    this.resetButton = this.element.querySelector(
-      '[data-behaviour="reset-index-preference"]',
+    this.applyButton = this.element.querySelector(
+      '[data-behaviour="apply-index-preference"]'
     );
-    this.resetHandler = () => this.showReset();
-    this.resetButton?.addEventListener("click", this.resetHandler);
+    this.applyHandler = () => this.applyColumns();
+    this.applyButton?.addEventListener("click", this.applyHandler);
 
-    this.cancelButton = this.element.querySelector(
-      '[data-behaviour="cancel-reset-index-preference"]',
+    this.resetButton = this.element.querySelector(
+      '[data-behaviour="reset-index-preference"]'
     );
-    this.cancelHandler = () => this.cancelReset();
-    this.cancelButton?.addEventListener("click", this.cancelHandler);
+    this.resetHandler = () => this.resetView();
+    this.resetButton?.addEventListener("click", this.resetHandler);
 
     this.hiddenModalHandler = () => this.resetModal();
     this.element.addEventListener("hidden.bs.modal", this.hiddenModalHandler);
+
+    this.frameLoadHandler = () => this.renderTable(this.appliedColumns());
+    document.addEventListener("turbo:frame-load", this.frameLoadHandler);
+
+    const storedColumns = getViewState(this.storageKey).columns;
+    if (storedColumns) {
+      this.renderModal(storedColumns);
+      this.renderTable(storedColumns);
+    }
+
+    this.toggleResetButton();
+    this.restorePerPage();
   }
 
   connectPerPage() {
     this.perPageHandler = (event) => this.updatePerPage(event);
     this.perPageLinks = this.element.querySelectorAll(
-      '[data-behaviour="cm-per-page"]',
+      '[data-behaviour="cm-per-page"]'
     );
     this.perPageLinks.forEach((link) => {
       link.addEventListener("click", this.perPageHandler);
@@ -60,13 +85,15 @@ export default class extends Controller {
       checkbox.removeEventListener("change", this.columnCheckboxHandler);
     });
 
+    this.applyButton?.removeEventListener("click", this.applyHandler);
     this.resetButton?.removeEventListener("click", this.resetHandler);
-    this.cancelButton?.removeEventListener("click", this.cancelHandler);
     this.hiddenModalHandler &&
       this.element.removeEventListener(
         "hidden.bs.modal",
-        this.hiddenModalHandler,
+        this.hiddenModalHandler
       );
+    this.frameLoadHandler &&
+      document.removeEventListener("turbo:frame-load", this.frameLoadHandler);
   }
 
   disconnectPerPage() {
@@ -77,7 +104,7 @@ export default class extends Controller {
 
   toggleColumn(event) {
     const checkbox = event.currentTarget;
-    const item = checkbox.closest("[data-section='cm-index-preference-item']");
+    const item = checkbox.closest(ITEM_SELECTOR);
 
     if (checkbox.checked) {
       this.visibleColumnsList().appendChild(item);
@@ -85,9 +112,116 @@ export default class extends Controller {
       this.hiddenColumnsList().prepend(item);
     }
 
-    this.renameInputs(this.visibleColumnsList(), "visible_columns");
-    this.renameInputs(this.hiddenColumnsList(), "hidden_columns");
     this.toggleHiddenWrapper();
+  }
+
+  applyColumns() {
+    const columns = this.modalColumns();
+
+    setViewState(this.storageKey, { columns });
+    markViewChanged();
+    document.dispatchEvent(new CustomEvent(VIEW_CHANGED_EVENT));
+    this.renderTable(columns);
+    this.toggleResetButton();
+    bootstrap.Modal.getInstance(this.element)?.hide();
+  }
+
+  resetView() {
+    clearViewState(this.storageKey);
+    this.renderModal({
+      visible: JSON.parse(this.element.dataset.defaultColumns),
+      hidden: []
+    });
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", "1");
+    url.searchParams.set("per_page", this.element.dataset.defaultPerPage);
+    history.replaceState(history.state, "", url);
+
+    markViewChanged();
+    document.dispatchEvent(
+      new CustomEvent(VIEW_CHANGED_EVENT, {
+        detail: { afterSave: () => Turbo.visit(url.toString()) }
+      })
+    );
+  }
+
+  toggleResetButton() {
+    const show =
+      this.element.dataset.hasCurrentView === "true" ||
+      Object.keys(getViewState(this.storageKey)).length > 0;
+    this.resetButton?.parentElement.classList.toggle("hidden", !show);
+  }
+
+  appliedColumns() {
+    return getViewState(this.storageKey).columns || this.serverColumns;
+  }
+
+  modalColumns() {
+    return {
+      visible: this.columnNamesIn(this.visibleColumnsList()),
+      hidden: this.columnNamesIn(this.hiddenColumnsList())
+    };
+  }
+
+  columnNamesIn(list) {
+    if (!list) return [];
+
+    return [...list.querySelectorAll(CHECKBOX_SELECTOR)].map(
+      (checkbox) => checkbox.value
+    );
+  }
+
+  renderModal({ visible = [], hidden = [] }) {
+    const items = new Map(
+      [...this.element.querySelectorAll(ITEM_SELECTOR)].map((item) => [
+        item.querySelector(CHECKBOX_SELECTOR).value,
+        item
+      ])
+    );
+
+    const place = (name, list, checked) => {
+      const item = items.get(name);
+      if (!item || !list) return;
+
+      item.querySelector(CHECKBOX_SELECTOR).checked = checked;
+      list.appendChild(item);
+      items.delete(name);
+    };
+
+    visible.forEach((name) => place(name, this.visibleColumnsList(), true));
+    hidden.forEach((name) => place(name, this.hiddenColumnsList(), false));
+    [...items.keys()].forEach((name) =>
+      place(name, this.visibleColumnsList(), true)
+    );
+
+    this.toggleHiddenWrapper();
+  }
+
+  renderTable({ visible = [], hidden = [] }) {
+    const hiddenNames = new Set(hidden);
+    const rank = (name) => {
+      const index = visible.indexOf(name);
+      if (index >= 0) return index;
+
+      return hiddenNames.has(name) ? Infinity : visible.length;
+    };
+
+    document.querySelectorAll("table.index-table tr").forEach((row) => {
+      const cells = [...row.children].filter((cell) => cell.dataset.columnName);
+      if (cells.length === 0) return;
+
+      const anchor = cells[cells.length - 1].nextSibling;
+      cells
+        .sort((a, b) => rank(a.dataset.columnName) - rank(b.dataset.columnName))
+        .forEach((cell) => {
+          cell.classList.toggle(
+            "d-none",
+            hiddenNames.has(cell.dataset.columnName)
+          );
+          row.insertBefore(cell, anchor);
+        });
+    });
   }
 
   visibleColumnsList() {
@@ -102,25 +236,6 @@ export default class extends Controller {
     return this.element.querySelector(".hidden-columns-wrapper");
   }
 
-  renameInputs(list, attribute) {
-    if (!list) return;
-
-    const targetName = `cm_index_preference[${attribute}][]`;
-    list
-      .querySelectorAll(
-        "[data-section='cm-index-preference-item'] input[type='checkbox']",
-      )
-      .forEach((input) => {
-        const name = input.getAttribute("name");
-        if (
-          name === "cm_index_preference[hidden_columns][]" ||
-          name === "cm_index_preference[visible_columns][]"
-        ) {
-          input.setAttribute("name", targetName);
-        }
-      });
-  }
-
   toggleHiddenWrapper() {
     const wrapper = this.hiddenColumnsWrapper();
     if (!wrapper) return;
@@ -132,50 +247,39 @@ export default class extends Controller {
   updatePerPage(event) {
     event.preventDefault();
 
-    const {
-      perPage,
-      arModelName,
-      routeName,
-      mountPath,
-      associatedArModelName,
-    } = event.currentTarget.dataset;
+    const { perPage } = event.currentTarget.dataset;
+    setViewState(this.storageKey, { perPage });
 
-    const body = new URLSearchParams();
-    body.append("cm_index_preference[per_page]", perPage);
-    body.append("cm_index_preference[ar_model_name]", arModelName || "");
-    body.append(
-      "cm_index_preference[associated_ar_model_name]",
-      associatedArModelName || "",
-    );
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", "1");
+    url.searchParams.set("per_page", perPage);
+    markViewChanged();
+    Turbo.visit(url.toString());
+  }
 
-    const csrfToken = document.querySelector(
-      'meta[name="csrf-token"]',
-    )?.content;
+  restorePerPage() {
+    const { perPage } = getViewState(this.storageKey);
+    const url = new URL(window.location.href);
+    const activePerPage = document.querySelector(
+      '[data-behaviour="cm-per-page"].active'
+    )?.dataset.perPage;
 
-    fetch(`${mountPath}/${routeName}/cm_index_preference`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-      },
-      body,
-    })
-      .then(() => {
-        const url = new URL(window.location.href);
-        url.searchParams.set("page", "1");
-        url.searchParams.set("per_page", perPage);
-        window.location.href = url;
-      })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
-      });
+    if (
+      !perPage ||
+      perPage === activePerPage ||
+      url.searchParams.has("per_page") ||
+      url.searchParams.has("current_ct_page_view_id")
+    ) {
+      return;
+    }
+
+    url.searchParams.set("per_page", perPage);
+    Turbo.visit(url.toString(), { action: "replace" });
   }
 
   searchColumns() {
     const searchText = this.searchInput.value.toLowerCase();
-    const items = this.element.querySelectorAll(
-      "[data-section='cm-index-preference-item']",
-    );
+    const items = this.element.querySelectorAll(ITEM_SELECTOR);
 
     items.forEach((item) => {
       const name = item
@@ -186,28 +290,11 @@ export default class extends Controller {
     });
   }
 
-  showReset() {
-    this.setHidden("cm-index-preference-manage-view", true);
-    this.setHidden("cm-index-preference-manage-title", true);
-    this.setHidden("cm-index-preference-confirm-view", false);
-    this.setHidden("cm-index-preference-confirm-title", false);
-  }
-
-  cancelReset() {
-    this.setHidden("cm-index-preference-confirm-view", true);
-    this.setHidden("cm-index-preference-confirm-title", true);
-    this.setHidden("cm-index-preference-manage-view", false);
-    this.setHidden("cm-index-preference-manage-title", false);
-  }
-
   resetModal() {
-    this.cancelReset();
-  }
-
-  setHidden(section, hidden) {
-    const element = this.element.querySelector(`[data-section="${section}"]`);
-    if (element) {
-      element.classList.toggle("hidden", hidden);
+    if (this.searchInput) {
+      this.searchInput.value = "";
+      this.searchColumns();
     }
+    this.renderModal(this.appliedColumns());
   }
 }

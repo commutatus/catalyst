@@ -30,6 +30,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_email_logs`                       | Creates the cm_email_logs table for recording CmAdmin.send_email deliveries |
 | `rails generate cm_admin:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                 |
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
+| `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
 
 ---
 
@@ -424,6 +425,34 @@ rails generate cm_admin:add_otp_requests
 **Why you need it:**
 
 Set up **OTP-based authentication** in your admin panel. The `otp_requests` table stores one-time codes with expiry and status tracking. Supports both user-associated OTPs and email-only OTPs (for signup flows without a user record). See [OtpAndAuth](./Features/OtpAndAuth) for the full setup guide.
+
+### 17. CT Page View Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:ct_page_view
+```
+
+**What it does:**
+
+- Enables the PostgreSQL `citext` extension if needed
+- Drops the legacy `cm_index_preferences` table if it exists (data is not migrated)
+- Creates the `ct_page_views` table with:
+  - `owner` as a required polymorphic reference
+  - `name` (`citext`, required)
+  - `ar_model_name`, `associated_ar_model_name`, `visible_columns`, `hidden_columns`, `records_per_page`
+  - `is_default`, plus a partial unique index allowing one default view per owner / model
+  - `view_type` (integer enum: table, card, kanban)
+  - `filter_params` (`jsonb`) and `sort_params` (`json`), both defaulting to `{}`
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Powers [Saved Views](./3.%20Features/SavedViews.md): per-user saved filters (including [Advanced Filters](./3.%20Features/AdvancedFilters.md)), sort, columns, page size, and view type. Replaces Index Preference.
 
 ---
 
