@@ -48,7 +48,7 @@ module Hatchbox
       {
         'APP_NAME' => app_name,
         'APP_URL' => app_url,
-        'SLACK_WEBHOOK_URL' => slack_webhook,
+        'SLACK_WEBHOOK_URL' => slack_webhook
       }.select { |_name, value| value.to_s.strip.empty? }.keys
     end
   end
