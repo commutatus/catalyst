@@ -16,7 +16,7 @@ module Hatchbox
       },
       'post_deploy' => {
         title: 'Deployment Complete',
-        emoji: 'white_check_mark',
+        emoji: 'done',
         message: 'has been deployed successfully via Hatchbox.',
         button_text: 'View on Hatchbox',
         button_style: nil
@@ -34,12 +34,11 @@ module Hatchbox
       event = EVENTS[event_type]
       return nil unless event
 
-      text = ":#{event[:emoji]}: *#{Config.app_name}* #{event[:message]}"
+      text = "*#{event[:title]}*\n:#{event[:emoji]}: *#{Config.app_name}* #{event[:message]}"
 
       {
         text: "#{Config.app_name} #{event[:message]}",
         blocks: [
-          { type: 'header', text: { type: 'plain_text', text: event[:title], emoji: true } },
           { type: 'section', text: { type: 'mrkdwn', text: text } },
           { type: 'actions', elements: build_buttons(event) }
         ]
