@@ -233,6 +233,10 @@ module CmAdmin
                           when :pie, :pie_chart
                             build_chart_defaults(
                               legend: legend || { orient: 'vertical', right: true },
+                              label: label || { show: true },
+                              formatter: RailsCharts.js(
+                                "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
+                              ),
                               vertical:
                             )
                           else
