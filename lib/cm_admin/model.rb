@@ -55,7 +55,7 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }
+      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }.with_indifferent_access
       @params = nil
       @override_policy = false
       @filters ||= []
@@ -262,26 +262,17 @@ module CmAdmin
     end
 
     def filter_params(params, action: nil)
+      params = params.with_indifferent_access if params.is_a?(Hash)
       filter_list = (action&.filters || []).compact
-      date_columns = extract_filter_columns(filter_list, :date)
-      range_columns = extract_filter_columns(filter_list, :range)
-      single_select_columns = extract_filter_columns(filter_list, :single_select)
-      multi_select_columns = extract_multi_select_columns(filter_list)
-      if params[:filters]
-        permitted_params = params.require(:filters).permit(:search,
-                                                           date: date_columns,
-                                                           range: range_columns,
-                                                           single_select: single_select_columns,
-                                                           multi_select: multi_select_columns)
-      end
-      permitted_params = permitted_params&.to_h&.with_indifferent_access
+      raw_filters = CmAdmin::Utils.decode_filter_params(params[:filters])
+      permitted_params = extract_permitted_filter_params(raw_filters, filter_list)
       return permitted_params if params[:clear_filters].present?
 
       apply_default_filters(permitted_params, action:)
     end
 
-    def default_filters(action: nil)
-      filter_list = (action&.filters || []).compact
+    def default_filters(action: nil, filter_list: action&.filters)
+      filter_list = Array(filter_list).compact
       default_filter_params = {}
       filter_list.each do |filter|
         next unless filter.default_value.present?
@@ -304,7 +295,57 @@ module CmAdmin
       default_filter_params.with_indifferent_access
     end
 
+    def permittable_fields
+      columns = ar_model.columns_hash.map do |_key, ar_adapter|
+        ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
+      end
+      columns += ar_model.stored_attributes.values.flatten
+      fields = additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
+      fields += ar_model.reflect_on_all_associations.filter_map do |reflection|
+        next if reflection.options[:polymorphic]
+
+        if reflection.class.name.include?('HasOne')
+          reflection.name.to_s.gsub('_attachment', '').gsub('rich_text_', '').to_sym
+        elsif reflection.class.name.include?('HasMany')
+          Hash[reflection.name.to_s.gsub('_attachments', ''), []]
+        end
+      end
+      ar_model.columns.each { |col| fields << col.name.split('_cents') if col.name.include?('_cents') }
+      fields
+    end
+
     private
+
+    def extract_permitted_filter_params(permitted_params, filter_list)
+      return {} if permitted_params.blank?
+
+      date_columns = extract_filter_columns(filter_list, :date)
+      range_columns = extract_filter_columns(filter_list, :range)
+      single_select_columns = extract_filter_columns(filter_list, :single_select)
+      multi_select_columns = extract_multi_select_columns(filter_list)
+
+      filter_parameters = if permitted_params.is_a?(ActionController::Parameters)
+                            permitted_params
+                          else
+                            ActionController::Parameters.new(permitted_params)
+                          end
+      permitted_params = filter_parameters.permit(:search,
+                                                  date: date_columns,
+                                                  range: range_columns,
+                                                  single_select: single_select_columns,
+                                                  multi_select: multi_select_columns)
+      advanced = filter_parameters[:advanced]
+      if advanced.present? && advanced.is_a?(Array)
+        processed_advanced = advanced.filter_map do |item|
+          item = item.to_unsafe_h if item.respond_to?(:to_unsafe_h)
+          item.presence
+        end
+
+        permitted_params[:advanced] = processed_advanced
+      end
+      permitted_params = permitted_params.slice(:search, :advanced) if permitted_params[:advanced].present?
+      permitted_params.permit!.to_h.with_indifferent_access
+    end
 
     def extract_filter_columns(filter_list, filter_type)
       filter_list.select { |x| x.filter_type.eql?(filter_type) }.map(&:db_column_name)
@@ -318,6 +359,7 @@ module CmAdmin
       defaults = default_filters(action:)
       return defaults if permitted_params.blank?
 
+      defaults = defaults.slice('search') if permitted_params['advanced'].present?
       result = permitted_params.dup
       defaults.each do |filter_type, values|
         if filter_type == 'search'
