@@ -103,9 +103,10 @@ When it's disabled, `hatchbox_notification.rb` exits before sending any Slack no
 
 The scripts send compact Slack notifications with the following format:
 
-- **Message**: One line with the status, app name and environment (e.g., ":hourglass_flowing_sand: *Deploy started* — *Uddhava* (Staging)")
+- **Title**: Deployment status header (Deployment Started, Deployment Complete, Deployment Failed)
+- **Message**: One line with the app name and status (e.g., ":hourglass_flowing_sand: *Uddhava - Staging* has started to deploy via Hatchbox.")
 - **Buttons**:
-  - "View Hatchbox Log" - Links to the Hatchbox deployment log page
+  - "View on Hatchbox" - Links to the Hatchbox deployment log page
   - "View Application" - Links to the deployed app (`APP_URL`)
 
 If the environment's config isn't available, a "Deployment Notification Config Not Available" message is sent instead and the script exits — see [Config Not Available](#config-not-available).

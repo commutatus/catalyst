@@ -8,21 +8,24 @@ module Hatchbox
   module EventTypes
     EVENTS = {
       'pre_build' => {
-        title: 'Deploy started',
+        title: 'Deployment Started',
         emoji: 'hourglass_flowing_sand',
-        button_text: 'View Hatchbox Log',
+        message: 'has started to deploy via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: nil
       },
       'post_deploy' => {
-        title: 'Deploy complete',
+        title: 'Deployment Complete',
         emoji: 'white_check_mark',
-        button_text: 'View Hatchbox Log',
+        message: 'has been deployed successfully via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: nil
       },
       'failed_deploy' => {
-        title: 'Deploy failed',
+        title: 'Deployment Failed',
         emoji: 'x',
-        button_text: 'View Hatchbox Log',
+        message: 'has failed to deploy via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: 'danger'
       }
     }.freeze
@@ -31,11 +34,12 @@ module Hatchbox
       event = EVENTS[event_type]
       return nil unless event
 
-      text = ":#{event[:emoji]}: *#{event[:title]}* — *#{Config.app_name}* (#{Config.env_name})"
+      text = ":#{event[:emoji]}: *#{Config.app_name}* #{event[:message]}"
 
       {
-        text: "#{event[:title]}: #{Config.app_name} (#{Config.env_name})",
+        text: "#{Config.app_name} #{event[:message]}",
         blocks: [
+          { type: 'header', text: { type: 'plain_text', text: event[:title], emoji: true } },
           { type: 'section', text: { type: 'mrkdwn', text: text } },
           { type: 'actions', elements: build_buttons(event) }
         ]
