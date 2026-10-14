@@ -124,3 +124,13 @@
             - actions.each do |action|
               li
                 = custom_action_items(action, 'show')
+
+    - elsif %w[new edit].include?(@current_action&.name)
+      .form-toolbar-actions data-controller="save-draft"
+        span.cm-form-save-state__text data-save-draft-target="saveState" data-cm-form-saved-at="#{cm_form_saved_at(@ar_object)}"
+          - saved_at = cm_form_saved_at(@ar_object)
+          = saved_at ? "Autosaved #{cm_relative_time_from(saved_at)}" : ''
+        button.btn.btn-secondary type="button" data-action="click->save-draft#saveNow"
+          i.fa-regular.fa-floppy-disk
+          | Save draft
+        = cm_discard_button(@ar_object)

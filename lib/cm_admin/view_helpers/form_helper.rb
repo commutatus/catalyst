@@ -8,6 +8,7 @@ module CmAdmin
       include FormFieldHelper
 
       REJECTABLE = %w[id created_at updated_at].freeze
+      STEPPER_COLLAPSE_THRESHOLD = 4
       attr_accessor :is_drawer_form
 
       def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: 'Submit')
@@ -61,15 +62,24 @@ module CmAdmin
 
       def progressive_stepper(action)
         has_errors = @ar_object&.errors&.any?
+        visible_indexes = visible_progressive_step_indexes(action.steps.size, @current_step_index)
         content_tag(:div, class: 'cm-form-stepper-wrapper') do
           concat(content_tag(:ol, class: "cm-form-stepper #{has_errors ? 'has-errors' : ''}") do
+            previous_index = nil
             action.steps.each_with_index do |step, index|
+              next unless visible_indexes.include?(index)
+
+              first_visible = previous_index.nil?
+              concat(progressive_stepper_ellipsis) if previous_index && index > previous_index + 1
+              previous_index = index
               status = if index == @current_step_index
                          has_errors ? 'active error' : 'active'
                        else
                          (index < @current_step_index ? 'completed' : 'upcoming')
                        end
-              concat(content_tag(:li, class: "cm-form-stepper__item #{status}") do
+              item_class = "cm-form-stepper__item #{status}"
+              item_class += ' leading-line' if first_visible && index.positive?
+              concat(content_tag(:li, class: item_class) do
                 indicator_content = if status == 'completed'
                                       content_tag(:i, '', class: 'fa fa-check')
                                     elsif status.include?('error')
@@ -78,11 +88,67 @@ module CmAdmin
                                       (index + 1).to_s
                                     end
                 concat content_tag(:span, indicator_content, class: 'cm-form-stepper__indicator')
-                concat content_tag(:span, step.name, class: 'cm-form-stepper__label')
+                concat content_tag(:span, step.name, class: 'cm-form-stepper__label', title: step.name) if show_progressive_step_label?(action, index)
               end)
             end
           end)
         end
+      end
+
+      def show_progressive_step_label?(action, index)
+        last_index = action.steps.size - 1
+        return true unless index == last_index
+
+        index == @current_step_index
+      end
+
+      def progressive_stepper_ellipsis
+        content_tag(:li, class: 'cm-form-stepper__item ellipsis', aria: { hidden: true }) do
+          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, '', class: 'cm-form-stepper__dot') }), class: 'cm-form-stepper__ellipsis')
+        end
+      end
+
+      def visible_progressive_step_indexes(total, current)
+        return (0...total).to_a if total <= STEPPER_COLLAPSE_THRESHOLD
+
+        # On the last step only the final three steps are shown
+        return ((total - 3)...total).to_a if current == total - 1
+
+        # A window of three steps around the current step, plus the last step
+        start = (current - 1).clamp(0, total - 4)
+        indexes = (start...(start + 3)).to_a
+        indexes << (total - 1) unless indexes.include?(total - 1)
+        indexes.sort
+      end
+
+      def cm_discard_button(resource)
+        discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
+        if @model && @current_action
+          discard_data[:'discard-form-model-name-value'] = @model.name.underscore
+          discard_data[:'discard-form-table-name-value'] = @model.ar_model.table_name
+          discard_data[:'discard-form-action-name-value'] = @current_action.name
+          discard_data[:'discard-form-record-id-value'] = resource.persisted? ? resource.id : nil
+        end
+        button_tag(type: 'button', class: 'btn-secondary discard-form', data: discard_data) do
+          concat content_tag(:i, '', class: 'fa-regular fa-trash-can')
+          concat 'Discard'
+        end
+      end
+
+      def cm_form_saved_at(resource)
+        return unless @model && @current_action
+
+        prefix = "#{CmAdmin::ProgressiveFormHelper::SESSION_KEY_PREFIX}_#{@model.name.underscore}_#{@current_action.name}_#{resource.persisted? ? resource.id : 'new'}"
+        session[prefix]&.[]('saved_at')
+      end
+
+      def cm_relative_time_from(timestamp)
+        seconds = Time.current.to_i - timestamp.to_i
+        return 'just now' if seconds < 60
+        return "#{(seconds / 60).floor} min ago" if seconds < 3600
+        return "#{(seconds / 3600).floor} hr ago" if seconds < 86_400
+
+        "#{(seconds / 86_400).floor} days ago"
       end
 
       def form_with_mentioned_fields(resource, entities, method, action = nil, progressive: false)
@@ -295,8 +361,16 @@ module CmAdmin
           controller_name = "#{controller_name} support-ticket"
         end
 
-        form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
-                           data: { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }) do |form_obj|
+        html_class = ["cm_#{resource.class.name.downcase}_form", ('cm-progressive-form' if progressive)].compact.join(' ')
+        form_data = { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }
+        unless @is_drawer_form || @current_action&.name == 'import'
+          form_data[:controller] = "#{form_data[:controller]} progressive-form"
+          form_data[:progressive_form_model_name_value] = @model&.name&.underscore
+          form_data[:progressive_form_action_name_value] = @current_action&.name
+          form_data[:progressive_form_record_id_value] = resource.persisted? ? resource.id : nil
+        end
+        form_for(resource, url: url_with_query_params || url, method:, html: { class: html_class },
+                           data: form_data) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: 'normal-input', hidden: true,
@@ -318,11 +392,13 @@ module CmAdmin
                         progressive: progressive,
                         current_step_index: @current_step_index,
                         button_label: button_label,
+                        is_last_progressive_step: @is_last_progressive_step,
                         submit_button_text: @submit_button_text,
                         show_dropdown: @current_action&.name != 'import',
                         form_class: "cm_#{form_obj.object.class.name.downcase}_form",
                         is_drawer_form: @is_drawer_form,
                         model_name: @model&.name&.underscore,
+                        table_name: @model&.ar_model&.table_name,
                         action_name: @current_action&.name)
         end
       end

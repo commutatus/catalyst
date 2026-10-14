@@ -69,31 +69,48 @@ module CmAdmin
               form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
               form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
               form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+            end
+          end
+
+          step 'Attributes Attributes Attributes' do
+            cm_section 'Attributes' do
               form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
               form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+            end
+          end
+
+          step 'Timeline Timeline Timeline' do
+            cm_section 'Timeline' do
               form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
               form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
             end
           end
 
-          step 'Additional Details' do
-            row do
-              cm_section 'Content', col_size: 6 do
-                form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
-                form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
-                form_field :image, input_type: :single_file_upload, image_preview: true
-                form_field :documents, input_type: :multi_file_upload
-              end
-
-              cm_section 'Settings', col_size: 6 do
-                form_field :is_active, input_type: :switch, default_value: -> (record) { record.age < 18 }
-                form_field :is_featured, input_type: :check_box
-                form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
-                form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-                form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
-              end
+          step 'Content Content Content' do
+            cm_section 'Content' do
+              form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
+              form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
             end
+          end
 
+          step 'Media Media Media' do
+            cm_section 'Media' do
+              form_field :image, input_type: :single_file_upload, image_preview: true
+              form_field :documents, input_type: :multi_file_upload
+            end
+          end
+
+          step 'Settings' do
+            cm_section 'Settings' do
+              form_field :is_active, input_type: :switch, default_value: -> (record) { record.age < 18 }
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
+            end
+          end
+
+          step 'Contact' do
             cm_section 'Contact' do
               form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
               form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
@@ -110,23 +127,48 @@ module CmAdmin
               form_field :age, input_type: :integer, placeholder: 'Enter age', helper_text: 'Must be a positive number', is_required: true
               form_field :price, input_type: :decimal, placeholder: 'Enter price', helper_text: 'Price in USD'
               form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency, placeholder: 'Select currency'
+            end
+          end
+
+          step 'Attributes' do
+            cm_section 'Attributes' do
               form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
               form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+            end
+          end
+
+          step 'Timeline' do
+            cm_section 'Timeline' do
               form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
               form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
-              form_field :is_active, input_type: :switch
-              form_field :is_featured, input_type: :check_box
-              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+            end
+          end
+
+          step 'Content & Media' do
+            cm_section 'Content & Media' do
+              form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
               form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
               form_field :image, input_type: :single_file_upload, image_preview: true
               form_field :documents, input_type: :multi_file_upload
+            end
+          end
+
+          step 'Settings' do
+            cm_section 'Settings' do
+              form_field :is_active, input_type: :switch
+              form_field :is_featured, input_type: :check_box
+              form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
+              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
+              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+            end
+          end
+
+          step 'Contact' do
+            cm_section 'Contact' do
               form_field :form_url, placeholder: 'https://example.com', helper_text: 'Must be a valid URL'
               form_field :email, input_type: :email, placeholder: 'user@example.com', helper_text: 'Enter a valid email address'
               form_field :phone, input_type: :phone, placeholder: '+1 234 567 8900', helper_text: 'Include country code'
               form_field :theme_color, input_type: :color_picker, placeholder: '#000000', helper_text: 'Pick a theme color'
-              form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
-              form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
-              form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
             end
           end
 

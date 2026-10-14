@@ -1,22 +1,48 @@
 module CmAdmin
-  module ProgressiveForm
+  module ProgressiveFormHelper
     extend ActiveSupport::Concern
 
     SESSION_KEY_PREFIX = 'cm_admin_progressive_form'.freeze
+
+    def clear_progressive_form
+      model_name = params[:model_name]
+      action_name = params[:action_name]
+      return head(:ok) unless model_name && action_name
+
+      prefix = "#{SESSION_KEY_PREFIX}_#{model_name}_#{action_name}_#{params[:record_id].presence || 'new'}"
+      session.delete(:"#{prefix}")
+      session.delete(:"#{prefix}_step")
+      head :ok
+    end
+
+    def save_progressive_form
+      @model = CmAdmin::Model.find_by(name: params[:model_name].classify) if params[:model_name].present?
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: params[:action_name]) if @model && params[:action_name].present?
+      return head(:ok) unless @model && @current_action
+
+      params[:id] = params[:record_id] if params[:record_id].present?
+      save_progressive_step_index([params[:step].to_i, 0].max) if progressive_form?
+      model_key = @model.name.underscore
+      progressive_form_attributes(params.slice(:step, model_key))
+      head :ok
+    end
+
+    private
 
     def progressive_form?
       @current_action&.progressive?
     end
 
     def progressive_form_state
-      return {} unless progressive_form?
+      return {} unless @model && @current_action
 
-      session[progressive_form_key] || {}
+      state = session[progressive_form_key]
+      state ? state.except('saved_at') : {}
     end
 
     def progressive_form_attributes(form_params)
-      state = progressive_form_state.merge(resource_params(form_params).to_h)
-      session[progressive_form_key] = state
+      state = progressive_form_state.merge(form_params.key?(@model.name.underscore) ? resource_params(form_params).to_h : {}).stringify_keys
+      session[progressive_form_key] = state.merge('saved_at' => Time.current.to_i)
       state
     end
 
@@ -64,23 +90,11 @@ module CmAdmin
       session.delete(progressive_step_key)
     end
 
-    def clear_progressive_form
-      model_name = params[:model_name]
-      action_name = params[:action_name]
-      return head(:ok) unless model_name && action_name
-
-      prefix = "#{SESSION_KEY_PREFIX}_#{model_name}_#{action_name}_#{params[:record_id] || 'new'}"
-      session.delete(:"#{prefix}")
-      session.delete(:"#{prefix}_step")
-      head :ok
-    end
-
     def prepare_progressive_form
       return unless progressive_form?
 
       if params[:step].present?
         save_progressive_step_index(params[:step].to_i)
-        clear_progressive_state if params[:step].to_i.zero?
       elsif saved_progressive_step_index.blank?
         clear_progressive_state
       end
@@ -89,8 +103,6 @@ module CmAdmin
     def redirect_to_saved_step?
       progressive_form? && params[:step].blank? && saved_progressive_step_index.present?
     end
-
-    private
 
     def last_progressive_step?(step_index)
       step_index >= @current_action.steps.length - 1

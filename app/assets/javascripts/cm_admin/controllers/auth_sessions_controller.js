@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { buildE164Number } from "cm_admin/modules/form_validation";
+import { buildE164Number } from "cm_admin/controllers/form_validation_controller";
 
 export default class extends Controller {
   connect() {

@@ -1,0 +1,12 @@
+.modal.fade#discardConfirmModal aria-hidden="true" aria-labelledby="discardConfirmModalLabel" tabindex="-1"
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5.modal-title#discardConfirmModalLabel Discard changes?
+        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
+      .modal-body
+        | You have unsaved changes in this form. If you discard now, they will be lost.
+      .modal-footer
+        button.btn.btn-primary type="submit" data-discard-modal-confirm="true"
+          i.fa-regular.fa-trash-can
+          | Discard

@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 
-window.hasUnsavedChanges = window.hasUnsavedChanges || false;
-
 function filterActiveLexxyEditor(editor) {
   const nestedField = editor.closest(".nested-fields");
   if (!nestedField) return true;
@@ -12,7 +10,7 @@ function filterActiveLexxyEditor(editor) {
   );
 }
 
-function buildE164Number(iti, nationalNumber) {
+export function buildE164Number(iti, nationalNumber) {
   const dialCode = iti.getSelectedCountryData().dialCode;
   return `+${dialCode}${nationalNumber.replace(/\D/g, "").replace(/^0+/, "")}`;
 }
@@ -136,40 +134,23 @@ export default class extends Controller {
     if (window.cmFormValidationController) return;
     window.cmFormValidationController = this;
     this.onClick = this.onClick.bind(this);
-    this.onInput = this.onInput.bind(this);
-    this.onTurboSubmitStart = () => {
-      window.hasUnsavedChanges = false;
-    };
     this.onTurboSubmitEnd = () => this.resetButtons();
     this.onTurboRender = () =>
       requestAnimationFrame(() => this.reinitializeWidgets());
-    this.onBeforeVisit = this.onBeforeVisit.bind(this);
     document.addEventListener("click", this.onClick);
-    document.addEventListener("input", this.onInput);
-    document.addEventListener("turbo:submit-start", this.onTurboSubmitStart);
     document.addEventListener("turbo:submit-end", this.onTurboSubmitEnd);
     document.addEventListener("turbo:render", this.onTurboRender);
-    document.addEventListener("turbo:before-visit", this.onBeforeVisit);
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
-    this.configureUnsavedChanges();
   }
 
   disconnect() {
     if (window.cmFormValidationController !== this) return;
     window.cmFormValidationController = null;
     document.removeEventListener("click", this.onClick);
-    document.removeEventListener("input", this.onInput);
-    document.removeEventListener("turbo:submit-start", this.onTurboSubmitStart);
     document.removeEventListener("turbo:submit-end", this.onTurboSubmitEnd);
     document.removeEventListener("turbo:render", this.onTurboRender);
-    document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     window.removeEventListener("pageshow", this.onPageShow);
-  }
-
-  onInput(event) {
-    if (event.target.matches("input, textarea, select"))
-      window.hasUnsavedChanges = true;
   }
 
   onClick(event) {
@@ -325,30 +306,6 @@ export default class extends Controller {
           .getControllerForElementAndIdentifier(wrapper, "flatpickr")
           ?.connect();
       });
-  }
-
-  configureUnsavedChanges() {
-    window.onbeforeunload = null;
-    if (!document.querySelector(".form-page")) return;
-    window.onbeforeunload = (event) => {
-      if (!window.hasUnsavedChanges) return;
-      const message =
-        "You have unsaved changes. Are you sure you want to leave this page?";
-      event.returnValue = message;
-      return message;
-    };
-  }
-
-  onBeforeVisit(event) {
-    if (!document.querySelector(".form-page") || !window.hasUnsavedChanges)
-      return;
-    if (
-      !confirm(
-        "You have unsaved changes. Are you sure you want to leave this page?",
-      )
-    )
-      event.preventDefault();
-    window.hasUnsavedChanges = false;
   }
 
   showLoading() {

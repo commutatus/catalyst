@@ -88,6 +88,24 @@
   }
 }
 
+// Form header actions: autosave state + manual save + discard
+.form-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  .cm-form-save-state__text {
+    font-size: $t4-text;
+    color: $gray-600;
+    white-space: nowrap;
+  }
+
+  .btn {
+    @extend .d-inline-flex, .align-items-center, .justify-content-center;
+    gap: 6px;
+  }
+}
+
 // Progressive form (multi-step) stepper
 .cm-form-stepper-wrapper {
   margin-bottom: 32px;
@@ -113,21 +131,52 @@
       content: "";
       flex: 1 1 auto;
       height: 2px;
-      background-color: $gray-300;
+      background-color: $gray-500;
       margin: 0 12px;
       align-self: center;
     }
 
-    &.completed:not(:last-child)::after {
-      background-color: var(--bs-primary);
+    &:last-child {
+      flex: 0 0 auto;
     }
+
+    &.leading-line::before {
+      content: "";
+      flex: 0 0 24px;
+      height: 2px;
+      background-color: $gray-500;
+      margin-right: 12px;
+      align-self: center;
+    }
+
+    &.ellipsis {
+      flex: 0 0 auto;
+      align-self: stretch;
+      &::after {
+        flex: 0 0 24px;
+      }
+    }
+  }
+
+  &__ellipsis {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.25);
   }
 
   &__indicator {
     @extend .d-flex, .align-items-center, .justify-content-center;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     font-size: $t4-text;
     font-weight: 600;
@@ -139,6 +188,10 @@
 
   &__label {
     margin-left: 10px;
+    min-width: 0;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: $t4-text;
     font-weight: 500;
     color: $gray-600;
@@ -162,8 +215,8 @@
 
   &__item.completed {
     .cm-form-stepper__indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
+      background-color: var(--bs-success);
+      border-color: var(--bs-success);
       color: $white;
     }
     .cm-form-stepper__label {
@@ -180,6 +233,64 @@
     .cm-form-stepper__label {
       color: var(--bs-danger);
       font-weight: 600;
+    }
+  }
+}
+
+// Progressive form: sections are bordered cards with stacked fields
+.cm-progressive-form {
+  .form-section-container > .row + .row {
+    margin-top: 32px;
+  }
+
+  .form-container {
+    margin-bottom: 0;
+    .form-title {
+      font-weight: 700;
+    }
+    &__inner {
+      gap: 16px;
+      padding: 16px !important;
+      border: 1px solid $gray-300;
+      border-radius: 4px;
+      box-shadow: none;
+    }
+  }
+
+  .form-field {
+    margin-bottom: 0 !important;
+  }
+
+  .field-label {
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .form-control,
+  .form-select {
+    min-height: 31px;
+    padding: 4px 8px;
+    font-size: $t4-text;
+    border-radius: 4px;
+  }
+}
+
+// Progressive form footer: Back / Next / Discard
+.cm-progressive-form .form-submit-button-container {
+  gap: 8px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 31px;
+    padding: 4px 12px;
+    font-size: $t4-text;
+    line-height: 1.5;
+    border-radius: 4px;
+
+    i {
+      font-size: 12px;
     }
   }
 }

@@ -39,11 +39,11 @@ module CmAdmin
       end
 
       def prepare_progressive_form
-        controller.prepare_progressive_form
+        controller.send(:prepare_progressive_form)
       end
 
       def redirect_to_saved_step?
-        controller.redirect_to_saved_step?
+        controller.send(:redirect_to_saved_step?)
       end
     end
   end

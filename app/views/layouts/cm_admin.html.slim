@@ -63,4 +63,5 @@ html
     - if @associated_model && @associated_ar_object && has_valid_policy(@ar_object, "export_#{@action.name}")
       = export_modal(@model, action_name: :associated, associated_klass: @associated_model, columns: @selected_columns, modal_id: 'exportModalAssociated')
     = render 'layouts/custom_action_modals'
+    = render 'layouts/discard_confirm_modal'
     = render 'layouts/global_search'

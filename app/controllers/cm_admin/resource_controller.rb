@@ -4,7 +4,7 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
-    include CmAdmin::ProgressiveForm
+    include CmAdmin::ProgressiveFormHelper
 
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
@@ -409,6 +409,7 @@ module CmAdmin
     def resource_responder
       respond_to do |format|
         if @ar_object.save
+          clear_progressive_state if @current_action && %w[new edit].include?(@current_action.name)
           base_redirect_url = if @current_action.redirect_to.present?
                                 @current_action.redirect_to.call(@ar_object)
                               elsif %w[submit_and_add_another save_and_continue].include?(params['commit_action'])
@@ -705,6 +706,11 @@ module CmAdmin
     end
 
     private
+
+    private :assign_user_cm_index_preferences, :get_nested_table_fields, :resource_identifier,
+            :resource_responder, :load_custom_action_records, :load_has_one_record, :apply_scopes,
+            :load_dashboard_records, :filter_by, :kanban_filter_by, :generate_nested_params,
+            :resource_params, :fetch_ar_object, :set_alert, :set_flash_alert_content
 
     def cm_index_path_for(ar_model_name)
       cm_model = CmAdmin::Model.find_by(name: ar_model_name)

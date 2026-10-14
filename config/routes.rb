@@ -18,6 +18,7 @@ CmAdmin::Engine.routes.draw do
     post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
     post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
     delete 'clear_progressive_form', to: 'resource#clear_progressive_form', as: :clear_progressive_form
+    post 'save_progressive_form', to: 'resource#save_progressive_form', as: :save_progressive_form
   end
 
   controller 'global_search' do
