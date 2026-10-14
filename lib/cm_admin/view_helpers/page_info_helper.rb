@@ -33,6 +33,23 @@ module CmAdmin
         end
       end
 
+      def page_description_content
+        sanitize(@current_action.page_description.to_s, tags: %w[p ul ol li strong em b i u s a br span], attributes: %w[href])
+          .gsub('<a ', '<a target="_blank" rel="noopener" ')
+      end
+
+      def header_icon_button
+        config = @current_action.header_icon
+        return unless config.is_a?(Hash) && config[:icon_name].present? && config[:url].present?
+        return if config[:display_if].respond_to?(:call) && !config[:display_if].call(@ar_object)
+
+        html_options = { class: 'entity-header__icon-btn', target: '_blank', rel: 'noopener' }
+        html_options[:data] = { bs_toggle: 'tooltip', bs_placement: 'top', bs_title: config[:tooltip] } if config[:tooltip].present?
+        link_to config[:url], html_options do
+          tag.i(class: config[:icon_name])
+        end
+      end
+
       def page_url(action_name = @action.name, ar_object = nil)
         base_path = "#{CmAdmin::Engine.mount_path}/#{@model.name.downcase.pluralize}"
         case action_name
