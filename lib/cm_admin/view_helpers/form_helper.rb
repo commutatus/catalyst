@@ -431,10 +431,10 @@ module CmAdmin
         html_class = ["cm_#{resource.class.name.downcase}_form", ('cm-progressive-form' if progressive)].compact.join(' ')
         form_data = { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }
         unless @is_drawer_form || @current_action&.name == 'import'
-          form_data[:controller] = "#{form_data[:controller]} progressive-form"
-          form_data[:progressive_form_model_name_value] = @model&.name&.underscore
-          form_data[:progressive_form_action_name_value] = @current_action&.name
-          form_data[:progressive_form_record_id_value] = resource.persisted? ? resource.id : nil
+          form_data[:autosave_form] = true
+          form_data[:autosave_model_name] = @model&.name&.underscore
+          form_data[:autosave_action_name] = @current_action&.name
+          form_data[:autosave_record_id] = resource.persisted? ? resource.id : nil
         end
         form_data[:progressive_form_step_value] = @current_step_index if progressive
         form_for(resource, url: url_with_query_params || url, method:, html: { class: html_class },

@@ -53,14 +53,14 @@ export default class extends Controller {
     const form =
       this.element.closest("form") ||
       document.querySelector(".form-page form");
-    if (form && form.dataset.controller?.includes("progressive-form")) {
+    if (form?.hasAttribute("data-autosave-form")) {
       form.addEventListener(
-        "cm:progressive:autosave-idle",
+        "cm:form:autosave-idle",
         () => this.clearProgressiveStateAndNavigate(),
         { once: true },
       );
       form.dispatchEvent(
-        new CustomEvent("cm:progressive:discard", { bubbles: true }),
+        new CustomEvent("cm:form:discard", { bubbles: true }),
       );
     } else {
       this.clearProgressiveStateAndNavigate();
