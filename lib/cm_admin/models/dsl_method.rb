@@ -546,6 +546,7 @@ module CmAdmin
       # @param filter_with [Symbol] filter with scope name on model
       # @param active_by_default [Boolean] make filter active by default
       # @param collection [Array] the collection of filter, use with single_select or multi_select
+      # @param allow_select_all_option [Boolean] show a "(Select All)" option in multi_select that checks every option, default true
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
       # @example Creating a filter
       #  filter('name', :search)
