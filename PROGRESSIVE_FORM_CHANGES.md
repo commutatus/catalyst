@@ -261,3 +261,44 @@ The draft/discard machinery isn't progressive-only:
 Feature-app suite: **532 examples, 0 failures** across every spec file —
 progressive backend, demo forms, authorization, filters, sort, permissions,
 index preferences, export, MCP, dashboard widgets.
+
+---
+
+# Follow-up — DB-backed drafts (`CtFormDraft`)
+
+Moves progressive-form draft state out of the Rails session cookie and into a
+database model, and makes uploaded files survive the step round trip.
+
+**Problem:** the session cookie is limited to ~4 KB. The 7-step DemoForm draft
+(attributes + step index + errors) regularly exceeded it, raising
+`ActionDispatch::Cookies::CookieOverflow` on `save_progressive_form`. Uploaded
+files were also dropped from the draft (`file_value?`), so a file picked on one
+step vanished on the next.
+
+**Solution:** a new `CtFormDraft` model (like `CtPageView` — gem model +
+`cm_admin:form_draft` generator migration):
+
+- One row per **owner (polymorphic) / `ar_model_name` / `ar_action_name` /
+  `record_id`** ('new' or the record id), with a unique index on that context and
+  a `RecordNotUnique` retry in the save helper for concurrent autosaves.
+- `data` (jsonb) — merged draft attributes (was the `..._draft` session key).
+- `step_index` — the current step (was `..._step`).
+- `error_report` (jsonb) — pending validation errors (was `..._errors`).
+- `saved_at` — autosave timestamp (was inline in the session hash).
+- `attachments` (jsonb) — field name → staged ActiveStorage **blob ids**.
+  Uploaded files are uploaded to ActiveStorage when a step is posted
+  (`CtFormDraft#stage_files!`), attached to the draft's `files` association, and
+  re-attached to the in-memory record on render / final submit via the
+  ActiveStorage setters (`restore_attachments`), so hydration never writes to
+  the DB before the final save.
+- Draft rows are created lazily on the first write and destroyed on successful
+  submit (`clear_progressive_state`) or discard (`purge_and_destroy` purges the
+  staged blobs too). Re-staging a field purges the previous staged blob.
+
+**Files changed:** `app/models/ct_form_draft.rb` (new), generator +
+migration template (new), `progressive_form_helpers.rb`,
+`progressive_form_helper.rb` (concern), `lib/cm_admin/view_helpers/form_helper.rb`
+(`progressive_draft_for` replaces the session-key helpers), `new.rb` / `edit.rb` /
+`update.rb` (restore attachments), feature-app migration + schema, spec updates
+(session assertions → `CtFormDraft` lookups), new `progressive_form_attachments_spec.rb`
+and `spec/models/ct_form_draft_spec.rb`, docs.

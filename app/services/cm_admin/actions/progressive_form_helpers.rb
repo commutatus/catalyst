@@ -5,27 +5,44 @@ module CmAdmin
         current_action&.progressive?
       end
 
+      # The draft record for the current form context (model + action +
+      # record id + user). Built lazily; only persisted when a draft write
+      # happens (autosave, step navigation or a final submit).
+      def progressive_draft
+        return unless model && current_action
+
+        @progressive_draft ||= CtFormDraft.find_or_initialize_for(
+          Current.user,
+          ar_model_name: model.name,
+          ar_action_name: current_action.name,
+          record_id: params[:id] || 'new'
+        )
+      end
+
       def progressive_form_state
         return {} unless model && current_action
 
-        state = session[progressive_form_key]
-        state ? state.except('saved_at') : {}
+        progressive_draft.data_hash
       end
 
       def progressive_form_attributes(form_params)
         attributes = if form_params.key?(model.name.underscore)
-                       resource_params(form_params).to_h.reject { |_key, value| file_value?(value) }
+                       resource_params(form_params).to_h
                      else
                        {}
                      end
-        state = progressive_form_state.merge(attributes).stringify_keys
-        session[progressive_form_key] = state.merge('saved_at' => Time.current.to_i)
+        scalar_attributes, file_attributes = attributes.partition { |_key, value| !file_value?(value) }
+        state = progressive_form_state.merge(scalar_attributes.to_h).stringify_keys
+        with_progressive_draft do |draft|
+          draft.stage_files!(file_attributes.to_h) if file_attributes.any?
+          draft.data = state
+          draft.saved_at = Time.current
+        end
         state
       end
 
-      # Uploaded files cannot survive the session draft round trip (the session
-      # store serializes them into plain hashes), so they are excluded from the
-      # draft state instead of crashing ActiveStorage on the next step.
+      # Uploaded files cannot be stored in the draft JSON directly, so they are
+      # staged on the CtFormDraft record as ActiveStorage blobs instead.
       def file_value?(value)
         return true if value.is_a?(ActionDispatch::Http::UploadedFile)
 
@@ -35,6 +52,7 @@ module CmAdmin
       def progressive_form_params(form_params)
         record = model.ar_model.name.classify.constantize.new(progressive_form_state)
         record.assign_attributes(progressive_form_attributes(form_params))
+        progressive_draft&.restore_attachments(record)
         assign_ivar(:@ar_object, record)
       end
 
@@ -62,11 +80,11 @@ module CmAdmin
       end
 
       def save_progressive_step_index(step_index)
-        session[progressive_step_key] = step_index
+        with_progressive_draft { |draft| draft.step_index = step_index }
       end
 
       def saved_progressive_step_index
-        session[progressive_step_key]&.to_i
+        progressive_draft&.step_index if progressive_draft&.persisted?
       end
 
       def progressive_form_view
@@ -74,22 +92,16 @@ module CmAdmin
       end
 
       def clear_progressive_state
-        session.delete(progressive_form_key)
-        session.delete(progressive_step_key)
-        session.delete(progressive_form_errors_key)
-      end
-
-      def progressive_form_errors_key
-        :"#{progressive_session_prefix}_errors"
+        progressive_draft.destroy if progressive_draft&.persisted?
       end
 
       def store_progressive_errors
-        session[progressive_form_errors_key] = ar_object.errors.messages
+        with_progressive_draft { |draft| draft.error_report = ar_object.errors.messages }
       end
 
       def restore_progressive_errors(record)
-        stored = session.delete(progressive_form_errors_key)
-        return record unless stored.is_a?(Hash)
+        stored = progressive_draft.error_report
+        return record unless stored.is_a?(Hash) && stored.present?
 
         step_index = saved_progressive_step_index || 0
         remaining = {}
@@ -101,7 +113,7 @@ module CmAdmin
             remaining[attribute] = messages
           end
         end
-        session[progressive_form_errors_key] = remaining if remaining.present?
+        with_progressive_draft { |draft| draft.error_report = remaining }
         record
       end
 
@@ -137,16 +149,17 @@ module CmAdmin
         end
       end
 
-      def progressive_session_prefix
-        "#{CmAdmin::ProgressiveFormHelper::SESSION_KEY_PREFIX}_#{model.name.underscore}_#{current_action.name}_#{params[:id] || 'new'}"
-      end
+      private
 
-      def progressive_form_key
-        :"#{progressive_session_prefix}"
-      end
-
-      def progressive_step_key
-        :"#{progressive_session_prefix}_step"
+      # Persists draft mutations, handling the race where two concurrent
+      # autosaves both try to create the same context row: on a unique-index
+      # violation the fresh row is re-loaded and the mutation re-applied.
+      def with_progressive_draft
+        yield(progressive_draft)
+        progressive_draft.save!
+      rescue ActiveRecord::RecordNotUnique
+        @progressive_draft = nil
+        retry
       end
     end
   end

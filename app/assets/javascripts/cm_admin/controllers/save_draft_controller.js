@@ -2,6 +2,10 @@ import { Controller } from "@hotwired/stimulus";
 
 const AUTOSAVE_INACTIVITY_MS = 10000;
 const SAVE_STATE_TICK_MS = 30000;
+const EVENT_INPUT = "input";
+const EVENT_CHANGE = "change";
+const EVENT_DISCARD = "cm:form:discard";
+const EVENT_BEFORE_VISIT = "turbo:before-visit";
 
 // Owns all draft persistence for a form page: inactivity autosave, manual
 // Save Draft, save-on-navigate, the discard handshake and the
@@ -20,19 +24,19 @@ export default class extends Controller {
     this.render();
     this.stateInterval = setInterval(() => this.render(), SAVE_STATE_TICK_MS);
     if (this.formEl) {
-      this.formEl.addEventListener("input", this.markDirty);
-      this.formEl.addEventListener("change", this.markDirty);
-      this.formEl.addEventListener("cm:form:discard", this.handleDiscard);
-      document.addEventListener("turbo:before-visit", this.saveOnLeave);
+      this.formEl.addEventListener(EVENT_INPUT, this.markDirty);
+      this.formEl.addEventListener(EVENT_CHANGE, this.markDirty);
+      this.formEl.addEventListener(EVENT_DISCARD, this.handleDiscard);
+      document.addEventListener(EVENT_BEFORE_VISIT, this.saveOnLeave);
     }
   }
 
   disconnect() {
     if (this.formEl) {
-      this.formEl.removeEventListener("input", this.markDirty);
-      this.formEl.removeEventListener("change", this.markDirty);
-      this.formEl.removeEventListener("cm:form:discard", this.handleDiscard);
-      document.removeEventListener("turbo:before-visit", this.saveOnLeave);
+      this.formEl.removeEventListener(EVENT_INPUT, this.markDirty);
+      this.formEl.removeEventListener(EVENT_CHANGE, this.markDirty);
+      this.formEl.removeEventListener(EVENT_DISCARD, this.handleDiscard);
+      document.removeEventListener(EVENT_BEFORE_VISIT, this.saveOnLeave);
     }
     if (this.saveTimer) clearTimeout(this.saveTimer);
     clearInterval(this.stateInterval);

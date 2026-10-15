@@ -111,7 +111,7 @@ module CmAdmin
 
       def resource_identifier
         if ar_object.blank? && params[:id].present?
-          record, associated, associated_record = load_custom_action_records(controller.action_name, params.permit!)
+          record, associated, associated_record = load_custom_action_records(controller.action_name, params)
           assign_ivar(:@ar_object, record)
           assign_ivar(:@associated_model, associated)
           assign_ivar(:@associated_ar_object, associated_record)

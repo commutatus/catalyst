@@ -31,6 +31,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                 |
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
+| `rails generate cm_admin:form_draft`                           | Creates ct_form_drafts table for DB-backed form draft persistence           |
 
 ---
 
@@ -456,7 +457,37 @@ Powers [Saved Views](./3.%20Features/SavedViews.md): per-user saved filters (inc
 
 ---
 
-### 18. Add Email Logs Generator
+### 18. Form Draft Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:form_draft
+```
+
+**What it does:**
+
+Creates the `ct_form_drafts` table for DB-backed form draft persistence:
+
+- `owner` as a required polymorphic reference (the signed-in user)
+- `ar_model_name`, `ar_action_name`, `record_id` — one row per user / model / action / record (unique index on the combination)
+- `data` (`jsonb`) — merged draft attributes
+- `attachments` (`jsonb`) — field → staged ActiveStorage blob id(s) for uploaded files
+- `step_index` — current progressive step (nil for non-step forms)
+- `error_report` (`jsonb`) — pending validation errors
+- `saved_at` — autosave timestamp for the "Autosaved X ago" label
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Powers [Progressive Forms](./3.%20Features/ProgressiveForm.md) and the form autosave/discard flow. Drafts live in the database instead of the session cookie, so large forms no longer overflow the 4 KB cookie limit, and uploaded files staged on the draft survive the step round trip.
+
+---
+
+### 19. Add Email Logs Generator
 
 **Command:**
 
@@ -478,7 +509,7 @@ Enable **email delivery logging** for your admin panel. This stores delivery sta
 
 ---
 
-### 19. Rename File Import and Export Tables Generator
+### 20. Rename File Import and Export Tables Generator
 
 **Command:**
 
@@ -502,7 +533,7 @@ Use this generator when upgrading an existing installation to the `CtFileImport`
 
 ---
 
-### 20. Add Webhook Events Generator
+### 21. Add Webhook Events Generator
 
 **Command:**
 

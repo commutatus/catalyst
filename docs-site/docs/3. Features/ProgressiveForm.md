@@ -2,7 +2,7 @@
 
 ## Overview
 
-A progressive form splits a `cm_new` or `cm_edit` form into ordered **steps**. Each step is rendered on its own screen with a stepper UI, its own fields are validated before the user can advance, and values entered in earlier steps are carried forward in session state until the final step saves the record.
+A progressive form splits a `cm_new` or `cm_edit` form into ordered **steps**. Each step is rendered on its own screen with a stepper UI, its own fields are validated before the user can advance, and values entered in earlier steps are carried forward in a database draft until the final step saves the record.
 
 Typical use cases:
 
@@ -67,13 +67,20 @@ When the user clicks **Next**, the whole record is validated (`@ar_object.valid?
 
 A field "belongs to a step" if it is declared via `form_field` inside one of that step's `cm_section` blocks. Field membership is determined by the step's `field_names`, which collects `field_name` from each `form_field` in the step.
 
-### Session state
+### Draft state
 
-Values from each step are merged into a session key scoped per **model + action + record id**:
+Values from each step are merged into a database draft (`ct_form_drafts`) scoped per
+**user + model + action + record id**:
 
 ```
-cm_admin_progressive_form_<model>_<action>_<id_or_'new'>
+CtFormDraft(owner, ar_model_name: "DemoForm", ar_action_name: "new", record_id: "new")
 ```
+
+The table is created by the `cm_admin:form_draft` generator
+(`rails generate cm_admin:form_draft`). Drafts are stored in a `jsonb` column, so they
+are not limited by the 4 KB session-cookie size, and **uploaded files survive the
+steps** — a file selected in any step is staged on the draft as an ActiveStorage blob
+and re-attached to the form until the final submit.
 
 Implications:
 
@@ -81,13 +88,14 @@ Implications:
 - State is **cleared** when:
   - the record is successfully saved (final step),
   - the user visits the bare `new` / `edit` URL without a `?step=` query param (i.e. re-enters the form fresh),
-  - the user navigates to `index` or `show` for that model (all progressive states for the model are cleared).
+  - the user discards the form (staged files are purged too).
 - State is **not** cleared on validation failure or on Back navigation — so the user can move freely between steps without losing data.
 
 ### Persistence
 
-- **`cm_new`** — the record is instantiated with `Model.new(session_state)` on each step render, and only `save`d on the final step. Nothing is written to the database until the wizard completes.
-- **`cm_edit`** — the existing record is loaded and `assign_attributes(session_state)` is applied on each step render; the cumulative attributes are `save`d on the final step. Intermediate steps do **not** persist.
+- **`cm_new`** — the record is instantiated with `Model.new(draft_state)` on each step render, and only `save`d on the final step. Nothing is written to the target record's table until the wizard completes.
+- **`cm_edit`** — the existing record is loaded and `assign_attributes(draft_state)` is applied on each step render; the cumulative attributes are `save`d on the final step. Intermediate steps do **not** persist.
+- **File uploads** — files picked in any step are staged on the draft (ActiveStorage) and re-attached to the form on later steps; they are attached to the record on the final submit. Files are purged when the form is discarded.
 
 ## Accessing previous-step data in the current step
 
@@ -247,7 +255,7 @@ Fields inside `row` blocks are included in per-step validation scoping just like
 
 ### Edit wizard
 
-`cm_edit` works identically; the record's existing attributes are the starting point, and changes are held in session until the final Save:
+`cm_edit` works identically; the record's existing attributes are the starting point, and changes are held in the draft until the final Save:
 
 ```ruby
 cm_edit page_title: 'Edit User' do
@@ -313,13 +321,13 @@ end
 - **Validate at the model level with `if:` conditions** that reference prior-step values, rather than hand-rolling per-step validation. The progressive form already scopes errors to the current step's fields, so model validations naturally "belong" to whichever step declares the relevant field.
 - **Name steps clearly.** The step name is the only label the user sees in the stepper — "Billing" is better than "Step 2".
 - **Don't duplicate fields across steps.** A field declared in two steps will be validated in both, which can produce confusing error messages. Declare each field in exactly one step.
-- **Prefer `cm_edit` wizards for complex records.** Editing a 20-field record one section at a time is often calmer than a giant form, and the session state means the user won't lose in-progress edits if they navigate away and come back (within the same session).
+- **Prefer `cm_edit` wizards for complex records.** Editing a 20-field record one section at a time is often calmer than a giant form, and the draft means the user won't lose in-progress edits if they navigate away and come back.
 
 ## Caveats & limitations
 
 - **Prior-step fields are not re-rendered on later steps.** Each step shows only its own fields. To edit a prior value the user must go Back. If you need a read-only summary of prior steps on the current screen, that is not built in today — render a custom partial above the form if required.
 - **Button labels are not per-step customizable.** "Back" and "Next" are fixed; the final step uses the form's `submit_button_text` (default `Submit`). If you need different labels, customize `submit_button_text` on the action and style the Back/Next buttons via CSS.
-- **State is session-based.** It does not survive a server restart or a "remember me" cookie clear, and it is shared across browser tabs for the same user/record. For very long wizards or multi-device use, consider a dedicated draft persistence model instead.
+- **State is DB-backed.** Drafts live in the `ct_form_drafts` table (one row per user / model / action / record), so they survive restarts and are not limited by the 4 KB session-cookie size. Drafts are shared across browser tabs for the same user/record, and abandoned drafts accumulate until the user revisits the form (which clears stale state) or they are cleaned up via the `CtFormDraft.stale` scope.
 - **No partial save.** For `cm_new`, nothing is persisted until the final step. If the user abandons the wizard midway, no record is created. If you need draft persistence, model it explicitly (e.g. a `status: :draft` record saved at each step).
 - **Step order is fixed.** There is no built-in "skip to step N" jump for the user; navigation is linear Back/Next. Conditional *content* within a step is supported via `display_if`, but the step itself always renders.
 

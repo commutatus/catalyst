@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -360,6 +360,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_120000) do
     t.integer "status"
     t.datetime "updated_at", null: false
     t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
+  end
+
+  create_table "ct_form_drafts", force: :cascade do |t|
+    t.string "ar_action_name", null: false
+    t.string "ar_model_name", null: false
+    t.jsonb "attachments", default: {}
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}
+    t.jsonb "error_report", default: {}
+    t.bigint "owner_id", null: false
+    t.string "owner_type", null: false
+    t.string "record_id", default: "new", null: false
+    t.datetime "saved_at"
+    t.integer "step_index"
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "ar_model_name", "ar_action_name", "record_id"], name: "index_ct_form_drafts_on_owner_and_context", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
   end
 
   create_table "ct_page_views", force: :cascade do |t|

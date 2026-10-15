@@ -112,16 +112,19 @@ module CmAdmin
         index == @current_step_index
       end
 
-      def progressive_session_prefix
-        "#{CmAdmin::ProgressiveFormHelper::SESSION_KEY_PREFIX}_#{@model.name.underscore}_#{@current_action.name}_#{params[:id] || 'new'}"
-      end
+      def progressive_draft_for
+        return unless @model && @current_action
 
-      def progressive_step_key
-        :"#{progressive_session_prefix}_step"
+        CtFormDraft.find_by(
+          owner: Current.user,
+          ar_model_name: @model.name,
+          ar_action_name: @current_action.name,
+          record_id: (params[:id].presence || 'new').to_s
+        )
       end
 
       def progressive_current_step_index
-        @current_action.clamp_step_index(session[progressive_step_key])
+        @current_action.clamp_step_index(progressive_draft_for&.step_index)
       end
 
       # Returns the step index (if any) whose fields include the given error
@@ -207,8 +210,7 @@ module CmAdmin
       def cm_form_saved_at(resource)
         return unless @model && @current_action
 
-        prefix = "#{CmAdmin::ProgressiveFormHelper::SESSION_KEY_PREFIX}_#{@model.name.underscore}_#{@current_action.name}_#{resource.persisted? ? resource.id : 'new'}"
-        session[prefix]&.[]('saved_at')
+        progressive_draft_for&.saved_at&.to_i
       end
 
       def cm_relative_time_from(timestamp)
@@ -434,7 +436,7 @@ module CmAdmin
           form_data[:autosave_form] = true
           form_data[:autosave_model_name] = @model&.name&.underscore
           form_data[:autosave_action_name] = @current_action&.name
-          form_data[:autosave_record_id] = resource.persisted? ? resource.id : nil
+          form_data[:autosave_record_id] = resource.persisted? ? params[:id] : nil
         end
         form_data[:progressive_form_step_value] = @current_step_index if progressive
         form_for(resource, url: url_with_query_params || url, method:, html: { class: html_class },
