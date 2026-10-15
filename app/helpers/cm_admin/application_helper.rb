@@ -298,19 +298,12 @@ module CmAdmin
     end
 
     def email_safe_html(content)
-      html = content.body.to_s
-      html = html.gsub(/<img\b[^>]*>/i) do |img_tag|
-        if img_tag.match?(/\sstyle\s*=/i)
-          img_tag.sub(/\sstyle\s*=\s*(["'])(.*?)\1/i) do
-            match = Regexp.last_match
-            existing = match[2].to_s.sub(/[\s;]+\z/, '')
-            " style=#{match[1]}#{existing};max-width:100%;height:auto;display:block;#{match[1]}"
-          end
-        else
-          img_tag.sub(/<img\b/i, '<img style="max-width:100%;height:auto;display:block;"')
-        end
+      fragment = Nokogiri::HTML::DocumentFragment.parse(content.body.to_s)
+      fragment.css('img').each do |img|
+        existing = img['style'].to_s.sub(/[\s;]+\z/, '')
+        img['style'] = [existing.presence, 'max-width:100%;height:auto;display:block;'].compact.join(';')
       end
-      html.html_safe
+      fragment.to_html.html_safe
     end
 
     def comment_content_with_downloads(content)
