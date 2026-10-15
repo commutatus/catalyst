@@ -7,28 +7,23 @@ module NestedFormHelper
     uniq_no = options[:uniq_no] || Random.rand(10_000)
     show_existing = options[:show_existing].nil? || options[:show_existing]
 
-    content_tag :div,
-                class: "nested-field-wrapper",
-                data: {
-                  table_name: association,
-                  model_name: association.to_s.classify,
-                  controller: "cm-nested-forms",
-                  'cm-nested-forms-wrapper-class-value': wrapper_class,
-                  'cm-nested-forms-animate-value': animate,
-                  'cm-nested-forms-association-value': association,
-                  'cm-nested-forms-insertion-node-value': ".insert-cm-nested-position-#{uniq_no}",
-                  'cm-nested-forms-insertion-method-value': "append",
-                  'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table'
-                } do
+    wrapper_options = merge_wrapper_options(
+      { class: "nested-field-wrapper",
+        data: { table_name: association, model_name: association.to_s.classify, controller: "cm-nested-forms",
+                'cm-nested-forms-wrapper-class-value': wrapper_class, 'cm-nested-forms-animate-value': animate,
+                'cm-nested-forms-association-value': association, 'cm-nested-forms-insertion-method-value': "append",
+                'cm-nested-forms-insertion-node-value': ".insert-cm-nested-position-#{uniq_no}",
+                'default-view': nested_table_field.respond_to?(:default_view_type) ? nested_table_field.default_view_type : 'table',
+                cm_id: nested_table_field.field_name, toggle_cm_class: 'nested-field-wrapper' } },
+      nested_table_field.html_attrs
+    )
+    content_tag :div, **wrapper_options do
       output = case nested_table_field.display_type
-                when :table_with_grid
-                  render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                when :table
-                  render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                else
-                  render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
-                end
-
+               when :table_with_grid then render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection,
+                                                                      show_existing)
+               when :table then render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
+               else render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
+               end
       output.html_safe
     end
   end
@@ -37,52 +32,22 @@ module NestedFormHelper
 
   def render_table_with_grid_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
     render partial: '/cm_admin/main/nested_table_with_grid_view',
-           locals: {
-             form: form,
-             association: association,
-             nested_table_field: nested_table_field,
-             table_name: table_name,
-             uniq_no: uniq_no,
-             reflection: reflection,
-             show_existing: show_existing
-           }
+           locals: { form:, association:, nested_table_field:, table_name:, uniq_no:, reflection:, show_existing: }
   end
 
   def render_table_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
     render partial: '/cm_admin/main/nested_table_view',
-           locals: {
-             form: form,
-             association: association,
-             nested_table_field: nested_table_field,
-             table_name: table_name,
-             uniq_no: uniq_no,
-             reflection: reflection,
-             show_existing: show_existing
-           }
+           locals: { form:, association:, nested_table_field:, table_name:, uniq_no:, reflection:, show_existing: }
   end
 
   def render_card_view(form, association, nested_table_field, table_name, uniq_no, reflection, show_existing)
     render partial: '/cm_admin/main/nested_card_view',
-           locals: {
-             form: form,
-             association: association,
-             nested_table_field: nested_table_field,
-             table_name: table_name,
-             uniq_no: uniq_no,
-             reflection: reflection,
-             show_existing: show_existing
-           }
+           locals: { form:, association:, nested_table_field:, table_name:, uniq_no:, reflection:, show_existing: }
   end
 
   def render_nested_fields(form_builder, association, nested_table_field, table_name, view_type)
     render partial: '/cm_admin/main/nested_form_fields',
-           locals: {
-             f: form_builder,
-             assoc_name: association,
-             nested_table_field: nested_table_field,
-             table_name: table_name,
-             view_type: view_type
-           }
+           locals: { f: form_builder, assoc_name: association, nested_table_field:, table_name:, view_type: }
   end
 
   def nested_form_remove_link(form_builder, _text = "", options = {})

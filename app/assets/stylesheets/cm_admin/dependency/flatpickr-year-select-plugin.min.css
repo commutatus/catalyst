@@ -1,0 +1,80 @@
+.flatpickr-calendar .flatpickr-months {
+  display: -webkit-flex;
+  display: flex;
+}
+.flatpickr-current-month input.cur-year {
+  padding: 0;
+  pointer-events: none;
+}
+.flatpickr-current-month .numInputWrapper {
+  display: none;
+}
+.flatpickr-calendar .flatpickr-years {
+  display: inline-block;
+  margin-right: 7px;
+}
+.flatpickr-current-year {
+  font-size: 13px;
+  height: 24px;
+  line-height: 24px;
+  overflow: hidden;
+  padding: 0;
+  text-align: center;
+  transform: translateZ(0);
+  width: auto;
+}
+.flatpickr-current-year .flatpickr-monthDropdown-years {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  height: auto;
+  line-height: inherit;
+  margin: -1px 0 0;
+  outline: none;
+  padding: 0;
+  position: relative;
+  vertical-align: baseline;
+  vertical-align: initial;
+  width: auto;
+}
+.flatpickr-current-month {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+.flatpickr-current-month .flatpickr-years {
+  display: inline-block;
+  margin: 0;
+}
+.flatpickr-current-month .flatpickr-current-year {
+  display: inline-block;
+  height: auto;
+  line-height: inherit;
+  font-size: inherit;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-years {
+  -webkit-appearance: menulist;
+  -moz-appearance: menulist;
+  appearance: menulist;
+  font-size: inherit;
+  font-weight: 300;
+  line-height: inherit;
+  margin: -1px 0 0;
+  padding: 0 0 0 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}

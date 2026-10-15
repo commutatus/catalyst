@@ -1,6 +1,7 @@
 require_relative 'utils/associations'
 require_relative 'utils/field_type_validation'
 require_relative 'utils/copyable_helper'
+require_relative 'utils/column_type_mapper'
 
 module CmAdmin
   module Models
@@ -8,17 +9,27 @@ module CmAdmin
       include Utils::Associations
       include Utils::FieldTypeValidation
       include Utils::CopyableHelper
+      include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
-                    :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :tag_class,
+                    :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format
+                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
+                    :timezone, :precision, :badge_helper_texts
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
+        ar_model = attributes.delete(:ar_model)
         set_default_values
+        field_type_provided = attributes.key?(:field_type)
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send("#{key}=", value) unless value.nil?
+        end
+
+        # Infer field_type from column type if not explicitly provided
+        if !field_type_provided && ar_model.present?
+          inferred_type = infer_field_type_from_model(ar_model, field_name)
+          self.field_type = inferred_type if inferred_type.present?
         end
 
         # formatting header (either field_name or value present in header attribute)
@@ -44,7 +55,7 @@ module CmAdmin
         validate_kanban_columns
         validation_for_association
         validate_field_type
-        validate_tag_classes
+        validate_badge_classes
       end
 
       # returns a string value as a header (either field_name or value present in header attribute)
@@ -63,12 +74,14 @@ module CmAdmin
         self.managable = true
         self.lockable = false
         self.viewable = true
-        self.tag_class = {}
+        self.badge_class = {}
+        self.badge_helper_texts = {}
         self.field_type = :string
         self.card_image = false
         self.card_footer = false
         self.add_to_filter = true
         self.no_wrap = false
+        self.precision = 2
       end
 
       def validate_kanban_columns

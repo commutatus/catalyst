@@ -43,18 +43,18 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        expect(page).to have_css('select[data-behaviour="sort-column"]')
+        expect(page).to have_css('select[data-sort-target="column"]')
       end
 
-      it 'displays ascending and descending radio buttons' do
+      it 'displays ascending and descending direction options' do
         visit '/cm_admin/users'
 
         find('button.sort-button').click
 
-        expect(page).to have_css('input[type="radio"][value="asc"][data-behaviour="sort-direction"]', visible: :all)
-        expect(page).to have_css('input[type="radio"][value="desc"][data-behaviour="sort-direction"]', visible: :all)
-        expect(page).to have_css('label[for="asc"]', text: 'Ascending')
-        expect(page).to have_css('label[for="desc"]', text: 'Descending')
+        within('select[data-sort-target="direction"]') do
+          expect(page).to have_css('option[value="asc"]', text: 'Ascending')
+          expect(page).to have_css('option[value="desc"]', text: 'Descending')
+        end
       end
 
       it 'displays the reset sort button inside the dropdown' do
@@ -62,7 +62,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        expect(page).to have_css('[data-behaviour="reset-sort"]', text: 'Reset')
+        expect(page).to have_css('[data-action="click->sort#reset"]', text: 'Reset')
       end
 
       it 'lists configured sort columns as select options' do
@@ -70,7 +70,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        within('select[data-behaviour="sort-column"]') do
+        within('select[data-sort-target="column"]') do
           expect(page).to have_css('option', text: 'Last Updated At')
           expect(page).to have_css('option', text: 'Created At')
           expect(page).to have_css('option', text: 'Select Column')
@@ -140,6 +140,20 @@ RSpec.describe 'Sort - UI', type: :system do
         expect(page).to have_content(user_old.full_name)
       end
 
+      it 'removes applied sorts from the URL and reapplies the default sort on reset' do
+        visit '/cm_admin/users'
+
+        find('button.sort-button').click
+        select 'Last Updated At', from: 'sort_column'
+        expect(page).to have_css('.sort-column-label', text: 'Last Updated At')
+
+        click_button 'Reset'
+
+        expect(page).to have_css('.sort-column-label', text: 'Created At')
+        expect(page.current_url).not_to include('sort%5Bupdated_at%5D')
+        expect(page.current_url).to include('sort%5Bcreated_at%5D')
+      end
+
       it 'maintains sort when search is applied via JS' do
         visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
 
@@ -170,7 +184,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        within('select[data-behaviour="sort-column"]') do
+        within('select[data-sort-target="column"]') do
           expect(page).to have_css('option', text: 'Created At')
           expect(page).to have_css('option', text: 'Position')
         end
@@ -211,7 +225,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        within('select[data-behaviour="sort-column"]') do
+        within('select[data-sort-target="column"]') do
           expect(page).to have_css('option', text: 'Created at')
           expect(page).to have_css('option', text: 'Updated at')
         end
@@ -277,7 +291,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        within('select[data-behaviour="sort-column"]') do
+        within('select[data-sort-target="column"]') do
           expect(page).to have_css('option', text: 'Created At')
           expect(page).to have_css('option', text: 'Updated At')
           expect(page).to have_css('option', text: 'Age')
@@ -298,6 +312,27 @@ RSpec.describe 'Sort - UI', type: :system do
         select 'Age', from: 'sort_column'
 
         expect(page).to have_content(form_with_null_age.name)
+      end
+
+      it 'keeps selected columns unique and restores a removed column' do
+        visit '/cm_admin/user_forms'
+
+        find('button.sort-button').click
+        click_button 'Add Sort'
+
+        rows = all('.sort-menu__row', visible: :all)
+        within(rows.last) { select 'Updated At', from: 'sort_column' }
+
+        within(rows.first) do
+          expect(page).to have_css('option', text: 'Created At')
+          expect(page).not_to have_css('option', text: 'Updated At')
+        end
+
+        rows.last.find('[data-action="click->sort#remove"]').click
+
+        within(all('.sort-menu__row', visible: :all).first) do
+          expect(page).to have_css('option', text: 'Updated At')
+        end
       end
 
       it 'reorders records when case insensitive name sort is applied' do

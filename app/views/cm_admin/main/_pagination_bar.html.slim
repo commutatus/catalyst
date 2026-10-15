@@ -1,19 +1,14 @@
+- records_per_page = @records_per_page || DEFAULT_PER_PAGE
 .pagination-bar
   .pagination-content
-    .dropdown.show
+    .dropdown.show data-controller="index-preference" data-storage-key=index_view_state_key
       button.btn.btn-secondary[type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-section='per-page-dropdown' aria-haspopup="true" aria-expanded="false"]
-        = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE).to_s + ' / Page'
+        = records_per_page.to_s + ' / Page'
         i.fa-solid.fa-angle-down
       .dropdown-menu[aria-labelledby="dropdownMenuLink"]
         - (defined?(PER_PAGE_OPTIONS) ? PER_PAGE_OPTIONS : [10, 20, 50, 100]).each do |per_page|
-          - active_class = (@cm_index_preference&.records_per_page || DEFAULT_PER_PAGE) == per_page ? 'active' : ''
-          - data_attrs = { behaviour: 'cm-per-page', 'per-page': per_page }
-          - data_attrs['ar-model-name'] = local_assigns[:model_name] if local_assigns[:model_name]
-          - data_attrs['associated-ar-model-name'] = local_assigns[:associated_model_name] if local_assigns[:associated_model_name]
-          - data_attrs['route-name'] = local_assigns[:route_name] if local_assigns[:route_name]
-          - data_attrs['mount-path'] = CmAdmin::Engine.mount_path
-          a.dropdown-item href="#" class=active_class data=data_attrs
+          a.dropdown-item href="#" class=('active' if records_per_page == per_page) data-behaviour="cm-per-page" data-per-page=per_page
             = per_page
     - if local_assigns[:pagy]
       p.count-text.m-0 Showing #{number_with_delimiter(pagy.from.to_i)} to #{number_with_delimiter(pagy.to.to_i)} out of #{number_with_delimiter(pagy.count.to_i)}
-      == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: pagy }
+      == render partial: 'cm_admin/main/cm_pagy_nav', locals: { pagy: pagy, turbo_frame: local_assigns[:turbo_frame] }

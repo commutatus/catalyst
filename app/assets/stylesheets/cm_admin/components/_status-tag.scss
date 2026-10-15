@@ -40,6 +40,16 @@
   }
 }
 
+.status-helper-icon {
+  font-size: 12px;
+  color: $ink-lightest-clr;
+  cursor: pointer;
+
+  &:hover {
+    color: $ink-regular-clr;
+  }
+}
+
 .filter-chip {
   display: inline-block;
   position: relative;

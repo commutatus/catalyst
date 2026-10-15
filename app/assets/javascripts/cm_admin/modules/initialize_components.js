@@ -1,6 +1,7 @@
 import LocalTime from "local-time";
 import intlTelInput from "intl-tel-input";
 import * as bootstrap from "bootstrap";
+import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 window.bootstrap = bootstrap;
 
 export function initializeComponents(reinitializeSelect = true) {
@@ -9,9 +10,12 @@ export function initializeComponents(reinitializeSelect = true) {
   });
 
   document
-    .querySelectorAll("[data-behaviour='date-only']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-only']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
+        ...yearSelectOptions(el),
         dateFormat: "d-m-Y",
         allowInput: !el.hasAttribute("readonly"),
         onOpen: function (selectedDates, dateStr, instance) {
@@ -24,9 +28,12 @@ export function initializeComponents(reinitializeSelect = true) {
       });
     });
   document
-    .querySelectorAll("[data-behaviour='date-time']:not([data-flatpickr-managed])")
+    .querySelectorAll(
+      "[data-behaviour='date-time']:not([data-flatpickr-managed])"
+    )
     .forEach(function (el) {
       flatpickr(el, {
+        ...yearSelectOptions(el),
         enableTime: true,
         allowInput: !el.hasAttribute("readonly"),
         onOpen: function (selectedDates, dateStr, instance) {
@@ -38,9 +45,14 @@ export function initializeComponents(reinitializeSelect = true) {
         }
       });
     });
-  flatpickr("[data-behaviour='filter'][data-filter-type='date']", {
-    mode: "range"
-  });
+  document
+    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
+    .forEach(function (el) {
+      flatpickr(el, {
+        mode: "range",
+        ...yearSelectOptions(el)
+      });
+    });
   var el = document.getElementsByClassName("visible-columns-list");
   if (el[0]) {
     Sortable.create(el[0], {

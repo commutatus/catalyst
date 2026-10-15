@@ -74,12 +74,12 @@ Each search result can display additional metadata below the title. By default, 
 
 ```ruby
 cm_admin do
-  self.global_search_fields = %i[email status created_at]
+  global_search_fields %i[email status created_at]
 
   cm_index do
     filter %i[email first_name], :search
     column :email
-    column :status, field_type: :tag
+    column :status, field_type: :badge
     column :created_at, field_type: :date
   end
 end
@@ -137,8 +137,8 @@ class User < ApplicationRecord
   end
 
   cm_admin do
-    set_icon 'fa fa-user'
-    self.global_search_fields = %i[email created_at]
+    icon_name 'fa fa-user'
+    global_search_fields %i[email created_at]
 
     cm_index do
       filter %i[email first_name last_name], :search, placeholder: 'Search users'
@@ -159,13 +159,13 @@ class Post < ApplicationRecord
   end
 
   cm_admin do
-    set_icon 'fa fa-file-text'
-    self.global_search_fields = %i[status created_at]
+    icon_name 'fa fa-file-text'
+    global_search_fields %i[status created_at]
 
     cm_index do
       filter %i[title], :search, placeholder: 'Search posts'
       column :title
-      column :status, field_type: :tag
+      column :status, field_type: :badge
       column :created_at, field_type: :date
     end
   end

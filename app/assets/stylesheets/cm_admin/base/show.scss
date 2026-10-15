@@ -10,7 +10,7 @@
     flex-shrink: 0;
     .tabs {
       @extend .nav, .nav-pills, .ms-2;
-      box-shadow: 0px -1px 0px 0px #94979b26 inset;
+      box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
       flex-wrap: nowrap;
       overflow-x: auto;
       .nav-item {
@@ -26,7 +26,7 @@
         .in-active-badge {
           @extend .badge, .badge-pill !optional;
           background: $gray-100;
-          color: #6b7585;
+          color: $ink-lighter-clr;
         }
 
         .active-badge {
@@ -55,14 +55,14 @@
       }
       .card-info {
         display: grid;
-        grid-template-columns: 180px 1fr;
+        grid-template-columns: 180px minmax(0, 1fr);
         grid-column-gap: 24px;
         margin-bottom: 8px;
         &:nth-last-child(1) {
           margin-bottom: 0;
         }
         @media screen and (max-width: 991px) {
-          grid-template-columns: 120px 1fr;
+          grid-template-columns: 120px minmax(0, 1fr);
         }
         &__title {
           @include font(
@@ -76,13 +76,18 @@
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
-          word-break: auto-phrase;
+          overflow-wrap: anywhere;
           position: relative;
           display: inline-block;
+          min-width: 0;
           max-width: 100%;
           padding-right: 16px;
           a {
-            word-break: break-word;
+            overflow-wrap: anywhere;
+          }
+          img {
+            max-width: 100%;
+            height: auto;
           }
           .color-shade-box {
             width: 48px;
@@ -128,7 +133,22 @@
       }
     }
   }
+
   .cm-index-page__filters {
     background-color: $grey-lightest-clr;
   }
+}
+
+.has-one-actions-bar {
+  padding: 16px 24px 16px 16px;
+  background-color: $grey-lightest-clr;
+  .actions-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.show-page.is-scrolled .has-one-actions-bar {
+  box-shadow: 0px -1px 0px 0px rgba($subtle-border-clr, 0.15) inset;
 }

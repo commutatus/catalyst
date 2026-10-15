@@ -343,19 +343,19 @@ RSpec.describe 'Sort - Functionality', type: :system do
     it 'displays descending icon when default direction is desc' do
       visit '/cm_admin/users'
 
-      expect(page).to have_css('[data-behaviour="sort-column-icon"] .fa-arrow-down-short-wide', visible: :all)
+      expect(page).to have_css('[data-sort-target="icon"].fa-arrow-down-short-wide', visible: :all)
     end
 
     it 'displays ascending icon when sort_direction is asc' do
       visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=asc'
 
-      expect(page).to have_css('[data-behaviour="sort-column-icon"] .fa-arrow-up-short-wide', visible: :all)
+      expect(page).to have_css('[data-sort-target="icon"].fa-arrow-up-short-wide', visible: :all)
     end
 
     it 'displays descending icon when sort_direction is desc' do
       visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=desc'
 
-      expect(page).to have_css('[data-behaviour="sort-column-icon"] .fa-arrow-down-short-wide', visible: :all)
+      expect(page).to have_css('[data-sort-target="icon"].fa-arrow-down-short-wide', visible: :all)
     end
   end
 end

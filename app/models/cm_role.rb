@@ -1,8 +1,9 @@
 class CmRole < ApplicationRecord
   include CmAdmin::CmRole
+  include Trackable
 
   has_many :cm_permissions, dependent: :destroy
-  has_many :users, dependent: :nullify
+  has_many :users, dependent: :nullify, class_name: CmAdmin.config.user_class.to_s
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
@@ -58,6 +59,16 @@ class CmRole < ApplicationRecord
 
   def valid_default_redirect_path
     return if default_redirect_path.blank?
+
+    # `db:setup` and `db:prepare` run seeds internally, so `db_task_running?`
+    # is true for the whole process (top_level_tasks is ['db:setup'], not
+    # ['db:seed']). That skips `cm_admin` model registration, leaving
+    # `cm_admin_models` empty, so the per-model admin routes in
+    # `config/routes.rb` are never drawn. `recognize_path` would then fail on
+    # the default `default_redirect_path` (e.g. '/cm_admin/users') and break
+    # the seed. Standalone `db:seed` is unaffected — `db_task_running?`
+    # explicitly excludes 'db:seed', so models and routes load normally.
+    return if ActiveRecord::Base.db_task_running?
 
     begin
       Rails.application.routes.recognize_path(default_redirect_path)

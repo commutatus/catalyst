@@ -1,10 +1,12 @@
 require 'rails'
+require 'devise'
 require 'importmap-rails'
 require 'sidekiq'
 require 'sidekiq-cron'
 require 'lexxy'
 require 'rswag/ui'
 require_relative 'cm_mcp'
+require_relative 'webhook_router'
 
 module Contracts
 end
@@ -18,6 +20,41 @@ module CmAdmin
 
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
+
+    initializer 'cm_admin.beta_version_check' do
+      if Rails.env.production? && CmAdmin::VERSION.include?('beta')
+        raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
+      end
+    end
+
+    # Register the gem's Devise strategy + model only when the host app
+    # has opted in via config.use_catalyst_otp = true. Uses config.to_prepare, whose
+    # blocks are registered by Rails' Finisher after every app initializer, so it runs
+    # after the host's own to_prepare blocks (where CmAdmin.configure sets the flag)
+    # but before eager_load!. The autoload lets the User model reference the module
+    # before registration; a host's own Devise.add_module overrides it. Host apps that
+    # haven't opted in keep using their own Devise strategy/model — the gem doesn't interfere.
+    initializer 'cm_admin.otp_auth' do
+      Devise::Models.autoload(:CmAdminAuthenticatable, 'devise/models/cm_admin_authenticatable')
+    end
+
+    config.to_prepare do
+      next if CmAdmin.config.auth_method == :custom
+
+      next unless CmAdmin.config.use_catalyst_otp
+
+      require 'devise/strategies/cm_admin_authenticatable'
+      require 'devise/models/cm_admin_authenticatable'
+      Warden::Strategies.add(:cm_admin_authenticatable, Devise::Strategies::CmAdminAuthenticatable)
+      next if Devise::ALL.include?(:cm_admin_authenticatable)
+
+      Devise.add_module(:cm_admin_authenticatable, {
+                          strategy: true,
+                          controller: :sessions,
+                          model: 'devise/models/cm_admin_authenticatable',
+                          route: :session
+                        })
+    end
 
     initializer 'cm_admin.api_docs_routes' do |app|
       app.routes.prepend do
@@ -114,6 +151,7 @@ module CmAdmin
 
     rake_tasks do
       load CmAdmin::Engine.root.join('lib/tasks/cm_admin_css.rake')
+      load CmAdmin::Engine.root.join('lib/tasks/cm_admin_deploy_config.rake')
     end
 
     initializer 'cm_admin.action_text' do
@@ -127,11 +165,11 @@ module CmAdmin
     # Check for pending migrations after initialization
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
+      CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
-      unless ActiveRecord::Base.db_task_running?
-        if ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting)
-          ::CmPlatformSetting.sync_project_settings_to_config
-        end
+      if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
+           defined?(::CmPlatformSetting))
+        ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
   end

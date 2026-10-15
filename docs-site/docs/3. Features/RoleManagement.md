@@ -80,8 +80,8 @@ By default, `Full Access` scopes is added to each permission item. To add additi
 ...
 cm_admin do
   actions only: []
-  set_icon "fa fa-user"
-  set_policy_scopes [{scope_name: 'test_supplier_filter', display_name: 'By Test Supplier'}]
+  icon_name "fa fa-user"
+  policy_scopes [{ scope_name: 'test_supplier_filter', display_name: 'By Test Supplier' }]
   cm_index do
     page_title 'User'
   end
@@ -138,8 +138,8 @@ By default, roles and policies are enabled for all models in the application. To
 ...
 cm_admin do
   actions only: []
-  set_icon "fa fa-user"
-  override_pundit_policy true
+  icon_name "fa fa-user"
+  override_policy true
   cm_index do
     page_title 'User'
   end
@@ -168,7 +168,7 @@ We can apply permission logic to display a field on the interface. You can do th
 tab :details, '' do
   row do
     cm_show_section 'Details' do
-      field :status, field_type: :tag, tag_class: Item::STATUS_TAG_COLOR, display_if: -> (record) {
+      field :status, field_type: :badge, badge_class: Item::STATUS_TAG_COLOR, display_if: -> (record) {
         scoped_model = CmAdmin::ItemPolicyArchiveScope.new(Current.user, ::Item).resolve
         return scoped_model.find_by(id: record.id).present?
       }
@@ -194,3 +194,52 @@ end
 ...
   add_column :cm_roles, :default_redirect_path, :string, default: "#{CmAdmin::Engine.mount_path}/users"
 ```
+
+## Permission-Based Access Control
+
+Always use permission-based methods instead of role checks when controlling access to features, fields, or actions.
+
+### Add these methods to your User model
+
+First, add the following permission helper methods to your User model:
+
+```ruby
+def permission_with_scope?(model_name:, action_name:, scope_name:)
+  cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
+end
+
+def has_permission?(model_name, action_name)
+  return false unless cm_role.present?
+
+  cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name)
+end
+```
+
+### Use `permission_with_scope?` for scoped permissions
+
+When checking permissions with a specific scope (e.g., 'all', 'own', 'team'):
+
+```ruby
+unless Current.user.permission_with_scope?(model_name: 'ReimbursementRequest', action_name: 'revert_acknowledged', scope_name: 'all')
+  # Handle unauthorized access
+end
+```
+
+### Use `has_permission?` for general permissions
+
+When checking permissions without a scope:
+
+```ruby
+column :note_type, header: 'Note Type', field_type: :enum, display_if: lambda { |_|
+  ::Current.user.has_permission?('Customer', 'customer_restricted_fields')
+}
+```
+
+### Never use role checks
+
+Avoid using role-based checks like:
+
+- `Current.user&.role?('admin')`
+- `Current.user.cm_role.name == 'admin'`
+
+Instead, always use the permission methods defined above which provide fine-grained access control based on the user's role permissions.

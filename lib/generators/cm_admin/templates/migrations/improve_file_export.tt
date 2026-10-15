@@ -1,0 +1,10 @@
+class ImproveFileExport < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
+  def change
+    add_column :ct_file_exports, :export_type, :integer, default: 0 unless column_exists?(:ct_file_exports, :export_type)
+    add_column :ct_file_exports, :completed_at, :datetime unless column_exists?(:ct_file_exports, :completed_at)
+    add_column :ct_file_exports, :associated_model_id, :bigint unless column_exists?(:ct_file_exports, :associated_model_id)
+    add_column :ct_file_exports, :action_name, :string unless column_exists?(:ct_file_exports, :action_name)
+    add_column :ct_file_exports, :url, :string unless column_exists?(:ct_file_exports, :url)
+    add_column :ct_file_exports, :error_report, :jsonb, default: {} unless column_exists?(:ct_file_exports, :error_report)
+  end
+end

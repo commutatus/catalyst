@@ -1,3 +1,5 @@
+import { decodeFilterParams } from "cm_admin/utils/filter_params";
+
 $(document).on("click", '[data-behaviour="export-select-all"]', function (e) {
   if ($(this).is(":checked")) {
     $('[data-behaviour="export-checkbox"]').prop("checked", true);
@@ -21,43 +23,74 @@ $(document).on("click", '[data-behaviour="export-checkbox"]', function (e) {
 $(document).on("click", '[data-behaviour="export-submit"]', function (e) {
   const currentFilters = getCurrentFilters();
   const $modal = $(this).closest('[data-behaviour="export-modal"]');
-  $modal.find('[data-behaviour="export-filters-input"]').val(JSON.stringify(currentFilters));
-  $modal.find('[data-behaviour="export-url-input"]').val(window.location.pathname + window.location.search);
+  $modal
+    .find('[data-behaviour="export-filters-input"]')
+    .val(JSON.stringify(currentFilters));
+  $modal
+    .find('[data-behaviour="export-url-input"]')
+    .val(window.location.pathname + window.location.search);
 
   const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
     .map(function () {
       return $(this).data("ar-object-id");
     })
     .get();
-  $modal.find('[data-behaviour="export-selected-ids-input"]').val(selectedIds.join(","));
-
-  let sortColumn = $('[data-behaviour="sort-column"]').val() || '';
-  let sortDirection = $('[data-behaviour="sort-direction"]:checked').val() || '';
-  let sortDatatype = $('[data-behaviour="sort-column"] option:selected').data("sortDatatype") || '';
-
-  if (!sortColumn) {
-    const urlParams = new URLSearchParams(window.location.search);
-    sortColumn = urlParams.get('sort_column') || '';
-    sortDirection = urlParams.get('sort_direction') || '';
-    sortDatatype = urlParams.get('sort_datatype') || '';
-  }
+  $modal
+    .find('[data-behaviour="export-selected-ids-input"]')
+    .val(selectedIds.join(","));
 
   const $form = $modal.find('[data-behaviour="export-form-submit"]');
-  $form.find('input[name="sort_column"], input[name="sort_direction"], input[name="sort_datatype"]').remove();
-  if (sortColumn) {
-    $form.append(
-      $('<input>', { type: 'hidden', name: 'sort_column', value: sortColumn }),
-      $('<input>', { type: 'hidden', name: 'sort_direction', value: sortDirection }),
-      $('<input>', { type: 'hidden', name: 'sort_datatype', value: sortDatatype })
-    );
-  }
+  buildSortInputs($form);
 
   $form.submit();
 });
+function buildSortInputs($form) {
+  $form.find('input[name^="sort["]').remove();
+
+  let sortParams = {};
+
+  $(".sort-menu__row").each(function () {
+    let columnSelect = $(this).find('[data-sort-target="column"]');
+    let directionSelect = $(this).find('[data-sort-target="direction"]');
+    if (!columnSelect.length || !directionSelect.length) return;
+
+    let column = columnSelect.val();
+    let dir = directionSelect.val();
+    if (!column || !dir) return;
+
+    let selectedOption = columnSelect.find('option[value="' + column + '"]');
+    sortParams[column] = {
+      dir: dir,
+      type: selectedOption.data("sortDatatype") || ""
+    };
+  });
+
+  Object.entries(sortParams).forEach(function ([column, attrs]) {
+    if (attrs.dir) {
+      $form.append(
+        $("<input>", {
+          type: "hidden",
+          name: "sort[" + column + "][dir]",
+          value: attrs.dir
+        })
+      );
+    }
+    if (attrs.type) {
+      $form.append(
+        $("<input>", {
+          type: "hidden",
+          name: "sort[" + column + "][type]",
+          value: attrs.type
+        })
+      );
+    }
+  });
+}
+
 function getCurrentFilters() {
   const filters = {};
 
-  const searchInput = $('[data-behaviour="input-search"]');
+  const searchInput = $('[data-filter-target="searchInput"]');
   if (searchInput.length && searchInput.val().trim()) {
     filters.search = searchInput.val().trim();
   }
@@ -66,18 +99,13 @@ function getCurrentFilters() {
   const urlParams = new URLSearchParams(window.location.search);
   const urlFilters = urlParams.get("filters");
   if (urlFilters) {
-    try {
-      const urlFiltersObj = JSON.parse(urlFilters);
-      Object.assign(filters, urlFiltersObj);
-    } catch (e) {
-      console.error("Error parsing URL filters:", e);
-    }
+    Object.assign(filters, decodeFilterParams(urlFilters));
   }
 
   $('[data-behaviour="multi-select-filter-wrapper"]').each(function () {
     const $wrapper = $(this);
     const dbColumn = $wrapper
-      .find('[data-behaviour="filter-input"]')
+      .find('[data-filter-target="filterInput"]')
       .data("db-column");
     if (dbColumn) {
       const selectedValues = [];
@@ -93,24 +121,24 @@ function getCurrentFilters() {
     }
   });
 
-  $('[data-behaviour="filter-input"][data-filter-type="single_select"]').each(
-    function () {
-      const $chip = $(this);
-      const dbColumn = $chip.data("db-column");
-      const value = $chip.find("span:last").text().trim();
-      if (value && value !== dbColumn) {
-        if (!filters.single_select) filters.single_select = {};
-        const selectedOption = $(
-          `.list-item[data-value][data-db-column="${dbColumn}"].selected`
-        ).data("value");
-        if (selectedOption) {
-          filters.single_select[dbColumn] = selectedOption;
-        }
+  $(
+    '[data-filter-target="filterInput"][data-filter-type="single_select"]'
+  ).each(function () {
+    const $chip = $(this);
+    const dbColumn = $chip.data("db-column");
+    const value = $chip.find("span:last").text().trim();
+    if (value && value !== dbColumn) {
+      if (!filters.single_select) filters.single_select = {};
+      const selectedOption = $(
+        `.list-item[data-value][data-db-column="${dbColumn}"].selected`
+      ).data("value");
+      if (selectedOption) {
+        filters.single_select[dbColumn] = selectedOption;
       }
     }
-  );
+  });
 
-  $('[data-behaviour="filter-input"][data-filter-type="date"]').each(
+  $('[data-filter-target="filterInput"][data-filter-type="date"]').each(
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");
@@ -122,7 +150,7 @@ function getCurrentFilters() {
     }
   );
 
-  $('[data-behaviour="filter-input"][data-filter-type="range"]').each(
+  $('[data-filter-target="filterInput"][data-filter-type="range"]').each(
     function () {
       const $chip = $(this);
       const dbColumn = $chip.data("db-column");

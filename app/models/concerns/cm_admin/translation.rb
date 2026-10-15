@@ -3,10 +3,8 @@ module CmAdmin::Translation
   included do
     cm_admin do
       actions only: %i[]
-      set_icon 'fa fa-file-upload'
+      icon_name 'fa fa-file-upload'
       cm_index do
-        page_description 'Manage all translations here'
-
         filter %i[id key], :search, placeholder: 'ID, Key'
         filter :locale, :single_select,
                helper_method: :available_locales,

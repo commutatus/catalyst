@@ -10,6 +10,34 @@ module CmAdmin
 
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
+      FILTER_METHOD_TYPES = {
+        date: 'date_and_range',
+        range: 'date_and_range',
+        single_select: 'dropdown',
+        multi_select: 'dropdown',
+        advanced: 'advanced',
+        search: 'search'
+      }.with_indifferent_access.freeze
+      OPERATORS_BY_FILTER_TYPE = {
+        range: %i[between not_between is is_not greater_than less_than greater_than_or_equal_to less_than_or_equal_to
+                  is_empty is_not_empty],
+        single_select: %i[is is_not is_empty is_not_empty],
+        multi_select: %i[is is_not is_empty is_not_empty],
+        date: %i[between not_between is_empty is_not_empty]
+      }.with_indifferent_access.freeze
+      OPERATOR_VALUE_MODES = {
+        between: :range,
+        not_between: :range,
+        is_empty: :none,
+        is_not_empty: :none
+      }.with_indifferent_access.freeze
+      DEFAULT_OPERATOR_BY_FILTER_TYPE = {
+        range: :between,
+        single_select: :is,
+        multi_select: :is,
+        date: :between
+      }.with_indifferent_access.freeze
+      DEFAULT_OPERATORS = %i[is is_not].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
@@ -60,162 +88,164 @@ module CmAdmin
 
       # Methods to filter the records based on the filter type.
       class << self
+        def operator_options_for(filter_type)
+          default = default_operator_for(filter_type)
+          (OPERATORS_BY_FILTER_TYPE[filter_type] || DEFAULT_OPERATORS).map do |key|
+            operator_option(key, default)
+          end
+        end
+
+        def operator_options_map
+          OPERATORS_BY_FILTER_TYPE.merge(default: DEFAULT_OPERATORS).map do |filter_type, keys|
+            [filter_type, keys.map { |key| operator_option(key, default_operator_for(filter_type)) }]
+          end.to_h.with_indifferent_access
+        end
+
+        def default_operator_for(filter_type)
+          DEFAULT_OPERATOR_BY_FILTER_TYPE[filter_type] || DEFAULT_OPERATORS.first
+        end
+
+        def operator_value_mode(operator)
+          OPERATOR_VALUE_MODES[operator] || :single
+        end
+
         def filtered_data(filter_params, records, filters)
-          if filter_params
-            filter_params.each do |scope_type, scope_value|
-              filter_method = case scope_type
-                              when 'date', 'range'
-                                'date_and_range'
-                              when 'single_select', 'multi_select'
-                                'dropdown'
-                              else
-                                scope_type
-                              end
-              records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
-            end
+          filter_params&.each do |scope_type, scope_value|
+            filter_method = FILTER_METHOD_TYPES[scope_type]
+            records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
         end
 
-        def cm_search_filter(scope_value, records, filters)
+        def cm_search_filter(scope_value, records, filters, _condition = nil)
           return records unless scope_value.present? && filters.present?
 
           table_name = records.table_name
-          filters.select { |x| x if x.filter_type.eql?(:search) }.each do |filter|
-            return records.send(filter.filter_with, scope_value) if filter.filter_with.present?
+          filter = filters.find { |x| x.filter_type.eql?(:search) }
+          return records.send(filter.filter_with, scope_value) if filter.filter_with.present?
 
-            query_variables = []
-            filter.db_column_name.each do |col|
-              case col
-              when Symbol
-                query_variables << "#{table_name.pluralize}.#{col}"
-              when Hash
-                col.map do |key, value|
-                  value.map { |val| query_variables << "#{key.to_s.pluralize}.#{val}" }
-                end
-              end
-            end
-            terms = scope_value.downcase.split(/\s+/)
-            terms = terms.map do |e|
-              (e.gsub('*', '%').prepend('%') + '%').gsub(/%+/, '%')
-            end
-            sql = ''
-            query_variables.each.with_index do |column, i|
-              sql.concat("#{column}::TEXT ILIKE ?")
-              sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
-            end
-
-            if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-              associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
-              records = records.left_joins(associations_hash.keys).distinct
-            end
-
-            records = records.where(
-              terms.map do |_term|
-                sql
-              end.join(' AND '),
-              *terms.map { |e| [e] * query_variables.size }.flatten
-            )
-            return records
-          end
-          records
-        end
-
-        def cm_date_and_range_filter(scope_value, records, filters)
-          return records unless scope_value.present? && filters.present?
-
-          scope_value.each do |key, value|
-            filters.select { |x| x if %i[date range].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
-              next unless value.present?
-
-              value = value.split(' to ')
-              from = value[0].presence
-              to = value[1].presence
-              records = if filter.filter_with.present?
-                          records.send(filter.filter_with, from, to)
-                        else
-                          records.where(key => from..to)
-                        end
-            end
-          end
-          records
-        end
-
-        def cm_dropdown_filter(scope_value, records, filters)
-          return records unless scope_value.present? && filters.present?
-
-          scope_value.each do |key, value|
-            value = value.map { |x| x == 'cm_empty' ? nil : x } if value.is_a?(Array) && value.include?('cm_empty')
-            filters.select { |x| x if %i[single_select multi_select].include?(x.filter_type) && x.db_column_name.to_s == key.to_s }.each do |filter|
-              if filter.filter_with.present?
-                records = records.send(filter.filter_with, value) if value.present?
-              elsif value == 'cm_empty'
-                records = records.where(key => nil)
-              elsif value.present?
-                records = records.where(key => value)
+          query_variables = []
+          filter.db_column_name.each do |col|
+            case col
+            when Symbol
+              query_variables << "#{table_name.pluralize}.#{col}"
+            when Hash
+              col.map do |key, value|
+                value.map { |val| query_variables << "#{key.to_s.pluralize}.#{val}" }
               end
             end
           end
+          terms = scope_value.downcase.split(/\s+/)
+          terms = terms.map do |e|
+            "#{e.gsub('*', '%').prepend('%')}%".gsub(/%+/, '%')
+          end
+          sql = ''
+          query_variables.each.with_index do |column, i|
+            sql.concat("#{column}::TEXT ILIKE ?")
+            sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
+          end
+
+          if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
+            associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
+            records = records.left_joins(associations_hash.keys).distinct
+          end
+
+          records.where(
+            terms.map { |_term| sql }.join(' AND '),
+            *terms.map { |e| [e] * query_variables.size }.flatten
+          )
+        end
+
+        def cm_date_and_range_filter(scope_value, records, filters, condition = nil)
+          return records unless scope_value.present? && filters.present?
+
+          filters = filters.select { |filter| %i[date range].include?(filter.filter_type) }
+
+          scope_value.each do |key, value|
+            date_range_filters = filters.select { |filter| filter.db_column_name.to_s == key.to_s }
+
+            date_range_filters.each do |filter|
+              records = apply_date_and_range_condition(records, filter, key, value, condition)
+            end
+          end
           records
         end
 
-        def sort_records(cm_model, records, sort_column, sort_direction, sort_datatype)
-          sort_direction = sort_direction.to_s.downcase
-          sort_direction = 'asc' unless %w[asc desc].include?(sort_direction)
+        def cm_dropdown_filter(scope_value, records, filters, condition = nil)
+          return records unless scope_value.present? && filters.present?
 
-          sort_config = cm_model.sort_columns.find { |c| c[:column] == sort_column }
-          return records unless sort_config
+          filters = filters.select { |filter| %i[single_select multi_select].include?(filter.filter_type) }
 
-          if sort_config[:sort_with].present?
-            return records.send(sort_config[:sort_with], sort_direction)
-          end
+          scope_value.each do |key, value|
+            dropdown_filters = filters.select { |filter| filter.db_column_name.to_s == key.to_s }
 
-          sort_datatype = sort_datatype.to_s.upcase
-          sort_datatype = 'STRING' unless %w[STRING INTEGER NUMERIC DATE TIMESTAMP].include?(sort_datatype)
-
-          jsonb_column = find_jsonb_column(cm_model, sort_column)
-          if jsonb_column.present?
-            return records.order(
-              Arel.sql("CAST(#{cm_model.ar_model.table_name}.#{jsonb_column}->>'#{sort_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
-            )
-          end
-
-          reflection = find_sortable_association(cm_model, sort_column)
-          if reflection.present?
-            assoc_column = sort_column.to_s.sub("#{reflection.name}_", '')
-            records = records.joins(reflection.name)
-            assoc_cm_model = CmAdmin::Model.find_by(name: reflection.class_name)
-            assoc_jsonb = find_jsonb_column(assoc_cm_model, assoc_column)
-            if assoc_jsonb.present?
-              return records.order(
-                Arel.sql("CAST(#{reflection.table_name}.#{assoc_jsonb}->>'#{assoc_column}' AS #{sort_datatype}) #{sort_direction} NULLS LAST")
-              )
+            dropdown_filters.each do |filter|
+              records = apply_dropdown_condition(records, filter, key, value, condition)
             end
-
-            if reflection.macro == :has_many
-              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{assoc_column}")
-            end
-
-            return records.order("#{reflection.table_name}.#{assoc_column} #{sort_direction} NULLS LAST")
           end
+          records
+        end
 
-          records.order("#{cm_model.ar_model.table_name}.#{sort_column} #{sort_direction} NULLS LAST")
+        def cm_advanced_filter(params, records, filters)
+          return records if params.blank? || filters.blank?
+
+          apply_advanced_conditions(params, records, filters)
         end
 
         private
 
-        def find_jsonb_column(cm_model, column_name)
-          return unless cm_model.ar_model.column_for_attribute(column_name).present?
+        def apply_advanced_conditions(params, records, filters)
+          return records if params.blank?
 
-          cm_model.ar_model.columns.find do |col|
-            col.type == :jsonb && cm_model.ar_model.store_accessor(col.name.to_sym)&.include?(column_name.to_sym)
-          end&.name
+          result = nil
+
+          params.each do |param|
+            base = result.nil? || param[:operator].to_s == 'or' ? records : result
+            filtered = apply_advanced_condition(param, base, filters)
+            next if filtered.nil?
+
+            result = result.nil? || param[:operator].to_s != 'or' ? filtered : result.or(filtered)
+          end
+
+          result
         end
 
-        def find_sortable_association(cm_model, sort_column)
-          cm_model.ar_model.reflect_on_all_associations.find do |assoc|
-            assoc.macro.in?(%i[belongs_to has_one has_many]) && sort_column.start_with?("#{assoc.name}_")
+        def apply_advanced_condition(param, records, filters)
+          return apply_advanced_conditions(param[:value], records, filters) if param[:filter_type].to_s == 'group'
+
+          method_name = FILTER_METHOD_TYPES[param[:filter_type]]
+          return if method_name.blank?
+
+          scope_value = { param[:filter_name] => param[:value] }
+          send("cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
+        end
+
+        def apply_dropdown_condition(records, filter, key, value, condition)
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
+
+          records.ct_dropdown_filter_condition(column: key, value:, condition:)
+        end
+
+        def apply_date_and_range_condition(records, filter, key, value, condition)
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
+
+          records.ct_range_filter_condition(column: key, value:, condition:)
+        end
+
+        def apply_filter_with(records, filter, value, condition)
+          if value.present? || valueless_condition?(condition)
+            records.send(filter.filter_with, value, condition)
+          else
+            records
           end
+        end
+
+        def valueless_condition?(condition)
+          condition.present? && operator_value_mode(condition) == :none
+        end
+
+        def operator_option(key, default_key)
+          { key: key, label: key.to_s.humanize, value_mode: operator_value_mode(key), default: key == default_key }
         end
       end
     end

@@ -39,7 +39,44 @@ module CmAdmin::Utils
       hash
     end
 
-    def flatten_hash(hash, prefix="", separator="_")
+    # Encodes filter params as zlib-compressed, base64url-encoded JSON.
+    # Mirrors the pako-based encoder on the frontend.
+    def encode_filter_params(filters)
+      return if filters.blank?
+
+      filters = filters.to_unsafe_h if filters.respond_to?(:to_unsafe_h)
+      Base64.urlsafe_encode64(Zlib::Deflate.deflate(JSON.generate(filters)), padding: false)
+    end
+
+    # Accepts a base64url-encoded zlib-compressed JSON string, and returns a
+    # filters hash.
+    def decode_filter_params(value)
+      return value unless value.is_a?(String)
+      return {} if value.blank?
+
+      decoded = begin
+        padded = value.ljust((value.length + 3) & ~3, "=")
+        raw = Base64.urlsafe_decode64(padded)
+        json = begin
+          Zlib::Inflate.inflate(raw)
+        rescue Zlib::Error
+          raw
+        end
+        JSON.parse(json)
+      rescue ArgumentError, JSON::ParserError
+        nil
+      end
+      return decoded if decoded.is_a?(Hash)
+
+      parsed = begin
+        JSON.parse(value)
+      rescue JSON::ParserError
+        nil
+      end
+      parsed.is_a?(Hash) ? parsed : {}
+    end
+
+    def flatten_hash(hash, prefix = "", separator = "_")
       hash.reduce({}) do |acc, item|
         case item[1]
         when Hash
@@ -62,6 +99,5 @@ module CmAdmin::Utils
       end
       hash
     end
-
   end
 end

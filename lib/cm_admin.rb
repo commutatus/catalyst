@@ -7,11 +7,50 @@ require 'cm_admin/view_helpers'
 require 'cm_admin/utils'
 require 'cm_admin/configuration'
 require 'cm_admin/migration_checker'
+require 'cm_admin/config_deploy_sync'
+require 'cm_admin/filter_conditions'
+require 'cm_admin/delivery_providers/email'
+require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
+      extend CmAdmin::FilterConditions
+
+      # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
+      # attach `action_type` and `action_name` audit metadata sourced from
+      # `CmCurrent`. This lets every CRUD and custom-action mutation be
+      # queried as a first-class dimension on the `versions` table without
+      # developers repeating `meta:` configuration on every model.
+      #
+      # Meta is only injected when the host app's `versions` table actually
+      # has the `action_type` / `action_name` columns (added by the
+      # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
+      # haven't run it are not broken. Developer-supplied meta keys for
+      # `action_type` / `action_name` are always respected.
+      def self.has_paper_trail(**options, &)
+        if cm_admin_audit_metadata_available?
+          existing_meta = options[:meta] || {}
+          injected_meta = {
+            action_type: ->(_record) { ::CmCurrent.action_type },
+            action_name: ->(_record) { ::CmCurrent.action_name }
+          }
+          options[:meta] = injected_meta.merge(existing_meta)
+        end
+        super
+      end
+
+      def self.cm_admin_audit_metadata_available?
+        return false unless defined?(::PaperTrail::Version)
+        return false unless ::PaperTrail::Version.table_exists?
+
+        ::PaperTrail::Version.column_names.include?('action_type') &&
+          ::PaperTrail::Version.column_names.include?('action_name')
+      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+        false
+      end
+
       def self.cm_admin(&block)
         # skip initialization for db migrate task.
         return if db_task_running? || assets_task_running?
@@ -119,8 +158,30 @@ module CmAdmin
       attachments: [],
       email_template_settings: {},
       logo_url: nil,
-      full_width: false
+      full_width: false,
+      record: nil,
+      notify_on_failure: true
     )
+      record_attributes = if record
+                            {
+                              module_name: record.class.name,
+                              record_type: record.class.name,
+                              record_id: record.id,
+                              record_url: record_url_for(record)
+                            }
+                          else
+                            {}
+                          end
+
+      triggered_by_attributes = if Current.user
+                                   {
+                                     triggered_by_type: 'user',
+                                     triggered_by_id: Current.user.id
+                                   }
+                                 else
+                                   { triggered_by_type: 'system' }
+                                end
+
       SendCmAdminEmailJob.perform_later(
         to: to,
         cc: cc,
@@ -143,8 +204,25 @@ module CmAdmin
         delivery_method_options: delivery_method_options,
         email_template_settings: email_template_settings,
         logo_url: logo_url,
-        full_width: full_width
+        full_width: full_width,
+        notify_on_failure: notify_on_failure,
+        **record_attributes,
+        **triggered_by_attributes
       )
+    end
+
+    def record_url_for(record)
+      record.try(:cm_link) || default_record_url(record)
+    end
+
+    def default_record_url(record)
+      return unless record && record.id
+
+      be_url = Rails.application.credentials[:be_url]
+      return unless be_url
+
+      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix('/')
+      "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
     end
 
     def bridge_platform?
@@ -153,7 +231,7 @@ module CmAdmin
 
     def bridge_project_key
       if Rails.env.development?
-        #TODO figure out a way to define this at once, for both bundle and CM Support
+        # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
         ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)

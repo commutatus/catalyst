@@ -44,11 +44,7 @@ module CmAdmin
           field_value = DateTime.parse(field_value.to_s)
           return field_value.strftime("%Y-%m-%d %H:%M:%S %Z") if for_export
 
-          if field.display_as_local_time
-            local_time(field_value, field.format || "%b %-d, %Y, %-l:%M %p")
-          else
-            field_value.strftime(field.format || "%b %-d, %Y, %-l:%M %p")
-          end
+          format_datetime_display(ar_object, field, field_value)
         when :date
           return unless ar_object.send(field.field_name).present?
 
@@ -82,11 +78,15 @@ module CmAdmin
           end
         when :enum
           ar_object.send(field.field_name).to_s.titleize
-        when :tag
-          tag_class = field.tag_class[ar_object.send(field.field_name.to_s).to_s.to_sym].to_s
-          tag_class = 'cm-badge-gray' if tag_class.blank?
-          content_tag :span, class: "status-tag #{tag_class}" do
-            ar_object.send(field.field_name).to_s.titleize.upcase
+        when :badge
+          status_value = ar_object.send(field.field_name.to_s).to_s.to_sym
+          badge_class = field.badge_class[status_value].to_s
+          badge_helper_text = field.badge_helper_texts[status_value].to_s
+          badge_class = 'cm-badge-gray' if badge_class.blank?
+
+          content_tag :div, class: 'd-flex align-items-center gap-1' do
+            concat content_tag(:span, status_value.to_s.titleize.upcase, class: "status-tag #{badge_class}")
+            concat status_helper_icon(badge_helper_text)
           end
         when :color_picker
           color = ar_object.send(field.field_name)
@@ -131,7 +131,11 @@ module CmAdmin
                          field.field_name
                        end
 
-          link_to(associated_record.send(field_name),
+          display_text = associated_record.send(field_name)
+          cm_model = CmAdmin::Model.find_by(name: associated_record.class.name)
+          return display_text unless is_show_action_available(cm_model, associated_record)
+
+          link_to(display_text,
                   cm_admin.send("cm_show_#{association_name}_path", associated_record),
                   target: '_blank', data: { turbo_frame: "_top" })
         end
@@ -146,6 +150,27 @@ module CmAdmin
       end
 
       private
+
+      def format_datetime_display(ar_object, field, field_value)
+        timezone = resolve_field_attribute(ar_object, field, :timezone)
+        format = field.format || "%b %-d, %Y, %-l:%M %p"
+
+        if timezone.present?
+          field_value.in_time_zone(timezone).strftime(format)
+        elsif field.display_as_local_time
+          local_time(field_value, format)
+        else
+          field_value.strftime(format)
+        end
+      end
+
+      def status_helper_icon(helper_text)
+        return unless helper_text.present?
+
+        content_tag(:span, content_tag(:i, '', class: 'fa-regular fa-circle-info'),
+                    class: 'status-helper-icon',
+                    data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_title: helper_text, bs_trigger: 'hover focus' })
+      end
 
       def capture_field_error(err, ar_object, field_name)
         Airbrake.notify(err, context: { model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id) })
@@ -170,6 +195,15 @@ module CmAdmin
         end
       rescue StandardError
         nil
+      end
+
+      def evaluate_dynamic_fields(section, ar_object)
+        return unless section.dynamic_fields.present?
+
+        section.section_fields = []
+        section.widgets = []
+        associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+        section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
       end
 
       def show_field(ar_object, field)
@@ -264,7 +298,7 @@ module CmAdmin
       def create_alert(alert, ar_object)
         return unless alert.display_if.call(ar_object)
 
-        return render partial: alert.partial if alert.partial
+        return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
         icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, 'fa fa-circle-info')
         render partial: 'cm_admin/main/alert_banner', locals: { alert: alert, icon_class: icon_class }
@@ -358,6 +392,17 @@ module CmAdmin
         return nil if value.nil?
 
         value ? 'Yes' : 'No'
+      end
+
+      def resolve_field_attribute(record, field, attribute)
+        value = field.send(attribute)
+        if value.is_a?(Symbol)
+          send(value, record, field.field_name)
+        elsif value.is_a?(Proc)
+          value.call(record)
+        else
+          value
+        end
       end
     end
   end

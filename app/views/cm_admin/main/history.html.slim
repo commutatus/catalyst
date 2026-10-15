@@ -13,18 +13,19 @@
           - else
             - versions = []
           - versions.each do |version|
-            - if version.changeset.present?
-              - item = version.item
-              li.history-item
-                .d-inline-flex.flex-wrap.mb-2
-                  span.fw-bold.me-1 = User.find_by(id: version.whodunnit).present? ? User.find_by(id: version.whodunnit).full_name : "System User"
-                  span.me-1 = version.event == 'update' ? 'updated' : 'created'
-                  span.me-1 the
-                  - if item
-                    span.fw-bold.me-1 = "#{item.class.name.titleize} - #{display_name(item)}"
-                  - else
-                    span.fw-bold.me-1 = version.item_type.titleize
-                  span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
+            li.history-item
+              .d-inline-flex.flex-wrap.mb-2
+                - whodunnit_user = CmAdmin.config.user_class.find_by(id: version.whodunnit)
+                span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "System User"
+                span.me-1 = version.event == 'update' ? 'updated' : 'created'
+                span.me-1 the
+                span.fw-bold.me-1 = version.item_type.titleize
+                - if (action_info = history_action_label(version))
+                  span.me-1 via the
+                  span.fw-bold.me-1 = action_info[:label]
+                  span.me-1 = action_info[:type_label]
+                span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
+              - if version.event == 'update' && version.changeset.present?
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"
                     thead

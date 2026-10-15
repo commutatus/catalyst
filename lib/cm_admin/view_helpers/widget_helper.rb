@@ -6,7 +6,7 @@ module CmAdmin
       def render_chart(ar_object, field_name, title, description, chart_type, chart_attrs)
         content_tag(:div, class: "cm-chart") do
           scoped_ar_object = apply_permission_scope(ar_object)
-          scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+          scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
           data_source = ar_object.send(field_name, scoped_ar_object, scoped_filters)
           concat(content_tag(:h5, title, class: "chart-heading"))
           concat(content_tag(:p, description, class: "card-description")) if description.present?
@@ -28,7 +28,7 @@ module CmAdmin
 
       def render_metric(ar_object, field_name, title, description)
         scoped_ar_object = apply_permission_scope(ar_object)
-        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
+        scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
         data_source = ar_object.send(field_name, scoped_ar_object, scoped_filters)
         content_tag(:div, class: "stats-card") do
           concat(content_tag(:h2, data_source.to_s, class: "stats-count"))
@@ -40,8 +40,7 @@ module CmAdmin
       def render_table(ar_object, table_widget)
         table_records = fetch_table_records(table_widget, ar_object)
         table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
-        sorted_records = apply_table_sorting(table_records, table_widget, table_model)
-        pagy, paginated_records = paginate_table_records(sorted_records, table_widget)
+        pagy, paginated_records = paginate_table_records(table_records, table_widget)
         render partial: "cm_admin/main/dashboard_table", locals: {
           table: table_widget,
           records: paginated_records,
@@ -55,8 +54,49 @@ module CmAdmin
         policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
-        scoped_filters = scope_filters_to_dashboard(params[:filters] || {})
-        ar_object.send(method_name, policy_scoped_records, scoped_filters)
+        scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
+        scoped_sort = params[:sort]&.permit!.to_h || {}
+        ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
+      end
+
+      def collect_dashboard_widgets(fields)
+        widgets = []
+        fields&.each do |field|
+          if field.is_a?(CmAdmin::Models::Row)
+            field.sections&.each { |section| collect_section_widgets(section, widgets) }
+            field.widgets&.each { |widget| widgets << widget }
+          elsif field.is_a?(CmAdmin::Models::Section)
+            collect_section_widgets(field, widgets)
+          end
+        end
+        widgets
+      end
+
+      def collect_section_widgets(section, widgets)
+        section.widgets&.each { |widget| widgets << widget }
+      end
+
+      def widget_name(widget)
+        name = case widget
+               when CmAdmin::Models::Table then widget.source_method
+               when CmAdmin::Models::Alert then widget.header
+               else widget.field_name
+               end
+        name&.to_s&.parameterize&.underscore || 'widget'
+      end
+
+      def dashboard_widget_path_base
+        "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/#{@current_action.name}"
+      end
+
+      def dashboard_widgets
+        @dashboard_widgets ||= collect_dashboard_widgets(@model.available_fields[@current_action.name.to_sym])
+      end
+
+      def dashboard_widget_id(widget)
+        name = widget_name(widget)
+        digest = Digest::SHA256.hexdigest("#{name}-#{dashboard_widgets.index(widget)}").first(8)
+        "#{name}_#{digest}"
       end
 
       private
@@ -139,24 +179,6 @@ module CmAdmin
         end
       end
 
-      def apply_table_sorting(table_records, table_widget, table_model)
-        return table_records if table_records.is_a?(ActiveRecord::Relation) && table_records.group_values.present?
-
-        sort_column = params[:sort_column] || table_widget.default_sort_column
-        sort_direction = params[:sort_direction] || table_widget.default_sort_direction || 'desc'
-
-        return table_records unless sort_column.present?
-
-        sort_table_records(table_records, table_model, sort_column, sort_direction)
-      end
-
-      def sort_table_records(table_records, table_model, sort_column, sort_direction)
-        return table_records unless table_model.column_names.include?(sort_column.to_s)
-
-        table_name = table_model.table_name
-        table_records.order("#{table_name}.#{sort_column} #{sort_direction} NULLS LAST")
-      end
-
       def paginate_table_records(table_records, table_widget)
         if table_records.is_a?(Array)
           paginate_array_records(table_records, table_widget)
@@ -211,6 +233,10 @@ module CmAdmin
                           when :pie, :pie_chart
                             build_chart_defaults(
                               legend: legend || { orient: 'vertical', right: true },
+                              label: label || { show: true },
+                              formatter: RailsCharts.js(
+                                "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
+                              ),
                               vertical:
                             )
                           else

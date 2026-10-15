@@ -153,12 +153,210 @@
 .sort-button {
   @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
   gap: 4px;
+  align-items: center;
+
+  .active-badge {
+    @extend .badge;
+    background-color: #c6c7c8;
+    color: $primary-text-clr;
+    margin-top: 2px;
+  }
+}
+
+.ct-page-view-button {
+  @extend .btn, .btn-outline-dark, .btn-sm, .d-flex;
+  gap: 4px;
+  align-items: center;
+
+  &--selected {
+    color: $primary-text-clr;
+    background-color: $blue-light-clr;
+    border-color: $blue-regular-clr;
+    box-shadow: 0 0 0 1px $blue-regular-clr;
+    &:hover,
+    &:focus,
+    &:active,
+    &.show {
+      color: $primary-text-clr !important;
+      background-color: $blue-light-clr !important;
+      border-color: $blue-regular-clr !important;
+      box-shadow: 0 0 0 1px $blue-regular-clr;
+    }
+  }
+
+  &__name {
+    max-width: 60px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__clear {
+    @extend .d-flex, .justify-content-center, .align-items-center;
+    color: $ink-lighter-clr;
+    margin-right: 4px;
+    cursor: pointer;
+    &:hover {
+      color: $primary-text-clr;
+    }
+  }
+
+  &__primary {
+    @extend .btn, .btn-primary, .btn-sm, .d-flex;
+    gap: 4px;
+    align-items: center;
+  }
+}
+
+.ct-page-view-menu {
+  width: 250px;
+  padding: 0;
+  &__top {
+    @extend .d-flex, .flex-column;
+    padding: 8px;
+  }
+  &__bottom {
+    @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    button {
+      width: 100%;
+    }
+  }
+  &__save {
+    @extend .btn, .btn-sm, .btn-primary;
+    width: 100%;
+  }
+}
+
+.ct-page-view-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  &__empty {
+    padding: 8px;
+    text-align: center;
+    @include font($size: $t5-text, $color: $ink-lighter-clr);
+  }
+}
+
+.ct-page-view-item {
+  position: relative;
+  @extend .d-flex, .justify-content-between, .align-items-center;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s linear;
+  &:has(.dropdown-menu.show),
+  &.dropdown-open {
+    z-index: 10;
+  }
+
+  &:hover {
+    background-color: $grey-lighter-clr;
+  }
+  &__active {
+    background-color: $grey-lighter-clr;
+  }
+  &__link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 44px 8px 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+  &__view-type {
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
+  }
+  &__name {
+    @include font($size: $t4-text, $color: $primary-text-clr);
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    pointer-events: none;
+  }
+  &__action {
+    @extend .d-flex, .justify-content-center, .align-items-center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 4px;
+    color: $ink-lighter-clr;
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    &:hover {
+      color: $primary-text-clr;
+      background-color: $grey-regular-clr;
+    }
+  }
+  &__menu {
+    width: max-content;
+    min-width: 160px;
+    pointer-events: auto;
+  }
+  &__default {
+    color: $informative-clr;
+  }
+  &__menu-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 16px;
+    @include font($size: $t4-text, $color: $primary-text-clr);
+    text-align: left;
+    line-height: 22px;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    transition: all 0.2s linear;
+    cursor: pointer;
+    &:hover {
+      background-color: $grey-lighter-clr;
+    }
+    i {
+      width: 14px;
+      text-align: center;
+    }
+  }
 }
 
 .sort-menu {
   padding: 0;
+  width: 300px;
   &__top {
     @extend .p-3, .d-flex, .flex-column, .gap-3;
+  }
+  &__rows {
+    @extend .d-flex, .flex-column, .gap-2;
+  }
+  &__row {
+    @extend .d-flex, .gap-2, .justify-content-center, .align-items-center;
   }
   &__bottom {
     @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
@@ -167,5 +365,212 @@
     button {
       width: 100%;
     }
+  }
+  &__add-row {
+    @extend .btn, .btn-sm, .btn-ghost;
+    width: fit-content !important;
+  }
+}
+
+.filters-dropdown {
+  &__footer {
+    @extend .d-flex, .px-3, .py-2, .bg-light, .rounded-2;
+    justify-content: center;
+    align-items: center;
+    button {
+      @extend .btn, .btn-sm, .btn-ghost;
+      width: 100%;
+    }
+  }
+}
+
+.advanced-filters {
+  &__toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    height: 32px;
+    padding: 4px 12px;
+    color: #052c65;
+    font-size: $t4-text;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    background-color: $white;
+    border: 1px solid #9ec5fe;
+    border-radius: $radius-4;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s linear;
+
+    &:hover {
+      background-color: $grey-lighter-clr;
+
+      .advanced-filters__toggle-remove {
+        display: block;
+      }
+    }
+
+    .active-badge {
+      @extend .badge;
+      color: $white;
+      background-color: #0d6efd;
+    }
+  }
+
+  &__toggle-remove {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: auto;
+    width: 40px;
+    padding: 4px 12px;
+    text-align: center;
+    background: linear-gradient(
+      270deg,
+      $grey-lighter-clr 70%,
+      rgba($grey-lighter-clr, 0) 100%
+    );
+    border-radius: $radius-4;
+
+    i {
+      color: $ink-lighter-clr;
+      font-size: 10px;
+      line-height: 12px;
+      text-align: center;
+    }
+  }
+
+  &__menu {
+    width: 720px;
+    max-width: calc(100vw - 32px);
+    padding: 0;
+  }
+
+  &__body {
+    @extend .d-flex, .flex-column, .gap-2;
+    max-height: 480px;
+    padding: 12px 16px;
+    overflow-y: auto;
+  }
+
+  &__conditions {
+    @extend .d-flex, .flex-column, .gap-2;
+  }
+
+  &__condition {
+    display: grid;
+    grid-template-columns:
+      76px minmax(0, 4fr) minmax(0, 2fr) minmax(0, 4fr)
+      auto;
+    align-items: center;
+    gap: 8px;
+
+    > * {
+      min-width: 0;
+    }
+
+    .ts-wrapper {
+      min-width: 0;
+
+      .ts-control {
+        min-width: 0;
+      }
+    }
+
+    &--group {
+      align-items: flex-start;
+    }
+  }
+
+  &__connector {
+    @extend .d-flex, .align-items-center, .flex-shrink-0;
+    width: 76px;
+    min-height: 31px;
+  }
+
+  &__connector-label {
+    @include font($size: $t4-text, $color: $ink-lighter-clr);
+    line-height: 22px;
+    margin-left: 0.5rem;
+  }
+
+  &__connector-select {
+    @extend .form-select, .form-select-sm;
+    width: 100%;
+  }
+
+  &__field,
+  &__operator,
+  &__value {
+    min-width: 0;
+  }
+
+  &__value-btn {
+    @extend .d-flex, .align-items-center, .gap-1;
+    overflow: hidden;
+
+    span[data-behaviour="value-label"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .active-badge {
+      @extend .badge, .flex-shrink-0;
+      background-color: #c6c7c8;
+      color: $primary-text-clr;
+    }
+  }
+
+  &__range {
+    display: flex;
+    gap: 8px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__remove {
+    @extend .btn, .btn-ghost, .flex-shrink-0;
+    color: $ink-lighter-clr;
+  }
+
+  &__group {
+    @extend .d-flex, .flex-column, .gap-2, .rounded-2;
+    grid-column: 2 / -2;
+    min-width: 0;
+    padding: 8px 12px;
+    background-color: $grey-lighter-clr;
+  }
+
+  &__actions {
+    @extend .d-flex, .gap-2;
+  }
+
+  &__add {
+    @extend .btn, .btn-sm, .btn-ghost;
+    width: fit-content;
+    background-color: $white;
+  }
+
+  &__footer {
+    @extend .d-flex, .align-items-center, .gap-2;
+    padding: 12px 16px;
+    border-top: 1px solid $dropdown-border-clr;
+  }
+
+  &__clear {
+    @extend .btn, .btn-ghost, .flex-grow-1;
+  }
+
+  &__apply {
+    @extend .btn, .btn-sm, .btn-outline-primary, .flex-grow-1;
   }
 }
