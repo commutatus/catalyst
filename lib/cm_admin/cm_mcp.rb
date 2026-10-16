@@ -2,12 +2,16 @@
 
 require 'mcp'
 
-module CmAdmin
-  module Mcp
-  end
-end
-
-loader = Zeitwerk::Loader.new
-mcp_dir = File.expand_path("mcp", __dir__)
-loader.push_dir(mcp_dir, namespace: CmAdmin::Mcp)
-loader.setup
+require_relative 'mcp/authorization'
+require_relative 'mcp/serializers/field_schema'
+require_relative 'mcp/serializers/field_value'
+require_relative 'mcp/serializers/show'
+require_relative 'mcp/edit_serializer'
+require_relative 'mcp/create_serializer'
+require_relative 'mcp/model_resolver'
+require_relative 'mcp/tools/global/list_models_tool'
+require_relative 'mcp/tools/global/fetch_options_tool'
+require_relative 'mcp/tool_factory'
+require_relative 'mcp/middleware/auth'
+require_relative 'mcp/server'
+require_relative 'mcp/rack_app'
