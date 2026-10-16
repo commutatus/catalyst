@@ -230,7 +230,7 @@ RSpec.describe 'Export Feature', type: :system do
       it 'displays the page title and basic structure' do
         visit '/cm_admin/ct_file_exports'
         expect(page).to have_content('File Exports')
-        expect(page).to have_css('[data-behaviour="input-search"]')
+        expect(page).to have_css('input[data-filter-target="searchInput"]')
         expect(page).to have_button('Filters')
       end
 
@@ -300,7 +300,7 @@ RSpec.describe 'Export Feature', type: :system do
 
         it 'populates search input with the applied search value' do
           visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
-          search_input = find('[data-behaviour="input-search"]')
+          search_input = find('input[data-filter-target="searchInput"]')
           expect(search_input.value).to eq(queued_export.id.to_s)
         end
 

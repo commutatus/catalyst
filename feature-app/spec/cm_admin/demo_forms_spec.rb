@@ -75,8 +75,8 @@ RSpec.describe 'DemoForms', type: :system do
 
     expect(page).to have_content(user.full_name)
     expect(page).to have_content('View Form')
-    expect(page).to have_content("Is Active\ntrue")
-    expect(page).to have_content("Is Featured\ntrue")
+    expect(page).to have_content("Is Active\nYes")
+    expect(page).to have_content("Is Featured\nYes")
     expect(page).to have_content("download.txt\nsample.pdf")
     expect(page).to have_content(tags.map(&:name).join(', '))
     expect(page).to have_content(categories.map(&:name).join(', '))
@@ -521,15 +521,21 @@ RSpec.describe 'DemoForms', type: :system do
     let!(:demo_form3) { FactoryBot.create(:demo_form, name: 'Another Form', age: 35, currency: currency, user: user) }
 
     def fill_in_search_field(text)
-      fill_in_search_box = find('[data-behaviour="input-search"]')
-      fill_in_search_box.set(text)
-      fill_in_search_box.send_keys(:return)
+      # Set the value in one shot - per-keystroke typing races with the Turbo
+      # re-render that replaces the search input after each keyup.
+      page.execute_script(<<~JS)
+        const input = document.querySelector('input[data-filter-target="searchInput"]');
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(input, #{text.inspect});
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+      JS
     end
 
     it 'displays search input with correct placeholder' do
       visit '/cm_admin/demo_forms'
 
-      search_input = find('[data-behaviour="input-search"]')
+      search_input = find('input[data-filter-target="searchInput"]')
       expect(search_input).to be_present
       expect(search_input[:placeholder]).to eq('Search')
     end

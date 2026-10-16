@@ -58,7 +58,7 @@ RSpec.describe 'Filters - Functionality', type: :system do
       it 'populates search input with the applied search value' do
         visit '/cm_admin/demo_forms?filters[search]=Alpha'
 
-        search_input = find('[data-behaviour="input-search"]')
+        search_input = find('input[data-filter-target="searchInput"]')
         expect(search_input.value).to eq('Alpha')
       end
 

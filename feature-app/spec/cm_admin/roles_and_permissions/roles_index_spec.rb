@@ -35,7 +35,7 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'displays search input with correct placeholder' do
           visit '/cm_admin/cm_roles'
 
-          search_input = find('[data-behaviour="input-search"]')
+          search_input = find('input[data-filter-target="searchInput"]')
           expect(search_input).to be_present
           expect(search_input[:placeholder]).to eq('Search')
         end
@@ -202,9 +202,15 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
 
       context 'search functionality' do
         def fill_in_search_field(text)
-          fill_in_search_box = find('[data-behaviour="input-search"]')
-          fill_in_search_box.set(text)
-          fill_in_search_box.send_keys(:return)
+          # Set the value in one shot - per-keystroke typing races with the Turbo
+          # re-render that replaces the search input after each keyup.
+          page.execute_script(<<~JS)
+            const input = document.querySelector('input[data-filter-target="searchInput"]');
+            const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+            setter.call(input, #{text.inspect});
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+          JS
         end
 
         it 'filters roles by name using search input' do

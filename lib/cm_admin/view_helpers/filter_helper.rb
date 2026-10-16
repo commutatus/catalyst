@@ -66,7 +66,7 @@ module CmAdmin
       end
 
       def filter_selected_display_text(value, options)
-        return value unless value.present? && options.first.is_a?(Array) && options[1].is_a?(Array)
+        return value unless value.present? && options.first.is_a?(Array)
 
         options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
       end

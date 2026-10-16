@@ -151,7 +151,7 @@ module CmAdmin
           end
 
           records.where(
-            terms.map { |_term| sql }.join(' AND '),
+            terms.map { |_term| "(#{sql})" }.join(' AND '),
             *terms.map { |e| [e] * query_variables.size }.flatten
           )
         end
@@ -233,10 +233,18 @@ module CmAdmin
         end
 
         def apply_filter_with(records, filter, value, condition)
-          if value.present? || valueless_condition?(condition)
+          return records unless value.present? || valueless_condition?(condition)
+
+          if condition.present?
+            # Advanced-filter scopes accept the applied operator condition.
             records.send(filter.filter_with, value, condition)
+          elsif %i[date range].include?(filter.filter_type)
+            # Legacy range/date filter_with scopes take (from, to).
+            from, to = value.to_s.split(' to ')
+            records.send(filter.filter_with, from.presence, to.presence)
           else
-            records
+            # Legacy dropdown scopes take just the value.
+            records.send(filter.filter_with, value)
           end
         end
 
