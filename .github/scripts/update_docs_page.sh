@@ -29,7 +29,20 @@ TMP_SECTION=$(mktemp)
 
 if [ -f "$MONTH_FILE" ]; then
   TMP_COMBINED=$(mktemp)
-  cat "$TMP_SECTION" "$MONTH_FILE" > "$TMP_COMBINED"
+  # Insert below the frontmatter + title header. A literal prepend pushes the
+  # --- frontmatter --- block further down on every release until it ends up
+  # mid-file, which breaks Docusaurus metadata for the page.
+  if grep -q '^# ' "$MONTH_FILE"; then
+    TITLE_LINE=$(grep -n '^# ' "$MONTH_FILE" | head -1 | cut -d: -f1)
+    {
+      head -n "$TITLE_LINE" "$MONTH_FILE"
+      echo
+      cat "$TMP_SECTION"
+      tail -n "+$((TITLE_LINE + 1))" "$MONTH_FILE"
+    } > "$TMP_COMBINED"
+  else
+    cat "$TMP_SECTION" "$MONTH_FILE" > "$TMP_COMBINED"
+  fi
   mv "$TMP_COMBINED" "$MONTH_FILE"
   rm -f "$TMP_COMBINED"
 else
