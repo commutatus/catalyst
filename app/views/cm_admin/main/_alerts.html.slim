@@ -19,5 +19,10 @@
         | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
       p.body-info
         ul
-          - @ar_object.errors.full_messages.each do |error_message|
-            li = error_message
+          - @ar_object.errors.each do |error|
+            li
+              - step_index = progressive_step_index_for(error.attribute)
+              - if step_index && (step_link = progressive_error_step_link(step_index, error.full_message))
+                = step_link
+              - else
+                = error.full_message

@@ -3,9 +3,10 @@ module CmAdmin
     class Update < Base
       def call
         ar_object = fetch_ar_object(ar_model, params[:id])
-        ar_object.assign_attributes(resource_params)
-        prepare_resource(ar_object)
-        Result.new(ar_object:)
+        attributes = progressive_form? ? progressive_form_attributes(params) : resource_params
+        ar_object.assign_attributes(attributes)
+        prepare_resource(ar_object) unless progressive_form?
+        Result.new(ar_object:, progressive: progressive_form?)
       end
     end
   end
