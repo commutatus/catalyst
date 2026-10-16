@@ -1,22 +1,26 @@
 - path = used_for == 'sign_in' ? '/validate_credentials' : '/validate_reset_password_otp'
 - hidden_identifier = @identifier || @email
-= form_tag(path, data: { turbo: false }) do
+- resend_path = used_for == 'sign_in' ? resend_otp_path(identifier: hidden_identifier, email: hidden_identifier) : send_reset_password_otp_path(email: hidden_identifier)
+= form_tag(path, data: { turbo: false, controller: 'otp-input', otp_input_resend_seconds_value: 30 }) do
   .field
     = hidden_field_tag :identifier, hidden_identifier
     = hidden_field_tag :email, hidden_identifier
+  - if flash['success'].present?
+    = toast_message(flash['success'].to_s, 'success')
   .form-field-wrapper
-    .resend-cta-container
-      label
-        |  OTP 
-      - if used_for == 'sign_in'
-        = link_to "Resend OTP", resend_otp_path(identifier: hidden_identifier, email: hidden_identifier), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
-      - else
-        = link_to "Resend OTP", send_reset_password_otp_path(email: hidden_identifier), class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false }
-      - if flash['success'].present?
-        = toast_message(flash['success'].to_s, 'success')
-    = password_field_tag :otp, nil, class: 'form-control', placeholder: 'Enter the OTP', inputmode: 'numeric'
+    = hidden_field_tag :otp, nil, data: { otp_input_target: 'value' }
+    .otp-input-group
+      - 6.times do |index|
+        - if index == 3
+          span.otp-separator aria-hidden='true' –
+        = tag.input type: 'text', class: 'form-control otp-input-box', maxlength: 6, required: true,
+          inputmode: 'numeric', pattern: '[0-9]', autocomplete: index.zero? ? 'one-time-code' : 'off',
+          aria: { label: "OTP digit #{index + 1}" },
+          data: { otp_input_target: 'digit', action: 'input->otp-input#input keydown->otp-input#keydown paste->otp-input#paste focus->otp-input#select' }
   .form-actions
-    - if used_for == 'sign_in'
-      = submit_tag "Log in", class: 'btn-cta auth-btn-cta'
-    - else
-      = submit_tag "Submit", class: 'btn-cta auth-btn-cta'
+    = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta'
+  .resend-otp-container
+    = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', action: 'click->otp-input#guardResend' } do
+      i.fa-solid.fa-rotate-right
+      span Resend OTP
+    span.resend-countdown data-otp-input-target='countdown'

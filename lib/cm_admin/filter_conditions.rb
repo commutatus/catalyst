@@ -8,7 +8,7 @@ module CmAdmin
       less_than_or_equal_to: '<='
     }.with_indifferent_access.freeze
 
-    def dropdown_filter_condition(column:, value: nil, condition: nil, table: table_name)
+    def ct_dropdown_filter_condition(column:, value: nil, condition: nil, table: table_name)
       value = nil if value == 'cm_empty'
       value = value.map { |v| v == 'cm_empty' ? nil : v } if value.is_a?(Array)
 
@@ -24,7 +24,7 @@ module CmAdmin
       end
     end
 
-    def range_filter_condition(column:, value: nil, condition: nil, table: table_name)
+    def ct_range_filter_condition(column:, value: nil, condition: nil, table: table_name)
       condition = condition.to_s
       values = value&.split(' to ')
       from_value = values&.first&.presence
@@ -39,7 +39,7 @@ module CmAdmin
       when *RANGE_FILTER_OPERATORS.keys
         where("#{column_sql} #{RANGE_FILTER_OPERATORS[condition]} ?", from_value)
       when 'is', 'is_not', *EMPTY_FILTER_CONDITIONS
-        dropdown_filter_condition(column:, value:, condition:, table:)
+        ct_dropdown_filter_condition(column:, value:, condition:, table:)
       else
         where(table => { column => from_value..to_value })
       end

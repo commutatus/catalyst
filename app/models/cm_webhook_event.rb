@@ -10,6 +10,7 @@ class CmWebhookEvent < ApplicationRecord
   attr_accessor :processing_note
 
   belongs_to :eventable, polymorphic: true, optional: true
+  belongs_to :recipient, polymorphic: true, optional: true
 
   before_create :assign_uuid
 
@@ -34,6 +35,14 @@ class CmWebhookEvent < ApplicationRecord
     @payload ||= JSON.parse(raw_payload.download).with_indifferent_access
   rescue JSON::ParserError
     {}
+  end
+
+  def self.recipient_email_from(payload)
+    (payload['Recipient'] || payload['Email']).to_s.downcase
+  end
+
+  def recipient_email
+    self.class.recipient_email_from(payload)
   end
 
   def display_name

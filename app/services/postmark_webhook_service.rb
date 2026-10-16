@@ -26,7 +26,13 @@ class PostmarkWebhookService
           email: recipient_email,
           new_status: 'opened',
           timestamp_field: 'last_opened_at',
-          timestamp_value: payload['ReceivedAt']
+          timestamp_value: payload['ReceivedAt'],
+          first_opened_at: payload['FirstOpen'] == true ? payload['ReceivedAt'] : nil
+        )
+      when 'Click'
+        email_log.update_recipient_delivery_status(
+          email: recipient_email,
+          new_status: 'clicked'
         )
       when 'Bounce'
         handle_bounce(email_log, payload, recipient_email)

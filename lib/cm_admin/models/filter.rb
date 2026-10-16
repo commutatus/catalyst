@@ -223,13 +223,13 @@ module CmAdmin
         def apply_dropdown_condition(records, filter, key, value, condition)
           return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
 
-          records.dropdown_filter_condition(column: key, value:, condition:)
+          records.ct_dropdown_filter_condition(column: key, value:, condition:)
         end
 
         def apply_date_and_range_condition(records, filter, key, value, condition)
           return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
 
-          records.range_filter_condition(column: key, value:, condition:)
+          records.ct_range_filter_condition(column: key, value:, condition:)
         end
 
         def apply_filter_with(records, filter, value, condition)
