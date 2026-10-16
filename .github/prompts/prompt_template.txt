@@ -21,6 +21,10 @@ The release date is {DATE}. Use it exactly as provided — never write
    - Link every change to its source PR using the PR URLs provided in the input
      (format: [#1234](https://github.com/.../pull/1234)); fall back to commit
      hashes only when no PR reference exists
+   - After each PR link, credit the contributor in brackets using the Author
+     provided in the input, as a GitHub profile link:
+     ([#username](https://github.com/username)); skip the credit only when the
+     author is unknown
    - Preserve and embed any images or media found in PR bodies — especially
      GitHub attachment URLs (https://github.com/user-attachments/assets/... or
      markdown image syntax) — as inline images (![alt](url)) placed directly
@@ -39,8 +43,10 @@ The release date is {DATE}. Use it exactly as provided — never write
      - be a brief, self-contained description
      - end with a Slack link to its source PR when available, using the PR
        URLs provided in the input, in the form `— <URL|#NNNN>` (e.g.
-       `— <https://github.com/commutatus/cm-admin/pull/1576|#1576>`);
-       fall back to a commit hash only when no PR reference exists
+       `— <https://github.com/commutatus/cm-admin/pull/1576|#1576>`),
+       followed by the contributor in brackets, e.g. `(@username)`, using the
+       Author provided in the input; fall back to a commit hash only when no
+       PR reference exists
      - include an item for docs/changelog updates when applicable
      - maximum 8 items
    - `warning`: if there are breaking changes or required migrations, a short

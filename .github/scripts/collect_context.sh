@@ -30,6 +30,8 @@ format_pr_body() {
               !range_commits.include?(pr.dig("mergeCommit", "oid"))
       puts "### PR ##{pr["number"]}: #{pr["title"]}"
       puts "URL: #{pr["url"]}"
+      author = pr.dig("author", "login") || "unknown"
+      puts "Author: @#{author}"
       body = pr["body"] || "No description provided."
       puts body[0..2000]
       puts ""
@@ -49,14 +51,14 @@ if [ -n "$PREV_TAG" ]; then
     > /tmp/release-context/range_pr_numbers) || true
   TAG_DATE=$(git log -1 --format=%cd --date=short "$PREV_TAG" 2>/dev/null || true)
   if [ -n "$TAG_DATE" ]; then
-    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url,mergeCommit --search "merged:>=$TAG_DATE" 2>/dev/null \
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url,mergeCommit,author --search "merged:>=$TAG_DATE" 2>/dev/null \
       | format_pr_body /tmp/release-context/range_commits /tmp/release-context/range_pr_numbers > /tmp/release-context/pr_bodies
   else
-    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url,mergeCommit 2>/dev/null \
+    gh pr list --repo "$REPO" --state merged --limit 50 --json number,title,body,url,mergeCommit,author 2>/dev/null \
       | format_pr_body /tmp/release-context/range_commits /tmp/release-context/range_pr_numbers > /tmp/release-context/pr_bodies
   fi
 else
-  gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body,url,mergeCommit 2>/dev/null \
+  gh pr list --repo "$REPO" --state merged --limit 20 --json number,title,body,url,mergeCommit,author 2>/dev/null \
     | format_pr_body /dev/null /dev/null > /tmp/release-context/pr_bodies
 fi
 
