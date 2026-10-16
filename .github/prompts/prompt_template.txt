@@ -34,8 +34,9 @@ The release date is {DATE}. Use it exactly as provided — never write
 2. Slack content for the release announcement (the Slack Blocks, section
    headings, buttons, and footer are built by the notifier script — only
    provide the content fields below):
-   - `slack_highlights`: one concise paragraph (1-2 sentences, with emojis)
-     summarizing the most important highlights of the release
+   - `slack_highlights`: 2-4 short bullet points summarizing the most
+     important highlights of the release — one per line, each starting with a
+     relevant emoji; keep each point to a single line so it is easy to scan
    - `slack_details`: an array of bullet items for the Details section, one
      per meaningful change. Each item must:
      - start with a relevant emoji (e.g. 🚀 feature, 🐛 bug fix,
