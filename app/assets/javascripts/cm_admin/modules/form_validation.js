@@ -160,7 +160,7 @@ export function validateForm(form) {
         .removeClass("is-invalid");
       let selected_value = $(this).val();
       if (!Array.isArray(selected_value)) {
-        selected_value = selected_value.trim();
+        selected_value = (selected_value || "").trim();
       }
       if (selected_value.length === 0) {
         const tsControl = $(this)
@@ -172,7 +172,7 @@ export function validateForm(form) {
       }
     });
 
-  $(".nested_input_validation").each(function () {
+  form.find(".nested_input_validation").each(function () {
     var class_name;
     class_name = $(this).data("class-name");
     $(this)
