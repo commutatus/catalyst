@@ -32,8 +32,10 @@ if [ -f "$MONTH_FILE" ]; then
   # Insert below the frontmatter + title header. A literal prepend pushes the
   # --- frontmatter --- block further down on every release until it ends up
   # mid-file, which breaks Docusaurus metadata for the page.
-  if grep -q '^# ' "$MONTH_FILE"; then
-    TITLE_LINE=$(grep -n '^# ' "$MONTH_FILE" | head -1 | cut -d: -f1)
+  # Anchor to the title this script writes — generated release bodies also
+  # contain `# Catalyst vX.Y.Z` H1 lines which must not match here.
+  if grep -q '^# Release Notes' "$MONTH_FILE"; then
+    TITLE_LINE=$(grep -n '^# Release Notes' "$MONTH_FILE" | head -1 | cut -d: -f1)
     {
       head -n "$TITLE_LINE" "$MONTH_FILE"
       echo

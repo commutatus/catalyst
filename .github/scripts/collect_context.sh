@@ -7,7 +7,8 @@ VERSION="$2"
 mkdir -p /tmp/release-context
 echo "$VERSION" > /tmp/release-context/version
 
-PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+# Exclude prerelease tags (beta/rc) so the range starts at the last stable release
+PREV_TAG=$(git describe --tags --abbrev=0 --exclude='*beta*' --exclude='*rc*' HEAD^ 2>/dev/null || echo "")
 echo "$PREV_TAG" > /tmp/release-context/prev_tag
 
 if [ -n "$PREV_TAG" ]; then
