@@ -25,6 +25,7 @@ export function buildE164Number(iti, nationalNumber) {
 
 export function validateForm(form) {
   let submit = [];
+  let errorElements = [];
   const phoneInputs = document.querySelectorAll('input[type="tel"]');
   phoneInputs.forEach((phoneInput) => {
     const iti = phoneInput.itiInstance;
@@ -128,12 +129,12 @@ export function validateForm(form) {
         $(this).addClass("is-invalid");
         if (isFileInput && fileUploadLabel.length) {
           fileUploadLabel.addClass("is-invalid");
-          fileUploadLabel[0].scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          });
+          errorElements.push(fileUploadLabel[0]);
+        } else if ($(this).hasClass("flatpickr-input")) {
+          const visibleInput = $(this).next("input");
+          errorElements.push(visibleInput.length ? visibleInput[0] : this);
         } else {
-          $(this)[0].scrollIntoView(true);
+          errorElements.push(this);
         }
         submit.push(true);
       }
@@ -162,11 +163,11 @@ export function validateForm(form) {
         selected_value = selected_value.trim();
       }
       if (selected_value.length === 0) {
-        $(this)
+        const tsControl = $(this)
           .siblings(".ts-wrapper")
-          .find(".ts-control")
-          .addClass("is-invalid");
-        $(this)[0].scrollIntoView(true);
+          .find(".ts-control");
+        tsControl.addClass("is-invalid");
+        errorElements.push(tsControl.length ? tsControl[0] : this);
         submit.push(true);
       }
     });
@@ -179,14 +180,26 @@ export function validateForm(form) {
       .find("." + class_name)
       .addClass("hidden");
     if ($(this).val().trim().length === 0) {
-      $(this)
+      const errorLabel = $(this)
         .parents(":nth(1)")
-        .find("." + class_name)
-        .removeClass("hidden");
-      $(this)[0].scrollIntoView(true);
+        .find("." + class_name);
+      errorLabel.removeClass("hidden");
+      errorElements.push(errorLabel.length ? errorLabel[0] : this);
       submit.push(true);
     }
   });
+
+  if (errorElements.length > 0) {
+    errorElements.sort(function (a, b) {
+      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1;
+    });
+    const firstErrorField =
+      errorElements[0].closest(".form-field, .form-floating") ||
+      errorElements[0];
+    firstErrorField.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   return submit;
 }
@@ -469,7 +482,6 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     }
   } else {
     $(".dropdown-toggle-split").removeClass("visually-hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
 
