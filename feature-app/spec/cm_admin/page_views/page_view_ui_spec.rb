@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Index Preferences - UI', type: :system do
+RSpec.describe 'Page Views - UI', type: :system do
   include Warden::Test::Helpers
 
   let(:user) { FactoryBot.create(:admin_user) }
@@ -16,10 +16,36 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     find("input[data-behaviour='manage-column-checkbox'][value='#{column_name}']").click
   end
 
+  # Waits for Bootstrap's open transition to finish; interactions during it are ignored
+  def open_modal(modal_id, trigger)
+    page.execute_script(<<~JS, modal_id)
+      const modal = document.getElementById(arguments[0]);
+      modal.dataset.shown = 'false';
+      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+    JS
+    find(trigger).click
+    expect(page).to have_css("##{modal_id}[data-shown='true']")
+  end
+
+  def open_manage_columns
+    open_modal('columnActionModal', '.column-btn')
+  end
+
+  def create_default_view(**attributes)
+    CtPageView.create!(
+      owner: user,
+      name: 'My View',
+      ar_model_name: 'DemoForm',
+      associated_ar_model_name: '',
+      is_default: true,
+      **attributes
+    )
+  end
+
   describe 'Manage Columns Modal Elements' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'displays the column management button on the index page' do
@@ -44,15 +70,9 @@ RSpec.describe 'Index Preferences - UI', type: :system do
       end
     end
 
-    it 'displays Save button in the modal footer' do
+    it 'displays Apply button in the modal footer' do
       within('#columnActionModal .modal-footer') do
-        expect(page).to have_button('Save')
-      end
-    end
-
-    it 'displays Close button in the modal footer' do
-      within('#columnActionModal .modal-footer') do
-        expect(page).to have_button('Close')
+        expect(page).to have_button('Apply')
       end
     end
 
@@ -83,42 +103,32 @@ RSpec.describe 'Index Preferences - UI', type: :system do
       end
     end
 
-    it 'displays hidden fields for ar_model_name' do
-      within('#columnActionModal') do
-        expect(page).to have_css('input[name="cm_index_preference[ar_model_name]"]', visible: :all)
-      end
-    end
-
-    it 'displays the form with correct css class' do
-      within('#columnActionModal') do
-        expect(page).to have_css('form.cm_index_preference_form')
-      end
+    it 'stores the view state key on the modal' do
+      expect(page).to have_css('#columnActionModal[data-storage-key]', visible: :all)
     end
   end
 
-  describe 'Column Preference Interactions' do
-    it 'saves preferences and shows success notice after toggling a column off' do
+  describe 'Column Interactions' do
+    it 'closes the modal after applying columns' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
-        click_button 'Save'
+        click_button 'Apply'
       end
 
-      expect(page).to have_content('Your preferences have been saved!')
+      expect(page).not_to have_css('#columnActionModal', visible: true)
     end
 
-    it 'persists column visibility after saving preferences' do
+    it 'hides the column in the table after applying' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
-        click_button 'Save'
+        click_button 'Apply'
       end
-
-      expect(page).to have_content('Your preferences have been saved!')
 
       within('thead') do
         expect(page).to have_content('ID')
@@ -158,7 +168,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'First Column Behavior in Modal' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'marks the first column item as disabled' do
@@ -210,7 +220,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'JavaScript Interactions - Column Search' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'filters column items by search text' do
@@ -247,7 +257,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'JavaScript Interactions - Column Toggling' do
     it 'moves column to Hidden section when toggled off' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
@@ -260,7 +270,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
 
     it 'reveals Hidden section when first column is toggled off' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         expect(page).to have_css('.hidden-columns-wrapper.hidden', visible: :all)
@@ -272,17 +282,15 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     end
 
     it 'moves column back to Shown section when toggled on' do
-      CmIndexPreference.create!(
-        user_id: user.id,
-        ar_model_name: 'DemoForm',
-        visible_columns: %w[id name user_id],
-        hidden_columns: %w[status]
-      )
+      create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
-      toggle_manage_column('status')
+      within('#columnActionModal') do
+        expect(page).to have_css('.hidden-columns-wrapper', text: 'Status')
+        toggle_manage_column('status')
+      end
 
       within('#columnActionModal .visible-columns-wrapper') do
         expect(page).to have_content('Status')
@@ -290,15 +298,10 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     end
 
     it 'hides Hidden section when last hidden column is toggled on' do
-      CmIndexPreference.create!(
-        user_id: user.id,
-        ar_model_name: 'DemoForm',
-        visible_columns: %w[id name user_id],
-        hidden_columns: %w[status]
-      )
+      create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         expect(page).not_to have_css('.hidden-columns-wrapper.hidden')
@@ -310,32 +313,26 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     end
   end
 
-  describe 'Per-page Dropdown Data Attributes' do
-    it 'includes ar-model-name on per-page options' do
+  describe 'Saved Views Controls' do
+    it 'displays the Save View button when the user has no saved views' do
       visit '/cm_admin/demo_forms'
 
-      find('[data-section="per-page-dropdown"]').click
-
-      per_page_item = find('[data-behaviour="cm-per-page"]', match: :first)
-      expect(per_page_item[:'data-ar-model-name']).to eq('DemoForm')
+      expect(page).to have_css('.ct-page-view-button__primary', text: 'Save View')
     end
 
-    it 'includes route-name on per-page options' do
+    it 'displays the applied view name with a clear control' do
+      create_default_view(visible_columns: %w[id name status user_id])
+
       visit '/cm_admin/demo_forms'
 
-      find('[data-section="per-page-dropdown"]').click
-
-      per_page_item = find('[data-behaviour="cm-per-page"]', match: :first)
-      expect(per_page_item[:'data-route-name']).to eq('demo_forms')
+      expect(page).to have_css('.ct-page-view-button__name', text: 'My View')
+      expect(page).to have_css('.ct-page-view-button__clear')
     end
 
-    it 'includes mount-path on per-page options' do
+    it 'includes the view state key on the per-page dropdown' do
       visit '/cm_admin/demo_forms'
 
-      find('[data-section="per-page-dropdown"]').click
-
-      per_page_item = find('[data-behaviour="cm-per-page"]', match: :first)
-      expect(per_page_item[:'data-mount-path']).to be_present
+      expect(page).to have_css('.pagination-bar [data-controller="index-preference"][data-storage-key]')
     end
   end
 end

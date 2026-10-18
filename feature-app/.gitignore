@@ -43,3 +43,6 @@ app/assets/builds/*
 
 /node_modules
 .idea
+
+# Failure screenshots from system specs
+/artifacts
