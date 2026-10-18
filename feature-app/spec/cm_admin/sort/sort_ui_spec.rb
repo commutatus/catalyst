@@ -14,6 +14,18 @@ RSpec.describe 'Sort - UI', type: :system do
 
   before { login_as(user) }
 
+  # The search input is now a Stimulus target; the data-behaviour="input-search"
+  # hook used by CmAdminHelpers#fill_in_search_field no longer exists.
+  def fill_in_search_field(text)
+    search_box = find('[data-filter-target="searchInput"]')
+    search_box.set(text)
+    search_box.send_keys(:return)
+  end
+
+  def first_row
+    find('tbody tr:first-child')
+  end
+
   context 'User' do
     let!(:user_old) do
       FactoryBot.create(:admin_user, first_name: 'Alice', last_name: 'Old',
@@ -70,10 +82,18 @@ RSpec.describe 'Sort - UI', type: :system do
 
         find('button.sort-button').click
 
-        within('select[data-sort-target="column"]') do
+        within(first('.sort-menu__row')) do
           expect(page).to have_css('option', text: 'Last Updated At')
           expect(page).to have_css('option', text: 'Created At')
-          expect(page).to have_css('option', text: 'Select Column')
+        end
+
+        # The 'Select Column' placeholder is only offered on a newly added (empty) sort row.
+        click_button 'Add Sort'
+        expect(page).to have_css('.sort-menu__row', count: 2)
+
+        within(all('.sort-menu__row').last) do
+          expect(page).to have_select('sort_column', selected: 'Select Column')
+          expect(page).to have_css('option', text: 'Last Updated At')
         end
       end
 
@@ -86,31 +106,31 @@ RSpec.describe 'Sort - UI', type: :system do
 
     context 'sort UI state reflects URL params' do
       it 'pre-selects the sort column from URL params' do
-        visit '/cm_admin/users?sort_column=updated_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[updated_at][dir]=asc'
 
         find('button.sort-button').click
 
         expect(page).to have_select('sort_column', selected: 'Last Updated At')
       end
 
-      it 'pre-checks the ascending radio when sort_direction=asc' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
+      it 'pre-selects the ascending direction when the sort direction is asc' do
+        visit '/cm_admin/users?sort[created_at][dir]=asc'
 
         find('button.sort-button').click
 
-        expect(find('#asc', visible: :all)).to be_checked
+        expect(page).to have_select('sort_direction', selected: 'Ascending')
       end
 
-      it 'pre-checks the descending radio when sort_direction=desc' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=desc'
+      it 'pre-selects the descending direction when the sort direction is desc' do
+        visit '/cm_admin/users?sort[created_at][dir]=desc'
 
         find('button.sort-button').click
 
-        expect(find('#desc', visible: :all)).to be_checked
+        expect(page).to have_select('sort_direction', selected: 'Descending')
       end
 
       it 'reflects the sort column in the sort button label via URL params' do
-        visit '/cm_admin/users?sort_column=updated_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[updated_at][dir]=asc'
 
         expect(page).to have_css('.sort-column-label', text: 'Last Updated At')
       end
@@ -128,16 +148,16 @@ RSpec.describe 'Sort - UI', type: :system do
         expect(page).to have_content(user_old.full_name)
       end
 
-      it 'reorders records when sort direction radio is clicked' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=desc'
+      it 'reorders records when sort direction is changed' do
+        visit '/cm_admin/users?sort[created_at][dir]=desc'
 
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(user.full_name)
+        expect(first_row).to have_text(user.full_name)
 
         find('button.sort-button').click
-        find('label[for="asc"]').click
+        select 'Ascending', from: 'sort_direction'
 
-        expect(page).to have_content(user_old.full_name)
+        expect(page).to have_css('tbody tr:first-child', text: user_old.full_name)
+        expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
       end
 
       it 'removes applied sorts from the URL and reapplies the default sort on reset' do
@@ -147,28 +167,32 @@ RSpec.describe 'Sort - UI', type: :system do
         select 'Last Updated At', from: 'sort_column'
         expect(page).to have_css('.sort-column-label', text: 'Last Updated At')
 
+        expect(page).to have_current_path(/sort%5Bupdated_at%5D/, url: true)
+
         click_button 'Reset'
 
+        # Defaults are applied server-side, so reset strips every sort param from the URL.
         expect(page).to have_css('.sort-column-label', text: 'Created At')
-        expect(page.current_url).not_to include('sort%5Bupdated_at%5D')
-        expect(page.current_url).to include('sort%5Bcreated_at%5D')
+        expect(page).to have_no_current_path(/sort%5B/, url: true)
+        expect(page).to have_css('tbody tr:first-child', text: user.full_name)
       end
 
       it 'maintains sort when search is applied via JS' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[created_at][dir]=asc'
 
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(user_old.full_name)
+        expect(first_row).to have_text(user_old.full_name)
 
         fill_in_search_field('example.com')
 
-        expect(page).to have_content(user_old.full_name)
-
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(user_old.full_name)
-        expect(page).to have_content(user_old.full_name)
-        expect(page).to have_content(user_mid.full_name)
-        expect(page).to have_content(user_new.full_name)
+        # Filters are now serialised as a compressed `filters=` token, so wait for that param
+        # and for the authenticated user (not an example.com address) to drop out of the results.
+        expect(page).to have_current_path(/[?&]filters=/, url: true)
+        expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
+        expect(page).to have_css('tbody tr', count: 3)
+        expect(page).to have_no_css('tbody tr', text: user.full_name)
+        old_idx, mid_idx, new_idx = row_positions(user_old.full_name, user_mid.full_name, user_new.full_name)
+        expect(old_idx).to be < mid_idx
+        expect(mid_idx).to be < new_idx
       end
     end
   end
@@ -226,8 +250,8 @@ RSpec.describe 'Sort - UI', type: :system do
         find('button.sort-button').click
 
         within('select[data-sort-target="column"]') do
-          expect(page).to have_css('option', text: 'Created at')
-          expect(page).to have_css('option', text: 'Updated at')
+          expect(page).to have_css('option', text: 'Created At')
+          expect(page).to have_css('option', text: 'Updated At')
         end
       end
     end
@@ -239,34 +263,37 @@ RSpec.describe 'Sort - UI', type: :system do
         expect(page).to have_content(form_new.name)
 
         find('button.sort-button').click
-        select 'Updated at', from: 'sort_column'
+        select 'Updated At', from: 'sort_column'
 
-        expect(page).to have_content(form_old.name)
+        expect(page).to have_css('tbody tr:first-child', text: form_old.name)
       end
 
       it 'reorders records when sort direction is toggled' do
-        visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=desc'
+        visit '/cm_admin/demo_forms?sort[created_at][dir]=desc'
 
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(form_new.name)
+        expect(first_row).to have_text(form_new.name)
 
         find('button.sort-button').click
-        find('label[for="asc"]').click
+        select 'Ascending', from: 'sort_direction'
 
-        expect(page).to have_content(form_old.name)
+        expect(page).to have_css('tbody tr:first-child', text: form_old.name)
       end
 
       it 'maintains sort when search is applied via JS' do
-        visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/demo_forms?sort[created_at][dir]=asc'
 
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(form_old.name)
+        expect(first_row).to have_text(form_old.name)
 
         fill_in_search_field('Form')
 
-        expect(page).to have_content(form_old.name)
-        expect(page).to have_content(form_mid.name)
-        expect(page).to have_content(form_new.name)
+        # Filters are now serialised as a compressed `filters=` token.
+        expect(page).to have_current_path(/[?&]filters=/, url: true)
+        expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
+        expect(page).to have_field(with: 'Form')
+        expect(first_row).to have_text(form_old.name)
+        old_idx, mid_idx, new_idx = row_positions(form_old.name, form_mid.name, form_new.name)
+        expect(old_idx).to be < mid_idx
+        expect(mid_idx).to be < new_idx
       end
     end
   end
@@ -352,18 +379,22 @@ RSpec.describe 'Sort - UI', type: :system do
         visit '/cm_admin/user_forms'
 
         find('button.sort-button').click
-        find('label[for="asc"]').click
         select 'Status', from: 'sort_column'
+        expect(page).to have_current_path(/sort%5Bstatus%5D/, url: true)
+        select 'Ascending', from: 'sort_direction'
+        expect(page).to have_current_path(/sort%5Bstatus%5D%5Bdir%5D=asc/, url: true)
 
         # Should show published first, then draft, then rejected
-        rows = all('tbody tr')
-        expect(rows.first.text).to include(form_with_null_age.name) # published
+        expect(page).to have_css('tbody tr:first-child', text: form_with_null_age.name) # published
+        published_idx, draft_idx, rejected_idx = row_positions(form_with_null_age.name, form_with_age.name, form_with_high_age.name)
+        expect(published_idx).to be < draft_idx
+        expect(draft_idx).to be < rejected_idx
       end
     end
 
     context 'sort_with UI state reflects URL params' do
       it 'pre-selects custom sort column from URL params' do
-        visit '/cm_admin/user_forms?sort_column=age&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[age][dir]=asc'
 
         find('button.sort-button').click
 
@@ -371,7 +402,7 @@ RSpec.describe 'Sort - UI', type: :system do
       end
 
       it 'reflects custom sort column in sort button label' do
-        visit '/cm_admin/user_forms?sort_column=name&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[name][dir]=asc'
 
         expect(page).to have_css('.sort-column-label', text: 'Name')
       end

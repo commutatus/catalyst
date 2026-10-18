@@ -58,14 +58,18 @@ RSpec.describe 'Filters - Functionality', type: :system do
       it 'populates search input with the applied search value' do
         visit '/cm_admin/demo_forms?filters[search]=Alpha'
 
-        search_input = find('[data-behaviour="input-search"]')
+        search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq('Alpha')
       end
 
       it 'filters records by typing into search input' do
         visit '/cm_admin/demo_forms'
 
-        fill_in_search_field('Alpha Record')
+        # The search box is now a Stimulus target (data-filter-target="searchInput")
+        # that filters on keyup, replacing the old data-behaviour="input-search" input.
+        search_input = find('[data-filter-target="searchInput"]')
+        search_input.set('Alpha Record')
+        search_input.send_keys(:return)
 
         expect(page).to have_content('Alpha Record')
         expect(page).not_to have_content('Beta Record')

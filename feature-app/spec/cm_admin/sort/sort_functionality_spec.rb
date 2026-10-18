@@ -42,7 +42,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort via URL params' do
       it 'sorts by created_at ascending' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[created_at][dir]=asc'
 
         old_idx, mid_idx, new_idx = row_positions(user_old.full_name, user_mid.full_name, user_new.full_name)
 
@@ -51,7 +51,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by created_at descending' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=desc'
+        visit '/cm_admin/users?sort[created_at][dir]=desc'
 
         new_idx, mid_idx, old_idx = row_positions(user_new.full_name, user_mid.full_name, user_old.full_name)
 
@@ -60,7 +60,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by updated_at ascending' do
-        visit '/cm_admin/users?sort_column=updated_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[updated_at][dir]=asc'
 
         mid_idx, new_idx, old_idx = row_positions(user_mid.full_name, user_new.full_name, user_old.full_name)
 
@@ -69,7 +69,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by updated_at descending' do
-        visit '/cm_admin/users?sort_column=updated_at&sort_direction=desc'
+        visit '/cm_admin/users?sort[updated_at][dir]=desc'
 
         old_idx, new_idx, mid_idx = row_positions(user_old.full_name, user_new.full_name, user_mid.full_name)
 
@@ -80,7 +80,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort combined with filters' do
       it 'maintains sort order when search filter is applied' do
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=asc&filters[search]=example.com'
+        visit '/cm_admin/users?sort[created_at][dir]=asc&filters[search]=example.com'
 
         old_idx, mid_idx, new_idx = row_positions(user_old.full_name, user_mid.full_name, user_new.full_name)
 
@@ -89,7 +89,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'applies sort to filtered results' do
-        visit "/cm_admin/users?sort_column=updated_at&sort_direction=desc&filters[search]=#{user_old.email}"
+        visit "/cm_admin/users?sort[updated_at][dir]=desc&filters[search]=#{user_old.email}"
 
         expect(page).to have_content(user_old.full_name)
         expect(page).not_to have_content(user_mid.full_name)
@@ -98,28 +98,34 @@ RSpec.describe 'Sort - Functionality', type: :system do
     end
 
     context 'edge cases' do
-      it 'handles empty sort_column param gracefully' do
-        visit '/cm_admin/users?sort_column=&sort_direction=asc'
+      it 'handles an empty sort direction gracefully' do
+        visit '/cm_admin/users?sort[created_at][dir]='
 
         expect(page).to have_content(user_new.full_name)
+        expect(page).to have_content(user_old.full_name)
       end
 
-      it 'falls back to default sort when invalid sort_column is provided' do
-        visit '/cm_admin/users?sort_column=nonexistent_column&sort_direction=asc'
+      it 'falls back to default sort when an unconfigured sort column is provided' do
+        visit '/cm_admin/users?sort[nonexistent_column][dir]=asc'
 
-        expect(page).to have_content(user_new.full_name)
+        expect(page).to have_css('.sort-column-label', text: 'Created At')
+        new_idx, mid_idx, old_idx = row_positions(user_new.full_name, user_mid.full_name, user_old.full_name)
+
+        expect(new_idx).to be < mid_idx
+        expect(mid_idx).to be < old_idx
       end
 
-      it 'handles missing sort_direction param' do
-        visit '/cm_admin/users?sort_column=created_at'
+      it 'handles a sort param without a direction' do
+        visit '/cm_admin/users?sort[created_at][type]=timestamp'
 
         expect(page).to have_content(user_new.full_name)
+        expect(page).to have_content(user_old.full_name)
       end
 
       it 'maintains sort with only the authenticated user' do
         [user_old, user_mid, user_new, other_user].each(&:destroy)
 
-        visit '/cm_admin/users?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/users?sort[created_at][dir]=asc'
 
         expect(page).to have_content('1 user found')
       end
@@ -129,9 +135,10 @@ RSpec.describe 'Sort - Functionality', type: :system do
   context 'Constant' do
     before { Constant.delete_all }
 
-    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: 'currency') }
-    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: 'tag') }
-    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: 'category') }
+    # Positions run opposite to creation order so position and created_at sorts are distinguishable.
+    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: 'currency', override_position: 3) }
+    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: 'tag', override_position: 2) }
+    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: 'category', override_position: 1) }
 
     context 'default sort' do
       it 'sorts by created_at descending by default' do
@@ -145,17 +152,8 @@ RSpec.describe 'Sort - Functionality', type: :system do
     end
 
     context 'sort via URL params' do
-      it 'sorts by name ascending' do
-        visit '/cm_admin/constants?sort_column=name&sort_direction=asc'
-
-        alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
-
-        expect(alpha_idx).to be < beta_idx
-        expect(beta_idx).to be < gamma_idx
-      end
-
-      it 'sorts by name descending' do
-        visit '/cm_admin/constants?sort_column=name&sort_direction=desc'
+      it 'sorts by position ascending' do
+        visit '/cm_admin/constants?sort[position][dir]=asc'
 
         gamma_idx, beta_idx, alpha_idx = row_positions(const_c.name, const_b.name, const_a.name)
 
@@ -163,8 +161,17 @@ RSpec.describe 'Sort - Functionality', type: :system do
         expect(beta_idx).to be < alpha_idx
       end
 
+      it 'sorts by position descending' do
+        visit '/cm_admin/constants?sort[position][dir]=desc'
+
+        alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
+
+        expect(alpha_idx).to be < beta_idx
+        expect(beta_idx).to be < gamma_idx
+      end
+
       it 'sorts by created_at ascending' do
-        visit '/cm_admin/constants?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/constants?sort[created_at][dir]=asc'
 
         alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
 
@@ -174,8 +181,8 @@ RSpec.describe 'Sort - Functionality', type: :system do
     end
 
     context 'sort combined with filters' do
-      it 'sorts by name while filtering by search' do
-        visit '/cm_admin/constants?filters[search]=Alpha&sort_column=name&sort_direction=asc'
+      it 'sorts by position while filtering by search' do
+        visit '/cm_admin/constants?filters[search]=Alpha&sort[position][dir]=asc'
 
         expect(page).to have_content(const_a.name)
         expect(page).not_to have_content(const_b.name)
@@ -183,7 +190,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by created_at while filtering by search' do
-        visit '/cm_admin/constants?filters[search]=ZZZ Test&sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/constants?filters[search]=ZZZ Test&sort[created_at][dir]=asc'
 
         alpha_idx, beta_idx, gamma_idx = row_positions(const_a.name, const_b.name, const_c.name)
 
@@ -220,7 +227,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort via URL params' do
       it 'sorts by created_at ascending' do
-        visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=asc'
+        visit '/cm_admin/demo_forms?sort[created_at][dir]=asc'
 
         old_idx, mid_idx, new_idx = row_positions(form_old.name, form_mid.name, form_new.name)
 
@@ -229,7 +236,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by updated_at ascending' do
-        visit '/cm_admin/demo_forms?sort_column=updated_at&sort_direction=asc'
+        visit '/cm_admin/demo_forms?sort[updated_at][dir]=asc'
 
         mid_idx, new_idx, old_idx = row_positions(form_mid.name, form_new.name, form_old.name)
 
@@ -238,7 +245,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by updated_at descending' do
-        visit '/cm_admin/demo_forms?sort_column=updated_at&sort_direction=desc'
+        visit '/cm_admin/demo_forms?sort[updated_at][dir]=desc'
 
         old_idx, new_idx, mid_idx = row_positions(form_old.name, form_new.name, form_mid.name)
 
@@ -249,7 +256,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort combined with filters' do
       it 'applies sort to filtered results via URL params' do
-        visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=asc&filters[search]=Form'
+        visit '/cm_admin/demo_forms?sort[created_at][dir]=asc&filters[search]=Form'
 
         old_idx, mid_idx, new_idx = row_positions(form_old.name, form_mid.name, form_new.name)
 
@@ -275,7 +282,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort_with custom scopes' do
       it 'sorts by age with nulls first using custom scope' do
-        visit '/cm_admin/user_forms?sort_column=age&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[age][dir]=asc'
 
         null_age_idx, age_idx, high_age_idx = row_positions(form_with_null_age.name, form_with_age.name, form_with_high_age.name)
 
@@ -284,7 +291,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by name case insensitive using custom scope' do
-        visit '/cm_admin/user_forms?sort_column=name&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[name][dir]=asc'
 
         high_age_idx, null_age_idx, age_idx = row_positions(form_with_high_age.name, form_with_null_age.name, form_with_age.name)
 
@@ -299,7 +306,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
         form_z = FactoryBot.create(:user_form, name: 'Z User Form', user: user_z, age: 30)
         form_a = FactoryBot.create(:user_form, name: 'A User Form', user: user_a, age: 35)
 
-        visit '/cm_admin/user_forms?sort_column=user_full_name&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[user_full_name][dir]=asc'
 
         a_idx, z_idx = row_positions(form_a.name, form_z.name)
 
@@ -307,7 +314,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by status using custom order (published first)' do
-        visit '/cm_admin/user_forms?sort_column=status&sort_direction=asc'
+        visit '/cm_admin/user_forms?sort[status][dir]=asc'
 
         published_idx, draft_idx, rejected_idx = row_positions(form_with_null_age.name, form_with_age.name, form_with_high_age.name)
 
@@ -316,7 +323,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
       end
 
       it 'sorts by status using custom order descending' do
-        visit '/cm_admin/user_forms?sort_column=status&sort_direction=desc'
+        visit '/cm_admin/user_forms?sort[status][dir]=desc'
 
         rejected_idx, draft_idx, published_idx = row_positions(form_with_high_age.name, form_with_age.name, form_with_null_age.name)
 
@@ -327,7 +334,7 @@ RSpec.describe 'Sort - Functionality', type: :system do
 
     context 'sort_with combined with filters' do
       it 'applies custom sort to filtered results' do
-        visit '/cm_admin/user_forms?sort_column=age&sort_direction=asc&filters[search]=Form'
+        visit '/cm_admin/user_forms?sort[age][dir]=asc&filters[search]=Form'
 
         null_age_idx, age_idx, high_age_idx = row_positions(form_with_null_age.name, form_with_age.name, form_with_high_age.name)
 
@@ -346,14 +353,14 @@ RSpec.describe 'Sort - Functionality', type: :system do
       expect(page).to have_css('[data-sort-target="icon"].fa-arrow-down-short-wide', visible: :all)
     end
 
-    it 'displays ascending icon when sort_direction is asc' do
-      visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=asc'
+    it 'displays ascending icon when the sort direction is asc' do
+      visit '/cm_admin/demo_forms?sort[created_at][dir]=asc'
 
       expect(page).to have_css('[data-sort-target="icon"].fa-arrow-up-short-wide', visible: :all)
     end
 
-    it 'displays descending icon when sort_direction is desc' do
-      visit '/cm_admin/demo_forms?sort_column=created_at&sort_direction=desc'
+    it 'displays descending icon when the sort direction is desc' do
+      visit '/cm_admin/demo_forms?sort[created_at][dir]=desc'
 
       expect(page).to have_css('[data-sort-target="icon"].fa-arrow-down-short-wide', visible: :all)
     end
