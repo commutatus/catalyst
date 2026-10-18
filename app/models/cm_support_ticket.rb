@@ -42,7 +42,7 @@ class CmSupportTicket < ApplicationRecord
   scope :assigned_to_employee, lambda {
     joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id })
   }
-  scope :assignee_filter, lambda { |assignee_ids|
+  scope :assignee_filter, lambda { |assignee_ids, _condition = nil|
     return all if assignee_ids.blank?
 
     joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })
