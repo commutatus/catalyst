@@ -27,6 +27,10 @@ module FeatureApp
     config.x.project_settings.favicon_url = 'https://cm-asset-cdn-bucket.s3.ap-south-1.amazonaws.com/favicon-32x32.png'
     config.x.project_settings.default_from_email = 'no-reply@commutatus.com'
 
+    # sassc-rails defaults the CSS compressor to libsass, which cannot parse modern
+    # CSS functions such as `min(20ch, calc(...))` used by Lexxy's stylesheet.
+    config.assets.css_compressor = nil
+
     config.active_record.yaml_column_permitted_classes = [Symbol, Hash, Array, ActiveSupport::TimeWithZone,
                                                           ActiveSupport::TimeZone, ActiveSupport::HashWithIndifferentAccess,
                                                           ActiveModel::Attribute.const_get(:FromDatabase), Time]
