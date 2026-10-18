@@ -14,14 +14,6 @@ RSpec.describe 'Sort - UI', type: :system do
 
   before { login_as(user) }
 
-  # The search input is now a Stimulus target; the data-behaviour="input-search"
-  # hook used by CmAdminHelpers#fill_in_search_field no longer exists.
-  def fill_in_search_field(text)
-    search_box = find('[data-filter-target="searchInput"]')
-    search_box.set(text)
-    search_box.send_keys(:return)
-  end
-
   def first_row
     find('tbody tr:first-child')
   end
@@ -182,7 +174,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         expect(first_row).to have_text(user_old.full_name)
 
-        fill_in_search_field('example.com')
+        search_index_for('example.com')
 
         # Filters are now serialised as a compressed `filters=` token, so wait for that param
         # and for the authenticated user (not an example.com address) to drop out of the results.
@@ -284,7 +276,7 @@ RSpec.describe 'Sort - UI', type: :system do
 
         expect(first_row).to have_text(form_old.name)
 
-        fill_in_search_field('Form')
+        search_index_for('Form')
 
         # Filters are now serialised as a compressed `filters=` token.
         expect(page).to have_current_path(/[?&]filters=/, url: true)

@@ -63,8 +63,7 @@ RSpec.describe 'DemoForms', type: :system do
 
     click_button 'Submit'
 
-    sleep(1)
-
+    expect(page).to have_content('Demo Form was created.')
     expect(page).to have_content('John Doe')
     expect(page).to have_content('30')
     expect(page).to have_content('100.5')
@@ -75,8 +74,10 @@ RSpec.describe 'DemoForms', type: :system do
 
     expect(page).to have_content(user.full_name)
     expect(page).to have_content('View Form')
-    expect(page).to have_content("Is Active\ntrue")
-    expect(page).to have_content("Is Featured\ntrue")
+    # Boolean fields are rendered as Yes/No on the show page
+    # (CmAdmin::ViewHelpers::FieldDisplayHelper#format_boolean_value).
+    expect(page).to have_content("Is Active\nYes")
+    expect(page).to have_content("Is Featured\nYes")
     expect(page).to have_content("download.txt\nsample.pdf")
     expect(page).to have_content(tags.map(&:name).join(', '))
     expect(page).to have_content(categories.map(&:name).join(', '))
@@ -516,20 +517,23 @@ RSpec.describe 'DemoForms', type: :system do
   end
 
   describe 'index page' do
-    let!(:demo_form1) { FactoryBot.create(:demo_form, name: 'Test Form One', age: 25, currency: currency, user: user) }
-    let!(:demo_form2) { FactoryBot.create(:demo_form, name: 'Test Form Two', age: 30, currency: currency, user: user) }
-    let!(:demo_form3) { FactoryBot.create(:demo_form, name: 'Another Form', age: 35, currency: currency, user: user) }
-
-    def fill_in_search_field(text)
-      fill_in_search_box = find('[data-behaviour="input-search"]')
-      fill_in_search_box.set(text)
-      fill_in_search_box.send_keys(:return)
+    # The index search filter also matches the auto-added id and email columns
+    # (DEFAULT_SEARCH_FILTER_COLUMNS), so use fixed emails that cannot contain
+    # any of the search terms below (Faker emails often end in ".test").
+    let!(:demo_form1) do
+      FactoryBot.create(:demo_form, name: 'Test Form One', age: 25, email: 'df1@example.com', currency: currency, user: user)
+    end
+    let!(:demo_form2) do
+      FactoryBot.create(:demo_form, name: 'Test Form Two', age: 30, email: 'df2@example.com', currency: currency, user: user)
+    end
+    let!(:demo_form3) do
+      FactoryBot.create(:demo_form, name: 'Another Form', age: 35, email: 'df3@example.com', currency: currency, user: user)
     end
 
     it 'displays search input with correct placeholder' do
       visit '/cm_admin/demo_forms'
 
-      search_input = find('[data-behaviour="input-search"]')
+      search_input = find(search_input_selector)
       expect(search_input).to be_present
       expect(search_input[:placeholder]).to eq('Search')
     end
@@ -537,8 +541,7 @@ RSpec.describe 'DemoForms', type: :system do
     it 'filters demo forms by name using search input' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Test Form')
-      sleep(1)
+      search_index_for('Test Form')
 
       expect(page).to have_content('Test Form One')
       expect(page).to have_content('Test Form Two')
@@ -548,11 +551,10 @@ RSpec.describe 'DemoForms', type: :system do
     it 'shows all demo forms when search input is cleared' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Test Form')
-      sleep(1)
+      search_index_for('Test Form')
+      expect(page).not_to have_content('Another Form')
 
-      fill_in_search_field('')
-      sleep(1)
+      search_index_for('')
 
       expect(page).to have_content('Test Form One')
       expect(page).to have_content('Test Form Two')
@@ -562,8 +564,7 @@ RSpec.describe 'DemoForms', type: :system do
     it 'displays no results when search term does not match any demo form' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('NonExistent')
-      sleep(1)
+      search_index_for('NonExistent')
 
       expect(page).not_to have_content('Test Form One')
       expect(page).not_to have_content('Test Form Two')
@@ -573,19 +574,27 @@ RSpec.describe 'DemoForms', type: :system do
     it 'filters demo forms case-insensitively' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('test form')
-      sleep(1)
+      search_index_for('test form')
 
       expect(page).to have_content('Test Form One')
       expect(page).to have_content('Test Form Two')
       expect(page).not_to have_content('Another Form')
     end
 
+    it 'requires every word of a multi-word search to match' do
+      visit '/cm_admin/demo_forms'
+
+      search_index_for('Form Two')
+
+      expect(page).to have_content('Test Form Two')
+      expect(page).not_to have_content('Test Form One')
+      expect(page).not_to have_content('Another Form')
+    end
+
     it 'filters demo forms with partial match' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('One')
-      sleep(1)
+      search_index_for('One')
 
       expect(page).to have_content('Test Form One')
       expect(page).not_to have_content('Test Form Two')
