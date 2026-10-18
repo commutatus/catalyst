@@ -44,7 +44,6 @@ module CmAdmin
         def apply_sorts(cm_model:, records:, sort_params:, ar_object: nil)
           visible_sorts = cm_model.sort_columns.select { |sort| sort.visible?(ar_object) }
           sorts = applicable_sorts(visible_sorts, sort_params)
-          # Fall back to the default sort when no requested column is configured, as the sort UI already does
           sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: cm_model)) if sorts.empty?
 
           sorts.each do |sort, params|
@@ -65,7 +64,6 @@ module CmAdmin
 
           sorts = []
           sort_params.each do |column, params|
-            # Skip malformed values such as `sort[created_at]=asc`, which carry no direction hash
             next unless params.respond_to?(:key?)
 
             sort = visible_sorts.find { |candidate| candidate.column.to_s == column.to_s }
