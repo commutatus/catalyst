@@ -79,7 +79,6 @@ RSpec.describe 'Sort - UI', type: :system do
           expect(page).to have_css('option', text: 'Created At')
         end
 
-        # The 'Select Column' placeholder is only offered on a newly added (empty) sort row.
         click_button 'Add Sort'
         expect(page).to have_css('.sort-menu__row', count: 2)
 
@@ -163,7 +162,6 @@ RSpec.describe 'Sort - UI', type: :system do
 
         click_button 'Reset'
 
-        # Defaults are applied server-side, so reset strips every sort param from the URL.
         expect(page).to have_css('.sort-column-label', text: 'Created At')
         expect(page).to have_no_current_path(/sort%5B/, url: true)
         expect(page).to have_css('tbody tr:first-child', text: user.full_name)
@@ -176,8 +174,6 @@ RSpec.describe 'Sort - UI', type: :system do
 
         search_index_for('example.com')
 
-        # Filters are now serialised as a compressed `filters=` token, so wait for that param
-        # and for the authenticated user (not an example.com address) to drop out of the results.
         expect(page).to have_current_path(/[?&]filters=/, url: true)
         expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
         expect(page).to have_css('tbody tr', count: 3)
@@ -278,7 +274,6 @@ RSpec.describe 'Sort - UI', type: :system do
 
         search_index_for('Form')
 
-        # Filters are now serialised as a compressed `filters=` token.
         expect(page).to have_current_path(/[?&]filters=/, url: true)
         expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
         expect(page).to have_field(with: 'Form')

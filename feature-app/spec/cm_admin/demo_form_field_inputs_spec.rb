@@ -48,9 +48,6 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        # The edit form renders demo_form[name] twice: once in "Details" and once
-        # in the "Field Parameter Examples" section (with data-custom-attr). Both
-        # submit under the same param name and the later one wins, so update both.
         name_fields = all("input[name='demo_form[name]']", minimum: 2)
         name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
         find('input[value="Submit"]', visible: false).click

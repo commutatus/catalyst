@@ -1,13 +1,4 @@
 module CmAdminHelpers
-  # Helpers for the index page search box rendered by
-  # cm_admin/main/filters/_filter_search (Stimulus `filter` controller).
-  #
-  # Every keyup on the search box triggers a Turbo visit of the index
-  # turbo-frame (filter_controller.js#search), so typing a word fires one
-  # request per keystroke. Assertions made straight after typing can see the
-  # unfiltered (or a partially filtered) table, especially on a loaded machine.
-  # `search_index_for` therefore waits until the URL carries the final search
-  # value and the frame has finished loading that URL.
   INDEX_SEARCH_INPUT_SELECTOR = '[data-filter-target="searchInput"]'.freeze
   INDEX_FRAME_STATE_JS = <<~JS.freeze
     (() => {

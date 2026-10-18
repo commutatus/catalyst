@@ -20,10 +20,6 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     )
   end
 
-  # The helpers under test were renamed when the filter views moved to partials
-  # (advanced filters, PR #1637): empty_option_allowed? -> filter_empty_option_allowed?,
-  # get_select_filter_options -> filter_options_for and
-  # selected_value_text(options, value) -> filter_selected_display_text(value, options).
   describe '#filter_empty_option_allowed?' do
     it 'returns false when allow_empty_option is explicitly false' do
       filter = build_filter(collection: [['Version A', 1]], allow_empty_option: false)

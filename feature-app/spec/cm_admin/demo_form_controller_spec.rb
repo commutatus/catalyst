@@ -5,9 +5,6 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   let(:default_params) { { use_route: 'cm_admin/demo_forms' } }
   let(:user) { FactoryBot.create(:admin_user) }
-  # Explicit, mutually non-overlapping names: the search filter does a
-  # substring (ILIKE) match per word, so random Faker names occasionally
-  # contain one another and make the search example flaky.
   let!(:demo_forms) do
     %w[Alpha Bravo Charlie Delta Echo].map { |prefix| FactoryBot.create(:demo_form, name: "#{prefix} Record") }
   end

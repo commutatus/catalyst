@@ -6,7 +6,6 @@ RSpec.describe CmAdmin::Models::Sort do
       sort = described_class.new(column: :created_at)
 
       expect(sort.column).to eq('created_at')
-      # Display names are derived with String#titleize.
       expect(sort.display_name).to eq('Created At')
       expect(sort).to be_visible(nil)
       expect(sort).not_to be_configured_as_default
@@ -43,7 +42,6 @@ RSpec.describe CmAdmin::Models::Sort do
         }
       )
 
-      # UserForm is backed by the demo_forms table (self.table_name = 'demo_forms').
       expect(sorted_records.to_sql).to include(
         "ORDER BY age DESC NULLS FIRST, #{UserForm.table_name}.created_at asc NULLS LAST"
       )

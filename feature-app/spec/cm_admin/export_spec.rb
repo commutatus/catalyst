@@ -495,9 +495,6 @@ RSpec.describe 'Export Feature', type: :system do
         file_export.update!(status: 'success', completed_at: Time.current)
       end
 
-      # Only fake the generated spreadsheet: stubbing every File.open also breaks
-      # the app server's asset delivery, so the page's JavaScript (search input,
-      # export modal) never loads.
       allow(File).to receive(:open).and_wrap_original do |original, path, *args, **kwargs, &block|
         if path.to_s.end_with?('.xlsx')
           StringIO.new(mock_excel_content)
@@ -543,25 +540,18 @@ RSpec.describe 'Export Feature', type: :system do
       it 'captures current filters in export parameters' do
         visit '/cm_admin/demo_forms'
         search_index_for('test')
-        # search_index_for waits for the index turbo-frame to settle; then wait
-        # for the modal's open transition to finish (Bootstrap ignores clicks
-        # inside a modal while it is still animating).
         open_export_modal
 
         within('[data-behaviour="export-modal"]') do
           check 'name'
           click_button 'Export'
         end
-        # Wait for the export request to complete; otherwise the lookup below can
-        # pick up the pre-existing queued_export instead of the new one.
         expect(page).to have_content('Export Queued', wait: 10)
 
         latest_export = CtFileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
         expect(latest_export).not_to eq(queued_export)
 
-        # exports.js serialises the current search input value into the export
-        # form's filters field as JSON.
         filters = JSON.parse(latest_export.params['filters'] || '{}')
         expect(filters).to include('search' => 'test')
       end

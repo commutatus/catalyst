@@ -135,7 +135,6 @@ RSpec.describe 'Sort - Functionality', type: :system do
   context 'Constant' do
     before { Constant.delete_all }
 
-    # Positions run opposite to creation order so position and created_at sorts are distinguishable.
     let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: 'currency', override_position: 3) }
     let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: 'tag', override_position: 2) }
     let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: 'category', override_position: 1) }

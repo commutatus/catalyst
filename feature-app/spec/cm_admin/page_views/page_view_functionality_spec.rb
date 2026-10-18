@@ -13,7 +13,6 @@ RSpec.describe 'Page Views - Functionality', type: :system do
     login_as(user)
   end
 
-  # Waits for Bootstrap's open transition to finish; interactions during it are ignored
   def open_modal(modal_id, trigger)
     page.execute_script(<<~JS, modal_id)
       const modal = document.getElementById(arguments[0]);
@@ -28,7 +27,6 @@ RSpec.describe 'Page Views - Functionality', type: :system do
     open_modal('columnActionModal', '.column-btn')
   end
 
-  # A default view is applied automatically when the index page is visited
   def create_default_view(owner: user, **attributes)
     CtPageView.create!(
       owner: owner,

@@ -74,8 +74,6 @@ RSpec.describe 'DemoForms', type: :system do
 
     expect(page).to have_content(user.full_name)
     expect(page).to have_content('View Form')
-    # Boolean fields are rendered as Yes/No on the show page
-    # (CmAdmin::ViewHelpers::FieldDisplayHelper#format_boolean_value).
     expect(page).to have_content("Is Active\nYes")
     expect(page).to have_content("Is Featured\nYes")
     expect(page).to have_content("download.txt\nsample.pdf")
@@ -517,9 +515,6 @@ RSpec.describe 'DemoForms', type: :system do
   end
 
   describe 'index page' do
-    # The index search filter also matches the auto-added id and email columns
-    # (DEFAULT_SEARCH_FILTER_COLUMNS), so use fixed emails that cannot contain
-    # any of the search terms below (Faker emails often end in ".test").
     let!(:demo_form1) do
       FactoryBot.create(:demo_form, name: 'Test Form One', age: 25, email: 'df1@example.com', currency: currency, user: user)
     end
