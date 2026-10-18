@@ -150,8 +150,9 @@ module CmAdmin
             records = records.left_joins(associations_hash.keys).distinct
           end
 
+          # Group each term's OR conditions so every term must match (AND binds tighter than OR)
           records.where(
-            terms.map { |_term| sql }.join(' AND '),
+            terms.map { |_term| "(#{sql})" }.join(' AND '),
             *terms.map { |e| [e] * query_variables.size }.flatten
           )
         end
