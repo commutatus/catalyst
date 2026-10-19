@@ -3,7 +3,7 @@ class CmEmailLog < ApplicationRecord
                          keyword_init: true)
   RecipientEngagement = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at,
                                    :first_opened_at, :last_opened_at, :failed_at,
-                                   :unique_opens, :total_opens, :link_clicks, keyword_init: true)
+                                   :total_opens, :link_clicks, keyword_init: true)
   ClickDetailRow = Struct.new(:link, :link_clicks, :click_rate, keyword_init: true)
 
   enum :status, %i[processing success failed partial_success]
@@ -108,7 +108,6 @@ class CmEmailLog < ApplicationRecord
       first_opened_at: first_opened_at,
       last_opened_at: recipient.last_opened_at,
       failed_at: recipient.failed_at,
-      unique_opens: opens.any? || OPEN_EQUIVALENT_STATUSES.include?(recipient.status) ? 1 : 0,
       total_opens: opens.size,
       link_clicks: clicks.size
     )
