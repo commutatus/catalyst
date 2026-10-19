@@ -6,6 +6,18 @@ RSpec.describe 'Export Feature', type: :system do
   let(:user) { FactoryBot.create(:admin_user) }
   let(:other_user) { FactoryBot.create(:admin_user) }
 
+  def open_export_modal
+    trigger = find('.export-container button')
+    modal_id = trigger['data-bs-target'].delete_prefix('#')
+    page.execute_script(<<~JS, modal_id)
+      const modal = document.getElementById(arguments[0]);
+      modal.dataset.shown = 'false';
+      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+    JS
+    trigger.click
+    expect(page).to have_css("##{modal_id}[data-shown='true']")
+  end
+
   let!(:alpha_form) do
     FactoryBot.create(:demo_form, name: 'Alpha Record', status: :published, user: user)
   end
@@ -230,7 +242,7 @@ RSpec.describe 'Export Feature', type: :system do
       it 'displays the page title and basic structure' do
         visit '/cm_admin/ct_file_exports'
         expect(page).to have_content('File Exports')
-        expect(page).to have_css('[data-behaviour="input-search"]')
+        expect(page).to have_css(search_input_selector)
         expect(page).to have_button('Filters')
       end
 
@@ -285,13 +297,13 @@ RSpec.describe 'Export Feature', type: :system do
 
         it 'filters records by typing into search input' do
           visit '/cm_admin/ct_file_exports'
-          fill_in_search_field(queued_export.id.to_s)
+          search_index_for(queued_export.id.to_s)
           expect(page).to have_content(queued_export.id)
         end
 
         it 'filters records by associated_model_name via search' do
           visit '/cm_admin/ct_file_exports'
-          fill_in_search_field('DemoForm')
+          search_index_for('DemoForm')
           expect(page).to have_content(queued_export.id)
           expect(page).to have_content(failed_export.id)
           expect(page).to have_content(in_progress_export.id)
@@ -300,7 +312,7 @@ RSpec.describe 'Export Feature', type: :system do
 
         it 'populates search input with the applied search value' do
           visit "/cm_admin/ct_file_exports?filters[search]=#{queued_export.id}"
-          search_input = find('[data-behaviour="input-search"]')
+          search_input = find(search_input_selector)
           expect(search_input.value).to eq(queued_export.id.to_s)
         end
 
@@ -483,7 +495,13 @@ RSpec.describe 'Export Feature', type: :system do
         file_export.update!(status: 'success', completed_at: Time.current)
       end
 
-      allow(File).to receive(:open).and_return(StringIO.new(mock_excel_content))
+      allow(File).to receive(:open).and_wrap_original do |original, path, *args, **kwargs, &block|
+        if path.to_s.end_with?('.xlsx')
+          StringIO.new(mock_excel_content)
+        else
+          original.call(path, *args, **kwargs, &block)
+        end
+      end
       allow(Axlsx::Package).to receive(:new).and_return(double('Package', serialize: true))
 
       allow_any_instance_of(CtFileExport).to receive(:export_file).and_return(
@@ -521,23 +539,21 @@ RSpec.describe 'Export Feature', type: :system do
 
       it 'captures current filters in export parameters' do
         visit '/cm_admin/demo_forms'
-        fill_in_search_field('test')
-        find('.export-container button').click
+        search_index_for('test')
+        open_export_modal
 
         within('[data-behaviour="export-modal"]') do
           check 'name'
           click_button 'Export'
         end
+        expect(page).to have_content('Export Queued', wait: 10)
+
         latest_export = CtFileExport.where(exported_by: user, associated_model_name: 'DemoForm').order(created_at: :desc).first
         expect(latest_export).not_to be_nil
+        expect(latest_export).not_to eq(queued_export)
 
-        filters_str = latest_export.params['filters'] || '{}'
-        filters = JSON.parse(filters_str)
-        if filters.any?
-          expect(filters).to include('search' => 'test')
-        else
-          expect(latest_export.persisted?).to be true
-        end
+        filters = JSON.parse(latest_export.params['filters'] || '{}')
+        expect(filters).to include('search' => 'test')
       end
 
       it 'stores URL and action_name in export parameters' do

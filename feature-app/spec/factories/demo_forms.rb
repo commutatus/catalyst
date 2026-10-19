@@ -48,7 +48,7 @@ FactoryBot.define do
 
     trait :with_image do
       after(:create) do |demo_form|
-        demo_form.image.attach(io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'image1.jpg')),
+        demo_form.image.attach(io: File.open(Rails.root.join('spec', 'support', 'fixtures', 'Image1.jpg')),
                                filename: 'image1.jpg',
                                content_type: 'image/jpeg')
       end

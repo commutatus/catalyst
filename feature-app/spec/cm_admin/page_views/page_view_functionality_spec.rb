@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Index Preferences - Functionality', type: :system do
+RSpec.describe 'Page Views - Functionality', type: :system do
   include Warden::Test::Helpers
 
   let(:user) { FactoryBot.create(:admin_user) }
@@ -13,15 +13,42 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
     login_as(user)
   end
 
+  def open_modal(modal_id, trigger)
+    page.execute_script(<<~JS, modal_id)
+      const modal = document.getElementById(arguments[0]);
+      modal.dataset.shown = 'false';
+      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+    JS
+    find(trigger).click
+    expect(page).to have_css("##{modal_id}[data-shown='true']")
+  end
+
+  def open_manage_columns
+    open_modal('columnActionModal', '.column-btn')
+  end
+
+  def create_default_view(owner: user, **attributes)
+    CtPageView.create!(
+      owner: owner,
+      name: 'My View',
+      ar_model_name: 'DemoForm',
+      associated_ar_model_name: '',
+      is_default: true,
+      **attributes
+    )
+  end
+
   describe 'Column Visibility Logic' do
-    context 'when user has hidden some columns' do
+    context 'when the default view hides some columns' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name],
-          hidden_columns: %w[status user_id]
-        )
+        create_default_view(visible_columns: %w[id name], hidden_columns: %w[status user_id])
+      end
+
+      it 'applies the default view when visiting the index page' do
+        visit '/cm_admin/demo_forms'
+
+        expect(page).to have_current_path(/current_ct_page_view_id=/)
+        expect(page).to have_css('.ct-page-view-button__name', text: 'My View')
       end
 
       it 'shows only visible columns in the table headers' do
@@ -50,7 +77,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
       it 'shows visible columns in the Shown section of the modal' do
         visit '/cm_admin/demo_forms'
-        find('.column-btn').click
+        open_manage_columns
 
         within('#columnActionModal .visible-columns-wrapper') do
           expect(page).to have_content('Id')
@@ -60,7 +87,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
       it 'shows hidden columns in the Hidden section of the modal' do
         visit '/cm_admin/demo_forms'
-        find('.column-btn').click
+        open_manage_columns
 
         within('#columnActionModal .hidden-columns-wrapper') do
           expect(page).to have_content('Status')
@@ -70,7 +97,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
       it 'reveals the Hidden section when hidden columns exist' do
         visit '/cm_admin/demo_forms'
-        find('.column-btn').click
+        open_manage_columns
 
         within('#columnActionModal') do
           expect(page).not_to have_css('.hidden-columns-wrapper.hidden')
@@ -79,14 +106,9 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
       end
     end
 
-    context 'when all columns are visible in preference' do
+    context 'when all columns are visible in the view' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name status user_id],
-          hidden_columns: []
-        )
+        create_default_view(visible_columns: %w[id name status user_id], hidden_columns: [])
       end
 
       it 'displays all column headers in the table' do
@@ -101,7 +123,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
       it 'hides the Hidden section in the modal' do
         visit '/cm_admin/demo_forms'
-        find('.column-btn').click
+        open_manage_columns
 
         within('#columnActionModal') do
           expect(page).to have_css('.hidden-columns-wrapper.hidden', visible: :all)
@@ -111,12 +133,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
     context 'when column order is customized' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[name id status user_id],
-          hidden_columns: []
-        )
+        create_default_view(visible_columns: %w[name id status user_id], hidden_columns: [])
       end
 
       it 'renders columns in the saved order in the table' do
@@ -128,7 +145,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
       it 'renders columns in the saved order in the modal Shown section' do
         visit '/cm_admin/demo_forms'
-        find('.column-btn').click
+        open_manage_columns
 
         within('#columnActionModal .visible-columns-list') do
           items = all('[data-section="cm-index-preference-item-name"]').map(&:text)
@@ -138,34 +155,57 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
     end
   end
 
-  describe 'Column Preference Persistence' do
-    it 'creates a CmIndexPreference record after saving' do
+  describe 'Applying Columns Without Saving' do
+    it 'hides the column in the table without creating a saved view' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         find("input[data-behaviour='manage-column-checkbox'][value='status']").click
-        click_button 'Save'
+        click_button 'Apply'
       end
 
-      expect(page).to have_content('Your preferences have been saved!', wait: 5)
-      preference = CmIndexPreference.find_by(user_id: user.id, ar_model_name: 'DemoForm')
-      expect(preference).to be_present
-      expect(preference.hidden_columns).to include('status')
+      within('thead') do
+        expect(page).not_to have_content('STATUS')
+      end
+      expect(CtPageView.where(owner: user)).to be_empty
     end
   end
 
-  describe 'User-specific Preferences' do
+  describe 'Saving a View' do
+    it 'creates a CtPageView with the applied column configuration' do
+      visit '/cm_admin/demo_forms'
+      open_manage_columns
+
+      within('#columnActionModal') do
+        find("input[data-behaviour='manage-column-checkbox'][value='status']").click
+        click_button 'Apply'
+      end
+      expect(page).not_to have_css('#columnActionModal', visible: true)
+
+      open_modal('ctPageViewSaveModal', '.ct-page-view-button__primary')
+
+      within('#ctPageViewSaveModal') do
+        fill_in 'ct_page_view[name]', with: 'Without status'
+        click_button 'Save'
+      end
+
+      expect(page).to have_css('.ct-page-view-button__name', text: 'Without status')
+
+      ct_page_view = CtPageView.find_by(owner: user, ar_model_name: 'DemoForm')
+      expect(ct_page_view).to be_present
+      expect(ct_page_view.name).to eq('Without status')
+      expect(ct_page_view.hidden_columns).to include('status')
+      expect(ct_page_view.visible_columns).not_to include('status')
+    end
+  end
+
+  describe 'User-specific Views' do
     before do
-      CmIndexPreference.create!(
-        user_id: user.id,
-        ar_model_name: 'DemoForm',
-        visible_columns: %w[id name],
-        hidden_columns: %w[status user_id]
-      )
+      create_default_view(visible_columns: %w[id name], hidden_columns: %w[status user_id])
     end
 
-    it 'applies preferences only to the owning user' do
+    it 'applies the view only to the owning user' do
       visit '/cm_admin/demo_forms'
 
       within('thead') do
@@ -184,17 +224,20 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
         expect(page).to have_content('STATUS')
       end
     end
+
+    it 'does not show other users saved views' do
+      login_as(other_user)
+      visit '/cm_admin/demo_forms'
+
+      expect(page).not_to have_css('.ct-page-view-button__name')
+      expect(page).to have_css('.ct-page-view-button__primary', text: 'Save View')
+    end
   end
 
   describe 'New Fields Handling' do
-    context 'when preference exists but does not include all current model columns' do
+    context 'when the view does not include all current model columns' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name],
-          hidden_columns: []
-        )
+        create_default_view(visible_columns: %w[id name], hidden_columns: [])
       end
 
       it 'adds new fields to visible columns by default' do
@@ -208,14 +251,9 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
       end
     end
 
-    context 'when preference has stale column names not in the model' do
+    context 'when the view has stale column names not in the model' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name nonexistent_column],
-          hidden_columns: %w[status]
-        )
+        create_default_view(visible_columns: %w[id name nonexistent_column], hidden_columns: %w[status])
       end
 
       it 'ignores stale column names and renders valid columns' do
@@ -231,14 +269,9 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
   end
 
   describe 'Per-page Logic' do
-    context 'when user has custom per-page preference' do
+    context 'when the view has a custom per-page value' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name status user_id],
-          records_per_page: 50
-        )
+        create_default_view(visible_columns: %w[id name status user_id], records_per_page: 50)
       end
 
       it 'displays the saved per-page value in the dropdown button' do
@@ -269,18 +302,13 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
       end
     end
 
-    context 'with custom per-page of 10 and enough records' do
+    context 'with a view per-page of 10 and enough records' do
       before do
-        CmIndexPreference.create!(
-          user_id: user.id,
-          ar_model_name: 'DemoForm',
-          visible_columns: %w[id name status user_id],
-          records_per_page: 10
-        )
+        create_default_view(visible_columns: %w[id name status user_id], records_per_page: 10)
         FactoryBot.create_list(:demo_form, 15, user: user)
       end
 
-      it 'paginates records according to saved per-page' do
+      it 'paginates records according to the view per-page' do
         visit '/cm_admin/demo_forms'
 
         expect(page).to have_content('10 / Page')
@@ -289,152 +317,83 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
     end
   end
 
-  describe 'Reset Column Preferences' do
-    before do
-      CmIndexPreference.create!(
-        user_id: user.id,
-        ar_model_name: 'DemoForm',
-        visible_columns: %w[id name],
-        hidden_columns: %w[status user_id],
-        records_per_page: 50
-      )
+  describe 'Clearing a View' do
+    let!(:ct_page_view) do
+      create_default_view(visible_columns: %w[id name], hidden_columns: %w[status user_id], records_per_page: 50)
     end
 
-    it 'displays a Reset to Default button in the modal footer' do
-      visit '/cm_admin/demo_forms'
-      find('.column-btn').click
-
-      within('#columnActionModal .modal-footer') do
-        expect(page).to have_button('Reset to Default')
-      end
-    end
-
-    it 'shows the confirmation view when Reset to Default is clicked' do
-      visit '/cm_admin/demo_forms'
-      find('.column-btn').click
-
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-
-        expect(page).to have_content('Are you sure you want to reset the column configuration to default?')
-        expect(page).to have_button('Confirm Reset')
-        expect(page).to have_button('Cancel')
-      end
-    end
-
-    it 'returns to the manage view when Cancel is clicked' do
-      visit '/cm_admin/demo_forms'
-      find('.column-btn').click
-
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Cancel'
-
-        expect(page).to have_content('Manage Columns')
-        expect(page).to have_button('Save')
-      end
-    end
-
-    it 'deletes the user preference and restores default columns after confirming reset' do
+    it 'restores the default columns when the applied view is cleared' do
       visit '/cm_admin/demo_forms'
 
       within('thead') do
         expect(page).not_to have_content('STATUS')
       end
 
-      find('.column-btn').click
+      find('.ct-page-view-button__clear').click
 
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Confirm Reset'
-      end
-
-      expect(page).to have_content('Your preferences have been reset to default.')
-
+      expect(page).to have_current_path(/clear_ct_page_view=true/)
+      expect(page).not_to have_css('.ct-page-view-button__name')
       within('thead') do
         expect(page).to have_content('ID')
         expect(page).to have_content('NAME')
         expect(page).to have_content('STATUS')
         expect(page).to have_content('USER')
       end
-
-      expect(CmIndexPreference.find_by(user_id: user.id, ar_model_name: 'DemoForm')).to be_nil
-    end
-
-    it 'restores default column order after reset' do
-      visit '/cm_admin/demo_forms'
-      find('.column-btn').click
-
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Confirm Reset'
-      end
-
-      headers = all('thead th').map(&:text).reject(&:blank?)
-      expect(headers.index('ID')).to be < headers.index('NAME')
-    end
-
-    it 'restores default per-page value after reset' do
-      visit '/cm_admin/demo_forms'
-
-      expect(page).to have_content('50 / Page')
-
-      find('.column-btn').click
-
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Confirm Reset'
-      end
-
       expect(page).to have_content('20 / Page')
     end
 
-    it 'shows the default configuration when the modal is reopened after reset' do
+    it 'keeps the saved view after clearing it' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      find('.ct-page-view-button__clear').click
 
-      within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Confirm Reset'
-      end
-
-      find('.column-btn').click
-
-      within('#columnActionModal .visible-columns-wrapper') do
-        expect(page).to have_content('Id')
-        expect(page).to have_content('Name')
-        expect(page).to have_content('Status')
-        expect(page).to have_content('User')
-      end
+      expect(page).to have_current_path(/clear_ct_page_view=true/)
+      expect(CtPageView.exists?(ct_page_view.id)).to be(true)
     end
+  end
 
-    it 'does not display the Reset to Default button when no preference exists' do
+  describe 'Reset to Default Button' do
+    it 'is hidden when no view is applied and no columns were changed' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal .modal-footer') do
-        expect(page).not_to have_button('Reset to Default')
+        expect(page).not_to have_button('Reset to default')
       end
     end
 
-    it 'does not affect other users preferences' do
-      other_user = FactoryBot.create(:admin_user)
-      CmIndexPreference.create!(
-        user_id: other_user.id,
-        ar_model_name: 'DemoForm',
-        visible_columns: %w[id name],
-        hidden_columns: %w[status user_id]
-      )
+    it 'is shown when a saved view is applied' do
+      create_default_view(visible_columns: %w[id name], hidden_columns: %w[status user_id])
 
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
+
+      within('#columnActionModal .modal-footer') do
+        expect(page).to have_button('Reset to default')
+      end
+    end
+
+    it 'restores the default columns after columns were applied without saving' do
+      visit '/cm_admin/demo_forms'
+      open_manage_columns
 
       within('#columnActionModal') do
-        click_button 'Reset to Default'
-        click_button 'Confirm Reset'
+        find("input[data-behaviour='manage-column-checkbox'][value='status']").click
+        click_button 'Apply'
       end
 
-      expect(CmIndexPreference.find_by(user_id: other_user.id, ar_model_name: 'DemoForm')).to be_present
+      within('thead') do
+        expect(page).not_to have_content('STATUS')
+      end
+
+      expect(page).not_to have_css('#columnActionModal', visible: true)
+
+      open_manage_columns
+      within('#columnActionModal') do
+        click_button 'Reset to default'
+      end
+
+      expect(page).to have_current_path(/per_page=20/)
+      expect(page).to have_css('thead th', text: 'STATUS')
     end
   end
 
@@ -459,7 +418,7 @@ RSpec.describe 'Index Preferences - Functionality', type: :system do
 
     it 'shows all columns in the Shown section of the modal' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal .visible-columns-list') do
         expect(page).to have_css('[data-section="cm-index-preference-item"]', minimum: 4)
