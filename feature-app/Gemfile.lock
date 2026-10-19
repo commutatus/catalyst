@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (8.2.6.beta2)
+    cm-admin (8.2.6.beta3)
       blueprinter
       caxlsx_rails
       csv (>= 3.3.0)
@@ -583,7 +583,7 @@ DEPENDENCIES
   bootsnap
   byebug
   capybara
-  cm-admin!
+  cm-admin (= 8.2.6.beta3)!
   devise
   factory_bot_rails
   faker
