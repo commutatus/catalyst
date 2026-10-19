@@ -86,6 +86,14 @@ select[readonly] + .select2-container {
   padding: var(--card-cap-padding-y);
 }
 
+// Bootstrap 6 keeps closed dialogs rendered (display: flex; visibility: hidden) so they can
+// transition in. As absolutely positioned boxes they still add to the page's scrollable height,
+// so focusing a control (e.g. Tom Select's search input) could scroll the whole layout away.
+// Fixed boxes don't extend the scroll area; open modal dialogs are fixed in the top layer anyway.
+.dialog:not([open]) {
+  position: fixed;
+}
+
 .dialog-body .export-select-container {
   display: flex;
   gap: 5px;
