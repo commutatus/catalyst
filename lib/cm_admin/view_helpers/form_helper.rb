@@ -170,7 +170,7 @@ module CmAdmin
             concat(content_tag(:div, class: "form-field #{field.disabled.call(form_obj.object) ? 'disabled' : ''}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
-              concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+              concat tag.small field.helper_text, class: 'form-text fg-3' if field.helper_text.present?
               if resource.errors[field.field_name].present?
                 error_message = resource.errors[field.field_name].first
                 concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback'))
@@ -274,15 +274,16 @@ module CmAdmin
             concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
             show_dropdown = @model&.current_action&.name != 'import'
 
-            concat(content_tag(:div, class: 'btn-group dropup') do
+            concat(content_tag(:div, class: 'btn-group') do
               concat form_obj.submit @submit_button_text, class: 'btn-cta',
                                                           data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
               if show_dropdown
-                concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                            data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
-                  content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
+                concat(content_tag(:button, class: 'btn btn-cta menu-toggle-split', type: 'button',
+                                            data: { bs_toggle: 'menu', bs_placement: 'top-start' }, aria: { expanded: 'false' }) do
+                  concat content_tag(:i, '', class: 'fa-solid fa-caret-up', aria: { hidden: true })
+                  concat content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
                 end)
-                concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
+                concat(content_tag(:ul, class: 'menu table-action-dropdown') do
                   if form_obj.object.persisted?
                     concat(content_tag(:li) do
                       concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
@@ -299,7 +300,7 @@ module CmAdmin
               end
             end)
             concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
-              concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
+              concat content_tag(:span, '', class: 'spinner-border spinner-sm', role: 'status')
               concat ' Submitting...' unless @is_drawer_form
             end)
             concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form

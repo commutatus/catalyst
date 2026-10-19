@@ -1,5 +1,10 @@
 @import "variable";
 
+// Bootstrap 5's shade-color() was removed in Bootstrap 6.
+@function shade-color($color, $weight) {
+  @return mix(#000, $color, $weight);
+}
+
 @mixin flex($direction: row, $justify: normal, $align: normal, $wrap: nowrap) {
   display: flex;
   flex-direction: $direction;

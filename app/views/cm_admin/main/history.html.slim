@@ -3,7 +3,7 @@
     == render 'cm_admin/main/top_navbar'
     == render 'cm_admin/main/tabs', via_xhr: false
   .show-page__inner
-    .card.col-lg-12.col-xl-8
+    .card class="lg:col-12 xl:col-8"
       .card-body
         ul.history-items-list
           - if @ar_object.respond_to?(:all_versions_including_associations)
@@ -15,7 +15,7 @@
           - versions.each do |version|
             - item = version.item
             li.history-item
-              .d-inline-flex.flex-wrap.mb-2
+              .d-inline-flex.flex-wrap.mb-3
                 - whodunnit_user = CmAdmin.config.user_class.find_by(id: version.whodunnit)
                 span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "System User"
                 span.me-1 = version.event == 'update' ? 'updated' : 'created'
@@ -25,10 +25,10 @@
                   span.me-1 via the
                   span.fw-bold.me-1 = action_info[:label]
                   span.me-1 = action_info[:type_label]
-                span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
+                span.fg-4.me-1 = local_time_ago(version.created_at)
               - if version.event == 'update' && version.changeset.present?
                 .history-details
-                  table.table.table-bordered.table-light style="width: 600px;"
+                  table.table.table-bordered style="width: 600px;"
                     thead
                       tr
                         th

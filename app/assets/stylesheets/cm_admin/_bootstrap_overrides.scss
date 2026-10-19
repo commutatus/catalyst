@@ -1,0 +1,118 @@
+// CM Admin tweaks to Bootstrap's own components.
+// These used to be edits inside the vendored Bootstrap 5 Sass and are kept here now that
+// Bootstrap 6 is loaded from npm.
+
+blockquote {
+  border: 0 solid #ccc;
+  border-inline-start-width: 0.3em;
+  margin-inline-start: 0.3em;
+  padding-inline-start: 0.6em;
+}
+
+pre {
+  overflow: visible;
+  white-space: pre-line;
+}
+
+.form-control[readonly] {
+  background-color: var(--bg-2);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+form .form-control[readonly] {
+  pointer-events: none;
+}
+
+form .cm-check > label[readonly] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+select[readonly] {
+  pointer-events: none;
+  touch-action: none;
+  background: #eee;
+  box-shadow: none;
+}
+
+select[readonly] + .select2-container {
+  pointer-events: none;
+  touch-action: none;
+
+  .select2-selection {
+    background: #eee;
+    box-shadow: none;
+  }
+
+  .select2-selection__arrow,
+  .select2-selection__clear {
+    display: none;
+  }
+}
+
+.check.readonly,
+.radio.readonly,
+.switch .readonly {
+  pointer-events: none;
+  filter: none;
+  opacity: 0.5;
+}
+
+.menu-item.readonly {
+  color: var(--menu-item-disabled-color);
+  pointer-events: none;
+  background-color: transparent;
+}
+
+// Bootstrap 6 turns .card-body into a flex column with a gap; CM Admin card layouts
+// are written for normal block flow.
+.card-body {
+  display: block;
+}
+
+.card-body.kanban-card {
+  padding: var(--card-cap-padding-y);
+}
+
+@media screen and (max-width: 991px) {
+  .card-body .row > [class^="col"] {
+    width: 100% !important;
+    flex: none !important;
+  }
+}
+
+.card-footer {
+  padding: var(--card-cap-padding-y);
+}
+
+.dialog-body .export-select-container {
+  display: flex;
+  gap: 5px;
+}
+
+// Bootstrap 6 compiled from Sass emits unprefixed custom properties. Third-party styles
+// built for Bootstrap 5 (e.g. Tom Select's bootstrap5 theme) still read `--bs-*` tokens,
+// so alias the ones they use to the Bootstrap 6 equivalents.
+:root {
+  --bs-body-bg: var(--bg-body);
+  --bs-body-color: var(--fg-body);
+  --bs-border-width: var(--border-width);
+  --bs-border-color: var(--border-color);
+  --bs-border-color-translucent: var(--border-color-translucent);
+  --bs-border-radius: var(--radius-4);
+  --bs-border-radius-sm: var(--radius-3);
+  --bs-border-radius-lg: var(--radius-5);
+  --bs-box-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.075);
+  --bs-form-valid-color: var(--success-fg);
+  --bs-form-invalid-color: var(--danger-fg);
+  --bs-secondary-bg: var(--bg-2);
+  --bs-tertiary-bg: var(--bg-1);
+}
+
+// CM Admin scrolls inside `.panel-area`, not the page, so Bootstrap 6's reserved
+// root scrollbar gutter would only leave an empty strip on the right. Bootstrap declares it
+// outside its cascade layers, hence !important.
+:root {
+  scrollbar-gutter: auto !important;
+}

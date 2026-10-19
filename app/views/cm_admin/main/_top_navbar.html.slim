@@ -3,7 +3,7 @@
     - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
-          = link_to link[:text], link[:path], class: 'text-reset'
+          = link_to link[:text], link[:path], class: 'fg-reset'
     h4 = action_title
     - if @current_action.name == 'index' && @current_action.page_description.present?
       .entity-header__description
@@ -13,11 +13,11 @@
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-2'
+          = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-3'
 
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
-          = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-2' do
+          = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-3' do
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
@@ -33,28 +33,30 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-              li.dropdown-header 
-                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+            button.btn.btn-secondary.ms-3[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="menu" aria-expanded="false"]
+              li.menu-header
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
-            ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              i.fa-solid.fa-caret-down aria-hidden="true"
+            ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
                 li
                   = custom_action_items(action, 'index')
     
       .custom-action-dropdown
-        button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-          span 
+        button.btn-primary[type="button" id="mobileActionsDropdown" data-bs-toggle="menu" aria-expanded="false"]
+          span
             i.fa.fa-bars.bolder
-        ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
+          i.fa-solid.fa-caret-down aria-hidden="true"
+        ul.menu(aria-labelledby="mobileActionsDropdown")
           - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
           - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
             li
-              = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'dropdown-item'
+              = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'menu-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
           - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
             li
-              = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'dropdown-item' do
+              = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'menu-item' do
                 i.fa-regular.fa-plus
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
           - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
@@ -66,7 +68,7 @@
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', cm_admin.send("cm_import_form_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-2'
+          = link_to 'Import', cm_admin.send("cm_import_form_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
@@ -76,11 +78,12 @@
           - next if actions.blank?
 
           .custom-action-dropdown.show-custom-action-dropdown
-            button.btn.btn-secondary.ms-2.dropdown-toggle[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-              li.dropdown-header 
-                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+            button.btn.btn-secondary.ms-3[type="button" id="#{group_name.underscore}_Dropdown" data-bs-toggle="menu" aria-expanded="false"]
+              li.menu-header
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
-            ul.dropdown-menu(aria-labelledby="#{group_name.underscore}_Dropdown")
+              i.fa-solid.fa-caret-down aria-hidden="true"
+            ul.menu(aria-labelledby="#{group_name.underscore}_Dropdown")
               - actions.each do |action|
                 li
                   = custom_action_items(action, 'show')
@@ -88,38 +91,39 @@
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
         - if edit_action && display_action?(action: edit_action)
-          = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-2' do
+          = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-3' do
             span
               i.fa.fa-edit
             | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
         - if destroy_action && display_action?(action: destroy_action)
-          = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-2' do
+          = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
             span
               i.fa-regular.fa-trash-can
             | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
       
       .custom-action-dropdown
-        button.btn-primary.dropdown-toggle[type="button" id="mobileActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"]
-          span 
+        button.btn-primary[type="button" id="mobileActionsDropdown" data-bs-toggle="menu" aria-expanded="false"]
+          span
             i.fa.fa-bars.bolder
-        ul.dropdown-menu(aria-labelledby="mobileActionsDropdown")
+          i.fa-solid.fa-caret-down aria-hidden="true"
+        ul.menu(aria-labelledby="mobileActionsDropdown")
           - edit_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
           - if edit_action.present? && display_action?(action: edit_action)
             li
-              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'dropdown-item text-primary' do
-                i.fa.fa-edit.me-2
+              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'menu-item fg-primary' do
+                i.fa.fa-edit.me-3
                 | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
           - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
           - if destroy_action.present? && display_action?(action: destroy_action)
             li
-              = link_to '', data: { bs_toggle: 'modal', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'dropdown-item text-danger' do
-                i.fa-regular.fa-trash-can.me-2
+              = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
+                i.fa-regular.fa-trash-can.me-3
                 | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
           - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && display_action?(action: act) }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
-              li.dropdown-header 
-                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+              li.menu-header 
+                i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
                 | #{group_name}
             - actions.each do |action|
               li

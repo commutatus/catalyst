@@ -201,7 +201,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
     const commitActionField = form.find("#commit_action_field");
     if (commitActionField.length) {
       commitActionField.val(commitAction);
-      $(".dropdown-toggle-split").addClass("visually-hidden");
+      $(".menu-toggle-split").addClass("visually-hidden");
     } else {
       // If hidden field doesn't exist, create it
       form.append(
@@ -226,7 +226,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
         "visually-hidden",
       );
       $('[data-behaviour="form_submit"]').addClass("visually-hidden");
-      $(".dropdown-toggle-split").addClass("visually-hidden");
+      $(".menu-toggle-split").addClass("visually-hidden");
 
       // Store lexxy editor data to add to FormData later
       const lexxyEditorData = [];
@@ -304,7 +304,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
             "visually-hidden",
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
-          $(".dropdown-toggle-split").removeClass("visually-hidden");
+          $(".menu-toggle-split").removeClass("visually-hidden");
           const successMessage =
             response.message || "Form was successfully saved";
           toastMessage(successMessage, "success");
@@ -389,7 +389,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
             "visually-hidden",
           );
           $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
-          $(".dropdown-toggle-split").removeClass("visually-hidden");
+          $(".menu-toggle-split").removeClass("visually-hidden");
           const errorMessage =
             error.responseJSON?.message || "Error saving form";
           toastMessage(errorMessage, "error");
@@ -449,15 +449,15 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       }
 
       $.ajax(ajaxOptions);
-      $(".dropdown-toggle.dropdown-toggle-split.show").removeClass("show");
-      $(".dropdown-menu.table-action-dropdown.show").removeClass("show");
+      $(".menu-toggle-split.show").removeClass("show");
+      $(".menu.table-action-dropdown.show").removeClass("show");
     } else {
       $("." + form_class).submit();
       hasUnsavedChanges = false;
       var dropdownElement = document.querySelector(
-        '[data-bs-toggle="dropdown"]',
+        '[data-bs-toggle="menu"]',
       );
-      var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
+      var dropdown = bootstrap.Menu.getInstance(dropdownElement);
       if (dropdown) {
         dropdown.hide();
       }
@@ -468,7 +468,7 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       return $('[data-behaviour="form_submit"]').addClass("visually-hidden");
     }
   } else {
-    $(".dropdown-toggle-split").removeClass("visually-hidden");
+    $(".menu-toggle-split").removeClass("visually-hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 });
@@ -498,7 +498,7 @@ window.addEventListener("pageshow", function (event) {
   if (event.persisted) {
     $('[data-behaviour="form_submit_spinner"]').addClass("visually-hidden");
     $('[data-behaviour="form_submit"]').removeClass("visually-hidden");
-    $(".dropdown-toggle-split").removeClass("visually-hidden");
+    $(".menu-toggle-split").removeClass("visually-hidden");
     $('input[type="submit"]').prop("disabled", false);
   }
 });
