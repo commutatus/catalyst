@@ -709,6 +709,14 @@ export default class extends Controller {
     if (!this.validateRangeControls()) return;
 
     bootstrap.Dropdown.getOrCreateInstance(this.toggleTarget).hide();
+  }
+
+  applyOnClose(event) {
+    if (event.target !== this.toggleTarget) return;
+    if (!this.validateRangeControls()) {
+      event.preventDefault();
+      return;
+    }
 
     const params = getParamsAsObject(window.location.search);
     params.page = "1";
