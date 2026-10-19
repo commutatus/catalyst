@@ -55,7 +55,7 @@ module CmAdmin
       def index_toolbar_view_type
         view_type = @current_action.view_type.to_s
         return 'card' if view_type.in?(%w[card_view card])
-        return 'kanban' if view_type == 'kanban_view' && @current_action.kanban_attr.key?(:column_name).present?
+        return 'kanban' if view_type.in?(%w[kanban_view kanban]) && @current_action.kanban_attr.key?(:column_name).present?
 
         nil
       end

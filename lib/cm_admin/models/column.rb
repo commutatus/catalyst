@@ -14,7 +14,7 @@ module CmAdmin
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
                     :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
                     :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
+                    :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
                     :timezone, :precision, :badge_helper_texts
 
       def initialize(field_name, attributes = {})
@@ -79,6 +79,7 @@ module CmAdmin
         self.field_type = :string
         self.card_image = false
         self.card_footer = false
+        self.card_title = false
         self.add_to_filter = true
         self.no_wrap = false
         self.precision = 2
@@ -87,6 +88,7 @@ module CmAdmin
       def validate_kanban_columns
         raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
         raise 'Only card image can only be field type image.' if card_image && field_type != :image
+        raise 'A card title column cannot also be the card image or card footer.' if card_title && (card_image || card_footer)
       end
 
       class << self

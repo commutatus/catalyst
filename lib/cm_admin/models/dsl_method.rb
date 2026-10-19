@@ -331,6 +331,7 @@ module CmAdmin
         if @current_action.name == 'index'
           raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
           raise 'Only one column can be card image in a card view.' if existing_columns.select(&:card_image).size.positive? && options[:card_image]
+          raise 'Only one column can be card title in a card view.' if existing_columns.select(&:card_title).size.positive? && options[:card_title]
           raise 'Only two columns can be card footer in a card view.' if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
         end
 
