@@ -80,7 +80,6 @@ module CmAdmin
                 field :first_opened_at, field_type: :custom, helper_method: :format_recipient_date
                 field :last_opened_at, field_type: :custom, helper_method: :format_recipient_date
                 field :failed_at, field_type: :custom, helper_method: :format_recipient_date
-                field :unique_opens, label: 'Unique Opens'
                 field :total_opens, label: 'Total Opens'
                 field :link_clicks, label: 'Link Clicks'
               end
