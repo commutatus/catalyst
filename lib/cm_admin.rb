@@ -29,7 +29,8 @@ ActiveSupport.on_load(:active_record) do
       # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
       # haven't run it are not broken. Developer-supplied meta keys for
       # `action_type` / `action_name` are always respected.
-      def self.has_paper_trail(**options, &)
+      def self.has_paper_trail(options = {}, **keyword_options, &block)
+        options = options.merge(keyword_options)
         if cm_admin_audit_metadata_available?
           existing_meta = options[:meta] || {}
           injected_meta = {
@@ -38,7 +39,7 @@ ActiveSupport.on_load(:active_record) do
           }
           options[:meta] = injected_meta.merge(existing_meta)
         end
-        super
+        super(options, &block)
       end
 
       def self.cm_admin_audit_metadata_available?

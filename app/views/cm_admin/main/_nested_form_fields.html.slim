@@ -14,7 +14,7 @@
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
         = nested_form_clone_link(display_type: 'table', table_name: table_name)
     - nested_table_field.fields.each do |field|
-      - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
+      - serial_class = field.field_name == 'cm_serial_no' ? 'sm:col-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
       - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
       - tom_select_types = %i[single_select multi_select]
@@ -127,7 +127,7 @@
                   label.field-label = I18n.t(field_label, default: field_label)
               .field-input-wrapper
                 = input_field_for_column(f, field)
-                = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+                = tag.small field.helper_text, class: 'form-text fg-3' if field.helper_text.present?
         - if nested_table_field.associated_fields.present?
           - nested_table_field.associated_fields.each do |associated_nested_field|
             - assoc_name = associated_nested_field.field_name

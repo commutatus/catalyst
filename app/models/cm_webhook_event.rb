@@ -23,7 +23,7 @@ class CmWebhookEvent < ApplicationRecord
     )
   }
 
-  scope :for_service, lambda { |service|
+  scope :for_service, lambda { |service, _condition = nil|
     query = where(cm_service: service)
     query = query.or(where(host_service: service)) if defined_enums.key?('host_service')
     query

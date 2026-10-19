@@ -16,12 +16,14 @@ const VALUE_SELECTOR = '[data-advanced-filters-target="value"]';
 const VALUE_OPTION_SELECTOR = '[data-behaviour="value-option"]';
 const VALUE_CHECKBOX_SELECTOR = '[data-behaviour="value-checkbox"]';
 const CHECKED_VALUE_CHECKBOX_SELECTOR = `${VALUE_CHECKBOX_SELECTOR}:checked`;
+const SELECT_ALL_VALUE = "cm_select_all";
+const SELECT_ALL_OPTION_SELECTOR = `${VALUE_OPTION_SELECTOR}[data-value="${SELECT_ALL_VALUE}"]`;
 const VALUE_INPUT_SELECTOR = '[data-behaviour="value-input"]';
 const VALUE_LABEL_SELECTOR = '[data-behaviour="value-label"]';
 const VALUE_BADGE_SELECTOR = '[data-behaviour="value-badge"]';
 const VALUE_CHIPS_SELECTOR = '[data-behaviour="value-chips"]';
 const VALUE_DROPDOWN_SELECTOR = '[data-behaviour="value-dropdown"]';
-const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="dropdown"]';
+const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="menu"]';
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
 const DATE_PICKER_SELECTOR = "[data-date-picker]";
 const OPERATOR_SELECTOR = "select.advanced-filters__operator";
@@ -55,6 +57,11 @@ export default class extends Controller {
     this.conditionTargets.forEach((condition) =>
       this.syncConditionOperators(condition)
     );
+    this.element
+      .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
+      .forEach((option) =>
+        this.syncSelectAllOption(option.closest(VALUE_DROPDOWN_SELECTOR))
+      );
     this.syncAllConnectors();
   }
 
@@ -349,6 +356,7 @@ export default class extends Controller {
       const checkbox = option.querySelector(VALUE_CHECKBOX_SELECTOR);
       if (!event.target.closest(VALUE_CHECKBOX_SELECTOR))
         checkbox.checked = !checkbox.checked;
+      this.syncSelectAllOption(this.valueMenuFor(control), option);
       this.syncValueControl(control);
       this.clearValueSearch(control);
       return;
@@ -424,11 +432,36 @@ export default class extends Controller {
     this.filterValueOptions(searchInput);
   }
 
+  syncSelectAllOption(menu, changedOption = null) {
+    const selectAllOption = menu?.querySelector(SELECT_ALL_OPTION_SELECTOR);
+    if (!selectAllOption) return;
+
+    const selectAllCheckbox = selectAllOption.querySelector(
+      VALUE_CHECKBOX_SELECTOR
+    );
+    const optionCheckboxes = Array.from(
+      menu.querySelectorAll(VALUE_OPTION_SELECTOR)
+    )
+      .filter((option) => option !== selectAllOption)
+      .map((option) => option.querySelector(VALUE_CHECKBOX_SELECTOR));
+
+    if (changedOption === selectAllOption) {
+      optionCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllCheckbox.checked;
+      });
+    } else {
+      selectAllCheckbox.checked =
+        optionCheckboxes.length > 0 &&
+        optionCheckboxes.every((checkbox) => checkbox.checked);
+    }
+  }
+
   syncValueControl(control) {
     const menu = this.valueMenuFor(control);
+    this.syncSelectAllOption(menu);
     const checked = Array.from(
       menu?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR) ?? []
-    );
+    ).filter((checkbox) => checkbox.value !== SELECT_ALL_VALUE);
     const selectedTexts = checked.map((checkbox) =>
       checkbox.closest(VALUE_OPTION_SELECTOR).textContent.trim()
     );
@@ -470,7 +503,7 @@ export default class extends Controller {
 
   hideValueDropdown(control) {
     const trigger = control.querySelector(VALUE_TRIGGER_SELECTOR);
-    if (trigger) bootstrap.Dropdown.getInstance(trigger)?.hide();
+    if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
   }
 
   teleportValueDropdown(event) {
@@ -506,7 +539,7 @@ export default class extends Controller {
   hideTeleportedValueMenus() {
     this._teleportedValueMenus.forEach((menu) => {
       const trigger = menu._valueControl?.querySelector(VALUE_TRIGGER_SELECTOR);
-      if (trigger) bootstrap.Dropdown.getInstance(trigger)?.hide();
+      if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
     });
   }
 
@@ -675,7 +708,15 @@ export default class extends Controller {
     event.preventDefault();
     if (!this.validateRangeControls()) return;
 
-    bootstrap.Dropdown.getOrCreateInstance(this.toggleTarget).hide();
+    bootstrap.Menu.getOrCreateInstance(this.toggleTarget).hide();
+  }
+
+  applyOnClose(event) {
+    if (event.target !== this.toggleTarget) return;
+    if (!this.validateRangeControls()) {
+      event.preventDefault();
+      return;
+    }
 
     const params = getParamsAsObject(window.location.search);
     params.page = "1";

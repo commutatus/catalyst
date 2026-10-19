@@ -49,7 +49,9 @@ module CmAdmin
           select_options.uniq!
         end
 
-        select_options
+        return select_options unless filter.allow_select_all_option && filter.filter_type.to_s == 'multi_select'
+
+        ([['(Select All)', CmAdmin::Models::Filter::SELECT_ALL_VALUE]] + select_options.to_a).uniq
       end
 
       def filter_option_pair(option)
@@ -67,7 +69,7 @@ module CmAdmin
       end
 
       def filter_selected_display_text(value, options)
-        return value unless value.present? && options.first.is_a?(Array) && options[1].is_a?(Array)
+        return value unless value.present? && options.first.is_a?(Array)
 
         options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
       end
@@ -83,12 +85,12 @@ module CmAdmin
       def filter_input_data(filter)
         data = { 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
                  'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
-        data.merge!('bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
+        data.merge!('bs-toggle' => 'menu', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
         data
       end
 
-      def filter_chip_classes(filter)
-        "filter-chip #{filter.filter_type == :single_select ? 'dropdown' : ''}"
+      def filter_chip_classes(_filter)
+        'filter-chip'
       end
 
       def filter_chip_display_value(filter, value)

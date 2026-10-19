@@ -31,7 +31,7 @@
             .form-field-wrapper.hidden data-auth-mode="email"
               .d-flex
                 = f.label :identifier, 'Email', class: 'form-label', for: 'auth-identifier-email'
-                .ms-auto.d-flex.gap-2
+                .ms-auto.d-flex.gap-3
                   - if is_password_based
                     - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path : '#'
                     = link_to 'Forgot Password?', reset_password_path, class: 'forgot-password-btn', id: 'forgot-password-btn', data: { turbo: false }
