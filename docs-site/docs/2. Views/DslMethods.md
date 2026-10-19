@@ -697,16 +697,17 @@ Create a new filter for a model.
 
 ### Parameters
 
-| Name                | Type      | Description                                                                                    |
-| ------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| `db_column_name`    | `String`  | The name of the database column.                                                               |
-| `filter_type`       | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, or `:single_select`. |
-| `placeholder`       | `String`  | The placeholder text for the filter.                                                           |
-| `helper_method`     | `String`  | The helper method for the filter. Should be defined in `custom_helper.rb`.                     |
-| `filter_with`       | `Symbol`  | Filter using the scope name on the model.                                                      |
-| `active_by_default` | `Boolean` | Make the filter active by default.                                                             |
-| `collection`        | `Array`   | The collection of values for the filter. Use with `single_select` or `multi_select`.           |
-| `default_value`     | `Proc`    | A lambda providing the default value for the filter when no filter parameters are provided.    |
+| Name                      | Type      | Description                                                                                                                                                                                                  |
+| ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `db_column_name`          | `String`  | The name of the database column.                                                                                                                                                                             |
+| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, or `:single_select`.                                                                                                               |
+| `placeholder`             | `String`  | The placeholder text for the filter.                                                                                                                                                                         |
+| `helper_method`           | `String`  | The helper method for the filter. Should be defined in `custom_helper.rb`.                                                                                                                                   |
+| `filter_with`             | `Symbol`  | Filter using the scope name on the model.                                                                                                                                                                    |
+| `active_by_default`       | `Boolean` | Make the filter active by default.                                                                                                                                                                           |
+| `collection`              | `Array`   | The collection of values for the filter. Use with `single_select` or `multi_select`.                                                                                                                         |
+| `default_value`           | `Proc`    | A lambda providing the default value for the filter when no filter parameters are provided.                                                                                                                  |
+| `allow_select_all_option` | `Boolean` | Shows a `(Select All)` option in `multi_select` filters that checks/unchecks every option (including `(Empty)`). It is UI-only: the selected option values are sent, never `cm_select_all`. Default: `true`. |
 
 ### Examples
 
@@ -718,6 +719,7 @@ filter('created_at', :date)
 filter('status', :single_select, collection: ['draft', 'published'])
 filter('status', :multi_select,  helper_method: 'status_collection')
 filter('age', :range)
+filter('status', :multi_select, collection: ['draft', 'published'], allow_select_all_option: true)
 ```
 
 2. Creating a filter with default value lambda
