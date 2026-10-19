@@ -40,7 +40,7 @@
   }
 
   &__icon {
-    @extend .text-secondary;
+    color: var(--secondary-fg);
   }
 
   &__input {
@@ -58,7 +58,9 @@
   }
 
   &__shortcut {
-    @extend .badge, .rounded-pill, .bg-light, .text-secondary, .border;
+    @extend .badge, .rounded-pill, .border;
+    background-color: var(--bg-2);
+    color: var(--secondary-fg);
   }
 
   &__results {
@@ -100,7 +102,9 @@
   }
 
   &__result-badge {
-    @extend .badge, .rounded-pill, .bg-light, .text-secondary, .border;
+    @extend .badge, .rounded-pill, .border;
+    background-color: var(--bg-2);
+    color: var(--secondary-fg);
   }
 
   &__result-badge-icon {
@@ -118,6 +122,6 @@
 
   &__result-field-name {
     font-weight: 600;
-    @extend .text-muted;
+    color: var(--secondary-fg);
   }
 }

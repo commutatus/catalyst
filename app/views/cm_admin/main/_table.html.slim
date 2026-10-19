@@ -14,7 +14,7 @@
         tr
           - if show_checkboxes
             th.check-box-space
-              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+              input.check type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - table_columns.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
               th class=('d-none' if @hidden_columns.include?(column)) data-field-type="#{column.field_type}" data-column-name=column.field_name = I18n.t(column.header, default: column.header)
@@ -24,7 +24,7 @@
           tr.body-row id="row-#{ar_object.id}"
             - if show_checkboxes
               td.check-box-space
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
+                input.check type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name

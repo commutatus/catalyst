@@ -25,7 +25,7 @@
                   span.me-1 via the
                   span.fw-bold.me-1 = action_info[:label]
                   span.me-1 = action_info[:type_label]
-                span.text-body-tertiary.me-1 = local_time_ago(version.created_at)
+                span.fg-3.me-1 = local_time_ago(version.created_at)
               - if version.event == 'update' && version.changeset.present?
                 .history-details
                   table.table.table-bordered.table-light style="width: 600px;"

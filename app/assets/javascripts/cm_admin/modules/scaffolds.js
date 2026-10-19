@@ -14,7 +14,6 @@ window.process = {
 
 import "moment";
 import "bootstrap";
-import "@popperjs/core";
 import "flatpickr";
 import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import "lexxy";
@@ -493,12 +492,12 @@ window.addEventListener("popstate", (e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='dropdown']"
+    ".cm-filters-v2 [data-bs-toggle='menu']"
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
-    new bootstrap.Dropdown(dropdownTriggerEl, {
-      popperConfig: (defaultConfig) => ({
+    new bootstrap.Menu(dropdownTriggerEl, {
+      floatingConfig: (defaultConfig) => ({
         ...defaultConfig,
         strategy: "fixed"
       })

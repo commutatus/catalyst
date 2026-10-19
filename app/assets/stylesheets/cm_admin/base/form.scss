@@ -7,17 +7,18 @@
 }
 
 .form-page,
-.modal-body {
+.dialog-body {
   background-color: $white;
   &__header {
-    @extend .top-0, .bg-white;
+    @extend .top-0;
+    background-color: var(--bg-body);
     z-index: 5;
   }
   .form-container {
     margin-bottom: 24px;
     .form-title {
       @extend .h6, .fw-semibold;
-      color: $primary-text-clr;
+      color: var(--primary-base)-text-clr;
     }
     .nested-form-table-wrapper {
       th:first-child,
@@ -30,14 +31,14 @@
       }
     }
     .nested-form-title {
-      color: $nested-form-section-color;
+      color: $nested-section-color;
       margin-bottom: 16px;
       font-size: $t6-text;
       font-weight: 600;
     }
     &__inner {
       @extend .card, .p-4;
-      background-color: var(--bs-gray-100);
+      background-color: var(--gray-100);
       &.nested_section {
         padding: 1rem !important;
         background-color: $nested-section-color;
@@ -68,10 +69,11 @@
   }
 
   .form-submit-button-container {
-    @extend .position-fixed, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    @extend .position-fixed, .bottom-0, .py-3, .px-4, .w-100;
+    background-color: var(--bg-body);
     left: 225px;
     right: 0;
-    border-top: 1px solid $gray-300;
+    border-top: 1px solid var(--gray-300);
     z-index: 5;
     transition: left 0.3s ease;
     @media screen and (max-width: 991px) {
@@ -98,7 +100,7 @@
 
 .required-label::after {
   content: " *";
-  color: $red;
+  color: $red-regular-clr;
 }
 
 .field-control {
@@ -110,12 +112,12 @@
 .cm-file-upload-label {
   display: inline-flex !important;
   @include flex($justify: center, $align: center, $wrap: wrap);
-  color: $input-placeholder-color;
+  color: var(--control-placeholder-color);
   font-size: $t4-text;
   margin: 0 !important;
   padding: 6px 12px;
   gap: 4px;
-  border: 1px dashed $input-border-color;
+  border: 1px dashed var(--control-border-color);
   border-radius: $radius-6;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -123,24 +125,24 @@
   width: 100%;
   min-width: 200px;
   &:hover {
-    background-color: $form-file-button-hover-bg;
+    background-color: var(--control-action-hover-bg);
   }
   &.drag-over {
-    background-color: $form-file-button-hover-bg;
-    border-color: $primary;
+    background-color: var(--control-action-hover-bg);
+    border-color: var(--primary-base);
     border-style: solid;
   }
   .upload-icon {
-    @extend .text-secondary;
+    color: var(--secondary-fg);
   }
   &.disabled {
-    background-color: $input-disabled-bg;
-    border-color: $input-disabled-border-color;
+    background-color: var(--control-disabled-bg);
+    border-color: var(--control-disabled-border-color);
     opacity: 0.65;
     pointer-events: none;
   }
   &.is-invalid {
-    border: 1px solid var(--bs-form-invalid-border-color);
+    border: 1px solid var(--danger-border);
   }
 }
 
@@ -172,7 +174,7 @@
 //Form card UI
 .form-card {
   @extend .card, .mt-3;
-  background-color: var(--bs-gray-100);
+  background-color: var(--gray-100);
   background-blend-mode: multiply;
   mix-blend-mode: multiply;
   .card-title-wrapper {
@@ -186,14 +188,15 @@
   }
   .card-title {
     font-size: $t4-text;
-    color: var(--bs-tertiary-color);
+    color: var(--fg-3);
     margin: 0;
   }
 }
 
 .form-modal {
   .form-info-text {
-    @extend .text-body, .mb-3;
+    color: var(--fg-body);
+    @extend .mb-3;
   }
 }
 
@@ -221,26 +224,23 @@
 
 .nested-section {
   padding: 1.5rem;
-  border: 1px solid $gray-300;
-  background-color: $gray-100;
+  border: 1px solid var(--gray-300);
+  background-color: var(--gray-100);
 }
 
 .discard-form {
   margin-left: 16px;
 }
 
-.dropdown-toggle {
+.dropdown-toggle-split {
   align-items: center;
 }
 
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
-  @extend .dropdown;
-  .dropdown-toggle {
+  position: relative;
+  .dropdown-toggle-split {
     font-size: $t4-text;
-    &::after {
-      vertical-align: middle;
-    }
   }
   .bulk-action-item {
     form {

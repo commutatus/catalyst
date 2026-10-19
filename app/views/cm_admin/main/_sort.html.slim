@@ -4,7 +4,7 @@
 - new_sort_column_options = new_sort_column_options(available_sorts: available_sorts, active_sorts: active_sort_columns)
 
 .dropdown data-controller="sort"
-  button.sort-button data-bs-toggle="dropdown" data-bs-auto-close="outside"
+  button.sort-button data-bs-toggle="menu" data-bs-auto-close="outside"
     - if first_sort_column.present?
       - if first_sort_column[:direction] == 'asc'
         i.fa-duotone.fa-solid.fa-arrow-up-short-wide data-sort-target="icon"
@@ -16,7 +16,7 @@
     - else
       i.fa-solid.fa-arrow-down-arrow-up data-sort-target="icon"
       span.sort-column-label data-sort-target="label" Sort
-  .dropdown-menu.sort-menu
+  .menu.sort-menu
     div.sort-menu__top
       template data-sort-target="allOptions"
         - available_sorts.each do |sort|
@@ -27,8 +27,8 @@
           .sort-menu__row data-sort-target="row"
             div.drag-handle.cursor-grab data-sort-target="drag"
               i.fa-solid.fa-grip-dots-vertical.btn-ghost
-            = select_tag 'sort_column', options_for_select(sort_row_options, selected: sort_column[:column]), { class: 'form-select form-select-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
-            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: sort_column[:direction]), { class: 'form-select form-select-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_column', options_for_select(sort_row_options, selected: sort_column[:column]), { class: 'form-control form-control-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: sort_column[:direction]), { class: 'form-control form-control-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
             div data-sort-target="delete" data-action="click->sort#remove"
               i.fa-regular.fa-trash-can.btn-ghost
 
@@ -36,8 +36,8 @@
           .sort-menu__row data-sort-target="row"
             div.drag-handle.cursor-grab data-sort-target="drag"
               i.fa-solid.fa-grip-dots-vertical.btn-ghost
-            = select_tag 'sort_column', options_for_select(new_sort_column_options), { class: 'form-select form-select-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
-            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: ::CmAdmin::Models::Sort::DEFAULT_DIRECTION), { class: 'form-select form-select-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_column', options_for_select(new_sort_column_options), { class: 'form-control form-control-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
+            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: ::CmAdmin::Models::Sort::DEFAULT_DIRECTION), { class: 'form-control form-control-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
             div data-sort-target="delete" data-action="click->sort#remove"
               i.fa-regular.fa-trash-can.btn-ghost
 

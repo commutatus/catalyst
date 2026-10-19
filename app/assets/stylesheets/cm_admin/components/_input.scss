@@ -239,7 +239,7 @@ input.cm-radio[type="radio"] {
     border: none;
     background: transparent;
     cursor: pointer;
-    color: $red;
+    color: $red-regular-clr;
     font-size: 12px;
     line-height: 1;
     z-index: 1;
@@ -274,7 +274,7 @@ input.cm-radio[type="radio"] {
 
   &.active {
     > label {
-      color: rgba(var(--bs-body-color-rgb), 0.65);
+      color: color-mix(in oklab, var(--fg-body) 65%, transparent);
       transform: scale(0.85) translateY(-8px) translateX(2.4px);
     }
   }

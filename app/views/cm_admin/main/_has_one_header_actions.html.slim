@@ -6,13 +6,12 @@
 
     - filtered_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: @associated_ar_object) }
     - if filtered_custom_actions.any?
-      .btn-group
-        button.btn-secondary.dropdown-toggle type="button" data-bs-toggle="dropdown" aria-expanded="false"
-          i.fa-solid.fa-bolt
-          span = I18n.t('cm_admin.actions', default: 'Actions')
-        ul.dropdown-menu
-          - filtered_custom_actions.each do |custom_action|
-            == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
+      button.btn-secondary type="button" data-bs-toggle="menu" aria-expanded="false"
+        i.fa-solid.fa-bolt
+        span = I18n.t('cm_admin.actions', default: 'Actions')
+      .menu
+        - filtered_custom_actions.each do |custom_action|
+          == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
 
     - if edit_action.present? && display_action?(action: edit_action.first, record: @associated_ar_object)
       - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", @associated_ar_object, referrer: request.path)

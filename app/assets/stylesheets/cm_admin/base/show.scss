@@ -5,7 +5,8 @@
   overflow: auto;
 
   &__header {
-    @extend .position-sticky, .top-0, .bg-white;
+    @extend .position-sticky, .top-0;
+    background-color: var(--bg-body);
     z-index: 5;
     flex-shrink: 0;
     .tabs {
@@ -24,13 +25,13 @@
         border-radius: 0px;
 
         .in-active-badge {
-          @extend .badge, .badge-pill !optional;
-          background: $gray-100;
+          @extend .badge, .rounded-pill;
+          background: var(--gray-100);
           color: $ink-lighter-clr;
         }
 
         .active-badge {
-          @extend .badge, .badge-pill !optional;
+          @extend .badge, .rounded-pill;
           background-color: $brand-color;
           color: $white;
         }
@@ -93,7 +94,7 @@
             width: 48px;
             height: 38px;
             padding: 6px;
-            border: 1px solid $gray-300;
+            border: 1px solid var(--gray-300);
             border-radius: 4px;
             .color-shade {
               width: 100%;
@@ -119,8 +120,8 @@
             transition: opacity 0.15s ease;
 
             &:hover {
-              color: var(--bs-tertiary-color);
-              background: $gray-200;
+              color: var(--fg-3);
+              background: var(--gray-200);
             }
           }
 

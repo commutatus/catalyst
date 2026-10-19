@@ -90,8 +90,8 @@ function manageTableScroll() {
 
 // Show actions when dropdown is opened
 $(document).on(
-  "show.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+  "show.bs.menu",
+  ".row-action-cell [data-bs-toggle=\"menu\"]",
   function () {
     const $row = $(this).closest(".body-row");
     $row.find(".row-action-tool").show();
@@ -101,8 +101,8 @@ $(document).on(
 
 // Handle after dropdown is fully shown
 $(document).on(
-  "shown.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+  "shown.bs.menu",
+  ".row-action-cell [data-bs-toggle=\"menu\"]",
   function () {
     // Prevent scrolling when dropdown is open - this fires after show class is added
     manageTableScroll();
@@ -111,8 +111,8 @@ $(document).on(
 
 // Hide actions when dropdown is closed (unless hovering)
 $(document).on(
-  "hide.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+  "hide.bs.menu",
+  ".row-action-cell [data-bs-toggle=\"menu\"]",
   function () {
     const $cell = $(this).closest(".row-action-cell");
     // Remove dropdown-open class immediately
@@ -122,8 +122,8 @@ $(document).on(
 
 // Handle after dropdown is fully hidden
 $(document).on(
-  "hidden.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+  "hidden.bs.menu",
+  ".row-action-cell [data-bs-toggle=\"menu\"]",
   function () {
     const $row = $(this).closest(".body-row");
 
@@ -156,8 +156,8 @@ $(document).on("click", function (e) {
       const $row = $rowActionCell.closest(".body-row");
 
       // Close the dropdown
-      const dropdownInstance = bootstrap.Dropdown.getInstance(
-        $dropdown.siblings(".dropdown-toggle")[0],
+      const dropdownInstance = bootstrap.Menu.getInstance(
+        $dropdown.siblings("[data-bs-toggle=\"menu\"]")[0],
       );
       if (dropdownInstance) {
         dropdownInstance.hide();
@@ -186,8 +186,8 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     method: "GET",
     success: function (response) {
       drawerContainer.html(response);
-      const drawerForm = new bootstrap.Offcanvas(
-        drawerContainer.children().first(),
+      const drawerForm = new bootstrap.Drawer(
+        drawerContainer.children().first()[0],
       );
       drawerForm.show();
       initializeComponents();
@@ -210,7 +210,7 @@ $(document).on("turbo:load", function () {
   }
 });
 
-$(document).on("hide.bs.modal", ".modal", function () {
+$(document).on("hide.bs.dialog", ".dialog", function () {
   const errorContainer = $(this).find(
     '[data-behaviour="modal-error-container"]',
   );
@@ -220,7 +220,7 @@ $(document).on("hide.bs.modal", ".modal", function () {
 });
 
 // Fix for Select2 in dynamically loaded modals
-$(document).on("shown.bs.modal", ".modal", function (e) {
+$(document).on("shown.bs.dialog", ".dialog", function (e) {
   const modalElement = $(this);
 
   modalElement.find(".select-2, select").each(function () {
@@ -238,7 +238,7 @@ $(document).on("shown.bs.modal", ".modal", function (e) {
   });
 });
 
-$(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
+$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -311,7 +311,7 @@ window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
   const toastClass =
-    type === "error" ? "text-white bg-danger" : "text-white bg-success";
+    type === "error" ? "fg-white bg-danger" : "fg-white bg-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
@@ -492,7 +492,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
       password_confirmation,
     },
     success: function (response) {
-      const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
+      const modal = bootstrap.Dialog.getInstance(form.closest(".dialog"));
       modal.hide();
       toastMessage(response?.message, "success");
       setTimeout(() => {

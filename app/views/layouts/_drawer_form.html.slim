@@ -1,10 +1,10 @@
-.offcanvas.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="offcanvasExampleLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}" data-from-field-name="#{params[:field_name]}"
+dialog.drawer.drawer-end.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="cmDrawerLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}" data-from-field-name="#{params[:field_name]}"
   .drawer-btn-group
-    button.drawer-nav-btn type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+    button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
       i.fa-solid.fa-x
-  .offcanvas-header
+  .drawer-header
     h4 = drawer_title
-  .offcanvas-body
+  .drawer-body
     .form-page
       .form-page__body
         .flag-alert.mb-4.hidden data-behavior="flag-alert"

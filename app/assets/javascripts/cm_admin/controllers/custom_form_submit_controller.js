@@ -5,7 +5,7 @@ export default class extends Controller {
   submit(event) {
     event.preventDefault();
 
-    const modal = this.element.closest(".modal");
+    const modal = this.element.closest("dialog.dialog");
     const form = modal.querySelector("form");
     if (!form) return;
 

@@ -82,7 +82,7 @@ module CmAdmin
       def filter_input_data(filter)
         data = { 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
                  'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
-        data.merge!('bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
+        data.merge!('bs-toggle' => 'menu', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
         data
       end
 

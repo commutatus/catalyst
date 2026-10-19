@@ -5,13 +5,13 @@
     min-width: 200px;
     color: $primary-text-clr;
     &.is-invalid {
-      border: 1px solid var(--bs-form-invalid-border-color);
+      border: 1px solid var(--danger-border);
     }
   }
   .items-placeholder {
     color: $primary-text-clr;
     &::placeholder {
-      color: $input-placeholder-color;
+      color: var(--control-placeholder-color);
     }
   }
   .clear-button {
@@ -49,12 +49,12 @@
     padding: 6px 12px;
   }
   .selected {
-    background-color: $blue !important;
+    background-color: $blue-regular-clr !important;
     color: $white !important;
   }
   .active {
     color: $primary-text-clr;
-    background-color: $gray-200;
+    background-color: var(--gray-200);
   }
 }
 

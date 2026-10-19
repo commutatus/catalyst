@@ -7,7 +7,7 @@
       == render partial: 'cm_admin/main/filters/filters', locals: { filters: toolbar_filters }
     - if export_info[:can_export]
       .export-container
-        button.btn-dark data-bs-toggle="modal" data-bs-target="##{export_info[:modal_id]}"
+        button.btn-dark data-bs-toggle="dialog" data-bs-target="##{export_info[:modal_id]}"
           i.fa-regular.fa-file-export.me-1
           | Export
 = render partial: 'cm_admin/main/alerts', locals: { alert_class: 'ms-4 me-4 table-index-alert' }
@@ -26,7 +26,7 @@
           i.fa.fa-table
         .btn.btn-ghost data-behaviour="#{view_type}-view" class="#{params[:view_type] == view_type ? 'active-view-mode' : ''}" role="button" tabindex="0" aria-pressed="#{params[:view_type] == view_type ? 'true' : 'false'}"
           i class="#{view_type_to_icon_class[view_type]}"
-    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="modal"
+    button.btn-dark.column-btn data-bs-target="#columnActionModal" data-bs-toggle="dialog"
       i.fa-solid.fa-sliders-simple
     - sort_entity = index_toolbar_sort_entity
     - sort_ar_object = index_toolbar_sort_ar_object

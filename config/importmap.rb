@@ -1,8 +1,12 @@
 pin 'cm_admin/application'
 pin 'cm_admin/custom'
 pin 'jquery', to: 'https://ga.jspm.io/npm:jquery@3.6.0/dist/jquery.js', preload: true
-pin 'bootstrap', to: 'https://ga.jspm.io/npm:bootstrap@5.1.3/dist/js/bootstrap.esm.js', preload: true
-pin '@popperjs/core', to: 'https://ga.jspm.io/npm:@popperjs/core@2.11.5/lib/index.js', preload: true
+pin 'bootstrap', to: 'https://ga.jspm.io/npm:bootstrap@6.0.0-alpha.1/dist/js/bootstrap.js', preload: true
+pin '@floating-ui/dom', to: 'https://ga.jspm.io/npm:@floating-ui%2Fdom@1.8.0/dist/floating-ui.dom.mjs', preload: true
+pin '@floating-ui/core', to: 'https://ga.jspm.io/npm:@floating-ui%2Fcore@1.8.0/dist/floating-ui.core.mjs', preload: true
+pin '@floating-ui/utils', to: 'https://ga.jspm.io/npm:@floating-ui%2Futils@0.2.12/dist/floating-ui.utils.mjs', preload: true
+pin '@floating-ui/utils/dom', to: 'https://ga.jspm.io/npm:@floating-ui%2Futils@0.2.12/dist/floating-ui.utils.dom.mjs', preload: true
+pin 'vanilla-calendar-pro', to: 'https://ga.jspm.io/npm:vanilla-calendar-pro@3.4.0/index.mjs', preload: true
 pin 'flatpickr', to: 'https://ga.jspm.io/npm:flatpickr@4.6.13/dist/esm/index.js'
 pin 'flatpickr-year-select-plugin', to: 'https://ga.jspm.io/npm:flatpickr-year-select-plugin@1.3.1/dist/flatpickr-year-select-plugin.mjs'
 pin 'date-fns', to: 'https://ga.jspm.io/npm:date-fns@3.6.0/index.mjs'

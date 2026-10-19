@@ -41,14 +41,10 @@
 
 // manage-columns-modal
 .manage-column-modal {
-  .modal-dialog {
-    max-width: 400px;
-    .modal-content {
-      .modal-body {
-        max-height: 458px;
-        overflow-y: auto;
-      }
-    }
+  --dialog-width: 400px;
+  .dialog-body {
+    max-height: 458px;
+    overflow-y: auto;
   }
   .manage-columns-content {
     .columns-list-wrapper {

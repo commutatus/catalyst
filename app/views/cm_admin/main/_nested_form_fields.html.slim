@@ -113,7 +113,7 @@
                   label.field-label = I18n.t(field_label, default: field_label)
               .field-input-wrapper
                 = input_field_for_column(f, field)
-                = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+                = tag.small field.helper_text, class: 'form-text fg-secondary' if field.helper_text.present?
         - if nested_table_field.associated_fields.present?
           - nested_table_field.associated_fields.each do |associated_nested_field|
             - assoc_name = associated_nested_field.field_name

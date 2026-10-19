@@ -36,7 +36,7 @@
             p.email-text data-overflow-tooltip="true" data-bs-placement="top" data-bs-title=current_user.email = current_user.email
         - if CmAdmin.config.auth_method == :password
           .auth-option
-            button class="auth-link" type="button" data-bs-toggle="modal" data-bs-target="#changePassword"
+            button class="auth-link" type="button" data-bs-toggle="dialog" data-bs-target="#changePassword"
               i.fa-solid.fa-key
               | Change Password
         .auth-option
@@ -44,13 +44,11 @@
             i.fa-solid.fa-arrow-right-from-bracket
             | Logout
 
-#changePassword.modal.fade tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true"
-  .modal-dialog role="document"
-    .modal-content
-      .modal-header
-        h5#changePasswordLabel.modal-title
-          | Change Password
-        button.btn-close aria-label="Close" data-bs-dismiss="modal" type="button"
+dialog#changePassword.dialog tabindex="-1" aria-labelledby="changePasswordLabel"
+  .dialog-header
+    h5#changePasswordLabel.dialog-title
+      | Change Password
+    button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
       div.p-3
         .custom-auth-alert role="alert"
           div.me-2
@@ -73,7 +71,7 @@
       = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
         = csrf_meta_tags
         - reset_password_path = respond_to?(:reset_password_email_path) ? reset_password_email_path(email: current_user.email) : '#'
-        .modal-body
+        .dialog-body
           .form-field-wrapper
             div.d-flex
               label class="field-label is_required required-label" for="currentPassword" Current Password
@@ -83,5 +81,5 @@
             = password_field_tag :password, nil, class: 'form-control mb-3', id: 'newPassword', placeholder: 'Enter the Password'
             label class="field-label is_required required-label" for="confirmNewPassword" Confirm New Password
             = password_field_tag :password_confirmation, nil, class: 'form-control', id: 'confirmNewPassword', placeholder: 'Confirm the Password'
-        .modal-footer
+        .dialog-footer
           = submit_tag "Change Password", class: 'btn-cta auth-btn-cta'

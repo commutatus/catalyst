@@ -1,5 +1,5 @@
 .cm-drawer {
-  @extend .offcanvas-end;
+  @extend .drawer-end;
   width: 640px !important;
 
   .form-submit-button-container {
@@ -8,7 +8,7 @@
   }
 }
 
-.offcanvas-body {
+.drawer-body {
   padding: 0;
 }
 

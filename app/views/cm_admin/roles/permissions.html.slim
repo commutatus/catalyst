@@ -15,7 +15,7 @@
             .title-switch
               - unused_actions = ['custom_action_modal', 'custom_action', 'create', 'update']
               - has_permissions = all_permissions[model.name].present? && all_permissions[model.name].reject {|action| unused_actions.include?(action.action_name)}.count > 0
-              input.form-check-input[type="checkbox" role="switch" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions title="Select"]
+              input[type="checkbox" role="switch" switch="" id="toggle-#{model.name}" data-behaviour="permission-toggle" checked=has_permissions title="Select"]
             p.form-title[data-section="permission-model-name"]
               = model.formatted_name
           .form-container__inner[data-target="#{model.name}" class="#{has_permissions ? '' : 'hidden'}"]
@@ -25,7 +25,7 @@
                   - saved_permission = all_permissions[model.name] || []
                   - available_actions = model.available_actions.reject {|action| unused_actions.include?(action.name)}
                   - is_checked = (saved_permission.count >= available_actions.count)
-                  input.form-check-input[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked title="Select"]
+                  input.check[type="checkbox" value="" data-behaviour="permission-check-all" checked=is_checked title="Select"]
                   .cm-checkbox-label
                     span.action-name
                       | All
@@ -34,7 +34,7 @@
                 - if unused_actions.exclude?(action.name) && action.display_on_permission_page?
                   .permission-check
                     .permission-form__checkbox-wrapper
-                      input.form-check-input[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]" data-behaviour="permission-check-box" title="Select"]
+                      input.check[type="checkbox" value="#{action.name}" checked=permission.present? name="role_permission[#{model.name}][#{action.name}][is_checked]" data-behaviour="permission-check-box" title="Select"]
                       .cm-checkbox-label
                         span.action-name
                           = action.display_name || action.name.titleize
@@ -53,7 +53,7 @@
                 - notify_permission = (all_permissions['CmEmailLog'] || []).find { |p| p.action_name == 'receive_email_notifications' }
                 .permission-check
                   .permission-form__checkbox-wrapper
-                    input.form-check-input[type="checkbox" value="receive_email_notifications" checked=notify_permission.present? name="role_permission[CmEmailLog][receive_email_notifications][is_checked]" data-behaviour="permission-check-box" title="Select"]
+                    input.check[type="checkbox" value="receive_email_notifications" checked=notify_permission.present? name="role_permission[CmEmailLog][receive_email_notifications][is_checked]" data-behaviour="permission-check-box" title="Select"]
                     .cm-checkbox-label
                       span.action-name Receive Notifications
                   input[type="hidden" value="all" name="role_permission[CmEmailLog][receive_email_notifications][scope_name]"]

@@ -19,7 +19,7 @@
     @extend .card;
     position: relative;
     margin-bottom: 12px;
-    border: 1px solid $gray-200;
+    border: 1px solid var(--gray-200);
     &:hover {
       .comment-actions {
         display: flex;
@@ -44,7 +44,8 @@
           font-size: $t4-text;
         }
         .timing {
-          @extend .text-body-tertiary, .fw-normal;
+          color: var(--fg-3);
+          @extend .fw-normal;
           font-size: $t4-text;
           margin-left: 4px;
         }
@@ -61,8 +62,8 @@
       right: 0;
       bottom: 0;
       padding: 4px 8px;
-      background-color: $gray-100;
-      border: 1px solid $gray-200;
+      background-color: var(--gray-100);
+      border: 1px solid var(--gray-200);
       border-width: 1px 0px 0px 1px;
       border-top-left-radius: 6px;
       border-bottom-right-radius: 6px;
@@ -74,7 +75,7 @@
     bottom: 0;
     width: 720px;
     margin: 0 auto;
-    border: 1px solid $gray-200;
+    border: 1px solid var(--gray-200);
     @media screen and (max-width: 768px) {
       width: 100%;
     }
@@ -118,7 +119,7 @@
 
       &:empty:before {
         content: attr(data-placeholder);
-        color: $gray-500;
+        color: var(--gray-500);
         pointer-events: none;
       }
     }
@@ -130,8 +131,8 @@
     
     &:focus-within {
       .field-control {
-        border-color: $primary;
-        box-shadow: 0 0 0 2px rgba($primary, 0.1);
+        border-color: var(--primary-base);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary-base) 10%, transparent);
       }
     }
   }

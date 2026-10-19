@@ -250,9 +250,9 @@ export default class extends Controller {
     expandedMenus.forEach((menuId) => {
       const collapseElement = document.querySelector(menuId);
       if (collapseElement && !collapseElement.classList.contains("show")) {
-        const collapseInstance = new bootstrap.Collapse(collapseElement, {
-          toggle: false,
-        });
+        const collapseInstance = bootstrap.Collapse.getOrCreateInstance(
+          collapseElement,
+        );
         collapseInstance.show();
       }
     });

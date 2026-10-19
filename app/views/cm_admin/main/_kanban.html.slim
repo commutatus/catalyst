@@ -1,9 +1,9 @@
 = turbo_frame_tag 'index_records'
   - if flash[:custom_action_success].present?
-    .alert.alert-success.me-4 role="success"
+    .alert.theme-success.me-4 role="success"
       = flash[:custom_action_success].html_safe
   - if flash[:custom_action_error].present?
-    .alert.alert-danger.me-4 role="alert"
+    .alert.theme-danger.me-4 role="alert"
       = flash[:custom_action_error].html_safe
 
   .kanban-container data-controller="kanban" data-model-url="#{cm_admin.send("cm_index_#{@model.name.underscore}_path", view_type: params[:view_type])}"

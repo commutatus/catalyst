@@ -47,7 +47,7 @@ export default class extends Controller {
 
   isAnotherModalOpen() {
     const openModals = document.querySelectorAll(
-      '.modal.show, .modal[style*="display: block"]'
+      'dialog.dialog[open]'
     );
     return openModals.length > 0;
   }

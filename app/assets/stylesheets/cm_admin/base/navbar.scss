@@ -1,20 +1,20 @@
 .entity-header {
   @extend .d-flex, .justify-content-between, .align-items-start, .p-4;
-  background-color: var(--bs-white);
+  background-color: var(--white);
   &__info {
     .breadcrumb {
-      @include font($size: $t4-text, $color: var(--bs-tertiary-color));
+      @include font($size: $t4-text, $color: var(--fg-3));
       line-height: 22px;
       gap: 4px;
     }
   }
   &__description {
-    @include font($size: $t4-text, $color: var(--bs-secondary-color));
+    @include font($size: $t4-text, $color: var(--fg-2));
     margin-top: 4px;
     a {
-      color: var(--bs-link-color);
+      color: var(--link-color);
       &:hover {
-        color: var(--bs-link-hover-color);
+        color: var(--link-hover-color);
       }
     }
   }
@@ -30,18 +30,19 @@
       display: block !important;
     }
     .custom-action-dropdown {
-      @extend .dropdown;
+      position: relative;
       display: none;
       @media screen and (max-width: 991px) {
         display: block;
       }
-      // Hide dropdown if it doesn't have any li elements
-      &:not(:has(ul.dropdown-menu li)) {
+      // Hide menu if it doesn't have any items
+      &:not(:has(.menu .menu-item)) {
         display: none !important;
       }
-      li {
-        font-size: $t4-text;
-        a {
+      .menu {
+        a,
+        [class^="btn"],
+        form > [class^="btn"] {
           display: grid;
           align-items: center;
           grid-template-columns: 14px 1fr;
@@ -63,17 +64,17 @@
             }
           }
         }
-      }
-      li > [class^="btn"],
-      li > form > [class^="btn"] {
-        @extend .dropdown-item;
-        @include font($size: $t4-text);
-        justify-content: flex-start !important;
-        margin: 0 !important;
-        padding: 8px 16px;
-        gap: 8px !important;
-        span:nth-child(1) {
-          width: 14px;
+        [class^="btn"],
+        form > [class^="btn"] {
+          @extend .menu-item;
+          @include font($size: $t4-text);
+          justify-content: flex-start !important;
+          margin: 0 !important;
+          padding: 8px 16px;
+          gap: 8px !important;
+          span:nth-child(1) {
+            width: 14px;
+          }
         }
       }
     }
@@ -90,6 +91,5 @@
 }
 
 .export-modal-content {
-  @extend .modal-content;
   height: 80vh;
 }

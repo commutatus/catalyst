@@ -2,6 +2,6 @@
 
 .cm-admin .accordion {
   @extend .accordion;
-  --bs-accordion-active-bg: var(--bs-gray-100);
-  --bs-accordion-btn-bg: var(--bs-gray-100);
+  --accordion-active-bg: var(--gray-100);
+  --accordion-btn-bg: var(--gray-100);
 }

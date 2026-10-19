@@ -6,41 +6,29 @@
 }
 
 // New buttons with bootstrap button styles
+// v6: variants are composed as `.btn-solid/.btn-outline/.btn-subtle` + `.theme-*`
 .cm-admin .btn-cta,
 .custom-modal-body .btn-cta {
-  --bs-btn-color: var(--bs-white) !important;
-  --bs-btn-bg: var(--bs-primary) !important;
-  --bs-btn-border-color: var(--bs-primary);
-  --bs-btn-hover-color: var(--bs-white);
-  --bs-btn-hover-bg: #{shade-color($primary, 10%)};
-  @extend .btn, .btn-sm, .btn-icon-spacing;
-  &:active {
-    background-color: #{shade-color($primary, 10%)} !important;
-    border-color: var(--bs-primary) !important;
-    color: var(--bs-white) !important;
-  }
+  @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
 }
 
 .cm-admin .btn-cta.show,
 .custom-modal-body .btn-cta.show {
-  color: var(--bs-white);
-  background-color: #{shade-color($primary, 10%)};
-  border-color: var(--bs-primary);
-  @extend .btn, .btn-sm, .btn-icon-spacing;
+  @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
 }
 .cm-admin .btn-primary,
 .custom-modal-body .btn-primary {
-  @extend .btn, .btn-outline-primary, .btn-sm, .btn-icon-spacing;
+  @extend .btn, .btn-outline, .theme-primary, .btn-sm, .btn-icon-spacing;
 }
 
 .cm-admin .btn-secondary,
 .custom-modal-body .btn-secondary {
-  @extend .btn, .btn-outline-dark, .btn-sm, .btn-icon-spacing;
+  @extend .btn, .btn-outline, .theme-secondary, .btn-sm, .btn-icon-spacing;
 }
 
 .cm-admin .btn-ghost,
 .custom-modal-body .btn-ghost {
-  @extend .btn, .btn-light, .btn-sm, .btn-icon-spacing;
+  @extend .btn, .btn-subtle, .theme-secondary, .btn-sm, .btn-icon-spacing;
 }
 
 .cm-admin .btn-transparent,
@@ -55,7 +43,7 @@
 
 .cm-admin .btn-danger,
 .custom-modal-body .btn-danger {
-  @extend .btn, .btn-outline-danger, .btn-sm, .btn-icon-spacing;
+  @extend .btn, .btn-outline, .theme-danger, .btn-sm, .btn-icon-spacing;
 }
 
 .cm-admin .btn-link,
@@ -66,21 +54,20 @@
 
 .cm-admin .btn-loading,
 .custom-modal-body .btn-loading {
-  @extend .btn, .btn-primary, .btn-sm, .btn-icon-spacing, .disabled;
-  &:disabled {
-    background-color: #{shade-color($primary, 10%)} !important;
-    border-color: var(--bs-primary) !important;
-    color: var(--bs-white) !important;
-  }
+  @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing, .disabled;
 }
 
 .cm-admin .btn-dark,
 .custom-modal-body .btn-dark {
-  @extend .btn, .btn-outline-dark, .btn-sm;
+  @extend .btn, .btn-outline, .theme-secondary, .btn-sm;
 }
 
-// button mixin - We can use if needed
-// @include button-variant($background: #6554e0, $border: #6554e0);
-
-//Outline button mixin - We can use if needed
-// @include button-outline-variant($color: #6554e0);
+// Split toggle (submit + options) — v6 removed .dropdown-toggle-split styles
+.dropdown-toggle-split {
+  --btn-padding-x: 0.5625rem;
+  border-inline-start: 1px solid color-mix(in oklch, var(--btn-color) 30%, transparent);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--btn-border-radius, var(--radius-5));
+  border-end-end-radius: var(--btn-border-radius, var(--radius-5));
+}

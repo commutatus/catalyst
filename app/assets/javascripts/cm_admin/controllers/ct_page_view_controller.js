@@ -275,24 +275,18 @@ export default class extends Controller {
   prepareActionMenu(event) {
     const button = event.currentTarget;
     const gap =
-      button.closest(".dropdown-menu").getBoundingClientRect().right -
+      button.closest(".menu").getBoundingClientRect().right -
       button.getBoundingClientRect().right +
       4;
 
-    bootstrap.Dropdown.getOrCreateInstance(button, {
-      popperConfig: (config) => ({
-        ...config,
-        placement: "right-start",
-        modifiers: [
-          ...config.modifiers,
-          { name: "offset", options: { offset: [0, gap] } }
-        ]
-      })
+    bootstrap.Menu.getOrCreateInstance(button, {
+      placement: "right-start",
+      offset: [gap, 0]
     });
   }
 
   showActionMenu({ currentTarget }) {
-    currentTarget.menu = currentTarget.querySelector(".dropdown-menu");
+    currentTarget.menu = currentTarget.querySelector(".menu");
     currentTarget.closest("turbo-frame").append(currentTarget.menu);
   }
 
@@ -314,7 +308,7 @@ export default class extends Controller {
       this.destroyNameTarget.textContent = name || "";
     }
 
-    const modalInstance = bootstrap.Modal.getOrCreateInstance(
+    const modalInstance = bootstrap.Dialog.getOrCreateInstance(
       this.destroyModalTarget
     );
     modalInstance.show();
@@ -333,7 +327,7 @@ export default class extends Controller {
     this.editNameInputTarget.value = link.dataset.editName || "";
     this.editNameInputTarget.classList.remove("is-invalid");
 
-    bootstrap.Modal.getOrCreateInstance(this.editModalTarget).show();
+    bootstrap.Dialog.getOrCreateInstance(this.editModalTarget).show();
   }
 
   focusEditName() {
@@ -367,22 +361,12 @@ export default class extends Controller {
   }
 
   hideModal(event) {
-    const modalElement = event.target.closest(".modal");
-    if (!modalElement) return;
+    const dialogElement = event.target.closest("dialog.dialog");
+    if (!dialogElement) return;
 
-    const modalInstance = bootstrap.Modal.getInstance(modalElement);
-    if (modalInstance) {
-      modalInstance.hide();
+    const dialogInstance = bootstrap.Dialog.getInstance(dialogElement);
+    if (dialogInstance) {
+      dialogInstance.hide();
     }
-
-    // Remove the modal and backdrop synchronously so that a Turbo frame
-    // replacement does not leave orphaned modal backdrops behind.
-    modalElement.classList.remove("show");
-    modalElement.setAttribute("aria-hidden", "true");
-    modalElement.style.display = "none";
-    document.body.classList.remove("modal-open");
-    document
-      .querySelectorAll(".modal-backdrop")
-      .forEach((backdrop) => backdrop.remove());
   }
 }

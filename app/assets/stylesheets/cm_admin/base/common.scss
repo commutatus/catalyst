@@ -1,3 +1,20 @@
+// v6 follows the OS color scheme via light-dark(); cm-admin is a light-only UI,
+// so pin the color scheme. Unlayered author CSS wins over Bootstrap's @layer rules.
+:root,
+:host {
+  color-scheme: light;
+  --shadow-strength: 1;
+}
+
+// v6 keeps closed dialogs in the layout flow (display: flex + visibility: hidden)
+// to support exit animations. In cm-admin's flex page layout that reserved space
+// pushes content aside, so take closed dialogs out of flow. While open (or during
+// the animated close, which keeps [open] + .hiding) Bootstrap's own styles apply.
+dialog.dialog:not([open]) {
+  position: fixed;
+  pointer-events: none;
+}
+
 @function size($size) {
   @return map-get($font-size, $size);
 }

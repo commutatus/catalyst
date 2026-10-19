@@ -11,14 +11,14 @@
   }
 }
 
-.modal {
-  .modal-header {
-    .modal-title {
+.dialog {
+  .dialog-header {
+    .dialog-title {
       font-size: $t2-text;
     }
   }
 
-  .modal-footer {
+  .dialog-footer {
     button {
       font-size: $t4-text;
       padding: 4px 8px;
@@ -28,29 +28,29 @@
     .btn-loading {
       font-size: $t4-text;
       padding: 4px 8px;
-      --bs-btn-color: var(--bs-white) !important;
-      --bs-btn-bg: var(--bs-primary) !important;
-      --bs-btn-border-color: var(--bs-primary);
-      --bs-btn-hover-color: var(--bs-white);
-      --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+      --btn-color: var(--white) !important;
+      --btn-bg: var(--primary-base) !important;
+      --btn-border-color: var(--primary-base);
+      --btn-hover-color: var(--white);
+      --btn-hover-bg: #{color-mix(in oklch, var(--primary-base), black 10%)};
       @extend .btn, .btn-sm, .btn-icon-spacing;
 
       &:active {
-        background-color: #{shade-color($primary, 10%)} !important;
-        border-color: var(--bs-primary) !important;
-        color: var(--bs-white) !important;
+        background-color: #{color-mix(in oklch, var(--primary-base), black 10%)} !important;
+        border-color: var(--primary-base) !important;
+        color: var(--white) !important;
       }
 
       &:disabled {
-        background-color: #{shade-color($primary, 10%)} !important;
-        border-color: var(--bs-primary) !important;
-        color: var(--bs-white) !important;
+        background-color: #{color-mix(in oklch, var(--primary-base), black 10%)} !important;
+        border-color: var(--primary-base) !important;
+        color: var(--white) !important;
       }
     }
 
     [type="button"]:not(.btn-cta),
     .btn-secondary {
-      @extend .btn, .btn-outline-dark, .btn-sm, .btn-icon-spacing;
+      @extend .btn, .btn-outline, .theme-secondary, .btn-sm, .btn-icon-spacing;
     }
   }
 

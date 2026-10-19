@@ -21,12 +21,12 @@ window.cmSelect = function (element, options = {}) {
     plugins: ["dropdown_input"]
   };
 
-  const modal = el.closest(".modal");
-  const offcanvas = el.closest(".offcanvas");
+  const modal = el.closest("dialog.dialog");
+  const offcanvas = el.closest("dialog.drawer");
   if (modal) {
     settings.dropdownParent = modal;
   } else if (offcanvas) {
-    settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
+    settings.dropdownParent = offcanvas.querySelector(".drawer-body");
   } else {
     settings.dropdownParent = document.body;
   }

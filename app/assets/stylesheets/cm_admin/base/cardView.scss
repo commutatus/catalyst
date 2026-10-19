@@ -30,7 +30,7 @@
   }
   
   .card-menu {
-    @extend .dropdown, .position-absolute;
+    @extend .position-absolute;
     top: 8px;
     right: 8px;
     z-index: 10;
@@ -43,7 +43,8 @@
     border-top-right-radius: 4px;
   }
   .card-subtitle {
-    @extend .d-flex, .justify-content-between, .text-secondary, .fw-medium;
+    @extend .d-flex, .justify-content-between, .fw-medium;
+    color: var(--secondary-fg);
     font-size: $t4-text;
     margin-top: 8px;
     .item-id {
@@ -55,7 +56,8 @@
     }
   }
   .card-footer {
-    @extend .d-flex, .justify-content-between, .bg-white;
+    @extend .d-flex, .justify-content-between;
+    background-color: var(--bg-body);
     .item-price {
       font-size: $t4-text;
       margin: 0;

@@ -1,5 +1,5 @@
-.modal-body data-section="cm-custom-action"
-  .alert.alert-danger.hidden data-behaviour="modal-error-container"
+.dialog-body data-section="cm-custom-action"
+  .alert.theme-danger.hidden data-behaviour="modal-error-container"
   .custom-modal-body
     .modal-info
       - current_model = @associated_model.presence || @model
@@ -38,7 +38,7 @@
             = form_tag(url, method: custom_action.verb) do
           - else
             = form_for(ar_object, url: cm_admin.send("cm_#{custom_action.name}_#{ar_object.class.name.underscore}_path", ar_object.id), method: custom_action.verb) do |f|
-.modal-footer
+.dialog-footer
   = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn-cta"), data: { controller: "custom-form-submit", action: "custom-form-submit#submit" }
   = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'custom_form_submit_spinner' }, disabled: true) do
     = content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')

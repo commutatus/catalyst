@@ -27,7 +27,7 @@
     margin-bottom: 0 !important;
     padding: 16px;
     background-color: $grey-lightest-clr;
-    border: 1px solid var(--bs-gray-300);
+    border: 1px solid var(--gray-300);
     mix-blend-mode: multiply;
     border-radius: 4px;
   }
@@ -42,7 +42,7 @@
     display: flex;
     align-items: center;
     .title-switch {
-      @extend .form-check, .form-switch;
+      @extend .form-field, .switch;
     }
     .form-title {
       margin-bottom: 0;
@@ -50,7 +50,7 @@
   }
 
   .permission-check {
-    @extend .form-check;
+    @extend .form-field;
     display: flex;
     align-items: center;
     min-height: 35px;

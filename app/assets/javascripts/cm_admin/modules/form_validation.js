@@ -449,15 +449,15 @@ $(document).on("click", '[data-behaviour="form_submit"]', function (e) {
       }
 
       $.ajax(ajaxOptions);
-      $(".dropdown-toggle.dropdown-toggle-split.show").removeClass("show");
-      $(".dropdown-menu.table-action-dropdown.show").removeClass("show");
+      $(".dropdown-toggle-split.show").removeClass("show");
+      $(".menu.table-action-dropdown.show").removeClass("show");
     } else {
       $("." + form_class).submit();
       hasUnsavedChanges = false;
       var dropdownElement = document.querySelector(
-        '[data-bs-toggle="dropdown"]',
+        '[data-bs-toggle="menu"]',
       );
-      var dropdown = bootstrap.Dropdown.getInstance(dropdownElement);
+      var dropdown = bootstrap.Menu.getInstance(dropdownElement);
       if (dropdown) {
         dropdown.hide();
       }

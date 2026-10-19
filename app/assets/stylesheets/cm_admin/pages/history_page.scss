@@ -14,7 +14,7 @@
       display: block;
       height: 5px;
       width: 5px;
-      background-color: var(--bs-secondary-color);
+      background-color: var(--fg-2);
       border-radius: $circle;
     }
     &::before {
@@ -23,7 +23,7 @@
       top: 9px;
       left: -1px;
       height: 100%;
-      border-left: 1px solid var(--bs-border-color);
+      border-left: 1px solid var(--border-color);
     }
     &:last-child {
       padding-bottom: 0;

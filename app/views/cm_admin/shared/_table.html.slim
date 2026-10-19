@@ -5,7 +5,7 @@
         h5.card-title.mb-0.bold = table_data[:title]
       .col-md-6.text-end
         - if table_data[:total_count] > 0
-          span.text-muted
+          span.fg-secondary
             | Showing #{((table_data[:current_page] - 1) * 10) + 1} - #{[table_data[:current_page] * 10, table_data[:total_count]].min} of #{table_data[:total_count]}
     
     .table-responsive
