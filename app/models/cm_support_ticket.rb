@@ -130,8 +130,8 @@ class CmSupportTicket < ApplicationRecord
     )
     return unless response_json.blank? || response_json['valid'] != true
 
-      errors.add(:base,
-                 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.')
+    errors.add(:base,
+               'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.')
   end
 
   def set_defaults

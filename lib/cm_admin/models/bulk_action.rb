@@ -5,7 +5,7 @@ module CmAdmin
     class BulkAction < Action
       attr_accessor :modal_configuration, :success_message, :error_message
 
-      def initialize(attributes = {}, &block)
+      def initialize(attributes = {}, &)
         super
         self.icon_name ||= 'fa fa-layer-group'
         self.verb = :post

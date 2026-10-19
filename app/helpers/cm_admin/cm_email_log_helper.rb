@@ -15,12 +15,12 @@ module CmAdmin
       end.compact.uniq.map { |email| [email, email] }
     end
 
-    def parse_recipients(t)
-      return Array(t) unless t.is_a?(String)
+    def parse_recipients(recipients)
+      return Array(recipients) unless recipients.is_a?(String)
 
-      JSON.parse(t.presence || '[]')
+      JSON.parse(recipients.presence || '[]')
     rescue JSON::ParserError
-      [t]
+      [recipients]
     end
 
     def cm_email_log_record_link_text(record, _field_name)

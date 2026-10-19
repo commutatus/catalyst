@@ -53,9 +53,9 @@ module Attachable
 
   private
 
-    def add_accessors_for_attachment_types
-      self.class.attachment_types.each do |attachment_type|
-        singleton_class.class_eval { attr_accessor "#{attachment_type}_file" }
-      end
+  def add_accessors_for_attachment_types
+    self.class.attachment_types.each do |attachment_type|
+      singleton_class.class_eval { attr_accessor "#{attachment_type}_file" }
     end
+  end
 end

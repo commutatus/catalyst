@@ -43,7 +43,7 @@ module CmAdmin
               name: ToolFactory.tool_name(model, 'aggregate'),
               description: tool_description(cm_model),
               input_schema: { type: 'object', properties: properties, required: ['function'] },
-              annotations: { 
+              annotations: {
                 read_only_hint: true,
                 idempotent_hint: true,
                 destructive_hint: false,

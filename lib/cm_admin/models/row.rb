@@ -50,9 +50,9 @@ module CmAdmin
         @widgets << CmAdmin::Models::MetricCard.new(field_name, options, &)
       end
 
-      def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &block)
+      def cm_section(section_name, col_size: nil, display_if: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
         @sections << CmAdmin::Models::Section.new(section_name, @current_action, @cm_model, display_if, html_attrs, col_size, partial,
-                                                  dynamic_fields, &block)
+                                                  dynamic_fields, &)
       end
 
       # This method is deprecated. Use cm_section instead.

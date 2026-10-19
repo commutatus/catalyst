@@ -149,8 +149,8 @@ module CmAdmin
         end
         return unless route_type.present? && VALID_ROUTE_TYPES.exclude?(route_type.to_sym)
 
-          raise ArgumentError,
-                "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{route_type} for #{name}"
+        raise ArgumentError,
+              "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{route_type} for #{name}"
       end
     end
   end

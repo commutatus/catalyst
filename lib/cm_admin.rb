@@ -175,12 +175,12 @@ module CmAdmin
                           end
 
       triggered_by_attributes = if Current.user
-                                   {
-                                     triggered_by_type: 'user',
-                                     triggered_by_id: Current.user.id
-                                   }
-                                 else
-                                   { triggered_by_type: 'system' }
+                                  {
+                                    triggered_by_type: 'user',
+                                    triggered_by_id: Current.user.id
+                                  }
+                                else
+                                  { triggered_by_type: 'system' }
                                 end
 
       SendCmAdminEmailJob.perform_later(

@@ -57,7 +57,9 @@ module CmAdmin
         create_table: ->(op) { !table_exists?(op[:table]) },
         add_column: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], op[:column]) },
         add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
-        rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
+        rename_column: lambda { |op|
+          table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column])
+        },
         remove_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:column]) },
         add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") }
       }.freeze

@@ -38,7 +38,8 @@ module CmAdmin
               content_tag(:a, href: path) do
                 content_tag(:div, menu_item_attrs) do
                   content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
-                    content_tag(:span, translated_name, class: 'menu-name', title: translated_name) + content_tag(:span, ''.html_safe, class: 'list-arrow')
+                    content_tag(:span, translated_name, class: 'menu-name',
+                                                        title: translated_name) + content_tag(:span, ''.html_safe, class: 'list-arrow')
                 end
               end
             elsif navigation_type == 'quick_links'
@@ -249,7 +250,7 @@ module CmAdmin
 
         return true if item_base_path == request.path
 
-        return true if request.path.start_with?("#{item_base_path}/")
+        true if request.path.start_with?("#{item_base_path}/")
       end
 
       # Check if current path belongs to item (for parent menu expansion)

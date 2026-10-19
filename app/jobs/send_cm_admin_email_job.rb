@@ -28,7 +28,8 @@ class SendCmAdminEmailJob < ApplicationJob
 
     to_recipients = recipients_with_status(to_valid, 'processing') + recipients_with_status(to_invalid, 'failed', 'failed_at', Time.current.iso8601)
     cc_recipients = recipients_with_status(cc_valid, 'processing') + recipients_with_status(cc_invalid, 'failed', 'failed_at', Time.current.iso8601)
-    bcc_recipients = recipients_with_status(bcc_valid, 'processing') + recipients_with_status(bcc_invalid, 'failed', 'failed_at', Time.current.iso8601)
+    bcc_recipients = recipients_with_status(bcc_valid,
+                                            'processing') + recipients_with_status(bcc_invalid, 'failed', 'failed_at', Time.current.iso8601)
 
     email_job = create_email_log(
       to_recipients: to_recipients,

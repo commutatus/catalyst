@@ -60,8 +60,8 @@ CmAdmin::Engine.routes.draw do
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")
           send(:get, "#{act.name}/widget/:widget_id", to: "#{model.name.underscore}#cm_dashboard_widget",
-                                                         as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
-                                                         defaults: { dashboard_action_name: act.name })
+                                                      as: "cm_dashboard_widget_#{model.name.underscore}_#{act.name}",
+                                                      defaults: { dashboard_action_name: act.name })
         else
           send(act.verb, act.path.present? ? act.path : act.name, to: "#{model.name.underscore}##{act.name}",
                                                                   as: "cm_#{act.name}_#{model.name.underscore}")

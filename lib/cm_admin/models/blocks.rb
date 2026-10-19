@@ -8,7 +8,7 @@ module CmAdmin
       end
 
       def set_menu(state)
-        self.menu = state.to_s == 'on' ? true : false
+        self.menu = state.to_s == 'on'
       end
 
       def set_title(name)

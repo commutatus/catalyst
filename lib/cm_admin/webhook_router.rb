@@ -15,9 +15,7 @@ module CmAdmin
       path_parameters = env['action_dispatch.request.path_parameters'] ||= {}
       controller_class = "CmAdmin::#{path_parameters[:service].to_s.camelize}WebhooksController".safe_constantize
 
-      unless controller_class.is_a?(Class) && controller_class <= WebhooksController
-        return [404, { 'content-type' => 'text/plain' }, ['Not Found']]
-      end
+      return [404, { 'content-type' => 'text/plain' }, ['Not Found']] unless controller_class.is_a?(Class) && controller_class <= WebhooksController
 
       path_parameters[:controller] = controller_class.controller_path
       path_parameters[:action] = 'receive'
