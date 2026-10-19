@@ -41,6 +41,7 @@
   .form-title-wrapper {
     display: flex;
     align-items: center;
+    gap: 8px;
     .form-title {
       margin-bottom: 0;
     }
@@ -49,6 +50,14 @@
   .permission-check {
     display: flex;
     align-items: center;
+
+    // Bootstrap 6 dropped the floated .form-check input, so lay out the checkbox and label here.
+    .permission-form__checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     min-height: 35px;
     margin-bottom: 8px !important;
     input[type="checkbox"] {
