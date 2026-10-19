@@ -13,14 +13,14 @@ CmAdmin::Engine.routes.draw do
     post ':service', to: CmAdmin::WebhookRouter, as: :webhook
   end
 
+  controller 'global_search' do
+    get '/global_search', action: 'search', as: 'global_search'
+  end
+
   scope :cm_api, as: :cm_api do
     post 'cm_support_tickets/:id/sync_comment', to: '/cm_api/cm_support_tickets#sync_comment'
     post 'cm_support_tickets/sync_ticket', to: '/cm_api/cm_support_tickets#sync_ticket'
     post 'cm_support_tickets/:id/update_ticket', to: '/cm_api/cm_support_tickets#update_ticket'
-  end
-
-  controller 'global_search' do
-    get '/global_search', action: 'search', as: 'global_search'
   end
 
   mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled

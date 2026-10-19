@@ -11,11 +11,44 @@
   &__description {
     @include font($size: $t4-text, $color: var(--fg-3));
     margin-top: 4px;
+    position: relative;
     a {
       color: var(--link-color);
       &:hover {
         color: var(--link-hover-color);
       }
+    }
+    &-text.is-clamped {
+      max-height: 44px;
+      line-height: 22px;
+      overflow: hidden;
+      > * {
+        margin: 0;
+      }
+    }
+    &-toggle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      white-space: nowrap;
+      a {
+        text-decoration: underline;
+      }
+    }
+    &-ellipsis {
+      margin-right: 4px;
+    }
+    &.is-expanded .entity-header__description-toggle {
+      position: static;
+    }
+  }
+  &__icon-btn {
+    margin-left: 8px;
+    font-size: $t3-text;
+    color: var(--bs-link-color);
+    transition: color 0.2s linear;
+    &:hover {
+      color: var(--bs-link-hover-color);
     }
   }
   &__actions {

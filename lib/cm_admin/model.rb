@@ -295,6 +295,25 @@ module CmAdmin
       default_filter_params.with_indifferent_access
     end
 
+    def permittable_fields
+      columns = ar_model.columns_hash.map do |_key, ar_adapter|
+        ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
+      end
+      columns += ar_model.stored_attributes.values.flatten
+      fields = additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
+      fields += ar_model.reflect_on_all_associations.filter_map do |reflection|
+        next if reflection.options[:polymorphic]
+
+        if reflection.class.name.include?('HasOne')
+          reflection.name.to_s.gsub('_attachment', '').gsub('rich_text_', '').to_sym
+        elsif reflection.class.name.include?('HasMany')
+          Hash[reflection.name.to_s.gsub('_attachments', ''), []]
+        end
+      end
+      ar_model.columns.each { |col| fields << col.name.split('_cents') if col.name.include?('_cents') }
+      fields
+    end
+
     private
 
     def extract_permitted_filter_params(permitted_params, filter_list)

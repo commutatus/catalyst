@@ -3,11 +3,18 @@
     - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
-          = link_to link[:text], link[:path], class: 'fg-reset'
-    h4 = action_title
-    - if @current_action.name == 'index' && @current_action.page_description.present?
-      .entity-header__description
-        == @current_action.page_description
+= link_to link[:text], link[:path], class: 'fg-reset'
+    h4
+      = action_title
+      = header_icon_button
+    - if @current_action.page_description.present?
+      .entity-header__description data-controller="page-description"
+        .entity-header__description-text.is-clamped data-page-description-target="text"
+          == page_description_content
+        span.entity-header__description-toggle.d-none data-page-description-target="toggle"
+          span.entity-header__description-ellipsis data-page-description-target="ellipsis"
+            | …
+          = link_to 'View more', '#', data: { page_description_target: 'label', action: 'click->page-description#toggle' }
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list

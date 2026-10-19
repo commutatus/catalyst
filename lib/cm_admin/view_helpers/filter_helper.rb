@@ -45,6 +45,7 @@ module CmAdmin
         if filter_empty_option_allowed?(filter) && !select_options.frozen?
           select_options = select_options.dup
           select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.unshift(['(Select All)', 'cm_select_all']) if filter.filter_type == :multi_select
           select_options.uniq!
         end
 
