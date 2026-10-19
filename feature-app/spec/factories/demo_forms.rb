@@ -78,12 +78,15 @@ FactoryBot.define do
     end
 
     factory :user_form, parent: :demo_form, class: 'UserForm' do
+      association :user
     end
 
     factory :demo_form_default, parent: :demo_form, class: 'DemoFormDefault' do
+      association :user
     end
 
     factory :demo_form_default_filter_with, parent: :demo_form, class: 'DemoFormDefaultFilterWith' do
+      association :user
     end
   end
 end

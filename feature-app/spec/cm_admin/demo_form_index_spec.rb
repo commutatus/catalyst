@@ -110,7 +110,6 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
       expect(page).to have_css('thead')
       expect(page).to have_css('tbody')
     end
-
   end
 
   describe 'Index Page Actions' do
@@ -186,5 +185,4 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
       expect(page).to have_content('Demo Form')
     end
   end
-
 end

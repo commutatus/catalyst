@@ -8,7 +8,6 @@ class CreateCmIndexPreferences < ActiveRecord::Migration[7.0]
       t.string :hidden_columns, array: true, default: []
       t.integer :records_per_page, default: 20
 
-
       t.timestamps
     end
   end

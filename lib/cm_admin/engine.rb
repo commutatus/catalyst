@@ -22,9 +22,7 @@ module CmAdmin
     paths.add 'app/blueprints', eager_load: true
 
     initializer 'cm_admin.beta_version_check' do
-      if Rails.env.production? && CmAdmin::VERSION.include?('beta')
-        raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
-      end
+      raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment." if Rails.env.production? && CmAdmin::VERSION.include?('beta')
     end
 
     # Register the gem's Devise strategy + model only when the host app

@@ -250,9 +250,7 @@ module CmAdmin
         url_with_query_params = extract_query_params(url)
 
         controller_name = 'fields'
-        if defined?(::CmSupportTicket) && resource.is_a?(::CmSupportTicket) && resource.new_record?
-          controller_name = "#{controller_name} support-ticket"
-        end
+        controller_name = "#{controller_name} support-ticket" if defined?(::CmSupportTicket) && resource.is_a?(::CmSupportTicket) && resource.new_record?
 
         form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
                            data: { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }) do |form_obj|

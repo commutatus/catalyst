@@ -201,7 +201,6 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
       end
 
       context 'search functionality' do
-
         it 'filters roles by name using search input' do
           visit '/cm_admin/cm_roles'
 

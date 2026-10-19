@@ -23,7 +23,6 @@ RSpec.describe 'DisplayIf', type: :system do
       expect(page).to have_content('Status')
       expect(page).to have_content('PUBLISHED')
     end
-
   end
 
   describe 'Show page field display_if' do
@@ -42,7 +41,6 @@ RSpec.describe 'DisplayIf', type: :system do
       expect(page).to_not have_content('Price')
       expect(page).to_not have_content('88.88')
     end
-
   end
 
   describe 'Show page tab display_if' do
@@ -80,8 +78,12 @@ RSpec.describe 'DisplayIf', type: :system do
   end
 
   describe 'Edit form field display_if' do
-    let!(:active_form) { DemoForm.create!(name: 'Active Form', age: 25, is_active: true, status: :published, user: user, description: 'Test description') }
-    let!(:inactive_form) { DemoForm.create!(name: 'Inactive Form', age: 30, is_active: false, status: :draft, user: user, description: 'Another description') }
+    let!(:active_form) do
+      DemoForm.create!(name: 'Active Form', age: 25, is_active: true, status: :published, user: user, description: 'Test description')
+    end
+    let!(:inactive_form) do
+      DemoForm.create!(name: 'Inactive Form', age: 30, is_active: false, status: :draft, user: user, description: 'Another description')
+    end
 
     it 'shows description field when is_active is true' do
       visit "/cm_admin/demo_forms/#{active_form.id}/edit"
@@ -96,5 +98,4 @@ RSpec.describe 'DisplayIf', type: :system do
       expect(page).to have_no_selector("textarea[name='demo_form[description]']")
     end
   end
-
 end

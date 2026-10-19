@@ -40,17 +40,13 @@ module CmAdmin
     end
 
     def auth_method=(method)
-      unless VALID_AUTH_METHODS.include?(method)
-        raise ArgumentError, "Invalid auth_method: #{method}. Valid options are: #{VALID_AUTH_METHODS.join(', ')}"
-      end
+      raise ArgumentError, "Invalid auth_method: #{method}. Valid options are: #{VALID_AUTH_METHODS.join(', ')}" unless VALID_AUTH_METHODS.include?(method)
 
       @auth_method = method
     end
 
     def otp_delivery_channel=(channel)
-      unless VALID_OTP_DELIVERY_CHANNELS.include?(channel)
-        raise ArgumentError, "Invalid otp_delivery_channel: #{channel}. Valid options are: #{VALID_OTP_DELIVERY_CHANNELS.join(', ')}"
-      end
+      raise ArgumentError, "Invalid otp_delivery_channel: #{channel}. Valid options are: #{VALID_OTP_DELIVERY_CHANNELS.join(', ')}" unless VALID_OTP_DELIVERY_CHANNELS.include?(channel)
 
       @otp_delivery_channel = channel
     end
@@ -61,9 +57,7 @@ module CmAdmin
         return
       end
 
-      unless provider.is_a?(Symbol) || provider.respond_to?(:deliver)
-        raise ArgumentError, 'otp_delivery_provider must be a Symbol (e.g. :gupshup) or an object responding to #deliver'
-      end
+      raise ArgumentError, 'otp_delivery_provider must be a Symbol (e.g. :gupshup) or an object responding to #deliver' unless provider.is_a?(Symbol) || provider.respond_to?(:deliver)
 
       @otp_delivery_provider = provider
     end

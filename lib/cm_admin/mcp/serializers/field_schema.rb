@@ -26,9 +26,7 @@ module CmAdmin
 
           properties['id'] = map_column_type_to_json_schema(model.columns_hash['id']&.type) unless properties.key?('id')
 
-          if action_name == :show && model.respond_to?(:friendly)
-            properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' }
-          end
+          properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' } if action_name == :show && model.respond_to?(:friendly)
 
           properties.with_indifferent_access
         end

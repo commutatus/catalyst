@@ -421,7 +421,9 @@ module CmAdmin
       # @param group_name [String] the group name of action, all the action with same group name will be grouped together in dropdown.
       # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a custom action with modal
-      #   custom_action name: 'approve', route_type: 'member', verb: 'patch', icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal, display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
+      #   custom_action name: 'approve', route_type: 'member', verb: 'patch',
+      #                 icon_name: 'fa-regular fa-circle-check', path: ':id/approve', display_type: :modal,
+      #                 display_if: lambda(&:draft?), modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' } do
       #     post = ::Post.find(params[:id])
       #     post.approved!
       #     post
@@ -509,13 +511,17 @@ module CmAdmin
       # @param execution_mode [Symbol] the types of execution mode are +:bulk+, +:individual+ [default +:individual+]
       # @param alert_type [Symbol] the type of success alert to show. Choices are :flash and :banner. This is only for success messages.
       # @example Creating a bulk action
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal, modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
+      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? },
+      #     redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :modal,
+      #     modal_configuration: { title: 'Approve Post', description: 'Are you sure you want approve this post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #     posts = ::Post.where(id: params[:ids])
       #     posts.each(&:approved!)
       #     posts
       #   end
       # @example Creating a bulk action with form modal
-      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? }, redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :form_modal, modal_configuration: { title: 'Approve Post', confirmation_text: 'Approve' }, execution_mode: :individual do
+      #   bulk_action name: 'approve', display_name: 'Approve', display_if: lambda { |arg| arg.draft? },
+      #     redirection_url: '/posts', icon_name: 'fa-regular fa-circle-check', verb: :patch, display_type: :form_modal,
+      #     modal_configuration: { title: 'Approve Post', confirmation_text: 'Approve' }, execution_mode: :individual do
       #    form do
       #      cm_section 'Comment' do
       #        form_field :comment
@@ -725,9 +731,7 @@ module CmAdmin
       end
 
       def form
-        unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
-          raise 'Form block can be used only with custom action or bulk action'
-        end
+        raise 'Form block can be used only with custom action or bulk action' unless [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? { |klass| @current_action.is_a?(klass) }
 
         @available_fields[@current_action.name.to_sym] ||= []
         yield

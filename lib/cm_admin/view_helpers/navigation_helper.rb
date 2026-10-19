@@ -3,7 +3,7 @@ require 'digest'
 
 module CmAdmin
   module ViewHelpers
-    module NavigationHelper # rubocop:disable Metrics/ModuleLength
+    module NavigationHelper
       include Pagy::Frontend
 
       def navigation_links(navigation_type)
@@ -113,9 +113,7 @@ module CmAdmin
       def should_display_item?(sidebar_item)
         return true if sidebar_item[:children]&.any? { |sub_item| should_display_item?(sub_item) }
 
-        if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
-          return validate_cm_path_policy(sidebar_item[:path])
-        end
+        return validate_cm_path_policy(sidebar_item[:path]) if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
 
         return true if sidebar_item[:display_if].nil? && sidebar_item[:children].nil?
 

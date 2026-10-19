@@ -96,9 +96,7 @@ module CmAdmin
               )
             end
 
-            if reflection.macro == :has_many
-              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}")
-            end
+            records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}") if reflection.macro == :has_many
 
             return records.order("#{reflection.table_name}.#{association_column} #{direction} NULLS LAST")
           end

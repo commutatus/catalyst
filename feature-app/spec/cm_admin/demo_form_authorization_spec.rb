@@ -95,11 +95,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
-        if DemoForm.count < initial_count
-          fail "Expected destroy to be denied but record was deleted"
-        else
-          expect(response).to redirect_to('/cm_admin/access-denied')
-        end
+        raise "Expected destroy to be denied but record was deleted" if DemoForm.count < initial_count
+
+        expect(response).to redirect_to('/cm_admin/access-denied')
       end
     end
 
@@ -145,11 +143,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
-        if DemoForm.count < initial_count
-          fail "Expected destroy to be denied but record was deleted"
-        else
-          expect(response).to redirect_to('/cm_admin/access-denied')
-        end
+        raise "Expected destroy to be denied but record was deleted" if DemoForm.count < initial_count
+
+        expect(response).to redirect_to('/cm_admin/access-denied')
       end
     end
 
@@ -172,11 +168,11 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       it 'allows access to create' do
-        expect {
+        expect do
           post :create, params: default_params.merge(
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
           )
-        }.to change(DemoForm, :count).by(1)
+        end.to change(DemoForm, :count).by(1)
         expect(response).to have_http_status(:found)
       end
 
@@ -198,11 +194,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
-        if DemoForm.count < initial_count
-          fail "Expected destroy to be denied but record was deleted"
-        else
-          expect(response).to redirect_to('/cm_admin/access-denied')
-        end
+        raise "Expected destroy to be denied but record was deleted" if DemoForm.count < initial_count
+
+        expect(response).to redirect_to('/cm_admin/access-denied')
       end
     end
 
@@ -225,11 +219,11 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       it 'allows access to create' do
-        expect {
+        expect do
           post :create, params: default_params.merge(
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
           )
-        }.to change(DemoForm, :count).by(1)
+        end.to change(DemoForm, :count).by(1)
         expect(response).to have_http_status(:found)
       end
 
@@ -248,9 +242,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       it 'allows access to destroy' do
-        expect {
+        expect do
           delete :destroy, params: default_params.merge(id: demo_forms.last.id)
-        }.to change(DemoForm, :count).by(-1)
+        end.to change(DemoForm, :count).by(-1)
       end
     end
   end

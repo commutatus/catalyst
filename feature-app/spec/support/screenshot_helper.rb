@@ -22,6 +22,9 @@ RSpec.configure do |config|
     timestamp = Time.now.strftime("%H-%M-%S")
 
     screenshot_path = "#{base_path}/#{test_name}_#{timestamp}.png"
+
+    # rubocop:disable Lint/Debugger
     page.save_screenshot(screenshot_path)
+    # rubocop:enable Lint/Debugger
   end
 end
