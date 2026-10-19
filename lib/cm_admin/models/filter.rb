@@ -154,7 +154,7 @@ module CmAdmin
           end
 
           records.where(
-            terms.map { |_term| sql }.join(' AND '),
+            terms.map { |_term| "(#{sql})" }.join(' AND '),
             *terms.map { |e| [e] * query_variables.size }.flatten
           )
         end
