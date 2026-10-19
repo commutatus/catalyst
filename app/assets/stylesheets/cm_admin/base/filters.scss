@@ -167,6 +167,7 @@
   @extend .btn, .btn-outline, .theme-inverse, .btn-sm, .d-flex;
   gap: 4px;
   align-items: center;
+  min-height: 31px;
 
   &--selected {
     color: $primary-text-clr;
@@ -185,10 +186,25 @@
   }
 
   &__name {
-    max-width: 60px;
+    min-width: 0;
+    max-width: clamp(120px, 20vw, 320px);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  & &__view-type {
+    display: none;
+  }
+
+  @media screen and (max-width: 991px) {
+    & &__view-type {
+      display: inline-block;
+    }
+    &__name,
+    &__label {
+      display: none;
+    }
   }
 
   &__clear {
@@ -205,6 +221,7 @@
     @extend .btn, .btn-outline, .theme-primary, .btn-sm, .d-flex;
     gap: 4px;
     align-items: center;
+    min-height: 31px;
   }
 }
 
