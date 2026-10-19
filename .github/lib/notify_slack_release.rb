@@ -4,7 +4,7 @@
 # Sends a rich Slack notification for a Catalyst release.
 # Usage: ruby notify_slack_release.rb <version> <repository> <webhook_url> <highlights> <details> [docs_url] [warning] [migration_commands]
 #
-# <highlights>          — 1-2 sentence AI-generated highlights paragraph
+# <highlights>          — newline-separated AI-generated highlight bullets
 # <details>             — newline-separated detail bullets (with PR links)
 # [docs_url]            — optional URL to the changelog docs page
 # [warning]             — optional warning text for breaking changes or migrations
@@ -16,6 +16,12 @@ require 'json'
 
 def escape_md(text)
   text.to_s.gsub('\\', '\\\\\\\\')
+end
+
+def bulletize(text)
+  text.to_s.lines.map(&:strip).reject(&:empty?)
+      .map { |l| l.sub(/\A[•\-*‣·▪◦]\s*/, '') }
+      .map { |l| "• #{l}" }.join("\n")
 end
 
 def ordinal_day(day)
@@ -50,9 +56,8 @@ release_url = "https://github.com/#{repository}/releases/tag/#{version}"
 now = Time.now
 date_text = "#{ordinal_day(now.day)} #{now.strftime('%B %Y')}"
 
-highlight_text = escape_md(highlights)
-detail_bullets = details.to_s.lines.map(&:strip).reject(&:empty?).map { |l| l.sub(/\A[•\-*‣·▪◦]\s*/, '') }
-details_text = escape_md(detail_bullets.map { |l| "• #{l}" }.join("\n"))
+highlight_text = escape_md(bulletize(highlights))
+details_text = escape_md(bulletize(details))
 
 if warning.to_s.strip.size.positive? || migration_commands.to_s.strip.size.positive?
   breaking_lines = []
