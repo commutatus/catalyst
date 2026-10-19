@@ -26,7 +26,7 @@ module CmAdmin
       }.with_indifferent_access
       @auth_method = :otp
       @display_date_format = 'M d, Y'
-      @display_datetime_format = 'M d, Y, H:i K'
+      @display_datetime_format = 'M d, Y, h:i K'
       @global_search_models = []
       @mcp_enabled = false
       @mcp_system_prompt = nil
