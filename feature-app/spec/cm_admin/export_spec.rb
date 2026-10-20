@@ -151,8 +151,8 @@ RSpec.describe 'Export Feature', type: :system do
       end
 
       it 'opens and closes the modal correctly' do
+        expect(page).to have_css('[data-behaviour="export-modal"].show')
         within('[data-behaviour="export-modal-footer"]') do
-          sleep 5
           find('button', text: 'Close').click
         end
         expect(page).not_to have_css('[data-behaviour="export-modal"].show', wait: 5)

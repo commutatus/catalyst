@@ -36,6 +36,12 @@ module CmAdminHelpers
     end
   end
 
+  # Retries the block until its expectations pass, for checks Capybara can't wait on
+  # by itself (e.g. a record updated by a form submission). Use instead of `sleep`.
+  def eventually(wait: Capybara.default_max_wait_time, &block)
+    page.document.synchronize(wait, errors: [RSpec::Expectations::ExpectationNotMetError], &block)
+  end
+
   def row_positions(*names)
     row_texts = all('tbody tr').map(&:text)
     names.map { |name| row_texts.index { |t| t.include?(name) } }

@@ -2,6 +2,11 @@ name: Tests
 
 on: [push]
 
+# A newer push to the same branch makes older runs pointless
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     if: "!contains(github.event.head_commit.message, '[skip-tests]')"
@@ -55,9 +60,9 @@ jobs:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:migrate
-          RAILS_ENV=test bundle exec rails db:seed
+          # Migrate one database (refreshing schema.rb), then clone its schema for each parallel worker
+          RAILS_ENV=test bundle exec rails db:create db:migrate
+          RAILS_ENV=test bundle exec rake parallel:create parallel:load_schema parallel:seed
 
       - name: Precompile assets
         working-directory: feature-app
@@ -69,10 +74,11 @@ jobs:
         working-directory: feature-app
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+          SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && (github.ref == 'refs/heads/main' || failure())
         uses: actions/upload-artifact@v6
         with:
           name: spec-screenshots-${{ matrix.rails-version }}
