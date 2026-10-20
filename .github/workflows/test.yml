@@ -59,7 +59,6 @@ jobs:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          # Migrate one database (refreshing schema.rb), then clone its schema for each parallel worker
           RAILS_ENV=test bundle exec rails db:create db:migrate
           RAILS_ENV=test bundle exec rake parallel:create parallel:load_schema parallel:seed
 
