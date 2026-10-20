@@ -38,8 +38,17 @@ module CmAdminHelpers
 
   # Retries the block until its expectations pass, for checks Capybara can't wait on
   # by itself (e.g. a record updated by a form submission). Use instead of `sleep`.
-  def eventually(wait: Capybara.default_max_wait_time, &block)
-    page.document.synchronize(wait, errors: [RSpec::Expectations::ExpectationNotMetError], &block)
+  # (Capybara's `synchronize` can't do this: RSpec failures aren't StandardErrors.)
+  def eventually(wait: Capybara.default_max_wait_time)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + wait
+    begin
+      yield
+    rescue RSpec::Expectations::ExpectationNotMetError
+      raise if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.05
+      retry
+    end
   end
 
   def row_positions(*names)
