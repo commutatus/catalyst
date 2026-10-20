@@ -51,7 +51,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'ostruct', '>= 0.6.0'
   spec.add_dependency 'pagy', '~> 4.11.0'
   spec.add_dependency 'pundit', '~> 2.5.0'
-  spec.add_dependency 'rails', '>= 7.0'
+  spec.add_dependency 'rails', '>= 8.0.2'
   spec.add_dependency 'rails_charts', '~> 1.0'
   spec.add_dependency 'roo', '>= 2.10.0'
   spec.add_dependency 'rswag-ui', '~> 2.17.0'
