@@ -308,7 +308,7 @@ module CmAdmin
 
       # Create a new column on index layout.
       # @param field_name [String] the name of field
-      # @param field_type [Symbol] the type of field, +:string+, +:text+, +:image+, +:date+, +:rich_text+, +:time+, +:integer+, +:decimal+, +:custom+, +:datetime+, +:money+, +:money_with_symbol+, +:link+, +:association+, +:enum+, +:tag+, +:attachment+, +:drawer+
+      # @param field_type [Symbol] the type of field, +:association+, +:attachment+, +:badge+, +:boolean+, +:color_picker+, +:custom+, +:date+, +:datetime+, +:decimal+, +:drawer+, +:enum+, +:image+, +:integer+, +:link+, +:link_to_email+, +:link_to_phone+, +:money+, +:money_with_symbol+, +:rich_text+, +:string+, +:text+
       # @param header [String] the header of field
       # @param format [String] the format of field for date field
       # @param helper_method [Symbol] the helper method for field, should be defined in custom_helper.rb file, will take two arguments, +record+ and +field_name+
