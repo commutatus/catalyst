@@ -2,7 +2,15 @@
 
 ## Overview
 
-CmAdmin provides a set of Catalyst Tag classes used to display enum or state values with a colored badge. These are rendered via the `:tag` field type and are controlled using the `badge_class` option.
+CmAdmin provides a set of Catalyst Tag classes used to display enum or state values with a colored badge. These are rendered via the `:badge` field type and are controlled using the `badge_class` option.
+
+```ruby
+column :status, field_type: :badge, badge_class: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }
+```
+
+:::note
+The `:tag` field type and `tag_class` option were renamed to `:badge` and `badge_class` in v8.0.0. Using `:tag` raises an error at boot. See the [v8.0.0 upgrade guide](../5.%20Upgrade%20Guide/v8.0.0.md).
+:::
 
 All tag classes use a `cm-badge-` prefix (Catalyst Tag) to avoid conflicts with generic CSS utility classes.
 
@@ -19,11 +27,11 @@ All tag classes use a `cm-badge-` prefix (Catalyst Tag) to avoid conflicts with 
 | `cm-badge-gray`   | <span style={{background:'#dee2e6', color:'#495057', padding:'4px 8px', borderRadius:'4px', fontSize:'12px', fontWeight:'500'}}>Sample</span> | Inactive, Archived, Unknown        |
 | `cm-badge-red`    | <span style={{background:'#f8d7da', color:'#842029', padding:'4px 8px', borderRadius:'4px', fontSize:'12px', fontWeight:'500'}}>Sample</span> | Rejected, Failed, Blocked, Deleted |
 
-## Deprecated Aliases
+## Removed Aliases
 
-The following old class names still work but are **deprecated**. Use the Catalyst equivalents for all new code:
+The following old class names are **no longer supported**: they have no styles, and `field` raises an error at boot if `badge_class` uses them. Replace them with the Catalyst equivalents:
 
-| Deprecated              | Use Instead       |
+| Removed                 | Use Instead       |
 | ----------------------- | ----------------- |
 | `active` / `active-one` | `cm-badge-blue`   |
 | `active-two`            | `cm-badge-yellow` |
@@ -35,7 +43,7 @@ The following old class names still work but are **deprecated**. Use the Catalys
 | `danger`                | `cm-badge-red`    |
 
 :::warning
-Bootstrap badge color classes (`bg-success`, `bg-warning`, `bg-danger`, `bg-secondary`) are **not supported** as tag classes. Always use `cm-badge-*` Catalyst Tags.
+Bootstrap badge color classes (`bg-success`, `bg-warning`, `bg-danger`, `bg-secondary`) are **not supported** as badge classes. Always use `cm-badge-*` Catalyst Tags.
 :::
 
 ## Best Practices
