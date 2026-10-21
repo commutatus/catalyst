@@ -26,7 +26,7 @@ module CmAdmin
 
     def ct_range_filter_condition(column:, value: nil, condition: nil, table: table_name)
       condition = condition.to_s
-      values = value&.split(' to ')
+      values = value&.split(' to ', -1)
       from_value = values&.first&.presence
       to_value = values&.last&.presence
       column_sql = "#{connection.quote_table_name(table)}.#{connection.quote_column_name(column)}"

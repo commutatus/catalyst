@@ -6,36 +6,25 @@ module CustomFilterScopes
       where('name ILIKE ?', "%#{query}%")
     }
 
-    scope :custom_status_filter, lambda { |statuses|
-      where(status: statuses)
+    # filter_with scopes receive (value, condition) since v8.2.0; see the v8.2.0 upgrade guide
+    scope :custom_status_filter, lambda { |statuses, condition = nil|
+      ct_dropdown_filter_condition(column: :status, value: statuses, condition:)
     }
 
-    scope :custom_user_filter, lambda { |user_id|
-      where(user_id: user_id)
+    scope :custom_user_filter, lambda { |user_id, condition = nil|
+      ct_dropdown_filter_condition(column: :user_id, value: user_id, condition:)
     }
 
-    scope :custom_age_range, lambda { |from, to|
-      if from.present? && to.present?
-        where('age BETWEEN ? AND ?', from.to_i, to.to_i)
-      elsif from.present?
-        where('age >= ?', from.to_i)
-      else
-        to.present? ? where('age <= ?', to.to_i) : all
-      end
+    scope :custom_age_range, lambda { |value, condition = nil|
+      ct_range_filter_condition(column: :age, value:, condition:)
     }
 
-    scope :custom_is_active_filter, lambda { |value|
-      where(is_active: value)
+    scope :custom_is_active_filter, lambda { |value, condition = nil|
+      ct_dropdown_filter_condition(column: :is_active, value:, condition:)
     }
 
-    scope :custom_created_at_range, lambda { |from, to|
-      if from.present? && to.present?
-        where(created_at: from..to)
-      elsif from.present?
-        where('created_at >= ?', from)
-      else
-        to.present? ? where('created_at <= ?', to) : all
-      end
+    scope :custom_created_at_range, lambda { |value, condition = nil|
+      ct_range_filter_condition(column: :created_at, value:, condition:)
     }
 
     scope :sort_by_age_nulls_first, lambda { |direction|

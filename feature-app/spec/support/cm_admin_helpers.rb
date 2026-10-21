@@ -1,8 +1,39 @@
 module CmAdminHelpers
-  def fill_in_search_field(text)
-    fill_in_search_box = find('[data-behaviour="input-search"]')
-    fill_in_search_box.set(text)
-    fill_in_search_box.send_keys(:return)
+  INDEX_SEARCH_INPUT_SELECTOR = '[data-filter-target="searchInput"]'.freeze
+  INDEX_FRAME_STATE_JS = <<~JS.freeze
+    (() => {
+      const frame = document.querySelector('turbo-frame#index_records');
+      return {
+        href: window.location.href,
+        src: frame && frame.getAttribute('src') ? new URL(frame.getAttribute('src'), window.location.href).href : null,
+        busy: !!(frame && frame.hasAttribute('busy')),
+        complete: !!(frame && frame.hasAttribute('complete'))
+      };
+    })()
+  JS
+
+  def search_input_selector
+    INDEX_SEARCH_INPUT_SELECTOR
+  end
+
+  def search_index_for(text, wait: 10)
+    search_box = find(search_input_selector)
+    search_box.set(text)
+    search_box.send_keys(:return)
+    wait_for_index_search(text, wait:)
+  end
+
+  def wait_for_index_search(text, wait: 10)
+    page.document.synchronize(wait) do
+      state = page.evaluate_script(INDEX_FRAME_STATE_JS)
+      query = Rack::Utils.parse_nested_query(URI(state['href']).query)
+      applied = (CmAdmin::Utils.decode_filter_params(query['filters']) || {})['search'].to_s
+      loaded = state['src'] == state['href'] && !state['busy'] && state['complete']
+      next if applied == text && loaded
+
+      raise Capybara::ExpectationNotMet,
+            "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
+    end
   end
 
   def row_positions(*names)
