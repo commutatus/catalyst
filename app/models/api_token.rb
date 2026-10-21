@@ -17,6 +17,10 @@ class ApiToken < ApplicationRecord
 
   delegate :full_name, to: :user, prefix: true
 
+  def token_type_display
+    pat? ? 'PAT' : token_type.to_s.titleize
+  end
+
   def self.verify!(token, token_type: 'access')
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access

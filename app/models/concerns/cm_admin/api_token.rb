@@ -3,6 +3,7 @@ module CmAdmin
     extend ActiveSupport::Concern
 
     NAME_HELPER_TEXT = 'Provide a name to identify the purpose or usage of this API token (e.g., Production API, Staging API, Claude Connector).'.freeze
+    STATUS_TAG_COLOR = { live: 'cm-badge-green', expired: 'cm-badge-red' }.freeze
 
     included do
       cm_admin do
@@ -11,7 +12,7 @@ module CmAdmin
         actions except: %i[history mention]
         policy_scopes [
           { scope_name: 'user_only', display_name: 'User Only' },
-          { scope_name: 'pat', display_name: 'Personal Access Token Only' }
+          { scope_name: 'pat', display_name: 'PAT Only' }
         ]
 
         cm_index page_title: 'API Tokens' do
@@ -19,9 +20,10 @@ module CmAdmin
 
           column :name
           column :token
-          column :token_type, field_type: :enum
-          column :status, field_type: :badge
-          column :user_full_name
+          column :token_type_display, header: 'Token Type'
+          column :status, field_type: :badge, badge_class: CmAdmin::ApiToken::STATUS_TAG_COLOR
+          column :full_name, field_type: :association, association_name: 'user',
+                             association_type: 'belongs_to', header: 'User Name', export_method: :user_full_name
           column :expires_at, field_type: :datetime
           column :created_at, field_type: :datetime
         end
@@ -32,9 +34,10 @@ module CmAdmin
               field :id
               field :name
               field :token
-              field :status, field_type: :badge
-              field :token_type, field_type: :enum
-              field :user_full_name
+              field :status, field_type: :badge, badge_class: CmAdmin::ApiToken::STATUS_TAG_COLOR
+              field :token_type_display, label: 'Token Type'
+              field :full_name, field_type: :association, association_name: 'user',
+                                association_type: 'belongs_to', label: 'User Name'
               field :expires_at, field_type: :datetime
               field :created_at, field_type: :datetime
             end
@@ -48,7 +51,7 @@ module CmAdmin
             form_field :user_id, input_type: :hidden, default_value: api_token.user_id
             form_field :name, input_type: :string, is_required: true, html_attrs: { maxlength: 100 },
                               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
-            form_field :token_type, input_type: :single_select, collection: [['Personal Access Token', 'pat']]
+            form_field :token_type, input_type: :single_select, collection: [['PAT', 'pat']]
             form_field :expires_at, input_type: :date_time
           }
         end
