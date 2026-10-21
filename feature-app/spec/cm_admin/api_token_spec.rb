@@ -1,0 +1,41 @@
+require 'rails_helper'
+
+RSpec.describe ApiToken, type: :model do
+  let(:user) { FactoryBot.create(:user) }
+
+  describe 'validations' do
+    it 'is valid with valid attributes' do
+      api_token = FactoryBot.build(:api_token, user: user)
+      expect(api_token).to be_valid
+    end
+
+    it 'requires a name for personal access tokens' do
+      api_token = FactoryBot.build(:api_token, user: user, name: nil)
+      expect(api_token).not_to be_valid
+      expect(api_token.errors[:name]).to include("can't be blank")
+    end
+
+    it 'does not require a name for non-pat token types' do
+      api_token = FactoryBot.build(:api_token, user: user, name: nil, token_type: :access)
+      expect(api_token).to be_valid
+    end
+
+    it 'limits name to 100 characters' do
+      api_token = FactoryBot.build(:api_token, user: user, name: 'a' * 101)
+      expect(api_token).not_to be_valid
+      expect(api_token.errors[:name]).to include('is too long (maximum is 100 characters)')
+    end
+
+    it 'accepts a name of exactly 100 characters' do
+      api_token = FactoryBot.build(:api_token, user: user, name: 'a' * 100)
+      expect(api_token).to be_valid
+    end
+  end
+
+  describe 'callbacks' do
+    it 'generates a token on create' do
+      api_token = FactoryBot.create(:api_token, user: user)
+      expect(api_token.token).to be_present
+    end
+  end
+end

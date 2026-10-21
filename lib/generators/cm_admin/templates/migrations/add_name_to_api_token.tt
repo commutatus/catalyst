@@ -1,0 +1,10 @@
+class AddNameToApiToken < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
+  def up
+    add_column :api_tokens, :name, :string
+    ApiToken.where(name: nil).update_all(name: 'Unnamed Token')
+  end
+
+  def down
+    remove_column :api_tokens, :name
+  end
+end

@@ -8,6 +8,8 @@ class ApiToken < ApplicationRecord
 
   validates :token, presence: true
   validates :token_type, presence: true
+  validates :name, presence: true, if: :pat?
+  validates :name, length: { maximum: 100 }
 
   before_validation :generate_token, on: :create
 

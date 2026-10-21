@@ -22,7 +22,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_cron_job_notifications`           | Creates notification system for cron job alerts                             |
 | `rails generate cm_admin:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                        |
 | `rails generate cm_admin:add_token_type_to_api_token`          | Migration to add token types to API tokens                                  |
-| `rails generate cm_admin:add_description_to_api_token`         | Migration to add a description field to API tokens                          |
+| `rails generate cm_admin:add_name_to_api_token`                | Migration to add a name field to API tokens                                 |
 | `rails generate cm_admin:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                  |
 | `rails generate cm_admin:file_import_improvement`              | Migration to add tracking columns to file imports                           |
 | `rails generate cm_admin:file_export_improvement`              | Migration to upgrade file export functionality                              |
@@ -528,17 +528,18 @@ Enable **webhook logging** for your admin panel. Incoming webhooks are persisted
 
 ---
 
-### 21. Add Description to API Token Generator
+### 21. Add Name to API Token Generator
 
 **Command:**
 
 ```bash
-rails generate cm_admin:add_description_to_api_token
+rails generate cm_admin:add_name_to_api_token
 ```
 
 **What it does:**
 
-- Creates a migration to add a `description` text column to the `api_tokens` table
+- Creates a migration to add a `name` string column to the `api_tokens` table
+- Backfills existing records with `'Unnamed Token'` so every token is identifiable
 
 **Next steps:**
 
@@ -546,7 +547,7 @@ rails generate cm_admin:add_description_to_api_token
 
 **Why you need it:**
 
-**Upgrade existing installations** to let API tokens carry a human-readable description, making it easier to identify what each token is used for.
+**Upgrade existing installations** to give every API token a mandatory, human-readable name (max 100 characters), making it easier to identify what each token is used for and to search tokens by name.
 
 ---
 
