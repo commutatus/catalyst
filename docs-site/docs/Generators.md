@@ -540,6 +540,7 @@ rails generate cm_admin:add_name_to_api_token
 
 - Creates a migration to add a `name` string column to the `api_tokens` table
 - Backfills existing records with `'Unnamed Token'` so every token is identifiable
+- Drops the legacy `description` column if it exists (added by v8.2.14's `add_description_to_api_token`)
 
 **Next steps:**
 
