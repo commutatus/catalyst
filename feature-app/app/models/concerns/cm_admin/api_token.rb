@@ -18,7 +18,7 @@ module CmAdmin
           column :token_type_display, header: 'Token Type'
           column :status, field_type: :badge, badge_class: CmAdmin::ApiToken::STATUS_TAG_COLOR
           column :full_name, field_type: :association, association_name: 'user',
-                             association_type: 'belongs_to', header: 'User Full Name', export_method: :user_full_name
+                             association_type: 'belongs_to', header: 'User Name', export_method: :user_full_name
           column :expires_at, field_type: :datetime
           column :created_at, field_type: :datetime
         end
@@ -32,7 +32,7 @@ module CmAdmin
               field :status, field_type: :badge, badge_class: CmAdmin::ApiToken::STATUS_TAG_COLOR
               field :token_type_display, label: 'Token Type'
               field :full_name, field_type: :association, association_name: 'user',
-                                association_type: 'belongs_to', label: 'User Full Name'
+                                association_type: 'belongs_to', label: 'User Name'
               field :expires_at, field_type: :datetime
               field :created_at, field_type: :datetime
             end
