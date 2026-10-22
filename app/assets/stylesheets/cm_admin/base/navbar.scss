@@ -6,6 +6,9 @@
       @include font($size: $t4-text, $color: var(--fg-4));
       line-height: 22px;
       gap: 4px;
+
+      // Bootstrap 6's breadcrumb has no bottom margin; keep the title clear of it.
+      margin-bottom: 16px;
     }
   }
   &__description {
