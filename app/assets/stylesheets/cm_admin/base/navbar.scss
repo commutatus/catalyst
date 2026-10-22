@@ -38,6 +38,8 @@
     }
     &-ellipsis {
       margin-right: 4px;
+      position: relative;
+      top: 1px;
     }
     &.is-expanded .entity-header__description-toggle {
       position: static;
