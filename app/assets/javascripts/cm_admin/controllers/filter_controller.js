@@ -256,6 +256,10 @@ export default class extends Controller {
     if (!filterInput) return;
 
     filterInput.parentElement.classList.remove("hidden");
+    // Bootstrap 6 doesn't close one menu when another is opened, so close the filters list
+    // before showing the chosen filter's options.
+    if (this.hasFiltersToggleTarget)
+      bootstrap.Menu.getInstance(this.filtersToggleTarget)?.hide();
     // Defer until the current click finishes propagating, otherwise Bootstrap
     // and flatpickr treat it as an outside click and close the dropdown we just opened.
     setTimeout(() => filterInput.click());
