@@ -36,7 +36,8 @@ module Exportable
                 end
     end
 
-    filter_params = JSON.parse(params[:filters] || '{}')
+    filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
+    filter_params = filter_params.slice('search', 'advanced') if filter_params['advanced'].present?
     filtered_data = if params[:table_source_method].present?
                       records
                     else
@@ -146,7 +147,7 @@ module Exportable
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
       policy_scoped = "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
-      filter_params = JSON.parse(params[:filters] || '{}')
+      filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
       scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
       klass.send(params[:table_source_method], policy_scoped, scoped_filters)
     elsif params[:associated_class_name].present? && params[:parent_id].present?

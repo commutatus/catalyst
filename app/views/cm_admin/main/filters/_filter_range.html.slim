@@ -1,0 +1,17 @@
+- value = filter_param_value(filter.filter_type, filter.db_column_name)
+- split_value = value.present? ? value.split(' to ') : ['', '']
+- from_value = split_value[0]
+- to_value = split_value[1]
+
+.position-relative class=(filter_active?(filter) ? '' : 'hidden')
+  = render 'cm_admin/main/filters/filter_chip', filter: filter, value: value
+  .dropdown-menu.dropdown-popup
+    .popup-base
+      .popup-inner
+        .range-container
+          = tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: from_value, placeholder: 'From',
+                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput change->filter#filterChanged',
+                              filter_type: filter.filter_type, db_column: filter.db_column_name }
+          = tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: to_value, placeholder: 'To',
+                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput change->filter#filterChanged',
+                              filter_type: filter.filter_type, db_column: filter.db_column_name }

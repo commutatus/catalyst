@@ -61,12 +61,17 @@
 
   .table-top {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 64px;
-    padding: 21px 24px 21px 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 24px 0 0;
     background-color: transparent;
     flex-shrink: 0;
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     &__total-count {
       @include font($size: $t4-text, $color: $ink-lighter-clr);
       line-height: 22px;
@@ -313,11 +318,51 @@
   .table-description {
     color: $text-muted;
     margin-bottom: 12px;
+    max-width: 75%;
+    @media screen and (max-width: 991px) {
+      max-width: 100%;
+    }
   }
 }
 
 [data-field-type="money"] {
   text-align: right;
+}
+
+.cm-dashboard-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+  min-height: 120px;
+
+  &__line {
+    height: 16px;
+    border-radius: $radius-4;
+    background: $grey-lighter-clr;
+    animation: cm-skeleton-pulse 1.5s ease-in-out infinite;
+
+    &:nth-child(1) {
+      width: 60%;
+    }
+    &:nth-child(2) {
+      width: 100%;
+      height: 48px;
+    }
+    &:nth-child(3) {
+      width: 40%;
+    }
+  }
+}
+
+@keyframes cm-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 .table-action-dropdown {
@@ -327,6 +372,7 @@
     display: grid;
     grid-template-columns: 14px 1fr;
     grid-gap: 8px;
+    align-items: center;
     width: 100%;
     padding: 8px 16px;
     @include font($size: $t4-text, $color: $primary-text-clr);

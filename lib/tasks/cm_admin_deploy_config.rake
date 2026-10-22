@@ -12,7 +12,7 @@ namespace :cm_admin do
         puts '✅ Deploy config is up to date.'
       else
         abort '❌ Deploy config is out of date. ' \
-              'Run `rake cm_admin:deploy_config:sync` and commit.'
+              'Run `rails cm_admin:deploy_config:sync` and commit.'
       end
     end
   end

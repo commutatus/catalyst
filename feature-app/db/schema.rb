@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_21_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
   create_table "api_tokens", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "expires_at"
+    t.string "name"
     t.integer "status", default: 0
     t.string "token"
     t.integer "token_type", default: 0, null: false
@@ -155,20 +156,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
     t.index ["record_type", "record_id"], name: "index_cm_email_logs_on_record"
     t.index ["status"], name: "index_cm_email_logs_on_status"
     t.index ["triggered_by_id"], name: "index_cm_email_logs_on_triggered_by_id"
-  end
-
-  create_table "cm_index_preferences", force: :cascade do |t|
-    t.string "ar_model_name", null: false
-    t.string "associated_ar_model_name"
-    t.datetime "created_at", null: false
-    t.string "hidden_columns", default: [], array: true
-    t.integer "records_per_page", default: 20
-    t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.string "visible_columns", default: [], array: true
-    t.index ["ar_model_name"], name: "index_cm_index_preferences_on_ar_model_name"
-    t.index ["associated_ar_model_name"], name: "index_cm_index_preferences_on_associated_ar_model_name"
-    t.index ["user_id"], name: "index_cm_index_preferences_on_user_id"
   end
 
   create_table "cm_notifiables", force: :cascade do |t|
@@ -298,6 +285,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
     t.index ["mentioned_type", "mentioned_id"], name: "index_cm_user_mentions_on_mentioned"
   end
 
+  create_table "cm_webhook_events", force: :cascade do |t|
+    t.integer "cm_service"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.string "event_id"
+    t.string "event_type", null: false
+    t.bigint "eventable_id"
+    t.string "eventable_type"
+    t.integer "host_service"
+    t.datetime "processed_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.string "uuid", null: false
+    t.index ["cm_service", "event_id", "event_type"], name: "idx_on_cm_service_event_id_event_type_a39dc27451"
+    t.index ["cm_service"], name: "index_cm_webhook_events_on_cm_service"
+    t.index ["created_at"], name: "index_cm_webhook_events_on_created_at"
+    t.index ["event_id"], name: "index_cm_webhook_events_on_event_id"
+    t.index ["event_type"], name: "index_cm_webhook_events_on_event_type"
+    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable"
+    t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable_type_and_eventable_id"
+    t.index ["host_service", "event_id", "event_type"], name: "idx_on_host_service_event_id_event_type_5ad8fb1d14"
+    t.index ["host_service"], name: "index_cm_webhook_events_on_host_service"
+    t.index ["status"], name: "index_cm_webhook_events_on_status"
+    t.index ["uuid"], name: "index_cm_webhook_events_on_uuid", unique: true
+  end
+
   create_table "constant_maps", force: :cascade do |t|
     t.bigint "constant_id", null: false
     t.datetime "created_at", null: false
@@ -350,6 +363,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
     t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
   end
 
+  create_table "ct_page_views", force: :cascade do |t|
+    t.string "ar_model_name", null: false
+    t.string "associated_ar_model_name", default: "", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "filter_params", default: {}
+    t.string "hidden_columns", default: [], array: true
+    t.boolean "is_default", default: false, null: false
+    t.citext "name", null: false
+    t.bigint "owner_id", null: false
+    t.string "owner_type", null: false
+    t.integer "records_per_page", default: 20
+    t.json "sort_params", default: {}
+    t.datetime "updated_at", null: false
+    t.integer "view_type", default: 0
+    t.string "visible_columns", default: [], array: true
+    t.index ["ar_model_name"], name: "index_ct_page_views_on_ar_model_name"
+    t.index ["associated_ar_model_name"], name: "index_ct_page_views_on_associated_ar_model_name"
+    t.index ["owner_type", "owner_id", "ar_model_name", "associated_ar_model_name"], name: "index_ct_page_views_on_unique_default", unique: true, where: "(is_default = true)"
+    t.index ["owner_type", "owner_id"], name: "index_ct_page_views_on_owner"
+  end
+
   create_table "demo_forms", force: :cascade do |t|
     t.integer "age"
     t.string "api_token"
@@ -368,6 +402,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_110149) do
     t.integer "position", default: 0
     t.string "preference"
     t.decimal "price"
+    t.date "renewal_date"
     t.integer "status", default: 0
     t.bigint "tag_ids", default: [], array: true
     t.string "theme_color"

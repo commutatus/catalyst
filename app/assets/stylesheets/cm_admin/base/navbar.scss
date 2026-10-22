@@ -8,6 +8,16 @@
       gap: 4px;
     }
   }
+  &__description {
+    @include font($size: $t4-text, $color: var(--bs-secondary-color));
+    margin-top: 4px;
+    a {
+      color: var(--bs-link-color);
+      &:hover {
+        color: var(--bs-link-hover-color);
+      }
+    }
+  }
   &__actions {
     .custom-action-list {
       @include flex($wrap: wrap, $justify: end);

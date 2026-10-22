@@ -13,8 +13,6 @@ module CmAdmin
           { display_name: 'User Only', scope_name: :only_current_user }
         ]
         cm_index do
-          page_description 'Manage all file import progress here'
-
           filter %i[id associated_model_name], :search, placeholder: 'ID, Table Name'
           filter :status, :single_select,
                  collection: %w[in_progress success failed partial_success],

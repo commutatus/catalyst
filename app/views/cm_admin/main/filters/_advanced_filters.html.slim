@@ -1,0 +1,48 @@
+- select_filters = filters.select { |f| %i[single_select multi_select].include?(f.filter_type) }
+- range_filters = filters.select { |f| f.filter_type == :range }
+- date_filters = filters.select { |f| f.filter_type == :date }
+- advanced_conditions = advanced_filter_conditions
+- advanced_active = advanced_conditions.present?
+- hidden_class = 'hidden' unless advanced_active
+- badge_class = advanced_active ? 'active-badge' : 'hidden'
+- remove_class = 'hidden' unless advanced_active
+
+.dropdown.advanced-filters data-controller="advanced-filters" data-advanced-filters-operators-value=advanced_filter_operators_json data-action="change->advanced-filters#connectorChanged change->advanced-filters#fieldChanged change->advanced-filters#operatorChanged show.bs.dropdown->advanced-filters#teleportValueDropdown hide.bs.dropdown->advanced-filters#applyOnClose hidden.bs.dropdown->advanced-filters#restoreValueDropdown"
+  = button_tag class: "advanced-filters__toggle #{hidden_class}", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "dropdown", "bs-auto-close": "outside", "bs-expanded": "false" } do
+    span Advanced Filters
+    span.active-badge class=badge_class data-advanced-filters-target="badge" = advanced_conditions.size
+    span.advanced-filters__toggle-remove class=remove_class title="Remove advanced filters" data-action="click->advanced-filters#removeAdvancedFilters" data-advanced-filters-target="toggleRemove"
+      i.fa.fa-times.bolder
+  .dropdown-menu.advanced-filters__menu data-filter-target="advancedFiltersMenu" class=hidden_class
+    .advanced-filters__body
+      .advanced-filters__conditions data-advanced-filters-target="conditions rootConditions" data={ conjunction: advanced_filter_operator(advanced_conditions.first) }
+        - if advanced_active
+          - advanced_conditions.each do |condition|
+            = render 'cm_admin/main/filters/advanced_filter_row', filters: filters, condition: condition
+        - else
+          = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
+      template data-advanced-filters-target="conditionTemplate"
+        = render 'cm_admin/main/filters/advanced_filter_condition', filters: filters
+      template data-advanced-filters-target="groupTemplate"
+        = render 'cm_admin/main/filters/advanced_filter_group', filters: filters
+      template data-advanced-filters-target="textValueTemplate"
+        input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" aria-label="Filter value" data-advanced-filters-target="value"
+      - select_filters.each do |filter|
+        template data-advanced-filters-target="valueTemplate" data-db-column=filter.db_column_name
+          = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: filter
+      - range_filters.each do |filter|
+        template data-advanced-filters-target="valueTemplate" data-db-column=filter.db_column_name
+          = render 'cm_admin/main/filters/advanced_filter_value_range', filter: filter
+      - date_filters.each do |filter|
+        template data-advanced-filters-target="valueTemplate" data-db-column=filter.db_column_name
+          = render 'cm_admin/main/filters/advanced_filter_value_date', filter: filter
+      .advanced-filters__actions
+        button.advanced-filters__add type="button" data-action="click->advanced-filters#addCondition"
+          i.fa-solid.fa-plus
+          | Add condition
+        button.advanced-filters__add type="button" data-action="click->advanced-filters#addGroup"
+          i.fa-solid.fa-plus
+          | Add condition group
+    .advanced-filters__footer
+      button.advanced-filters__clear type="button" data-action="click->advanced-filters#clear" Clear
+      button.advanced-filters__apply type="button" data-action="click->advanced-filters#apply" Apply

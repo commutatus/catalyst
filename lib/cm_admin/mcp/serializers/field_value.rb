@@ -6,7 +6,11 @@ module CmAdmin
 
         def record_with_fields(record, cm_model, action_name)
           fields = FieldSchema.action_fields(cm_model, action_name)
-          return record.as_json if fields.blank?
+          if fields.blank?
+            return record.serializable_hash.to_h do |key, value|
+              [key, cast_value(value, record.class.columns_hash[key]&.type)]
+            end
+          end
 
           result = fields.each_with_object({}) do |field, acc|
             key = FieldSchema.field_key(field)
@@ -32,9 +36,19 @@ module CmAdmin
 
           value = value.body.to_s if field_type == :rich_text && value.respond_to?(:body)
           value = attachment_value(value) if field_type.to_s.in?(%w[attachment image])
-          value
+          cast_value(value, field_type)
         rescue StandardError
           nil
+        end
+
+        def cast_value(value, type)
+          return value if value.nil?
+
+          case type.to_s
+          when 'decimal' then value.is_a?(Numeric) ? value.to_f : value
+          when 'string' then value.to_s
+          else value
+          end
         end
 
         def attachment_value(value)

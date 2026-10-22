@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 
 function convertToUtc(date, timezone) {
   const year = date.getFullYear();
@@ -77,27 +78,29 @@ export default class extends Controller {
     };
 
     const options = {
+      ...yearSelectOptions(el, {
+        onReady: (selectedDates, _dateStr, fp) => {
+          if (floatingWrapper) {
+            fp.altInput.placeholder = " ";
+          }
+          if (useUserTimezone && selectedDates.length) {
+            const utcDate = convertToUtc(selectedDates[0], "UTC");
+            fp.setDate(utcDate, false);
+            writeUtcValue(fp.selectedDates);
+          } else {
+            writeUtcValue(selectedDates);
+          }
+          toggleFloatingLabel(fp.selectedDates.length > 0);
+        }
+      }),
       altInput: true,
       altInputClass: "field-control",
       dateFormat: isDateTime ? "d-m-Y H:i" : "d-m-Y",
       altFormat: isDateTime
-        ? (window.cmAdminConfig?.displayDateTimeFormat ?? "d M Y H:i")
-        : (window.cmAdminConfig?.displayDateFormat ?? "d M Y"),
+        ? (window.cmAdminConfig?.displayDateTimeFormat ?? "M d, Y, h:i K")
+        : (window.cmAdminConfig?.displayDateFormat ?? "M d, Y"),
       enableTime: isDateTime,
       allowInput: !el.hasAttribute("readonly"),
-      onReady: (selectedDates, _dateStr, fp) => {
-        if (floatingWrapper) {
-          fp.altInput.placeholder = " ";
-        }
-        if (useUserTimezone && selectedDates.length) {
-          const utcDate = convertToUtc(selectedDates[0], "UTC");
-          fp.setDate(utcDate, false);
-          writeUtcValue(fp.selectedDates);
-        } else {
-          writeUtcValue(selectedDates);
-        }
-        toggleFloatingLabel(fp.selectedDates.length > 0);
-      },
       onOpen: (_selectedDates, _dateStr, fp) => {
         toggleFloatingLabel(true);
       },

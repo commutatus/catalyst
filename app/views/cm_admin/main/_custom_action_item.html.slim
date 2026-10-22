@@ -8,7 +8,7 @@
   li
     - case custom_action.display_type
     - when :button
-      = button_to base_path, method: custom_action.verb, class: 'dropdown-item', data: { turbo_frame: '_top' } do
+      = button_to base_path, method: custom_action.verb, class: 'dropdown-item', data: { turbo_frame: "_top" } do
         i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :modal, :form_modal
@@ -16,13 +16,13 @@
         i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :link
-      = link_to base_path, class: 'dropdown-item' do
+      = link_to base_path, class: 'dropdown-item', data: { turbo_frame: "_top" } do
         i class="#{custom_action.icon_name} me-2" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
 - when :popup_option
   - case custom_action.display_type
   - when :button
-    = button_to base_path, method: custom_action.verb, data: { turbo_frame: '_top' } do
+    = button_to base_path, method: custom_action.verb, data: { turbo_frame: "_top" } do
       .popup-option
         span
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
@@ -34,7 +34,7 @@
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
   - when :link
-    = link_to base_path do
+    = link_to base_path, data: { turbo_frame: "_top" } do
       .popup-option
         span
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"

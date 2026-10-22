@@ -10,28 +10,22 @@ module Hatchbox
       'pre_build' => {
         title: 'Deployment Started',
         emoji: 'hourglass_flowing_sand',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* has started to deploy via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
-        button_text: 'View Hatchbox Log',
+        message: 'has started to deploy via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: nil
       },
       'post_deploy' => {
         title: 'Deployment Complete',
         emoji: 'done',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* has been deployed successfully via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
-        button_text: 'View Hatchbox Log',
+        message: 'has been deployed successfully via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: nil
       },
       'failed_deploy' => {
         title: 'Deployment Failed',
         emoji: 'x',
-        message: lambda { |app_name, env_name|
-          "*#{app_name}* deployment failed via Hatchbox.\n:package: Environment: *#{env_name}*"
-        },
-        button_text: 'View Hatchbox Log',
+        message: 'has failed to deploy via Hatchbox.',
+        button_text: 'View on Hatchbox',
         button_style: 'danger'
       }
     }.freeze
@@ -40,18 +34,17 @@ module Hatchbox
       event = EVENTS[event_type]
       return nil unless event
 
-      app_name = Config.app_name
-      env_name = Config.env_name
-
-      message = event[:message].call(app_name, env_name)
-      buttons = build_buttons(event)
-
       {
+        text: "#{Config.app_name} #{event[:message]}",
         blocks: [
           { type: 'header', text: { type: 'plain_text', text: event[:title], emoji: true } },
-          { type: 'section', text: { type: 'mrkdwn', text: ":#{event[:emoji]}: #{message}" } },
-          { type: 'divider' },
-          { type: 'actions', elements: buttons }
+          { type: 'rich_text', elements: [
+            { type: 'rich_text_section', elements: [
+              { type: 'emoji', name: event[:emoji] },
+              { type: 'text', text: " #{Config.app_name} #{event[:message]}" }
+            ] }
+          ] },
+          { type: 'actions', elements: build_buttons(event) }
         ]
       }
     end
@@ -81,8 +74,10 @@ module Hatchbox
     end
 
     def self.send_notification(payload)
+      return false unless payload
+
       webhook = Config.slack_webhook
-      if webhook.empty?
+      if webhook.to_s.empty?
         warn 'Error: SLACK_WEBHOOK_URL is not set'
         return false
       end
@@ -90,22 +85,16 @@ module Hatchbox
       uri = URI.parse(webhook)
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = true if uri.scheme == 'https'
+      http.open_timeout = 5
+      http.read_timeout = 10
 
       request = Net::HTTP::Post.new(uri.path, 'Content-Type' => 'application/json')
       request.body = JSON.generate(payload)
 
       response = http.request(request)
 
-      if response.code.to_i.between?(200, 299)
-        puts "Slack response: #{response.body}" if response.body && !response.body.empty? && response.body != 'ok'
-        true
-      else
-        warn "Error: Slack notification failed (HTTP #{response.code})"
-        warn "Response: #{response.body}"
-        false
-      end
-    rescue StandardError => e
-      warn "Error: Slack notification failed (#{e.message})"
+      response.code.to_i.between?(200, 299)
+    rescue StandardError
       false
     end
   end

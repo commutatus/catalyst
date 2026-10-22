@@ -33,13 +33,16 @@ class CmSupportTicket < ApplicationRecord
   validates :name, presence: true
   validates :description, presence: true
   validate :bridge_project_key, unless: -> { CmAdmin.bridge_platform? }
-  validates :platform_ticket_id, presence: true, uniqueness: true, if: -> { CmAdmin.bridge_platform? }
+  validates :platform_ticket_id, presence: true, uniqueness: { scope: :cm_admin_installation_id },
+                                 if: -> { CmAdmin.bridge_platform? }
 
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
-  scope :assigned_to_employee, -> { joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id }) }
-  scope :assignee_filter, lambda { |assignee_ids|
+  scope :assigned_to_employee, lambda {
+    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id })
+  }
+  scope :assignee_filter, lambda { |assignee_ids, _condition = nil|
     return all if assignee_ids.blank?
 
     joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })

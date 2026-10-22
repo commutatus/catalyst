@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   static targets = ["select"];
   static values = {
-    optionsUrl: String
+    optionsUrl: String,
   };
 
   connect() {
@@ -28,6 +28,12 @@ export default class extends Controller {
     }
 
     if (!this.element.id) {
+      return;
+    }
+
+    if (!this.hasOptionsUrlValue && !this.element.tomselect) {
+      window.cmSelect(this.element);
+      this.tomSelectInstance = this.element.tomselect;
       return;
     }
 
@@ -60,7 +66,7 @@ export default class extends Controller {
                   option &&
                   option.id !== null &&
                   option.id !== undefined &&
-                  option.id.toString() === currentValue.toString()
+                  option.id.toString() === currentValue.toString(),
               );
 
               if (validOption) {
@@ -70,11 +76,11 @@ export default class extends Controller {
                   this.element.value = validOption.id.toString();
                 }
                 this.element.dispatchEvent(
-                  new Event("change", { bubbles: true })
+                  new Event("change", { bubbles: true }),
                 );
               }
             }
-          }
+          },
         });
         this.tomSelectInstance = this.element.tomselect;
       } catch (error) {
@@ -119,13 +125,13 @@ export default class extends Controller {
     if (!Array.isArray(options)) {
       console.error(
         `Options for ${field.id || "unknown field"} is not an array:`,
-        options
+        options,
       );
       return;
     }
     if (!field.tomselect) {
       console.error(
-        `TomSelect instance not found for ${field.id || "unknown field"}`
+        `TomSelect instance not found for ${field.id || "unknown field"}`,
       );
       return;
     }
@@ -150,7 +156,7 @@ export default class extends Controller {
         if (value === undefined || value === null) {
           console.warn(
             `Invalid value for option in field ${field.id || "unknown"}:`,
-            option
+            option,
           );
           return null;
         }
@@ -158,7 +164,7 @@ export default class extends Controller {
         if (text === undefined || text === null) {
           console.warn(
             `Invalid text for option in field ${field.id || "unknown"}:`,
-            option
+            option,
           );
           return null;
         }
@@ -169,7 +175,7 @@ export default class extends Controller {
         if (safeValue === "" || safeText === "") {
           console.warn(
             `Empty value or text for option in field ${field.id || "unknown"}:`,
-            option
+            option,
           );
           return null;
         }

@@ -3,13 +3,15 @@ module CmAdmin
     Dir["#{File.expand_path('view_helpers', __dir__)}/*.rb"].each { |f| require f }
     require_relative '../../app/helpers/environment_helper'
     require_relative '../../app/helpers/cm_admin/cm_email_log_helper'
+    require_relative '../../app/helpers/cm_admin/cm_webhook_event_helper'
 
     include ActionDropdownHelper
+    include AdvancedFilterHelper
     include CmEmailLogHelper
+    include CmWebhookEventHelper
     include FieldDisplayHelper
     include FilterHelper
     include FormHelper
-    include IndexPreferencePopupHelper
     include IndexToolbarHelper
     include NavigationHelper
     include PageInfoHelper
@@ -86,7 +88,7 @@ module CmAdmin
 
     def modal_footer
       tag.div class: 'modal-footer', data: { behaviour: 'export-modal-footer' } do
-        concat tag.button 'Close', type: 'button', class: 'btn btn-secondary', data: { bs_dismiss: 'modal' }
+        concat tag.button 'Close', type: 'button', class: 'btn-secondary', data: { bs_dismiss: 'modal' }
         concat tag.button 'Export', type: 'submit', class: 'btn btn-primary', data: { behaviour: 'export-submit' }
       end
     end

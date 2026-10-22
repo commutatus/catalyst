@@ -5,7 +5,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   let(:default_params) { { use_route: 'cm_admin/demo_forms' } }
   let(:user) { FactoryBot.create(:admin_user) }
-  let!(:demo_forms) { FactoryBot.create_list(:demo_form, 5) }
+  let!(:demo_forms) do
+    %w[Alpha Bravo Charlie Delta Echo].map { |prefix| FactoryBot.create(:demo_form, name: "#{prefix} Record") }
+  end
   let(:demo_form) { demo_forms.first }
   let(:request_params) { default_params }
 

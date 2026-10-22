@@ -1,0 +1,14 @@
+// The year-select plugin's stylesheet disables flatpickr's native year input
+// (`.cur-year` / `.numInputWrapper`) because the plugin renders its own dropdown.
+// Pickers that opt into the default year selector via `data-default-year-selector`
+// don't load the plugin, so restore the native year input for them.
+.flatpickr-calendar.flatpickr-default-year-selector {
+  .flatpickr-current-month input.cur-year {
+    padding: 0 0 0 4px;
+    pointer-events: auto;
+  }
+
+  .flatpickr-current-month .numInputWrapper {
+    display: inline-block;
+  }
+}

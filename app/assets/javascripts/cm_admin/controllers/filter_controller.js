@@ -1,9 +1,17 @@
 import { Controller } from "@hotwired/stimulus";
+import * as bootstrap from "bootstrap";
+import {
+  decodeFilterParams,
+  encodeFilterParams
+} from "cm_admin/utils/filter_params";
+import { markViewChanged } from "cm_admin/utils/view_state";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
 const CHECKBOX_SELECTOR = '[data-behaviour="multi-select-filter-checkbox"]';
 const CHIPS_AREA_SELECTOR = '[data-filter-target="chipsArea"]';
+const SELECT_ALL_VALUE = "cm_select_all";
+const SELECT_ALL_OPTION_SELECTOR = `${SELECT_OPTION_SELECTOR}[data-value="${SELECT_ALL_VALUE}"]`;
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -15,7 +23,7 @@ function hasValue(value) {
   );
 }
 
-function hasActiveFilters(filters = {}) {
+export function hasActiveFilters(filters = {}) {
   return Object.values(filters).some((value) => {
     if (value && typeof value === "object" && !Array.isArray(value)) {
       return Object.values(value).some(hasValue);
@@ -34,10 +42,11 @@ function setParam(object, path, value, append = false) {
     return;
 
   const finalKey = path.at(-1);
-  const parent = path.slice(0, -1).reduce((current, key) => {
-    if (!current[key] || typeof current[key] !== "object") current[key] = {};
-    return current[key];
-  }, object);
+  let parent = object;
+  for (const key of path.slice(0, -1)) {
+    if (!parent[key] || typeof parent[key] !== "object") parent[key] = {};
+    parent = parent[key];
+  }
 
   if (append) {
     if (!Array.isArray(parent[finalKey])) parent[finalKey] = [];
@@ -47,7 +56,7 @@ function setParam(object, path, value, append = false) {
   }
 }
 
-function getParamsAsObject(query) {
+export function getParamsAsObject(query) {
   const params = {};
   const searchParams = new URLSearchParams(query);
 
@@ -55,6 +64,10 @@ function getParamsAsObject(query) {
     const append = key.endsWith("[]");
     setParam(params, paramPath(key), value, append);
   });
+
+  if (typeof params.filters === "string") {
+    params.filters = decodeFilterParams(params.filters);
+  }
 
   return params;
 }
@@ -75,9 +88,16 @@ function appendSearchParam(searchParams, key, value) {
   if (value !== undefined && value !== null) searchParams.append(key, value);
 }
 
-function serializeParams(params) {
+export function serializeParams(params) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
+    if (key === "filters") {
+      if (value && typeof value === "object" && Object.keys(value).length) {
+        searchParams.append("filters", encodeFilterParams(value));
+      }
+      return;
+    }
+
     appendSearchParam(searchParams, key, value);
   });
   return searchParams.toString();
@@ -91,7 +111,6 @@ function filterFrameName() {
   return "index_records";
 }
 
-// Structures the current and newly applied filters before refreshing records.
 export function getFilteredData(
   filterType,
   filterValue,
@@ -106,6 +125,9 @@ export function getFilteredData(
       ? ["filters", filterType, filterColumn]
       : ["filters", filterType];
     setParam(params, path, filterValue);
+
+    if (hasActiveFilters(params.filters)) delete params.clear_filters;
+    else params.clear_filters = "true";
   }
 
   if (sortData !== null && sortData !== undefined) {
@@ -121,20 +143,40 @@ export function getFilteredData(
     }
   }
 
+  visitWithFilterParams(params);
+}
+
+export function visitWithFilterParams(params) {
   const query = serializeParams(params);
   const filterUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  markViewChanged();
   Turbo.visit(filterUrl, { frame: filterFrameName() });
   window.history.pushState({}, "", filterUrl);
 }
 
 export default class extends Controller {
-  static targets = ["clearButton", "chipsArea", "filter", "filterInput"];
+  static targets = [
+    "advancedFiltersMenu",
+    "advancedFiltersToggle",
+    "clearButton",
+    "chipsArea",
+    "filter",
+    "filterInput",
+    "filtersToggle",
+    "dropdownSearch",
+    "searchInput"
+  ];
 
   connect() {
     this.initializeFilterLabels();
     this.chipsAreaTargets.forEach((chipsArea) => {
       chipsArea.classList.add("active");
     });
+    this.element
+      .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
+      .forEach((option) =>
+        this.syncSelectAll(option.closest(".position-relative"))
+      );
   }
 
   filterChanged(event) {
@@ -147,8 +189,12 @@ export default class extends Controller {
       const rangeInputs = input
         .closest(".range-container")
         .querySelectorAll('input[type="number"]');
-      filterValue = `${rangeInputs[0].value} to ${rangeInputs[1].value}`;
-      displayValue = filterValue;
+      const fromValue = rangeInputs[0].value;
+      const toValue = rangeInputs[1].value;
+      if (fromValue || toValue) {
+        filterValue = `${fromValue} to ${toValue}`;
+        displayValue = filterValue;
+      }
     } else if (filterType === "date") {
       const dateValue = input.value;
       displayValue = dateValue;
@@ -181,6 +227,13 @@ export default class extends Controller {
     getFilteredData(filterType, filterValue, dbColumn);
   }
 
+  restrictRangeInput(event) {
+    const key = event.key;
+    if (key && key.length === 1 && !/[\d.-]/.test(key)) {
+      event.preventDefault();
+    }
+  }
+
   search(event) {
     event.stopPropagation();
     const searchValue = event.currentTarget.value;
@@ -190,9 +243,7 @@ export default class extends Controller {
 
   showFilter(event) {
     const option = event.currentTarget;
-    const searchInput = option
-      .closest(".dropdown-menu")
-      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    const searchInput = this.dropdownSearchWithin(option);
     if (searchInput) {
       searchInput.value = "";
       this.filterDropdownOptions(searchInput);
@@ -216,6 +267,74 @@ export default class extends Controller {
     this.filterDropdownOptions(event.currentTarget);
   }
 
+  openAdvancedFilters() {
+    this.advancedFiltersToggleTarget.classList.remove("hidden");
+    this.advancedFiltersMenuTarget.classList.remove("hidden");
+    this.hideFiltersDropdown();
+    this.hideAndClearFilterInputs();
+    this.prefillAdvancedConditions();
+    setTimeout(() =>
+      bootstrap.Dropdown.getOrCreateInstance(
+        this.advancedFiltersToggleTarget
+      ).toggle()
+    );
+  }
+
+  hideFiltersDropdown() {
+    const toggle = this.hasFiltersToggleTarget
+      ? this.filtersToggleTarget
+      : this.element.querySelector(
+          ":scope > .cm-filters-v2__inner > button.dropdown"
+        );
+    if (!toggle) return;
+
+    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    toggle.style.setProperty("display", "none", "important");
+  }
+
+  hideAndClearFilterInputs() {
+    this.filterInputTargets.forEach((filterInput) => {
+      const wrapper = filterInput.closest(".position-relative");
+      if (!wrapper) return;
+
+      wrapper.classList.add("hidden");
+      this.clearFilterInput(filterInput, wrapper);
+    });
+  }
+
+  clearFilterInput(filterInput, wrapper) {
+    if (filterInput.dataset.filterType === "multi_select") {
+      wrapper
+        .querySelectorAll(
+          `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
+        )
+        .forEach((checkbox) => (checkbox.checked = false));
+      wrapper
+        .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
+        .forEach((chip) => chip.remove());
+      this.updateMultiSelectDisplay(wrapper, []);
+      return;
+    }
+
+    wrapper.querySelector(".list-item.selected")?.classList.remove("selected");
+    wrapper.querySelectorAll("input").forEach((input) => {
+      input.value = "";
+    });
+    this.updateFilterChip(filterInput, "", "");
+  }
+
+  prefillAdvancedConditions() {
+    const element =
+      this.advancedFiltersToggleTarget.closest(".advanced-filters");
+    const controller = this.application.getControllerForElementAndIdentifier(
+      element,
+      "advanced-filters"
+    );
+    controller?.prefillFromParams(
+      getParamsAsObject(window.location.search).filters
+    );
+  }
+
   openFilter(event) {
     const filterInput = event.currentTarget;
     if (filterInput.dataset.filterType !== "date") return;
@@ -231,9 +350,10 @@ export default class extends Controller {
 
   clearAll(event) {
     event.preventDefault();
-    const newUrl = `${window.location.pathname}?clear_filters=true`;
-    Turbo.visit(newUrl);
-    window.history.pushState({}, "", newUrl);
+    const params = getParamsAsObject(window.location.search);
+    delete params.filters;
+    delete params.page;
+    this.visitWithParams({ ...params, clear_filters: "true" });
   }
 
   selectOption(event) {
@@ -270,8 +390,11 @@ export default class extends Controller {
     const option = Array.from(
       wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
     ).find((candidate) => candidate.textContent.trim() === selectedText);
-    if (option) option.querySelector(CHECKBOX_SELECTOR).checked = false;
-    selectedChip.remove();
+    if (option) {
+      option.querySelector(CHECKBOX_SELECTOR).checked = false;
+      this.syncSelectAll(wrapper, option);
+    }
+    this.renderMultiSelectChips(wrapper);
 
     const values = this.selectedMultiValues(wrapper);
     this.updateMultiSelectDisplay(wrapper, values);
@@ -334,23 +457,8 @@ export default class extends Controller {
     if (!event.target.closest(CHECKBOX_SELECTOR))
       checkbox.checked = !checkbox.checked;
 
-    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
-    if (checkbox.checked) {
-      const chip = document.createElement("div");
-      chip.className = "chip";
-      const label = document.createElement("span");
-      label.textContent = option.textContent.trim();
-      const remove = document.createElement("span");
-      remove.dataset.behaviour = "selected-chip";
-      remove.dataset.action = "click->filter#removeSelectedValue";
-      remove.innerHTML = '<i class="fa fa-times"></i>';
-      chip.append(label, remove);
-      chipsArea.prepend(chip);
-    } else {
-      Array.from(chipsArea.querySelectorAll(".chip"))
-        .find((chip) => chip.textContent.trim() === option.textContent.trim())
-        ?.remove();
-    }
+    this.syncSelectAll(wrapper, option);
+    this.renderMultiSelectChips(wrapper);
 
     const values = this.selectedMultiValues(wrapper);
     this.updateMultiSelectDisplay(wrapper, values);
@@ -360,21 +468,64 @@ export default class extends Controller {
     getFilteredData("multi_select", values, filterInput.dataset.dbColumn);
   }
 
-  selectedMultiValues(wrapper) {
+  syncSelectAll(wrapper, changedOption = null) {
+    const selectAllOption = wrapper.querySelector(SELECT_ALL_OPTION_SELECTOR);
+    if (!selectAllOption) return;
+
+    const selectAllCheckbox = selectAllOption.querySelector(CHECKBOX_SELECTOR);
+    const optionCheckboxes = Array.from(
+      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
+    )
+      .filter((option) => option !== selectAllOption)
+      .map((option) => option.querySelector(CHECKBOX_SELECTOR));
+
+    if (changedOption === selectAllOption) {
+      optionCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllCheckbox.checked;
+      });
+    } else {
+      selectAllCheckbox.checked =
+        optionCheckboxes.length > 0 &&
+        optionCheckboxes.every((checkbox) => checkbox.checked);
+    }
+  }
+
+  selectedMultiOptions(wrapper) {
     return Array.from(
       wrapper.querySelectorAll(
         `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
       )
-    ).map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR).dataset.value);
+    )
+      .map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR))
+      .filter((option) => option.dataset.value !== SELECT_ALL_VALUE);
+  }
+
+  renderMultiSelectChips(wrapper) {
+    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
+    chipsArea.querySelectorAll(".chip").forEach((chip) => chip.remove());
+    this.selectedMultiOptions(wrapper).forEach((option) => {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      const label = document.createElement("span");
+      label.textContent = option.textContent.trim();
+      const remove = document.createElement("span");
+      remove.dataset.behaviour = "selected-chip";
+      remove.dataset.action = "click->filter#removeSelectedValue";
+      remove.innerHTML = '<i class="fa fa-times"></i>';
+      chip.append(label, remove);
+      chipsArea.append(chip);
+    });
+  }
+
+  selectedMultiValues(wrapper) {
+    return this.selectedMultiOptions(wrapper).map(
+      (option) => option.dataset.value
+    );
   }
 
   updateMultiSelectDisplay(wrapper, values) {
-    const selectedOptions = Array.from(
-      wrapper.querySelectorAll(
-        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
-      )
-    ).map((checkbox) =>
-      checkbox.closest(SELECT_OPTION_SELECTOR).textContent.trim()
+    const selectedOptions = this.selectedMultiOptions(wrapper).map((option) =>
+      option.textContent.trim()
     );
     const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
     const display = selectedOptions.length
@@ -422,6 +573,11 @@ export default class extends Controller {
     });
   }
 
+  dropdownSearchWithin(element) {
+    const scope = element.closest(".popup-inner");
+    return this.dropdownSearchTargets.find((input) => scope?.contains(input));
+  }
+
   filterDropdownOptions(searchInput) {
     const searchValue = searchInput.value.toUpperCase();
     const options = searchInput
@@ -437,9 +593,7 @@ export default class extends Controller {
   }
 
   clearDropdownSearch(option) {
-    const searchInput = option
-      .closest(".popup-inner")
-      ?.querySelector('[data-behaviour="dropdown-filter-search"]');
+    const searchInput = this.dropdownSearchWithin(option);
     if (!searchInput) return;
 
     searchInput.value = "";
@@ -455,7 +609,8 @@ export default class extends Controller {
   visitWithParams(params) {
     const query = serializeParams(params);
     const newUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    markViewChanged();
+    Turbo.cache.clear();
     Turbo.visit(newUrl);
-    window.history.pushState({}, "", newUrl);
   }
 }

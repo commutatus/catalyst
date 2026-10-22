@@ -5,6 +5,9 @@
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'text-reset'
     h4 = action_title
+    - if @current_action.name == 'index' && @current_action.page_description.present?
+      .entity-header__description
+        == @current_action.page_description
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list

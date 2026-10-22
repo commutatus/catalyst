@@ -48,11 +48,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[name]", with: "Updated Form Name", fill_options: { clear: :backspace }
+        name_fields = all("input[name='demo_form[name]']", minimum: 2)
+        name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1) # Wait for the form to save
-
+        expect(page).to have_content("Demo Form was updated")
         expect(demo_form.reload.name).to eq("Updated Form Name")
       end
     end
@@ -302,6 +302,54 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         expect(date_field).to be_present
         expect(date_field["data-behaviour"]).to eq("date-only")
         expect(Date.parse(date_field.value).strftime("%b %d, %Y")).to eq("Jan 15, 2000")
+        expect(page.all("input[name='demo_form[birth_date]']", visible: false).count).to eq(1)
+      end
+
+      it "uses flatpickr's default year selector when data-default-year-selector is set" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        default_selector_field = find("input[name='demo_form[renewal_date]']", visible: false)
+        expect(default_selector_field).to be_present
+        expect(default_selector_field["data-behaviour"]).to eq("date-only")
+        expect(default_selector_field["data-default-year-selector"]).to eq("true")
+
+        default_selector_plugins = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[renewal_date]']");
+          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
+        JS
+        expect(default_selector_plugins).to eq(0)
+
+        plugin_plugins = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
+        JS
+        expect(plugin_plugins).to be > 0
+
+        default_selector_year_input = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[renewal_date]']");
+          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
+          return wrapper ? getComputedStyle(wrapper).display : null;
+        JS
+        expect(default_selector_year_input).not_to eq("none")
+
+        plugin_year_input = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
+          return wrapper ? getComputedStyle(wrapper).display : null;
+        JS
+        expect(plugin_year_input).to eq("none")
+
+        manually_entered_year = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[renewal_date]']");
+          const fp = el._flatpickr;
+          fp.open();
+          const yearInput = fp.calendarContainer.querySelector(".flatpickr-current-month input.cur-year");
+          yearInput.focus();
+          yearInput.value = "1945";
+          yearInput.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "5" }));
+          return fp.currentYear;
+        JS
+        expect(manually_entered_year).to eq(1945)
       end
     end
 

@@ -5,6 +5,13 @@
   gap: 4px;
 }
 
+// Optical vertical alignment of Font Awesome svg icons sitting next to text
+.cm-admin .btn svg:not(:only-child),
+.cm-admin [class^='btn-']:not(.popup-option) svg:not(:only-child),
+.modal .modal-footer button svg:not(:only-child) {
+  margin-top: -1px;
+}
+
 // New buttons with bootstrap button styles
 .cm-admin .btn-cta,
 .custom-modal-body .btn-cta {

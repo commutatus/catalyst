@@ -2,30 +2,28 @@
 
 module Hatchbox
   module Config
-    CM_DEPLOYMENT_SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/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'
-
     def self.app_name
-      ENV.fetch('PROJECT_NAME') { CmAdmin.config.project_name.presence || 'N/A' }
+      ENV.fetch('APP_NAME', nil)
     end
 
-    def self.env_name
-      Rails.env.capitalize
+    def self.hatchbox_app_id
+      ENV.fetch('HATCHBOX_APP_ID', nil)
     end
 
     def self.hatchbox_logs_url
-      "https://app.hatchbox.io/apps/#{ENV.fetch('HATCHBOX_APP_ID', '')}/logs/#{ENV.fetch('LOG_ID', '')}"
+      "https://app.hatchbox.io/apps/#{hatchbox_app_id}/logs/#{ENV.fetch('LOG_ID', '')}"
     end
 
     def self.app_url
-      ENV.fetch('APP_URL') { Rails.application.credentials[:be_url].to_s }
+      ENV.fetch('APP_URL', nil)
     end
 
     def self.slack_webhook
-      ENV.fetch('SLACK_WEBHOOK_URL', CM_DEPLOYMENT_SLACK_WEBHOOK_URL)
+      ENV.fetch('SLACK_WEBHOOK_URL', nil)
     end
 
     def self.deployment_alerts?
-      CmAdmin.config.deployment_alerts
+      ENV.fetch('DEPLOYMENT_ALERTS', 'true') != 'false'
     end
   end
 end

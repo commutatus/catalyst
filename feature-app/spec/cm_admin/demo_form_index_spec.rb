@@ -13,12 +13,6 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     login_as(user)
   end
 
-  def fill_in_search_field(text)
-    fill_in_search_box = find('[data-behaviour="input-search"]')
-    fill_in_search_box.set(text)
-    fill_in_search_box.send_keys(:return)
-  end
-
   describe 'Basic Index Page Display' do
     it 'displays the index page with correct title' do
       visit '/cm_admin/demo_forms'
@@ -73,7 +67,7 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     it 'allows filtering using search input' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Published Form')
+      search_index_for('Published Form')
 
       expect(page).to have_content('Published Form')
       expect(page).not_to have_content('Draft Form')
@@ -137,6 +131,7 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
 
       click_link 'Add'
 
+      expect(page).to have_css('#new_demo_form', wait: 10)
       expect(page).to have_current_path('/cm_admin/demo_forms/new')
     end
 
