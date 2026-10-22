@@ -51,6 +51,15 @@ const config: Config = {
         docsRouteBasePath: "/docs",
         hashed: true
       }
+    ],
+    [
+      "docusaurus-plugin-llms",
+      {
+        title: "CM Admin (Catalyst)",
+        description:
+          "Ruby on Rails admin panel gem. These docs also ship inside the gem: run `bundle show cm-admin` and read `docs-site/docs/` for docs matching the installed version.",
+        generateMarkdownFiles: true
+      }
     ]
   ],
 

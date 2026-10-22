@@ -44,10 +44,10 @@ module CmAdmin
       invalid_rows = model_name.send(field_name)
       return unless invalid_rows.present?
 
-        content_tag(:table, class: 'cm-error-table') do
-          concat error_header
-          concat error_items(invalid_rows)
-        end
+      content_tag(:table, class: 'cm-error-table') do
+        concat error_header
+        concat error_items(invalid_rows)
+      end
     end
 
     def error_header
@@ -122,7 +122,12 @@ module CmAdmin
     end
 
     def is_show_action_available(model, ar_object)
-      model && model.available_actions.map(&:name).include?('show') && has_valid_policy(ar_object, 'show')
+      return has_valid_policy(ar_object, 'show') if ar_object.is_a?(OpenStruct)
+
+      cm_action = model && CmAdmin::Models::Action.find_by(model, name: 'show')
+      display_action?(action: cm_action, record: ar_object, model: model)
+    rescue StandardError
+      false
     end
 
     def actions_filter(model, ar_object, action_type)
@@ -219,9 +224,7 @@ module CmAdmin
             prev_assoc = idx > 0 ? (bc_chain[idx - 1]['associated'] || bc_chain[idx - 1][:associated]) : nil
             skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
 
-            unless skip_index
-              links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) }
-            end
+            links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) } unless skip_index
 
             bc_title = bc_id.to_s.titleize
             if bc_obj && bc_show_key.is_a?(Symbol)
@@ -235,16 +238,16 @@ module CmAdmin
             bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
             links << { text: "#{bc_title} /", path: bc_show_path }
 
-            if bc_assoc.present?
-              association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
-                                   bc_assoc.pluralize
-                                 else
-                                   bc_assoc
-                                 end
-              path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
-              path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
-              links << { text: "#{bc_assoc.titleize} /", path: path }
-            end
+            next unless bc_assoc.present?
+
+            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+                                 bc_assoc.pluralize
+                               else
+                                 bc_assoc
+                               end
+            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
+            links << { text: "#{bc_assoc.titleize} /", path: path }
           end
 
           show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
@@ -283,9 +286,15 @@ module CmAdmin
     def link_to_associated_model(record, _field_name)
       return unless record.respond_to?(:associated_model_id) && record.associated_model_id.present?
 
-        content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
-          record.associated_model_id.to_s
-        end
+      associated_klass = record.associated_model_name.to_s.classify.safe_constantize
+      associated_record = associated_klass && fetch_model_record(associated_klass, record.associated_model_id)
+      cm_model = associated_klass && CmAdmin::Model.find_by(name: associated_klass.name)
+      return record.associated_model_id.to_s unless associated_record &&
+                                                    is_show_action_available(cm_model, associated_record)
+
+      content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+        record.associated_model_id.to_s
+      end
     end
 
     def email_safe_html(content)

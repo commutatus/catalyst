@@ -48,11 +48,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[name]", with: "Updated Form Name", fill_options: { clear: :backspace }
+        name_fields = all("input[name='demo_form[name]']", minimum: 2)
+        name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1) # Wait for the form to save
-
+        expect(page).to have_content("Demo Form was updated")
         expect(demo_form.reload.name).to eq("Updated Form Name")
       end
     end

@@ -55,14 +55,14 @@
       }
       .card-info {
         display: grid;
-        grid-template-columns: 180px 1fr;
+        grid-template-columns: 180px minmax(0, 1fr);
         grid-column-gap: 24px;
         margin-bottom: 8px;
         &:nth-last-child(1) {
           margin-bottom: 0;
         }
         @media screen and (max-width: 991px) {
-          grid-template-columns: 120px 1fr;
+          grid-template-columns: 120px minmax(0, 1fr);
         }
         &__title {
           @include font(
@@ -76,13 +76,18 @@
         }
         &__description {
           @include font($size: $t4-text, $color: $primary-text-clr);
-          word-break: auto-phrase;
+          overflow-wrap: anywhere;
           position: relative;
           display: inline-block;
+          min-width: 0;
           max-width: 100%;
           padding-right: 16px;
           a {
-            word-break: break-word;
+            overflow-wrap: anywhere;
+          }
+          img {
+            max-width: 100%;
+            height: auto;
           }
           .color-shade-box {
             width: 48px;

@@ -6,11 +6,18 @@
     .card.col-lg-12.col-xl-8
       .card-body
         ul.history-items-list
-          - @ar_object.respond_to?(:versions) && @ar_object.versions.reorder('created_at DESC').each do |version|
+          - if @ar_object.respond_to?(:all_versions_including_associations)
+            - versions = @ar_object.all_versions_including_associations
+          - elsif @ar_object.respond_to?(:versions)
+            - versions = @ar_object.versions.reorder('created_at DESC')
+          - else
+            - versions = []
+          - versions.each do |version|
+            - item = version.item
             li.history-item
               .d-inline-flex.flex-wrap.mb-2
                 - whodunnit_user = CmAdmin.config.user_class.find_by(id: version.whodunnit)
-                span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "Anonymous"
+                span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "System User"
                 span.me-1 = version.event == 'update' ? 'updated' : 'created'
                 span.me-1 the
                 span.fw-bold.me-1 = version.item_type.titleize
@@ -32,8 +39,13 @@
                           | Updated Value
                     tbody
                       - version.changeset.each do |key, value|
+                        - next if value[0].blank? && value[1].blank?
                         tr
                           td
                             strong = key.titleize
-                          td = format_history_values(@ar_object, key, value[0])
-                          td = format_history_values(@ar_object, key, value[1])
+                          - if item
+                            td = format_history_values(item, key, value[0])
+                            td = format_history_values(item, key, value[1])
+                          - else
+                            td = value[0].presence || '-'
+                            td = value[1].presence || '-'

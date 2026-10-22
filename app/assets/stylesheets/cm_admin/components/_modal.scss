@@ -48,7 +48,8 @@
       }
     }
 
-    [type="button"], .btn-secondary {
+    [type="button"]:not(.btn-cta),
+    .btn-secondary {
       @extend .btn, .btn-outline-dark, .btn-sm, .btn-icon-spacing;
     }
   }
