@@ -40,8 +40,6 @@ export default class extends Controller {
       .then(async (html) => {
         this.removeLoadingOverlay();
         Turbo.renderStreamMessage(html);
-        // Turbo renders stream elements on the next repaint — wait for the
-        // modal markup to land before querying the container.
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const modalElement = modalContainer.children[0];
         if (!modalElement) return;
