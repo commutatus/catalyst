@@ -1,40 +1,43 @@
 module CmAdminHelpers
-  def fill_in_search_field(text)
-    # Set the value in one shot - per-keystroke typing races with the Turbo
-    # re-render that replaces the search input after each keyup.
-    page.execute_script(<<~JS)
-      const input = document.querySelector('input[data-filter-target="searchInput"]');
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(input, #{text.inspect});
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-    JS
+  INDEX_SEARCH_INPUT_SELECTOR = '[data-filter-target="searchInput"]'.freeze
+  INDEX_FRAME_STATE_JS = <<~JS.freeze
+    (() => {
+      const frame = document.querySelector('turbo-frame#index_records');
+      return {
+        href: window.location.href,
+        src: frame && frame.getAttribute('src') ? new URL(frame.getAttribute('src'), window.location.href).href : null,
+        busy: !!(frame && frame.hasAttribute('busy')),
+        complete: !!(frame && frame.hasAttribute('complete'))
+      };
+    })()
+  JS
+
+  def search_input_selector
+    INDEX_SEARCH_INPUT_SELECTOR
+  end
+
+  def search_index_for(text, wait: 10)
+    search_box = find(search_input_selector)
+    search_box.set(text)
+    search_box.send_keys(:return)
+    wait_for_index_search(text, wait:)
+  end
+
+  def wait_for_index_search(text, wait: 10)
+    page.document.synchronize(wait) do
+      state = page.evaluate_script(INDEX_FRAME_STATE_JS)
+      query = Rack::Utils.parse_nested_query(URI(state['href']).query)
+      applied = (CmAdmin::Utils.decode_filter_params(query['filters']) || {})['search'].to_s
+      loaded = state['src'] == state['href'] && !state['busy'] && state['complete']
+      next if applied == text && loaded
+
+      raise Capybara::ExpectationNotMet,
+            "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
+    end
   end
 
   def row_positions(*names)
     row_texts = all('tbody tr').map(&:text)
     names.map { |name| row_texts.index { |t| t.include?(name) } }
-  end
-
-  # Seeds the client-side index view state in sessionStorage. The index
-  # page must already be loaded once so the storage key can be read off the
-  # rendered modal; revisit the page afterwards for the state to take effect.
-  def seed_index_view_state(visible: nil, hidden: nil, per_page: nil)
-    storage_key = page.find('#columnActionModal', visible: :all)['data-storage-key']
-    state = {}
-    state['columns'] = { 'visible' => Array(visible), 'hidden' => Array(hidden) } if visible || hidden
-    state['perPage'] = per_page.to_s if per_page
-    page.execute_script(
-      "sessionStorage.setItem('cm_admin:view_state:' + arguments[0], JSON.stringify(arguments[1]))",
-      storage_key, state
-    )
-  end
-
-  def index_view_state
-    storage_key = page.find('#columnActionModal', visible: :all)['data-storage-key']
-    page.evaluate_script(
-      "JSON.parse(sessionStorage.getItem('cm_admin:view_state:' + arguments[0]) || '{}')",
-      storage_key
-    )
   end
 end

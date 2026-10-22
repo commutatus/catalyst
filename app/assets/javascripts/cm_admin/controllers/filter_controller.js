@@ -10,6 +10,8 @@ const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
 const CHECKBOX_SELECTOR = '[data-behaviour="multi-select-filter-checkbox"]';
 const CHIPS_AREA_SELECTOR = '[data-filter-target="chipsArea"]';
+const SELECT_ALL_VALUE = "cm_select_all";
+const SELECT_ALL_OPTION_SELECTOR = `${SELECT_OPTION_SELECTOR}[data-value="${SELECT_ALL_VALUE}"]`;
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -170,6 +172,11 @@ export default class extends Controller {
     this.chipsAreaTargets.forEach((chipsArea) => {
       chipsArea.classList.add("active");
     });
+    this.element
+      .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
+      .forEach((option) =>
+        this.syncSelectAll(option.closest(".position-relative"))
+      );
   }
 
   filterChanged(event) {
@@ -383,8 +390,11 @@ export default class extends Controller {
     const option = Array.from(
       wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
     ).find((candidate) => candidate.textContent.trim() === selectedText);
-    if (option) option.querySelector(CHECKBOX_SELECTOR).checked = false;
-    selectedChip.remove();
+    if (option) {
+      option.querySelector(CHECKBOX_SELECTOR).checked = false;
+      this.syncSelectAll(wrapper, option);
+    }
+    this.renderMultiSelectChips(wrapper);
 
     const values = this.selectedMultiValues(wrapper);
     this.updateMultiSelectDisplay(wrapper, values);
@@ -447,23 +457,8 @@ export default class extends Controller {
     if (!event.target.closest(CHECKBOX_SELECTOR))
       checkbox.checked = !checkbox.checked;
 
-    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
-    if (checkbox.checked) {
-      const chip = document.createElement("div");
-      chip.className = "chip";
-      const label = document.createElement("span");
-      label.textContent = option.textContent.trim();
-      const remove = document.createElement("span");
-      remove.dataset.behaviour = "selected-chip";
-      remove.dataset.action = "click->filter#removeSelectedValue";
-      remove.innerHTML = '<i class="fa fa-times"></i>';
-      chip.append(label, remove);
-      chipsArea.prepend(chip);
-    } else {
-      Array.from(chipsArea.querySelectorAll(".chip"))
-        .find((chip) => chip.textContent.trim() === option.textContent.trim())
-        ?.remove();
-    }
+    this.syncSelectAll(wrapper, option);
+    this.renderMultiSelectChips(wrapper);
 
     const values = this.selectedMultiValues(wrapper);
     this.updateMultiSelectDisplay(wrapper, values);
@@ -473,21 +468,64 @@ export default class extends Controller {
     getFilteredData("multi_select", values, filterInput.dataset.dbColumn);
   }
 
-  selectedMultiValues(wrapper) {
+  syncSelectAll(wrapper, changedOption = null) {
+    const selectAllOption = wrapper.querySelector(SELECT_ALL_OPTION_SELECTOR);
+    if (!selectAllOption) return;
+
+    const selectAllCheckbox = selectAllOption.querySelector(CHECKBOX_SELECTOR);
+    const optionCheckboxes = Array.from(
+      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR)
+    )
+      .filter((option) => option !== selectAllOption)
+      .map((option) => option.querySelector(CHECKBOX_SELECTOR));
+
+    if (changedOption === selectAllOption) {
+      optionCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllCheckbox.checked;
+      });
+    } else {
+      selectAllCheckbox.checked =
+        optionCheckboxes.length > 0 &&
+        optionCheckboxes.every((checkbox) => checkbox.checked);
+    }
+  }
+
+  selectedMultiOptions(wrapper) {
     return Array.from(
       wrapper.querySelectorAll(
         `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
       )
-    ).map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR).dataset.value);
+    )
+      .map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR))
+      .filter((option) => option.dataset.value !== SELECT_ALL_VALUE);
+  }
+
+  renderMultiSelectChips(wrapper) {
+    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
+    chipsArea.querySelectorAll(".chip").forEach((chip) => chip.remove());
+    this.selectedMultiOptions(wrapper).forEach((option) => {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      const label = document.createElement("span");
+      label.textContent = option.textContent.trim();
+      const remove = document.createElement("span");
+      remove.dataset.behaviour = "selected-chip";
+      remove.dataset.action = "click->filter#removeSelectedValue";
+      remove.innerHTML = '<i class="fa fa-times"></i>';
+      chip.append(label, remove);
+      chipsArea.append(chip);
+    });
+  }
+
+  selectedMultiValues(wrapper) {
+    return this.selectedMultiOptions(wrapper).map(
+      (option) => option.dataset.value
+    );
   }
 
   updateMultiSelectDisplay(wrapper, values) {
-    const selectedOptions = Array.from(
-      wrapper.querySelectorAll(
-        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`
-      )
-    ).map((checkbox) =>
-      checkbox.closest(SELECT_OPTION_SELECTOR).textContent.trim()
+    const selectedOptions = this.selectedMultiOptions(wrapper).map((option) =>
+      option.textContent.trim()
     );
     const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
     const display = selectedOptions.length

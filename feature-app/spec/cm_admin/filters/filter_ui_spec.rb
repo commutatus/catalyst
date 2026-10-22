@@ -28,7 +28,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
       it 'pre-populates search input with default value on page load' do
         visit '/cm_admin/demo_form_defaults'
 
-        search_input = find('input[data-filter-target="searchInput"]')
+        search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq('Alpha')
       end
 
@@ -126,7 +126,7 @@ RSpec.describe 'Filters - UI (active_by_default)', type: :system do
       it 'pre-populates search input with default value using custom scope' do
         visit '/cm_admin/demo_form_default_filter_withs'
 
-        search_input = find('input[data-filter-target="searchInput"]')
+        search_input = find('[data-filter-target="searchInput"]')
         expect(search_input.value).to eq('Alpha')
       end
 

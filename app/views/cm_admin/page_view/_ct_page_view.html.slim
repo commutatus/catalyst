@@ -11,12 +11,13 @@
   - if has_saved_views
     button.ct-page-view-button class=("ct-page-view-button--selected" if current_ct_page_view.present?) data-bs-toggle="dropdown" data-bs-auto-close="outside" data-ct-page-view-target="viewButton"
       - if current_ct_page_view.present?
+        i.ct-page-view-button__view-type class=view_type_to_icon_class[current_ct_page_view.view_type] title=current_ct_page_view.name
         span.ct-page-view-button__name title=current_ct_page_view.name = current_ct_page_view.name
         span.ct-page-view-button__clear role="button" aria-label="Clear saved view" data-action="click->ct-page-view#clearView"
           i.fa-solid.fa-xmark
       - else
         i.fa-solid.fa-bookmark
-        span data-ct-page-view-target="viewButtonLabel" Saved Views
+        span.ct-page-view-button__label data-ct-page-view-target="viewButtonLabel" Saved Views
       i.fa-solid.fa-caret-down
     .dropdown-menu.ct-page-view-menu
       .ct-page-view-menu__top

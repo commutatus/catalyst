@@ -1,4 +1,4 @@
-class CreateCtPageViews < ActiveRecord::Migration[8.1]
+class CreateCtPageViews < ActiveRecord::Migration[8.0]
   def up
     enable_extension 'citext' unless extension_enabled?('citext')
 

@@ -13,18 +13,6 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     login_as(user)
   end
 
-  def fill_in_search_field(text)
-    # Set the value in one shot - per-keystroke typing races with the Turbo
-    # re-render that replaces the search input after each keyup.
-    page.execute_script(<<~JS)
-      const input = document.querySelector('input[data-filter-target="searchInput"]');
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(input, #{text.inspect});
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-    JS
-  end
-
   describe 'Basic Index Page Display' do
     it 'displays the index page with correct title' do
       visit '/cm_admin/demo_forms'
@@ -79,7 +67,7 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
     it 'allows filtering using search input' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Published Form')
+      search_index_for('Published Form')
 
       expect(page).to have_content('Published Form')
       expect(page).not_to have_content('Draft Form')
@@ -143,6 +131,7 @@ RSpec.describe 'DemoForm Index Pages', type: :system do
 
       click_link 'Add'
 
+      expect(page).to have_css('#new_demo_form', wait: 10)
       expect(page).to have_current_path('/cm_admin/demo_forms/new')
     end
 
