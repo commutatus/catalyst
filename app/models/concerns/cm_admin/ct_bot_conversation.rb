@@ -1,0 +1,54 @@
+module CmAdmin
+  module CtBotConversation
+    extend ActiveSupport::Concern
+
+    included do
+      cm_admin do
+        actions only: %i[index show messages history]
+        icon_name 'fa-regular fa-comments'
+        display_name 'Bot Conversation'
+
+        cm_index do
+          page_title 'Bot Conversations'
+
+          filter %i[title], :search, placeholder: 'Search'
+
+          sort column: 'updated_at', display_name: 'Updated At', default: true, default_direction: 'desc'
+          sort column: 'created_at', display_name: 'Created At'
+
+          eager_load_associations [:user]
+
+          column :title
+          column :full_name, field_type: :association, association_name: 'user',
+                             association_type: 'belongs_to', header: 'User'
+          column :created_at, field_type: :datetime
+          column :updated_at, field_type: :datetime
+        end
+
+        cm_show page_title: :title do
+          tab :profile, '' do
+            cm_section 'Conversation Details' do
+              field :title
+              field :full_name, field_type: :association, association_name: 'user',
+                                association_type: 'belongs_to', label: 'User'
+            end
+            cm_section 'Log Details' do
+              field :created_at, field_type: :datetime
+              field :updated_at, field_type: :datetime, label: 'Last Updated At'
+            end
+          end
+
+          tab :messages, 'ct_bot_messages', associated_model: 'ct_bot_messages',
+                                            layout_type: 'cm_association_index' do
+            column :id
+            column :role, field_type: :badge, badge_class: CmAdmin::CtBotMessage::ROLE_TAG_COLOR
+            column :content, field_type: :rich_text
+            column :status, field_type: :badge, badge_class: CmAdmin::CtBotMessage::STATUS_TAG_COLOR
+            column :read, field_type: :boolean
+            column :created_at, field_type: :datetime
+          end
+        end
+      end
+    end
+  end
+end

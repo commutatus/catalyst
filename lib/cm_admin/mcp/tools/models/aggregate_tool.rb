@@ -18,17 +18,19 @@ module CmAdmin
                 enum: AGGREGATE_FUNCTIONS,
                 description: 'Aggregate function to apply'
               },
-              column: {
-                type: 'string',
-                enum: numeric_columns,
-                description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(', ')}; optional for count)"
-              },
               group_by: {
                 type: 'string',
                 enum: columns,
                 description: 'Optional column to group results by'
               }
             }
+            if numeric_columns.any?
+              properties[:column] = {
+                type: 'string',
+                enum: numeric_columns,
+                description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(', ')}; optional for count)"
+              }
+            end
 
             filter_schema = ModelResolver.filter_schema(cm_model)
             if filter_schema[:properties].any?

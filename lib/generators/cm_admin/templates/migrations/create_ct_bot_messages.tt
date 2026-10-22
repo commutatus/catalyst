@@ -1,0 +1,14 @@
+class CreateCtBotMessages < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
+  def change
+    create_table :ct_bot_messages do |t|
+      t.references :ct_bot_conversation, null: false, foreign_key: true
+      t.integer :role, null: false
+      t.integer :status, null: false, default: 0
+      t.boolean :read, null: false, default: true
+
+      t.timestamps
+    end
+
+    add_index :ct_bot_messages, :created_at, order: { created_at: :desc }
+  end
+end
