@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { validateForm } from "cm_admin/modules/form_validation";
+import { validateForm } from "cm_admin/controllers/form_validation_controller";
 
 export default class extends Controller {
   submit(event) {
@@ -11,10 +11,10 @@ export default class extends Controller {
 
     const submitButton = this.element;
     const spinnerButton = submitButton.parentElement.querySelector(
-      '[data-behaviour="custom_form_submit_spinner"]'
+      '[data-behaviour="custom_form_submit_spinner"]',
     );
     const errorContainer = modal.querySelector(
-      '[data-behaviour="modal-error-container"]'
+      '[data-behaviour="modal-error-container"]',
     );
 
     const submitErrors = validateForm($(form));
@@ -42,7 +42,7 @@ export default class extends Controller {
         ?.getAttribute("content");
 
       const headers = {
-        "X-CSRF-Token": csrfToken
+        "X-CSRF-Token": csrfToken,
       };
 
       form.querySelectorAll('[data-converted-time="true"]').forEach((el) => {
