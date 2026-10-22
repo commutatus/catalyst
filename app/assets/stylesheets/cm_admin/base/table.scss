@@ -461,6 +461,13 @@
     font-size: $t4-text;
     margin-bottom: 16px;
   }
+
+  // Switch/checkbox labels sit beside the control in a centred flex row; a bottom margin
+  // would lift them above it.
+  .cm-check > label {
+    margin-bottom: 0;
+  }
+
   .nested-fields {
     margin-bottom: 16px;
     td {
