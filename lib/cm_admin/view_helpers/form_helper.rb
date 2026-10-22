@@ -92,8 +92,8 @@ module CmAdmin
                 concat content_tag(:span, indicator_content, class: 'cm-form-stepper__indicator')
                 if show_progressive_step_label?(action, index)
                   label_content = if index != @current_step_index && progressive_step_has_errors?(action, index)
-                                    link_to step.name, "#{progressive_form_path_for(@ar_object)}?step=#{index}",
-                                            class: 'cm-form-stepper__label cm-form-stepper__label--link', title: step.name
+                                    link_to step.name, '#', class: 'cm-form-stepper__label cm-form-stepper__label--link', title: step.name,
+                                                            data: progressive_jump_step_data(index)
                                   else
                                     content_tag(:span, step.name, class: 'cm-form-stepper__label', title: step.name)
                                   end
@@ -112,8 +112,19 @@ module CmAdmin
         index == @current_step_index
       end
 
+      def progressive_draft_for
+        return unless @model && @current_action&.progressive?
+
+        CtFormDraft.find_by(
+          owner: Current.user,
+          ar_model_name: @model.name,
+          ar_action_name: @current_action.name,
+          record_id: (params[:id].presence || 'new').to_s
+        )
+      end
+
       def progressive_current_step_index
-        @current_action.clamp_step_index(params[:step])
+        @current_action.clamp_step_index(progressive_draft_for&.step_index)
       end
 
       # Returns the step index (if any) whose fields include the given error
@@ -138,17 +149,19 @@ module CmAdmin
         step = @current_action.steps[step_index]
         return unless step
 
-        link_to text, "#{progressive_form_path_for(@ar_object)}?step=#{step_index}",
-                class: 'cm-error-step-link', title: "Go to #{step.name}"
+        link_to text, '#', class: 'cm-error-step-link', title: "Go to #{step.name}",
+                           data: progressive_jump_step_data(step_index)
       end
 
-      def progressive_form_path_for(resource)
-        table_name = @model.ar_model.table_name
-        if resource.persisted?
-          "#{CmAdmin::Engine.mount_path}/#{table_name}/#{resource.id}/edit"
-        else
-          "#{CmAdmin::Engine.mount_path}/#{table_name}/new"
-        end
+      # Step jumps submit the form with a target_step so the server renders the
+      # requested step — a plain navigation would re-render the form and wipe
+      # the draft.
+      def progressive_jump_step_data(step_index)
+        {
+          controller: 'jump-to-step',
+          action: 'click->jump-to-step#go',
+          'jump-to-step-index-value': step_index
+        }
       end
 
       def progressive_stepper_ellipsis
@@ -393,6 +406,7 @@ module CmAdmin
             concat form_obj.text_field field_name, class: 'normal-input', hidden: true, value: params[:associated_id]
           end
 
+          concat hidden_field_tag(:form_id, progressive_draft_for&.form_id) if progressive
           concat progressive_stepper(action) if progressive
           concat split_form_into_section(resource, form_obj, entities)
           button_label = nil
@@ -411,7 +425,8 @@ module CmAdmin
                         is_drawer_form: @is_drawer_form,
                         model_name: @model&.name&.underscore,
                         table_name: @model&.ar_model&.table_name,
-                        action_name: @current_action&.name)
+                        action_name: @current_action&.name,
+                        form_id: (progressive_draft_for&.form_id if progressive))
         end
       end
 

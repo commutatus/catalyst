@@ -3,13 +3,9 @@ module CmAdmin
     extend ActiveSupport::Concern
 
     def clear_progressive_form
-      model_name = params[:model_name]
-      action_name = params[:action_name]
-      return head(:ok) unless model_name && action_name
+      return head(:ok) if params[:form_id].blank?
 
-      prefix = "#{CmAdmin::Actions::ProgressiveFormHelpers::SESSION_KEY_PREFIX}_#{model_name}_#{action_name}_#{params[:record_id] || 'new'}"
-      session.delete(:"#{prefix}")
-      session.delete(:"#{prefix}_step")
+      CtFormDraft.find_by(form_id: params[:form_id], owner: Current.user)&.purge_and_destroy
       head :ok
     end
   end

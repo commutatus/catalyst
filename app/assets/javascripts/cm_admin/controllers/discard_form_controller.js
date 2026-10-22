@@ -5,6 +5,7 @@ export default class extends Controller {
     modelName: String,
     actionName: String,
     recordId: String,
+    formId: String,
   };
 
   discard(event) {
@@ -55,6 +56,7 @@ export default class extends Controller {
         model_name: this.modelNameValue || "",
         action_name: this.actionNameValue || "",
         record_id: this.recordIdValue || "",
+        form_id: this.formIdValue || "",
       }),
     }).catch(() => {});
   }
