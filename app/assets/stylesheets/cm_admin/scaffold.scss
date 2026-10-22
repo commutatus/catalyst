@@ -41,14 +41,10 @@
 
 // manage-columns-modal
 .manage-column-modal {
-  .modal-dialog {
-    max-width: 400px;
-    .modal-content {
-      .modal-body {
-        max-height: 458px;
-        overflow-y: auto;
-      }
-    }
+  --dialog-width: 400px !important;
+  .dialog-body {
+    max-height: 458px;
+    overflow-y: auto;
   }
   .manage-columns-content {
     .columns-list-wrapper {
@@ -75,6 +71,7 @@
       &__drag-and-name {
         display: inline-flex;
         align-items: center;
+        min-width: 0;
         gap: 12px;
         color: $black;
         .dragger-bar {
@@ -93,13 +90,15 @@
           font-size: $t4-text;
           line-height: 22px;
           width: 297px;
+          min-width: 0;
+          flex-shrink: 1;
           p {
             margin: 0;
           }
         }
       }
       &__action {
-        padding: 5px 8px;
+        margin: 5px 8px;
         @include font($size: $t4-text, $color: $ink-lightest-clr);
       }
     }

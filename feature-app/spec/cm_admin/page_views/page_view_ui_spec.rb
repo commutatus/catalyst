@@ -20,7 +20,7 @@ RSpec.describe 'Page Views - UI', type: :system do
     page.execute_script(<<~JS, modal_id)
       const modal = document.getElementById(arguments[0]);
       modal.dataset.shown = 'false';
-      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+      modal.addEventListener('shown.bs.dialog', () => { modal.dataset.shown = 'true' }, { once: true });
     JS
     find(trigger).click
     expect(page).to have_css("##{modal_id}[data-shown='true']")
@@ -59,18 +59,18 @@ RSpec.describe 'Page Views - UI', type: :system do
 
     it 'displays Manage Columns title in the modal header' do
       within('#columnActionModal') do
-        expect(page).to have_css('.modal-title', text: 'Manage Columns')
+        expect(page).to have_css('.dialog-title', text: 'Manage Columns')
       end
     end
 
     it 'displays close button in the modal header' do
-      within('#columnActionModal .modal-header') do
+      within('#columnActionModal .dialog-header') do
         expect(page).to have_css('.btn-close')
       end
     end
 
     it 'displays Apply button in the modal footer' do
-      within('#columnActionModal .modal-footer') do
+      within('#columnActionModal .dialog-footer') do
         expect(page).to have_button('Apply')
       end
     end

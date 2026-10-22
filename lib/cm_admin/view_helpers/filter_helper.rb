@@ -45,6 +45,7 @@ module CmAdmin
         if filter_empty_option_allowed?(filter) && !select_options.frozen?
           select_options = select_options.dup
           select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.unshift(['(Select All)', 'cm_select_all']) if filter.filter_type == :multi_select
           select_options.uniq!
         end
 
@@ -84,12 +85,12 @@ module CmAdmin
       def filter_input_data(filter)
         data = { 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
                  'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
-        data.merge!('bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
+        data.merge!('bs-toggle' => 'menu', 'bs-auto-close' => 'outside') if %i[single_select multi_select range].include?(filter.filter_type)
         data
       end
 
-      def filter_chip_classes(filter)
-        "filter-chip #{filter.filter_type == :single_select ? 'dropdown' : ''}"
+      def filter_chip_classes(_filter)
+        'filter-chip'
       end
 
       def filter_chip_display_value(filter, value)

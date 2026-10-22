@@ -15,7 +15,7 @@
           - if show_checkboxes
             th.check-box-space
               span
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+                input.check.check-sm type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - table_columns.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
               th class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name = I18n.t(column.header, default: column.header)
@@ -27,13 +27,12 @@
             - if show_checkboxes
               td.check-box-space
                 span
-                  input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
+                  input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.field_type.to_s} #{column.cm_css_class} "
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
-                      - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }
                       - bc_chain = build_cm_bc_chain(new_entry, params[:cm_bc])
                       - bc_qs = cm_bc_query_string(bc_chain)

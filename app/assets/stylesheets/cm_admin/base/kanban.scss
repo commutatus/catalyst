@@ -52,7 +52,7 @@
     margin-bottom: 8px;
   }
 
-  .item-card .dropdown-menu {
+  .item-card .menu {
     position: fixed !important;
   }
 }
@@ -60,9 +60,9 @@
 .view-modes-group {
   @extend .btn-group;
   padding: 1px;
-  border: 1px solid var(--bs-border-color);
+  border: 1px solid var(--border-color);
   .active-view-mode {
-    background-color: var(--bs-border-color) !important;
+    background-color: var(--border-color) !important;
   }
 }
 
