@@ -31,12 +31,15 @@
       right: 0;
       bottom: 0;
       white-space: nowrap;
+      line-height: 22px;
       a {
         text-decoration: underline;
       }
     }
     &-ellipsis {
       margin-right: 4px;
+      position: relative;
+      top: 1px;
     }
     &.is-expanded .entity-header__description-toggle {
       position: static;

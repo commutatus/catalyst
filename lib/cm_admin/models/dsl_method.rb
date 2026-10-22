@@ -204,10 +204,10 @@ module CmAdmin
       # @param url [String] the URL the icon button links to (e.g. a video or document)
       # @param tooltip [String] the tooltip text describing the button's purpose
       # @param display_if [Proc] optional lambda controlling the button's visibility
-      def header_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+      def title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
         return unless @current_action
 
-        @current_action.header_icon = { icon_name:, url:, tooltip:, display_if: }.compact
+        @current_action.title_icon = { icon_name:, url:, tooltip:, display_if: }.compact
       end
 
       # Set kanban view for current action
@@ -319,7 +319,7 @@ module CmAdmin
 
       # Create a new column on index layout.
       # @param field_name [String] the name of field
-      # @param field_type [Symbol] the type of field, +:string+, +:text+, +:image+, +:date+, +:rich_text+, +:time+, +:integer+, +:decimal+, +:custom+, +:datetime+, +:money+, +:money_with_symbol+, +:link+, +:association+, +:enum+, +:tag+, +:attachment+, +:drawer+
+      # @param field_type [Symbol] the type of field, +:association+, +:attachment+, +:badge+, +:boolean+, +:color_picker+, +:custom+, +:date+, +:datetime+, +:decimal+, +:drawer+, +:enum+, +:image+, +:integer+, +:link+, +:link_to_email+, +:link_to_phone+, +:money+, +:money_with_symbol+, +:rich_text+, +:string+, +:text+
       # @param header [String] the header of field
       # @param format [String] the format of field for date field
       # @param helper_method [Symbol] the helper method for field, should be defined in custom_helper.rb file, will take two arguments, +record+ and +field_name+
@@ -342,6 +342,7 @@ module CmAdmin
         if @current_action.name == 'index'
           raise 'Only one column can be locked in a table.' if existing_columns.select(&:lockable).size.positive? && options[:lockable]
           raise 'Only one column can be card image in a card view.' if existing_columns.select(&:card_image).size.positive? && options[:card_image]
+          raise 'Only one column can be card title in a card view.' if existing_columns.select(&:card_title).size.positive? && options[:card_title]
           raise 'Only two columns can be card footer in a card view.' if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
         end
 

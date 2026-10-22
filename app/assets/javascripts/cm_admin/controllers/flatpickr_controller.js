@@ -97,8 +97,8 @@ export default class extends Controller {
       altInputClass: "field-control",
       dateFormat: isDateTime ? "d-m-Y H:i" : "d-m-Y",
       altFormat: isDateTime
-        ? (window.cmAdminConfig?.displayDateTimeFormat ?? "d M Y H:i")
-        : (window.cmAdminConfig?.displayDateFormat ?? "d M Y"),
+        ? (window.cmAdminConfig?.displayDateTimeFormat ?? "M d, Y, h:i K")
+        : (window.cmAdminConfig?.displayDateFormat ?? "M d, Y"),
       enableTime: isDateTime,
       allowInput: !el.hasAttribute("readonly"),
       onReady: (selectedDates, _dateStr, fp) => {

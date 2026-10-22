@@ -38,8 +38,8 @@ module CmAdmin
           .gsub('<a ', '<a target="_blank" rel="noopener" ')
       end
 
-      def header_icon_button
-        config = @current_action.header_icon
+      def title_icon
+        config = @current_action.title_icon
         return unless config.is_a?(Hash) && config[:icon_name].present? && config[:url].present?
         return if config[:display_if].respond_to?(:call) && !config[:display_if].call(@ar_object)
 

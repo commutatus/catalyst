@@ -53,8 +53,9 @@ jobs:
           git checkout main
           git pull origin main
 
+      # --no-commit so the version bump and the refreshed Gemfile.lock land in a single commit
       - name: Bump the gem
-        run: gem bump --version ${{ github.event.inputs.bump_type }}
+        run: gem bump --version ${{ github.event.inputs.bump_type }} --no-commit
 
       - name: Remove lock on bundle
         run: bundle config set frozen false
@@ -62,11 +63,11 @@ jobs:
       - name: Bundle Install
         run: bundle install
 
-      - name: Git Add files
-        run: git add Gemfile.lock
-
-      - name: Git Commit
-        run: git commit -m "Add bundle files"
+      - name: Commit version bump
+        run: |
+          VERSION=$(ruby -r './lib/cm_admin/version.rb' -e 'puts CmAdmin::VERSION')
+          git add lib/cm_admin/version.rb Gemfile.lock
+          git commit -m "Bump cm_admin to $VERSION"
 
       - name: Push the new version
         run: |
