@@ -1,0 +1,30 @@
+- next_page_path = cm_admin.ct_bot_conversations_path(page: pagy.next) if pagy.next
+= turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
+  .chat-widget__header
+    .chat-widget__header-start
+      a.chat-widget__back[href=back_path aria-label="Back to chat" title="Back"]
+        i.fa-regular.fa-arrow-left
+      span.chat-widget__title Chats
+    .chat-widget__actions
+      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path aria-label="New chat" title="New chat"]
+        i.fa-regular.fa-plus
+      button.chat-widget__action.chat-widget__action--plain-no-border[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
+        span.chat-widget__icon.chat-widget__icon--expand
+          i.fa-regular.fa-expand
+        span.chat-widget__icon.chat-widget__icon--collapse
+          i.fa-regular.fa-compress
+  .chat-widget__history-list
+    - if pagy.count.zero?
+      div class="text-center py-8"
+        p class="text-gray-500 text-sm"
+          | No conversations yet
+          br
+          | Start a new conversation to get started
+    - else
+      = turbo_frame_tag "chat_widget_history_page_#{pagy.page}", class: 'chat-widget__page' do
+        - conversations.each do |conversation|
+          = render 'cm_admin/chat_widget/history_item', conversation:
+        - if next_page_path
+          = turbo_frame_tag "chat_widget_history_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
+            span.chat-widget__load-more
+              i.fa-solid.fa-spinner.fa-spin

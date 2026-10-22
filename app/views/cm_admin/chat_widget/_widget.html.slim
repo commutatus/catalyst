@@ -1,0 +1,11 @@
+- if Current.user.try(:cm_role)&.ai_assistant_enabled?
+  - latest_conversation_id = CtBotConversation.where(user: Current.user).order(updated_at: :desc).pick(:id)
+  - frame_src = latest_conversation_id ? cm_admin.ct_bot_conversation_path(latest_conversation_id) : cm_admin.new_ct_bot_conversation_path
+  .chat-widget[data-controller="chat-widget" data-action="turbo:before-frame-render->chat-widget#captureScroll turbo:frame-load->chat-widget#restoreScroll"]
+    .chat-widget__panel
+      = turbo_frame_tag 'chat_widget', src: frame_src, loading: :lazy, class: 'chat-widget__view'
+    button.chat-widget__toggle[type="button" data-action="click->chat-widget#toggle" aria-label="Toggle chat"]
+      span.chat-widget__icon.chat-widget__icon--open
+        i.fa-regular.fa-sparkle
+      span.chat-widget__icon.chat-widget__icon--close
+        i.fa-regular.fa-x

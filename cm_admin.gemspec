@@ -41,32 +41,35 @@ Gem::Specification.new do |spec|
         %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
     end
   end
-  spec.bindir = "exe"
-  spec.executables = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
-  spec.require_paths = ["lib"]
-  spec.add_dependency "blueprinter"
-  spec.add_dependency "caxlsx_rails"
-  spec.add_dependency "cocoon", "~> 1.2.15"
-  spec.add_dependency "csv", ">= 3.3.0"
-  spec.add_dependency "csv-importer", ">= 0.8.2"
-  spec.add_dependency "devise", ">= 4.9"
-  spec.add_dependency "dry-swagger"
-  spec.add_dependency "dry-validation"
-  spec.add_dependency "groupdate", ">= 5.1.0"
-  spec.add_dependency "i18n-active_record", "~> 1.4.0"
-  spec.add_dependency "importmap-rails"
-  spec.add_dependency "jwt", "~> 2.7"
-  spec.add_dependency "lexxy", "~> 1.0"
-  spec.add_dependency "local_time", "~> 3.0.2"
-  spec.add_dependency "mcp", ">= 0.23.0"
-  spec.add_dependency "ostruct", ">= 0.6.0"
-  spec.add_dependency "pagy", "~> 4.11.0"
-  spec.add_dependency "pundit", "~> 2.5.0"
-  spec.add_dependency "rails", ">= 8.0.2"
-  spec.add_dependency "rails_charts", "~> 1.0"
-  spec.add_dependency "roo", ">= 2.10.0"
-  spec.add_dependency "rswag-ui", "~> 2.17.0"
-  spec.add_dependency "sidekiq", ">= 7.0.0"
-  spec.add_dependency "sidekiq-cron", ">= 1.8.0"
-  spec.add_dependency "slim", ">= 4.1.0"
+  spec.bindir        = 'exe'
+  spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
+  spec.require_paths = ['lib']
+  spec.add_dependency 'blueprinter'
+  spec.add_dependency 'caxlsx_rails'
+  spec.add_dependency 'cocoon', '~> 1.2.15'
+  spec.add_dependency 'commonmarker', '>= 2.10'
+  spec.add_dependency 'csv', '>= 3.3.0'
+  spec.add_dependency 'csv-importer', '>= 0.8.2'
+  spec.add_dependency 'devise', '>= 4.9'
+  spec.add_dependency 'dry-swagger'
+  spec.add_dependency 'dry-validation'
+  spec.add_dependency 'groupdate', '>= 5.1.0'
+  spec.add_dependency 'i18n-active_record', '~> 1.4.0'
+  spec.add_dependency 'importmap-rails'
+  spec.add_dependency 'jwt', '~> 2.7'
+  spec.add_dependency 'lexxy', '~> 1.0'
+  spec.add_dependency 'local_time', '~> 3.0.2'
+  spec.add_dependency 'mcp', '>= 0.23.0'
+  spec.add_dependency 'money-rails', '>= 3.0.0'
+  spec.add_dependency 'ostruct', '>= 0.6.0'
+  spec.add_dependency 'pagy', '~> 4.11.0'
+  spec.add_dependency 'pundit', '~> 2.5.0'
+  spec.add_dependency 'rails', '>= 8.0.2'
+  spec.add_dependency 'rails_charts', '~> 1.0'
+  spec.add_dependency 'roo', '>= 2.10.0'
+  spec.add_dependency 'rswag-ui', '~> 2.17.0'
+  spec.add_dependency 'ruby_llm', '>= 2.1.1'
+  spec.add_dependency 'sidekiq', '>= 7.0.0'
+  spec.add_dependency 'sidekiq-cron', '>= 1.8.0'
+  spec.add_dependency 'slim', '>= 4.1.0'
 end
