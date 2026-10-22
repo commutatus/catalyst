@@ -39,6 +39,13 @@
   @extend .btn-subtle, .theme-secondary, .btn-sm, .btn-icon-spacing;
 }
 
+// Inside menus (filters, sort, filter chips) ghost buttons sit on the menu's own surface,
+// so they get no fill of their own until hovered.
+.menu .btn-ghost {
+  --btn-bg: transparent;
+  --btn-color: var(--fg-body);
+}
+
 .cm-admin .btn-transparent,
 .custom-modal-body .btn-transparent {
   @extend .btn;
