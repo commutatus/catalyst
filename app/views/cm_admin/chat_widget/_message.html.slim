@@ -1,0 +1,18 @@
+- message_id = local_assigns[:id]
+- message_class = "chat-widget__message--#{role}"
+- files = Array(local_assigns[:files])
+.chat-widget__message[id=message_id class=message_class data-unread=local_assigns[:unread] data-pending=local_assigns[:pending]]
+  - if files.any?
+    .chat-widget__files[data-section="image-preview"]
+      - files.each do |file|
+        = render 'cm_admin/chat_widget/file', file:
+  - if text.present? || files.none?
+    .chat-widget__bubble.lexxy-content
+      - if text.present?
+        = text
+      - else
+        i.fa-solid.fa-spinner.fa-spin
+  - Array(local_assigns[:artifacts]).each do |artifact|
+    = render artifact.to_partial_path, artifact:
+  - if local_assigns[:meta].present?
+    span.chat-widget__meta = meta

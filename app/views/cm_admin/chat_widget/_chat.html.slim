@@ -1,0 +1,43 @@
+- form_url = conversation ? cm_admin.ct_bot_conversation_ct_bot_messages_path(conversation) : cm_admin.ct_bot_conversations_path
+- history_path = cm_admin.ct_bot_conversations_path(conversation_id: conversation&.id)
+- stream = CmAdmin::CtBotChannel.signed_stream(conversation) if conversation
+- current_page = pagy&.page || 1
+- next_page_path = cm_admin.ct_bot_conversation_path(conversation, page: pagy.next) if pagy&.next
+- title = conversation&.title || 'AI Assistant'
+- read_url = cm_admin.mark_read_ct_bot_conversation_path(conversation) if conversation
+
+= turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
+  .chat-widget__header
+    span.chat-widget__title[title=title] = title
+    .chat-widget__actions
+      a.chat-widget__action.chat-widget__action--plain[href=history_path aria-label="Chat history" title="Chat history"]
+        i.fa-light.fa-messages
+      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path aria-label="New chat" title="New chat"]
+        i.fa-regular.fa-plus
+      button.chat-widget__action.chat-widget__action--plain-no-border[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
+        span.chat-widget__icon.chat-widget__icon--expand
+          i.fa-regular.fa-expand
+        span.chat-widget__icon.chat-widget__icon--collapse
+          i.fa-regular.fa-compress
+  .chat-widget__body[data-chat-widget-target="messages" data-stream=stream data-read-url=read_url]
+    - unless conversation
+      = render 'cm_admin/chat_widget/message', role: 'assistant', text: CtBotConversation.greeting
+    = turbo_frame_tag "chat_widget_messages_page_#{current_page}", class: 'chat-widget__page' do
+      - if next_page_path.present?
+        = turbo_frame_tag "chat_widget_messages_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
+          span.chat-widget__load-more
+            i.fa-solid.fa-spinner.fa-spin
+      - messages.each do |message|
+        = render 'cm_admin/chat_widget/ct_bot_message', message:
+  - composer_actions = 'submit->chat-widget#send dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter ' \
+                       'dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop'
+  = form_with url: form_url, scope: :ct_bot_message, multipart: true, class: 'chat-widget__composer', data: { controller: 'multi-file-upload', action: composer_actions } do |form|
+    .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
+    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
+    = form.file_field :files, multiple: true, include_hidden: false, class: 'hidden',
+                      data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': CtBotMessage::MAX_FILE_SIZE }
+    .chat-widget__composer-footer
+      label.chat-widget__attach[for=form.field_id(:files) aria-label="Attach file" title="Attach file" data-multi-file-upload-target="label"]
+        i.fa-regular.fa-paperclip
+      button.chat-widget__send[type="submit" aria-label="Send message" data-chat-widget-target="submit"]
+        i.fa-regular.fa-arrow-right

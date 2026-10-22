@@ -1,12 +1,15 @@
-require "rails"
-require "devise"
-require "importmap-rails"
-require "sidekiq"
-require "sidekiq-cron"
-require "lexxy"
-require "rswag/ui"
-require_relative "cm_mcp"
-require_relative "webhook_router"
+require 'rails'
+require 'action_cable/engine'
+require 'commonmarker'
+require 'devise'
+require 'importmap-rails'
+require 'sidekiq'
+require 'sidekiq-cron'
+require 'lexxy'
+require 'rswag/ui'
+require 'ruby_llm'
+require_relative 'cm_mcp'
+require_relative 'webhook_router'
 
 module Contracts
 end
