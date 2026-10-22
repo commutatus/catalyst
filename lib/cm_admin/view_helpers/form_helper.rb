@@ -115,12 +115,12 @@ module CmAdmin
       def progressive_draft_for
         return unless @model && @current_action&.progressive?
 
-        CtFormDraft.find_by(
+        CtFormDraft.where(
           owner: Current.user,
           ar_model_name: @model.name,
           ar_action_name: @current_action.name,
           record_id: (params[:id].presence || 'new').to_s
-        )
+        ).order(:created_at).last
       end
 
       def progressive_current_step_index

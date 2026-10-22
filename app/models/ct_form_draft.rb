@@ -12,8 +12,9 @@ class CtFormDraft < ApplicationRecord
 
   validates :form_id, presence: true, uniqueness: true
 
+  before_destroy :purge_staged_files
+
   scope :for_owner, ->(owner) { where(owner: owner) }
-  scope :stale, ->(before = 30.days.ago) { where(arel_table[:updated_at].lt(before)) }
 
   def data_hash
     data || {}
@@ -63,13 +64,17 @@ class CtFormDraft < ApplicationRecord
     record
   end
 
-  # Removes the staged files and the draft (discard / cancel flow).
+  # Removes the staged files and the draft (discard / cancel flow). The
+  # before_destroy callback does the purging, so this just delegates.
   def purge_and_destroy
-    purge_staged_blobs!(staged_attachments.values.flatten.compact.uniq)
     destroy
   end
 
   private
+
+  def purge_staged_files
+    purge_staged_blobs!(staged_attachments.values.flatten.compact.uniq)
+  end
 
   def stage_file(file)
     blob = ActiveStorage::Blob.create_and_upload!(

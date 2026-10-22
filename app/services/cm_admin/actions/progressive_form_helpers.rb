@@ -15,7 +15,12 @@ module CmAdmin
           draft = if params[:form_id].present?
                     CtFormDraft.find_or_initialize_by(owner: Current.user, form_id: params[:form_id])
                   else
-                    CtFormDraft.for_owner(Current.user).order(:created_at).last ||
+                    CtFormDraft.where(
+                      owner: Current.user,
+                      ar_model_name: model.name,
+                      ar_action_name: current_action.name,
+                      record_id: (params[:id].presence || 'new').to_s
+                    ).order(:created_at).last ||
                       CtFormDraft.new(owner: Current.user, form_id: SecureRandom.uuid)
                   end
           if draft.new_record?
@@ -98,10 +103,6 @@ module CmAdmin
         with_progressive_draft { |draft| draft.step_index = step_index }
       end
 
-      def saved_progressive_step_index
-        progressive_draft&.step_index if progressive_draft&.persisted?
-      end
-
       def progressive_form_view
         current_action.name == 'new' ? '/cm_admin/main/new' : '/cm_admin/main/edit'
       end
@@ -158,13 +159,21 @@ module CmAdmin
 
       # Persists draft mutations, handling the race where two concurrent
       # submissions both try to create the same context row: on a unique-index
-      # violation the fresh row is re-loaded and the mutation re-applied.
+      # violation the fresh row is re-loaded and the mutation re-applied once.
+      # A second failure is real (not a race), so it is raised rather than
+      # retried forever.
       def with_progressive_draft
         yield(progressive_draft)
         progressive_draft.save!
       rescue ActiveRecord::RecordNotUnique
-        @progressive_draft = nil
-        retry
+        if @progressive_draft_retried
+          @progressive_draft_retried = false
+          raise
+        else
+          @progressive_draft_retried = true
+          @progressive_draft = nil
+          retry
+        end
       end
     end
   end
