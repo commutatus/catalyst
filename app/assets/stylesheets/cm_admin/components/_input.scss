@@ -258,6 +258,11 @@ input.cm-radio[type="radio"] {
 }
 
 .form-floating {
+  // Same height and text inset as the floating selects, date and phone fields next to it
+  // (Bootstrap 6's default is 62px tall with a 15px inset).
+  --form-floating-height: 56px;
+  --form-floating-padding-x: 10px;
+
   .flatpickr-wrapper {
     input.field-control {
       height: 56px;

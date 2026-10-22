@@ -14,7 +14,9 @@
     padding: 6px 10px;
     background-color: $white;
     border: 1px solid $grey-light-clr;
-    border-radius: $radius-6;
+
+    // Match the text inputs and textareas beside it.
+    border-radius: var(--btn-input-border-radius);
     cursor: pointer;
     user-select: none;
     gap: 6px;
