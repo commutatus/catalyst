@@ -9,6 +9,7 @@
 require 'net/http'
 require 'uri'
 require 'json'
+require 'date'
 
 API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
 MODEL = ENV.fetch('OPENROUTER_MODEL', 'openai/gpt-6-luna')
@@ -27,7 +28,7 @@ def truncate_input(text, limit)
   text.length <= limit ? text : "#{text[0...limit]}\n[... truncated]"
 end
 
-def build_prompt(version, git_log, pr_bodies = '', docs_diff = '')
+def build_prompt(version, git_log, pr_bodies = '', docs_diff = '', release_date = Date.today.to_s)
   sections = []
   sections << "Git log (last 50 commits since last tag):\n#{truncate_input(git_log, SECTION_CHAR_LIMITS[:git_log])}" if git_log&.strip&.size&.positive?
   sections << "Merged PR bodies:\n#{truncate_input(pr_bodies, SECTION_CHAR_LIMITS[:pr_bodies])}" if pr_bodies&.strip&.size&.positive?
@@ -35,7 +36,9 @@ def build_prompt(version, git_log, pr_bodies = '', docs_diff = '')
 
   template_path = File.expand_path('../prompts/prompt_template.txt', __dir__)
   template = File.read(template_path)
-  template.gsub('{VERSION}', version).gsub('{SECTIONS}', sections.join("\n\n"))
+  template.gsub('{VERSION}', version)
+          .gsub('{DATE}', release_date)
+          .gsub('{SECTIONS}', sections.join("\n\n"))
 end
 
 def response_format

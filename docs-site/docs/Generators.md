@@ -22,6 +22,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_cron_job_notifications`           | Creates notification system for cron job alerts                             |
 | `rails generate cm_admin:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                        |
 | `rails generate cm_admin:add_token_type_to_api_token`          | Migration to add token types to API tokens                                  |
+| `rails generate cm_admin:add_description_to_api_token`         | Migration to add a description field to API tokens                          |
 | `rails generate cm_admin:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                  |
 | `rails generate cm_admin:file_import_improvement`              | Migration to add tracking columns to file imports                           |
 | `rails generate cm_admin:file_export_improvement`              | Migration to upgrade file export functionality                              |
@@ -548,6 +549,28 @@ rails generate cm_admin:add_webhook_event_recipient
 **Why you need it:**
 
 For installations that already ran `add_webhook_events`. Per-recipient open/click tracking (recipient columns, Click Details, Events tab, campaign engagement metrics) depends on these columns. The migration is idempotent — it skips columns that already exist, so it is safe to run more than once.
+
+---
+
+### 22. Add Description to API Token Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_description_to_api_token
+```
+
+**What it does:**
+
+- Creates a migration to add a `description` text column to the `api_tokens` table
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+**Upgrade existing installations** to let API tokens carry a human-readable description, making it easier to identify what each token is used for.
 
 ---
 

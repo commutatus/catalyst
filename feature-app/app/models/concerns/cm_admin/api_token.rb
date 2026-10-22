@@ -22,6 +22,7 @@ module CmAdmin
               field :token
               field :status, field_type: :badge
               field :token_type, field_type: :enum
+              field :description
               field :user_full_name
               field :expires_at, field_type: :datetime
               field :created_at, field_type: :datetime
@@ -32,6 +33,7 @@ module CmAdmin
         cm_new page_title: 'Add API Token', page_description: 'Enter all details to add API Token' do
           cm_section 'Token Details' do
             form_field :token_type, input_type: :single_select, collection: [['Personal Access Token', 'pat']]
+            form_field :description, input_type: :text
             form_field :expires_at, input_type: :date_time
           end
         end

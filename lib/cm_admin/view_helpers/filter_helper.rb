@@ -48,7 +48,9 @@ module CmAdmin
           select_options.uniq!
         end
 
-        select_options
+        return select_options unless filter.allow_select_all_option && filter.filter_type.to_s == 'multi_select'
+
+        ([['(Select All)', CmAdmin::Models::Filter::SELECT_ALL_VALUE]] + select_options.to_a).uniq
       end
 
       def filter_option_pair(option)
@@ -66,7 +68,7 @@ module CmAdmin
       end
 
       def filter_selected_display_text(value, options)
-        return value unless value.present? && options.first.is_a?(Array) && options[1].is_a?(Array)
+        return value unless value.present? && options.first.is_a?(Array)
 
         options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
       end

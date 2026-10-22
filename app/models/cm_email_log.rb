@@ -42,7 +42,7 @@ class CmEmailLog < ApplicationRecord
     )
   }
 
-  scope :filter_by_to_email, lambda { |emails|
+  scope :filter_by_to_email, lambda { |emails, _condition = nil|
     return all if emails.blank?
 
     emails = Array(emails)

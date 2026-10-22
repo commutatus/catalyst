@@ -16,17 +16,23 @@
         - else
           - body_columns << column
 
+    - title_column = body_columns.find(&:card_title) || body_columns.first
+    - subtitle_columns = body_columns - [title_column]
+
     - if image_column
       = show_field_value(ar_object, image_column)
     .card-body.kanban-card
-      - body_columns.each_with_index do |column, index|
-        - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
+      - if title_column
+        - if is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(title_column.field_type)
           h6.card-title
-            - link_field_text = ar_object.send(column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
+            - link_field_text = ar_object.send(title_column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
             = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
         - else
-          .card-subtitle
-            = show_field_value(ar_object, column)
+          h6.card-title
+            = show_field_value(ar_object, title_column)
+      - subtitle_columns.each do |column|
+        .card-subtitle
+          = show_field_value(ar_object, column)
     - if footer_columns.present?
       .card-footer
         - footer_columns.each do |column|
