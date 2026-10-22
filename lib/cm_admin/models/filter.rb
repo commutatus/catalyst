@@ -241,12 +241,9 @@ module CmAdmin
           if condition.present?
             # Advanced-filter scopes accept the applied operator condition.
             records.send(filter.filter_with, value, condition)
-          elsif %i[date range].include?(filter.filter_type)
-            # Legacy range/date filter_with scopes take (from, to).
-            from, to = value.to_s.split(' to ')
-            records.send(filter.filter_with, from.presence, to.presence)
           else
-            # Legacy dropdown scopes take just the value.
+            # filter_with scopes take (value) — date/range values arrive as
+            # "from to to" strings the scope splits itself (v8.2.0 contract).
             records.send(filter.filter_with, value)
           end
         end

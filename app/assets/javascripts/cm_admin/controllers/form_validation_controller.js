@@ -52,13 +52,12 @@ export function validateForm(form) {
 
   const inDestroyedNestedField = (field) => {
     const nestedField = field.closest(".nested-fields");
-    return (
-      nestedField?.querySelector(".destroy-field")?.value === "1"
-    );
+    return nestedField?.querySelector(".destroy-field")?.value === "1";
   };
   const visibleRequired = (field) =>
     !inDestroyedNestedField(field) &&
     !field.closest(".hidden") &&
+    field.getClientRects().length > 0 &&
     (field.type !== "file" || !field.closest(".hidden"));
   element
     .querySelectorAll("input.required, textarea.required")
@@ -117,9 +116,9 @@ export function validateForm(form) {
   });
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
-    const target = field
-      .closest(":nth-child(2)")
-      ?.querySelector(`.${field.dataset.className}`);
+    const target = field.parentElement?.parentElement?.querySelector(
+      `.${field.dataset.className}`,
+    );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
     target?.classList.remove("hidden");
@@ -322,6 +321,7 @@ export default class extends Controller {
         await response.text(),
         "text/html",
       );
+      const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
           `[data-table-name="${wrapper.dataset.tableName}"]`,
@@ -348,6 +348,7 @@ export default class extends Controller {
             });
         });
       });
+      window.scrollTo(0, scrollY);
       this.application.load();
       this.element
         .querySelectorAll('select.tom-select, select[data-controller="select"]')
