@@ -27,7 +27,6 @@
   @import "./base/filters";
   @import "./base/comments";
   @import "./base/common";
-  @import "./base/lexxy";
   @import "./base/cardView";
   @import "./base/kanban";
   @import "./base/alertbanner";
@@ -37,3 +36,7 @@
   @import "./base/flatpickr";
   @import "./scaffold";
 }
+
+// Lexxy's stylesheet is not in a cascade layer, so it would beat anything in the `custom`
+// layer. CM Admin's Lexxy overrides stay unlayered to keep applying.
+@import "./base/lexxy";

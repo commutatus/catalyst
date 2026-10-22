@@ -27,9 +27,10 @@
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
-            = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
+            = input_field_for_column(f, field)
         - elsif use_ct_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           .ct-select-floating-label data-controller="ct-select-floating-label"
@@ -76,9 +77,10 @@
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
-            = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
+            = input_field_for_column(f, field)
         - elsif use_ct_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           .ct-select-floating-label data-controller="ct-select-floating-label"

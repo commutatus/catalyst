@@ -325,7 +325,9 @@
     position: absolute;
     top: 50%;
     left: 6px;
-    z-index: 10;
+
+    // Like Bootstrap's floating labels; anything higher shows above the sticky form footer (z-index 5).
+    z-index: 2;
     font-size: $t4-text;
     font-weight: 400;
     color: $floating-label-color;

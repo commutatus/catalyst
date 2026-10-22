@@ -357,6 +357,13 @@
     .pagination-content {
       @extend .d-flex, .align-items-center;
       gap: 8px;
+
+      // Bootstrap 6 buttons don't wrap their label, so let the row wrap on narrow screens.
+      @media screen and (max-width: 991px) {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
       .count-text {
         @include font($size: $t4-text, $color: $ink-secondary-clr);
         line-height: 22px;
