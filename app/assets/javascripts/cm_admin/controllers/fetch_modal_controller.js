@@ -37,14 +37,17 @@ export default class extends Controller {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.text();
       })
-      .then((html) => {
+      .then(async (html) => {
         this.removeLoadingOverlay();
         Turbo.renderStreamMessage(html);
+        // Turbo renders stream elements on the next repaint — wait for the
+        // modal markup to land before querying the container.
+        await new Promise((resolve) => requestAnimationFrame(resolve));
         const modalElement = modalContainer.children[0];
         if (!modalElement) return;
         const actionModal = new window.bootstrap.Modal(modalElement);
         actionModal.show();
-        initializeComponents(modalElement);
+        initializeComponents();
       })
       .catch((error) => {
         console.error("Error:", error);
