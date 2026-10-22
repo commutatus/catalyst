@@ -541,7 +541,7 @@ document.addEventListener("turbo:load", function () {
   if (!bs?.Tooltip) return;
 
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-    new bs.Tooltip(el);
+    new bs.Tooltip(el, el.dataset.bsOffset ? {} : { offset: [0, 6] });
   });
 
   document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
@@ -555,7 +555,8 @@ document.addEventListener("turbo:load", function () {
 
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
-        placement: el.getAttribute("data-bs-placement") || "top"
+        placement: el.getAttribute("data-bs-placement") || "top",
+        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] })
       });
       instance.show();
     });

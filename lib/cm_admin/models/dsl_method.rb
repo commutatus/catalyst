@@ -204,10 +204,10 @@ module CmAdmin
       # @param url [String] the URL the icon button links to (e.g. a video or document)
       # @param tooltip [String] the tooltip text describing the button's purpose
       # @param display_if [Proc] optional lambda controlling the button's visibility
-      def header_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+      def title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
         return unless @current_action
 
-        @current_action.header_icon = { icon_name:, url:, tooltip:, display_if: }.compact
+        @current_action.title_icon = { icon_name:, url:, tooltip:, display_if: }.compact
       end
 
       # Set kanban view for current action

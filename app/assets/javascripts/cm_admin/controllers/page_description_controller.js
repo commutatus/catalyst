@@ -71,9 +71,6 @@ export default class extends Controller {
       if (!this.chompLastChars()) break;
       removed += 1;
     }
-    if (this.textTarget.scrollHeight <= this.textTarget.clientHeight + 1) {
-      this.chompLastChars();
-    }
   }
 
   chompLastChars() {
@@ -118,9 +115,11 @@ export default class extends Controller {
 
     const hostRect = this.element.getBoundingClientRect();
     const toggle = this.toggleTarget;
+    const lineHeight = parseFloat(getComputedStyle(this.textTarget).lineHeight) || lastRect.height;
+    const halfLeading = Math.max((lineHeight - lastRect.height) / 2, 0);
     toggle.style.right = "auto";
-    toggle.style.left = `${Math.min(lastRect.right - hostRect.left + 4, hostRect.width - toggle.offsetWidth - 4)}px`;
-    toggle.style.top = `${lastRect.top - hostRect.top}px`;
+    toggle.style.left = `${Math.min(lastRect.right - hostRect.left + 2, hostRect.width - toggle.offsetWidth - 4)}px`;
+    toggle.style.top = `${lastRect.top - halfLeading - hostRect.top}px`;
   }
 
   clearTogglePosition() {

@@ -25,7 +25,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`field`](#field)                                     | Add a field to the show page.                                 |
 | [`filter`](#filter)                                   | Add filters to index/list page.                               |
 | [`form_field`](#form_field)                           | Add a field to the new or edit form.                          |
-| [`header_icon`](#header_icon)                         | Add an icon button with link and tooltip next to the title.   |
+| [`title_icon`](#title_icon)                           | Add an icon button with link and tooltip next to the title.   |
 | [`kanban_view`](#kanban_view)                         | Show index page as Kanban board view.                         |
 | [`page_description`](#page_description)               | Set page description.                                         |
 | [`page_title`](#page_title)                           | Set page title.                                               |
@@ -263,7 +263,7 @@ end
 
 ---
 
-## `header_icon`
+## `title_icon`
 
 Configure an optional icon button rendered next to the page title in the header. The icon links to a URL (e.g. a video or document) and shows a tooltip on hover. The button renders only when both `icon_name` and `url` are provided.
 
@@ -277,14 +277,14 @@ Configure an optional icon button rendered next to the page title in the header.
 ### Method Signature
 
 ```ruby
-header_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
 ```
 
 ### Example
 
 ```ruby
 cm_index do
-  header_icon icon_name: 'fa-solid fa-circle-info', url: 'https://example.com/tutorial', tooltip: 'Click to view tutorial'
+  title_icon icon_name: 'fa-solid fa-circle-info', url: 'https://example.com/tutorial', tooltip: 'Click to view tutorial'
 end
 ```
 
