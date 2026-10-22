@@ -86,7 +86,7 @@ module CmAdmin
 
           content_tag :div, class: 'd-flex align-items-center gap-1' do
             concat content_tag(:span, status_value.to_s.titleize.upcase, class: "status-tag #{badge_class}")
-            concat status_helper_icon(badge_helper_text)
+            concat cm_info_tooltip(badge_helper_text)
           end
         when :color_picker
           color = ar_object.send(field.field_name)
@@ -164,12 +164,13 @@ module CmAdmin
         end
       end
 
-      def status_helper_icon(helper_text)
+      def cm_info_tooltip(helper_text)
         return unless helper_text.present?
 
         content_tag(:span, content_tag(:i, '', class: 'fa-regular fa-circle-info'),
                     class: 'status-helper-icon',
-                    data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_title: helper_text, bs_trigger: 'hover focus' })
+                    data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_title: helper_text,
+                            bs_trigger: 'hover focus', bs_container: 'body' })
       end
 
       def capture_field_error(err, ar_object, field_name)

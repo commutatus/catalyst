@@ -529,7 +529,30 @@ Enable **webhook logging** for your admin panel. Incoming webhooks are persisted
 
 ---
 
-### 21. Add Description to API Token Generator
+### 21. Add Webhook Event Recipient Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_webhook_event_recipient
+```
+
+**What it does:**
+
+- Adds a polymorphic `recipient` association (`recipient_type`/`recipient_id` + index) to `cm_webhook_events` — links each event to the recipient it belongs to, populated at webhook receipt by matching the payload's recipient email against the log's record
+- Adds an `original_link` column — for Click events, the clicked URL, denormalized at receipt so clicks can be grouped and counted in SQL
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+For installations that already ran `add_webhook_events`. Per-recipient open/click tracking (recipient columns, Click Details, Events tab, campaign engagement metrics) depends on these columns. The migration is idempotent — it skips columns that already exist, so it is safe to run more than once.
+
+---
+
+### 22. Add Description to API Token Generator
 
 **Command:**
 
