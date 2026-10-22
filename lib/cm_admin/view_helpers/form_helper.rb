@@ -171,10 +171,8 @@ module CmAdmin
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
-              if resource.errors[field.field_name].present?
-                error_message = resource.errors[field.field_name].first
-                concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback'))
-              end
+              error_message = field_error_messages(resource, field.field_name).first
+              concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback')) if error_message
             end)
           end
         end
@@ -257,7 +255,7 @@ module CmAdmin
         end
 
         form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
-                           data: { is_drawer_form: @is_drawer_form, controller: controller_name }) do |form_obj|
+                           data: { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?
             concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: 'normal-input', hidden: true,

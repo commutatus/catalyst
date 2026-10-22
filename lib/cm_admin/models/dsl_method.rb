@@ -199,6 +199,17 @@ module CmAdmin
         @current_action.page_description = description
       end
 
+      # Configure an optional icon button rendered next to the page title in the header
+      # @param icon_name [String] the icon class for the button (e.g. 'fa-solid fa-circle-info')
+      # @param url [String] the URL the icon button links to (e.g. a video or document)
+      # @param tooltip [String] the tooltip text describing the button's purpose
+      # @param display_if [Proc] optional lambda controlling the button's visibility
+      def title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+        return unless @current_action
+
+        @current_action.title_icon = { icon_name:, url:, tooltip:, display_if: }.compact
+      end
+
       # Set kanban view for current action
       # @param column_name [String] the name of column
       # @param exclude [Array] the array of fields to exclude

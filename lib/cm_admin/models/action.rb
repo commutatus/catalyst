@@ -9,7 +9,7 @@ module CmAdmin
                     :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
                     :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
                     :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-                    :show_on_index
+                    :show_on_index, :title_icon
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze

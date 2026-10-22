@@ -1,5 +1,5 @@
 .form-page.permission-form
-  = form_for CmPermission.new, url: cm_admin.send('cm_create_role_permission_cm_role_path', @ar_object), method: :post do |f|
+  = form_for CmPermission.new, url: cm_admin.send('cm_create_role_permission_cm_role_path', @ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
     - cm_models = CmAdmin.config.cm_admin_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group

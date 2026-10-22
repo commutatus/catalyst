@@ -42,10 +42,11 @@ function setParam(object, path, value, append = false) {
     return;
 
   const finalKey = path.at(-1);
-  const parent = path.slice(0, -1).reduce((current, key) => {
-    if (!current[key] || typeof current[key] !== "object") current[key] = {};
-    return current[key];
-  }, object);
+  let parent = object;
+  for (const key of path.slice(0, -1)) {
+    if (!parent[key] || typeof parent[key] !== "object") parent[key] = {};
+    parent = parent[key];
+  }
 
   if (append) {
     if (!Array.isArray(parent[finalKey])) parent[finalKey] = [];
