@@ -45,9 +45,10 @@ jobs:
         with:
           node-version: '26.3.0'
 
+      # package.json lives at the repo root; npm ci installs straight from the lockfile
+      # and --prefer-offline reuses the runner's persistent ~/.npm cache
       - name: Install JS dependencies
-        working-directory: feature-app
-        run: npm install
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Set up database
         working-directory: feature-app
