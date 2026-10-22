@@ -41,6 +41,7 @@ export default class extends Controller {
         this.removeLoadingOverlay();
         Turbo.renderStreamMessage(html);
         const modalElement = modalContainer.children[0];
+        if (!modalElement) return;
         const actionModal = new window.bootstrap.Modal(modalElement);
         actionModal.show();
         initializeComponents(modalElement);

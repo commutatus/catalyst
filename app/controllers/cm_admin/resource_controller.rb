@@ -317,9 +317,11 @@ module CmAdmin
 
       @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
       referrer = params[:referrer]
-      cm_bc = if referrer.present?
-                referrer_query = URI.parse(referrer).query
+      cm_bc = begin
+                referrer_query = referrer.present? ? URI.parse(referrer).query : nil
                 referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)['cm_bc'] : nil
+              rescue URI::InvalidURIError
+                nil
               end
       locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
                  referrer: referrer, cm_bc: cm_bc }
