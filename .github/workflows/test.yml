@@ -20,6 +20,8 @@ jobs:
     if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
     runs-on: self-hosted
     timeout-minutes: 60
+    env:
+      BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
 
     strategy:
       fail-fast: false
@@ -44,12 +46,23 @@ jobs:
         with:
           ruby-version: 3.3
 
+      - name: Cache Ruby gems
+        uses: actions/cache@v4
+        with:
+          path: feature-app/vendor/bundle
+          key: ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-
+
       - name: Install dependencies
         working-directory: feature-app
         env:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
+          BUNDLE_JOBS: "2"
+          BUNDLE_RETRY: "3"
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
+          grep -qxF 'gem: --no-document' "$HOME/.gemrc" 2>/dev/null || echo 'gem: --no-document' >> "$HOME/.gemrc"
           bundle install
           bundle exec appraisal install
 
