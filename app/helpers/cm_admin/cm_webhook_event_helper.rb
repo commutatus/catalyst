@@ -43,7 +43,9 @@ module CmAdmin
 
     def format_event_recipient(record, _field_name)
       recipient = record.recipient
-      return '—' if recipient.nil?
+      if recipient.nil?
+        return record.payload['Recipient'].presence || record.payload['Email'].presence || '—'
+      end
 
       email = recipient.try(:email).presence || '—'
       linkable = find_linkable_record(recipient)

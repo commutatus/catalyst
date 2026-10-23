@@ -8,10 +8,16 @@ class ApiToken < ApplicationRecord
 
   validates :token, presence: true
   validates :token_type, presence: true
+  validates :name, presence: true
+  validates :name, length: { maximum: 100 }
 
   before_validation :generate_token, on: :create
 
   delegate :full_name, to: :user, prefix: true
+
+  def token_type_display
+    pat? ? 'PAT' : token_type.to_s.titleize
+  end
 
   private
 

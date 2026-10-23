@@ -121,8 +121,8 @@ module CmAdmin
 
           tab :user_tokens, 'user_tokens', associated_model: :user_pat_tokens, layout_type: 'cm_association_index' do
             column :token
-            column :token_type, field_type: :enum
-            column :status, field_type: :badge
+            column :token_type_display, header: 'Token Type'
+            column :status, field_type: :badge, badge_class: CmAdmin::ApiToken::STATUS_TAG_COLOR
             column :expires_at
             column :created_at
           end

@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { buildE164Number } from "cm_admin/modules/form_validation";
+import { buildE164Number } from "cm_admin/controllers/form_validation_controller";
 
 export default class extends Controller {
   connect() {
@@ -54,24 +54,24 @@ export default class extends Controller {
     const value = phoneInput.value;
     if (!value) return;
 
-    let e164;
+    let e164Number;
     try {
       if (window.intlTelInputUtils) {
-        e164 = phoneInput.iti.getNumber(
+        e164Number = phoneInput.itiInstance.getNumber(
           window.intlTelInputUtils.numberFormat.E164,
         );
       }
-    } catch (_e) {
+    } catch {
       // fall through to manual build
     }
 
-    if (!e164) {
+    if (!e164Number) {
       const countryData = phoneInput.itiInstance.getSelectedCountryData();
-      e164 = countryData.dialCode
+      e164Number = countryData.dialCode
         ? buildE164Number(phoneInput.itiInstance, value)
         : value;
     }
 
-    phoneInput.value = e164;
+    phoneInput.value = e164Number;
   }
 }
