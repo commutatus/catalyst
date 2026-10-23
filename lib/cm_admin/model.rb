@@ -19,6 +19,7 @@ require_relative 'models/alert'
 require_relative 'models/chart'
 require_relative 'models/metric_card'
 require_relative 'models/table'
+require_relative 'models/step'
 
 require 'pagy'
 require 'axlsx'

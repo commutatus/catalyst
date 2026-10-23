@@ -54,25 +54,25 @@ export function validateForm(form) {
     const nestedField = field.closest(".nested-fields");
     return nestedField?.querySelector(".destroy-field")?.value === "1";
   };
-  const visibleRequired = (field) =>
-    !inDestroyedNestedField(field) &&
-    !field.closest(".hidden") &&
-    field.getClientRects().length > 0 &&
-    (field.type !== "file" || !field.closest(".hidden"));
   element
     .querySelectorAll("input.required, textarea.required")
     .forEach((field) => {
+      if (inDestroyedNestedField(field)) return;
       if (
-        !visibleRequired(field) ||
-        (field.classList.contains("flatpickr-input") &&
-          field.closest(".hidden"))
-      )
+        field.classList.contains("flatpickr-input") ||
+        field.type === "file"
+      ) {
+        if (field.closest(".hidden")) return;
+      } else if (field.getClientRects().length === 0) {
         return;
+      }
       field.classList.remove("is-invalid");
-      field.nextElementSibling?.classList.toggle(
-        "is-invalid",
-        field.classList.contains("flatpickr-input"),
-      );
+      const flatpickrVisibleInput =
+        field.classList.contains("flatpickr-input") &&
+        field.nextElementSibling?.matches("input")
+          ? field.nextElementSibling
+          : null;
+      flatpickrVisibleInput?.classList.remove("is-invalid");
       const fileLabel =
         field.type === "file"
           ? field
@@ -88,15 +88,15 @@ export function validateForm(form) {
       }
       if (!empty) return;
       field.classList.add("is-invalid");
-      if (field.classList.contains("flatpickr-input"))
-        field.nextElementSibling?.classList.add("is-invalid");
+      flatpickrVisibleInput?.classList.add("is-invalid");
       if (fileLabel) {
         fileLabel.classList.add("is-invalid");
-        fileLabel.scrollIntoView({ behavior: "smooth", block: "center" });
+        errors.push(fileLabel);
+      } else if (flatpickrVisibleInput) {
+        errors.push(flatpickrVisibleInput);
       } else {
-        field.scrollIntoView(true);
+        errors.push(field);
       }
-      errors.push(field);
     });
 
   element.querySelectorAll("select.required").forEach((field) => {
@@ -107,12 +107,10 @@ export function validateForm(form) {
       ?.classList.remove("is-invalid");
     const value = Array.isArray(field.value) ? field.value : field.value.trim();
     if (value.length) return;
-    field.parentElement
-      .querySelector(".ts-control")
-      ?.classList.add("is-invalid");
+    const tsControl = field.parentElement.querySelector(".ts-control");
+    tsControl?.classList.add("is-invalid");
     field.classList.add("is-invalid");
-    field.scrollIntoView(true);
-    errors.push(field);
+    errors.push(tsControl || field);
   });
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
@@ -122,9 +120,18 @@ export function validateForm(form) {
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
     target?.classList.remove("hidden");
-    field.scrollIntoView(true);
-    errors.push(field);
+    errors.push(target || field);
   });
+
+  if (errors.length > 0) {
+    errors.sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
+    const firstErrorField =
+      errors[0].closest(".form-field, .form-floating") || errors[0];
+    firstErrorField.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return errors;
 }
 
@@ -142,15 +149,10 @@ export default class extends Controller {
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
 
-    // Generic form behaviors preserved from the legacy form_validation module:
-    // unsaved-changes tracking, discard buttons and the leave-page guard. The
-    // progressive-form/save-draft controllers replace these later.
     this.onFormInput = this.onFormInput.bind(this);
-    this.onDiscardClick = this.onDiscardClick.bind(this);
     this.onBeforeVisit = this.onBeforeVisit.bind(this);
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
     document.addEventListener("input", this.onFormInput);
-    document.addEventListener("click", this.onDiscardClick);
     document.addEventListener("turbo:before-visit", this.onBeforeVisit);
     document.addEventListener("turbo:render", this.refreshLeaveGuard);
     this.refreshLeaveGuard();
@@ -164,7 +166,6 @@ export default class extends Controller {
     document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
-    document.removeEventListener("click", this.onDiscardClick);
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     document.removeEventListener("turbo:render", this.refreshLeaveGuard);
     if (this.leaveGuardSet) {
@@ -179,25 +180,9 @@ export default class extends Controller {
     }
   }
 
-  onDiscardClick(event) {
-    const button = event.target.closest?.('[data-behaviour="discard_form"]');
-    if (!button) return;
-    event.preventDefault();
-    const form = button.closest("form");
-    if (!form) return;
-    if (window.hasUnsavedChanges) {
-      const confirmed = confirm(
-        "You have unsaved changes. Are you sure you want to discard them?",
-      );
-      if (!confirmed) return;
-    }
-    form.reset();
-    window.hasUnsavedChanges = false;
-    window.history.back();
-  }
-
   onBeforeVisit(event) {
     if (!document.querySelector(".form-page")) return;
+    if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
       "You have unsaved changes. Are you sure you want to leave this page?",
@@ -246,7 +231,6 @@ export default class extends Controller {
       document
         .querySelectorAll(".dropdown-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     this.setConvertedTimes(form);

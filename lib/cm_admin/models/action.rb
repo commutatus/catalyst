@@ -9,7 +9,7 @@ module CmAdmin
                     :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
                     :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
                     :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-                    :show_on_index, :title_icon
+                    :show_on_index, :steps, :title_icon
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -56,6 +56,7 @@ module CmAdmin
         self.alert_type = :flash
         self.relationship_type = :has_many
         self.show_on_index = false
+        self.steps = []
       end
 
       # rubocop:disable Naming/PredicateName
@@ -74,6 +75,19 @@ module CmAdmin
 
       def export?
         name == 'export'
+      end
+
+      def progressive?
+        steps.present?
+      end
+
+      def clamp_step_index(requested_index)
+        return 0 if steps.empty?
+
+        index = requested_index.to_i
+        return 0 if index.negative? || index >= steps.length
+
+        index
       end
 
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,

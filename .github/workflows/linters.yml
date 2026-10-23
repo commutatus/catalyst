@@ -1,6 +1,13 @@
 # .github/workflows/linters.yml
 name: linters
-on: [pull_request]
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
 
 jobs:
   linters:
