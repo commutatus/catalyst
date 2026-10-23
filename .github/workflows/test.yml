@@ -1,12 +1,27 @@
 name: Tests
 
-on: [push]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
-    if: "!contains(github.event.head_commit.message, '[skip-tests]')"
+    if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
     runs-on: self-hosted
     timeout-minutes: 60
+    env:
+      BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
 
     strategy:
       fail-fast: false
@@ -31,12 +46,23 @@ jobs:
         with:
           ruby-version: 3.3
 
+      - name: Cache Ruby gems
+        uses: actions/cache@v4
+        with:
+          path: feature-app/vendor/bundle
+          key: ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-
+
       - name: Install dependencies
         working-directory: feature-app
         env:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
+          BUNDLE_JOBS: "2"
+          BUNDLE_RETRY: "3"
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
+          grep -qxF 'gem: --no-document' "$HOME/.gemrc" 2>/dev/null || echo 'gem: --no-document' >> "$HOME/.gemrc"
           bundle install
           bundle exec appraisal install
 
@@ -46,8 +72,7 @@ jobs:
           node-version: '26.3.0'
 
       - name: Install JS dependencies
-        working-directory: feature-app
-        run: npm install
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Set up database
         working-directory: feature-app
@@ -55,9 +80,8 @@ jobs:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:migrate
-          RAILS_ENV=test bundle exec rails db:seed
+          RAILS_ENV=test bundle exec rails db:create db:migrate
+          RAILS_ENV=test bundle exec rake parallel:create parallel:load_schema parallel:seed
 
       - name: Precompile assets
         working-directory: feature-app
@@ -69,10 +93,11 @@ jobs:
         working-directory: feature-app
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+          SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && (github.ref == 'refs/heads/main' || failure())
         uses: actions/upload-artifact@v6
         with:
           name: spec-screenshots-${{ matrix.rails-version }}

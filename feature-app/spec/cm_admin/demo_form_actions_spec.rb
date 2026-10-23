@@ -61,8 +61,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
         find('.popup-option', text: 'Approve').click
         click_button 'Approve'
 
-        sleep(1)
-        expect(draft_form.reload.status).to eq('published')
+        eventually { expect(draft_form.reload.status).to eq('published') }
       end
     end
 
@@ -94,8 +93,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
         inactive_row.find('.btn-ghost.dropdown-toggle').click
         find('.popup-option', text: 'Activate').click
 
-        sleep(1)
-        expect(inactive_form.reload.is_active).to be true
+        eventually { expect(inactive_form.reload.is_active).to be true }
       end
 
       it 'does not display activate action for active forms' do
@@ -173,8 +171,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
         choose new_user.full_name, allow_label_click: true
         click_button 'Assign'
 
-        sleep(1)
-        expect(form.reload.user_id).to eq(new_user.id)
+        eventually { expect(form.reload.user_id).to eq(new_user.id) }
       end
     end
 
@@ -381,9 +378,10 @@ RSpec.describe 'DemoForm Actions', type: :system do
       select 'Published', from: 'demo_form[status]'
       click_button 'Update'
 
-      sleep(1)
-      expect(form.reload.name).to eq('Updated Form Name')
-      expect(form.reload.status).to eq('published')
+      eventually do
+        expect(form.reload.name).to eq('Updated Form Name')
+        expect(form.status).to eq('published')
+      end
     end
   end
 
@@ -415,8 +413,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
       form_row.find('.btn-ghost.dropdown-toggle').click
       find('.popup-option', text: 'Toggle Favorite').click
 
-      sleep(1)
-      expect(form.reload.is_featured).to be true
+      eventually { expect(form.reload.is_featured).to be true }
     end
 
     it 'does not display action when display_if condition is not met' do
@@ -523,8 +520,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
         find('.popup-option', text: 'Archive').click
         click_button 'Archive'
 
-        sleep(1)
-        expect(published_form.reload.status).to eq('archived')
+        eventually { expect(published_form.reload.status).to eq('archived') }
       end
     end
 
@@ -571,8 +567,7 @@ RSpec.describe 'DemoForm Actions', type: :system do
         find('.popup-option', text: 'Soft Delete').click
         click_button 'Delete'
 
-        sleep(1)
-        expect(form.reload.is_active).to be false
+        eventually { expect(form.reload.is_active).to be false }
       end
     end
   end
