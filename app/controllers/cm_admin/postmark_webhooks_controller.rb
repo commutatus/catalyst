@@ -49,13 +49,7 @@ module CmAdmin
       log = webhook_eventable
       return if log.blank?
 
-      email = ::CmWebhookEvent.recipient_email_from(params)
-      return if email.blank?
-
-      record = log.record
-      return unless record.respond_to?(:email) && record.email.to_s.downcase == email
-
-      record
+      ::CmWebhookEvent.resolve_recipient(log, params)
     end
 
     def webhook_payload
