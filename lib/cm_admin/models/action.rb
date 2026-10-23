@@ -58,7 +58,6 @@ module CmAdmin
         self.show_on_index = false
       end
 
-      # rubocop:disable Naming/PredicateName
       def has_one?
         relationship_type.to_sym == :has_one
       end
@@ -66,7 +65,6 @@ module CmAdmin
       def has_many?
         relationship_type.to_sym == :has_many
       end
-      # rubocop:enable Naming/PredicateName
 
       def import?
         name == 'import'

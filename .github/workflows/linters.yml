@@ -19,14 +19,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
-      - name: rubocop
-        uses: reviewdog/action-rubocop@v2
-        with:
-          rubocop_version: 1.66.1
-          rubocop_extensions: rubocop-rails:2.26.2
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
-          fail_level: none
+          bundler-cache: true
+      - name: standard
+        run: bundle exec standardrb
+        continue-on-error: true
       - uses: actions/checkout@v6
       - name: stylelint
         uses: reviewdog/action-stylelint@v1

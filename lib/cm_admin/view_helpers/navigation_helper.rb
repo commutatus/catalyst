@@ -3,7 +3,7 @@ require 'digest'
 
 module CmAdmin
   module ViewHelpers
-    module NavigationHelper # rubocop:disable Metrics/ModuleLength
+    module NavigationHelper
       include Pagy::Frontend
 
       def navigation_links(navigation_type)

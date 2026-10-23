@@ -13,7 +13,6 @@ module CmAdmin
         @relationship_type = validate_relationship_type(relationship_type)
       end
 
-      # rubocop:disable Naming/PredicateName
       def has_one?
         relationship_type == :has_one
       end
@@ -21,7 +20,6 @@ module CmAdmin
       def has_many?
         relationship_type == :has_many
       end
-      # rubocop:enable Naming/PredicateName
 
       private
 

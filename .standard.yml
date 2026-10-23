@@ -1,0 +1,8 @@
+ignore:
+  - feature-app/artifacts/**/*
+  - feature-app/db/schema.rb
+  - feature-app/log/**/*
+  - feature-app/storage/**/*
+  - feature-app/tmp/**/*
+  - feature-app/vendor/**/*
+
