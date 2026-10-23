@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (8.3.3)
+    cm-admin (8.3.3.beta1)
       blueprinter
       caxlsx_rails
       csv (>= 3.3.0)
