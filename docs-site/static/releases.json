@@ -292,5 +292,12 @@
     "has_breaking_changes": false,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.3.3",
+    "date": "2026-10-23",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
   }
 ]
