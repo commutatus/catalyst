@@ -1,6 +1,15 @@
 name: Tests
 
-on: [push]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -8,7 +17,7 @@ concurrency:
 
 jobs:
   test:
-    if: "!contains(github.event.head_commit.message, '[skip-tests]')"
+    if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
     runs-on: self-hosted
     timeout-minutes: 60
 

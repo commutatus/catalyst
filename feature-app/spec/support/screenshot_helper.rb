@@ -13,7 +13,7 @@ end
 
 RSpec.configure do |config|
   config.after(:each, type: :system) do |spec|
-    next unless ENV['SCREENSHOTS'] || spec.exception
+    next unless ENV['SCREENSHOTS'] == '1' || spec.exception
 
     base_path = "#{Capybara.save_path}/#{ScreenshotHelper.branch_name}"
     FileUtils.mkdir_p(base_path)
