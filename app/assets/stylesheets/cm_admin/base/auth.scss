@@ -118,7 +118,7 @@
     &__form-body {
       .success-alert {
         .notice {
-          @extend .alert-success;
+          @extend .theme-success;
         }
       }
       .alert {
@@ -216,8 +216,8 @@
 // Error messages styling for auth pages
 #error_explanation {
   margin-bottom: 24px;
-  .alert-danger,
-  .alert-warning {
+  .alert.theme-danger,
+  .alert.theme-warning {
     font-size: $t4-text !important;
     margin-bottom: 0;
   }

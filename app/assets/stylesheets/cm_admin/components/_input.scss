@@ -274,7 +274,7 @@ input.cm-radio[type="radio"] {
 
   &.active {
     > label {
-      color: rgba(var(--bs-body-color-rgb), 0.65);
+      color: color-mix(in oklch, var(--fg-body) 65%, transparent);
       transform: scale(0.85) translateY(-8px) translateX(2.4px);
     }
   }

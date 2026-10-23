@@ -101,6 +101,19 @@ export default class extends Controller {
         : (window.cmAdminConfig?.displayDateFormat ?? "M d, Y"),
       enableTime: isDateTime,
       allowInput: !el.hasAttribute("readonly"),
+      onReady: (selectedDates, _dateStr, fp) => {
+        if (floatingWrapper) {
+          fp.altInput.placeholder = " ";
+        }
+        if (useUserTimezone && selectedDates.length) {
+          const utcDate = convertToUtc(selectedDates[0], "UTC");
+          fp.setDate(utcDate, false);
+          writeUtcValue(fp.selectedDates);
+        } else {
+          writeUtcValue(selectedDates);
+        }
+        toggleFloatingLabel(fp.selectedDates.length > 0);
+      },
       onOpen: (_selectedDates, _dateStr, fp) => {
         toggleFloatingLabel(true);
       },

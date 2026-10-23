@@ -12,7 +12,7 @@ RSpec.describe 'Export Feature', type: :system do
     page.execute_script(<<~JS, modal_id)
       const modal = document.getElementById(arguments[0]);
       modal.dataset.shown = 'false';
-      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+      modal.addEventListener('shown.bs.dialog', () => { modal.dataset.shown = 'true' }, { once: true });
     JS
     trigger.click
     expect(page).to have_css("##{modal_id}[data-shown='true']")
@@ -155,7 +155,7 @@ RSpec.describe 'Export Feature', type: :system do
           sleep 5
           find('button', text: 'Close').click
         end
-        expect(page).not_to have_css('[data-behaviour="export-modal"].show', wait: 5)
+        expect(page).not_to have_css('[data-behaviour="export-modal"][open]', wait: 5)
       end
 
       it 'allows checking individual column checkboxes' do
@@ -220,7 +220,7 @@ RSpec.describe 'Export Feature', type: :system do
           click_button 'Export'
         end
 
-        expect(page).to have_css('.alert.alert-success')
+        expect(page).to have_css('.alert.theme-success')
         expect(page).to have_content('Export Queued')
         expect(page).to have_content('You\'ll receive the exported file in the File Exports tab and your email shortly')
 

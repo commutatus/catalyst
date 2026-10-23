@@ -430,11 +430,11 @@
 }
 
 .popover.cm-sidebar-popover {
-  --bs-popover-bg: #{$sidebar-bg-color};
-  --bs-popover-border-color: transparent;
-  --bs-popover-body-padding-x: 0;
-  --bs-popover-body-padding-y: 6px;
-  --bs-popover-max-width: 240px;
+  --popover-bg: #{$sidebar-bg-color} !important;
+  --popover-border-color: transparent !important;
+  --popover-body-padding-x: 0 !important;
+  --popover-body-padding-y: 6px !important;
+  --popover-max-width: 240px !important;
 
   box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.24);
 

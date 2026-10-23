@@ -4,7 +4,7 @@
 
 .position-relative class=(filter_active?(filter) ? '' : 'hidden')
   = render 'cm_admin/main/filters/filter_chip', filter: filter, value: mapped_texts
-  .dropdown-menu.dropdown-popup data={ behaviour: 'multi-select-filter-dropdown' }
+  .menu.dropdown-popup data={ behaviour: 'multi-select-filter-dropdown' }
     .popup-base
       .popup-inner
         .chips-area data={ 'filter-target' => 'chipsArea' }
@@ -21,10 +21,10 @@
             - filter_text, filter_value = filter_option_pair(option)
             .list-item.pointer data={ behaviour: 'select-option', action: 'click->filter#selectOption',
                                       'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name, value: filter_value }
-              = tag.input class: 'form-check-input m-0 pointer', type: 'checkbox',
+              = tag.input class: 'check check-sm m-0 pointer', type: 'checkbox',
                           checked: (value ? value.include?(filter_value.to_s) : false),
                           data: { behaviour: 'multi-select-filter-checkbox', value: filter_value }
-              = tag.label filter_text, class: 'form-check-label pointer'
+              = tag.label filter_text, class: 'pointer'
         .popup-footer
           button.btn-ghost data={ behaviour: 'multi-select-filter-clear', action: 'click->filter#clearMultiSelect' } Clear
           button.btn-primary data={ behaviour: 'multi-select-filter-apply', action: 'click->filter#closeMultiSelect' } Apply
