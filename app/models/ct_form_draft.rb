@@ -1,12 +1,4 @@
 class CtFormDraft < ApplicationRecord
-  # DB-backed state store for cm-admin progressive forms. One draft per owner:
-  # opening a progressive form replaces the owner's previous draft, and a
-  # refresh (fresh render) clears it. The draft carries the wizard's values
-  # and staged uploads until the final submit, then it is destroyed.
-  #
-  # Keyed by a unique form_id generated when the form renders; step
-  # submissions reference the draft through that id (hidden field), so
-  # concurrent forms never collide.
   belongs_to :owner, polymorphic: true
   has_many_attached :files, dependent: :destroy
 
@@ -20,15 +12,10 @@ class CtFormDraft < ApplicationRecord
     data || {}
   end
 
-  # Field name → staged blob id(s), e.g. { "image" => 12, "documents" => [13, 14] }.
   def staged_attachments
     attachments || {}
   end
 
-  # Uploaded files can't be JSON-serialized, so they are uploaded to
-  # ActiveStorage and staged on this draft keyed by field name. The staged
-  # blobs survive the step round trip and are transferred to the record on the
-  # final submit. Callers are responsible for saving the draft afterwards.
   def stage_files!(field_files)
     field_files.each do |field, value|
       uploaded = Array(value).select { |item| item.is_a?(ActionDispatch::Http::UploadedFile) }
@@ -42,9 +29,6 @@ class CtFormDraft < ApplicationRecord
     end
   end
 
-  # Attaches the staged blobs to a form record so the views preview them and
-  # the final save persists them. Uses the ActiveStorage setters, so changes
-  # are deferred until the record is saved — hydration never writes to the DB.
   def restore_attachments(record)
     staged_attachments.each do |field, blob_ids|
       next unless record.respond_to?(field)
@@ -64,8 +48,6 @@ class CtFormDraft < ApplicationRecord
     record
   end
 
-  # Removes the staged files and the draft (discard / cancel flow). The
-  # before_destroy callback does the purging, so this just delegates.
   def purge_and_destroy
     destroy
   end
@@ -88,9 +70,6 @@ class CtFormDraft < ApplicationRecord
 
   def purge_staged_blobs!(blob_ids)
     Array(blob_ids).compact.uniq.each do |id|
-      # Blob#purge silently no-ops while attachment rows reference the blob
-      # (ActiveStorage::Blob has no dependent on its attachments), so detach
-      # them from this draft first.
       files_attachments.where(blob_id: id).destroy_all
       ActiveStorage::Blob.find_by(id: id)&.purge
     end

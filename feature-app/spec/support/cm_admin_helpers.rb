@@ -78,11 +78,6 @@ module CmAdminHelpers
     )
   end
 
-  # --- Progressive form helpers ---
-  # DemoForm new/edit forms are multi-step, so the footer shows a single
-  # "Next"/"Submit" button (name="wizard_action_next") instead of a submit button.
-  # Clicking it advances the wizard; on the final step it submits the form.
-
   def click_progressive_next
     fill_progressive_step_requirements
     before_url = page.current_url
@@ -95,7 +90,7 @@ module CmAdminHelpers
                       (step_before.nil? && page.current_url != before_url)
     end
   rescue Timeout::Error
-    # The page re-rendered in place (e.g. validation errors) - that's fine.
+    nil
   end
 
   def progressive_field_selector(field_name)
@@ -107,10 +102,6 @@ module CmAdminHelpers
     ].join(', ')
   end
 
-  # Advances the wizard until the given field is rendered on the current step.
-  # Safe to call for fields on the first step (already present).
-  # Note: several inputs (flatpickr, file uploads, switches) are hidden, so all
-  # visibility states are matched.
   def navigate_to_progressive_field(field_name)
     10.times do
       break if page.has_css?(progressive_field_selector(field_name), wait: 0.3, visible: :all)
@@ -120,14 +111,12 @@ module CmAdminHelpers
     page.first(progressive_field_selector(field_name), wait: 0.3, visible: :all)
   end
 
-  # Advances the wizard to a specific step index (0-based).
   def navigate_to_progressive_step(step_index)
     form_selector = page.has_selector?('#new_demo_form', wait: 0) ? '#new_demo_form' : '.cm-progressive-form'
     current = page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value').to_i
     (step_index - current).times { click_progressive_next }
   end
 
-  # Fills the required Details step fields on the new form so the wizard can advance.
   def fill_progressive_step0_required
     within '#new_demo_form' do
       fill_in 'demo_form_name', with: 'Test Form'
@@ -135,8 +124,6 @@ module CmAdminHelpers
     end
   end
 
-  # The Settings step can't advance while `belongs_to :user` is unmet — pick the
-  # first user radio when the field is rendered and nothing is checked.
   def fill_progressive_step_requirements
     radios = page.all("input[name*='demo_form[user_id]']", visible: :all)
     return if radios.empty? || radios.any?(&:checked?)
@@ -144,8 +131,6 @@ module CmAdminHelpers
     page.find("label[for='#{radios.first[:id]}']").click
   end
 
-  # Clicks Next through the remaining steps and submits on the final step,
-  # which redirects to the record's show page.
   def complete_progressive_form
     10.times do
       break if page.current_url.to_s.match?(%r{/cm_admin/demo_forms/\d+\z})

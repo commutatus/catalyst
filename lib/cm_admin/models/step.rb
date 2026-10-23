@@ -16,10 +16,6 @@ module CmAdmin
         @entities.flat_map { |entity| field_names_for(entity) }
       end
 
-      # Validation errors on associations land on the association name
-      # (e.g. :user for `belongs_to :user`), while the rendered field uses
-      # the foreign key (:user_id) — so both spellings must match, along
-      # with has_many `*_ids` collection fields.
       def field_for_error?(attribute)
         attr = attribute.to_s
         candidates = [attr, "#{attr}_id", "#{attr.singularize}_ids"].map(&:to_sym)

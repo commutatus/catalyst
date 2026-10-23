@@ -127,8 +127,6 @@ module CmAdmin
         @current_action.clamp_step_index(progressive_draft_for&.step_index)
       end
 
-      # Returns the step index (if any) whose fields include the given error
-      # attribute, so validation errors can point back to the step they belong to.
       def progressive_step_index_for(attribute)
         return unless @current_action&.progressive?
 
@@ -153,9 +151,6 @@ module CmAdmin
                            data: progressive_jump_step_data(step_index)
       end
 
-      # Step jumps submit the form with a target_step so the server renders the
-      # requested step — a plain navigation would re-render the form and wipe
-      # the draft.
       def progressive_jump_step_data(step_index)
         {
           controller: 'jump-to-step',
@@ -173,10 +168,8 @@ module CmAdmin
       def visible_progressive_step_indexes(total, current)
         return (0...total).to_a if total <= STEPPER_COLLAPSE_THRESHOLD
 
-        # On the last step only the final three steps are shown
         return ((total - 3)...total).to_a if current == total - 1
 
-        # A window of three steps around the current step, plus the last step
         start = (current - 1).clamp(0, total - 4)
         indexes = (start...(start + 3)).to_a
         indexes << (total - 1) unless indexes.include?(total - 1)

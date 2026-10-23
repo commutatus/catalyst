@@ -317,8 +317,6 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       it "uses flatpickr's default year selector when data-default-year-selector is set" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
-
-        # birth_date uses a plugin-driven year selector (hidden), renewal_date uses the default one
         navigate_to_progressive_field("birth_date")
 
         plugin_plugins = page.execute_script(<<~JS)
@@ -480,8 +478,6 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: { clear: :backspace }
         complete_progressive_form
-
-        # intl-tel-input normalizes the value as it is typed
         eventually { expect(demo_form.reload.phone).to eq("+1 800-555-1234") }
       end
     end
@@ -647,8 +643,6 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: default_value" do
     it "pre-populates a switch field with default_value: true on the new form" do
       visit "/cm_admin/demo_forms/new"
-
-      # is_active default_value: ->(record) { record.age < 18 } - use an age under 18
       within '#new_demo_form' do
         fill_in 'demo_form_name', with: 'Test Form'
         fill_in 'demo_form_age', with: 10

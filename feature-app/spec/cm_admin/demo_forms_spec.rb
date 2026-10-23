@@ -50,9 +50,6 @@ RSpec.describe 'DemoForms', type: :system do
       set_flatpickr_date('demo_form_last_login_at', '01-05-2023 12:45')
     end
     click_progressive_next
-
-    # Skip Content (step 3 - description is gated by display_if is_active) and
-    # Media (step 4 - file uploads on intermediate steps cannot be persisted in
     # the session draft; UploadedFile does not survive the round trip)
     click_progressive_next
     click_progressive_next
@@ -396,9 +393,6 @@ RSpec.describe 'DemoForms', type: :system do
       within '#new_demo_form' do
         fill_in 'demo_form_email', with: 'invalid-email'
       end
-
-      # type=email inputs are blocked by native browser validation, so submit
-      # via JS to exercise the server-side validation path
       page.execute_script("document.querySelector('#new_demo_form').submit()")
 
       begin
@@ -438,8 +432,6 @@ RSpec.describe 'DemoForms', type: :system do
       end
 
       complete_progressive_form
-
-      # intl-tel-input normalizes the value as it is typed
       eventually { expect(DemoForm.last&.phone).to eq('+1 234-567-8900') }
     end
 
@@ -606,8 +598,6 @@ RSpec.describe 'DemoForms', type: :system do
 
     it 'sets default value for is_active switch' do
       visit '/cm_admin/demo_forms/new'
-
-      # is_active default_value: ->(record) { record.age < 18 } - use an age under 18
       within '#new_demo_form' do
         fill_in 'demo_form_name', with: 'Test Form'
         fill_in 'demo_form_age', with: 10

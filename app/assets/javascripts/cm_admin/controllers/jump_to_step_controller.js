@@ -1,8 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Step jumps submit the progressive form with a target_step so the server
-// renders the requested step in place. A plain navigation would re-render the
-// form and replace the draft, wiping the wizard state.
 export default class extends Controller {
   static values = {
     index: Number,

@@ -13,13 +13,8 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   end
 
   def uploaded_file(path, content_type: 'text/plain')
-    # Rack::Test::UploadedFile triggers multipart encoding in controller specs;
-    # the controller then receives an ActionDispatch::Http::UploadedFile.
     Rack::Test::UploadedFile.new(Rails.root.join(path).to_s, content_type)
   end
-
-  # Direct controller posts carry no form_id, so the draft falls back to the
-  # user's current draft (one draft per user).
   def current_draft
     CtFormDraft.for_owner(user).order(:created_at).last
   end

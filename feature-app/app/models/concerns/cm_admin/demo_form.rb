@@ -55,6 +55,12 @@ module CmAdmin
               field :theme_color
             end
 
+            cm_section 'Constants' do
+              nested_form_field :constant_maps do
+                field :name, field_type: :association, association_name: 'constant', association_type: 'belongs_to'
+              end
+            end
+
             cm_section 'Active Section', display_if: ->(demo_form) { demo_form.is_active? } do
               field :is_active
             end

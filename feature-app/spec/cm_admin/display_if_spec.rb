@@ -93,8 +93,6 @@ RSpec.describe 'DisplayIf', type: :system do
 
     it 'hides description field when is_active is false' do
       visit "/cm_admin/demo_forms/#{inactive_form.id}/edit"
-
-      # Description lives on the 'Content & Media' step (index 3) when rendered.
       navigate_to_progressive_step(3)
       expect(page).to have_no_selector("textarea[name='demo_form[description]']")
     end

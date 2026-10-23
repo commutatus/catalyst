@@ -58,8 +58,6 @@ export function validateForm(form) {
     .querySelectorAll("input.required, textarea.required")
     .forEach((field) => {
       if (inDestroyedNestedField(field)) return;
-      // Flatpickr and file inputs are hidden inputs whose visible UI is a
-      // sibling, so they only need to be outside `.hidden` containers.
       if (
         field.classList.contains("flatpickr-input") ||
         field.type === "file"
@@ -151,9 +149,6 @@ export default class extends Controller {
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
 
-    // Generic form behaviors preserved from the legacy form_validation module:
-    // unsaved-changes tracking and the leave-page guard. Discard buttons are
-    // handled by the discard-form controller.
     this.onFormInput = this.onFormInput.bind(this);
     this.onBeforeVisit = this.onBeforeVisit.bind(this);
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
@@ -187,8 +182,6 @@ export default class extends Controller {
 
   onBeforeVisit(event) {
     if (!document.querySelector(".form-page")) return;
-    // Wizard step navigation is internal to the progressive form; discard
-    // handles abandoning the wizard with its own confirmation.
     if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
