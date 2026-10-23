@@ -59,8 +59,7 @@ jobs:
           node-version: '26.3.0'
 
       - name: Install JS dependencies
-        working-directory: feature-app
-        run: npm install
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Set up database
         working-directory: feature-app
