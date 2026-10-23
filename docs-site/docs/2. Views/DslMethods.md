@@ -25,6 +25,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`field`](#field)                                     | Add a field to the show page.                                 |
 | [`filter`](#filter)                                   | Add filters to index/list page.                               |
 | [`form_field`](#form_field)                           | Add a field to the new or edit form.                          |
+| [`title_icon`](#title_icon)                           | Add an icon button with link and tooltip next to the title.   |
 | [`kanban_view`](#kanban_view)                         | Show index page as Kanban board view.                         |
 | [`page_description`](#page_description)               | Set page description.                                         |
 | [`page_title`](#page_title)                           | Set page title.                                               |
@@ -238,16 +239,53 @@ page_title(title)
 
 ## `page_description`
 
-Set page description for the current action.
+Set page description for the current action. Rendered below the page title in the header on every action that displays the top navbar.
+
+The description supports rich text (HTML) — text formatting, lists and hyperlinks are allowed. Media elements (images, videos, iframes) are stripped by sanitization. Links open in a new tab automatically. Long descriptions are truncated to two lines with a **View more / View less** toggle.
 
 | Name          | Type     | Description              |
 | ------------- | -------- | ------------------------ |
-| `description` | `String` | Description of the page. |
+| `description` | `String` | Description of the page (HTML allowed). |
 
 ### Method Signature
 
 ```ruby
 page_description(description)
+```
+
+### Example
+
+```ruby
+cm_index do
+  page_description '<p>This is an optional rich text field and its content is truncated after two lines to keep the layout clean and concise.</p><ul><li><strong>Key highlight:</strong> Lorem ipsum dolor sit amet.</li></ul>'
+end
+```
+
+---
+
+## `title_icon`
+
+Configure an optional icon button rendered next to the page title in the header. The icon links to a URL (e.g. a video or document) and shows a tooltip on hover. The button renders only when both `icon_name` and `url` are provided.
+
+| Name         | Type     | Description                                                              |
+| ------------ | -------- | ------------------------------------------------------------------------ |
+| `icon_name`  | `String` | Icon class for the button (e.g. `fa-solid fa-circle-info`).              |
+| `url`        | `String` | URL the icon button links to (opens in a new tab).                       |
+| `tooltip`    | `String` | Optional tooltip text describing the button's purpose.                   |
+| `display_if` | `Proc`   | Optional lambda controlling the button's visibility.                     |
+
+### Method Signature
+
+```ruby
+title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+```
+
+### Example
+
+```ruby
+cm_index do
+  title_icon icon_name: 'fa-solid fa-circle-info', url: 'https://example.com/tutorial', tooltip: 'Click to view tutorial'
+end
 ```
 
 ---

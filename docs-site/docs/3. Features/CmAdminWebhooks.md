@@ -39,6 +39,15 @@ rails g cm_admin:add_webhook_events
 rails db:migrate
 ```
 
+> **Existing installs:** to link webhook events to recipients and capture clicked links (required for per-recipient open/click tracking and the Events tab), also run:
+>
+> ```bash
+> rails g cm_admin:add_webhook_event_recipient
+> rails db:migrate
+> ```
+>
+> The generated migration is idempotent — it skips columns that already exist (`recipient_type`/`recipient_id` + index, and `original_link`).
+
 > **Note:** Webhook payloads are stored as ActiveStorage attachments (`raw_payload`). Ensure ActiveStorage is installed and configured in your host app (`rails active_storage:install`).
 
 ### Host App Services
@@ -189,9 +198,12 @@ CM Admin includes a `PostmarkWebhooksController` that inherits from `WebhooksCon
 
 - Authenticates using HTTP Basic Auth with credentials from Rails encrypted credentials
 - Validates the presence of `RecordType` parameter
-- Creates the webhook event with `cm_service: :postmark` and `status: :created` (Postmark sends separate webhooks per recipient for the same `MessageID`, so each incoming webhook is logged as a separate event — `find_existing_webhook_event` is not used)
+- Creates the webhook event with `cm_service: :postmark` and `status: :created` (Postmark sends separate webhooks per recipient for the same `MessageID`, so events are not deduped by `MessageID` alone; identical redeliveries — same message, type, recipient and event timestamp — resolve to the original event via `find_existing_webhook_event`, so replayed webhooks don't double-count opens and clicks)
 - Stores `MessageID` as the `event_id`
-- Links to the associated `CmEmailLog` via polymorphic `eventable`
+- Links to the associated `CmEmailLog` via polymorphic `eventable` (found by `MessageID`)
+- Links the **recipient** the event belongs to: the log's `record` is used when it responds to `email` and matches the payload's `Recipient`/`Email` — events for CC/BCC recipients of the same message stay unlinked (`recipient: nil`) so they're never attributed to the To recipient
+- Stores the clicked URL in `original_link` for Click events
+- Permits the full payload for storage: message/delivery/bounce fields, `FirstOpen`, `OriginalLink`, `ClickLocation`, `UserAgent`, `Platform`, and the nested `Client`/`OS`/`Geo` objects
 - When logging is disabled, processes inline via `PostmarkWebhookService.process(webhook_payload)`
 
 The route is available at `POST /cm_admin/webhooks/postmark` (via the generic webhook router).
@@ -211,7 +223,9 @@ The `CmWebhookEvent` model stores the following fields:
 | `uuid` | string | Stable identifier assigned on creation (`SecureRandom`, backed by a unique index) |
 | `error_message` | text | Error message if processing failed |
 | `processed_at` | datetime | When the webhook was processed |
-| `eventable` | polymorphic | Optional associated record |
+| `eventable` | polymorphic | Optional associated record (e.g. the `CmEmailLog` the webhook arrived for) |
+| `recipient` | polymorphic | Optional recipient the event belongs to (e.g. `EmailRecipient`) — populated at receipt by matching the payload's recipient email against the log's record |
+| `original_link` | string | For Click events, the clicked URL (`OriginalLink`), denormalized at receipt so clicks can be grouped and counted in SQL |
 
 The `payload` method reads and parses the attachment on demand (cached per instance):
 

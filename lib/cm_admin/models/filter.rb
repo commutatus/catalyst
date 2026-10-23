@@ -236,10 +236,15 @@ module CmAdmin
         end
 
         def apply_filter_with(records, filter, value, condition)
-          if value.present? || valueless_condition?(condition)
+          return records unless value.present? || valueless_condition?(condition)
+
+          if condition.present?
+            # Advanced-filter scopes accept the applied operator condition.
             records.send(filter.filter_with, value, condition)
           else
-            records
+            # filter_with scopes take (value) — date/range values arrive as
+            # "from to to" strings the scope splits itself (v8.2.0 contract).
+            records.send(filter.filter_with, value)
           end
         end
 
