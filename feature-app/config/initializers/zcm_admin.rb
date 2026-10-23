@@ -5,7 +5,8 @@ Rails.application.reloader.to_prepare do
     config.included_models = [Constant, User, CmRole, DemoForm, CmPlatformSetting, CmSupportTicket, CmCronJob, CmCronJobLog, ApiToken, CmPrompt,
                               CtFileExport, CtFileImport]
     config.project_name = Rails.configuration.x.project_settings.name
-    config.auth_method = :password
+    config.auth_method = :otp
+    config.use_catalyst_otp = true
     config.mcp_enabled = true
     config.mcp_system_prompt = <<~PROMPT
       You are reading records from the cm-admin feature test platform via MCP tools.
