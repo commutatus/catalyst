@@ -71,6 +71,33 @@ export const buildDestroyAttachmentWrapper = ({
   return destroyWrapper;
 };
 
+export const buildUploadProgressElement = () => {
+  const progress = document.createElement("div");
+  progress.className = "cm-upload-progress";
+
+  const fill = document.createElement("div");
+  fill.className = "cm-upload-progress-fill";
+  progress.appendChild(fill);
+
+  return progress;
+};
+
+export const updateUploadProgress = (progressEl, fraction) => {
+  const percent = Math.round(fraction * 100);
+  const fill = progressEl.querySelector(".cm-upload-progress-fill");
+  if (fill) fill.style.width = `${percent}%`;
+};
+
+export const markUploadProgressComplete = (progressEl) => {
+  updateUploadProgress(progressEl, 1);
+  progressEl.classList.add("complete");
+};
+
+export const markUploadProgressFailed = (progressEl) => {
+  progressEl.classList.add("failed");
+  progressEl.title = "Direct upload failed - the file will be sent with the form instead";
+};
+
 export const handleUploadDragOver = ({ event, labelTarget }) => {
   event.preventDefault();
   event.stopPropagation();

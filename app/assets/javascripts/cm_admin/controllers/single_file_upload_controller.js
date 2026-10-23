@@ -4,6 +4,10 @@ import {
   buildDestroyAttachmentWrapper,
   buildPreviewImageElement,
   buildRemoveButtonElement,
+  buildUploadProgressElement,
+  markUploadProgressComplete,
+  markUploadProgressFailed,
+  updateUploadProgress,
   ATTACHMENT_DESTROY_IDS_INPUT_NAME,
   DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
@@ -12,14 +16,23 @@ import {
   truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
+import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
+
+  get uploadUrl() {
+    return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
+  }
 
   inputChanged() {
     if (!this.hasInputTarget || !this.hasPreviewTarget) return;
 
     const file = this.inputTarget.files?.[0];
+    if (this.activeUploader) {
+      this.activeUploader.abort();
+      this.activeUploader = null;
+    }
     this.previewTarget.innerHTML = "";
 
     if (!file) {
@@ -55,6 +68,42 @@ export default class extends Controller {
       }),
     );
     this.previewTarget.appendChild(destroyWrapper);
+
+    if (this.uploadUrl) this.startDirectUpload(file, destroyWrapper);
+  }
+
+  startDirectUpload(file, destroyWrapper) {
+    const progressEl = buildUploadProgressElement();
+    destroyWrapper.appendChild(progressEl);
+
+    const uploader = new DirectFileUploader(file, this.uploadUrl, {
+      onProgress: (fraction) => updateUploadProgress(progressEl, fraction),
+    });
+    this.activeUploader = uploader;
+
+    uploader
+      .upload()
+      .then((signedId) => {
+        const hiddenInput = document.createElement("input");
+        hiddenInput.type = "hidden";
+        hiddenInput.name = this.inputTarget.name;
+        hiddenInput.value = signedId;
+        destroyWrapper.appendChild(hiddenInput);
+        markUploadProgressComplete(progressEl);
+        this.clearInput();
+        if (this.activeUploader === uploader) this.activeUploader = null;
+      })
+      .catch((error) => {
+        if (error.name === "AbortError") return;
+        markUploadProgressFailed(progressEl);
+        if (this.activeUploader === uploader) this.activeUploader = null;
+        // The file stays in the input, so a normal form submit still uploads it.
+      });
+  }
+
+  disconnect() {
+    this.activeUploader?.abort();
+    this.activeUploader = null;
   }
 
   removeAttachment(event) {
@@ -80,7 +129,11 @@ export default class extends Controller {
       return;
     }
 
-    // Newly selected file: just clear
+    // Newly selected file: abort any direct upload and clear
+    if (this.activeUploader) {
+      this.activeUploader.abort();
+      this.activeUploader = null;
+    }
     this.clearInput();
     if (this.hasPreviewTarget) this.previewTarget.innerHTML = "";
     this.showLabel();
