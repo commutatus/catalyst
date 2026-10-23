@@ -20,3 +20,7 @@ Capybara.register_driver :selenium_chrome_headless do |app|
 end
 
 Capybara.default_driver = :selenium_chrome_headless
+
+# Skip CSS transitions and jQuery animations so specs don't wait on modal and
+# dropdown fades (and can't click elements that are still animating).
+Capybara.disable_animation = true

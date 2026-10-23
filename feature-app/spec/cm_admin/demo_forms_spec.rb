@@ -154,7 +154,6 @@ RSpec.describe 'DemoForms', type: :system do
 
       click_button 'Submit'
 
-      sleep(1)
       expect(page).to have_content('Test Form')
       expect(DemoForm.last.form_url).to be_empty
     end
@@ -269,8 +268,6 @@ RSpec.describe 'DemoForms', type: :system do
 
       click_button 'Submit'
 
-      sleep(1)
-
       expect(page).to have_current_path(%r{/cm_admin/demo_forms/\d+})
       expect(page).to have_content('Test Form')
     end
@@ -311,8 +308,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       click_button 'Submit'
 
-      sleep(1)
-      expect(DemoForm.last.email).to eq('test@example.com')
+      eventually { expect(DemoForm.last&.email).to eq('test@example.com') }
     end
 
     it 'shows validation error for invalid email' do
@@ -356,8 +352,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       click_button 'Submit'
 
-      sleep(1)
-      expect(DemoForm.last.phone).to eq('+112345678900')
+      eventually { expect(DemoForm.last&.phone).to eq('+112345678900') }
     end
 
     it 'displays color picker input field' do
@@ -381,8 +376,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       click_button 'Submit'
 
-      sleep(1)
-      expect(DemoForm.last.theme_color).to eq('#ff5733')
+      eventually { expect(DemoForm.last&.theme_color).to eq('#ff5733') }
     end
   end
 
