@@ -386,11 +386,13 @@ module CmAdmin
 
         html_class = ["cm_#{resource.class.name.downcase}_form", ('cm-progressive-form' if progressive)].compact.join(' ')
         form_data = { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }
+        html_attrs = { class: html_class }
         if progressive
           form_data[:ct_progressive_form] = true
           form_data[:progressive_form_step_value] = @current_step_index
+          html_attrs[:autocomplete] = 'off'
         end
-        form_for(resource, url: url_with_query_params || url, method:, html: { class: html_class },
+        form_for(resource, url: url_with_query_params || url, method:, html: html_attrs,
                            data: form_data) do |form_obj|
           concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
           if params[:polymorphic_name].present?

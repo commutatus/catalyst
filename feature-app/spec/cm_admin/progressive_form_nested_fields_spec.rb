@@ -76,6 +76,21 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
   end
 
+  describe 're-rendering the form' do
+    it 'starts a fresh draft, wiping previous wizard state' do
+      post :create, params: merge_params(
+        step: 0,
+        demo_form: { name: 'Test Form', age: 30 }
+      )
+      draft = current_draft
+
+      get :new, params: default_params
+
+      expect(CtFormDraft.exists?(draft.id)).to be(false)
+      expect(assigns(:ar_object).name).to be_nil
+    end
+  end
+
   describe 'wizard DSL' do
     let(:action) { CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: 'DemoForm'), name: 'new') }
 
