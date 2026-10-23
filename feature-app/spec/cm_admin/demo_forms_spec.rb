@@ -90,6 +90,22 @@ RSpec.describe 'DemoForms', type: :system do
     expect(DemoForm.last.name).to eq('John Doe')
   end
 
+  it 'discards the wizard and purges the draft' do
+    visit '/cm_admin/demo_forms'
+    visit '/cm_admin/demo_forms/new'
+
+    within '#new_demo_form' do
+      fill_in 'demo_form_name', with: 'John Doe'
+      fill_in 'demo_form_age', with: 30
+    end
+
+    click_button 'Discard'
+    page.driver.browser.switch_to.alert.accept if page.driver.browser.switch_to.alert.present?
+
+    expect(page).to have_current_path('/cm_admin/demo_forms')
+    expect(CtFormDraft.for_owner(user).count).to eq(0)
+  end
+
   describe 'form validation' do
     it 'shows validation error when required fields are missing' do
       visit '/cm_admin/demo_forms/new'
