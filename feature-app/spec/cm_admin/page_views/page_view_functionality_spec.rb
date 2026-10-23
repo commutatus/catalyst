@@ -17,7 +17,7 @@ RSpec.describe 'Page Views - Functionality', type: :system do
     page.execute_script(<<~JS, modal_id)
       const modal = document.getElementById(arguments[0]);
       modal.dataset.shown = 'false';
-      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+      modal.addEventListener('shown.bs.dialog', () => { modal.dataset.shown = 'true' }, { once: true });
     JS
     find(trigger).click
     expect(page).to have_css("##{modal_id}[data-shown='true']")
@@ -356,7 +356,7 @@ RSpec.describe 'Page Views - Functionality', type: :system do
       visit '/cm_admin/demo_forms'
       open_manage_columns
 
-      within('#columnActionModal .modal-footer') do
+      within('#columnActionModal .dialog-footer') do
         expect(page).not_to have_button('Reset to default')
       end
     end
@@ -367,7 +367,7 @@ RSpec.describe 'Page Views - Functionality', type: :system do
       visit '/cm_admin/demo_forms'
       open_manage_columns
 
-      within('#columnActionModal .modal-footer') do
+      within('#columnActionModal .dialog-footer') do
         expect(page).to have_button('Reset to default')
       end
     end

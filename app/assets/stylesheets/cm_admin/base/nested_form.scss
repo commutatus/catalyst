@@ -6,7 +6,7 @@
   }
   tbody {
     display: grid;
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--border-color);
     padding: 8px;
     gap: 8px;
     .nested-fields {
@@ -103,7 +103,7 @@
 }
 
 .grid-table tr:hover > * {
-  --bs-table-bg-state: transparent !important;
+  --table-bg-state: transparent !important;
 }
 
 .toggle-btns-section {
@@ -118,12 +118,12 @@
 // Drag and drop visual feedback
 .ghost-class {
   opacity: 0.4 !important;
-  background-color: var(--bs-primary-bg-subtle, #e7f1ff) !important;
-  border: 2px dashed var(--bs-primary, #0d6efd) !important;
+  background-color: var(--primary-bg-subtle, #e7f1ff) !important;
+  border: 2px dashed var(--primary-base, #0d6efd) !important;
   transition: none !important;
   
   td {
-    background-color: var(--bs-primary-bg-subtle, #e7f1ff) !important;
+    background-color: var(--primary-bg-subtle, #e7f1ff) !important;
   }
 }
 
@@ -161,7 +161,7 @@ tbody tr.sortable-fallback {
 [data-section="draggable"] {
   &:hover {
     .drag-handle {
-      color: var(--bs-primary, #0d6efd);
+      color: var(--primary-base, #0d6efd);
     }
   }
 }

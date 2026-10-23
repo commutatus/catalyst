@@ -1,6 +1,11 @@
 .cm-drawer {
-  @extend .offcanvas-end;
+  // Flush with the viewport edge, like the Bootstrap 5 offcanvas it replaces. Bootstrap 6
+  // declares component tokens outside its cascade layers, hence !important.
+  --drawer-inset: 0 !important;
+  --drawer-border-radius: 0 !important;
   width: 640px !important;
+  // The close button group sits outside the panel's left edge.
+  overflow: visible;
 
   .form-submit-button-container {
     left: inherit;
@@ -8,8 +13,10 @@
   }
 }
 
-.offcanvas-body {
+.cm-drawer .drawer-body {
+  display: block;
   padding: 0;
+  overflow-y: auto;
 }
 
 .drawer-btn {
@@ -45,7 +52,7 @@
 }
 
 .drawer-btn-group {
-  @extend .d-flex, .flex-column, .gap-2;
+  @extend .d-flex, .flex-column, .gap-3;
   position: absolute;
   margin: 16px 0 0 -47px;
 }

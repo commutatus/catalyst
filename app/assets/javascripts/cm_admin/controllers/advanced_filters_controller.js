@@ -23,7 +23,7 @@ const VALUE_LABEL_SELECTOR = '[data-behaviour="value-label"]';
 const VALUE_BADGE_SELECTOR = '[data-behaviour="value-badge"]';
 const VALUE_CHIPS_SELECTOR = '[data-behaviour="value-chips"]';
 const VALUE_DROPDOWN_SELECTOR = '[data-behaviour="value-dropdown"]';
-const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="dropdown"]';
+const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="menu"]';
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
 const DATE_PICKER_SELECTOR = "[data-date-picker]";
 const OPERATOR_SELECTOR = "select.advanced-filters__operator";
@@ -503,7 +503,7 @@ export default class extends Controller {
 
   hideValueDropdown(control) {
     const trigger = control.querySelector(VALUE_TRIGGER_SELECTOR);
-    if (trigger) bootstrap.Dropdown.getInstance(trigger)?.hide();
+    if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
   }
 
   teleportValueDropdown(event) {
@@ -539,7 +539,7 @@ export default class extends Controller {
   hideTeleportedValueMenus() {
     this._teleportedValueMenus.forEach((menu) => {
       const trigger = menu._valueControl?.querySelector(VALUE_TRIGGER_SELECTOR);
-      if (trigger) bootstrap.Dropdown.getInstance(trigger)?.hide();
+      if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
     });
   }
 
@@ -708,7 +708,7 @@ export default class extends Controller {
     event.preventDefault();
     if (!this.validateRangeControls()) return;
 
-    bootstrap.Dropdown.getOrCreateInstance(this.toggleTarget).hide();
+    bootstrap.Menu.getOrCreateInstance(this.toggleTarget).hide();
   }
 
   applyOnClose(event) {

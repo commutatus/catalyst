@@ -40,7 +40,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
   spec.add_dependency 'blueprinter'
   spec.add_dependency 'caxlsx_rails'
-  spec.add_dependency 'cocoon', '~> 1.2.15'
   spec.add_dependency 'csv', '>= 3.3.0'
   spec.add_dependency 'csv-importer', '>= 0.8.2'
   spec.add_dependency 'devise', '>= 4.9'

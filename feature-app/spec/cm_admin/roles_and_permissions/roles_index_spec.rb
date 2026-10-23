@@ -190,9 +190,9 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
 
           admin_row.hover
 
-          admin_row.find('[data-bs-toggle="dropdown"]').click
+          admin_row.find('[data-bs-toggle="menu"]').click
 
-          find('.popup-option.text-danger', text: 'Delete').click
+          find('.popup-option.fg-danger', text: 'Delete').click
 
           click_button 'Delete'
           expect(page).not_to have_content('Admin Role')

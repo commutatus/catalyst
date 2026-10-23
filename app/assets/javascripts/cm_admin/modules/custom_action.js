@@ -19,7 +19,7 @@ export function handleFetchModalClick() {
       success: function (response) {
         modalContainer.html(response);
         const modalElement = modalContainer.children().first();
-        const actionModal = new bootstrap.Modal(modalElement);
+        const actionModal = new bootstrap.Dialog(modalElement[0]);
         actionModal.show();
         initializeComponents(modalElement);
       },

@@ -7,7 +7,7 @@
 }
 
 .form-page,
-.modal-body {
+.dialog-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -36,8 +36,8 @@
       font-weight: 600;
     }
     &__inner {
-      @extend .card, .p-4;
-      background-color: var(--bs-gray-100);
+      @extend .card, .p-7;
+      background-color: #{$gray-100};
       &.nested_section {
         padding: 1rem !important;
         background-color: $nested-section-color;
@@ -52,7 +52,7 @@
   }
 
   .form-section-container {
-    @extend .p-4;
+    @extend .p-7;
     margin-bottom: 64px;
     @media screen and (max-width: 991px) {
       .row > [class^="col"] {
@@ -68,15 +68,12 @@
   }
 
   .form-submit-button-container {
-    @extend .position-fixed, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    @extend .position-fixed, .bottom-0, .bg-white, .py-5, .px-7, .w-100;
     left: 225px;
     right: 0;
     border-top: 1px solid $gray-300;
     z-index: 5;
     transition: left 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 12px;
     @media screen and (max-width: 991px) {
       left: 0;
     }
@@ -88,217 +85,9 @@
   }
 }
 
-// Progressive form (multi-step) stepper
-.cm-form-stepper-wrapper {
-  margin-bottom: 32px;
-}
-
-.cm-form-stepper {
-  @extend .p-0, .m-0;
-  display: flex;
-  align-items: flex-start;
-  list-style: none;
-  overflow-x: auto;
-  gap: 0;
-  padding: 5px 15px !important;
-
-  &__item {
-    display: flex;
-    align-items: center;
-    flex: 1 1 0;
-    min-width: 0;
-    position: relative;
-
-    &:not(:last-child)::after {
-      content: "";
-      flex: 1 1 auto;
-      height: 2px;
-      background-color: $gray-500;
-      margin: 0 12px;
-      align-self: center;
-    }
-
-    &:last-child {
-      flex: 0 0 auto;
-    }
-
-    &.leading-line::before {
-      content: "";
-      flex: 0 0 24px;
-      height: 2px;
-      background-color: $gray-500;
-      margin-right: 12px;
-      align-self: center;
-    }
-
-    &.ellipsis {
-      flex: 0 0 auto;
-      align-self: stretch;
-      &::after {
-        flex: 0 0 24px;
-      }
-    }
-  }
-
-  &__ellipsis {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  &__dot {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.25);
-  }
-
-  &__indicator {
-    @extend .d-flex, .align-items-center, .justify-content-center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    font-size: $t4-text;
-    font-weight: 600;
-    background-color: $gray-200;
-    color: $gray-600;
-    border: 2px solid $gray-300;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  &__label {
-    margin-left: 10px;
-    min-width: 0;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: $t4-text;
-    font-weight: 500;
-    color: $gray-600;
-    white-space: nowrap;
-    @media screen and (max-width: 767px) {
-      display: none;
-    }
-  }
-
-  &__item.active {
-    .cm-form-stepper__indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
-      color: $white;
-    }
-    .cm-form-stepper__label {
-      color: $primary-text-clr;
-      font-weight: 600;
-    }
-  }
-
-  &__item.completed {
-    .cm-form-stepper__indicator {
-      background-color: var(--bs-success);
-      border-color: var(--bs-success);
-      color: $white;
-    }
-    .cm-form-stepper__label {
-      color: $primary-text-clr;
-    }
-  }
-
-  &__item.error {
-    .cm-form-stepper__indicator {
-      background-color: var(--bs-danger);
-      border-color: var(--bs-danger);
-      color: $white;
-    }
-    .cm-form-stepper__label {
-      color: var(--bs-danger);
-      font-weight: 600;
-    }
-  }
-
-  &__label--link {
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-}
-
-// Validation error entries point back to the step containing the field
-.cm-error-step-link {
-  font-weight: 600;
-  text-decoration: underline;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--bs-danger);
-  }
-}
-
-// Progressive form: sections are bordered cards with stacked fields
-.cm-progressive-form {
-  .form-section-container > .row + .row {
-    margin-top: 32px;
-  }
-
-  .form-container {
-    margin-bottom: 0;
-    .form-title {
-      font-weight: 700;
-    }
-    &__inner {
-      gap: 16px;
-      padding: 16px !important;
-      border: 1px solid $gray-300;
-      border-radius: 4px;
-      box-shadow: none;
-    }
-  }
-
-  .form-field {
-    margin-bottom: 0 !important;
-  }
-
-  .field-label {
-    margin-bottom: 4px;
-    font-weight: 700;
-  }
-
-  .form-control,
-  .form-select {
-    min-height: 31px;
-    padding: 4px 8px;
-    font-size: $t4-text;
-    border-radius: 4px;
-  }
-}
-
-// Progressive form footer: Back / Next / Discard
-.cm-progressive-form .form-submit-button-container {
-  gap: 8px;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 31px;
-    padding: 4px 12px;
-    font-size: $t4-text;
-    line-height: 1.5;
-    border-radius: 4px;
-
-    i {
-      font-size: 12px;
-    }
-  }
-}
-
 //form field styles
 .form-field {
-  @extend .mb-4;
+  @extend .mb-7;
 }
 
 .field-label {
@@ -342,7 +131,7 @@
     border-style: solid;
   }
   .upload-icon {
-    @extend .text-secondary;
+    @extend .fg-3;
   }
   &.disabled {
     background-color: $input-disabled-bg;
@@ -351,7 +140,7 @@
     pointer-events: none;
   }
   &.is-invalid {
-    border: 1px solid var(--bs-form-invalid-border-color);
+    border: 1px solid var(--danger-border);
   }
 }
 
@@ -382,12 +171,12 @@
 
 //Form card UI
 .form-card {
-  @extend .card, .mt-3;
-  background-color: var(--bs-gray-100);
+  @extend .card, .mt-5;
+  background-color: #{$gray-100};
   background-blend-mode: multiply;
   mix-blend-mode: multiply;
   .card-title-wrapper {
-    @extend .d-flex, .align-items-center, .mb-3;
+    @extend .d-flex, .align-items-center, .mb-5;
     justify-content: space-between;
     &:hover {
       div:last-of-type {
@@ -397,21 +186,21 @@
   }
   .card-title {
     font-size: $t4-text;
-    color: var(--bs-tertiary-color);
+    color: var(--fg-4);
     margin: 0;
   }
 }
 
 .form-modal {
   .form-info-text {
-    @extend .text-body, .mb-3;
+    @extend .fg-body, .mb-5;
   }
 }
 
 // Simple form UI
 .simple_form {
   .input {
-    @extend .mb-3;
+    @extend .mb-5;
   }
   label {
     @extend .form-label;
@@ -422,7 +211,7 @@
   input[type="submit"] {
     width: auto;
     float: right;
-    @extend .mt-3;
+    @extend .mt-5;
   }
   .tom-select {
     appearance: auto;
@@ -436,18 +225,19 @@
   background-color: $gray-100;
 }
 
-.dropdown-toggle {
+.discard-form {
+  margin-left: 16px;
+}
+
+[data-bs-toggle="menu"] {
   align-items: center;
 }
 
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
-  @extend .dropdown;
-  .dropdown-toggle {
+  @extend .position-relative;
+  [data-bs-toggle="menu"] {
     font-size: $t4-text;
-    &::after {
-      vertical-align: middle;
-    }
   }
   .bulk-action-item {
     form {
@@ -468,7 +258,7 @@
     }
 
     .bulk-action-button {
-      @extend .d-flex, .align-items-center, .gap-2;
+      @extend .d-flex, .align-items-center, .gap-3;
 
       &:hover {
         text-decoration: none;
@@ -484,6 +274,12 @@
   }
 }
 
+// Check, radio and switch inputs with their label (Bootstrap 6 dropped the .form-check wrapper)
+.cm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 .cm-switch-label {
   font-size: $t4-text;

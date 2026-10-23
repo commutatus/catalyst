@@ -325,7 +325,7 @@ module CmAdmin
 
     def set_flash_alert_content(header:, message: nil, icon: nil)
       content = "<div>"
-      content += "<span class='mr-2 me-2'><i class='#{icon}'></i></span>"
+      content += "<span class='mr-2 me-3'><i class='#{icon}'></i></span>"
       content += "<span>#{header}</span>"
       content += "<div>#{message}</div>" if message.present?
       content += "</div>"

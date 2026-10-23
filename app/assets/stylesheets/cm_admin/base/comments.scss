@@ -44,7 +44,7 @@
           font-size: $t4-text;
         }
         .timing {
-          @extend .text-body-tertiary, .fw-normal;
+          @extend .fg-4, .fw-normal;
           font-size: $t4-text;
           margin-left: 4px;
         }
