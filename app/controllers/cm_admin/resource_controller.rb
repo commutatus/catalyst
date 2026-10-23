@@ -197,40 +197,34 @@ module CmAdmin
       action_name = result.action_name
       execution_mode = result.execution_mode
 
-      respond_to do |format|
-        if successful_records.present? || (execution_mode == :bulk && failed_records.blank?)
-          default_success_message = if execution_mode == :bulk
-                                      "Your #{action_name} was processed successfully"
-                                    else
-                                      "#{successful_records.size} rows were processed successfully"
-                                    end
-          message_alert = @action.success_message.call(successful_records).presence
-          set_alert(
-            type: :success,
-            header: message_alert&.dig(:header),
-            message: message_alert&.dig(:body) || default_success_message,
-            icon: message_alert&.dig(:icon) || 'fa fa-check-circle'
-          )
-        end
+      success_attributes = nil
+      if successful_records.present? || (execution_mode == :bulk && failed_records.blank?)
+        success_attributes = bulk_action_alert_attributes(
+          records: successful_records, type: :success, action_name:, execution_mode:
+        )
+      end
+      error_attributes = bulk_action_alert_attributes(records: failed_records, type: :error) if failed_records.present?
 
-        if failed_records.present?
-          failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
-          default_error_message = "<div><b>#{failed_records.size} rows were unsuccessful</b></div><ul>#{failed_errors}</ul>"
-          message_alert = @action.error_message.call(failed_records).presence
-          set_alert(
-            type: :error,
-            header: message_alert&.dig(:header),
-            message: message_alert&.dig(:body) || default_error_message,
-            icon: message_alert&.dig(:icon) || 'fa fa-circle-xmark'
-          )
+      respond_to do |format|
+        format.html do
+          set_alert(**success_attributes) if success_attributes
+          set_alert(**error_attributes) if error_attributes
+          redirect_to redirect_url.to_s
         end
-        format.html { redirect_to redirect_url.to_s }
         format.json do
-          if failed_records.present?
-            failed_errors = failed_records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
-            error_message_alert = @action.error_message.call(failed_records).presence
-            render json: { status: 'error', message: error_message_alert&.dig(:body) || "<ul>#{failed_errors}</ul>" }, status: :unprocessable_entity
+          if error_attributes
+            payload = { status: 'error', message: error_attributes[:message] }
+            if success_attributes
+              payload.merge!(
+                status: 'partial_success',
+                success_header: success_attributes[:header].presence || "#{@action.formatted_name} was successful",
+                success_message: success_attributes[:message],
+                success_icon: success_attributes[:icon]
+              )
+            end
+            render json: payload, status: :unprocessable_entity
           else
+            set_alert(**success_attributes) if success_attributes
             render json: { status: 'success', redirect_url: redirect_url.to_s }
           end
         end
@@ -327,13 +321,36 @@ module CmAdmin
       content.html_safe
     end
 
+    def bulk_action_alert_attributes(records:, type:, action_name: nil, execution_mode: nil)
+      if type == :success
+        default_message = if execution_mode == :bulk
+                            "Your #{action_name} was processed successfully"
+                          else
+                            "#{records.size} rows were processed successfully"
+                          end
+        message_alert = @action.success_message.call(records).presence
+        default_icon = 'fa fa-check-circle'
+      else
+        failed_errors = records.map { |r| "<li>#{r.formatted_error_message}</li>" }.join
+        default_message = "<div><b>#{records.size} rows were unsuccessful</b></div><ul>#{failed_errors}</ul>"
+        message_alert = @action.error_message.call(records).presence
+        default_icon = 'fa fa-circle-xmark'
+      end
+      {
+        type:,
+        header: message_alert&.dig(:header),
+        message: message_alert&.dig(:body) || default_message,
+        icon: message_alert&.dig(:icon) || default_icon
+      }
+    end
+
     private
 
-    private :set_alert, :set_flash_alert_content
+    private :set_alert, :set_flash_alert_content, :bulk_action_alert_attributes
 
     def actions_service
       @actions_service ||= CmAdmin::Actions::Base.new(action: @current_action || @action, ar_model: @model&.ar_model,
-                                                    params:, controller: self)
+                                                      params:, controller: self)
     end
 
     def set_current_request_context
