@@ -15,11 +15,33 @@ class ApiToken < ApplicationRecord
 
   delegate :full_name, to: :user, prefix: true
 
+  scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ..Time.current) }
+
   def token_type_display
     pat? ? 'PAT' : token_type.to_s.titleize
   end
 
+  def status
+    expired_by_time? ? 'expired' : super
+  end
+
+  def expired?
+    super || expired_by_time?
+  end
+
+  def live?
+    super && !expired_by_time?
+  end
+
+  def self.expire_overdue!
+    overdue.update_all(status: :expired, updated_at: Time.current)
+  end
+
   private
+
+  def expired_by_time?
+    expires_at.present? && expires_at.past?
+  end
 
   def generate_token
     self.token ||= SecureRandom.hex(32)

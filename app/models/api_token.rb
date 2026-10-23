@@ -7,6 +7,7 @@ class ApiToken < ApplicationRecord
   belongs_to :user
 
   scope :user_only, -> { where(user_id: Current.user&.id) }
+  scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ..Time.current) }
 
   validates :token, presence: true
   validates :token_type, presence: true
@@ -21,6 +22,22 @@ class ApiToken < ApplicationRecord
     pat? ? 'PAT' : token_type.to_s.titleize
   end
 
+  def status
+    expired_by_time? ? 'expired' : super
+  end
+
+  def expired?
+    super || expired_by_time?
+  end
+
+  def live?
+    super && !expired_by_time?
+  end
+
+  def self.expire_overdue!
+    overdue.update_all(status: :expired, updated_at: Time.current)
+  end
+
   def self.verify!(token, token_type: 'access')
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access
@@ -28,13 +45,19 @@ class ApiToken < ApplicationRecord
 
     return if data[:user_id].zero?
 
-    token_record = ApiToken.live.find_by(token:, user_id: data[:user_id])
+    token_record = ApiToken.live
+                           .where('expires_at IS NULL OR expires_at > ?', Time.current)
+                           .find_by(token:, user_id: data[:user_id])
     raise StandardError, 'Token not found' unless token_record
 
     token_record
   end
 
   private
+
+  def expired_by_time?
+    expires_at.present? && expires_at.past?
+  end
 
   def generate_token
     new_token = case token_type

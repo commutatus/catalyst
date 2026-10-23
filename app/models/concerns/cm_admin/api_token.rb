@@ -28,8 +28,19 @@ module CmAdmin
           column :created_at, field_type: :datetime
         end
 
-        cm_show page_title: 'API Token' do
+        cm_show page_title: :name do
           tab :profile, '' do
+            custom_action name: 'mark_expired', display_name: 'Mark as Expired', route_type: 'member', verb: 'patch',
+                          icon_name: 'fa-solid fa-ban', path: ':id/mark_expired', display_type: :modal,
+                          display_if: lambda(&:live?),
+                          modal_configuration: { title: 'Mark as Expired',
+                                                 description: 'Are you sure you want to mark this API token as expired? This cannot be undone.',
+                                                 confirmation_text: 'Mark Expired' } do
+              api_token = ::ApiToken.find(params[:id])
+              api_token.update!(status: :expired, expires_at: Time.current)
+              api_token
+            end
+
             cm_section 'Token Details' do
               field :id
               field :name
@@ -51,7 +62,7 @@ module CmAdmin
             form_field :user_id, input_type: :hidden, default_value: api_token.user_id
             form_field :name, input_type: :string, is_required: true, html_attrs: { maxlength: 100 },
                               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
-            form_field :token_type, input_type: :single_select, collection: [['PAT', 'pat']]
+            form_field :token_type, input_type: :single_select, collection: [%w[PAT pat]]
             form_field :expires_at, input_type: :date_time
           }
         end
@@ -60,6 +71,8 @@ module CmAdmin
           cm_section 'Token Details' do
             form_field :name, input_type: :string, is_required: true, html_attrs: { maxlength: 100 },
                               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
+            form_field :expires_at, input_type: :date_time,
+                                    helper_text: 'Set a new expiry date to extend or rotate the token validity.'
           end
         end
       end

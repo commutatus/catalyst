@@ -33,6 +33,51 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
+  describe 'expiry status' do
+    it 'reports expired when expires_at has passed even if stored status is live' do
+      api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.hour.ago)
+      expect(api_token.status).to eq('expired')
+      expect(api_token.expired?).to be true
+      expect(api_token.live?).to be false
+    end
+
+    it 'reports live when expires_at is in the future' do
+      api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
+      expect(api_token.status).to eq('live')
+      expect(api_token.live?).to be true
+      expect(api_token.expired?).to be false
+    end
+
+    it 'does not auto-expire when expires_at is nil' do
+      api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: nil)
+      expect(api_token.status).to eq('live')
+      expect(api_token.live?).to be true
+    end
+
+    it 'stays expired for manually expired tokens regardless of expires_at' do
+      api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.day.from_now)
+      expect(api_token.status).to eq('expired')
+      expect(api_token.expired?).to be true
+      expect(api_token.live?).to be false
+    end
+  end
+
+  describe '.expire_overdue!' do
+    it 'marks only overdue live tokens as expired' do
+      overdue_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.hour.ago)
+      live_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
+      no_expiry_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: nil)
+      already_expired = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.hour.ago)
+
+      expect(ApiToken.expire_overdue!).to eq(1)
+
+      expect(overdue_token.reload[:status]).to eq('expired')
+      expect(live_token.reload[:status]).to eq('live')
+      expect(no_expiry_token.reload[:status]).to eq('live')
+      expect(already_expired.reload[:status]).to eq('expired')
+    end
+  end
+
   describe '#token_type_display' do
     it 'returns PAT for personal access tokens' do
       api_token = FactoryBot.build(:api_token, user: user, token_type: :pat)
