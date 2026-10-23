@@ -15,6 +15,7 @@ class ApiToken < ApplicationRecord
   validates :name, length: { maximum: 100 }
 
   before_validation :generate_token, :set_expires_at, on: :create
+  before_save :sync_status_with_expiry
 
   delegate :full_name, to: :user, prefix: true
 
@@ -57,6 +58,14 @@ class ApiToken < ApplicationRecord
 
   def expired_by_time?
     expires_at.present? && expires_at.past?
+  end
+
+  def sync_status_with_expiry
+    if expired_by_time?
+      self.status = :expired
+    elsif persisted? && will_save_change_to_expires_at? && status == 'expired'
+      self.status = :live
+    end
   end
 
   def generate_token
