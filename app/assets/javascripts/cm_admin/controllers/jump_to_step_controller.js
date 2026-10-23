@@ -12,7 +12,7 @@ export default class extends Controller {
     event.preventDefault();
     const form =
       this.element.closest("form") ||
-      document.querySelector(".cm-progressive-form");
+      document.querySelector("[data-ct-progressive-form]");
     if (!form) return;
     let target = form.querySelector('input[name="target_step"]');
     if (!target) {

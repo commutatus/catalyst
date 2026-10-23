@@ -181,7 +181,7 @@ export default class extends Controller {
     if (!document.querySelector(".form-page")) return;
     // Wizard step navigation is internal to the progressive form; discard
     // handles abandoning the wizard with its own confirmation.
-    if (document.querySelector(".cm-progressive-form")) return;
+    if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
       "You have unsaved changes. Are you sure you want to leave this page?",

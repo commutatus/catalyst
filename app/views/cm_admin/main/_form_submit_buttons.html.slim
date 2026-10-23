@@ -36,10 +36,10 @@
       |  Submitting...
 
   - unless is_drawer_form
-    - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
+    - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }.with_indifferent_access
     - if model_name && action_name
-      - discard_data[:'discard-form-model-name-value'] = model_name
-      - discard_data[:'discard-form-action-name-value'] = action_name
-      - discard_data[:'discard-form-record-id-value'] = form_obj.object.persisted? ? form_obj.object.id : nil
-      - discard_data[:'discard-form-form-id-value'] = form_id if form_id
+      - discard_data['discard-form-model-name-value'] = model_name
+      - discard_data['discard-form-action-name-value'] = action_name
+      - discard_data['discard-form-record-id-value'] = form_obj.object.persisted? ? form_obj.object.id : nil
+      - discard_data['discard-form-form-id-value'] = form_id if form_id
     = button_tag 'Discard', type: 'button', class: 'btn-secondary discard-form', data: discard_data

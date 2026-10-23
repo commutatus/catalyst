@@ -337,13 +337,13 @@ window.toastMessage = function (message, type = "success") {
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   e.stopPropagation();
-  var target_url = $(this).data("target-url");
+  const target_url = $(this).data("target-url");
   // Without a target the linked-field request would hit the current form URL,
   // re-rendering it server-side and discarding any in-progress wizard draft.
   if (!target_url) return;
-  var params = {};
+  const params = {};
   params[$(this).data("field-name")] = $(this).val();
-  var request_url = target_url + "?" + $.param(params);
+  const request_url = target_url + "?" + $.param(params);
   $.ajax(request_url, {
     type: "GET",
     success: function (data) {
