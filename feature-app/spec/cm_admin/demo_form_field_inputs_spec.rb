@@ -48,9 +48,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[name]", with: "Updated Form Name", fill_options: { clear: :backspace }
+        name_fields = all("input[name='demo_form[name]']", minimum: 2)
+        name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
         complete_progressive_form
 
+        expect(page).to have_content("Demo Form was updated")
         expect(demo_form.reload.name).to eq("Updated Form Name")
       end
     end
@@ -74,7 +76,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: { clear: :backspace }
         complete_progressive_form
 
-        expect(demo_form.reload.form_url).to eq("https://newexample.com")
+        eventually { expect(demo_form.reload.form_url).to eq("https://newexample.com") }
       end
     end
   end
@@ -97,7 +99,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         fill_in "demo_form[age]", with: "30", fill_options: { clear: :backspace }
         complete_progressive_form
 
-        expect(demo_form.reload.age).to eq(30)
+        eventually { expect(demo_form.reload.age).to eq(30) }
       end
     end
 
@@ -117,7 +119,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         fill_in "demo_form[price]", with: "149.50", fill_options: { clear: :backspace }
         complete_progressive_form
 
-        expect(demo_form.reload.price).to eq(149.50)
+        eventually { expect(demo_form.reload.price).to eq(149.50) }
       end
     end
   end
@@ -139,7 +141,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         select "EUR", from: "demo_form[currency_id]"
         complete_progressive_form
 
-        expect(demo_form.reload.currency_id).to eq(new_currency.id)
+        eventually { expect(demo_form.reload.currency_id).to eq(new_currency.id) }
       end
     end
 
@@ -165,7 +167,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         select "Urgent", from: "demo_form[tag_ids][]"
         complete_progressive_form
 
-        expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id)
+        eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
       end
     end
   end
@@ -193,7 +195,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         complete_progressive_form
 
-        expect(demo_form.reload.category_ids).to include(category1.id, category2.id)
+        eventually { expect(demo_form.reload.category_ids).to include(category1.id, category2.id) }
       end
     end
 
@@ -220,7 +222,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         choose other_user.full_name, allow_label_click: true, exact: true
         complete_progressive_form
 
-        expect(demo_form.reload.user_id).to eq(other_user.id)
+        eventually { expect(demo_form.reload.user_id).to eq(other_user.id) }
       end
     end
 
@@ -245,7 +247,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         choose "Option 2", allow_label_click: true, exact: true
         complete_progressive_form
 
-        expect(demo_form.reload.preference).to eq("option_2")
+        eventually { expect(demo_form.reload.preference).to eq("option_2") }
       end
     end
   end
@@ -271,7 +273,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         find("label", text: "Is Active").click
         complete_progressive_form
 
-        expect(demo_form.reload.is_active).to eq(false)
+        eventually { expect(demo_form.reload.is_active).to eq(false) }
       end
     end
 
@@ -294,7 +296,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         check "Is Featured"
         complete_progressive_form
 
-        expect(demo_form.reload.is_featured).to eq(true)
+        eventually { expect(demo_form.reload.is_featured).to eq(true) }
       end
     end
   end
@@ -402,7 +404,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         fill_in "demo_form[description]", with: "Updated long description text", fill_options: { clear: :backspace }
         complete_progressive_form
 
-        expect(demo_form.reload.description).to eq("Updated long description text")
+        eventually { expect(demo_form.reload.description).to eq("Updated long description text") }
       end
     end
   end
@@ -429,7 +431,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         editor.set("Rich formatted content")
         complete_progressive_form
 
-        expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>"))
+        eventually { expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>")) }
       end
     end
   end
@@ -480,7 +482,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         complete_progressive_form
 
         # intl-tel-input normalizes the value as it is typed
-        expect(demo_form.reload.phone).to eq("+1 800-555-1234")
+        eventually { expect(demo_form.reload.phone).to eq("+1 800-555-1234") }
       end
     end
 
@@ -503,7 +505,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         fill_in "demo_form[email]", with: "updated@example.com", fill_options: { clear: :backspace }
         complete_progressive_form
 
-        expect(demo_form.reload.email).to eq("updated@example.com")
+        eventually { expect(demo_form.reload.email).to eq("updated@example.com") }
       end
     end
 
@@ -526,7 +528,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         page.execute_script("document.querySelector('input[name=\"demo_form[theme_color]\"]').value = '#ff5733'")
         complete_progressive_form
 
-        expect(demo_form.reload.theme_color).to eq("#ff5733")
+        eventually { expect(demo_form.reload.theme_color).to eq("#ff5733") }
       end
     end
   end

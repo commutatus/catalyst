@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Index Preferences - UI', type: :system do
+RSpec.describe 'Page Views - UI', type: :system do
   include Warden::Test::Helpers
 
   let(:user) { FactoryBot.create(:admin_user) }
@@ -12,27 +12,39 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     login_as(user)
   end
 
-  after do
-    page.execute_script('sessionStorage.clear()')
-  rescue StandardError
-    nil
-  end
-
   def toggle_manage_column(column_name)
     find("input[data-behaviour='manage-column-checkbox'][value='#{column_name}']").click
   end
 
-  def visit_index_with_view_state(**state)
-    visit '/cm_admin/demo_forms'
-    seed_index_view_state(**state)
-    visit '/cm_admin/demo_forms'
-    expect(page).to have_content("#{state[:per_page]} / Page") if state[:per_page]
+  def open_modal(modal_id, trigger)
+    page.execute_script(<<~JS, modal_id)
+      const modal = document.getElementById(arguments[0]);
+      modal.dataset.shown = 'false';
+      modal.addEventListener('shown.bs.modal', () => { modal.dataset.shown = 'true' }, { once: true });
+    JS
+    find(trigger).click
+    expect(page).to have_css("##{modal_id}[data-shown='true']")
+  end
+
+  def open_manage_columns
+    open_modal('columnActionModal', '.column-btn')
+  end
+
+  def create_default_view(**attributes)
+    CtPageView.create!(
+      owner: user,
+      name: 'My View',
+      ar_model_name: 'DemoForm',
+      associated_ar_model_name: '',
+      is_default: true,
+      **attributes
+    )
   end
 
   describe 'Manage Columns Modal Elements' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'displays the column management button on the index page' do
@@ -89,35 +101,33 @@ RSpec.describe 'Index Preferences - UI', type: :system do
         expect(page).to have_css('.hidden-columns-wrapper.hidden', visible: :all)
       end
     end
+
+    it 'stores the view state key on the modal' do
+      expect(page).to have_css('#columnActionModal[data-storage-key]', visible: :all)
+    end
   end
 
-  describe 'Column Preference Interactions' do
-    it 'hides the column in the table after toggling it off and applying' do
+  describe 'Column Interactions' do
+    it 'closes the modal after applying columns' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
         click_button 'Apply'
       end
 
-      within('thead') do
-        expect(page).to have_content('ID')
-        expect(page).to have_content('NAME')
-        expect(page).not_to have_content('STATUS')
-      end
+      expect(page).not_to have_css('#columnActionModal', visible: true)
     end
 
-    it 'persists column visibility across page reloads' do
+    it 'hides the column in the table after applying' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
         click_button 'Apply'
       end
-
-      visit '/cm_admin/demo_forms'
 
       within('thead') do
         expect(page).to have_content('ID')
@@ -157,7 +167,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'First Column Behavior in Modal' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'marks the first column item as disabled' do
@@ -209,7 +219,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'JavaScript Interactions - Column Search' do
     before do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
     end
 
     it 'filters column items by search text' do
@@ -246,7 +256,7 @@ RSpec.describe 'Index Preferences - UI', type: :system do
   describe 'JavaScript Interactions - Column Toggling' do
     it 'moves column to Hidden section when toggled off' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         toggle_manage_column('status')
@@ -259,23 +269,27 @@ RSpec.describe 'Index Preferences - UI', type: :system do
 
     it 'reveals Hidden section when first column is toggled off' do
       visit '/cm_admin/demo_forms'
-      find('.column-btn').click
+      open_manage_columns
 
       within('#columnActionModal') do
         expect(page).to have_css('.hidden-columns-wrapper.hidden', visible: :all)
 
         toggle_manage_column('status')
 
-        expect(page).to have_css('.hidden-columns-wrapper', visible: true)
+        expect(page).not_to have_css('.hidden-columns-wrapper.hidden')
       end
     end
 
     it 'moves column back to Shown section when toggled on' do
-      visit_index_with_view_state(visible: %w[id name email user_id], hidden: %w[status])
+      create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
-      find('.column-btn').click
+      visit '/cm_admin/demo_forms'
+      open_manage_columns
 
-      toggle_manage_column('status')
+      within('#columnActionModal') do
+        expect(page).to have_css('.hidden-columns-wrapper', text: 'Status')
+        toggle_manage_column('status')
+      end
 
       within('#columnActionModal .visible-columns-wrapper') do
         expect(page).to have_content('Status')
@@ -283,17 +297,41 @@ RSpec.describe 'Index Preferences - UI', type: :system do
     end
 
     it 'hides Hidden section when last hidden column is toggled on' do
-      visit_index_with_view_state(visible: %w[id name email user_id], hidden: %w[status])
+      create_default_view(visible_columns: %w[id name user_id], hidden_columns: %w[status])
 
-      find('.column-btn').click
+      visit '/cm_admin/demo_forms'
+      open_manage_columns
 
       within('#columnActionModal') do
-        expect(page).to have_css('.hidden-columns-wrapper', visible: true)
+        expect(page).not_to have_css('.hidden-columns-wrapper.hidden')
 
         toggle_manage_column('status')
 
         expect(page).to have_css('.hidden-columns-wrapper.hidden', visible: :all)
       end
+    end
+  end
+
+  describe 'Saved Views Controls' do
+    it 'displays the Save View button when the user has no saved views' do
+      visit '/cm_admin/demo_forms'
+
+      expect(page).to have_css('.ct-page-view-button__primary', text: 'Save View')
+    end
+
+    it 'displays the applied view name with a clear control' do
+      create_default_view(visible_columns: %w[id name status user_id])
+
+      visit '/cm_admin/demo_forms'
+
+      expect(page).to have_css('.ct-page-view-button__name', text: 'My View')
+      expect(page).to have_css('.ct-page-view-button__clear')
+    end
+
+    it 'includes the view state key on the per-page dropdown' do
+      visit '/cm_admin/demo_forms'
+
+      expect(page).to have_css('.pagination-bar [data-controller="index-preference"][data-storage-key]')
     end
   end
 end

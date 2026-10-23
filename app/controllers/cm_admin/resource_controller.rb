@@ -392,12 +392,10 @@ module CmAdmin
     end
 
     def respond_with_page(format)
-      @action.parent == 'index' ? @ar_object.data : @ar_object
       format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
     end
 
     def respond_with_form_page(format)
-      @action.parent == 'index' ? @ar_object.data : @ar_object
       @action.parent_path = if @action.parent == 'index'
                               cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
                             else

@@ -52,28 +52,29 @@ export function validateForm(form) {
 
   const inDestroyedNestedField = (field) => {
     const nestedField = field.closest(".nested-fields");
-    return (
-      nestedField?.querySelector(".destroy-field")?.value === "1"
-    );
+    return nestedField?.querySelector(".destroy-field")?.value === "1";
   };
-  const visibleRequired = (field) =>
-    !inDestroyedNestedField(field) &&
-    !field.closest(".hidden") &&
-    (field.type !== "file" || !field.closest(".hidden"));
   element
     .querySelectorAll("input.required, textarea.required")
     .forEach((field) => {
+      if (inDestroyedNestedField(field)) return;
+      // Flatpickr and file inputs are hidden inputs whose visible UI is a
+      // sibling, so they only need to be outside `.hidden` containers.
       if (
-        !visibleRequired(field) ||
-        (field.classList.contains("flatpickr-input") &&
-          field.closest(".hidden"))
-      )
+        field.classList.contains("flatpickr-input") ||
+        field.type === "file"
+      ) {
+        if (field.closest(".hidden")) return;
+      } else if (field.getClientRects().length === 0) {
         return;
+      }
       field.classList.remove("is-invalid");
-      field.nextElementSibling?.classList.toggle(
-        "is-invalid",
-        field.classList.contains("flatpickr-input"),
-      );
+      const flatpickrVisibleInput =
+        field.classList.contains("flatpickr-input") &&
+        field.nextElementSibling?.matches("input")
+          ? field.nextElementSibling
+          : null;
+      flatpickrVisibleInput?.classList.remove("is-invalid");
       const fileLabel =
         field.type === "file"
           ? field
@@ -89,15 +90,15 @@ export function validateForm(form) {
       }
       if (!empty) return;
       field.classList.add("is-invalid");
-      if (field.classList.contains("flatpickr-input"))
-        field.nextElementSibling?.classList.add("is-invalid");
+      flatpickrVisibleInput?.classList.add("is-invalid");
       if (fileLabel) {
         fileLabel.classList.add("is-invalid");
-        fileLabel.scrollIntoView({ behavior: "smooth", block: "center" });
+        errors.push(fileLabel);
+      } else if (flatpickrVisibleInput) {
+        errors.push(flatpickrVisibleInput);
       } else {
-        field.scrollIntoView(true);
+        errors.push(field);
       }
-      errors.push(field);
     });
 
   element.querySelectorAll("select.required").forEach((field) => {
@@ -108,24 +109,31 @@ export function validateForm(form) {
       ?.classList.remove("is-invalid");
     const value = Array.isArray(field.value) ? field.value : field.value.trim();
     if (value.length) return;
-    field.parentElement
-      .querySelector(".ts-control")
-      ?.classList.add("is-invalid");
+    const tsControl = field.parentElement.querySelector(".ts-control");
+    tsControl?.classList.add("is-invalid");
     field.classList.add("is-invalid");
-    field.scrollIntoView(true);
-    errors.push(field);
+    errors.push(tsControl || field);
   });
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
-    const target = field
-      .closest(":nth-child(2)")
-      ?.querySelector(`.${field.dataset.className}`);
+    const target = field.parentElement?.parentElement?.querySelector(
+      `.${field.dataset.className}`,
+    );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
     target?.classList.remove("hidden");
-    field.scrollIntoView(true);
-    errors.push(field);
+    errors.push(target || field);
   });
+
+  if (errors.length > 0) {
+    errors.sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
+    const firstErrorField =
+      errors[0].closest(".form-field, .form-floating") || errors[0];
+    firstErrorField.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return errors;
 }
 
@@ -230,7 +238,6 @@ export default class extends Controller {
       document
         .querySelectorAll(".dropdown-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
-      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     this.setConvertedTimes(form);
@@ -305,6 +312,7 @@ export default class extends Controller {
         await response.text(),
         "text/html",
       );
+      const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
           `[data-table-name="${wrapper.dataset.tableName}"]`,
@@ -331,6 +339,7 @@ export default class extends Controller {
             });
         });
       });
+      window.scrollTo(0, scrollY);
       this.application.load();
       this.element
         .querySelectorAll('select.tom-select, select[data-controller="select"]')

@@ -32,9 +32,10 @@ module CmAdmin
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :event_id, header: 'Event ID', copyable: true
           column :eventable, header: 'Associated Record', field_type: :custom, helper_method: :format_eventable
+          column :recipient, header: 'Recipient', field_type: :custom, helper_method: :format_event_recipient
           column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
           column :processed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
-          column :error_message
+          column :error_message, field_type: :custom, helper_method: :format_event_error_message
         end
 
         cm_show page_title: :display_name do

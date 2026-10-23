@@ -81,7 +81,8 @@ jobs:
           git config --global user.email "marvin-bot@users.noreply.github.com"
           git config --global user.name "marvin-bot"
           git add docs-site/docs/Changelog/ docs-site/static/
-          git commit -m "docs: update changelog for ${{ inputs.version }}" || echo "No changes to commit"
+          # Docs-only commit; [skip-tests] stops the Tests workflow re-running the full matrix for it
+          git commit -m "docs: update changelog for ${{ inputs.version }} [skip-tests]" || echo "No changes to commit"
           # main may have advanced since checkout; rebase and retry the push to avoid non-fast-forward rejections
           for attempt in 1 2 3 4 5; do
             if git pull --rebase origin main; then

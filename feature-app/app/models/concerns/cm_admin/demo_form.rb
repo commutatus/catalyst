@@ -11,8 +11,9 @@ module CmAdmin
         icon_name 'fa fa-database'
         description 'Demo forms for testing all cm-admin field types and features.'
 
-        cm_index do
+        cm_index view_type: :kanban do
           page_title 'Demo Form'
+          kanban_view 'status'
 
           filter %i[name], :search, placeholder: 'Search'
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
@@ -22,7 +23,7 @@ module CmAdmin
           filter :updated_at, :date, placeholder: 'Updated at'
 
           column :id
-          column :name
+          column :name, card_title: true
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :email
           column :user_id

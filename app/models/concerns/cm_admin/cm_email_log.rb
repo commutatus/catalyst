@@ -13,6 +13,7 @@ module CmAdmin
       processed: 'cm-badge-yellow',
       delivered: 'cm-badge-green',
       opened: 'cm-badge-blue',
+      clicked: 'cm-badge-purple',
       failed: 'cm-badge-red',
       hard_bounce: 'cm-badge-red',
       inactive_recipient: 'cm-badge-red',
@@ -70,14 +71,25 @@ module CmAdmin
             end
 
             cm_show_section 'Recipients' do
-              nested_form_field :recipients do
+              nested_form_field :recipients_with_engagement do
                 field :email, field_type: :link_to_email
                 field :recipient_type, field_type: :string
                 field :status, field_type: :badge, badge_class: RECIPIENT_STATUS_TAG_COLOR
                 field :processed_at, field_type: :custom, helper_method: :format_recipient_date
                 field :delivered_at, field_type: :custom, helper_method: :format_recipient_date
+                field :first_opened_at, field_type: :custom, helper_method: :format_recipient_date
                 field :last_opened_at, field_type: :custom, helper_method: :format_recipient_date
                 field :failed_at, field_type: :custom, helper_method: :format_recipient_date
+                field :total_opens, label: 'Total Opens'
+                field :link_clicks, label: 'Link Clicks'
+              end
+            end
+
+            cm_show_section 'Click Details', display_if: ->(record) { record.click_details.present? } do
+              nested_form_field :click_details do
+                field :link, label: 'Link', field_type: :link
+                field :link_clicks, label: 'Link Clicks'
+                field :click_rate, label: 'Click Rate'
               end
             end
 
@@ -107,6 +119,17 @@ module CmAdmin
               field :attachment_metadata, display_if: ->(record) { record.attachment_metadata.present? }
             end
           end
+        end
+
+        tab :events, 'cm_webhook_events', associated_model: :cm_webhook_events,
+                                          layout_type: 'cm_association_index',
+                                          eager_load_associations: [:recipient] do
+          column :id
+          column :recipient, header: 'Recipient', field_type: :custom, helper_method: :format_event_recipient
+          column :event_type, header: 'Event Type'
+          column :created_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+          column :processed_at, field_type: :datetime, format: '%H:%M:%S, %d %b, %Y'
+          column :error_message, field_type: :custom, helper_method: :format_event_error_message
         end
       end
     end

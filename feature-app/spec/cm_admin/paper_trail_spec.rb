@@ -7,6 +7,6 @@ RSpec.describe 'PaperTrail defaults' do
       has_paper_trail({ ignore: [:name] })
     end
 
-    expect(model.paper_trail_options[:ignore]).to contain_exactly(:name, :created_at, :updated_at)
+    expect(model.paper_trail_options[:ignore]).to contain_exactly('name', 'created_at', 'updated_at')
   end
 end

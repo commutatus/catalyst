@@ -1,4 +1,4 @@
-class CreateCmWebhookEvents < ActiveRecord::Migration[8.1]
+class CreateCmWebhookEvents < ActiveRecord::Migration[8.0]
   def change
     create_table :cm_webhook_events do |t|
       t.integer :cm_service

@@ -6,8 +6,10 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
-                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value
+                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
+                    :allow_select_all_option
 
+      SELECT_ALL_VALUE = 'cm_select_all'.freeze
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
       FILTER_METHOD_TYPES = {
@@ -83,6 +85,7 @@ module CmAdmin
                       end
         self.placeholder = placeholder
         self.display_name = humanized_field_value(db_column_name).titleize
+        self.allow_select_all_option = true
         self.display_if = ->(_arg) { true }
       end
 
@@ -238,12 +241,9 @@ module CmAdmin
           if condition.present?
             # Advanced-filter scopes accept the applied operator condition.
             records.send(filter.filter_with, value, condition)
-          elsif %i[date range].include?(filter.filter_type)
-            # Legacy range/date filter_with scopes take (from, to).
-            from, to = value.to_s.split(' to ')
-            records.send(filter.filter_with, from.presence, to.presence)
           else
-            # Legacy dropdown scopes take just the value.
+            # filter_with scopes take (value) — date/range values arrive as
+            # "from to to" strings the scope splits itself (v8.2.0 contract).
             records.send(filter.filter_with, value)
           end
         end

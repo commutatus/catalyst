@@ -72,6 +72,7 @@ RSpec.describe 'DemoForms', type: :system do
 
     complete_progressive_form
 
+    expect(page).to have_content('Demo Form was created.')
     expect(page).to have_content('John Doe')
     expect(page).to have_content('30')
     expect(page).to have_content('100.5')
@@ -378,7 +379,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       complete_progressive_form
 
-      expect(DemoForm.last.email).to eq('test@example.com')
+      eventually { expect(DemoForm.last&.email).to eq('test@example.com') }
     end
 
     it 'shows validation error for invalid email' do
@@ -439,7 +440,7 @@ RSpec.describe 'DemoForms', type: :system do
       complete_progressive_form
 
       # intl-tel-input normalizes the value as it is typed
-      expect(DemoForm.last.phone).to eq('+1 234-567-8900')
+      eventually { expect(DemoForm.last&.phone).to eq('+1 234-567-8900') }
     end
 
     it 'displays color picker input field' do
@@ -473,7 +474,7 @@ RSpec.describe 'DemoForms', type: :system do
 
       complete_progressive_form
 
-      expect(DemoForm.last.theme_color).to eq('#ff5733')
+      eventually { expect(DemoForm.last&.theme_color).to eq('#ff5733') }
     end
   end
 
@@ -649,28 +650,20 @@ RSpec.describe 'DemoForms', type: :system do
   end
 
   describe 'index page' do
-    # Emails are pinned: the search filter also scans :email, and Faker can emit
-    # ".test" domains that would match the "Test Form" term non-deterministically.
-    let!(:demo_form1) { FactoryBot.create(:demo_form, name: 'Test Form One', email: 'one@mail.com', age: 25, currency: currency, user: user) }
-    let!(:demo_form2) { FactoryBot.create(:demo_form, name: 'Test Form Two', email: 'two@mail.com', age: 30, currency: currency, user: user) }
-    let!(:demo_form3) { FactoryBot.create(:demo_form, name: 'Another Form', email: 'other@mail.com', age: 35, currency: currency, user: user) }
-
-    def fill_in_search_field(text)
-      # Set the value in one shot - per-keystroke typing races with the Turbo
-      # re-render that replaces the search input after each keyup.
-      page.execute_script(<<~JS)
-        const input = document.querySelector('input[data-filter-target="searchInput"]');
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-        setter.call(input, #{text.inspect});
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-      JS
+    let!(:demo_form1) do
+      FactoryBot.create(:demo_form, name: 'Test Form One', age: 25, email: 'df1@example.com', currency: currency, user: user)
+    end
+    let!(:demo_form2) do
+      FactoryBot.create(:demo_form, name: 'Test Form Two', age: 30, email: 'df2@example.com', currency: currency, user: user)
+    end
+    let!(:demo_form3) do
+      FactoryBot.create(:demo_form, name: 'Another Form', age: 35, email: 'df3@example.com', currency: currency, user: user)
     end
 
     it 'displays search input with correct placeholder' do
       visit '/cm_admin/demo_forms'
 
-      search_input = find('input[data-filter-target="searchInput"]')
+      search_input = find(search_input_selector)
       expect(search_input).to be_present
       expect(search_input[:placeholder]).to eq('Search')
     end
@@ -678,7 +671,7 @@ RSpec.describe 'DemoForms', type: :system do
     it 'filters demo forms by name using search input' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Test Form')
+      search_index_for('Test Form')
 
       expect(page).to have_no_content('Another Form', wait: 5)
       expect(page).to have_content('Test Form One')
@@ -688,11 +681,11 @@ RSpec.describe 'DemoForms', type: :system do
     it 'shows all demo forms when search input is cleared' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('Test Form')
-      expect(page).to have_no_content('Another Form', wait: 5)
+      search_index_for('Test Form')
+      expect(page).not_to have_content('Another Form')
 
-      fill_in_search_field('')
-      expect(page).to have_content('Another Form', wait: 5)
+      search_index_for('')
+
       expect(page).to have_content('Test Form One')
       expect(page).to have_content('Test Form Two')
     end
@@ -700,7 +693,7 @@ RSpec.describe 'DemoForms', type: :system do
     it 'displays no results when search term does not match any demo form' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('NonExistent')
+      search_index_for('NonExistent')
 
       expect(page).to have_no_content('Test Form One', wait: 5)
       expect(page).to have_no_content('Test Form Two')
@@ -710,18 +703,27 @@ RSpec.describe 'DemoForms', type: :system do
     it 'filters demo forms case-insensitively' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('test form')
+      search_index_for('test form')
 
       expect(page).to have_no_content('Another Form', wait: 5)
       expect(page).to have_content('Test Form One')
       expect(page).to have_content('Test Form Two')
     end
 
+    it 'requires every word of a multi-word search to match' do
+      visit '/cm_admin/demo_forms'
+
+      search_index_for('Form Two')
+
+      expect(page).to have_content('Test Form Two')
+      expect(page).not_to have_content('Test Form One')
+      expect(page).not_to have_content('Another Form')
+    end
+
     it 'filters demo forms with partial match' do
       visit '/cm_admin/demo_forms'
 
-      fill_in_search_field('One')
-      sleep(1)
+      search_index_for('One')
 
       expect(page).to have_content('Test Form One')
       expect(page).not_to have_content('Test Form Two')

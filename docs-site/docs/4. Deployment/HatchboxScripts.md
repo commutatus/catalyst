@@ -33,10 +33,8 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 | ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
 | `APP_NAME`                          | App name shown in the notification message                                           | `Uddhava Staging`                       |
 | `APP_URL`                           | "View Application" button                                                            | `https://myapp-staging.com`             |
-| `SLACK_WEBHOOK_URL`                 | Slack webhook to post to (falls back to `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` in `config.rb`) | `https://hooks.slack.com/services/...`  |
+| `SLACK_WEBHOOK_URL`                 | Slack webhook to post to                                                             | `https://hooks.slack.com/services/...`  |
 | `HATCHBOX_APP_ID` + `LOG_ID`        | "View Hatchbox Log" button                                                           | Provided by Hatchbox                    |
-| `HATCHBOX_SERVER_NAME`              | Server name shown in the config-not-available notice (needs `~/.asdf-vars` sourced)  | `staging-web-1`                         |
-| `RAILS_ENV`                         | Environment name shown in the notification                                           | `staging` → "Staging"                   |
 | `DEPLOYMENT_ALERTS`                 | Set to `false` to skip notifications entirely                                        | `true`                                  |
 
 ## Configuration
@@ -46,35 +44,18 @@ After syncing, **commit the changes before deploying** — Hatchbox picks them u
 ```ruby
 module Hatchbox
   module Config
-    CM_DEPLOYMENT_SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/...'
-
     def self.app_name
       ENV.fetch('APP_NAME', nil)
     end
 
     def self.slack_webhook
-      ENV.fetch('SLACK_WEBHOOK_URL', CM_DEPLOYMENT_SLACK_WEBHOOK_URL)
+      ENV.fetch('SLACK_WEBHOOK_URL', nil)
     end
   end
 end
 ```
 
-Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to use a different Slack channel/workspace. If unset, the `CM_DEPLOYMENT_SLACK_WEBHOOK_URL` constant is used.
-
-## Config Not Available
-
-A notification needs `APP_NAME`, `APP_URL` and `SLACK_WEBHOOK_URL`. As soon as the config is loaded, the scripts check for these values. If any is blank for the current environment, they post a single Slack message and exit without sending the usual started/complete/failed notification:
-
-> :warning: Deployment notification config for **Staging** is not available. These values need to be updated for this environment:
-> • `APP_NAME`
-> • `APP_URL`
-> :desktop_computer: Server: **staging-web-1**
-
-Set the missing values under **Environment Variables** in the Hatchbox dashboard for that environment. `SLACK_WEBHOOK_URL` counts as configured when it falls back to `CM_DEPLOYMENT_SLACK_WEBHOOK_URL`.
-
-The message includes an **Environment Variables** button that opens the app's env-vars page (`https://hatchbox.io/apps/<APP_ID>/env_vars`) — the URL is built the same way as the "View Hatchbox Log" button's.
-
-The server name comes from `HATCHBOX_SERVER_NAME`, which Hatchbox only exposes after `~/.asdf-vars` is sourced — the hook scripts do this when the file exists. If it isn't available, the line is omitted.
+Set `SLACK_WEBHOOK_URL` in your Hatchbox environment variables to the Slack channel/workspace you want to post to. If unset, deployment notifications are skipped and the script warns that the variable isn't set.
 
 ## Skipping Notifications
 
@@ -108,5 +89,3 @@ The scripts send compact Slack notifications with the following format:
 - **Buttons**:
   - "View on Hatchbox" - Links to the Hatchbox deployment log page
   - "View Application" - Links to the deployed app (`APP_URL`)
-
-If the environment's config isn't available, a "Deployment Notification Config Not Available" message is sent instead and the script exits — see [Config Not Available](#config-not-available).

@@ -1,13 +1,28 @@
 name: Tests
 
-on: [push]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
-    if: "!contains(github.event.head_commit.message, '[skip-tests]')"
+    if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
     runs-on: self-hosted
+    timeout-minutes: 60
 
     strategy:
+      fail-fast: false
       matrix:
         rails-version: ["8.0", "8.1"]
 
@@ -22,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -39,13 +54,12 @@ jobs:
           bundle exec appraisal install
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '26.3.0'
 
       - name: Install JS dependencies
-        working-directory: feature-app
-        run: npm install
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Set up database
         working-directory: feature-app
@@ -53,9 +67,8 @@ jobs:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
           cp config/database.yml.ci config/database.yml
-          RAILS_ENV=test bundle exec rails db:create
-          RAILS_ENV=test bundle exec rails db:migrate
-          RAILS_ENV=test bundle exec rails db:seed
+          RAILS_ENV=test bundle exec rails db:create db:migrate
+          RAILS_ENV=test bundle exec rake parallel:create parallel:load_schema parallel:seed
 
       - name: Precompile assets
         working-directory: feature-app
@@ -67,11 +80,12 @@ jobs:
         working-directory: feature-app
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
-        run: bundle exec appraisal rails-${{ matrix.rails-version }} rspec
+          SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
-        if: always() && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        if: always() && (github.ref == 'refs/heads/main' || failure())
+        uses: actions/upload-artifact@v6
         with:
           name: spec-screenshots-${{ matrix.rails-version }}
           path: feature-app/artifacts/screenshots

@@ -35,7 +35,7 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'displays search input with correct placeholder' do
           visit '/cm_admin/cm_roles'
 
-          search_input = find('input[data-filter-target="searchInput"]')
+          search_input = find(search_input_selector)
           expect(search_input).to be_present
           expect(search_input[:placeholder]).to eq('Search')
         end
@@ -201,23 +201,11 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
       end
 
       context 'search functionality' do
-        def fill_in_search_field(text)
-          # Set the value in one shot - per-keystroke typing races with the Turbo
-          # re-render that replaces the search input after each keyup.
-          page.execute_script(<<~JS)
-            const input = document.querySelector('input[data-filter-target="searchInput"]');
-            const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-            setter.call(input, #{text.inspect});
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-          JS
-        end
 
         it 'filters roles by name using search input' do
           visit '/cm_admin/cm_roles'
 
-          fill_in_search_field('Admin')
-          sleep(1)
+          search_index_for('Admin')
 
           expect(page).to have_content('Admin Role')
           expect(page).not_to have_content('User Role')
@@ -226,11 +214,10 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'shows all roles when search input is cleared' do
           visit '/cm_admin/cm_roles'
 
-          fill_in_search_field('Admin')
-          sleep(1)
+          search_index_for('Admin')
+          expect(page).not_to have_content('User Role')
 
-          fill_in_search_field('')
-          sleep(1)
+          search_index_for('')
 
           expect(page).to have_content('Admin Role')
           expect(page).to have_content('User Role')
@@ -239,8 +226,7 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'displays no results when search term does not match any role' do
           visit '/cm_admin/cm_roles'
 
-          fill_in_search_field('NonExistent')
-          sleep(1)
+          search_index_for('NonExistent')
 
           expect(page).not_to have_content('Admin Role')
           expect(page).not_to have_content('User Role')
@@ -249,8 +235,7 @@ RSpec.describe 'Roles & Permissions - Index', type: :system do
         it 'filters roles with partial match' do
           visit '/cm_admin/cm_roles'
 
-          fill_in_search_field('Adm')
-          sleep(1)
+          search_index_for('Adm')
 
           expect(page).to have_content('Admin Role')
           expect(page).not_to have_content('User Role')

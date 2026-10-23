@@ -42,11 +42,12 @@ RSpec.describe CmAdmin::Models::Sort do
         }
       )
 
-      expect(sorted_records.to_sql).to include('age DESC NULLS FIRST')
-      expect(sorted_records.to_sql).to include('demo_forms.created_at asc NULLS LAST')
+      expect(sorted_records.to_sql).to include(
+        "ORDER BY age DESC NULLS FIRST, #{UserForm.table_name}.created_at asc NULLS LAST"
+      )
     end
 
-    it 'ignores columns that are not configured' do
+    it 'falls back to the default sort when no requested column is configured' do
       cm_model = CmAdmin::Model.find_by(name: 'UserForm')
       records = UserForm.all
 
@@ -55,8 +56,10 @@ RSpec.describe CmAdmin::Models::Sort do
         records:,
         sort_params: { 'unconfigured' => { 'dir' => 'desc' } }
       )
+      default_sorted_records = described_class.apply_sorts(cm_model:, records:, sort_params: nil)
 
-      expect(sorted_records.to_sql).to eq(records.to_sql)
+      expect(sorted_records.to_sql).to include('ORDER BY')
+      expect(sorted_records.to_sql).to eq(default_sorted_records.to_sql)
     end
   end
 end

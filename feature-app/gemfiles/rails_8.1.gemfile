@@ -49,5 +49,6 @@ end
 
 group :test do
   gem "capybara"
+  gem "parallel_tests"
   gem "selenium-webdriver"
 end

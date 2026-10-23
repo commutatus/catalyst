@@ -11,7 +11,7 @@ module CmAdmin
         if sort_params.present?
           applied_sorts = sort_params.to_h.filter_map do |column_name, sort_params_for_column|
             sort = available_sorts.find { |candidate| candidate.column == column_name }
-            next unless sort
+            next unless sort && sort_params_for_column.respond_to?(:key?)
 
             { column: column_name, direction: sort_params_for_column[:dir], datatype: sort_params_for_column[:type],
               display_name: sort.display_name }

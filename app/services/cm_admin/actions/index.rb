@@ -10,13 +10,14 @@ module CmAdmin
         records = apply_scopes(records)
         set_current_ct_page_view
         applied_filter_params = model.filter_params(params, action:)
+        redirect_url = default_ct_page_view_url || filter_redirect(applied_filter_params)
 
         Result.new(
           records:,
-          ar_object: filtered_object(records, applied_filter_params),
+          ar_object: (filtered_object(records, applied_filter_params) unless redirect_url),
           filters: action.filters,
           applied_filter_params:,
-          redirect_url: default_ct_page_view_url || filter_redirect(applied_filter_params)
+          redirect_url:
         )
       end
 

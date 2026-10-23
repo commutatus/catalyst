@@ -3,9 +3,10 @@ require_relative 'lib/cm_admin/version'
 Gem::Specification.new do |spec|
   spec.name          = 'cm-admin'
   spec.version       = CmAdmin::VERSION
-  spec.authors       = %w[Michael Anbazhagan Ayza Barath Pranav Mahaveer Austin]
-  spec.email         = ['mkv@commutatus.com', 'anbublacky@gmail.com', 'ayza@commutatus.com', 'barath@commutatus.com', 'pranav@commutatus.com',
-                        'mahaveer@commutatus.com', 'austin@commutatus.com']
+  spec.authors       = %w[Michael Anbazhagan Barath Pranav Mahaveer Austin Kishore Venkatesh Brijesh]
+  spec.email         = ['mkv@commutatus.com', 'anbu@commutatus.com', 'barath@commutatus.com', 'pranav@commutatus.com',
+                        'mahaveer@commutatus.com', 'austin@commutatus.com', 'kishore@commutatus.com',
+                        'pothem@commutatus.com', 'brijesh@commutatus.com']
 
   spec.summary       = 'CmAdmin is a robust gem designed to assist in creating admin panels for Rails applications'
   spec.description = 'CmAdmin providing a streamlined and efficient solution for building customized admin panels within the context of Rails applications. ' \
@@ -24,10 +25,15 @@ Gem::Specification.new do |spec|
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
+  # Only ship what the engine needs at runtime. package.json and package-lock.json are
+  # used by CmAdminCssBundler (npm install in the gem root) and deploy-config by ConfigDeploySync.
+  # The Markdown docs are shipped so coding agents can read version-matched docs locally.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features|feature-app|docs-site)/}) }
+    `git ls-files -z`.split("\x0").select do |f|
+      f.match?(%r{\A(app|config|deploy-config|lib|vendor)/}) ||
+        f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
+        %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
+    end
   end
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
@@ -50,7 +56,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'ostruct', '>= 0.6.0'
   spec.add_dependency 'pagy', '~> 4.11.0'
   spec.add_dependency 'pundit', '~> 2.5.0'
-  spec.add_dependency 'rails', '>= 7.0'
+  spec.add_dependency 'rails', '>= 8.0.2'
   spec.add_dependency 'rails_charts', '~> 1.0'
   spec.add_dependency 'roo', '>= 2.10.0'
   spec.add_dependency 'rswag-ui', '~> 2.17.0'

@@ -10,10 +10,16 @@ class ApiToken < ApplicationRecord
 
   validates :token, presence: true
   validates :token_type, presence: true
+  validates :name, presence: true
+  validates :name, length: { maximum: 100 }
 
   before_validation :generate_token, :set_expires_at, on: :create
 
   delegate :full_name, to: :user, prefix: true
+
+  def token_type_display
+    pat? ? 'PAT' : token_type.to_s.titleize
+  end
 
   def self.verify!(token, token_type: 'access')
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
