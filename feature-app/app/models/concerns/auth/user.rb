@@ -12,9 +12,9 @@ module Auth
 
       before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 
-      def create_otp_request(status = :cancelled)
+      def create_otp_request(status = :cancelled, delivery_channel: nil)
         otp = rand(100_000..999_999)
-        otp_request = otp_requests.new(otp:, status: :created)
+        otp_request = otp_requests.new(otp:, status: :created, delivery_channel:)
         if otp_request.save
           otp_requests.where.not(id: otp_request.id).timed_out.update_all(status: :time_out, expired_at: DateTime.now)
           otp_requests.where.not(id: otp_request.id).active.update_all(status:, expired_at: DateTime.now)

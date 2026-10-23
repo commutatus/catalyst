@@ -40,7 +40,7 @@ module Users
         return redirect_to '/users/sign_in'
       end
 
-      return unless @resource.reset_password_sent_at.present? && @resource.reset_password_sent_at > 30.minutes.ago
+      return if @resource.reset_password_sent_at.present? && @resource.reset_password_sent_at > 30.minutes.ago
 
       flash[:alert] = 'Token expired'
       redirect_to '/users/sign_in'
