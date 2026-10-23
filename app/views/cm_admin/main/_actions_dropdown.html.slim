@@ -1,42 +1,12 @@
-- edit_action = available_actions(cm_model, ar_object, 'edit')
-- destroy_action = available_actions(cm_model, ar_object, 'destroy')
-- custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
-- current_model = @associated_model.presence || @model
-- if custom_actions.map { |custom_action| custom_action.display_if.call(ar_object) }.any? || edit_action.present? || destroy_action.present?
-  td.row-action-cell
-    .row-action-tool
-      .btn-group.dropstart
-        button.btn-ghost.dropdown-toggle[type="button" data-bs-toggle="dropdown" aria-expanded="false"]
-          span 
-            i.fa.fa-bars.bolder
-        ul.dropdown-menu.table-action-dropdown
-          - if edit_action.present? && display_action?(action: edit_action.first, record: ar_object)
-            - edit_options = @associated_model ? { referrer: request.fullpath } : {}
-            - edit_options[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
-            - path = cm_admin.send("cm_edit_#{current_model.name.underscore}_path", ar_object, edit_options)
-            - if is_kanban_view
-              - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{@model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
-              .popup-option.text-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
-                span
-                  i.fa.fa-edit
-                | Edit
-            - else
-              = link_to path, data: { turbo_frame: "_top" } do
-                .popup-option.text-primary
-                  span
-                    i.fa.fa-edit
-                  | Edit
-          - if destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object)
-              div data={action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "destroy", record_id: "#{ar_object.id.to_s}"}
-                .popup-option.text-danger
-                  span
-                    i.fa.fa-trash
-                  | #{I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)}
-          - grouped_custom_actions = custom_actions.filter{ |act| display_action?(action: act, record: ar_object) }.group_by(&:group_name)
-          - grouped_custom_actions.each do |group_name, actions|
-            - if group_name.present?
-              li.dropdown-header
-                i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
-                | #{group_name}
-            - actions.each do |custom_action|
-              == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: cm_model, ar_object: ar_object, custom_action: custom_action, variant: :popup_option }
+td.row-action-cell
+  .row-action-tool
+    .btn-group.dropstart data-controller="row-actions" data-row-actions-url-value=cm_admin.send("cm_row_actions_#{cm_model.name.underscore}_path", ar_object.id) data-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-row-actions-referrer-value=request.fullpath
+      button.btn-ghost.dropdown-toggle[type="button" data-bs-toggle="dropdown" aria-expanded="false"]
+        span
+          i.fa.fa-bars.bolder
+      ul.dropdown-menu.table-action-dropdown id="row-actions-#{ar_object.id}" data-row-actions-target="list"
+        li
+          .lazy-row-actions-loading
+            span.lazy-row-actions-loading-bar
+            span.lazy-row-actions-loading-bar
+            span.lazy-row-actions-loading-bar

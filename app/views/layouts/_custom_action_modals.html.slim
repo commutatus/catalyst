@@ -2,7 +2,13 @@
 - bulk_action_with_modals = @model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && act.action_type == :bulk_action }
 - destroy_action = @ar_object ? available_actions(@model, @ar_object, 'destroy') : nil
 
-div[data-behaviour="custom-action-modal-container"]
+div#custom-action-modal-container[data-behaviour="custom-action-modal-container"]
+
+template#custom-action-loading-overlay-template
+  .custom-action-loading-overlay data-behaviour="custom-action-loading-overlay"
+    .custom-action-loading-spinner
+      .spinner-border role="status"
+        span.visually-hidden Loading...
 
 - if @associated_model
   - custom_action_with_modals += @associated_model.available_actions.filter { |act| act.display_type.in?(%i[form_modal modal]) && %i[custom tab].include?(act.action_type) }
