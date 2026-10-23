@@ -87,7 +87,8 @@ module CmAdmin::Utils
       end
     end
 
-    def base(hash, key, tokens) # recursive
+    # recursive
+    def base(hash, key, tokens)
       hash.empty? && hash = { columns: [], associations: recursive_hash }
       if tokens.empty?
         # base case

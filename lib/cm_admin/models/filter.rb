@@ -99,9 +99,10 @@ module CmAdmin
         end
 
         def operator_options_map
-          OPERATORS_BY_FILTER_TYPE.merge(default: DEFAULT_OPERATORS).map do |filter_type, keys|
+          options = OPERATORS_BY_FILTER_TYPE.merge(default: DEFAULT_OPERATORS).to_h do |filter_type, keys|
             [filter_type, keys.map { |key| operator_option(key, default_operator_for(filter_type)) }]
-          end.to_h.with_indifferent_access
+          end
+          options.with_indifferent_access
         end
 
         def default_operator_for(filter_type)

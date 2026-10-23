@@ -1,5 +1,6 @@
 class ApplicationMailer < ActionMailer::Base
   include EnvironmentHelper
+
   postmark_from_email = Rails.configuration.x.project_settings.default_from_email
   default from: "#{env_prefix}#{Rails.configuration.x.project_settings.name}<#{postmark_from_email}>"
   layout 'mailer'

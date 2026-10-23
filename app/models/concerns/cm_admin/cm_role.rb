@@ -76,11 +76,14 @@ module CmAdmin::CmRole
         tab :permissions, 'permissions', layout_type: 'cm_association_show', partial: '/cm_admin/roles/permissions'
       end
 
+      default_redirect_path_helper_text =
+        'Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users'
+
       cm_new page_title: 'Add Role', page_description: 'Enter all details to add role' do
         cm_section 'Details' do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-                                             helper_text: 'Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users'
+                                             helper_text: default_redirect_path_helper_text
         end
       end
 
@@ -88,7 +91,7 @@ module CmAdmin::CmRole
         cm_section 'Details' do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-                                             helper_text: 'Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users'
+                                             helper_text: default_redirect_path_helper_text
         end
       end
     end

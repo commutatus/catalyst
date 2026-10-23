@@ -60,7 +60,6 @@ module CmAdmin
             end
           end
 
-          # rubocop:disable Lint/EmptyBlock
           tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? } do
           end
           # rubocop:enable Lint/EmptyBlock

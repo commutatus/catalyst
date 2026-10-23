@@ -274,10 +274,17 @@ module CmAdmin
               concat form_obj.submit @submit_button_text, class: 'btn-cta',
                                                           data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
               if show_dropdown
-                concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                            data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
+                split_button = content_tag(
+                  :button,
+                  class: 'btn btn-cta dropdown-toggle dropdown-toggle-split',
+                  type: 'button',
+                  data: { bs_toggle: 'dropdown' },
+                  aria: { expanded: 'false' }
+                ) do
                   content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
-                end)
+                end
+                concat(split_button)
+
                 concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
                   if form_obj.object.persisted?
                     concat(content_tag(:li) do
@@ -288,7 +295,9 @@ module CmAdmin
                   if form_obj.object.new_record?
                     concat(content_tag(:li) do
                       concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
-                                                                       data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
+                                                                       data: { behaviour: 'form_submit',
+                                                                               form_class: "cm_#{form_obj.object.class.name.downcase}_form",
+                                                                               commit_action: 'submit_and_add_another' }
                     end)
                   end
                 end)

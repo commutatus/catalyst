@@ -36,7 +36,7 @@ module CmAdmin
       path = "cm_show_#{model_name}_path"
 
       link_to display_text, cm_admin.send(path, linkable.id), data: { turbo_frame: "_top" }
-    rescue NoMethodError, NameError => e
+    rescue NameError => e
       Airbrake.notify(e, context: { message: 'CmWebhookEventHelper#format_eventable failed' }) if defined?(Airbrake)
       record.eventable_type&.presence || '-'
     end
@@ -61,16 +61,12 @@ module CmAdmin
     end
 
     def find_linkable_record(record)
-      current = record
-      visited = Set.new
-      while current.present? && !visited.include?(current.class.name)
-        visited << current.class.name
-        model_name = current.class.name.underscore
-        return current if cm_admin.respond_to?("cm_show_#{model_name}_path")
+      return unless record.present?
 
-        break
-      end
-      nil
+      model_name = record.class.name.underscore
+      return unless cm_admin.respond_to?("cm_show_#{model_name}_path")
+
+      record
     end
   end
 end

@@ -1,6 +1,7 @@
 module CmAdmin
   module User
     extend ActiveSupport::Concern
+
     STATUS_TAG_COLOR = { active: 'cm-badge-green', disabled: 'cm-badge-red' }.freeze
     included do
       cm_admin do

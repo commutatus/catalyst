@@ -414,7 +414,7 @@ module CmAdmin
 
         klass = Class.new(policy) do
           def initialize(user, scope)
-            @user = user
+            super
             @scope = scope
           end
 

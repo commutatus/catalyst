@@ -111,6 +111,7 @@ module CmAdmin
         yield
       end
 
+      # rubocop:disable all
       # Create a form for edit action
       #
       # @param display_name [String] the display/button name of page
@@ -132,6 +133,7 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
+      # rubocop:enable all
       def cm_edit(display_name: 'Edit', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, display_if: ->(_arg) { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'edit')
         page_title ||= "Edit #{formatted_name.pluralize}"
@@ -139,6 +141,7 @@ module CmAdmin
         yield
       end
 
+      # rubocop:disable all
       # Create a form for new action
       #
       # @param display_name [String] the display/button name of page
@@ -161,6 +164,7 @@ module CmAdmin
       #  @param is_required [Boolean] the field is required or not, or can be set automatically based on model validation
       #  @param collection [Array] the collection of field, use with single_select or multi_select
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
+      # rubocop:enable all
       def cm_new(display_name: 'Add', page_title: nil, page_description: nil, partial: nil, redirect_to: nil, allow_create_action: -> { true })
         @current_action = CmAdmin::Models::Action.find_by(self, name: 'new')
         @current_action.set_values(display_name, page_title, page_description, partial, redirect_to)
@@ -317,6 +321,7 @@ module CmAdmin
         cm_section(section_name, display_if:, html_attrs:, partial:, &)
       end
 
+      # rubocop:disable all
       # Create a new column on index layout.
       # @param field_name [String] the name of field
       # @param field_type [Symbol] the type of field, +:association+, +:attachment+, +:badge+, +:boolean+, +:color_picker+, +:custom+, +:date+, +:datetime+, +:decimal+, +:drawer+, +:enum+, +:image+, +:integer+, +:link+, +:link_to_email+, +:link_to_phone+, +:money+, +:money_with_symbol+, +:rich_text+, +:string+, +:text+
@@ -333,6 +338,7 @@ module CmAdmin
       # @params no_wrap [Boolean] whether to wrap the content of the field or not. Default false.
       # @example Creating a column
       #  column('name', field_type: :string)
+      # rubocop:enable all
       def column(field_name, options = {})
         return unless @current_action.instance_of?(CmAdmin::Models::Action)
 
@@ -353,11 +359,9 @@ module CmAdmin
 
         if duplicate_columns.size.positive?
           duplicate_columns.each do |column|
-            if options[:field_type].to_s != 'association'
-              terminate = true
-            elsif options[:field_type].to_s == 'association' && column.association_name.to_s == options[:association_name].to_s
-              terminate = true
-            end
+            terminate = true if options[:field_type].to_s != 'association' ||
+                                (options[:field_type].to_s == 'association' &&
+                                column.association_name.to_s == options[:association_name].to_s)
           end
         end
 
@@ -401,6 +405,7 @@ module CmAdmin
         @current_group = nil
       end
 
+      # rubocop:disable all
       # Create a new custom action for model
       # @param name [String] the name of action
       # @param page_title [String] the title of page
@@ -454,7 +459,9 @@ module CmAdmin
       # end
       # Note: The form block is mandatory for form modal and form page.
       # Params fields will always be under the parent class, for example: params[:customer][:age_group_id]
+      # rubocop:enable all
 
+      # rubocop:disable Lint/UnusedMethodArgument
       def custom_action(name: nil, page_title: nil, page_description: nil, display_name: nil, verb: nil, layout: nil,
                         layout_type: nil, partial: nil, path: nil, display_type: nil, redirect_to: nil,
                         modal_configuration: {}, url_params: {}, display_if: ->(_) { true }, route_type: nil,
@@ -496,6 +503,7 @@ module CmAdmin
           @available_actions << @action
         end
       end
+      # rubocop:enable Lint/UnusedMethodArgument
 
       # Create a new bulk action for model
       # @param name [String] the name of action
@@ -731,10 +739,10 @@ module CmAdmin
       end
 
       def form
-        raise 'Form block can be used only with custom action or bulk action' unless [CmAdmin::Models::CustomAction,
-                                                                                      CmAdmin::Models::BulkAction].any? do |klass|
+        valid_action = [CmAdmin::Models::CustomAction, CmAdmin::Models::BulkAction].any? do |klass|
           @current_action.is_a?(klass)
         end
+        raise 'Form block can be used only with custom action or bulk action' unless valid_action
 
         @available_fields[@current_action.name.to_sym] ||= []
         yield

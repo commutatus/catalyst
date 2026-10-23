@@ -149,9 +149,11 @@ module CmAdmin
       if hash.key?('model') || hash.key?(:model)
         [hash]
       else
-        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
-          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
-        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
+        values = hash.sort_by { |key, _| key.to_i }.map(&:last).select do |value|
+          value.is_a?(Hash) || value.is_a?(ActionController::Parameters)
+        end
+
+        values.map { |value| value.is_a?(ActionController::Parameters) ? value.to_unsafe_h : value }
       end
     end
 

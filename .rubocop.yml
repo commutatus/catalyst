@@ -1,2 +1,51 @@
 inherit_from:
   - https://raw.githubusercontent.com/commutatus/cm-linters/main/rubocop.yml
+
+AllCops:
+  Exclude:
+    - 'lib/generators/cm_admin/templates/graphql/graphql_schema.rb'
+    - "db/schema.rb"
+    - "feature-app/db/schema.rb"
+  NewCops: enable
+
+Layout/LineLength:
+  Max: 200
+
+Style/OpenStructUse:
+  Enabled: false
+
+Metrics/ModuleLength:
+  Enabled: false
+
+Naming/PredicateName:
+  Enabled: false
+
+Naming/AccessorMethodName:
+  Enabled: false
+
+Style/ClassAndModuleChildren:
+  Enabled: false
+
+Style/ClassEqualityComparison:
+  Enabled: false
+
+Style/StringConcatenation:
+  Enabled: false
+
+Style/SymbolProc:
+  Enabled: false
+
+Lint/EmptyBlock:
+  Enabled: false
+
+Naming/VariableNumber:
+  Enabled: false
+
+Style/NumericPredicate:
+  Enabled: false
+
+Style/ReturnNilInPredicateMethodDefinition:
+  Enabled: false
+
+Naming/MemoizedInstanceVariableName:
+  Enabled: false

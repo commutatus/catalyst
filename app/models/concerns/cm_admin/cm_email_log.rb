@@ -109,7 +109,8 @@ module CmAdmin
             end
 
             cm_show_section 'Technical Details', display_if: lambda { |record|
-              record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? || record.delivery_method_options.present? || record.attachment_metadata.present?
+              record.template_name.present? || record.partial_file_path.present? || record.in_reply_to.present? || record.references.present? ||
+                record.delivery_method_options.present? || record.attachment_metadata.present?
             } do
               field :template_name, label: 'Template', display_if: ->(record) { record.template_name.present? }
               field :partial_file_path, display_if: ->(record) { record.partial_file_path.present? }

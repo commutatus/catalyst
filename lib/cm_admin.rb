@@ -13,6 +13,7 @@ require 'cm_admin/delivery_providers/email'
 require 'cm_admin/delivery_providers/gupshup'
 require 'rails_charts'
 
+# rubocop:disable Lint/ConstantDefinitionInBlock
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
     class Base
@@ -72,6 +73,7 @@ ActiveSupport.on_load(:active_record) do
     end
   end
 end
+# rubocop:enable Lint/ConstantDefinitionInBlock
 
 module CmAdmin
   # autoload :Model, 'cm_admin/model'
@@ -217,7 +219,7 @@ module CmAdmin
     end
 
     def default_record_url(record)
-      return unless record && record.id
+      return unless record&.id
 
       be_url = Rails.application.credentials[:be_url]
       return unless be_url

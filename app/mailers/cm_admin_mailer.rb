@@ -28,6 +28,7 @@ class CmAdminMailer < ApplicationMailer
                       CmAdmin.config.email_template_settings[:footer_content]
     @full_width = full_width
 
+    # rubocop:disable Security/Open
     file_attachments.each do |attachment|
       attachment = attachment.with_indifferent_access
       attachments[attachment[:filename]] = if attachment.key?(:url_path)
@@ -36,6 +37,7 @@ class CmAdminMailer < ApplicationMailer
                                              Base64.decode64(attachment[:file_content])
                                            end
     end
+    # rubocop:enable Security/Open
 
     options = { to:, subject: }
     options[:from] = "#{env_prefix}#{@from_name}<#{@from_email}>" if @from_email.present?
