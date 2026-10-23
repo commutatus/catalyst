@@ -73,28 +73,28 @@ module CmAdmin
             end
           end
 
-          step 'Attributes Attributes Attributes' do
+          step 'Attributes' do
             cm_section 'Attributes' do
               form_field :tag_ids, input_type: :multi_select, helper_method: :select_options_for_tag, placeholder: 'Select tags'
               form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
             end
           end
 
-          step 'Timeline Timeline Timeline' do
+          step 'Timeline' do
             cm_section 'Timeline' do
               form_field :birth_date, input_type: :date, placeholder: 'Select birth date'
               form_field :last_login_at, input_type: :date_time, placeholder: 'Select date and time'
             end
           end
 
-          step 'Content Content Content' do
+          step 'Content' do
             cm_section 'Content' do
               form_field :description, input_type: :text, placeholder: 'Enter description', helper_text: 'Provide detailed description'
               form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
             end
           end
 
-          step 'Media Media Media' do
+          step 'Media' do
             cm_section 'Media' do
               form_field :image, input_type: :single_file_upload, image_preview: true
               form_field :documents, input_type: :multi_file_upload
@@ -108,6 +108,14 @@ module CmAdmin
               form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
               form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
               form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status, default_value: 'draft'
+            end
+          end
+
+          step 'Constants' do
+            cm_section 'Constants' do
+              nested_form_field :constant_maps, submit_text: '+ Add constant' do
+                form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+              end
             end
           end
 
@@ -161,6 +169,14 @@ module CmAdmin
               form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
               form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
               form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+            end
+          end
+
+          step 'Constants' do
+            cm_section 'Constants' do
+              nested_form_field :constant_maps, submit_text: '+ Add constant' do
+                form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+              end
             end
           end
 

@@ -330,8 +330,11 @@ module CmAdmin
         @current_action.steps << current_step
         previous_step = @current_step
         @current_step = current_step
-        instance_eval(&)
-        @current_step = previous_step
+        begin
+          instance_eval(&)
+        ensure
+          @current_step = previous_step
+        end
       end
 
       # @deprecated Use {#cm_section} instead of this method

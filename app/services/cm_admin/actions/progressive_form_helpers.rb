@@ -1,9 +1,6 @@
 module CmAdmin
   module Actions
     module ProgressiveFormHelpers
-      # The draft record backing the current form context. Looked up by the
-      # unique form_id carried in the form (hidden field); created lazily on
-      # step submissions if it is missing (e.g. a direct controller POST).
       def progressive_form?
         current_action&.progressive?
       end
@@ -53,8 +50,6 @@ module CmAdmin
         state
       end
 
-      # Uploaded files cannot be stored in the draft JSON directly, so they are
-      # staged on the CtFormDraft record as ActiveStorage blobs instead.
       def file_value?(value)
         return true if value.is_a?(ActionDispatch::Http::UploadedFile)
 
@@ -62,17 +57,12 @@ module CmAdmin
       end
 
       def progressive_form_params(form_params)
-        record = model.ar_model.name.classify.constantize.new(progressive_form_state)
+        record = model.ar_model.name.classify.constantize.new
         record.assign_attributes(progressive_form_attributes(form_params))
         progressive_draft&.restore_attachments(record)
         assign_ivar(:@ar_object, record)
       end
 
-      # Step navigation renders the wizard in place (no redirects): the form_id
-      # stays in a hidden field, so a page refresh — a fresh render — replaces
-      # the draft instead of resuming it. Turbo requires form submissions to
-      # redirect or answer with a turbo-stream, so step renders are streamed
-      # as an in-place update of the page body.
       def progressive_form_responder(form_params)
         resource_identifier
         return if controller.performed?
@@ -111,9 +101,6 @@ module CmAdmin
         progressive_draft.purge_and_destroy if progressive_draft&.persisted?
       end
 
-      # Every render of a progressive form starts a fresh draft: the owner's
-      # previous draft (if any) is replaced, so a refresh clears the wizard
-      # state. The generated form_id is carried by the form's hidden field.
       def prepare_progressive_form
         return unless progressive_form?
 
@@ -150,6 +137,8 @@ module CmAdmin
       def step_valid?(step_index)
         ar_object.valid?
         step = current_action.steps[step_index]
+        return false unless step
+
         attributes_to_delete = ar_object.errors.map(&:attribute).reject { |attr| step.field_for_error?(attr) }
         attributes_to_delete.each { |attr| ar_object.errors.delete(attr) }
         ar_object.errors.empty?
@@ -157,23 +146,39 @@ module CmAdmin
 
       private
 
-      # Persists draft mutations, handling the race where two concurrent
-      # submissions both try to create the same context row: on a unique-index
-      # violation the fresh row is re-loaded and the mutation re-applied once.
-      # A second failure is real (not a race), so it is raised rather than
-      # retried forever.
       def with_progressive_draft
         yield(progressive_draft)
         progressive_draft.save!
       rescue ActiveRecord::RecordNotUnique
         if @progressive_draft_retried
           @progressive_draft_retried = false
-          raise
+          purge_unsaved_staged_blobs
+          @progressive_draft = fresh_progressive_draft
+          yield(@progressive_draft)
+          @progressive_draft.save!
         else
           @progressive_draft_retried = true
+          purge_unsaved_staged_blobs
           @progressive_draft = nil
           retry
         end
+      end
+
+      def fresh_progressive_draft
+        CtFormDraft.new(
+          owner: Current.user,
+          form_id: SecureRandom.uuid,
+          ar_model_name: model.name,
+          ar_action_name: current_action.name,
+          record_id: (params[:id].presence || 'new').to_s
+        )
+      end
+
+      def purge_unsaved_staged_blobs
+        return unless @progressive_draft&.new_record?
+
+        blob_ids = @progressive_draft.staged_attachments.values.flatten.compact.uniq
+        ActiveStorage::Blob.where(id: blob_ids).find_each(&:purge)
       end
     end
   end

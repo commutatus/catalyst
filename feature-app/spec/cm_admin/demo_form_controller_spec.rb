@@ -41,7 +41,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   describe 'POST #create' do
     let(:demo_form_attributes) { FactoryBot.attributes_for(:demo_form, user_id: user.id) }
-    let(:request_params) { merge_params(step: 6, demo_form: demo_form_attributes) }
+    let(:request_params) { merge_params(step: 7, demo_form: demo_form_attributes) }
 
     before do
       post :create, params: request_params
@@ -58,7 +58,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   describe 'PATCH #update' do
     let(:demo_form_attributes) { { name: 'New Name' } }
-    let(:request_params) { merge_params(id: demo_form.id, step: 6, demo_form: demo_form_attributes) }
+    let(:request_params) { merge_params(id: demo_form.id, step: 7, demo_form: demo_form_attributes) }
 
     before do
       patch :update, params: request_params

@@ -81,7 +81,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       staged_blob_id = current_draft.staged_attachments['image']
 
       post :create, params: merge_params(
-        step: 6,
+        step: 7,
         demo_form: { name: 'Test Form', age: 30, user_id: user.id }
       )
 
@@ -101,7 +101,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       old_blob_id = current_draft.staged_attachments['image']
 
       post :create, params: merge_params(
-        step: 6,
+        step: 7,
         demo_form: {
           name: 'Test Form', age: 30, user_id: user.id,
           image: uploaded_file('spec/support/fixtures/kira.jpeg', content_type: 'image/jpeg')
