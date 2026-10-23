@@ -10,7 +10,6 @@
     "jobs.md",
     "migrations.md",
     "prettier.md",
-    "rubocop.md",
-    "services.md"
+    "rubocop.md"
   ]
 }
