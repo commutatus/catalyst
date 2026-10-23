@@ -47,7 +47,7 @@ class ApiToken < ApplicationRecord
     return if data[:user_id].zero?
 
     token_record = ApiToken.live
-                           .where('expires_at IS NULL OR expires_at > ?', Time.current)
+                           .where(expires_at: [nil, Time.current..])
                            .find_by(token:, user_id: data[:user_id])
     raise StandardError, 'Token not found' unless token_record
 
@@ -63,7 +63,7 @@ class ApiToken < ApplicationRecord
   def sync_status_with_expiry
     if expired_by_time?
       self.status = :expired
-    elsif persisted? && will_save_change_to_expires_at? && status == 'expired'
+    elsif persisted? && will_save_change_to_expires_at? && self[:status] == 'expired'
       self.status = :live
     end
   end

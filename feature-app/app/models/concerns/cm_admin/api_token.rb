@@ -25,16 +25,17 @@ module CmAdmin
 
         cm_show page_title: :name do
           tab :profile, '' do
-            custom_action name: 'mark_expired', display_name: 'Mark as Expired', route_type: 'member', verb: 'patch',
-                          icon_name: 'fa-solid fa-ban', path: ':id/mark_expired', display_type: :modal,
+            custom_action name: 'mark_expired', display_name: 'Expire', route_type: 'member', verb: 'patch',
+                          icon_name: 'fa-solid fa-triangle-exclamation', path: ':id/mark_expired', display_type: :modal,
                           display_if: lambda(&:live?),
-                          modal_configuration: { title: 'Mark as Expired',
-                                                 description: 'Are you sure you want to mark this API token as expired? This cannot be undone.',
-                                                 confirmation_text: 'Mark Expired' } do
+                          modal_configuration: { title: 'Expire Token',
+                                                 confirmation_text: 'Expire Token' } do
               api_token = ::ApiToken.find(params[:id])
               api_token.update!(status: :expired, expires_at: Time.current)
               api_token
             end
+            @action.alert_box body: 'Manually expiring this token will affect active connections. The token can be re-enabled by editing it and setting a future expiry date.',
+                              type: :warning
 
             cm_section 'Token Details' do
               field :id
