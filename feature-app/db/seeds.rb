@@ -20,6 +20,29 @@ end
 
 User.find_or_create_by!(email: 'test@commutatus.com', first_name: 'Test', last_name: 'User', cm_role:)
 
+puts '<------------------- Creating Users -------------------->'
+# Contributors listed in cm_admin.gemspec, plus the wider team
+users = [
+  { first_name: 'Michael', last_name: 'Victor', email: 'mkv@commutatus.com' },
+  { first_name: 'Anbazhagan', last_name: nil, email: 'anbu@commutatus.com' },
+  { first_name: 'Barath', last_name: nil, email: 'barath@commutatus.com' },
+  { first_name: 'Pranav', last_name: nil, email: 'pranav@commutatus.com' },
+  { first_name: 'Mahaveer', last_name: 'Soni', email: 'mahaveer@commutatus.com' },
+  { first_name: 'Austin', last_name: 'Jacob', email: 'austin@commutatus.com' },
+  { first_name: 'Kishore', last_name: 'Girivasan', email: 'kishore@commutatus.com' },
+  { first_name: 'Venkatesh', last_name: 'Pothem', email: 'pothem@commutatus.com' },
+  { first_name: 'Brijesh', last_name: 'Sajeev', email: 'brijesh@commutatus.com' },
+  { first_name: 'Rian', last_name: 'William Muthu', email: 'rian@commutatus.com' },
+  { first_name: 'Nischal', last_name: 'Sharma', email: 'nischal@commutatus.com' }
+].freeze
+users.each do |attributes|
+  User.find_or_create_by!(email: attributes[:email]) do |user|
+    user.first_name = attributes[:first_name]
+    user.last_name = attributes[:last_name]
+    user.cm_role = cm_role
+  end
+end
+
 puts '<------------------- Creating Constants -------------------->'
 filepath = "#{Rails.root}/imports/constant.csv"
 CSV.foreach(filepath, headers: true) do |row|
