@@ -109,9 +109,14 @@ export default class extends Controller {
             errorContainer.innerHTML = `
             <div class="alert-banner-body">
               <div class="alert-banner-icon">
-                <i class="fa fa-circle-xmark fs-5 ms-2"></i>
+                <i class="${error.error_icon || "fa fa-circle-xmark"} fs-5 ms-2"></i>
               </div>
               <div class="alert-banner-content">
+                ${
+                  error.error_header
+                    ? `<div class="alert-banner-header"><p>${error.error_header}</p></div>`
+                    : ""
+                }
                 <div class="alert-banner-text">${errorMessage}</div>
               </div>
             </div>`;

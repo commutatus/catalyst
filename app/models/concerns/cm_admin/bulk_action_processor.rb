@@ -21,14 +21,15 @@ module CmAdmin
           @formatted_error_message = nil
         rescue StandardError => e
           @error_message = e.message
+          record_identifier = ERB::Util.html_escape(ar_object.send(column_name).to_s)
           @formatted_error_message =
             case e
             when NoMethodError, NameError
-              "#{e.message.slice(0..(e.message.index(' for') || -1))} at #{ar_object.send(column_name)}"
+              "#{record_identifier} - #{e.message.slice(0..(e.message.index(' for') || -1))}"
             when ActiveRecord::RecordInvalid
-              "#{e.message} at #{ar_object.send(column_name)}"
+              "#{record_identifier} - #{e.record.errors.full_messages.join(', ')}"
             else
-              "#{ar_object.send(column_name)} - #{e.message}"
+              "#{record_identifier} - #{e.message}"
             end
         end
         if @error_message
