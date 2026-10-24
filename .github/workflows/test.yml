@@ -50,9 +50,12 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
+          working-directory: feature-app
 
-      - name: Cache Ruby gems
-        uses: actions/cache@v4
+      # Split restore/save so the cache is written even when the specs fail
+      - name: Restore Ruby gems
+        id: gem-cache
+        uses: actions/cache/restore@v4
         with:
           path: feature-app/vendor/bundle
           key: ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
@@ -69,7 +72,16 @@ jobs:
         run: |
           grep -qxF 'gem: --no-document' "$HOME/.gemrc" 2>/dev/null || echo 'gem: --no-document' >> "$HOME/.gemrc"
           bundle install
-          bundle exec appraisal install
+          # Only this job's Rails version; `appraisal install` would install every appraisal
+          bundle exec appraisal generate
+          BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle install
+
+      - name: Save Ruby gems
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: feature-app/vendor/bundle
+          key: ${{ steps.gem-cache.outputs.cache-primary-key }}
 
       - name: Install Node.js
         uses: actions/setup-node@v6
