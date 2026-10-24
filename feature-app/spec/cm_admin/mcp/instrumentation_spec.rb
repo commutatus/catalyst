@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe CmAdmin::Mcp::Instrumentation, type: :request do
   let(:user) { FactoryBot.create(:admin_user) }
-  let(:api_token) { ApiToken.create!(user:, token_type: :pat, status: :live) }
+  let(:api_token) { FactoryBot.create(:api_token, user:) }
   let(:headers) do
     {
       'Authorization' => "Bearer #{api_token.token}",
