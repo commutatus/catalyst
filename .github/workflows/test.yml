@@ -18,7 +18,7 @@ concurrency:
 jobs:
   test:
     if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
@@ -36,6 +36,11 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout code
@@ -58,7 +63,7 @@ jobs:
         working-directory: feature-app
         env:
           BUNDLE_CM___GEMS__COMMUTATUS__COM: ${{ vars.CM_GEMS_PASSWORD }}
-          BUNDLE_JOBS: "2"
+          BUNDLE_JOBS: "4"
           BUNDLE_RETRY: "3"
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
         run: |
