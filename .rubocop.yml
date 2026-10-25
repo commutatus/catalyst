@@ -1,2 +1,10 @@
 inherit_from:
   - https://raw.githubusercontent.com/commutatus/cm-linters/main/rubocop.yml
+
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  Exclude:
+    - "lib/generators/cm_admin/templates/**/*"
