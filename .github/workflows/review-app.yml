@@ -150,8 +150,7 @@ jobs:
 
       - name: Delete Neon branch
         continue-on-error: true
-        # Pinned to main: the latest release (v3.2.1) still runs actions/setup-node@v4 on Node 20.
-        uses: neondatabase/delete-branch-action@aed9ab1ec86e380312c7b0a9e29942e41349adf6
+        uses: neondatabase/delete-branch-action@v3
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           api_key: ${{ secrets.NEON_API_KEY }}
