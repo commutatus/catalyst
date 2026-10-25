@@ -36,6 +36,22 @@ module CmAdminHelpers
     end
   end
 
+  # Runs the block (e.g. a click that submits a non-Turbo form) and waits until the
+  # browser has replaced the current document with a fully loaded new one. Use when
+  # the submit redirects back to the same URL, so `have_current_path` can't tell the
+  # pages apart. Without it, a slow full-page load can use up the next matcher's
+  # wait time before the new page exists.
+  def wait_for_page_load(wait: 10)
+    page.execute_script('window.cmAdminPageLoadPending = true')
+    yield
+    errors = page.driver.invalid_element_errors +
+             [Capybara::ExpectationNotMet, Selenium::WebDriver::Error::JavascriptError]
+    page.document.synchronize(wait, errors:) do
+      loaded = page.evaluate_script('!window.cmAdminPageLoadPending && document.readyState === "complete"')
+      raise Capybara::ExpectationNotMet, 'page has not reloaded yet' unless loaded
+    end
+  end
+
   # Retries the block until its expectations pass, for checks Capybara can't wait on
   # by itself (e.g. a record updated by a form submission). Use instead of `sleep`.
   # (Capybara's `synchronize` can't do this: RSpec failures aren't StandardErrors.)

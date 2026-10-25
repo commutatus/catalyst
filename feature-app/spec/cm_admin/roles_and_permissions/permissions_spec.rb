@@ -100,7 +100,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][show][is_checked]']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_present
@@ -117,7 +117,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
         user_toggle = find("#toggle-User", visible: false)
         user_toggle.set(false)
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User')).to be_empty
@@ -180,7 +180,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][show][is_checked]']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'show')).to be_present
@@ -194,7 +194,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_empty
@@ -284,7 +284,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           select 'Full Access', from: "policy-scope-User-show"
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         permission = test_role.cm_permissions.find_by(ar_model_name: 'User', action_name: 'show')
@@ -299,7 +299,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           select 'Full Access', from: "policy-scope-User-index"
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         permission = test_role.cm_permissions.find_by(ar_model_name: 'User', action_name: 'index')
@@ -319,7 +319,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[data-behaviour='permission-check-all']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User').count).to be > 1
@@ -336,7 +336,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][show][is_checked]']", visible: false).set(false)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         test_role.reload
@@ -393,7 +393,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][new][is_checked]']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'new')).to be_present
@@ -411,7 +411,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][edit][is_checked]']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'edit')).to be_present
@@ -429,7 +429,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][new][is_checked]']", visible: false).set(false)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'new')).to be_empty
@@ -447,7 +447,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][edit][is_checked]']", visible: false).set(false)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'edit')).to be_empty
@@ -472,7 +472,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[DemoForm][index][is_checked]']", visible: false).set(true)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_present
@@ -607,7 +607,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
         visit "/cm_admin/cm_roles/#{test_role.id}"
         click_link 'Permissions'
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_present
@@ -627,7 +627,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           select 'Full Access', from: "policy-scope-User-show"
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_empty
@@ -645,7 +645,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           find("input[name='role_permission[User][index][is_checked]']", visible: false).set(false)
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User', action_name: 'index')).to be_empty
@@ -668,7 +668,7 @@ RSpec.describe 'Roles & Permissions - Permissions', type: :system do
           select 'Full Access', from: "policy-scope-DemoForm-index"
         end
 
-        click_button 'Save Changes'
+        wait_for_page_load { click_button 'Save Changes' }
 
         expect(page).to have_content('Create Role Permission was successful')
         expect(test_role.cm_permissions.where(ar_model_name: 'User')).to be_empty
