@@ -1,7 +1,8 @@
 name: Review app
 
 # Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com with its own Neon branch,
-# and tears both down when the PR closes. Every non-draft PR to main that changes more than docs gets one.
+# and tears both down when the PR closes. Every non-draft PR to main gets one once its tests pass: the Tests
+# workflow calls this one after its test job, and this workflow's own pull_request trigger only handles teardown.
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
@@ -10,15 +11,10 @@ name: Review app
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
 on:
+  workflow_call:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, closed]
-    # Docs and the docs site don't affect the review app.
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-      - 'docs/**'
-      - 'docs-site/**'
+    types: [closed]
 
 concurrency:
   group: review-app-${{ github.event.pull_request.number }}
