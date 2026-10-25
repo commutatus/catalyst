@@ -7,19 +7,18 @@ name: Review app
 #
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
-# PRs from forks get no secrets, so they are skipped.
+# PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
 on:
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review, closed]
-    # Same docs-only paths that test.yml skips.
+    # Docs and the docs site don't affect the review app.
     paths-ignore:
       - '**/*.md'
       - '**/*.mdx'
       - 'docs/**'
-      - 'docs-site/docs/**'
-      - 'docs-site/static/**'
+      - 'docs-site/**'
 
 concurrency:
   group: review-app-${{ github.event.pull_request.number }}
@@ -36,7 +35,8 @@ jobs:
     if: >-
       github.event.action != 'closed' &&
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -128,7 +128,8 @@ jobs:
   teardown:
     if: >-
       github.event.action == 'closed' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
