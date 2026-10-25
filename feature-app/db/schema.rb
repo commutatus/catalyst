@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_21_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -352,12 +352,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_000000) do
   end
 
   create_table "ct_file_imports", force: :cascade do |t|
+    t.string "action_name"
     t.bigint "added_by_id", null: false
     t.string "added_by_type", null: false
+    t.bigint "associated_model_id"
     t.string "associated_model_name"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.jsonb "error_report"
+    t.integer "import_type"
+    t.string "importer_class_name"
     t.integer "status"
     t.datetime "updated_at", null: false
     t.index ["added_by_type", "added_by_id"], name: "index_file_imports_on_added_by"
