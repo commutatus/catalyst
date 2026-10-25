@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ready_for_review so a PR that leaves draft gets its review app.
+    types: [opened, reopened, synchronize, ready_for_review]
     paths-ignore:
       - '**/*.md'
       - '**/*.mdx'
@@ -120,3 +122,12 @@ jobs:
           path: feature-app/artifacts/screenshots
           retention-days: 30
           if-no-files-found: warn
+
+  review-app:
+    needs: test
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
+    uses: ./.github/workflows/review-app.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pull-requests: write

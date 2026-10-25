@@ -1,8 +1,8 @@
 name: Review app
 
 # Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com with its own Neon branch,
-# and tears both down when the PR closes. Every non-draft PR to main that changes more than docs gets one,
-# once the Tests workflow has passed on the PR's head commit.
+# and tears both down when the PR closes. Every non-draft PR to main gets one once its tests pass: the Tests
+# workflow calls this one after its test job, and this workflow's own pull_request trigger only handles teardown.
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
@@ -11,15 +11,10 @@ name: Review app
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
 on:
+  workflow_call:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, closed]
-    # Docs and the docs site don't affect the review app.
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-      - 'docs/**'
-      - 'docs-site/**'
+    types: [closed]
 
 concurrency:
   group: review-app-${{ github.event.pull_request.number }}
@@ -39,37 +34,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    # Includes up to an hour waiting for the tests.
-    timeout-minutes: 90
+    timeout-minutes: 30
     permissions:
-      actions: read
       contents: read
       pull-requests: write
     steps:
-      # Runs alongside Tests (or after it, on ready_for_review), so wait for that commit's run to finish.
-      # A new push cancels this run through the concurrency group above.
-      - name: Wait for tests to pass
-        timeout-minutes: 60
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # The Tests run for this commit can take a moment to appear.
-          for _ in $(seq 30); do
-            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow test.yml --event pull_request \
-              --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$run_id" ] && break
-            sleep 10
-          done
-          if [ -z "$run_id" ]; then
-            echo "::error::No Tests run found for $HEAD_SHA"
-            exit 1
-          fi
-          if ! gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status --interval 30 > /dev/null; then
-            echo "::error::Tests didn't pass for $HEAD_SHA, so no review app was deployed"
-            exit 1
-          fi
-
       - name: Checkout code
         uses: actions/checkout@v6
 
