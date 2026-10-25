@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    # ready_for_review so a PR that leaves draft gets its review app.
     types: [opened, reopened, synchronize, ready_for_review]
     paths-ignore:
       - '**/*.md'
