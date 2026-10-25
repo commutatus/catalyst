@@ -1,7 +1,9 @@
 name: Review app
 
-# Deploys feature-app/ for a PR to https://cm-admin-pr-<number>.fly.dev with its own Neon branch,
+# Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com with its own Neon branch,
 # and tears both down when the PR closes. Every non-draft PR to main that changes more than docs gets one.
+# The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
+# cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
 # Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
@@ -27,6 +29,7 @@ env:
   FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
   FLY_APP: cm-admin-pr-${{ github.event.pull_request.number }}
   NEON_BRANCH: pr-${{ github.event.pull_request.number }}
+  APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
 
 jobs:
   deploy:
@@ -80,7 +83,7 @@ jobs:
           {
             echo "DATABASE_URL=$DATABASE_URL"
             echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
-            echo "APP_HOST=$FLY_APP.fly.dev"
+            echo "APP_HOST=$APP_DOMAIN"
             # Generated once per app so sessions survive redeploys.
             if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
               echo "SECRET_KEY_BASE=$(openssl rand -hex 64)"
@@ -92,12 +95,19 @@ jobs:
           flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
             --remote-only --ha=false --wait-timeout 10m
 
+      # After the deploy: on an app with no IPs yet, the first deploy only adds public ones.
+      - name: Allocate Flycast address for the router
+        run: |
+          if ! flyctl ips list --app "$FLY_APP" --json | jq -e 'any(.[]; .Type == "private_v6")' > /dev/null; then
+            flyctl ips allocate-v6 --private --app "$FLY_APP"
+          fi
+
       - name: Comment review app URL
         uses: actions/github-script@v8
         with:
           script: |
             const marker = '<!-- review-app -->';
-            const url = `https://${process.env.FLY_APP}.fly.dev`;
+            const url = `https://${process.env.APP_DOMAIN}`;
             const body = [
               marker,
               `**Review app:** ${url}`,
