@@ -278,8 +278,8 @@ module CmAdmin
               if show_dropdown
                 concat(content_tag(:button, class: "btn btn-cta dropdown-toggle dropdown-toggle-split", type: "button",
                   data: {bs_toggle: "dropdown"}, aria: {expanded: "false"}) do
-                  content_tag(:span, "Toggle Dropdown", class: "visually-hidden")
-                end)
+                    content_tag(:span, "Toggle Dropdown", class: "visually-hidden")
+                  end)
                 concat(content_tag(:ul, class: "dropdown-menu table-action-dropdown") do
                   if form_obj.object.persisted?
                     concat(content_tag(:li) do

@@ -15,7 +15,7 @@ module CmAdmin
         set_default_values
 
         options.each do |key, value|
-          send("#{key}=", value) if respond_to?("#{key}=")
+          send(:"#{key}=", value) if respond_to?(:"#{key}=")
         end
 
         instance_eval(&) if block_given?

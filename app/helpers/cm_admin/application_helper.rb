@@ -25,7 +25,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
+      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
     end
 
     def action(action_name)
@@ -205,7 +205,7 @@ module CmAdmin
             model.current_action.layout_type != "cm_association_index"
           model.current_action.path
         else
-          cm_admin.send("cm_show_#{model_name}_path", params[:id])
+          cm_admin.send(:"cm_show_#{model_name}_path", params[:id])
         end
 
         bc_chain = normalize_cm_bc(params[:cm_bc])
@@ -225,7 +225,7 @@ module CmAdmin
             prev_assoc = (idx > 0) ? (bc_chain[idx - 1]["associated"] || bc_chain[idx - 1][:associated]) : nil
             skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
 
-            links << {text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type])} unless skip_index
+            links << {text: "#{bc_plural} /", path: cm_admin.send(:"cm_index_#{bc_model}_path", view_type: params[:view_type])} unless skip_index
 
             bc_title = bc_id.to_s.titleize
             if bc_obj && bc_show_key.is_a?(Symbol)
@@ -235,25 +235,25 @@ module CmAdmin
                 bc_id.to_s
               end
             end
-            bc_show_path = cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            bc_show_path = cm_admin.send(:"cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
             bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_title} /", path: bc_show_path}
 
             next unless bc_assoc.present?
 
-            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+            association_name = if cm_admin.respond_to?(:"cm_#{bc_assoc.pluralize}_#{bc_model}_path")
               bc_assoc.pluralize
             else
               bc_assoc
             end
-            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            path = cm_admin.send(:"cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
             path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_assoc.titleize} /", path: path}
           end
 
-          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
+          show_path = cm_admin.send(:"cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
         else
-          links << {text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type])}
+          links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path", view_type: params[:view_type])}
         end
 
         title_text = params[:id].to_s.titleize
@@ -268,7 +268,7 @@ module CmAdmin
       rescue => e
         Airbrake.notify(e)
         links = []
-        links << {text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path")}
+        links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path")}
         links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?
       end
 
@@ -293,7 +293,7 @@ module CmAdmin
       return record.associated_model_id.to_s unless associated_record &&
         is_show_action_available(cm_model, associated_record)
 
-      content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+      content_tag :a, href: cm_admin.send(:"cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
         record.associated_model_id.to_s
       end
     end

@@ -55,7 +55,7 @@ module CmAdmin
         @filter_with = nil
         set_default_values
         options.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
       end
 
@@ -115,7 +115,7 @@ module CmAdmin
         def filtered_data(filter_params, records, filters)
           filter_params&.each do |scope_type, scope_value|
             filter_method = FILTER_METHOD_TYPES[scope_type]
-            records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
+            records = send(:"cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
         end
@@ -220,7 +220,7 @@ module CmAdmin
           return if method_name.blank?
 
           scope_value = {param[:filter_name] => param[:value]}
-          send("cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
+          send(:"cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
         end
 
         def apply_dropdown_condition(records, filter, key, value, condition)

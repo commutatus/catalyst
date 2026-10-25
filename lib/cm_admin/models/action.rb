@@ -29,7 +29,7 @@ module CmAdmin
         end
         set_default_values
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
         self.associated_model_name = child_records.to_s.classify.presence if associated_model_name.blank?
 

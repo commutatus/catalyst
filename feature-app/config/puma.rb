@@ -44,7 +44,7 @@ plugin :tmp_restart
 
 # PR review apps run Sidekiq inside Puma so a single machine can suspend when idle.
 # Needs a single-mode Puma (no `workers`) and Redis at REDIS_URL.
-if ENV['EMBEDDED_SIDEKIQ'] == 'true'
+if ENV["EMBEDDED_SIDEKIQ"] == "true"
   embedded_sidekiq = nil
 
   after_booted do

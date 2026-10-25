@@ -143,7 +143,7 @@ module CmAdmin
         if result.success
           format.html { redirect_to result.redirect_url, flash: {success: "#{@model.formatted_name} was deleted"} }
         elsif params[:from_action] == "show"
-          show_url = cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object.id)
+          show_url = cm_admin.send(:"cm_show_#{@model.name.underscore}_path", @ar_object.id)
           format.html do
             redirect_to show_url,
               flash: {custom_action_error: render_alert_flash(
@@ -169,7 +169,7 @@ module CmAdmin
           end
         else
           format.html do
-            redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"),
+            redirect_back fallback_location: cm_admin.send(:"cm_index_#{@model.name.underscore}_path"),
               flash: {success: "Your import is successfully queued."}
           end
         end
@@ -275,19 +275,19 @@ module CmAdmin
       @ar_object = result.ar_object
       @current_action = result.action
       modal_partial = if result.destroy
-                        { partial: '/layouts/destroy_action_modal',
-                          locals: { ar_object: @ar_object,
-                                    from_action: 'custom_action_modal',
-                                    current_action: @current_action } }
-                      else
-                        { partial: '/layouts/custom_action_modal',
-                          locals: { custom_action: @current_action,
-                                    ar_object: @ar_object } }
-                      end
+        {partial: "/layouts/destroy_action_modal",
+         locals: {ar_object: @ar_object,
+                  from_action: "custom_action_modal",
+                  current_action: @current_action}}
+      else
+        {partial: "/layouts/custom_action_modal",
+         locals: {custom_action: @current_action,
+                  ar_object: @ar_object}}
+      end
 
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update('custom-action-modal-container', **modal_partial)
+          render turbo_stream: turbo_stream.update("custom-action-modal-container", **modal_partial)
         end
       end
     end
@@ -313,30 +313,30 @@ module CmAdmin
     end
 
     def row_actions
-      @model = Model.find_by({ name: controller_name.classify })
-      return render json: { error: 'Model not found' }, status: :not_found if @model.blank?
+      @model = Model.find_by({name: controller_name.classify})
+      return render json: {error: "Model not found"}, status: :not_found if @model.blank?
 
       @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
       referrer = params[:referrer]
       cm_bc = begin
         referrer_query = referrer.present? ? URI.parse(referrer).query : nil
-        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)['cm_bc'] : nil
+        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)["cm_bc"] : nil
       rescue URI::InvalidURIError
         nil
       end
-      locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
-                 referrer: referrer, cm_bc: cm_bc }
+      locals = {cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == "true",
+                referrer: referrer, cm_bc: cm_bc}
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.update(
             "row-actions-#{@ar_object.id}",
-            partial: 'cm_admin/main/row_action_items',
+            partial: "cm_admin/main/row_action_items",
             locals: locals
           )
         end
       end
     rescue ActiveRecord::RecordNotFound
-      render json: { error: 'Record not found' }, status: :not_found
+      render json: {error: "Record not found"}, status: :not_found
     end
 
     def set_alert(type:, header:, message:, icon:)
@@ -426,9 +426,9 @@ module CmAdmin
 
     def respond_with_form_page(format)
       @action.parent_path = if @action.parent == "index"
-        cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
+        cm_admin.send(:"cm_index_#{@action.model_name.underscore}_path", nil)
       else
-        cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
+        cm_admin.send(:"cm_#{@action.parent}_#{@action.model_name.underscore}_path",
           @ar_object.id)
       end
       format.html { render "/cm_admin/main/new" }
@@ -457,8 +457,8 @@ module CmAdmin
       elsif @action.parent.present?
         CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
       end
-      show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
-        cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
+      show_path = if cm_admin.respond_to?(:"cm_show_#{@model.name.underscore}_path")
+        cm_admin.send(:"cm_show_#{@model.name.underscore}_path", response_object.id)
       end
       redirect_url = @current_action.redirection_url.presence ||
         @action.redirection_url.presence ||

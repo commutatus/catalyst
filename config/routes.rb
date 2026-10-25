@@ -33,20 +33,20 @@ CmAdmin::Engine.routes.draw do
   # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|
     scope model.name.tableize do
-      send(:get, 'ct_page_views', to: "#{model.name.underscore}#list_ct_page_view",
-                                  as: "ct_page_view_#{model.name.underscore}")
-      send(:post, 'ct_page_views', to: "#{model.name.underscore}#create_ct_page_view",
-                                   as: "create_ct_page_view_#{model.name.underscore}")
-      send(:delete, 'ct_page_views/:id', to: "#{model.name.underscore}#destroy_ct_page_view",
-                                         as: "destroy_ct_page_view_#{model.name.underscore}")
-      send(:put, 'ct_page_views/:id', to: "#{model.name.underscore}#update_ct_page_view",
-                                      as: "update_ct_page_view_#{model.name.underscore}")
-      send(:post, 'ct_page_views/:id/duplicate', to: "#{model.name.underscore}#duplicate_ct_page_view",
-                                                 as: "duplicate_ct_page_view_#{model.name.underscore}")
-      send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
-      send(:get, ':id/row_actions', to: "#{model.name.underscore}#row_actions", as: "cm_row_actions_#{model.name.underscore}")
-      send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
-                                                         as: "cm_custom_action_modal_#{model.name.underscore}")
+      send(:get, "ct_page_views", to: "#{model.name.underscore}#list_ct_page_view",
+        as: "ct_page_view_#{model.name.underscore}")
+      send(:post, "ct_page_views", to: "#{model.name.underscore}#create_ct_page_view",
+        as: "create_ct_page_view_#{model.name.underscore}")
+      send(:delete, "ct_page_views/:id", to: "#{model.name.underscore}#destroy_ct_page_view",
+        as: "destroy_ct_page_view_#{model.name.underscore}")
+      send(:put, "ct_page_views/:id", to: "#{model.name.underscore}#update_ct_page_view",
+        as: "update_ct_page_view_#{model.name.underscore}")
+      send(:post, "ct_page_views/:id/duplicate", to: "#{model.name.underscore}#duplicate_ct_page_view",
+        as: "duplicate_ct_page_view_#{model.name.underscore}")
+      send(:get, "fetch_drawer", to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
+      send(:get, ":id/row_actions", to: "#{model.name.underscore}#row_actions", as: "cm_row_actions_#{model.name.underscore}")
+      send(:get, ":id/custom_action_modal/:action_name", to: "#{model.name.underscore}#custom_action_modal",
+        as: "cm_custom_action_modal_#{model.name.underscore}")
 
       model.available_actions.sort_by(&:name).each do |act|
         next if act.action_type.to_s == "tab_scoped"

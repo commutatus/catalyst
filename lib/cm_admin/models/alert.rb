@@ -6,7 +6,7 @@ module CmAdmin
       def initialize(attributes = {})
         set_default_values
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
       end
 

@@ -18,9 +18,9 @@ module CmAdmin
 
     def perform_cm_processing
       return unless cm_service.present?
-      return unless respond_to?("process_#{cm_service}_event")
+      return unless respond_to?(:"process_#{cm_service}_event")
 
-      public_send("process_#{cm_service}_event")
+      public_send(:"process_#{cm_service}_event")
     end
 
     # Override in host app to add application-specific webhook processing.

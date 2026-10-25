@@ -17,7 +17,7 @@ module CmAdmin
     end
 
     ::CONSTANT_TYPES.each do |constant_type|
-      define_method "select_options_for_#{constant_type}" do |_ = nil, _ = nil|
+      define_method :"select_options_for_#{constant_type}" do |_ = nil, _ = nil|
         ::Constant.send(constant_type).order(:position, :name).map { |c| [c.name, c.id] }
       end
     end

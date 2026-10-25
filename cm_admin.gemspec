@@ -30,11 +30,11 @@ Gem::Specification.new do |spec|
   # The Markdown docs are shipped so coding agents can read version-matched docs locally.
   # Docker builds (e.g. PR review apps) copy the source without .git, so fall back to a glob there.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    tracked_files = if File.exist?('.git')
-                      `git ls-files -z`.split("\x0")
-                    else
-                      Dir.glob('**/*').select { |f| File.file?(f) }
-                    end
+    tracked_files = if File.exist?(".git")
+      `git ls-files -z`.split("\x0")
+    else
+      Dir.glob("**/*").select { |f| File.file?(f) }
+    end
     tracked_files.select do |f|
       f.match?(%r{\A(app|config|deploy-config|lib|vendor)/}) ||
         f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||

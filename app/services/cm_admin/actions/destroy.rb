@@ -30,11 +30,11 @@ module CmAdmin
         cm_admin = controller.send(:cm_admin)
 
         if params[:from_action] == "show" && last_entry["model"].present? && last_entry["id"].present? && last_entry["associated"].present?
-          cm_admin.send("cm_#{last_entry["associated"].pluralize}_#{last_entry["model"]}_path", last_entry["id"])
+          cm_admin.send(:"cm_#{last_entry["associated"].pluralize}_#{last_entry["model"]}_path", last_entry["id"])
         elsif params[:from_action] == "show"
-          cm_admin.send("cm_index_#{model.name.underscore}_path")
+          cm_admin.send(:"cm_index_#{model.name.underscore}_path")
         else
-          controller.request.referrer || cm_admin.send("cm_index_#{model.name.underscore}_path")
+          controller.request.referrer || cm_admin.send(:"cm_index_#{model.name.underscore}_path")
         end
       end
     end

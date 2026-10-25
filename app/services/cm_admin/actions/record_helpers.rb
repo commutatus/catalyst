@@ -125,7 +125,7 @@ module CmAdmin
         nested_fields.each do |nested_field|
           table_name = nested_field.field_name
           reflection = reflections.find { |x| x if x.name == table_name }
-          ar_object.send("build_#{table_name}") if controller.action_name == "new" && reflection.macro != :has_many
+          ar_object.send(:"build_#{table_name}") if controller.action_name == "new" && reflection.macro != :has_many
         end
       end
 

@@ -27,12 +27,12 @@ module CmAdmin
             elsif params["referrer"]
               params["referrer"]
             else
-              cm_admin.send("cm_show_#{model.name.underscore}_path", ar_object)
+              cm_admin.send(:"cm_show_#{model.name.underscore}_path", ar_object)
             end
             redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
             ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"]).destroy_all if params["attachment_destroy_ids"].present?
             success = if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another"
-              show_path = cm_admin.send("cm_show_#{model.name.underscore}_path", ar_object)
+              show_path = cm_admin.send(:"cm_show_#{model.name.underscore}_path", ar_object)
               "#{model&.formatted_name} was created. <a class='toast-link' href='#{show_path}' target='_blank'>View now.</a>".html_safe
             elsif current_action&.name == "new"
               "#{model&.formatted_name} was created."
@@ -50,7 +50,7 @@ module CmAdmin
               ar_object&.id
             end
             if params["commit_action"] == "save_and_continue"
-              base_reload_url = cm_admin.send("cm_edit_#{model.name.underscore}_path", ar_object)
+              base_reload_url = cm_admin.send(:"cm_edit_#{model.name.underscore}_path", ar_object)
               reload_url = append_cm_bc_to_redirect_url(base_reload_url)
             end
             format.json { controller.render json: {message: success, data: {id: ar_object&.id, name:}, reload_url:}, status: :ok }
@@ -67,7 +67,7 @@ module CmAdmin
         end
       rescue => e
         controller.respond_to do |format|
-          format.html { controller.redirect_to request.referrer || cm_admin.send("cm_index_#{model.name.underscore}_path"), alert: e.message }
+          format.html { controller.redirect_to request.referrer || cm_admin.send(:"cm_index_#{model.name.underscore}_path"), alert: e.message }
           format.json { controller.render json: {message: e.message}, status: :unprocessable_entity }
         end
       end
@@ -83,16 +83,27 @@ module CmAdmin
       attr_reader :action, :ar_model, :params, :controller
 
       def model = controller.instance_variable_get(:@model)
+
       def current_action = controller.instance_variable_get(:@current_action)
+
       def ctrl_action = controller.instance_variable_get(:@action)
+
       def ar_object = controller.instance_variable_get(:@ar_object)
+
       def associated_model = controller.instance_variable_get(:@associated_model)
+
       def associated_ar_object = controller.instance_variable_get(:@associated_ar_object)
+
       def applied_filter_params = controller.instance_variable_get(:@applied_filter_params)
+
       def current_ct_page_view = controller.instance_variable_get(:@current_ct_page_view)
+
       def session = controller.session
+
       def request = controller.request
+
       def flash = controller.flash
+
       def cm_admin = controller.send(:cm_admin)
 
       def assign_ivar(name, value) = controller.instance_variable_set(name, value)

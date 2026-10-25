@@ -51,7 +51,7 @@ module CmAdmin
       linkable = find_linkable_record(recipient)
       return email if linkable.nil?
 
-      link_to(email, cm_admin.send("cm_show_#{linkable.class.name.underscore}_path", linkable.id),
+      link_to(email, cm_admin.send(:"cm_show_#{linkable.class.name.underscore}_path", linkable.id),
         data: {turbo_frame: "_top"})
     rescue NameError => e
       Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_event_recipient failed"}) if defined?(Airbrake)
@@ -68,7 +68,7 @@ module CmAdmin
       while current.present? && !visited.include?(current.class.name)
         visited << current.class.name
         model_name = current.class.name.underscore
-        return current if cm_admin.respond_to?("cm_show_#{model_name}_path")
+        return current if cm_admin.respond_to?(:"cm_show_#{model_name}_path")
 
         break
       end

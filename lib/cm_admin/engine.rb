@@ -28,8 +28,8 @@ module CmAdmin
       Rake.application.top_level_tasks.any? { |task| task.start_with?(*EXCLUDED_PROCESSES) }
     end
 
-    paths.add 'app/contracts', eager_load: true
-    paths.add 'app/blueprints', eager_load: true
+    paths.add "app/contracts", eager_load: true
+    paths.add "app/blueprints", eager_load: true
 
     initializer "cm_admin.beta_version_check" do
       if Rails.env.production? && CmAdmin::VERSION.include?("beta")
@@ -76,7 +76,7 @@ module CmAdmin
 
     initializer "cm_admin.rswag_ui" do
       Rswag::Ui.configure do |c|
-        c.openapi_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+        c.openapi_endpoint "/api-docs/v1/swagger.yaml", "API V1 Docs"
       end
     end
 
@@ -178,7 +178,7 @@ module CmAdmin
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
       if !CmAdmin::Engine.excluded_process_running? &&
-         (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting))
+          ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end

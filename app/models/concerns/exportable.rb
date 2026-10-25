@@ -329,7 +329,7 @@ module Exportable
 
     model_name = model.name.underscore
     record_id = record_identifier(record)
-    path = CmAdmin::Engine.routes.url_helpers.send("cm_show_#{model_name}_path", record_id)
+    path = CmAdmin::Engine.routes.url_helpers.send(:"cm_show_#{model_name}_path", record_id)
     "#{be_url}#{path}"
   rescue
     nil

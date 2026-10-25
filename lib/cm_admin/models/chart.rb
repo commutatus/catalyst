@@ -7,7 +7,7 @@ module CmAdmin
       def initialize(field_name, attributes = {})
         @field_name = field_name
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
         set_default_values
       end

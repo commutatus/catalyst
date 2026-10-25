@@ -25,7 +25,7 @@ module CmAdmin
         set_default_values
         self.input_type = input_type if input_type_provided
         attributes.each do |key, value|
-          send("#{key}=", value) unless value.nil?
+          send(:"#{key}=", value) unless value.nil?
         end
 
         # Infer input_type from column type if not explicitly provided

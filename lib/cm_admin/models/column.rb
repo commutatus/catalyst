@@ -23,7 +23,7 @@ module CmAdmin
         set_default_values
         field_type_provided = attributes.key?(:field_type)
         attributes.each do |key, value|
-          send("#{key}=", value) unless value.nil?
+          send(:"#{key}=", value) unless value.nil?
         end
 
         # Infer field_type from column type if not explicitly provided

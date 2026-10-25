@@ -12,7 +12,7 @@ module CmAdmin
         @field_name = field_name
         set_default_values
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
         validate_arguments
       end

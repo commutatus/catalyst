@@ -22,8 +22,6 @@ jobs:
           bundler-cache: true
       - name: standard
         run: bundle exec standardrb
-        continue-on-error: true
-      - uses: actions/checkout@v6
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:

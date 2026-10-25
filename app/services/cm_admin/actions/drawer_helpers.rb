@@ -25,19 +25,19 @@ module CmAdmin
             foreign_type = reflection.foreign_type || "#{reflection.name}_type"
             foreign_key = reflection.foreign_key
 
-            if ar_object.respond_to?("#{foreign_type}=") && ar_object.respond_to?("#{foreign_key}=")
-              ar_object.public_send("#{foreign_type}=", parent_record.class.name)
-              ar_object.public_send("#{foreign_key}=", parent_record.id)
+            if ar_object.respond_to?(:"#{foreign_type}=") && ar_object.respond_to?(:"#{foreign_key}=")
+              ar_object.public_send(:"#{foreign_type}=", parent_record.class.name)
+              ar_object.public_send(:"#{foreign_key}=", parent_record.id)
             end
           else
             parent_model = reflection.klass
             parent_record = parent_model.find_by(id: parent_id)
             return unless parent_record
 
-            if ar_object.respond_to?("#{reflection.name}=")
-              ar_object.public_send("#{reflection.name}=", parent_record)
-            elsif ar_object.respond_to?("#{reflection.foreign_key}=")
-              ar_object.public_send("#{reflection.foreign_key}=", parent_record.id)
+            if ar_object.respond_to?(:"#{reflection.name}=")
+              ar_object.public_send(:"#{reflection.name}=", parent_record)
+            elsif ar_object.respond_to?(:"#{reflection.foreign_key}=")
+              ar_object.public_send(:"#{reflection.foreign_key}=", parent_record.id)
             end
           end
         rescue NameError, ActiveRecord::RecordNotFound => e
