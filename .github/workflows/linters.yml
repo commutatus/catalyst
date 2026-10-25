@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
@@ -27,8 +27,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
           fail_level: none
-          fail_on_error: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:
