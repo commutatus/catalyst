@@ -52,7 +52,6 @@ jobs:
           ruby-version: 3.3
           working-directory: feature-app
 
-      # Split restore/save so the cache is written even when the specs fail
       - name: Restore Ruby gems
         id: gem-cache
         uses: actions/cache/restore@v4
