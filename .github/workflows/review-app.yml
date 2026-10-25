@@ -1,9 +1,12 @@
 name: Review app
 
-# Deploys feature-app/ for a PR to https://cm-admin-pr-<number>.fly.dev with its own Neon branch,
-# and tears both down when the PR closes. Every non-draft PR to main that changes more than docs gets one.
+# Deploys feature-app/ for a PR to https://pr-<number>.catalyst.platforms.commutatus.com (Fly app cm-admin-pr-<number>,
+# also reachable on its fly.dev URL) with its own Neon branch, and tears it all down when the PR closes.
+# Every non-draft PR to main that changes more than docs gets one.
 #
-# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG, NEON_PROJECT_ID,
+# AWS_ROLE_ARN and ROUTE53_ZONE_ID. The role is assumed over GitHub OIDC and needs route53:ChangeResourceRecordSets
+# and route53:ListResourceRecordSets on the hosted zone for catalyst.platforms.commutatus.com.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks get no secrets, so they are skipped.
 
@@ -27,6 +30,8 @@ env:
   FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
   FLY_APP: cm-admin-pr-${{ github.event.pull_request.number }}
   NEON_BRANCH: pr-${{ github.event.pull_request.number }}
+  APP_DOMAIN: pr-${{ github.event.pull_request.number }}.catalyst.platforms.commutatus.com
+  ROUTE53_ZONE_ID: ${{ vars.ROUTE53_ZONE_ID }}
 
 jobs:
   deploy:
@@ -38,6 +43,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      id-token: write
       pull-requests: write
     steps:
       - name: Checkout code
@@ -71,6 +77,26 @@ jobs:
             grep -qi 'already exists' storage.log
           fi
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Point custom domain at the app
+        run: |
+          aws route53 change-resource-record-sets --hosted-zone-id "$ROUTE53_ZONE_ID" --change-batch "$(
+            jq -n --arg name "$APP_DOMAIN" --arg target "$FLY_APP.fly.dev" \
+              '{Changes: [{Action: "UPSERT", ResourceRecordSet: {Name: $name, Type: "CNAME", TTL: 60, ResourceRecords: [{Value: $target}]}}]}'
+          )"
+
+      # Fly issues the certificate once the CNAME resolves, usually within a minute.
+      - name: Add certificate for custom domain
+        run: |
+          if ! flyctl certs show "$APP_DOMAIN" --app "$FLY_APP" > /dev/null 2>&1; then
+            flyctl certs add "$APP_DOMAIN" --app "$FLY_APP"
+          fi
+
       - name: Set secrets
         env:
           # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
@@ -80,7 +106,7 @@ jobs:
           {
             echo "DATABASE_URL=$DATABASE_URL"
             echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
-            echo "APP_HOST=$FLY_APP.fly.dev"
+            echo "APP_HOST=$APP_DOMAIN"
             # Generated once per app so sessions survive redeploys.
             if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
               echo "SECRET_KEY_BASE=$(openssl rand -hex 64)"
@@ -97,7 +123,7 @@ jobs:
         with:
           script: |
             const marker = '<!-- review-app -->';
-            const url = `https://${process.env.FLY_APP}.fly.dev`;
+            const url = `https://${process.env.APP_DOMAIN}`;
             const body = [
               marker,
               `**Review app:** ${url}`,
@@ -123,11 +149,33 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      id-token: write
     steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # Removed before the app so the name never points at a fly.dev app someone else could claim.
+      # Route 53 deletes need the record's exact current values, so read it back first.
+      - name: Delete custom domain record
+        run: |
+          record=$(aws route53 list-resource-record-sets --hosted-zone-id "$ROUTE53_ZONE_ID" \
+            --start-record-name "$APP_DOMAIN" --start-record-type CNAME --max-items 1 --output json |
+            jq -c --arg name "$APP_DOMAIN." '.ResourceRecordSets[] | select(.Name == $name and .Type == "CNAME")')
+          if [ -n "$record" ]; then
+            aws route53 change-resource-record-sets --hosted-zone-id "$ROUTE53_ZONE_ID" \
+              --change-batch "$(jq -n --argjson record "$record" '{Changes: [{Action: "DELETE", ResourceRecordSet: $record}]}')"
+          else
+            echo "No DNS record for $APP_DOMAIN"
+          fi
+
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
 
       # Every closed PR lands here, including ones that never had a review app, so missing resources are fine.
+      # Destroying the app also removes its certificates.
       - name: Destroy Fly app and its bucket
         run: |
           if flyctl status --app "$FLY_APP" > /dev/null 2>&1; then
