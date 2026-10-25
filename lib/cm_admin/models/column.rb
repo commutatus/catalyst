@@ -1,7 +1,7 @@
-require_relative 'utils/associations'
-require_relative 'utils/field_type_validation'
-require_relative 'utils/copyable_helper'
-require_relative 'utils/column_type_mapper'
+require_relative "utils/associations"
+require_relative "utils/field_type_validation"
+require_relative "utils/copyable_helper"
+require_relative "utils/column_type_mapper"
 
 module CmAdmin
   module Models
@@ -12,10 +12,10 @@ module CmAdmin
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :field_type, :header, :format, :prefix, :suffix, :exportable, :round, :height, :width,
-                    :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
-                    :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
-                    :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
-                    :timezone, :precision, :badge_helper_texts
+        :cm_css_class, :link, :url, :custom_method, :helper_method, :managable, :lockable, :drawer_partial, :badge_class,
+        :display_if, :association_name, :association_type, :viewable, :link_text, :export_method, :add_to_filter,
+        :card_image, :card_footer, :card_title, :no_wrap, :display_as_local_time, :field_identifier, :copyable, :copy_format,
+        :timezone, :precision, :badge_helper_texts
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -33,18 +33,18 @@ module CmAdmin
         end
 
         # formatting header (either field_name or value present in header attribute)
-        send("header=", format_header)
+        send(:header=, format_header)
         if field_type == :image
           self.height = if height.nil? && card_image
-                          185
-                        elsif height.nil? && !card_image
-                          50
-                        end
+            185
+          elsif height.nil? && !card_image
+            50
+          end
           self.width = if width.nil? && card_image
-                         222
-                       elsif width.nil? && !card_image
-                         50
-                       end
+            222
+          elsif width.nil? && !card_image
+            50
+          end
         end
         self.display_if = ->(_arg) { true } if display_if.nil?
         self.export_method = self.field_name if export_method.nil?
@@ -62,7 +62,7 @@ module CmAdmin
       def format_header
         if header.present?
           header.to_s
-        elsif field_type.to_s == 'association'
+        elsif field_type.to_s == "association"
           association_name.to_s.titleize
         else
           field_name.to_s.titleize
@@ -86,9 +86,9 @@ module CmAdmin
       end
 
       def validate_kanban_columns
-        raise 'Only one column can be card image or card footer in a card view.' if card_image && card_footer
-        raise 'Only card image can only be field type image.' if card_image && field_type != :image
-        raise 'A card title column cannot also be the card image or card footer.' if card_title && (card_image || card_footer)
+        raise "Only one column can be card image or card footer in a card view." if card_image && card_footer
+        raise "Only card image can only be field type image." if card_image && field_type != :image
+        raise "A card title column cannot also be the card image or card footer." if card_title && (card_image || card_footer)
       end
 
       class << self

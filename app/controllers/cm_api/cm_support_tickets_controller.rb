@@ -8,10 +8,10 @@ module CmApi
       return render_error("Invalid params", status: :bad_request) if params[:platform_status].blank?
 
       if cm_support_ticket.present?
-        support_ticket = cm_support_ticket.update(platform_status: params[:platform_status], skip_bridge_sync: true)
+        cm_support_ticket.update(platform_status: params[:platform_status], skip_bridge_sync: true)
         render_success(::Blueprints::CmApi::CmSupportTicketBlueprint.render_as_hash(cm_support_ticket))
       else
-        render_error('Not found', status: :not_found)
+        render_error("Not found", status: :not_found)
       end
     end
 
@@ -25,7 +25,7 @@ module CmApi
       if comment.errors.empty?
         render_success(::Blueprints::CmApi::CmCommentBlueprint.render_as_hash(comment, view: :extended))
       else
-        render_error(comment.errors.full_messages.join(', '))
+        render_error(comment.errors.full_messages.join(", "))
       end
     end
   end

@@ -4,9 +4,9 @@ module CmAdmin
       # NestedField is like a container to hold Field and FormField object
 
       attr_accessor :field_name, :display_type, :fields, :associated_fields, :parent_field,
-                    :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
-                    :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields,
-                    :grid_column_count, :default_view_type, :enable_floating_label, :html_attrs
+        :header, :label, :submit_text, :is_deletable, :is_creatable, :is_positionable,
+        :show_serial_numbers, :is_clonable, :display_if, :allowed_grid_fields,
+        :grid_column_count, :default_view_type, :enable_floating_label, :html_attrs
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -40,12 +40,12 @@ module CmAdmin
       def validate_arguments
         if (1..12).exclude?(grid_column_count)
           raise ArgumentError,
-                "Invalid grid_column_count value #{grid_column_count} for #{field_name}"
+            "Invalid grid_column_count value #{grid_column_count} for #{field_name}"
         end
         return unless %i[table grid].exclude?(default_view_type)
 
         raise ArgumentError,
-              "Invalid view_type value #{default_view_type} for #{field_name}"
+          "Invalid view_type value #{default_view_type} for #{field_name}"
       end
     end
   end

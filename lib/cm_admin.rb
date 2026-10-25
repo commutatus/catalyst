@@ -1,17 +1,17 @@
-require 'zeitwerk'
-require 'slim'
-require 'cm_admin/version'
-require 'cm_admin/engine'
-require 'cm_admin/model'
-require 'cm_admin/view_helpers'
-require 'cm_admin/utils'
-require 'cm_admin/configuration'
-require 'cm_admin/migration_checker'
-require 'cm_admin/config_deploy_sync'
-require 'cm_admin/filter_conditions'
-require 'cm_admin/delivery_providers/email'
-require 'cm_admin/delivery_providers/gupshup'
-require 'rails_charts'
+require "zeitwerk"
+require "slim"
+require "cm_admin/version"
+require "cm_admin/engine"
+require "cm_admin/model"
+require "cm_admin/view_helpers"
+require "cm_admin/utils"
+require "cm_admin/configuration"
+require "cm_admin/migration_checker"
+require "cm_admin/config_deploy_sync"
+require "cm_admin/filter_conditions"
+require "cm_admin/delivery_providers/email"
+require "cm_admin/delivery_providers/gupshup"
+require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
   module ActiveRecord
@@ -46,8 +46,8 @@ ActiveSupport.on_load(:active_record) do
         return false unless defined?(::PaperTrail::Version)
         return false unless ::PaperTrail::Version.table_exists?
 
-        ::PaperTrail::Version.column_names.include?('action_type') &&
-          ::PaperTrail::Version.column_names.include?('action_name')
+        ::PaperTrail::Version.column_names.include?("action_type") &&
+          ::PaperTrail::Version.column_names.include?("action_name")
       rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
         false
       end
@@ -57,17 +57,18 @@ ActiveSupport.on_load(:active_record) do
         return if db_task_running? || assets_task_running?
 
         include(CmActionTextAttachable)
+
         CmAdmin.initialize_model(self, &block)
       end
 
       def self.db_task_running?
         defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') && task != 'db:seed' }
+          Rake.application&.top_level_tasks&.any? { |task| task.include?("db:") && task != "db:seed" }
       end
 
       def self.assets_task_running?
         defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('assets:') }
+          Rake.application&.top_level_tasks&.any? { |task| task.include?("assets:") }
       end
     end
   end
@@ -93,7 +94,7 @@ module CmAdmin
     def initialize_model(entity, &)
       return unless entity.is_a?(Class)
 
-      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
+      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({name: entity.name})
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
@@ -164,24 +165,24 @@ module CmAdmin
       notify_on_failure: true
     )
       record_attributes = if record
-                            {
-                              module_name: record.class.name,
-                              record_type: record.class.name,
-                              record_id: record.id,
-                              record_url: record_url_for(record)
-                            }
-                          else
-                            {}
-                          end
+        {
+          module_name: record.class.name,
+          record_type: record.class.name,
+          record_id: record.id,
+          record_url: record_url_for(record)
+        }
+      else
+        {}
+      end
 
       triggered_by_attributes = if Current.user
-                                   {
-                                     triggered_by_type: 'user',
-                                     triggered_by_id: Current.user.id
-                                   }
-                                 else
-                                   { triggered_by_type: 'system' }
-                                end
+        {
+          triggered_by_type: "user",
+          triggered_by_id: Current.user.id
+        }
+      else
+        {triggered_by_type: "system"}
+      end
 
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -222,7 +223,7 @@ module CmAdmin
       be_url = Rails.application.credentials[:be_url]
       return unless be_url
 
-      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix('/')
+      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix("/")
       "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
     end
 
@@ -235,7 +236,7 @@ module CmAdmin
         # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
-        ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
+        ENV.fetch("BUNDLE_CM___GEMS__COMMUTATUS__COM", nil)
       end
     end
   end

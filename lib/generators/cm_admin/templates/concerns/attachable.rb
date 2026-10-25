@@ -31,7 +31,7 @@ module Attachable
         arr << send("#{attachment_type}_file")
       end
       arr.each do |x|
-        regexp = %r{\Adata:([-\w]+/[-\w\+\.]+)?;base64,(.*)}m
+        regexp = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
         data_uri_parts = x[:content].match(regexp) || []
         decoded_data = Base64.decode64(data_uri_parts[2])
         filename = x[:filename]
@@ -53,9 +53,9 @@ module Attachable
 
   private
 
-    def add_accessors_for_attachment_types
-      self.class.attachment_types.each do |attachment_type|
-        singleton_class.class_eval { attr_accessor "#{attachment_type}_file" }
-      end
+  def add_accessors_for_attachment_types
+    self.class.attachment_types.each do |attachment_type|
+      singleton_class.class_eval { attr_accessor "#{attachment_type}_file" }
     end
+  end
 end

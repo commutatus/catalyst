@@ -24,10 +24,10 @@ module CmAdmin
             acc[key.to_s] = field_schema(field, model)
           end
 
-          properties['id'] = map_column_type_to_json_schema(model.columns_hash['id']&.type) unless properties.key?('id')
+          properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
 
           if action_name == :show && model.respond_to?(:friendly)
-            properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' }
+            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
           end
 
           properties.with_indifferent_access
@@ -50,7 +50,7 @@ module CmAdmin
         end
 
         def field_schema(field, model)
-          return { type: 'string' } unless model
+          return {type: "string"} unless model
 
           if field.field_name.is_a?(String) || field.field_name.is_a?(Symbol)
             column = model.columns_hash[field.field_name.to_s]
@@ -68,15 +68,15 @@ module CmAdmin
           model.column_names.each do |column|
             column_type = model.columns_hash[column]&.type
             properties[column] = map_column_type_to_json_schema(column_type, enum_values: enums[column],
-                                                                             array: model.columns_hash[column]&.array)
+              array: model.columns_hash[column]&.array)
           end
 
-          properties['friendly_id'] = { 'type' => 'string', 'description' => 'Friendly ID if available' } if model.respond_to?(:friendly)
+          properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"} if model.respond_to?(:friendly)
 
           if model.respond_to?(:rich_text_association_names)
             model.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, '')
-              properties[field_name] = { 'type' => 'string', 'description' => 'Rich text content' }
+              field_name = association_name.to_s.sub(/^rich_text_/, "")
+              properties[field_name] = {"type" => "string", "description" => "Rich text content"}
             end
           end
 
@@ -85,21 +85,21 @@ module CmAdmin
 
         def map_column_type_to_json_schema(column_type, enum_values: nil, array: false)
           schema = case column_type
-                   when :integer, :bigint, :smallint then { type: 'integer' }
-                   when :float, :decimal then { type: 'number' }
-                   when :boolean then { type: 'boolean' }
-                   when :date, :datetime, :timestamp, :time
-                     { type: 'string', format: column_type == :date ? 'date' : 'date-time' }
-                   when :json, :jsonb then { type: 'object' }
-                   else { type: 'string' }
-                   end
+          when :integer, :bigint, :smallint then {type: "integer"}
+          when :float, :decimal then {type: "number"}
+          when :boolean then {type: "boolean"}
+          when :date, :datetime, :timestamp, :time
+            {type: "string", format: (column_type == :date) ? "date" : "date-time"}
+          when :json, :jsonb then {type: "object"}
+          else {type: "string"}
+          end
 
           if enum_values.present?
-            schema = { type: %w[string null], enum: enum_values.keys + [nil] }
+            schema = {type: %w[string null], enum: enum_values.keys + [nil]}
           else
-            schema[:type] = [schema[:type], 'null'].flatten.uniq
+            schema[:type] = [schema[:type], "null"].flatten.uniq
           end
-          return { type: 'array', items: schema } if array
+          return {type: "array", items: schema} if array
 
           schema
         end
@@ -121,9 +121,9 @@ module CmAdmin
 
         def association_field_with_array_name?(field)
           return false unless field.respond_to?(:field_type) && field.respond_to?(:field_name) &&
-                              field.respond_to?(:association_name)
+            field.respond_to?(:association_name)
 
-          field.field_type.to_s == 'association' && field.field_name.is_a?(Array) && field.association_name.present?
+          field.field_type.to_s == "association" && field.field_name.is_a?(Array) && field.association_name.present?
         end
       end
     end

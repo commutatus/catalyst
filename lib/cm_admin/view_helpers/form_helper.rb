@@ -1,6 +1,6 @@
-require_relative 'form_field_helper'
-require 'cgi'
-require 'uri'
+require_relative "form_field_helper"
+require "cgi"
+require "uri"
 
 module CmAdmin
   module ViewHelpers
@@ -10,13 +10,13 @@ module CmAdmin
       REJECTABLE = %w[id created_at updated_at].freeze
       attr_accessor :is_drawer_form
 
-      def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: 'Submit')
+      def generate_form(resource, cm_model, is_drawer_form: false, submit_button_text: "Submit")
         @has_post_custom_action = CmAdmin::Models::CustomAction.find_by(@model, name: "#{cm_model.current_action.name}_update")&.verb&.to_sym == :post
         unless @has_post_custom_action
           @has_get_custom_action = CmAdmin::Models::CustomAction.find_by(@model,
-                                                                         name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
+            name: cm_model.current_action.parent.to_s)&.verb&.to_sym == :get
         end
-        if cm_model.current_action.name == 'import'
+        if cm_model.current_action.name == "import"
           action = :import
           method = :post
         elsif resource.new_record?
@@ -48,15 +48,15 @@ module CmAdmin
 
       def form_with_mentioned_fields(resource, entities, method, action = nil)
         table_name = resource.model_name.collection
-        if @model.current_action.name == 'import'
+        if @model.current_action.name == "import"
           model_table_name = @model.name.underscore.pluralize
           url = if action.route_type == :member && resource.associated_model_id.present?
-                  CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
-                else
-                  CmAdmin::Engine.mount_path + "/#{model_table_name}/import"
-                end
+            CmAdmin::Engine.mount_path + "/#{model_table_name}/#{resource.associated_model_id}/import"
+          else
+            CmAdmin::Engine.mount_path + "/#{model_table_name}/import"
+          end
         elsif action.display_type == :form_page
-          path = action.path.gsub(':id', resource.id.to_s)
+          path = action.path.gsub(":id", resource.id.to_s)
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{path}"
         else
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
@@ -65,14 +65,14 @@ module CmAdmin
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
-        content_tag :div, class: "form-section-container #{is_modal_form ? 'cm-modal-form' : ''}" do
+        content_tag :div, class: "form-section-container #{"cm-modal-form" if is_modal_form}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
             elsif entity.instance_of?(CmAdmin::Models::Section)
               next unless call_display_if(entity.display_if, form_obj.object, params)
 
-              concat(content_tag(:div, class: 'row', **entity.html_attrs) do
+              concat(content_tag(:div, class: "row", **entity.html_attrs) do
                 concat create_sections(resource, form_obj, entity)
               end)
             end
@@ -81,7 +81,7 @@ module CmAdmin
       end
 
       def create_rows(resource, form_obj, row)
-        content_tag :div, class: 'row', **row.html_attrs do
+        content_tag :div, class: "row", **row.html_attrs do
           row.sections.each do |section|
             next unless call_display_if(section.display_if, form_obj.object, params)
 
@@ -91,18 +91,18 @@ module CmAdmin
       end
 
       def create_sections(resource, form_obj, section)
-        content_tag :div, class: "#{section.col_size ? "col-#{section.col_size}" : 'col'} form-container" do
-          return render partial: section.partial, locals: { form_obj: } if section.partial
+        content_tag :div, class: "#{section.col_size ? "col-#{section.col_size}" : "col"} form-container" do
+          return render partial: section.partial, locals: {form_obj:} if section.partial
 
           translated_section_name = I18n.t(section.section_name, default: section.section_name)
-          concat content_tag(:p, translated_section_name, class: 'form-title') if section.section_name.present? && !section.parent_section.present?
+          concat content_tag(:p, translated_section_name, class: "form-title") if section.section_name.present? && !section.parent_section.present?
           concat set_form_for_fields(resource, form_obj, section)
         end
       end
 
       def create_row_inside_section(resource, form_obj, rows)
         rows.each do |row|
-          concat(content_tag(:div, class: 'row', **row.html_attrs) do
+          concat(content_tag(:div, class: "row", **row.html_attrs) do
             row.row_fields.each do |field|
               if field.is_a?(CmAdmin::Models::Section)
                 concat set_nested_section_form_fields(resource, form_obj, Array(field))
@@ -118,13 +118,13 @@ module CmAdmin
       def set_form_for_fields(resource, form_obj, section)
         if section.dynamic_fields.present?
           section.section_fields = []
-          associated_record = params['associated_class']&.classify&.constantize&.find_by(id: params['associated_id'])
+          associated_record = params["associated_class"]&.classify&.constantize&.find_by(id: params["associated_id"])
           section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
         end
 
-        content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? 'nested_section' : ''} #{section.html_attrs[:class]}",
+        content_tag(:div, class: "form-container__inner #{"nested_section" if section.parent_section.present?} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do
-          concat content_tag(:h6, section.section_name, class: 'nested-form-title') if section.parent_section.present?
+          concat content_tag(:h6, section.section_name, class: "nested-form-title") if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
           concat set_all_fields_in_order(resource, form_obj, section.section_fields)
         end
@@ -134,13 +134,13 @@ module CmAdmin
         all_fields.each do |field_item|
           case field_item[:type]
           when :field
-            concat(content_tag(:div, class: 'row') do
+            concat(content_tag(:div, class: "row") do
               concat set_form_field(resource, form_obj, field_item[:object])
             end)
           when :nested_field
             assoc_name = field_item[:object].field_name
             concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: field_item[:object],
-                                     options: { uniq_no: Random.rand(10_000) }))
+              options: {uniq_no: Random.rand(10_000)}))
           when :nested_section
             concat create_sections(resource, form_obj, field_item[:object])
           end
@@ -150,7 +150,7 @@ module CmAdmin
 
       def set_form_fields(resource, form_obj, fields)
         fields.each do |field|
-          concat(content_tag(:div, class: 'row') do
+          concat(content_tag(:div, class: "row") do
             concat set_form_field(resource, form_obj, field)
           end)
         end
@@ -163,16 +163,16 @@ module CmAdmin
 
         is_required = is_field_presence_validated?(form_obj, field)
 
-        content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : 'col') do
+        content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : "col") do
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            concat(content_tag(:div, class: "form-field #{field.disabled.call(form_obj.object) ? 'disabled' : ''}") do
+            concat(content_tag(:div, class: "form-field #{"disabled" if field.disabled.call(form_obj.object)}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
-              concat tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+              concat tag.small field.helper_text, class: "form-text text-muted" if field.helper_text.present?
               error_message = field_error_messages(resource, field.field_name).first
-              concat(tag.div("#{field.label} #{error_message}".html_safe, class: 'invalid-feedback')) if error_message
+              concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
             end)
           end
         end
@@ -182,8 +182,8 @@ module CmAdmin
         return unless field.label && %i[check_box switch].exclude?(field.input_type)
 
         translated_label = I18n.t(field.label, default: field.label)
-        content_tag(:div, class: 'd-flex') do
-          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{is_required ? 'required-label' : ''}"
+        content_tag(:div, class: "d-flex") do
+          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{"required-label" if is_required}"
           concat set_label_link(field)
           concat set_drawer_form_button(field, form_obj)
         end
@@ -196,7 +196,7 @@ module CmAdmin
         url = link_options[:url]
         return if url.blank?
 
-        text = link_options[:text] || 'Download'
+        text = link_options[:text] || "Download"
         icon = link_options[:icon]
         filename = begin
           uri_path = URI.parse(url).path
@@ -205,13 +205,13 @@ module CmAdmin
           File.basename(url)
         end
         custom_html_attrs = link_options[:html_attrs] || {}
-        html_attrs = { download: filename }.merge(custom_html_attrs)
-        html_attrs[:class] = ['label-link btn-link', custom_html_attrs[:class]].compact.join(' ')
-        html_attrs[:target] = '_blank' unless html_attrs.key?(:target)
-        html_attrs[:rel] = 'noopener' if html_attrs[:target] == '_blank' && !html_attrs.key?(:rel)
+        html_attrs = {download: filename}.merge(custom_html_attrs)
+        html_attrs[:class] = ["label-link btn-link", custom_html_attrs[:class]].compact.join(" ")
+        html_attrs[:target] = "_blank" unless html_attrs.key?(:target)
+        html_attrs[:rel] = "noopener" if html_attrs[:target] == "_blank" && !html_attrs.key?(:rel)
 
         link_to(url, html_attrs) do
-          concat content_tag(:i, '', class: icon) if icon.present?
+          concat content_tag(:i, "", class: icon) if icon.present?
           concat content_tag(:span, text)
         end
       end
@@ -219,11 +219,11 @@ module CmAdmin
       def set_drawer_form_button(field, form_obj)
         model_name = find_model_name(form_obj, field)
         ar_object = model_name.constantize.new if model_name.present?
-        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && has_valid_policy(ar_object, 'new')
+        return unless %w[single_select multi_select].include?(field.input_type.to_s) && model_name.present? && has_valid_policy(ar_object, "new")
 
         entity_formatted_name = drawer_entity_name(field, model_name)
         drawer_fetch_url = build_drawer_fetch_url(form_obj, field, model_name)
-        tag.div "New #{entity_formatted_name}", class: 'drawer-btn', data: { behaviour: 'offcanvas', drawer_fetch_url: }
+        tag.div "New #{entity_formatted_name}", class: "drawer-btn", data: {behaviour: "offcanvas", drawer_fetch_url:}
       end
 
       def set_nested_section_form_fields(resource, form_obj, nested_sections)
@@ -249,58 +249,58 @@ module CmAdmin
       def set_form_with_sections(resource, entities, url, method)
         url_with_query_params = extract_query_params(url)
 
-        controller_name = 'fields'
+        controller_name = "fields"
         if defined?(::CmSupportTicket) && resource.is_a?(::CmSupportTicket) && resource.new_record?
           controller_name = "#{controller_name} support-ticket"
         end
 
-        form_for(resource, url: url_with_query_params || url, method:, html: { class: "cm_#{resource.class.name.downcase}_form" },
-                           data: { is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation" }) do |form_obj|
-          concat form_obj.text_field 'referrer', class: 'normal-input', hidden: true, value: params[:referrer], name: 'referrer' if params[:referrer]
+        form_for(resource, url: url_with_query_params || url, method:, html: {class: "cm_#{resource.class.name.downcase}_form"},
+          data: {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}) do |form_obj|
+          concat form_obj.text_field "referrer", class: "normal-input", hidden: true, value: params[:referrer], name: "referrer" if params[:referrer]
           if params[:polymorphic_name].present?
-            concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: 'normal-input', hidden: true,
-                                                                            value: params[:associated_class].classify
-            concat form_obj.text_field "#{params[:polymorphic_name]}_id", class: 'normal-input', hidden: true, value: params[:associated_id]
+            concat form_obj.text_field "#{params[:polymorphic_name]}_type", class: "normal-input", hidden: true,
+              value: params[:associated_class].classify
+            concat form_obj.text_field "#{params[:polymorphic_name]}_id", class: "normal-input", hidden: true, value: params[:associated_id]
           elsif params[:associated_class] && params[:associated_id]
             field_name = params[:foreign_key].presence || "#{params[:associated_class]}_id"
-            concat form_obj.text_field field_name, class: 'normal-input', hidden: true, value: params[:associated_id]
+            concat form_obj.text_field field_name, class: "normal-input", hidden: true, value: params[:associated_id]
           end
 
           concat split_form_into_section(resource, form_obj, entities)
-          concat(content_tag(:div, class: 'form-submit-button-container') do
+          concat(content_tag(:div, class: "form-submit-button-container") do
             # Hidden field to store the commit action
-            concat form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
-            show_dropdown = @model&.current_action&.name != 'import'
+            concat form_obj.hidden_field :commit_action, value: "submit", id: "commit_action_field", name: "commit_action"
+            show_dropdown = @model&.current_action&.name != "import"
 
-            concat(content_tag(:div, class: 'btn-group dropup') do
-              concat form_obj.submit @submit_button_text, class: 'btn-cta',
-                                                          data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit' }
+            concat(content_tag(:div, class: "btn-group dropup") do
+              concat form_obj.submit @submit_button_text, class: "btn-cta",
+                data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "submit"}
               if show_dropdown
-                concat(content_tag(:button, class: 'btn btn-cta dropdown-toggle dropdown-toggle-split', type: 'button',
-                                            data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' }) do
-                  content_tag(:span, 'Toggle Dropdown', class: 'visually-hidden')
+                concat(content_tag(:button, class: "btn btn-cta dropdown-toggle dropdown-toggle-split", type: "button",
+                  data: {bs_toggle: "dropdown"}, aria: {expanded: "false"}) do
+                  content_tag(:span, "Toggle Dropdown", class: "visually-hidden")
                 end)
-                concat(content_tag(:ul, class: 'dropdown-menu table-action-dropdown') do
+                concat(content_tag(:ul, class: "dropdown-menu table-action-dropdown") do
                   if form_obj.object.persisted?
                     concat(content_tag(:li) do
-                      concat form_obj.submit 'Submit and continue', type: 'button', class: 'btn-transparent popup-option',
-                                                                    data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'save_and_continue' }
+                      concat form_obj.submit "Submit and continue", type: "button", class: "btn-transparent popup-option",
+                        data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "save_and_continue"}
                     end)
                   end
                   if form_obj.object.new_record?
                     concat(content_tag(:li) do
-                      concat form_obj.submit 'Submit and add another', type: 'button', class: 'btn-transparent popup-option',
-                                                                       data: { behaviour: 'form_submit', form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: 'submit_and_add_another' }
+                      concat form_obj.submit "Submit and add another", type: "button", class: "btn-transparent popup-option",
+                        data: {behaviour: "form_submit", form_class: "cm_#{form_obj.object.class.name.downcase}_form", commit_action: "submit_and_add_another"}
                     end)
                   end
                 end)
               end
             end)
-            concat(button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
-              concat content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
-              concat ' Submitting...' unless @is_drawer_form
+            concat(button_tag(type: "button", class: "btn-loading visually-hidden", data: {behaviour: "form_submit_spinner"}, disabled: true) do
+              concat content_tag(:span, "", class: "spinner-border spinner-border-sm", role: "status")
+              concat " Submitting..." unless @is_drawer_form
             end)
-            concat button_tag 'Discard', class: 'btn-secondary discard-form', data: { behaviour: 'discard_form' } unless @is_drawer_form
+            concat button_tag "Discard", class: "btn-secondary discard-form", data: {behaviour: "discard_form"} unless @is_drawer_form
           end)
         end
       end

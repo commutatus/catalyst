@@ -7,7 +7,7 @@ module CmAdmin
 
       perform_processing
       update!(status: :processed, processed_at: Time.current, error_message: processing_note)
-    rescue StandardError => e
+    rescue => e
       update!(status: :failed, error_message: e.message, processed_at: Time.current)
     end
 
@@ -24,7 +24,8 @@ module CmAdmin
     end
 
     # Override in host app to add application-specific webhook processing.
-    def perform_host_processing; end
+    def perform_host_processing
+    end
 
     def process_postmark_event
       PostmarkWebhookService.process(payload)

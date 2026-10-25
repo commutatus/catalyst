@@ -7,7 +7,7 @@ class User < ApplicationRecord
   belongs_to :cm_role
   has_many :otp_requests, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
-  has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: 'ApiToken', foreign_key: 'user_id', dependent: :destroy, inverse_of: :user
+  has_many :user_pat_tokens, -> { where(token_type: :pat) }, class_name: "ApiToken", foreign_key: "user_id", dependent: :destroy, inverse_of: :user
 
   validate :password_match, if: -> { password.present? }
   validate :password_complexity, if: -> { password.present? }
@@ -15,9 +15,9 @@ class User < ApplicationRecord
   delegate :name, to: :cm_role, prefix: true, allow_nil: true
 
   # Example scopes for table widget
-  scope :recent, -> { where('created_at >= ?', 30.days.ago) }
+  scope :recent, -> { where("created_at >= ?", 30.days.ago) }
   scope :with_role, -> { joins(:cm_role) }
-  scope :admin_role, -> { joins(:cm_role).where(cm_roles: { name: 'Admin' }) }
+  scope :admin_role, -> { joins(:cm_role).where(cm_roles: {name: "Admin"}) }
 
   def full_name
     "#{first_name} #{last_name}"
@@ -26,26 +26,26 @@ class User < ApplicationRecord
   def send_user_invite
     update_columns(reset_password_token: Devise.friendly_token(20), reset_password_sent_at: Time.current)
     button_link = if ::CmAdmin.config.auth_method == :password
-                    "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
-                  else
-                    "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
-                  end
+      "#{Rails.application.credentials[:be_url]}/users/password/edit?reset_password_token=#{reset_password_token}"
+    else
+      "#{Rails.application.credentials[:be_url]}/cm_admin/users/#{id}"
+    end
     body = <<~HTML
       <p>Hi,</p>
       <p>Feature App has invited you to collaborate with them on their Portal. Use the button below to get started:</p>
     HTML
     CmAdmin.send_email(
       to: email,
-      subject: 'Invitation to Feature App',
+      subject: "Invitation to Feature App",
       body:,
-      button_text: 'View Account',
+      button_text: "View Account",
       button_link:
     )
   end
 
   def self.chart_data(scope = nil)
     scope ||= all
-    scope.group_by_month(:created_at, format: '%B %Y').count
+    scope.group_by_month(:created_at, format: "%B %Y").count
   end
 
   def self.summary_data_two(scope = nil)

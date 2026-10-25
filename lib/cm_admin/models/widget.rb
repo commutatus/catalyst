@@ -2,7 +2,7 @@ module CmAdmin
   module Models
     class Widget
       attr_accessor :field_name, :field_type, :chart_type, :display_if, :col_size, :html_attrs, :partial, :options,
-                    :x_label, :y_label, :description, :title
+        :x_label, :y_label, :description, :title
 
       def initialize(field_name, attributes = {})
         @field_name = field_name
@@ -18,14 +18,14 @@ module CmAdmin
         self.col_size ||= 12
         self.html_attrs ||= {}
         self.options ||= {}
-        self.x_label ||= 'X'
-        self.y_label ||= 'Y'
+        self.x_label ||= "X"
+        self.y_label ||= "Y"
         set_options
       end
 
       def set_options
-        options[:xAxis] = { name: x_label }
-        options[:yAxis] = { name: y_label }
+        options[:xAxis] = {name: x_label}
+        options[:yAxis] = {name: y_label}
       end
     end
   end

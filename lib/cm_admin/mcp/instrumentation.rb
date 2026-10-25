@@ -4,7 +4,7 @@ module CmAdmin
     # e.g. "MCP/tools/call user_list" or "MCP/tools/list":
     # https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/
     module Instrumentation
-      SCOUT_TRANSACTION_PREFIX = 'MCP/'.freeze
+      SCOUT_TRANSACTION_PREFIX = "MCP/".freeze
 
       module_function
 
@@ -18,7 +18,7 @@ module CmAdmin
 
       # "<mcp.method.name> <target>", or just the method when there is no tool or prompt.
       def span_name(data)
-        [data[:method], data[:tool_name] || data[:prompt_name]].compact.join(' ')
+        [data[:method], data[:tool_name] || data[:prompt_name]].compact.join(" ")
       end
 
       def rename_scout_transaction(name)

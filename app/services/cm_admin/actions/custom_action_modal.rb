@@ -10,8 +10,8 @@ module CmAdmin
         scope_class = "CmAdmin::#{model.name}Policy#{action.name.classify}Scope".safe_constantize
         scoped_model = scope_class&.new(Current.user, model.name.constantize)&.resolve || model.name.constantize
         Result.new(ar_object: fetch_ar_object(scoped_model, params[:id]),
-                   action:,
-                   destroy: action.name == 'destroy')
+          action:,
+          destroy: action.name == "destroy")
       end
     end
   end

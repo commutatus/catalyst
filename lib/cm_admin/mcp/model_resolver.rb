@@ -17,7 +17,7 @@ module CmAdmin
         return records if filters.blank?
 
         cm_model = ::CmAdmin.config.cm_admin_models.find { |m| m.name == ar_model.name }
-        index_action = cm_model && ::CmAdmin::Models::Action.find_by(cm_model, name: 'index')
+        index_action = cm_model && ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
         return records unless index_action&.filters&.any?
 
         ::CmAdmin::Models::Filter.filtered_data(transform_filters(filters, index_action.filters), records, index_action.filters)
@@ -29,9 +29,9 @@ module CmAdmin
           next unless filter_def
 
           filter_type = filter_def.filter_type.to_s
-          value = Array(value) if filter_type.to_s == 'multi_select'
+          value = Array(value) if filter_type.to_s == "multi_select"
 
-          if filter_type == 'search'
+          if filter_type == "search"
             acc[filter_type] = value
           else
             (acc[filter_type] ||= {})[column_name] = value
@@ -47,8 +47,8 @@ module CmAdmin
       end
 
       def filter_schema(model)
-        index_action = ::CmAdmin::Models::Action.find_by(model, name: 'index')
-        return { properties: {}, required: [] } unless index_action
+        index_action = ::CmAdmin::Models::Action.find_by(model, name: "index")
+        return {properties: {}, required: []} unless index_action
 
         properties = index_action.filters.each_with_object({}) do |filter, acc|
           next if filter.filter_type == :search
@@ -57,26 +57,26 @@ module CmAdmin
           acc[name] = build_filter_schema(filter, name, model.name)
         end
 
-        { properties: properties, required: [] }.with_indifferent_access
-      rescue StandardError => e
+        {properties: properties, required: []}.with_indifferent_access
+      rescue => e
         Rails.logger.error "[mcp] filter schema error for #{model.name}: #{e.message}"
-        { properties: {}, required: [] }.with_indifferent_access
+        {properties: {}, required: []}.with_indifferent_access
       end
 
       def build_filter_schema(filter, filter_name, model_name)
         schema = {
-          type: filter.filter_type == :multi_select ? 'array' : 'string',
-          description: filter.placeholder || filter.display_name || filter_name.humanize,
-          'x-filter-type' => filter.filter_type.to_s
+          :type => (filter.filter_type == :multi_select) ? "array" : "string",
+          :description => filter.placeholder || filter.display_name || filter_name.humanize,
+          "x-filter-type" => filter.filter_type.to_s
         }.with_indifferent_access
-        schema[:items] = { type: 'string' } if filter.filter_type == :multi_select
+        schema[:items] = {type: "string"} if filter.filter_type == :multi_select
         return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
         if filter.helper_method
-          schema['x-helper-method'] = filter.helper_method.to_s
-          schema['x-model-name'] = model_name
+          schema["x-helper-method"] = filter.helper_method.to_s
+          schema["x-model-name"] = model_name
         elsif filter.collection.present?
-          schema['x-collection'] = filter.collection.to_s
+          schema["x-collection"] = filter.collection.to_s
         end
         schema
       end
@@ -102,7 +102,7 @@ module CmAdmin
           return record ? klass.send(sym, record) : klass.send(sym)
         end
         []
-      rescue StandardError => e
+      rescue => e
         Rails.logger.error "[mcp] lookup_options error for #{helper_method}: #{e.message}"
         []
       end

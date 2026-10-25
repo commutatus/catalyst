@@ -44,9 +44,9 @@ module CmAdmin
 
     def select_options_for_preference(_ = nil, _ = nil)
       [
-        ['Option 1', 'option_1'],
-        ['Option 2', 'option_2'],
-        ['Option 3', 'option_3']
+        ["Option 1", "option_1"],
+        ["Option 2", "option_2"],
+        ["Option 3", "option_3"]
       ]
     end
   end

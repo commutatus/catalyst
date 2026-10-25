@@ -1,27 +1,27 @@
 class CmEmailLog < ApplicationRecord
   Recipient = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at, :first_opened_at, :last_opened_at, :failed_at,
-                         keyword_init: true)
+    keyword_init: true)
   RecipientEngagement = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at,
-                                   :first_opened_at, :last_opened_at, :failed_at,
-                                   :total_opens, :link_clicks, keyword_init: true)
+    :first_opened_at, :last_opened_at, :failed_at,
+    :total_opens, :link_clicks, keyword_init: true)
   ClickDetailRow = Struct.new(:link, :link_clicks, :click_rate, keyword_init: true)
 
   enum :status, %i[processing success failed partial_success]
-  enum :triggered_by_type, { user: 'user', system: 'system', scheduled_job: 'scheduled_job' }
+  enum :triggered_by_type, {user: "user", system: "system", scheduled_job: "scheduled_job"}
 
   NEGATIVE_RECIPIENT_STATUSES = %w[failed hard_bounce inactive_recipient undeliverable].freeze
   OPEN_EQUIVALENT_STATUSES = %w[opened clicked].freeze
 
   RECIPIENT_STATUS_TRANSITIONS = {
-    'processing' => %w[processed failed delivered opened clicked hard_bounce inactive_recipient undeliverable],
-    'processed' => %w[delivered opened clicked hard_bounce inactive_recipient undeliverable],
-    'delivered' => %w[opened clicked],
-    'opened' => %w[clicked],
-    'clicked' => [],
-    'failed' => [],
-    'hard_bounce' => [],
-    'inactive_recipient' => [],
-    'undeliverable' => []
+    "processing" => %w[processed failed delivered opened clicked hard_bounce inactive_recipient undeliverable],
+    "processed" => %w[delivered opened clicked hard_bounce inactive_recipient undeliverable],
+    "delivered" => %w[opened clicked],
+    "opened" => %w[clicked],
+    "clicked" => [],
+    "failed" => [],
+    "hard_bounce" => [],
+    "inactive_recipient" => [],
+    "undeliverable" => []
   }.freeze
 
   include CmAdmin::CmEmailLog
@@ -31,13 +31,13 @@ class CmEmailLog < ApplicationRecord
   serialize :bcc, coder: JSON
 
   belongs_to :triggered_by, class_name: CmAdmin.config.user_class.to_s, optional: true,
-                            foreign_key: :triggered_by_id
+    foreign_key: :triggered_by_id
   belongs_to :record, polymorphic: true, optional: true
   has_many :cm_webhook_events, -> { order(created_at: :desc) }, as: :eventable
 
   scope :search_across, lambda { |query|
     where(
-      'id::text ILIKE :q OR message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q',
+      "id::text ILIKE :q OR message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q",
       q: "%#{query}%"
     )
   }
@@ -47,13 +47,13 @@ class CmEmailLog < ApplicationRecord
 
     emails = Array(emails)
     where(
-      emails.map { '"to"::text ILIKE ?' }.join(' OR '),
+      emails.map { '"to"::text ILIKE ?' }.join(" OR "),
       *emails.map { |email| "%#{sanitize_sql_like(email)}%" }
     )
   }
 
   def message_id_display
-    return '-' if message_id.blank? || message_id.starts_with?('/cm_admin/cm_email_logs/')
+    return "-" if message_id.blank? || message_id.starts_with?("/cm_admin/cm_email_logs/")
 
     message_id
   end
@@ -69,13 +69,13 @@ class CmEmailLog < ApplicationRecord
   def to
     return super unless super.is_a?(Array)
 
-    super.map { |recipient| recipient.is_a?(Hash) ? recipient['email'] : recipient }.join(', ')
+    super.map { |recipient| recipient.is_a?(Hash) ? recipient["email"] : recipient }.join(", ")
   end
 
   def all_recipients
-    Array(read_attribute(:to)).map { |recipient| recipient_entry(recipient, 'TO') } +
-      Array(read_attribute(:cc)).map { |recipient| recipient_entry(recipient, 'CC') } +
-      Array(read_attribute(:bcc)).map { |recipient| recipient_entry(recipient, 'BCC') }
+    Array(read_attribute(:to)).map { |recipient| recipient_entry(recipient, "TO") } +
+      Array(read_attribute(:cc)).map { |recipient| recipient_entry(recipient, "CC") } +
+      Array(read_attribute(:bcc)).map { |recipient| recipient_entry(recipient, "BCC") }
   end
 
   def recipients
@@ -88,16 +88,16 @@ class CmEmailLog < ApplicationRecord
     recipients.map do |recipient|
       matched = events_by_email.fetch(recipient.email.to_s.downcase, [])
       self.class.engagement_for(recipient,
-                                matched.select { |event| event.event_type == 'Open' },
-                                matched.select { |event| event.event_type == 'Click' })
+        matched.select { |event| event.event_type == "Open" },
+        matched.select { |event| event.event_type == "Click" })
     end
   end
 
   def self.engagement_for(recipient, opens, clicks)
     first_opened_at = recipient.first_opened_at
     unless first_opened_at.present?
-      first_open_event = opens.find { |event| event.payload['FirstOpen'] == true }
-      first_opened_at = first_open_event && first_open_event.payload['ReceivedAt']
+      first_open_event = opens.find { |event| event.payload["FirstOpen"] == true }
+      first_opened_at = first_open_event && first_open_event.payload["ReceivedAt"]
     end
     RecipientEngagement.new(
       email: recipient.email,
@@ -114,19 +114,19 @@ class CmEmailLog < ApplicationRecord
   end
 
   def self.format_percentage(numerator, denominator)
-    return '0%' if denominator.zero?
+    return "0%" if denominator.zero?
 
     percentage = (numerator * 100.0 / denominator).round(2)
     display = if percentage.zero?
-                numerator.positive? ? '<0.01' : '0'
-              else
-                percentage.to_s.sub(/\.0+\z/, '')
-              end
+      numerator.positive? ? "<0.01" : "0"
+    else
+      percentage.to_s.sub(/\.0+\z/, "")
+    end
     "#{display}%"
   end
 
   def self.click_details_from_events(events, total_recipients)
-    rows = events.group_by { |event| event.original_link.presence || event.payload['OriginalLink'].presence }.filter_map do |link, link_events|
+    rows = events.group_by { |event| event.original_link.presence || event.payload["OriginalLink"].presence }.filter_map do |link, link_events|
       next if link.blank?
 
       clicks = link_events.size
@@ -137,12 +137,12 @@ class CmEmailLog < ApplicationRecord
 
   def click_details
     self.class.click_details_from_events(
-      cm_webhook_events.where(event_type: 'Click').to_a, all_recipients.size
+      cm_webhook_events.where(event_type: "Click").to_a, all_recipients.size
     )
   end
 
   def update_recipient_delivery_status(email:, new_status:, timestamp_field: nil, timestamp_value: nil,
-                                       first_opened_at: nil)
+    first_opened_at: nil)
     with_lock do
       updates = {}
 
@@ -151,19 +151,19 @@ class CmEmailLog < ApplicationRecord
         next if recipients.blank?
 
         updated = recipients.map do |recipient|
-          next recipient unless recipient.is_a?(Hash) && recipient['email'].to_s.downcase == email.to_s.downcase
+          next recipient unless recipient.is_a?(Hash) && recipient["email"].to_s.downcase == email.to_s.downcase
 
           if timestamp_field.present?
-            if timestamp_field == 'last_opened_at'
+            if timestamp_field == "last_opened_at"
               recipient[timestamp_field] = timestamp_value
             else
               recipient[timestamp_field] ||= timestamp_value
             end
           end
 
-          recipient['first_opened_at'] ||= first_opened_at if first_opened_at.present?
+          recipient["first_opened_at"] ||= first_opened_at if first_opened_at.present?
 
-          recipient['status'] = new_status if can_transition_recipient_status?(recipient['status'], new_status)
+          recipient["status"] = new_status if can_transition_recipient_status?(recipient["status"], new_status)
           recipient
         end
 
@@ -202,18 +202,18 @@ class CmEmailLog < ApplicationRecord
   def recipient_entry(recipient_data, type)
     if recipient_data.is_a?(Hash)
       {
-        email: recipient_data['email'],
+        email: recipient_data["email"],
         recipient_type: type,
-        status: recipient_data['status'],
-        processed_at: recipient_data['processed_at'],
-        delivered_at: recipient_data['delivered_at'],
-        first_opened_at: recipient_data['first_opened_at'],
-        last_opened_at: recipient_data['last_opened_at'],
-        failed_at: recipient_data['failed_at']
+        status: recipient_data["status"],
+        processed_at: recipient_data["processed_at"],
+        delivered_at: recipient_data["delivered_at"],
+        first_opened_at: recipient_data["first_opened_at"],
+        last_opened_at: recipient_data["last_opened_at"],
+        failed_at: recipient_data["failed_at"]
       }
     else
-      { email: recipient_data, recipient_type: type, status: nil, processed_at: nil, delivered_at: nil, first_opened_at: nil, last_opened_at: nil,
-        failed_at: nil }
+      {email: recipient_data, recipient_type: type, status: nil, processed_at: nil, delivered_at: nil, first_opened_at: nil, last_opened_at: nil,
+       failed_at: nil}
     end
   end
 end

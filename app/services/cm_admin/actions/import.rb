@@ -17,19 +17,19 @@ module CmAdmin
         end
 
         file_import.save!
-        Result.new(ar_object: file_import, success: controller.send(:has_valid_policy, file_import, 'show'))
+        Result.new(ar_object: file_import, success: controller.send(:has_valid_policy, file_import, "show"))
       end
 
       def form
-        import_action = CmAdmin::Models::Action.find_by(model, name: 'import')
+        import_action = CmAdmin::Models::Action.find_by(model, name: "import")
         model.current_action = import_action
         ar_object = ::CtFileImport.new
         ar_object.associated_model_name = params[:associated_model_name] || model.name
         ar_object.associated_model_id = params[:associated_model_id]
         FormResult.new(action: import_action,
-                       importer: model.importer,
-                       submit_button_text: model.instance_variable_get(:@submit_button_text) || 'Import',
-                       ar_object:)
+          importer: model.importer,
+          submit_button_text: model.instance_variable_get(:@submit_button_text) || "Import",
+          ar_object:)
       end
     end
   end

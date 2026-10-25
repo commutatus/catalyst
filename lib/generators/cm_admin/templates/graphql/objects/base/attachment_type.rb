@@ -1,8 +1,8 @@
 module Types::Objects::Base
   class AttachmentType < Types::BaseObject
-    field :id,          Int,      nil, null: false
-    field :filename,    String,   nil, null: false
-    field :url,         String,   nil, null: false
+    field :id, Int, nil, null: false
+    field :filename, String, nil, null: false
+    field :url, String, nil, null: false
 
     def id
       if object.class.eql?(ActiveStorage::Variant)

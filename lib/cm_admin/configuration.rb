@@ -4,20 +4,20 @@ module CmAdmin
     VALID_OTP_DELIVERY_CHANNELS = %i[email phone phone_or_email].freeze
 
     attr_accessor :layout, :included_models, :cm_admin_models, :enable_tracking, :enable_email_logging, :enable_webhook_processing, :project_name, :sidebar,
-                  :email_template_settings, :display_date_format, :display_datetime_format,
-                  :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
-                  :stylesheet_import_paths, :use_catalyst_otp, :user_lookup
+      :email_template_settings, :display_date_format, :display_datetime_format,
+      :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
+      :stylesheet_import_paths, :use_catalyst_otp, :user_lookup
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
     attr_writer :user_class
 
     def initialize
-      @layout = 'admin'
+      @layout = "admin"
       @included_models = []
       @cm_admin_models = []
       @enable_tracking = false
       @enable_email_logging = false
       @enable_webhook_processing = false
-      @project_name = ''
+      @project_name = ""
       @sidebar = []
       @display_role_on_sidebar = true
       @email_template_settings = {
@@ -25,15 +25,15 @@ module CmAdmin
         footer_content: nil
       }.with_indifferent_access
       @auth_method = :otp
-      @display_date_format = 'M d, Y'
-      @display_datetime_format = 'M d, Y, h:i K'
+      @display_date_format = "M d, Y"
+      @display_datetime_format = "M d, Y, h:i K"
       @global_search_models = []
       @mcp_enabled = false
       @mcp_system_prompt = nil
       @layout_css_files = []
       @stylesheet_import_paths = []
       @use_catalyst_otp = false
-      @user_class = 'User'
+      @user_class = "User"
       @user_lookup = method(:default_user_lookup)
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
@@ -41,7 +41,7 @@ module CmAdmin
 
     def auth_method=(method)
       unless VALID_AUTH_METHODS.include?(method)
-        raise ArgumentError, "Invalid auth_method: #{method}. Valid options are: #{VALID_AUTH_METHODS.join(', ')}"
+        raise ArgumentError, "Invalid auth_method: #{method}. Valid options are: #{VALID_AUTH_METHODS.join(", ")}"
       end
 
       @auth_method = method
@@ -49,7 +49,7 @@ module CmAdmin
 
     def otp_delivery_channel=(channel)
       unless VALID_OTP_DELIVERY_CHANNELS.include?(channel)
-        raise ArgumentError, "Invalid otp_delivery_channel: #{channel}. Valid options are: #{VALID_OTP_DELIVERY_CHANNELS.join(', ')}"
+        raise ArgumentError, "Invalid otp_delivery_channel: #{channel}. Valid options are: #{VALID_OTP_DELIVERY_CHANNELS.join(", ")}"
       end
 
       @otp_delivery_channel = channel
@@ -62,7 +62,7 @@ module CmAdmin
       end
 
       unless provider.is_a?(Symbol) || provider.respond_to?(:deliver)
-        raise ArgumentError, 'otp_delivery_provider must be a Symbol (e.g. :gupshup) or an object responding to #deliver'
+        raise ArgumentError, "otp_delivery_provider must be a Symbol (e.g. :gupshup) or an object responding to #deliver"
       end
 
       @otp_delivery_provider = provider
@@ -93,10 +93,10 @@ module CmAdmin
       user = user_class.find_by(phone_number: identifier)
       return user if user
 
-      digits = identifier.gsub(/\D/, '')
+      digits = identifier.gsub(/\D/, "")
       return if digits.blank?
 
-      user_class.where('phone_number LIKE ?', "%#{digits}").first
+      user_class.where("phone_number LIKE ?", "%#{digits}").first
     end
   end
 end

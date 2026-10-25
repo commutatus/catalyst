@@ -13,12 +13,12 @@ module CmAdmin
       private
 
       def find_pending_changes
-        migrations_path = File.expand_path('../generators/cm_admin/templates/migrations', __dir__)
+        migrations_path = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
         return [] unless Dir.exist?(migrations_path)
 
         pending_migrations = []
-        Dir.glob(File.join(migrations_path, '*.rb')).each do |file|
-          migration_name = File.basename(file, '.rb')
+        Dir.glob(File.join(migrations_path, "*.rb")).each do |file|
+          migration_name = File.basename(file, ".rb")
           content = File.read(file)
           operations = parse_migration_operations(content)
 
@@ -31,12 +31,12 @@ module CmAdmin
 
       # operations used so far.
       OPERATION_PATTERNS = {
-        create_table: { regex: /create_table\s+:(\w+)/, keys: [:table] },
-        add_column: { regex: /add_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column] },
-        add_index_with_name: { regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name] },
-        rename_column: { regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column] },
-        remove_column: { regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column] },
-        add_reference: { regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference] }
+        create_table: {regex: /create_table\s+:(\w+)/, keys: [:table]},
+        add_column: {regex: /add_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
+        add_index_with_name: {regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name]},
+        rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
+        remove_column: {regex: /remove_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
+        add_reference: {regex: /add_reference\s+:(\w+),\s+:(\w+)/, keys: %i[table reference]}
       }.freeze
 
       def parse_migration_operations(content)
@@ -44,7 +44,7 @@ module CmAdmin
 
         OPERATION_PATTERNS.each do |type, config|
           content.scan(config[:regex]) do |match|
-            operation = { type: type }
+            operation = {type: type}
             config[:keys].each_with_index { |key, idx| operation[key] = match[idx] }
             operations << operation
           end
@@ -67,7 +67,7 @@ module CmAdmin
         return if rule.nil?
 
         instance_exec(operation, &rule)
-      rescue StandardError => e
+      rescue => e
         Rails.logger.debug("CmAdmin: Error checking operation #{operation.inspect}: #{e.message}")
       end
 

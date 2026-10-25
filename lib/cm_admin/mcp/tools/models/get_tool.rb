@@ -10,7 +10,7 @@ module CmAdmin
             output_schema = build_output_schema(cm_model)
 
             ToolFactory.define_tool(
-              name: ToolFactory.tool_name(model, 'get'),
+              name: ToolFactory.tool_name(model, "get"),
               description: tool_description(cm_model),
               input_schema:,
               output_schema:,
@@ -23,10 +23,10 @@ module CmAdmin
             ) do |args, _ctx|
               policy_scope = Authorization.policy_scope(model)
               record = if model.respond_to?(:friendly)
-                         policy_scope.friendly.find(args['id'])
-                       else
-                         policy_scope.find(args['id'])
-                       end
+                policy_scope.friendly.find(args["id"])
+              else
+                policy_scope.find(args["id"])
+              end
               Authorization.authorize!(model, record, :show)
               Serializers::Show.serialize(cm_model, record)
             end
@@ -34,18 +34,18 @@ module CmAdmin
 
           def build_input_schema
             {
-              type: 'object',
+              type: "object",
               properties: {
-                id: { type: 'string', description: 'Record ID or friendly ID (e.g., "123" or "CMAD-123")' }
+                id: {type: "string", description: 'Record ID or friendly ID (e.g., "123" or "CMAD-123")'}
               },
-              required: ['id']
+              required: ["id"]
             }
           end
 
           def build_output_schema(cm_model)
             properties = ToolFactory.show_properties(cm_model)
-            properties['nested_fields'] = { type: 'object', description: 'Nested field data' }
-            { type: 'object', properties: properties }
+            properties["nested_fields"] = {type: "object", description: "Nested field data"}
+            {type: "object", properties: properties}
           end
 
           def tool_description(cm_model)

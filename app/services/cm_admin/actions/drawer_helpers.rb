@@ -12,7 +12,7 @@ module CmAdmin
           reflections = ar_object.class.reflect_on_all_associations(:belongs_to)
 
           reflection = reflections.find { |r| field_id.include?(r.foreign_key.to_s) } ||
-                       reflections.find { |r| field_id.include?(r.name.to_s) }
+            reflections.find { |r| field_id.include?(r.name.to_s) }
 
           return unless reflection
 
@@ -65,9 +65,9 @@ module CmAdmin
 
         parent_id = route_params[:id]
         parent_model = if route_params[:controller].present?
-                         referred_controller_name = route_params[:controller].split('/').last
-                         referred_controller_name.classify.safe_constantize
-                       end
+          referred_controller_name = route_params[:controller].split("/").last
+          referred_controller_name.classify.safe_constantize
+        end
 
         [parent_id, parent_model]
       end

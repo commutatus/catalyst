@@ -8,9 +8,9 @@ class Constant < ApplicationRecord
   enum :constant_type, CONSTANT_TYPES
 
   validates :name, :constant_type, presence: true
-  validates :position, uniqueness: { scope: :constant_type }, if: -> { position.present? }
+  validates :position, uniqueness: {scope: :constant_type}, if: -> { position.present? }
 
-  belongs_to :parent, class_name: 'Constant', optional: true
+  belongs_to :parent, class_name: "Constant", optional: true
   has_many :children, foreign_key: :parent_id
 
   positioned on: :constant_type

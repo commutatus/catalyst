@@ -20,7 +20,7 @@ module CmAdmin
             concat(render_chart_by_type(chart_type, data_source, chart_attrs))
           end
         end
-      rescue StandardError => e
+      rescue => e
         content_tag(:div, class: "cm-chart") do
           content_tag(:div, "Error rendering chart: #{e.message}", class: "alert alert-danger")
         end
@@ -78,11 +78,11 @@ module CmAdmin
 
       def widget_name(widget)
         name = case widget
-               when CmAdmin::Models::Table then widget.source_method
-               when CmAdmin::Models::Alert then widget.header
-               else widget.field_name
-               end
-        name&.to_s&.parameterize&.underscore || 'widget'
+        when CmAdmin::Models::Table then widget.source_method
+        when CmAdmin::Models::Alert then widget.header
+        else widget.field_name
+        end
+        name&.to_s&.parameterize&.underscore || "widget"
       end
 
       def dashboard_widget_path_base
@@ -108,10 +108,10 @@ module CmAdmin
           {
             name:,
             value:,
-            label: { show: value != 0 },
-            labelLine: { show: value != 0 },
+            label: {show: value != 0},
+            labelLine: {show: value != 0},
             emphasis: {
-              label: { show: value != 0 }
+              label: {show: value != 0}
             }
           }
         end
@@ -171,8 +171,8 @@ module CmAdmin
 
       def apply_eager_loading(table_records, table_widget)
         if table_records.is_a?(ActiveRecord::Relation) &&
-           !table_records.group_values.present? &&
-           table_widget.eager_load_associations.present?
+            !table_records.group_values.present? &&
+            table_widget.eager_load_associations.present?
           table_records.includes(table_widget.eager_load_associations)
         else
           table_records
@@ -217,36 +217,36 @@ module CmAdmin
         legend = chart_attrs[:options]&.dig(:legend)
         label = chart_attrs[:options]&.dig(:label) || chart_attrs[:label]
         default_options = case chart_type
-                          when :stacked_bar, :stacked_bar_chart
-                            build_chart_defaults(
-                              stacked: true,
-                              legend: legend || { bottom: '0' },
-                              formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
-                              vertical:
-                            )
-                          when :bar, :bar_chart
-                            build_chart_defaults(
-                              legend: legend || { bottom: '0' },
-                              label: label || { show: true },
-                              vertical:
-                            )
-                          when :pie, :pie_chart
-                            build_chart_defaults(
-                              legend: legend || { orient: 'vertical', right: true },
-                              label: label || { show: true },
-                              formatter: RailsCharts.js(
-                                "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
-                              ),
-                              vertical:
-                            )
-                          else
-                            {}
-                          end
+        when :stacked_bar, :stacked_bar_chart
+          build_chart_defaults(
+            stacked: true,
+            legend: legend || {bottom: "0"},
+            formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
+            vertical:
+          )
+        when :bar, :bar_chart
+          build_chart_defaults(
+            legend: legend || {bottom: "0"},
+            label: label || {show: true},
+            vertical:
+          )
+        when :pie, :pie_chart
+          build_chart_defaults(
+            legend: legend || {orient: "vertical", right: true},
+            label: label || {show: true},
+            formatter: RailsCharts.js(
+              "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
+            ),
+            vertical:
+          )
+        else
+          {}
+        end
         default_options.deep_merge(chart_attrs)
       end
 
       def build_chart_defaults(stacked: false, legend: nil, label: nil, formatter: nil, vertical: false)
-        config = { options: { series: { label: { show: true } } } }
+        config = {options: {series: {label: {show: true}}}}
         config[:stacked] = true if stacked
         config[:options][:legend] = legend if legend
         config[:options][:series][:label] = label if label
