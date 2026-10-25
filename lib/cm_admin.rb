@@ -57,7 +57,7 @@ ActiveSupport.on_load(:active_record) do
         return if db_task_running? || assets_task_running?
 
         include(CmActionTextAttachable)
-        CmAdmin.initialize_model(self, &block)
+        CmAdmin.defer_model_initialization(self, &block)
       end
 
       def self.db_task_running?
@@ -88,6 +88,28 @@ module CmAdmin
 
     def config
       @config ||= Configuration.new
+    end
+
+    # The cm_admin block is evaluated once the model's class body has finished
+    # loading, so it sees enums and other macros declared after the CmAdmin
+    # concern is included. Autoloaded models are initialized from the Zeitwerk
+    # on_load hook (see engine.rb); anything still pending is initialized the
+    # first time the registered models are read.
+    def defer_model_initialization(entity, &block)
+      pending_models[entity] = block
+    end
+
+    def initialize_pending_model(entity)
+      block = pending_models.delete(entity)
+      initialize_model(entity, &block) if block
+    end
+
+    def initialize_pending_models
+      initialize_pending_model(pending_models.each_key.first) until pending_models.empty?
+    end
+
+    def pending_models
+      @pending_models ||= {}.compare_by_identity
     end
 
     def initialize_model(entity, &)
