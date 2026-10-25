@@ -307,7 +307,9 @@ module CmAdmin
 
       def extract_query_params(url)
         query_params = {}
-        return unless params[:polymorphic_name].present? || (params[:associated_id].present? && params[:associated_class].present?)
+        has_polymorphic_name = params[:polymorphic_name].present?
+        has_association = params[:associated_id].present? && params[:associated_class].present?
+        return unless has_polymorphic_name || has_association
 
         query_params[:polymorphic_name] = params[:polymorphic_name]
         query_params[:associated_id] = params[:associated_id]

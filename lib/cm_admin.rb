@@ -14,62 +14,60 @@ require "cm_admin/delivery_providers/gupshup"
 require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
-  module ActiveRecord
-    class Base
-      extend CmAdmin::FilterConditions
+  ActiveRecord::Base.class_eval do
+    extend CmAdmin::FilterConditions
 
-      # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
-      # attach `action_type` and `action_name` audit metadata sourced from
-      # `CmCurrent`. This lets every CRUD and custom-action mutation be
-      # queried as a first-class dimension on the `versions` table without
-      # developers repeating `meta:` configuration on every model.
-      #
-      # Meta is only injected when the host app's `versions` table actually
-      # has the `action_type` / `action_name` columns (added by the
-      # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
-      # haven't run it are not broken. Developer-supplied meta keys for
-      # `action_type` / `action_name` are always respected.
-      def self.has_paper_trail(options = {}, **keyword_options, &block)
-        options = options.merge(keyword_options)
-        if cm_admin_audit_metadata_available?
-          existing_meta = options[:meta] || {}
-          injected_meta = {
-            action_type: ->(_record) { ::CmCurrent.action_type },
-            action_name: ->(_record) { ::CmCurrent.action_name }
-          }
-          options[:meta] = injected_meta.merge(existing_meta)
-        end
-        super(options, &block)
+    # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
+    # attach `action_type` and `action_name` audit metadata sourced from
+    # `CmCurrent`. This lets every CRUD and custom-action mutation be
+    # queried as a first-class dimension on the `versions` table without
+    # developers repeating `meta:` configuration on every model.
+    #
+    # Meta is only injected when the host app's `versions` table actually
+    # has the `action_type` / `action_name` columns (added by the
+    # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
+    # haven't run it are not broken. Developer-supplied meta keys for
+    # `action_type` / `action_name` are always respected.
+    def self.has_paper_trail(options = {}, **keyword_options, &block)
+      options = options.merge(keyword_options)
+      if cm_admin_audit_metadata_available?
+        existing_meta = options[:meta] || {}
+        injected_meta = {
+          action_type: ->(_record) { ::CmCurrent.action_type },
+          action_name: ->(_record) { ::CmCurrent.action_name }
+        }
+        options[:meta] = injected_meta.merge(existing_meta)
       end
+      super(options, &block)
+    end
 
-      def self.cm_admin_audit_metadata_available?
-        return false unless defined?(::PaperTrail::Version)
-        return false unless ::PaperTrail::Version.table_exists?
+    def self.cm_admin_audit_metadata_available?
+      return false unless defined?(::PaperTrail::Version)
+      return false unless ::PaperTrail::Version.table_exists?
 
-        ::PaperTrail::Version.column_names.include?("action_type") &&
-          ::PaperTrail::Version.column_names.include?("action_name")
-      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
-        false
-      end
+      ::PaperTrail::Version.column_names.include?("action_type") &&
+        ::PaperTrail::Version.column_names.include?("action_name")
+    rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+      false
+    end
 
-      def self.cm_admin(&block)
-        # skip initialization for db migrate task.
-        return if db_task_running? || assets_task_running?
+    def self.cm_admin(&block)
+      # skip initialization for db migrate task.
+      return if db_task_running? || assets_task_running?
 
-        include(CmActionTextAttachable)
+      include(CmActionTextAttachable)
 
-        CmAdmin.initialize_model(self, &block)
-      end
+      CmAdmin.initialize_model(self, &block)
+    end
 
-      def self.db_task_running?
-        defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?("db:") && task != "db:seed" }
-      end
+    def self.db_task_running?
+      defined?(Rake) && Rake.methods.include?(:application) &&
+        Rake.application&.top_level_tasks&.any? { |task| task.include?("db:") && task != "db:seed" }
+    end
 
-      def self.assets_task_running?
-        defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?("assets:") }
-      end
+    def self.assets_task_running?
+      defined?(Rake) && Rake.methods.include?(:application) &&
+        Rake.application&.top_level_tasks&.any? { |task| task.include?("assets:") }
     end
   end
 end
@@ -218,7 +216,7 @@ module CmAdmin
     end
 
     def default_record_url(record)
-      return unless record && record.id
+      return unless record&.id
 
       be_url = Rails.application.credentials[:be_url]
       return unless be_url

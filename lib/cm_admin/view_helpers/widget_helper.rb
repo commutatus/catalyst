@@ -55,7 +55,7 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
-        scoped_sort = params[:sort]&.permit!.to_h || {}
+        scoped_sort = params[:sort]&.permit!.to_h
         ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 

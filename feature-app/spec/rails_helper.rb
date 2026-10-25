@@ -80,7 +80,7 @@ RSpec.configure do |config|
 end
 
 def merge_params(params = {})
-  return {} unless defined?(:default_params)
+  return {} unless defined?(default_params)
 
   default_params.merge(params)
 end

@@ -6,7 +6,7 @@ module CmAdmin
       include DrawerHelpers
       include PageViewHelpers
 
-      Result = Struct.new(:ar_object, :redirect_url, :success, :error_message, keyword_init: true)
+      Result = Struct.new(:ar_object, :redirect_url, :success, :error_message)
 
       def initialize(action:, ar_model:, params:, controller:)
         @action = action

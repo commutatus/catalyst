@@ -1,10 +1,9 @@
 class CmEmailLog < ApplicationRecord
-  Recipient = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at, :first_opened_at, :last_opened_at, :failed_at,
-    keyword_init: true)
+  Recipient = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at, :first_opened_at, :last_opened_at, :failed_at)
   RecipientEngagement = Struct.new(:email, :recipient_type, :status, :processed_at, :delivered_at,
     :first_opened_at, :last_opened_at, :failed_at,
-    :total_opens, :link_clicks, keyword_init: true)
-  ClickDetailRow = Struct.new(:link, :link_clicks, :click_rate, keyword_init: true)
+    :total_opens, :link_clicks)
+  ClickDetailRow = Struct.new(:link, :link_clicks, :click_rate)
 
   enum :status, %i[processing success failed partial_success]
   enum :triggered_by_type, {user: "user", system: "system", scheduled_job: "scheduled_job"}

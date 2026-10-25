@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Mentions < Base
-      Result = Struct.new(:ar_object, :applied_filter_params, keyword_init: true)
+      Result = Struct.new(:ar_object, :applied_filter_params)
 
       def call
         authorize_resource

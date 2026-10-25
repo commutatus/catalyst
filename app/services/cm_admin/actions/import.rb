@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Import < Base
-      FormResult = Struct.new(:action, :importer, :submit_button_text, :ar_object, keyword_init: true)
+      FormResult = Struct.new(:action, :importer, :submit_button_text, :ar_object)
 
       def call
         model = controller.instance_variable_get(:@model)

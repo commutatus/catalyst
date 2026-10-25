@@ -1,7 +1,7 @@
 require "roo"
 require "tempfile"
 
-InvalidRow = Struct.new(:line_number, :identifier, :errors, keyword_init: true)
+InvalidRow = Struct.new(:line_number, :identifier, :errors)
 
 class PermissionsImporter
   attr_accessor :invalid_rows, :file_content

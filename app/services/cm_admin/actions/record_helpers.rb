@@ -11,7 +11,7 @@ module CmAdmin
 
       def resource_params(form_params = params)
         columns = model.ar_model.columns_hash.map do |_key, ar_adapter|
-          ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
+          ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? {ar_adapter.name => []} : ar_adapter.name.to_sym
         end
         columns += model.ar_model.stored_attributes.values.flatten
         permittable_fields = model.additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
@@ -29,9 +29,9 @@ module CmAdmin
       def get_nested_table_fields(fields)
         nested_table_fields = []
         fields.each do |field|
-          if field.class == CmAdmin::Models::Row
+          if field.instance_of?(CmAdmin::Models::Row)
             nested_table_fields += field.sections.map(&:nested_table_fields).flatten
-          elsif field.class == CmAdmin::Models::Section
+          elsif field.instance_of?(CmAdmin::Models::Section)
             nested_table_fields += field.nested_table_fields.flatten
           end
         end
@@ -52,10 +52,8 @@ module CmAdmin
         column_names = column_names.map { |column_name| column_name.gsub("_cents", "") }
         column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
 
-        if nested_table_field.associated_fields
-          nested_table_field.associated_fields.each do |associated_field|
-            column_names << generate_nested_params(associated_field)
-          end
+        nested_table_field.associated_fields&.each do |associated_field|
+          column_names << generate_nested_params(associated_field)
         end
         column_names += attachment_fields(table_name.to_s.classify.constantize)
         model.additional_permitted_fields.each do |permitted_field|
@@ -63,10 +61,7 @@ module CmAdmin
 
           process_nested_field_attributes(permitted_field, nested_table_field, column_names)
         end
-        Hash[
-          "#{association_name}_attributes",
-          column_names
-        ]
+        {"#{association_name}_attributes" => column_names}
       end
 
       def attachment_fields(model_object)
@@ -76,7 +71,7 @@ module CmAdmin
           if reflection.class.name.include?("HasOne")
             reflection.name.to_s.gsub("_attachment", "").gsub("rich_text_", "").to_sym
           elsif reflection.class.name.include?("HasMany")
-            Hash[reflection.name.to_s.gsub("_attachments", ""), []]
+            {reflection.name.to_s.gsub("_attachments", "") => []}
           end
         end.compact
       end
@@ -129,7 +124,7 @@ module CmAdmin
         assign_ivar(:@reflections, reflections)
         nested_fields.each do |nested_field|
           table_name = nested_field.field_name
-          reflection = reflections.select { |x| x if x.name == table_name }.first
+          reflection = reflections.find { |x| x if x.name == table_name }
           ar_object.send("build_#{table_name}") if controller.action_name == "new" && reflection.macro != :has_many
         end
       end

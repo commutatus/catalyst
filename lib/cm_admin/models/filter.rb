@@ -149,7 +149,7 @@ module CmAdmin
           end
 
           if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
+            associations_hash = filter.db_column_name.reverse.find { |x| x if x.is_a?(Hash) }
             records = records.left_joins(associations_hash.keys).distinct
           end
 

@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Bulk < Base
-      Result = Struct.new(:successful_records, :failed_records, :redirect_url, :action_name, :execution_mode, keyword_init: true)
+      Result = Struct.new(:successful_records, :failed_records, :redirect_url, :action_name, :execution_mode)
 
       def call
         processor = CmAdmin::BulkActionProcessor.new(action, model, params)

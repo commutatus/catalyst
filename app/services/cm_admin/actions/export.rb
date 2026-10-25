@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Export < Base
-      Result = Struct.new(:file_export, :error, keyword_init: true)
+      Result = Struct.new(:file_export, :error)
 
       def call
         export_params = params.to_unsafe_h.slice(:select_all, :class_name, :associated_class_name, :parent_id, :child_records,

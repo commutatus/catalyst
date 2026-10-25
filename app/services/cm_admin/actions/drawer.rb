@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Drawer < Base
-      Result = Struct.new(:action, :ar_object, :drawer_parent_id, :new_record, :drawer_title, keyword_init: true)
+      Result = Struct.new(:action, :ar_object, :drawer_parent_id, :new_record, :drawer_title)
 
       def call
         drawer_parent_id = (extract_parent_id_from_referer if params[:from_field_id].present?)

@@ -36,7 +36,7 @@ module CmAdmin
       path = "cm_show_#{model_name}_path"
 
       link_to display_text, cm_admin.send(path, linkable.id), data: {turbo_frame: "_top"}
-    rescue NoMethodError, NameError => e
+    rescue NameError => e
       Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_eventable failed"}) if defined?(Airbrake)
       record.eventable_type&.presence || "-"
     end
@@ -53,7 +53,7 @@ module CmAdmin
 
       link_to(email, cm_admin.send("cm_show_#{linkable.class.name.underscore}_path", linkable.id),
         data: {turbo_frame: "_top"})
-    rescue NoMethodError, NameError => e
+    rescue NameError => e
       Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_event_recipient failed"}) if defined?(Airbrake)
       email
     end

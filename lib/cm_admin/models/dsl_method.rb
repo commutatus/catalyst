@@ -340,10 +340,10 @@ module CmAdmin
         # Filter only Column objects before checking attributes to avoid errors with Section objects
         existing_columns = @available_fields[@current_action.name.to_sym].select { |f| f.is_a?(CmAdmin::Models::Column) }
         if @current_action.name == "index"
-          raise "Only one column can be locked in a table." if existing_columns.select(&:lockable).size.positive? && options[:lockable]
-          raise "Only one column can be card image in a card view." if existing_columns.select(&:card_image).size.positive? && options[:card_image]
-          raise "Only one column can be card title in a card view." if existing_columns.select(&:card_title).size.positive? && options[:card_title]
-          raise "Only two columns can be card footer in a card view." if existing_columns.select(&:card_footer).size >= 2 && options[:card_footer]
+          raise "Only one column can be locked in a table." if existing_columns.count(&:lockable).positive? && options[:lockable]
+          raise "Only one column can be card image in a card view." if existing_columns.count(&:card_image).positive? && options[:card_image]
+          raise "Only one column can be card title in a card view." if existing_columns.count(&:card_title).positive? && options[:card_title]
+          raise "Only two columns can be card footer in a card view." if existing_columns.count(&:card_footer) >= 2 && options[:card_footer]
         end
 
         duplicate_columns = existing_columns.filter do |x|
@@ -736,7 +736,7 @@ module CmAdmin
       end
 
       def default_filter_type(db_column_name, filter_type)
-        return :multi_select if filter_type.blank? && ar_model&.defined_enums&.keys&.include?(db_column_name.to_s)
+        return :multi_select if filter_type.blank? && ar_model&.defined_enums&.key?(db_column_name.to_s)
 
         filter_type
       end

@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class CustomMethod < Base
-      Result = Struct.new(:ar_object, :performed, keyword_init: true)
+      Result = Struct.new(:ar_object, :performed)
 
       def call
         records = fetch_records_for_show_or_associated_action

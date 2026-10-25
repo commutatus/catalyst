@@ -25,7 +25,7 @@ module Attachable
       next if send("#{attachment_type}_file").blank?
 
       arr = []
-      if send("#{attachment_type}_file").class.eql?(Array)
+      if send("#{attachment_type}_file").instance_of?(Array)
         arr = send("#{attachment_type}_file")
       else
         arr << send("#{attachment_type}_file")
@@ -44,9 +44,9 @@ module Attachable
   end
 
   def attached_url(attachment_type)
-    if send(attachment_type.to_s).attached? && send(attachment_type.to_s).class == ActiveStorage::Attached::One
+    if send(attachment_type.to_s).attached? && send(attachment_type.to_s).instance_of?(ActiveStorage::Attached::One)
       Rails.application.routes.url_helpers.rails_blob_url(send(attachment_type.to_s))
-    elsif send(attachment_type.to_s).attached? && send(attachment_type.to_s).class == ActiveStorage::Attached::Many
+    elsif send(attachment_type.to_s).attached? && send(attachment_type.to_s).instance_of?(ActiveStorage::Attached::Many)
       send(attachment_type.to_s)
     end
   end

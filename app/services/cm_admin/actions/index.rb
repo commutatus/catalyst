@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Index < Base
-      Result = Struct.new(:records, :ar_object, :filters, :applied_filter_params, :redirect_url, keyword_init: true)
+      Result = Struct.new(:records, :ar_object, :filters, :applied_filter_params, :redirect_url)
 
       def call
         authorize_with_policy(controller.instance_variable_get(:@ar_object))

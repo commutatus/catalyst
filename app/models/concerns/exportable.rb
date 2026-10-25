@@ -43,7 +43,7 @@ module Exportable
     else
       CmAdmin::Models::Filter.filtered_data(filter_params, records, current_action.filters)
     end
-    sort_params = params[:sort].to_h || {}
+    sort_params = params[:sort].to_h
     if sort_params.present? && filtered_data.respond_to?(:order) && !filtered_data.is_a?(Array)
       sort_model = CmAdmin::Model.find_by(name: params[:associated_class_name]) || model
       filtered_data = CmAdmin::Models::Sort.apply_sorts(cm_model: sort_model, records: filtered_data, sort_params:)

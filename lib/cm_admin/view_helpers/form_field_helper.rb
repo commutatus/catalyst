@@ -9,7 +9,7 @@ module CmAdmin
         is_invalid = field_error_messages(form_obj.object, cm_field.field_name).present?
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
-        target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
+        target_action = @model.available_actions.find { |x| x.name == cm_field.target[:action_name].to_s } if cm_field.target.present?
         send("cm_#{cm_field.input_type}_field", form_obj, cm_field, value, additional_class, target_action,
           cm_field.options_url)
       end
@@ -450,7 +450,7 @@ module CmAdmin
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
         content_tag(:div, data: {section: "image-preview"}.merge(data_attributes)) do
-          if attached.class == ActiveStorage::Attached::Many
+          if attached.instance_of?(ActiveStorage::Attached::Many)
             attached.each do |attachment|
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
@@ -478,7 +478,7 @@ module CmAdmin
           end
 
           truncated_name = attachment.filename.to_s
-          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
+          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..]}" if truncated_name.length > 15
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->single-file-upload#removeAttachment"}) do

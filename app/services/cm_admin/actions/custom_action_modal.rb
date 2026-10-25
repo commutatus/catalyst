@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class CustomActionModal < Base
-      Result = Struct.new(:ar_object, :action, :destroy, keyword_init: true)
+      Result = Struct.new(:ar_object, :action, :destroy)
 
       def call
         action = CmAdmin::Models::Action.find_by(model, name: params[:action_name])

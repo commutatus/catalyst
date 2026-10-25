@@ -30,7 +30,7 @@ module CmAdmin
 
       def filter_options_for(filter)
         model_to_use = @associated_model.presence || @model
-        is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
+        is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
         select_options = if filter.helper_method
           send(filter.helper_method)
@@ -84,7 +84,10 @@ module CmAdmin
       def filter_input_data(filter)
         data = {"filter-target" => "filterInput", :action => "click->filter#openFilter",
                 "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
-        data.merge!("bs-toggle" => "dropdown", "bs-auto-close" => "outside") if %i[single_select multi_select range].include?(filter.filter_type)
+        if %i[single_select multi_select range].include?(filter.filter_type)
+          data["bs-toggle"] = "dropdown"
+          data["bs-auto-close"] = "outside"
+        end
         data
       end
 
