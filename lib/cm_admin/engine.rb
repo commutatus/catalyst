@@ -76,7 +76,7 @@ module CmAdmin
 
     initializer 'cm_admin.rswag_ui' do
       Rswag::Ui.configure do |c|
-        c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+        c.openapi_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
       end
     end
 
