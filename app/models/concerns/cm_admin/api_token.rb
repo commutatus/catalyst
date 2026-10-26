@@ -28,7 +28,7 @@ module CmAdmin
           column :created_at, field_type: :datetime
         end
 
-        cm_show page_title: :name do
+        cm_show page_title: :cm_display_name do
           tab :profile, '' do
             custom_action name: 'mark_expired', display_name: 'Expire', route_type: 'member', verb: 'patch',
                           icon_name: 'fa-solid fa-triangle-exclamation', path: ':id/mark_expired', display_type: :modal,

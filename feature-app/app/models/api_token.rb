@@ -22,6 +22,10 @@ class ApiToken < ApplicationRecord
     pat? ? 'PAT' : token_type.to_s.titleize
   end
 
+  def cm_display_name
+    "[#{id}] #{name}"
+  end
+
   def status
     expired_by_time? ? 'expired' : super
   end
