@@ -24,6 +24,7 @@ module CmAdmin
           column :content, field_type: :rich_text
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :read, field_type: :boolean
+          column :total_cost, field_type: :money, header: 'Total Cost (USD)'
           column :created_at, field_type: :datetime
         end
 
@@ -37,6 +38,7 @@ module CmAdmin
               field :read, field_type: :boolean
               field :content, field_type: :rich_text
               field :files, field_type: :attachment
+              field :total_cost, label: 'Total Cost (USD)'
             end
             cm_section 'Log Details' do
               field :created_at, field_type: :datetime
