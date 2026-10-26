@@ -31,12 +31,12 @@ export default class extends Controller {
     const files = Array.from(this.inputTarget.files || []);
 
     // A new selection replaces the previous one: drop wrappers whose file is
-    // no longer selected (uploads that finished are also discarded, matching
-    // normal file-input semantics).
+    // no longer selected. Uploads that already finished are kept — their
+    // hidden signed_id input still submits correctly.
     Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
       (wrapper) => {
         const upload = wrapper._upload;
-        if (upload && !files.includes(upload.file)) {
+        if (upload && !files.includes(upload.file) && !upload.uploader?.completed) {
           upload.uploader?.abort();
           wrapper.remove();
         }
@@ -56,7 +56,7 @@ export default class extends Controller {
         FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
         Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
           (wrapper) => {
-            if (wrapper._upload) {
+            if (wrapper._upload && !wrapper._upload.uploader?.completed) {
               wrapper._upload.uploader?.abort();
               wrapper.remove();
             }
@@ -77,6 +77,21 @@ export default class extends Controller {
 
     files.forEach((file) => {
       if (trackedFiles.has(file)) return;
+
+      // Skip files that already finished uploading — otherwise their file data
+      // would also post with the form, attaching the same file twice.
+      const alreadyUploaded = Array.from(
+        this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR),
+      ).some(
+        (wrapper) =>
+          wrapper._upload?.uploader?.completed &&
+          wrapper._upload.file.name === file.name &&
+          wrapper._upload.file.size === file.size,
+      );
+      if (alreadyUploaded) {
+        this.removeFileFromInput(file);
+        return;
+      }
 
       const destroyWrapper = buildDestroyAttachmentWrapper({
         attachmentName: `${elementId}_attachments`,

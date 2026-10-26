@@ -264,7 +264,7 @@ module CmAdmin
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
-          options[:direct_upload] = true
+          options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
           options[:data] = (options[:data] || {}).merge(
             { action: "change->single-file-upload#inputChanged", 'single-file-upload-target': 'input' }
           )
@@ -303,7 +303,7 @@ module CmAdmin
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
-          options[:direct_upload] = true
+          options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
           options[:data] = (options[:data] || {}).merge(
             { action: "change->multi-file-upload#inputChanged", 'multi-file-upload-target': 'input' }
           )

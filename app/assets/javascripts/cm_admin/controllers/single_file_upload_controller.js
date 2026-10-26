@@ -33,7 +33,7 @@ export default class extends Controller {
       this.activeUploader.abort();
       this.activeUploader = null;
     }
-    this.previewTarget.innerHTML = "";
+    this.clearPreview();
 
     if (!file) {
       this.showLabel();
@@ -135,7 +135,7 @@ export default class extends Controller {
       this.activeUploader = null;
     }
     this.clearInput();
-    if (this.hasPreviewTarget) this.previewTarget.innerHTML = "";
+    this.clearPreview();
     this.showLabel();
   }
 
@@ -170,6 +170,16 @@ export default class extends Controller {
   clearInput() {
     if (!this.hasInputTarget) return;
     this.inputTarget.value = "";
+  }
+
+  clearPreview() {
+    if (!this.hasPreviewTarget) return;
+    this.previewTarget
+      .querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
+      .forEach((wrapper) => {
+        if (wrapper.querySelector(`input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`)) return;
+        wrapper.remove();
+      });
   }
 
   hideLabel() {
