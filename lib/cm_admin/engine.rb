@@ -37,6 +37,14 @@ module CmAdmin
       end
     end
 
+    # Evaluate each model's cm_admin block once its file has finished loading,
+    # after any enums declared below the CmAdmin concern (see CmAdmin.defer_model_initialization).
+    initializer 'cm_admin.deferred_model_initialization' do
+      Rails.autoloaders.each do |loader|
+        loader.on_load { |_cpath, value, _abspath| CmAdmin.initialize_pending_model(value) }
+      end
+    end
+
     # Register the gem's Devise strategy + model only when the host app
     # has opted in via config.use_catalyst_otp = true. Uses config.to_prepare, whose
     # blocks are registered by Rails' Finisher after every app initializer, so it runs

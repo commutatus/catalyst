@@ -17,8 +17,8 @@ module CmAdmin
         return [] unless Dir.exist?(migrations_path)
 
         pending_migrations = []
-        Dir.glob(File.join(migrations_path, '*.rb')).each do |file|
-          migration_name = File.basename(file, '.rb')
+        Dir.glob(File.join(migrations_path, '*.tt')).each do |file|
+          migration_name = File.basename(file, '.tt')
           content = File.read(file)
           operations = parse_migration_operations(content)
 

@@ -58,22 +58,6 @@ The initializer must be named `zcm_admin.rb`.
 
 The leading `z` ensures that the file is loaded last in the Rails boot sequence.
 
-#### 2. Enum Declaration Order
-
-In models using a CmAdmin concern, always declare enums before including the concern.
-
-This ensures enum methods are defined before the concern relies on them.
-
-Example:
-
-```ruby
-class Post < ApplicationRecord
-  enum :status, %i[draft approved rejected]
-
-  include CmAdmin::Post
-end
-```
-
 ## Contributing
 
 Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/cm-admin).
