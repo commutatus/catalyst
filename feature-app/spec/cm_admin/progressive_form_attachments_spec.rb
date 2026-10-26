@@ -110,4 +110,40 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       expect(current_draft).to be_nil
     end
   end
+
+  describe 'removing a saved attachment during progressive edit' do
+    let(:demo_form) { FactoryBot.create(:demo_form, :with_documents) }
+
+    it 'persists the removal mark on the draft when moving to the next step' do
+      attachment = demo_form.documents.attachments.first
+
+      patch :update, params: merge_params(
+        id: demo_form.id, step: 3,
+        attachment_destroy_ids: [attachment.id],
+        demo_form: {}
+      )
+
+      expect(response).to have_http_status(:ok)
+      expect(current_draft.data_hash['_cm_attachment_destroy_ids']).to include(attachment.id.to_s)
+    end
+
+    it 'destroys the attachment on the final submit even when marked on an earlier step' do
+      attachment = demo_form.documents.attachments.first
+
+      patch :update, params: merge_params(
+        id: demo_form.id, step: 3,
+        attachment_destroy_ids: [attachment.id],
+        demo_form: {}
+      )
+
+      patch :update, params: merge_params(
+        id: demo_form.id, step: 7,
+        demo_form: { name: 'New Name', age: 30, user_id: user.id }
+      )
+
+      expect(response).to have_http_status(:found)
+      expect(ActiveStorage::Attachment.exists?(attachment.id)).to be(false)
+      expect(demo_form.documents.attachments.reload.count).to eq(1)
+    end
+  end
 end

@@ -102,6 +102,7 @@ module CmAdmin
               end)
             end
           end)
+          concat(render(partial: 'cm_admin/main/form_errors', locals: { alert_class: 'cm-form-stepper__errors' })) if has_errors
         end
       end
 
@@ -127,13 +128,10 @@ module CmAdmin
         @current_action.clamp_step_index(progressive_draft_for&.step_index)
       end
 
-      def progressive_step_index_for(attribute)
-        return unless @current_action&.progressive?
+      def progressive_attachment_destroy_ids
+        return [] unless @current_action&.progressive?
 
-        @current_action.steps.each_with_index do |step, index|
-          return index if step.field_for_error?(attribute)
-        end
-        nil
+        Array(progressive_draft_for&.data_hash&.[](CmAdmin::Actions::ProgressiveFormHelpers::ATTACHMENT_DESTROY_IDS_KEY)).map(&:to_s)
       end
 
       def progressive_step_has_errors?(action, index)
@@ -141,14 +139,6 @@ module CmAdmin
 
         step = action.steps[index]
         @ar_object.errors.any? { |error| step.field_for_error?(error.attribute) }
-      end
-
-      def progressive_error_step_link(step_index, text)
-        step = @current_action.steps[step_index]
-        return unless step
-
-        link_to text, '#', class: 'cm-error-step-link', title: "Go to #{step.name}",
-                           data: progressive_jump_step_data(step_index)
       end
 
       def progressive_jump_step_data(step_index)

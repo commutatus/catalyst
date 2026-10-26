@@ -171,7 +171,7 @@
   &__label {
     margin-left: 10px;
     min-width: 0;
-    max-width: 120px;
+    max-width: 240px;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: $t4-text;
@@ -192,6 +192,8 @@
     .cm-form-stepper__label {
       color: $primary-text-clr;
       font-weight: 600;
+      white-space: normal;
+      line-height: 1.3;
     }
   }
 
@@ -227,18 +229,11 @@
   }
 }
 
-// Validation error entries point back to the step containing the field
-.cm-error-step-link {
-  font-weight: 600;
-  text-decoration: underline;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--danger-base);
-  }
+.flag-alert.cm-form-stepper__errors {
+  margin: 16px 15px 0;
+  max-width: none;
 }
 
-// Progressive form: sections are bordered cards with stacked fields
 .cm-progressive-form {
   .form-section-container > .row + .row {
     margin-top: 32px;

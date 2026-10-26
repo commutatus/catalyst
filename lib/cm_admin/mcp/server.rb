@@ -14,7 +14,8 @@ module CmAdmin
           version: ::CmAdmin::VERSION,
           instructions: "Use these tools to read, create, and edit #{project.name} records (list, show, create, and edit).",
           tools: build_tools,
-          description: server_description
+          description: server_description,
+          configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
         )
       end
 

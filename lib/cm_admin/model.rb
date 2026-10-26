@@ -408,7 +408,7 @@ module CmAdmin
           end
         end
       end
-      CmAdmin.const_set "#{@name}Controller", klass
+      replace_constant(CmAdmin, "#{@name}Controller", klass)
     end
 
     def define_pundit_policy(ar_model)
@@ -427,7 +427,7 @@ module CmAdmin
           end
         end
       end
-      policy = CmAdmin.const_set "#{ar_model.name}Policy", klass
+      policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
 
       available_actions.each do |action|
         next if %w[custom_action_modal custom_action create update].include?(action.name)
@@ -452,9 +452,16 @@ module CmAdmin
 
           attr_reader :user, :scope
         end
-        CmAdmin.const_set "#{ar_model.name}Policy#{action.name.classify}Scope", klass
-        policy.const_set "#{action.name.classify}Scope", klass
+        replace_constant(CmAdmin, "#{ar_model.name}Policy#{action.name.classify}Scope", klass)
+        replace_constant(policy, "#{action.name.classify}Scope", klass)
       end
+    end
+
+    private
+
+    def replace_constant(namespace, name, value)
+      namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
+      namespace.const_set(name, value)
     end
   end
 end

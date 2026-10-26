@@ -152,7 +152,9 @@ export default class extends Controller {
     this.onFormInput = this.onFormInput.bind(this);
     this.onBeforeVisit = this.onBeforeVisit.bind(this);
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
+    this.onSubmit = this.onSubmit.bind(this);
     document.addEventListener("input", this.onFormInput);
+    document.addEventListener("submit", this.onSubmit);
     document.addEventListener("turbo:before-visit", this.onBeforeVisit);
     document.addEventListener("turbo:render", this.refreshLeaveGuard);
     this.refreshLeaveGuard();
@@ -166,6 +168,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
+    document.removeEventListener("submit", this.onSubmit);
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     document.removeEventListener("turbo:render", this.refreshLeaveGuard);
     if (this.leaveGuardSet) {
@@ -177,6 +180,12 @@ export default class extends Controller {
   onFormInput(event) {
     if (event.target.matches?.("input, textarea, select")) {
       window.hasUnsavedChanges = true;
+    }
+  }
+
+  onSubmit(event) {
+    if (event.target.matches?.("[data-ct-progressive-form]")) {
+      window.hasUnsavedChanges = false;
     }
   }
 

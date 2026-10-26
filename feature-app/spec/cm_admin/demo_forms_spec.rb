@@ -62,6 +62,7 @@ RSpec.describe 'DemoForms', type: :system do
       choose('demo_form_preference_option_1')
     end
     click_progressive_next
+    click_progressive_next
 
     within '#new_demo_form' do
       fill_in 'demo_form_form_url', with: 'https://example.com'
