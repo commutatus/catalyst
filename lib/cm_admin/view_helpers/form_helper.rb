@@ -79,7 +79,7 @@ module CmAdmin
                        else
                          (index < @current_step_index ? 'completed' : 'upcoming')
                        end
-              item_class = "cm-form-stepper__item #{status}"
+              item_class = "cm-form-stepper-item #{status}"
               item_class += ' leading-line' if first_visible && index.positive?
               concat(content_tag(:li, class: item_class) do
                 indicator_content = if status == 'completed'
@@ -89,20 +89,20 @@ module CmAdmin
                                     else
                                       (index + 1).to_s
                                     end
-                concat content_tag(:span, indicator_content, class: 'cm-form-stepper__indicator')
+                concat content_tag(:span, indicator_content, class: 'cm-form-stepper-indicator')
                 if show_progressive_step_label?(action, index)
                   label_content = if index != @current_step_index && progressive_step_has_errors?(action, index)
-                                    link_to step.name, '#', class: 'cm-form-stepper__label cm-form-stepper__label--link', title: step.name,
+                                    link_to step.name, '#', class: 'cm-form-stepper-label cm-form-stepper-label-link', title: step.name,
                                                             data: progressive_jump_step_data(index)
                                   else
-                                    content_tag(:span, step.name, class: 'cm-form-stepper__label', title: step.name)
+                                    content_tag(:span, step.name, class: 'cm-form-stepper-label', title: step.name)
                                   end
                   concat label_content
                 end
               end)
             end
           end)
-          concat(render(partial: 'cm_admin/main/form_errors', locals: { alert_class: 'cm-form-stepper__errors' })) if has_errors
+          concat(render(partial: 'cm_admin/main/form_errors', locals: { alert_class: 'cm-form-stepper-errors' })) if has_errors
         end
       end
 
@@ -150,8 +150,8 @@ module CmAdmin
       end
 
       def progressive_stepper_ellipsis
-        content_tag(:li, class: 'cm-form-stepper__item ellipsis', aria: { hidden: true }) do
-          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, '', class: 'cm-form-stepper__dot') }), class: 'cm-form-stepper__ellipsis')
+        content_tag(:li, class: 'cm-form-stepper-item ellipsis', aria: { hidden: true }) do
+          content_tag(:span, safe_join(Array.new(3) { content_tag(:span, '', class: 'cm-form-stepper-dot') }), class: 'cm-form-stepper-ellipsis')
         end
       end
 

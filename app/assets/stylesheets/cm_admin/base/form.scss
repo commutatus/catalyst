@@ -94,7 +94,7 @@
 }
 
 .cm-form-stepper {
-  @extend .p-0, .m-0;
+  margin: 0;
   display: flex;
   align-items: flex-start;
   list-style: none;
@@ -102,7 +102,7 @@
   gap: 0;
   padding: 5px 15px !important;
 
-  &__item {
+  &-item {
     display: flex;
     align-items: center;
     flex: 1 1 0;
@@ -134,28 +134,31 @@
     &.ellipsis {
       flex: 0 0 auto;
       align-self: stretch;
+
       &::after {
         flex: 0 0 24px;
       }
     }
   }
 
-  &__ellipsis {
+  &-ellipsis {
     display: flex;
     align-items: center;
     gap: 4px;
   }
 
-  &__dot {
+  &-dot {
     flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: rgb(0 0 0 / 25%);
   }
 
-  &__indicator {
-    @extend .d-flex, .align-items-center, .justify-content-center;
+  &-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     width: 32px;
     height: 32px;
@@ -168,7 +171,7 @@
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
-  &__label {
+  &-label {
     margin-left: 10px;
     min-width: 0;
     max-width: 240px;
@@ -178,18 +181,20 @@
     font-weight: 500;
     color: $gray-600;
     white-space: nowrap;
-    @media screen and (max-width: 767px) {
+
+    @media screen and (width <= 767px) {
       display: none;
     }
   }
 
-  &__item.active {
-    .cm-form-stepper__indicator {
+  &-item.active {
+    .cm-form-stepper-indicator {
       background-color: var(--bs-primary);
       border-color: var(--bs-primary);
       color: $white;
     }
-    .cm-form-stepper__label {
+
+    .cm-form-stepper-label {
       color: $primary-text-clr;
       font-weight: 600;
       white-space: normal;
@@ -197,30 +202,32 @@
     }
   }
 
-  &__item.completed {
-    .cm-form-stepper__indicator {
+  &-item.completed {
+    .cm-form-stepper-indicator {
       background-color: var(--bs-success);
       border-color: var(--bs-success);
       color: $white;
     }
-    .cm-form-stepper__label {
+
+    .cm-form-stepper-label {
       color: $primary-text-clr;
     }
   }
 
-  &__item.error {
-    .cm-form-stepper__indicator {
+  &-item.error {
+    .cm-form-stepper-indicator {
       background-color: var(--bs-danger);
       border-color: var(--bs-danger);
       color: $white;
     }
-    .cm-form-stepper__label {
+
+    .cm-form-stepper-label {
       color: var(--bs-danger);
       font-weight: 600;
     }
   }
 
-  &__label--link {
+  &-label-link {
     text-decoration: none;
 
     &:hover {
@@ -229,7 +236,7 @@
   }
 }
 
-.flag-alert.cm-form-stepper__errors {
+.flag-alert.cm-form-stepper-errors {
   margin: 16px 15px 0;
   max-width: none;
 }
@@ -241,9 +248,11 @@
 
   .form-container {
     margin-bottom: 0;
+
     .form-title {
       font-weight: 700;
     }
+
     &__inner {
       gap: 16px;
       padding: 16px !important;
