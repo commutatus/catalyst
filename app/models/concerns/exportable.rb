@@ -138,10 +138,18 @@ module Exportable
       end
     elsif columns.include?('id')
       result << CmAdmin::Models::Column.new(:id, header: id_column&.header || 'System ID', exportable: true,
-                                                 field_type: id_column&.field_type || :integer)
+                                                 field_type: export_id_field_type(id_column),
+                                                 export_method: id_column&.export_method)
     end
 
     result
+  end
+
+  def export_id_field_type(id_column)
+    field_type = id_column&.field_type
+    return :integer if field_type.nil? || field_type.to_s == 'association'
+
+    field_type
   end
 
   def fetch_export_records(klass, params, model, action_name, current_action)

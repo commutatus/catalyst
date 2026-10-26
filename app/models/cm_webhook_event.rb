@@ -10,6 +10,7 @@ class CmWebhookEvent < ApplicationRecord
   attr_accessor :processing_note
 
   belongs_to :eventable, polymorphic: true, optional: true
+  belongs_to :recipient, polymorphic: true, optional: true
 
   before_create :assign_uuid
 
@@ -34,6 +35,34 @@ class CmWebhookEvent < ApplicationRecord
     @payload ||= JSON.parse(raw_payload.download).with_indifferent_access
   rescue JSON::ParserError
     {}
+  end
+
+  def self.recipient_email_from(payload)
+    (payload['Recipient'] || payload['Email']).to_s.downcase
+  end
+
+  def self.resolve_recipient(email_log, payload)
+    email = recipient_email_from(payload)
+    return if email.blank?
+
+    record = email_log.record
+    return record if record.respond_to?(:email) && record.email.to_s.downcase == email
+    return unless to_recipient?(email_log, email)
+
+    CmAdmin.config.user_class.to_s.constantize.find_by(email: email)
+  rescue StandardError => e
+    Airbrake.notify(e, context: { message: 'CmWebhookEvent.resolve_recipient failed' }) if defined?(Airbrake)
+    nil
+  end
+
+  def self.to_recipient?(email_log, email)
+    email_log.recipients.any? do |recipient|
+      recipient.recipient_type == 'TO' && recipient.email.to_s.downcase == email
+    end
+  end
+
+  def recipient_email
+    self.class.recipient_email_from(payload)
   end
 
   def display_name

@@ -41,6 +41,27 @@ module CmAdmin
       record.eventable_type&.presence || '-'
     end
 
+    def format_event_recipient(record, _field_name)
+      recipient = record.recipient
+      if recipient.nil?
+        return record.payload['Recipient'].presence || record.payload['Email'].presence || '—'
+      end
+
+      email = recipient.try(:email).presence || '—'
+      linkable = find_linkable_record(recipient)
+      return email if linkable.nil?
+
+      link_to(email, cm_admin.send("cm_show_#{linkable.class.name.underscore}_path", linkable.id),
+              data: { turbo_frame: '_top' })
+    rescue NoMethodError, NameError => e
+      Airbrake.notify(e, context: { message: 'CmWebhookEventHelper#format_event_recipient failed' }) if defined?(Airbrake)
+      email
+    end
+
+    def format_event_error_message(record, _field_name)
+      record.error_message.presence || '—'
+    end
+
     def find_linkable_record(record)
       current = record
       visited = Set.new

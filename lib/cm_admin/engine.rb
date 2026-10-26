@@ -18,12 +18,30 @@ module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
+    # Rake tasks (by prefix) that boot the app without loading platform settings from the database,
+    # e.g. so assets:precompile can run in an image build with no database.
+    EXCLUDED_PROCESSES = %w[db: assets:].freeze
+
+    def self.excluded_process_running?
+      return false unless defined?(Rake) && Rake.respond_to?(:application)
+
+      Rake.application.top_level_tasks.any? { |task| task.start_with?(*EXCLUDED_PROCESSES) }
+    end
+
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
 
     initializer 'cm_admin.beta_version_check' do
       if Rails.env.production? && CmAdmin::VERSION.include?('beta')
         raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
+      end
+    end
+
+    # Evaluate each model's cm_admin block once its file has finished loading,
+    # after any enums declared below the CmAdmin concern (see CmAdmin.defer_model_initialization).
+    initializer 'cm_admin.deferred_model_initialization' do
+      Rails.autoloaders.each do |loader|
+        loader.on_load { |_cpath, value, _abspath| CmAdmin.initialize_pending_model(value) }
       end
     end
 
@@ -66,7 +84,7 @@ module CmAdmin
 
     initializer 'cm_admin.rswag_ui' do
       Rswag::Ui.configure do |c|
-        c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+        c.openapi_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
       end
     end
 
@@ -167,8 +185,8 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
-      if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-           defined?(::CmPlatformSetting))
+      if !CmAdmin::Engine.excluded_process_running? &&
+         (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting))
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end

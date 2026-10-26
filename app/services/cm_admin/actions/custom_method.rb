@@ -5,7 +5,7 @@ module CmAdmin
 
       def call
         records = fetch_records_for_show_or_associated_action
-        ar_object = if action.parent == 'index'
+        ar_object = if action.parent == 'index' && action.route_type.to_s != 'member'
                       setup_filtered_records(params, records)
                     else
                       resource_identifier

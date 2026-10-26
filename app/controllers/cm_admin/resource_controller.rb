@@ -272,15 +272,21 @@ module CmAdmin
       result = CmAdmin::Actions::CustomActionModal.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       @current_action = result.action
-      if result.destroy
-        render partial: '/layouts/destroy_action_modal',
-               locals: { ar_object: @ar_object,
-                         from_action: 'custom_action_modal',
-                         current_action: @current_action }
-      else
-        render partial: '/layouts/custom_action_modal',
-               locals: { custom_action: @current_action,
-                         ar_object: @ar_object }
+      modal_partial = if result.destroy
+                        { partial: '/layouts/destroy_action_modal',
+                          locals: { ar_object: @ar_object,
+                                    from_action: 'custom_action_modal',
+                                    current_action: @current_action } }
+                      else
+                        { partial: '/layouts/custom_action_modal',
+                          locals: { custom_action: @current_action,
+                                    ar_object: @ar_object } }
+                      end
+
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update('custom-action-modal-container', **modal_partial)
+        end
       end
     end
 
@@ -302,6 +308,33 @@ module CmAdmin
         @alerts = @action.alerts
         render partial: 'layouts/drawer_form', locals: { drawer_title: result.drawer_title }
       end
+    end
+
+    def row_actions
+      @model = Model.find_by({ name: controller_name.classify })
+      return render json: { error: 'Model not found' }, status: :not_found if @model.blank?
+
+      @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
+      referrer = params[:referrer]
+      cm_bc = begin
+        referrer_query = referrer.present? ? URI.parse(referrer).query : nil
+        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)['cm_bc'] : nil
+      rescue URI::InvalidURIError
+        nil
+      end
+      locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
+                 referrer: referrer, cm_bc: cm_bc }
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update(
+            "row-actions-#{@ar_object.id}",
+            partial: 'cm_admin/main/row_action_items',
+            locals: locals
+          )
+        end
+      end
+    rescue ActiveRecord::RecordNotFound
+      render json: { error: 'Record not found' }, status: :not_found
     end
 
     def set_alert(type:, header:, message:, icon:)
@@ -412,12 +445,10 @@ module CmAdmin
     end
 
     def respond_with_page(format)
-      @action.parent == 'index' ? @ar_object.data : @ar_object
       format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
     end
 
     def respond_with_form_page(format)
-      @action.parent == 'index' ? @ar_object.data : @ar_object
       @action.parent_path = if @action.parent == 'index'
                               cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
                             else
