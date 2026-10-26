@@ -19,7 +19,8 @@ concurrency:
 jobs:
   test:
     if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest migrated to Ubuntu 26 whose Chrome 155 breaks our system specs
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
