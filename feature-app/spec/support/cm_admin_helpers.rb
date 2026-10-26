@@ -88,10 +88,11 @@ module CmAdminHelpers
     # WebDriver request mid-flight desyncs the driver connection and poisons
     # every command that follows in the session.
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
-    until page.has_css?('.is-invalid', wait: 0.1) ||
-          (step_before && page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value') != step_before) ||
-          (step_before.nil? && page.current_url != before_url)
-      return if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    loop do
+      break if page.has_css?('.is-invalid', wait: 0.1) ||
+               (step_before && page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value') != step_before) ||
+               (step_before.nil? && page.current_url != before_url) ||
+               Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
       sleep 0.1
     end
