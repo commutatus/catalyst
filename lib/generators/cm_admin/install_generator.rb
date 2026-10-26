@@ -18,6 +18,7 @@ module CmAdmin
         timestamp = Time.now.strftime('%Y%m%d%H%M%S')
         template "migrations/create_cm_index_preferences.tt", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
         template 'migrations/migrate_file_exports.tt', "db/migrate/#{timestamp}_create_file_exports.rb"
+        template 'migrations/improve_file_import.tt', "db/migrate/#{timestamp.to_i + 1}_improve_file_import.rb"
         generate 'i18n:active_record:install'
         rake 'db:migrate'
       end
