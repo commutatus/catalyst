@@ -2,6 +2,8 @@ module CmAdmin
   class CtBotConversationsController < ApplicationController
     include Pagy::Backend
 
+    before_action :ensure_ai_assistant_enabled
+
     helper ::LocalTimeHelper
 
     PER_PAGE = 20
@@ -54,6 +56,10 @@ module CmAdmin
     end
 
     private
+
+    def ensure_ai_assistant_enabled
+      head :not_found unless Current.user&.cm_role&.ai_assistant_enabled?
+    end
 
     def user_conversations
       ::CtBotConversation.where(user: Current.user)
