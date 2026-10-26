@@ -32,7 +32,8 @@ module CmAdmin
                                   cm_admin.send("cm_show_#{model.name.underscore}_path", ar_object)
                                 end
             redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
-            ActiveStorage::Attachment.where(id: params['attachment_destroy_ids']).destroy_all if params['attachment_destroy_ids'].present?
+            attachment_destroy_ids = (Array(params['attachment_destroy_ids']) + progressive_attachment_destroy_ids).uniq
+            ActiveStorage::Attachment.where(id: attachment_destroy_ids).destroy_all if attachment_destroy_ids.any?
             success = if current_action&.name == 'new' && params['commit_action'] == 'submit_and_add_another'
                         show_path = cm_admin.send("cm_show_#{model.name.underscore}_path", ar_object)
                         "#{model&.formatted_name} was created. <a class='toast-link' href='#{show_path}' target='_blank'>View now.</a>".html_safe
