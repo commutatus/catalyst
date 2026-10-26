@@ -3,6 +3,7 @@ require 'selenium/webdriver'
 
 Capybara.register_driver :selenium_chrome_headless do |app|
   options = Selenium::WebDriver::Chrome::Options.new
+  options.binary = ENV['CHROME_BIN'] if ENV['CHROME_BIN']
 
   options.add_argument('--headless=new')
   options.add_argument('--no-sandbox')
