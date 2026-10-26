@@ -274,7 +274,7 @@ export default class extends Controller {
     this.hideAndClearFilterInputs();
     this.prefillAdvancedConditions();
     setTimeout(() =>
-      bootstrap.Dropdown.getOrCreateInstance(
+      bootstrap.Menu.getOrCreateInstance(
         this.advancedFiltersToggleTarget
       ).toggle()
     );
@@ -284,11 +284,11 @@ export default class extends Controller {
     const toggle = this.hasFiltersToggleTarget
       ? this.filtersToggleTarget
       : this.element.querySelector(
-          ":scope > .cm-filters-v2__inner > button.dropdown"
+          ':scope > .cm-filters-v2__inner > button[data-bs-toggle="menu"]'
         );
     if (!toggle) return;
 
-    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    bootstrap.Menu.getOrCreateInstance(toggle).hide();
     toggle.style.setProperty("display", "none", "important");
   }
 

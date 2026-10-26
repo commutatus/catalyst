@@ -7,7 +7,7 @@
 }
 
 .form-page,
-.modal-body {
+.dialog-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -36,8 +36,8 @@
       font-weight: 600;
     }
     &__inner {
-      @extend .card, .p-4;
-      background-color: var(--bs-gray-100);
+      @extend .card, .p-7;
+      background-color: #{$gray-100};
       &.nested_section {
         padding: 1rem !important;
         background-color: $nested-section-color;
@@ -52,7 +52,7 @@
   }
 
   .form-section-container {
-    @extend .p-4;
+    @extend .p-7;
     margin-bottom: 64px;
     @media screen and (max-width: 991px) {
       .row > [class^="col"] {
@@ -68,7 +68,7 @@
   }
 
   .form-submit-button-container {
-    @extend .position-fixed, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    @extend .position-fixed, .bottom-0, .bg-white, .py-5, .px-7, .w-100;
     left: 225px;
     right: 0;
     border-top: 1px solid $gray-300;
@@ -185,8 +185,8 @@
 
   &__item.active {
     .cm-form-stepper__indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
+      background-color: var(--primary-base);
+      border-color: var(--primary-base);
       color: $white;
     }
     .cm-form-stepper__label {
@@ -199,8 +199,8 @@
 
   &__item.completed {
     .cm-form-stepper__indicator {
-      background-color: var(--bs-success);
-      border-color: var(--bs-success);
+      background-color: var(--success-base);
+      border-color: var(--success-base);
       color: $white;
     }
     .cm-form-stepper__label {
@@ -210,12 +210,12 @@
 
   &__item.error {
     .cm-form-stepper__indicator {
-      background-color: var(--bs-danger);
-      border-color: var(--bs-danger);
+      background-color: var(--danger-base);
+      border-color: var(--danger-base);
       color: $white;
     }
     .cm-form-stepper__label {
-      color: var(--bs-danger);
+      color: var(--danger-base);
       font-weight: 600;
     }
   }
@@ -293,7 +293,7 @@
 
 //form field styles
 .form-field {
-  @extend .mb-4;
+  @extend .mb-7;
 }
 
 .field-label {
@@ -337,7 +337,7 @@
     border-style: solid;
   }
   .upload-icon {
-    @extend .text-secondary;
+    @extend .fg-3;
   }
   &.disabled {
     background-color: $input-disabled-bg;
@@ -346,7 +346,7 @@
     pointer-events: none;
   }
   &.is-invalid {
-    border: 1px solid var(--bs-form-invalid-border-color);
+    border: 1px solid var(--danger-border);
   }
 }
 
@@ -377,12 +377,12 @@
 
 //Form card UI
 .form-card {
-  @extend .card, .mt-3;
-  background-color: var(--bs-gray-100);
+  @extend .card, .mt-5;
+  background-color: #{$gray-100};
   background-blend-mode: multiply;
   mix-blend-mode: multiply;
   .card-title-wrapper {
-    @extend .d-flex, .align-items-center, .mb-3;
+    @extend .d-flex, .align-items-center, .mb-5;
     justify-content: space-between;
     &:hover {
       div:last-of-type {
@@ -392,21 +392,21 @@
   }
   .card-title {
     font-size: $t4-text;
-    color: var(--bs-tertiary-color);
+    color: var(--fg-4);
     margin: 0;
   }
 }
 
 .form-modal {
   .form-info-text {
-    @extend .text-body, .mb-3;
+    @extend .fg-body, .mb-5;
   }
 }
 
 // Simple form UI
 .simple_form {
   .input {
-    @extend .mb-3;
+    @extend .mb-5;
   }
   label {
     @extend .form-label;
@@ -417,7 +417,7 @@
   input[type="submit"] {
     width: auto;
     float: right;
-    @extend .mt-3;
+    @extend .mt-5;
   }
   .tom-select {
     appearance: auto;
@@ -431,18 +431,15 @@
   background-color: $gray-100;
 }
 
-.dropdown-toggle {
+[data-bs-toggle="menu"] {
   align-items: center;
 }
 
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
-  @extend .dropdown;
-  .dropdown-toggle {
+  @extend .position-relative;
+  [data-bs-toggle="menu"] {
     font-size: $t4-text;
-    &::after {
-      vertical-align: middle;
-    }
   }
   .bulk-action-item {
     form {
@@ -463,7 +460,7 @@
     }
 
     .bulk-action-button {
-      @extend .d-flex, .align-items-center, .gap-2;
+      @extend .d-flex, .align-items-center, .gap-3;
 
       &:hover {
         text-decoration: none;
@@ -479,6 +476,12 @@
   }
 }
 
+// Check, radio and switch inputs with their label (Bootstrap 6 dropped the .form-check wrapper)
+.cm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 .cm-switch-label {
   font-size: $t4-text;

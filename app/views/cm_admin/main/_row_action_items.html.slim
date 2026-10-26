@@ -28,8 +28,8 @@
       | #{I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)}
 - grouped_custom_actions.each do |group_name, actions|
   - if group_name.present?
-    li.dropdown-header
-      i class="#{actions.first.group_icon_name} me-2" style="#{actions.first.group_icon_style};"
+    li.menu-header
+      i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
       | #{group_name}
   - actions.each do |custom_action|
     == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: cm_model, ar_object: ar_object, custom_action: custom_action, variant: :popup_option }

@@ -11,10 +11,10 @@ li.ct-page-view-item class=(is_active ? 'ct-page-view-item__active' : '') id=dom
     span.ct-page-view-item__name = ct_page_view.name
     - if ct_page_view.is_default?
       i.fa-solid.fa-star.ct-page-view-item__default
-  .dropdown.ct-page-view-item__actions data-action="show.bs.dropdown->ct-page-view#showActionMenu hidden.bs.dropdown->ct-page-view#hideActionMenu"
-    button.ct-page-view-item__action type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions" data-action="click->ct-page-view#prepareActionMenu"
+  .ct-page-view-item__actions data-action="show.bs.menu->ct-page-view#showActionMenu hidden.bs.menu->ct-page-view#hideActionMenu"
+    button.ct-page-view-item__action type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Actions" data-action="click->ct-page-view#prepareActionMenu"
       i.fa-regular.fa-ellipsis-stroke-vertical
-    ul.dropdown-menu.dropdown-menu-end.ct-page-view-item__menu
+    ul.menu.ct-page-view-item__menu
       - if ct_page_view.is_default?
         li
           = button_to update_url, method: :put, params: { ct_page_view: { is_default: false } }, class: "ct-page-view-item__menu-option" do

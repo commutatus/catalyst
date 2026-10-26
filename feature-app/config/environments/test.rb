@@ -59,4 +59,8 @@ Rails.application.configure do
 
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
+
+  # CM Admin's CSS is built with Dart Sass (Bootstrap 6). Don't let sassc-rails re-compress it,
+  # since libsass can't parse modern CSS such as range media queries.
+  config.assets.css_compressor = nil
 end
