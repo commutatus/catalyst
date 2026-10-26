@@ -84,13 +84,17 @@ module CmAdminHelpers
     form_selector = page.has_selector?('#new_demo_form', wait: 0) ? '#new_demo_form' : '.cm-progressive-form'
     step_before = page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value')
     find('button[name="wizard_action_next"]', visible: :all).click
-    Timeout.timeout(5) do
-      sleep 0.1 until page.has_css?('.is-invalid', wait: 0.1) ||
-                      (step_before && page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value') != step_before) ||
-                      (step_before.nil? && page.current_url != before_url)
+    # Poll on a deadline rather than Timeout.timeout — hard-interrupting a
+    # WebDriver request mid-flight desyncs the driver connection and poisons
+    # every command that follows in the session.
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+    until page.has_css?('.is-invalid', wait: 0.1) ||
+          (step_before && page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value') != step_before) ||
+          (step_before.nil? && page.current_url != before_url)
+      return if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.1
     end
-  rescue Timeout::Error
-    nil
   end
 
   def progressive_field_selector(field_name)
