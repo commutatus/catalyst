@@ -36,7 +36,7 @@ module CmAdmin
               field :name
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
-              field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
+              field :price, field_type: :decimal, display_if: lambda(&:is_active?)
               field :currency_name
               field :tag_names
               field :category_names
@@ -61,12 +61,12 @@ module CmAdmin
               end
             end
 
-            cm_section 'Active Section', display_if: ->(demo_form) { demo_form.is_active? } do
+            cm_section 'Active Section', display_if: lambda(&:is_active?) do
               field :is_active
             end
           end
 
-          tab :constant_maps, 'constant_maps', display_if: ->(demo_form) { demo_form.is_active? }
+          tab :constant_maps, 'constant_maps', display_if: lambda(&:is_active?)
         end
 
         cm_new page_title: 'Add Demo Form', page_description: 'Enter all details to add Demo Form' do
@@ -109,7 +109,7 @@ module CmAdmin
 
           step 'Settings' do
             cm_section 'Settings' do
-              form_field :is_active, input_type: :switch, default_value: -> (record) { record.age < 18 }
+              form_field :is_active, input_type: :switch, default_value: ->(record) { record.age < 18 }
               form_field :is_featured, input_type: :check_box
               form_field :user_id, input_type: :radio_button_group, helper_method: :select_options_for_user
               form_field :preference, input_type: :radio_button, helper_method: :select_options_for_preference
@@ -161,7 +161,7 @@ module CmAdmin
 
           step 'Content & Media' do
             cm_section 'Content & Media' do
-              form_field :description, input_type: :text, display_if: ->(demo_form) { demo_form.is_active? }
+              form_field :description, input_type: :text, display_if: lambda(&:is_active?)
               form_field :content, input_type: :rich_text, placeholder: 'Enter rich content'
               form_field :image, input_type: :single_file_upload, image_preview: true
               form_field :documents, input_type: :multi_file_upload

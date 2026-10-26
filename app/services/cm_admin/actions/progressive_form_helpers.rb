@@ -137,9 +137,9 @@ module CmAdmin
       def render_progressive_step(status: :ok)
         if controller.request.format.turbo_stream?
           html = controller.render_to_string(progressive_form_view, formats: [:html])
-          controller.render turbo_stream: controller.helpers.turbo_stream.update_all('body', html), status: status
+          controller.render turbo_stream: controller.helpers.turbo_stream.update_all('body', html), status:
         else
-          controller.render(progressive_form_view, status: status)
+          controller.render(progressive_form_view, status:)
         end
       end
 

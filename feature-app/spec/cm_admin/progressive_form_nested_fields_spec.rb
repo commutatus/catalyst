@@ -98,8 +98,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       step = action.steps.find { |s| s.name == 'Constants' }
       expect(step).to be_present
 
-      nested = step.entities.first.section_fields.map { |f| f[:object] }
-                                        .find { |f| f.is_a?(CmAdmin::Models::NestedField) }
+      nested = step.entities.first.section_fields
+                                  .map { |f| f[:object] }
+                                  .find { |f| f.is_a?(CmAdmin::Models::NestedField) }
       expect(nested.field_name).to eq(:constant_maps)
       expect(nested.fields.map(&:field_name)).to include(:constant_id)
     end

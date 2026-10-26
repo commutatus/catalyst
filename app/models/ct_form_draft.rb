@@ -6,7 +6,7 @@ class CtFormDraft < ApplicationRecord
 
   before_destroy :purge_staged_files
 
-  scope :for_owner, ->(owner) { where(owner: owner) }
+  scope :for_owner, ->(owner) { where(owner:) }
 
   def data_hash
     data || {}
@@ -33,7 +33,7 @@ class CtFormDraft < ApplicationRecord
     staged_attachments.each do |field, blob_ids|
       next unless record.respond_to?(field)
 
-      blobs = Array(blob_ids).map { |id| ActiveStorage::Blob.find_by(id: id) }.compact
+      blobs = Array(blob_ids).map { |id| ActiveStorage::Blob.find_by(id:) }.compact
       next if blobs.empty?
 
       attachable = record.public_send(field)
@@ -71,7 +71,7 @@ class CtFormDraft < ApplicationRecord
   def purge_staged_blobs!(blob_ids)
     Array(blob_ids).compact.uniq.each do |id|
       files_attachments.where(blob_id: id).destroy_all
-      ActiveStorage::Blob.find_by(id: id)&.purge
+      ActiveStorage::Blob.find_by(id:)&.purge
     end
   end
 end

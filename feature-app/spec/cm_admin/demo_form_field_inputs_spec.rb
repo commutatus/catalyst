@@ -18,7 +18,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
                       age: 25,
                       price: 99.99,
                       user: other_user,
-                      currency: currency,
+                      currency:,
                       tag_ids: [tag1.id],
                       category_ids: [category1.id],
                       status: :draft,
@@ -328,7 +328,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
           const el = document.querySelector("input[name='demo_form[birth_date]']");
           return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
         JS
-        expect(plugin_plugins).to be > 0
+        expect(plugin_plugins).to be.positive?
 
         plugin_year_input = page.execute_script(<<~JS)
           const el = document.querySelector("input[name='demo_form[birth_date]']");
@@ -775,7 +775,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
                           name: "Image Form",
                           age: 25,
                           user: other_user,
-                          currency: currency)
+                          currency:)
       end
 
       it "renders an img thumbnail inside the upload wrapper" do

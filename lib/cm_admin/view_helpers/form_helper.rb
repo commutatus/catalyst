@@ -160,7 +160,7 @@ module CmAdmin
 
         return ((total - 3)...total).to_a if current == total - 1
 
-        start = (current - 1).clamp(0, total - 4)
+        start = current < 3 ? 0 : (current - 1).clamp(0, total - 4)
         indexes = (start...(start + 3)).to_a
         indexes << (total - 1) unless indexes.include?(total - 1)
         indexes.sort
@@ -181,7 +181,7 @@ module CmAdmin
         else
           url = CmAdmin::Engine.mount_path + "/#{table_name}/#{resource.id}"
         end
-        set_form_with_sections(resource, entities, url, method, progressive: progressive, action: action)
+        set_form_with_sections(resource, entities, url, method, progressive:, action:)
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
@@ -361,7 +361,7 @@ module CmAdmin
         content_tag(:div) do
           section.nested_table_fields.each do |nested_table_field|
             assoc_name = nested_table_field.field_name
-            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field: nested_table_field, uniq_no: Random.rand(10_000)))
+            concat(nested_fields_for(form: form_obj, association: assoc_name, nested_table_field:, uniq_no: Random.rand(10_000)))
           end
         end
       end
@@ -402,10 +402,10 @@ module CmAdmin
             button_label = @is_last_progressive_step ? @submit_button_text : 'Next'
           end
           concat render('/cm_admin/main/form_submit_buttons',
-                        form_obj: form_obj,
-                        progressive: progressive,
+                        form_obj:,
+                        progressive:,
                         current_step_index: @current_step_index,
-                        button_label: button_label,
+                        button_label:,
                         is_last_progressive_step: @is_last_progressive_step,
                         submit_button_text: @submit_button_text,
                         show_dropdown: @current_action&.name != 'import',
