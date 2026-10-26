@@ -55,7 +55,7 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
-        scoped_sort = params[:sort]&.permit!.to_h
+        scoped_sort = scoped_sort_params(table_widget)
         ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 
@@ -132,6 +132,14 @@ module CmAdmin
         else
           content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning")
         end
+      end
+
+      def scoped_sort_params(table_widget)
+        sort_params = params[:sort]
+        return {} unless sort_params.respond_to?(:permit)
+
+        permitted_sort_keys = Array(table_widget.sort_columns).to_h { |sort| [sort.column, %i[dir type]] }
+        sort_params.permit(permitted_sort_keys).to_h
       end
 
       def scope_filters_to_dashboard(all_filters, current_action = @current_action)

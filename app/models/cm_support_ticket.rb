@@ -52,13 +52,16 @@ class CmSupportTicket < ApplicationRecord
     return all if query.blank?
 
     user_class = CmAdmin.config.user_class
-    user_table = user_class.table_name
     user_columns = user_class.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
-    joins(:created_by).where(
-      "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
-      "#{user_columns.map { |col| "OR #{user_table}.#{col} ILIKE :q" }.join(" ")}",
-      q: "%#{query}%"
-    )
+    search_pattern = "%#{query}%"
+    user_arel_table = user_class.arel_table
+    conditions = [
+      arel_table[:name].matches(search_pattern),
+      arel_table[:description].matches(search_pattern),
+      *user_columns.map { |column| user_arel_table[column].matches(search_pattern) }
+    ]
+
+    joins(:created_by).where(conditions.reduce(&:or))
   }
 
   def cm_admin_installation

@@ -203,7 +203,7 @@ module CmAdmin
 
         section.section_fields = []
         section.widgets = []
-        associated_record = params["associated_class"]&.classify&.constantize&.find_by(id: params["associated_id"])
+        associated_record = associated_record_from_params
         section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
       end
 
