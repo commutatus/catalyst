@@ -20,6 +20,8 @@
     = render 'cm_admin/main/filters/advanced_filter_value_range', filter: selected_filter, value: condition['value'], value_mode: value_mode
   - when :date
     = render 'cm_admin/main/filters/advanced_filter_value_date', filter: selected_filter, value: condition['value'], value_mode: value_mode
+  - when :string
+    input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" value=(condition['value']) aria-label="Filter value" disabled=value_disabled hidden=value_disabled data={ 'advanced-filters-target' => 'value', 'filter-type' => selected_filter.filter_type }
   - else
     input.advanced-filters__value.form-control.form-control-sm type="text" placeholder="Value" value=(condition&.dig('value')) aria-label="Filter value" readonly="readonly" disabled=value_disabled data-advanced-filters-target="value"
   button.advanced-filters__remove type="button" title="Remove condition" data-action="click->advanced-filters#remove"

@@ -15,6 +15,10 @@ module CustomFilterScopes
       ct_dropdown_filter_condition(column: :user_id, value: user_id, condition:)
     }
 
+    scope :custom_email_filter, lambda { |value, condition = nil|
+      ct_string_filter_condition(column: :email, value:, condition:)
+    }
+
     scope :custom_age_range, lambda { |value, condition = nil|
       ct_range_filter_condition(column: :age, value:, condition:)
     }
@@ -28,23 +32,23 @@ module CustomFilterScopes
     }
 
     scope :sort_by_age_nulls_first, lambda { |direction|
-      direction = ['asc', 'desc'].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
       order(Arel.sql("age #{direction} NULLS FIRST"))
     }
 
     scope :sort_by_name_case_insensitive, lambda { |direction|
-      direction = ['asc', 'desc'].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
       order(Arel.sql("LOWER(name) #{direction} NULLS LAST"))
     }
 
     scope :sort_by_user_full_name, lambda { |direction|
-      direction = ['asc', 'desc'].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
       joins(:user).order(Arel.sql("LOWER(users.first_name) #{direction}, LOWER(users.last_name) #{direction} NULLS LAST"))
     }
 
     scope :sort_by_status_custom, lambda { |direction|
-      direction = ['asc', 'desc'].include?(direction&.downcase) ? direction.upcase : 'ASC'
-      order(Arel.sql("CASE status 
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      order(Arel.sql("CASE status
                       WHEN 1 THEN 1  -- published
                       WHEN 0 THEN 2  -- draft
                       WHEN 2 THEN 3  -- rejected

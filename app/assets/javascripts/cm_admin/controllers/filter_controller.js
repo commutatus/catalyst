@@ -217,6 +217,9 @@ export default class extends Controller {
       filterValue =
         input.parentElement.querySelector('input[type="hidden"]')?.value ||
         dateValue;
+    } else if (filterType === "string") {
+      filterValue = input.value.trim();
+      displayValue = filterValue;
     } else {
       filterValue = input.value;
       displayValue = filterValue;

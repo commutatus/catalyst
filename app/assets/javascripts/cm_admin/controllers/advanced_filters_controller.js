@@ -170,6 +170,10 @@ export default class extends Controller {
     if (!operator || !control) return;
 
     const mode = operator.selectedOptions[0]?.dataset.valueMode ?? "single";
+    const filterType = condition
+      .querySelector(FIELD_SELECTOR)
+      ?.selectedOptions[0]?.dataset.filterType;
+    control.hidden = mode === "none" && filterType === "string";
     this.setValueControlDisabled(control, mode === "none");
     if (mode === "none") {
       this.hideValueDropdown(control);
@@ -618,7 +622,7 @@ export default class extends Controller {
     if (!this.hasRootConditionsTarget || filters?.advanced) return;
 
     const entries = [];
-    ["single_select", "multi_select", "range", "date"].forEach((filterType) => {
+    ["single_select", "multi_select", "range", "date", "string"].forEach((filterType) => {
       Object.entries(filters[filterType] ?? {}).forEach(([column, value]) => {
         entries.push({ filterType, column, value });
       });

@@ -1,0 +1,11 @@
+- value = filter_param_value(filter.filter_type, filter.db_column_name)
+
+.position-relative class=(filter_active?(filter) ? '' : 'hidden')
+  = render 'cm_admin/main/filters/filter_chip', filter: filter, value: value
+  .dropdown-menu.dropdown-popup
+    .popup-base
+      .popup-inner
+        .search-area
+          = tag.input type: 'text', value: value.to_s, placeholder: filter.placeholder,
+                      data: { 'filter-target' => 'filter', action: 'change->filter#filterChanged',
+                              filter_type: filter.filter_type, db_column: filter.db_column_name }

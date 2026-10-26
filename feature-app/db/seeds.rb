@@ -29,3 +29,106 @@ CSV.foreach(filepath, headers: true) do |row|
     constant.update(parent: parent, short_code: row['short_code'])
   end
 end
+
+puts '<------------------- Creating Demo Users -------------------->'
+demo_users = [
+  { email: 'alice@example.com', first_name: 'Alice', last_name: 'Anderson' },
+  { email: 'bob@example.com', first_name: 'Bob', last_name: 'Brown' },
+  { email: 'carol@example.com', first_name: 'Carol', last_name: 'Clark' }
+]
+demo_users.each do |attrs|
+  Fabricate(:user, cm_role:, **attrs) unless User.exists?(email: attrs[:email])
+end
+
+puts '<------------------- Creating Demo Forms -------------------->'
+users = User.order(:id).to_a
+usd = Constant.find_by(constant_type: :currency, short_code: 'USD')
+eur = Constant.find_by(constant_type: :currency, short_code: 'EUR')
+tag_ids = Constant.where(constant_type: :tag).order(:id).limit(5).pluck(:id)
+category_ids = Constant.where(constant_type: :category).order(:id).limit(5).pluck(:id)
+
+# Covers every index filter (search, status, user_id, email, age, created_at,
+# updated_at) plus the flags and associations used by show/edit display_if
+# rules, custom actions and bulk actions.
+demo_forms_data = [
+  {
+    name: 'Alpha Onboarding Form', status: :draft, age: 22, email: 'alpha@example.com',
+    user: users[0], is_active: true, is_featured: true, price: 19.99, currency: usd,
+    tag_ids: tag_ids.first(2), category_ids: category_ids.first(1),
+    birth_date: 30.years.ago.to_date, last_login_at: 2.hours.ago,
+    description: 'Draft form for onboarding new users.', preference: 'option_1',
+    form_url: 'https://example.com/forms/alpha', phone: '+1 234 567 8901',
+    theme_color: '#4ecdc4', renewal_date: 6.months.from_now.to_date,
+    created_at: 2.days.ago, updated_at: 1.day.ago
+  },
+  {
+    name: 'Beta Survey Form', status: :published, age: 45, email: 'BETA@EXAMPLE.ORG',
+    user: users[1], is_active: true, is_featured: false, price: 49.50, currency: eur,
+    tag_ids: tag_ids[2, 2] || [], category_ids: category_ids[1, 2] || [],
+    birth_date: 40.years.ago.to_date, last_login_at: 1.day.ago,
+    description: 'Published survey form. Mixed-case email exercises case-insensitive string filtering.',
+    preference: 'option_2', form_url: 'https://example.com/forms/beta', phone: '+44 20 7946 0958',
+    theme_color: '#ff6b6b', renewal_date: 1.year.from_now.to_date,
+    created_at: 1.month.ago, updated_at: 5.days.ago
+  },
+  {
+    name: 'Gamma Feedback Form', status: :rejected, age: 65, email: 'gamma@example.com',
+    user: users[2], is_active: true, is_featured: false, price: 5.00, currency: usd,
+    tag_ids: tag_ids.last(1), category_ids: category_ids.last(2),
+    birth_date: 55.years.ago.to_date, last_login_at: 3.days.ago,
+    description: 'Rejected feedback form.', preference: 'option_3',
+    form_url: 'https://example.com/forms/gamma', phone: '+91 98765 43210',
+    theme_color: '#1a535c', created_at: 6.months.ago, updated_at: 1.month.ago
+  },
+  {
+    name: 'Delta Wildcard Form', status: :published, age: 30, email: 'delta_100%@example.com',
+    user: users[0], is_active: false, is_featured: true,
+    description: 'Email contains _ and % so string filter wildcards can be tested as literals.',
+    created_at: 3.months.ago, updated_at: 2.months.ago
+  },
+  {
+    name: 'Epsilon No Email', status: :archived, age: 55, email: nil,
+    user: users[1], is_active: false, is_featured: false,
+    description: 'Archived form without an email — matched by is_empty / is_not string conditions.',
+    created_at: 1.year.ago, updated_at: 8.months.ago
+  },
+  {
+    name: 'Zeta Empty Email', status: :draft, age: 18, email: '',
+    user: users[2], is_active: true, is_featured: false,
+    description: 'Empty-string email — also matched by the string is_empty condition.',
+    created_at: 1.day.ago, updated_at: 3.hours.ago
+  },
+  {
+    name: 'Eta Renewal Form', status: :published, age: 70, email: 'eta@example.com',
+    user: users[1], is_active: true, is_featured: false, price: 99.95, currency: eur,
+    tag_ids: tag_ids.first(3), category_ids: category_ids.first(2),
+    birth_date: 25.years.ago.to_date, renewal_date: 3.months.from_now.to_date,
+    description: 'High-age record for the upper bound of the age range filter.',
+    created_at: 10.days.ago, updated_at: 2.days.ago
+  },
+  {
+    name: 'Theta Draft Form', status: :draft, age: 35, email: 'theta@example.com',
+    user: users[0], is_active: true, is_featured: false,
+    created_at: 4.hours.ago, updated_at: 1.hour.ago
+  },
+  {
+    name: 'Iota Archive Form', status: :archived, age: 42, email: 'iota@example.com',
+    user: users[2], is_active: false, is_featured: false,
+    created_at: 2.years.ago, updated_at: 1.year.ago
+  },
+  {
+    name: 'Kappa Featured Form', status: :rejected, age: 28, email: 'kappa@example.com',
+    user: users[0], is_active: true, is_featured: true, price: 12.75, currency: usd,
+    tag_ids: tag_ids.last(2), category_ids: category_ids.last(1),
+    description: 'Rejected but featured record — exercises is_featured display rules.',
+    created_at: 15.days.ago, updated_at: 7.days.ago
+  }
+]
+
+demo_forms_data.each do |attrs|
+  timestamps = attrs.extract!(:created_at, :updated_at)
+  next if DemoForm.exists?(name: attrs[:name])
+
+  form = Fabricate(:demo_form, **attrs)
+  form.update_columns(timestamps) if timestamps.present?
+end

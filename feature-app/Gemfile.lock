@@ -240,6 +240,7 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.0)
       tzinfo
+    fabrication (3.0.0)
     factory_bot (6.5.6)
       activesupport (>= 6.1.0)
     factory_bot_rails (6.5.1)
@@ -589,6 +590,7 @@ DEPENDENCIES
   capybara
   cm-admin!
   devise
+  fabrication (~> 3.0)
   factory_bot_rails
   faker
   groupdate
