@@ -2,8 +2,9 @@ import { Controller } from "@hotwired/stimulus";
 
 import {
   buildDestroyAttachmentWrapper,
-  buildPreviewImageElement,
+  buildFilePreviewElement,
   buildRemoveButtonElement,
+  buildUploadFileInfoElement,
   buildUploadProgressElement,
   markUploadProgressComplete,
   markUploadProgressFailed,
@@ -13,7 +14,6 @@ import {
   handleUploadDragLeave,
   handleUploadDragOver,
   handleUploadDrop,
-  truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
@@ -54,12 +54,10 @@ export default class extends Controller {
     this.hideLabel();
 
     const destroyWrapper = buildDestroyAttachmentWrapper({});
-    destroyWrapper.appendChild(buildPreviewImageElement(file));
+    destroyWrapper._upload = { file, uploader: null };
+    destroyWrapper.appendChild(buildFilePreviewElement(file));
 
-    const fileNameSpan = document.createElement("span");
-    fileNameSpan.className = "btn-link";
-    fileNameSpan.textContent = truncateUploadFileName(file.name);
-    destroyWrapper.appendChild(fileNameSpan);
+    destroyWrapper.appendChild(buildUploadFileInfoElement(file));
 
     destroyWrapper.appendChild(
       buildRemoveButtonElement({
@@ -80,6 +78,7 @@ export default class extends Controller {
       onProgress: (fraction) => updateUploadProgress(progressEl, fraction),
     });
     this.activeUploader = uploader;
+    destroyWrapper._upload.uploader = uploader;
 
     uploader
       .upload()
@@ -95,10 +94,25 @@ export default class extends Controller {
       })
       .catch((error) => {
         if (error.name === "AbortError") return;
-        markUploadProgressFailed(progressEl);
+        markUploadProgressFailed(progressEl, "click->single-file-upload#retryUpload");
         if (this.activeUploader === uploader) this.activeUploader = null;
         // The file stays in the input, so a normal form submit still uploads it.
       });
+  }
+
+  retryUpload(event) {
+    event.preventDefault();
+
+    const destroyEl = event.currentTarget.closest(DESTROY_ATTACHMENT_SELECTOR);
+    if (!destroyEl) return;
+
+    const upload = destroyEl._upload;
+    if (!upload) return;
+
+    upload.uploader?.abort();
+    destroyEl.classList.remove("upload-failed");
+    destroyEl.querySelector(".cm-upload-progress")?.remove();
+    this.startDirectUpload(upload.file, destroyEl);
   }
 
   disconnect() {

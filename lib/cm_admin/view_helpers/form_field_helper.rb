@@ -481,7 +481,12 @@ module CmAdmin
 
           truncated_name = attachment.filename.to_s
           truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
-          concat content_tag(:span, truncated_name, class: "btn-link")
+          concat(content_tag(:div, class: "cm-upload-file-info") do
+            concat content_tag(:span, truncated_name, class: "btn-link")
+            if attachment.respond_to?(:blob) && attachment.blob
+              concat content_tag(:span, number_to_human_size(attachment.blob.byte_size), class: "cm-upload-file-size")
+            end
+          end)
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->single-file-upload#removeAttachment" }) do
               concat tag.i(class: "fa-regular fa-xmark")
