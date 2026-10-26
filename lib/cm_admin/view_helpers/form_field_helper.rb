@@ -579,7 +579,7 @@ module CmAdmin
       private
 
       def call_display_if(display_if_proc, record, params)
-        if display_if_proc.parameters.length >= 2
+        if display_if_proc.parameters.length >= 2 && display_if_proc.parameters[1][0] != :rest
           display_if_proc.call(record, params)
         else
           display_if_proc.call(record)

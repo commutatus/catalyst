@@ -328,7 +328,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
           const el = document.querySelector("input[name='demo_form[birth_date]']");
           return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
         JS
-        expect(plugin_plugins).to be.positive?
+        expect(plugin_plugins).to be_positive
 
         plugin_year_input = page.execute_script(<<~JS)
           const el = document.querySelector("input[name='demo_form[birth_date]']");
