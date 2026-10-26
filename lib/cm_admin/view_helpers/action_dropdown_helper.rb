@@ -2,7 +2,7 @@ module CmAdmin
   module ViewHelpers
     module ActionDropdownHelper
       def available_actions(cm_model, ar_object, action_type)
-        if action_type.eql?('custom_actions')
+        if action_type.eql?("custom_actions")
           cm_model.available_actions.select do |act|
             act.route_type&.to_sym.eql?(:member) &&
               act.show_on_index &&
@@ -12,7 +12,7 @@ module CmAdmin
         elsif has_valid_policy(ar_object, action_type)
           cm_model.available_actions.select do |act|
             act if act.action_type&.to_sym.eql?(:default) &&
-                   act.name.eql?(action_type)
+              act.name.eql?(action_type)
           end
         end
       end
@@ -22,7 +22,7 @@ module CmAdmin
 
         ar_collection.data.any? do |ar_object|
           %w[edit destroy].any? { |type| available_actions(cm_model, ar_object, type).present? } ||
-            available_actions(cm_model, ar_object, 'custom_actions').any? { |action| action.display_if.call(ar_object) }
+            available_actions(cm_model, ar_object, "custom_actions").any? { |action| action.display_if.call(ar_object) }
         end
       end
     end

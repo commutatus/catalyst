@@ -19,15 +19,16 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
-      - name: rubocop
-        uses: reviewdog/action-rubocop@v2
+          bundler-cache: true
+      - name: StandardRB
+        uses: PrintReleaf/action-standardrb@v1.2.1
         with:
-          rubocop_version: 1.66.1
-          rubocop_extensions: rubocop-rails:2.26.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
-          fail_level: none
-      - uses: actions/checkout@v6
+          reporter: github-pr-review
+          rubocop_flags: --format progress
+          standard_version: 1.50.0
+          filter_mode: file
+
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:

@@ -15,21 +15,21 @@ RSpec.describe "DemoForm Show Page Displays", type: :system do
 
   let!(:demo_form) do
     FactoryBot.create(:demo_form,
-                      name: "Display Test Form",
-                      age: 30,
-                      price: 199.99,
-                      user: user,
-                      currency: currency,
-                      tag_ids: [tag1.id, tag2.id],
-                      category_ids: [category1.id, category2.id],
-                      status: :published,
-                      description: "This is a test description for the show page",
-                      is_active: true,
-                      is_featured: true,
-                      birth_date: Date.new(1990, 5, 15),
-                      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
-                      preference: "option_2",
-                      form_url: "https://example.com/test-form")
+      name: "Display Test Form",
+      age: 30,
+      price: 199.99,
+      user: user,
+      currency: currency,
+      tag_ids: [tag1.id, tag2.id],
+      category_ids: [category1.id, category2.id],
+      status: :published,
+      description: "This is a test description for the show page",
+      is_active: true,
+      is_featured: true,
+      birth_date: Date.new(1990, 5, 15),
+      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
+      preference: "option_2",
+      form_url: "https://example.com/test-form")
   end
 
   before do

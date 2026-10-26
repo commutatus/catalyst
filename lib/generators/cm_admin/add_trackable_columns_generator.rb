@@ -1,4 +1,4 @@
-require 'rails/generators'
+require "rails/generators"
 
 module CmAdmin
   module Generators
@@ -14,10 +14,10 @@ module CmAdmin
 
         say "\nFound #{models_missing_columns.size} model(s) missing trackable columns:"
         models_missing_columns.each do |model, missing|
-          say "  - #{model.name}: missing #{missing.join(', ')}"
+          say "  - #{model.name}: missing #{missing.join(", ")}"
         end
 
-        timestamp = Time.current.strftime('%Y%m%d%H%M%S')
+        timestamp = Time.current.strftime("%Y%m%d%H%M%S")
         migration_name = next_migration_name
         migration_file = "db/migrate/#{timestamp}_#{migration_name}.rb"
 
@@ -38,17 +38,17 @@ module CmAdmin
           next unless seen_tables.add?(model.table_name)
 
           missing = []
-          missing << 'created_by_id' unless model.column_names.include?('created_by_id')
-          missing << 'updated_by_id' unless model.column_names.include?('updated_by_id')
+          missing << "created_by_id" unless model.column_names.include?("created_by_id")
+          missing << "updated_by_id" unless model.column_names.include?("updated_by_id")
 
           result[model] = missing if missing.any?
         end
       end
 
       def next_migration_name
-        base = 'add_trackable_columns_to_models'
-        migrate_dir = File.join(destination_root, 'db/migrate')
-        existing = Dir.glob("#{migrate_dir}/*_*.rb").map { |f| File.basename(f, '.rb') }
+        base = "add_trackable_columns_to_models"
+        migrate_dir = File.join(destination_root, "db/migrate")
+        existing = Dir.glob("#{migrate_dir}/*_*.rb").map { |f| File.basename(f, ".rb") }
         matched = existing.select { |name| name.end_with?(base) || name.match?(/#{base}_v\d+/) }
         say "  Existing trackable migrations found: #{matched}" if matched.any?
         return base unless matched.any?
@@ -64,7 +64,7 @@ module CmAdmin
         changes = models_missing_columns.map do |model, missing|
           table = model.table_name
           lines = missing.map do |col|
-            reference = col.delete_suffix('_id')
+            reference = col.delete_suffix("_id")
             "    add_reference :#{table}, :#{reference}, foreign_key: { to_table: :users }"
           end
           lines.join("\n")

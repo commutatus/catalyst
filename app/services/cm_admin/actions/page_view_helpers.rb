@@ -40,7 +40,7 @@ module CmAdmin
       def default_ct_page_view_url
         return unless apply_default_ct_page_view?
 
-        page_views_for(model.name, associated_model&.name || '')
+        page_views_for(model.name, associated_model&.name || "")
           .find_by(is_default: true)
           &.apply_url(request.url)
       end

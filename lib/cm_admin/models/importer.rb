@@ -8,8 +8,8 @@ module CmAdmin
       def initialize(class_name:, route_type:, display_if:, importer_type: :default_importer, sample_file_path: nil, page_configuration: {})
         if VALID_IMPORTER_TYPES.exclude?(importer_type.to_sym)
           raise ArgumentError,
-                "Kindly select a valid importer type like " \
-                "#{VALID_IMPORTER_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{importer_type}"
+            "Kindly select a valid importer type like " \
+            "#{VALID_IMPORTER_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{importer_type}"
         end
 
         @class_name = class_name

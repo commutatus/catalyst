@@ -10,8 +10,8 @@ class UserMailer < ApplicationMailer
     postmark_client.deliver_with_template(
       from: default_from_email,
       to: user.email,
-      template_alias: 'otp-verification',
-      template_model: template_model_base.merge!({ otp: })
+      template_alias: "otp-verification",
+      template_model: template_model_base.merge!({otp:})
     )
   end
 
@@ -19,9 +19,9 @@ class UserMailer < ApplicationMailer
     postmark_client.deliver_with_template(
       from: default_from_email,
       to: user.email,
-      template_alias: 'user-invitation',
-      template_model: template_model_base.merge!({ name: user.full_name,
-                                                   redirection_url: "#{Rails.application.credentials[:be_url]}/users/sign_in" })
+      template_alias: "user-invitation",
+      template_model: template_model_base.merge!({name: user.full_name,
+                                                   redirection_url: "#{Rails.application.credentials[:be_url]}/users/sign_in"})
     )
   end
 end

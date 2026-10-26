@@ -14,7 +14,7 @@ module CmAdmin::Utils
     def deserialize_csv_columns(list, method)
       # Does the opposite operation of serialize_csv_columns
       list.reduce(recursive_hash) do |acc, item|
-        tokens = item.to_s.split('/')
+        tokens = item.to_s.split("/")
         send(method, acc, tokens.shift, tokens)
       end
     end
@@ -27,7 +27,7 @@ module CmAdmin::Utils
     end
 
     def as_json_params(hash, key, tokens)
-      hash.empty? && hash = { only: [], methods: [], include: recursive_hash }
+      hash.empty? && hash = {only: [], methods: [], include: recursive_hash}
       if tokens.empty?
         # base case
         hash[:methods] << key
@@ -88,7 +88,7 @@ module CmAdmin::Utils
     end
 
     def base(hash, key, tokens) # recursive
-      hash.empty? && hash = { columns: [], associations: recursive_hash }
+      hash.empty? && hash = {columns: [], associations: recursive_hash}
       if tokens.empty?
         # base case
         hash[:columns] << key
