@@ -24,7 +24,7 @@ class CtBotArtifact < ApplicationRecord
 
       update!(response: { selected: labels }, closed_at: Time.current)
       ct_bot_message.ct_bot_conversation.ct_bot_messages
-                    .create!(role: :user, content: ERB::Util.html_escape(labels.join(', ')))
+                    .create!(role: :user, status: :success, content: ERB::Util.html_escape(labels.join(', ')))
       true
     end
   end
