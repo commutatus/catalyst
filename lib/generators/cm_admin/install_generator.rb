@@ -15,11 +15,19 @@ module CmAdmin
         route 'mount CmAdmin::Engine => "/admin"'
         generate 'migration',
                  'CreateFileImport associated_model_name:string associated_model_id:integer added_by:references{polymorphic} error_report:jsonb completed_at:datetime status:integer'
-        timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        template "migrations/create_cm_index_preferences.tt", "db/migrate/#{timestamp}_create_cm_index_preferences.rb"
-        template 'migrations/migrate_file_exports.tt', "db/migrate/#{timestamp}_create_file_exports.rb"
+        template "migrations/create_cm_index_preferences.tt", "db/migrate/#{next_migration_version}_create_cm_index_preferences.rb"
+        template 'migrations/migrate_file_exports.tt', "db/migrate/#{next_migration_version}_create_ct_file_exports.rb"
         generate 'i18n:active_record:install'
         rake 'db:migrate'
+      end
+
+      private
+
+      # Each migration needs a unique version that sorts after the ones already in
+      # db/migrate, including those generated moments earlier in this run.
+      def next_migration_version
+        latest = Dir.glob(File.join(destination_root, 'db/migrate/*.rb')).map { |path| File.basename(path).to_i }.max.to_i
+        [Time.now.utc.strftime('%Y%m%d%H%M%S').to_i, latest + 1].max
       end
     end
   end
