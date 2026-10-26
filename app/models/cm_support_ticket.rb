@@ -1,9 +1,9 @@
-require 'useragent'
+require "useragent"
 
 class CmSupportTicket < ApplicationRecord
-  enum :platform_status, { submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4 }
-  enum :bridge_status, { new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4 }
-  enum :priority, { low: 0, medium: 1, high: 2, critical: 3 }
+  enum :platform_status, {submitted: 0, in_progress: 1, waiting_for_your_response: 2, resolved: 3, closed: 4}
+  enum :bridge_status, {new_ticket: 0, investigating: 1, waiting_for_info: 2, resolved_ticket: 3, done: 4}
+  enum :priority, {low: 0, medium: 1, high: 2, critical: 3}
 
   include CmAdmin::CmSupportTicket
   include BridgeSync
@@ -14,18 +14,18 @@ class CmSupportTicket < ApplicationRecord
   after_commit :set_assignees, on: :create
 
   # Created by is from Application
-  belongs_to :created_by, class_name: CmAdmin.config.user_class.to_s, foreign_key: 'created_by_id',
-                          optional: true
+  belongs_to :created_by, class_name: CmAdmin.config.user_class.to_s, foreign_key: "created_by_id",
+    optional: true
   # Updated by is from Bridge
-  belongs_to :updated_by, class_name: CmAdmin.config.user_class.to_s, foreign_key: 'updated_by_id',
-                          optional: true
+  belongs_to :updated_by, class_name: CmAdmin.config.user_class.to_s, foreign_key: "updated_by_id",
+    optional: true
 
   delegate :installation_name, to: :cm_admin_installation, prefix: true, allow_nil: true
 
   has_rich_text :description
 
   has_many_attached :attachments
-  has_many :comments, as: :commentable, dependent: :destroy, class_name: 'CmComment'
+  has_many :comments, as: :commentable, dependent: :destroy, class_name: "CmComment"
   has_many :cm_support_ticket_employees, dependent: :destroy
   has_many :assignees, through: :cm_support_ticket_employees, source: :employee
   has_many :tasks, dependent: :destroy
@@ -33,32 +33,35 @@ class CmSupportTicket < ApplicationRecord
   validates :name, presence: true
   validates :description, presence: true
   validate :bridge_project_key, unless: -> { CmAdmin.bridge_platform? }
-  validates :platform_ticket_id, presence: true, uniqueness: { scope: :cm_admin_installation_id },
-                                 if: -> { CmAdmin.bridge_platform? }
+  validates :platform_ticket_id, presence: true, uniqueness: {scope: :cm_admin_installation_id},
+    if: -> { CmAdmin.bridge_platform? }
 
   before_validation :set_defaults
 
   scope :by_current_user, -> { where(created_by_id: Current.user&.id) }
   scope :assigned_to_employee, lambda {
-    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: Current.user&.employee_id })
+    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: {employee_id: Current.user&.employee_id})
   }
   scope :assignee_filter, lambda { |assignee_ids, _condition = nil|
     return all if assignee_ids.blank?
 
-    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: { employee_id: assignee_ids })
+    joins(:cm_support_ticket_employees).where(cm_support_ticket_employees: {employee_id: assignee_ids})
   }
 
   scope :search_query, lambda { |query|
     return all if query.blank?
 
     user_class = CmAdmin.config.user_class
-    user_table = user_class.table_name
     user_columns = user_class.column_names.select { |name| %w[email first_name last_name name].include?(name.to_s) }
-    joins(:created_by).where(
-      "cm_support_tickets.name ILIKE :q OR cm_support_tickets.description ILIKE :q " \
-      "#{user_columns.map { |col| "OR #{user_table}.#{col} ILIKE :q" }.join(' ')}",
-      q: "%#{query}%"
-    )
+    search_pattern = "%#{query}%"
+    user_arel_table = user_class.arel_table
+    conditions = [
+      arel_table[:name].matches(search_pattern),
+      arel_table[:description].matches(search_pattern),
+      *user_columns.map { |column| user_arel_table[column].matches(search_pattern) }
+    ]
+
+    joins(:created_by).where(conditions.reduce(&:or))
   }
 
   def cm_admin_installation
@@ -116,7 +119,7 @@ class CmSupportTicket < ApplicationRecord
   # For project other than bridge platform, Ensure project key is valid
   def bridge_project_key
     key = CmAdmin.bridge_project_key
-    errors.add(:base, 'Project key is missing from credentials') if key.blank?
+    errors.add(:base, "Project key is missing from credentials") if key.blank?
 
     return if key.blank?
 
@@ -125,13 +128,13 @@ class CmSupportTicket < ApplicationRecord
 
   def validate_project_key
     response_json = CmSupportTicket.make_request(
-      "#{BRIDGE_APP_URL}/cm_admin_installations/validate_project_key", 'GET',
-      { project_key: CmAdmin.bridge_project_key }
+      "#{BRIDGE_APP_URL}/cm_admin_installations/validate_project_key", "GET",
+      {project_key: CmAdmin.bridge_project_key}
     )
-    return unless response_json.blank? || response_json['valid'] != true
+    return unless response_json.blank? || response_json["valid"] != true
 
-      errors.add(:base,
-                 'Invalid project key identified. Please reach out to your system administrator to verify the correct project key.')
+    errors.add(:base,
+      "Invalid project key identified. Please reach out to your system administrator to verify the correct project key.")
   end
 
   def set_defaults
@@ -163,9 +166,9 @@ class CmSupportTicket < ApplicationRecord
     CmAdmin.send_email(
       to: created_by_email,
       subject: subject,
-      partial_file_path: 'cm_admin/mailers/cm_support_ticket/status_update',
-      partial_locals: { ticket: self },
-      button_text: 'View Ticket',
+      partial_file_path: "cm_admin/mailers/cm_support_ticket/status_update",
+      partial_locals: {ticket: self},
+      button_text: "View Ticket",
       button_link: cm_link
     )
   end

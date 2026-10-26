@@ -1,6 +1,6 @@
 class CreateCtPageViews < ActiveRecord::Migration[8.0]
   def up
-    enable_extension 'citext' unless extension_enabled?('citext')
+    enable_extension "citext" unless extension_enabled?("citext")
 
     drop_table :cm_index_preferences if table_exists?(:cm_index_preferences)
 
@@ -8,7 +8,7 @@ class CreateCtPageViews < ActiveRecord::Migration[8.0]
       t.references :owner, polymorphic: true, null: false
       t.citext :name, null: false
       t.string :ar_model_name, null: false, index: true
-      t.string :associated_ar_model_name, index: true, default: '', null: false
+      t.string :associated_ar_model_name, index: true, default: "", null: false
       t.string :visible_columns, array: true, default: []
       t.string :hidden_columns, array: true, default: []
       t.boolean :is_default, default: false, null: false
@@ -21,10 +21,10 @@ class CreateCtPageViews < ActiveRecord::Migration[8.0]
     end
 
     add_index :ct_page_views,
-              %i[owner_type owner_id ar_model_name associated_ar_model_name],
-              unique: true,
-              where: 'is_default = true',
-              name: :index_ct_page_views_on_unique_default
+      %i[owner_type owner_id ar_model_name associated_ar_model_name],
+      unique: true,
+      where: "is_default = true",
+      name: :index_ct_page_views_on_unique_default
   end
 
   def down

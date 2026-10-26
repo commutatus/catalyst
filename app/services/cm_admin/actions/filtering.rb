@@ -25,15 +25,15 @@ module CmAdmin
         sort_params = params[:sort]&.permit!&.to_h
         if records.nil?
           records = "CmAdmin::#{model.name}Policy#{current_action.name.classify}Scope".constantize.new(Current.user,
-                                                                                                     model.name.constantize).resolve
+            model.name.constantize).resolve
         end
         records = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
         filter_definition_list ||= if associated_model.present?
-                                     associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: 'index')
-                                     associated_index_action&.filters || []
-                                   else
-                                     current_action&.filters || []
-                                   end
+          associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: "index")
+          associated_index_action&.filters || []
+        else
+          current_action&.filters || []
+        end
         final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
         pagy, records = controller.send(:pagy, final_data)
         filtered_result.data = records
@@ -57,7 +57,7 @@ module CmAdmin
 
         filtered_result.data = {}
         filtered_result.paging = {}
-        filtered_result.paging['next_page'] = true
+        filtered_result.paging["next_page"] = true
 
         group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
         group_record_count = final_data_without_sort.group(group_column).count
@@ -65,7 +65,7 @@ module CmAdmin
         per_page = params[:per_page] || 20
         page = params[:page] || 1
         max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
-        filtered_result.paging['next_page'] = (page.to_i < max_page)
+        filtered_result.paging["next_page"] = (page.to_i < max_page)
         filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
         column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
@@ -76,23 +76,23 @@ module CmAdmin
         end
         column_names.each do |column|
           total_count = group_record_count[column]
-          filtered_result.data[column] = ''
+          filtered_result.data[column] = ""
           next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
           _, records = controller.send(:pagy, final_data.send(column), items: per_page.to_i)
           filtered_result.data[column] = if is_turbo_stream
-                                           records
-                                         else
-                                           controller.send(:render_to_string, partial: 'cm_admin/main/kanban_card',
-                                                                              locals: { ar_collection: records, column_name: column })
-                                         end
+            records
+          else
+            controller.send(:render_to_string, partial: "cm_admin/main/kanban_card",
+              locals: {ar_collection: records, column_name: column})
+          end
         end
         filtered_result
       end
 
       def filter_definitions
         if associated_model.present?
-          associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: 'index')
+          associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: "index")
           associated_index_action&.filters || []
         else
           current_action&.filters || []
@@ -132,7 +132,7 @@ module CmAdmin
       end
 
       def determine_filter_action_for_associated_model
-        associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: 'index')
+        associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: "index")
         if associated_index_action&.filters.present?
           associated_index_action
         elsif current_action.filters.present?
@@ -150,7 +150,7 @@ module CmAdmin
       end
 
       def handle_filter_redirect
-        controller.redirect_to "#{request.path}?#{{ filters: CmAdmin::Utils.encode_filter_params(applied_filter_params) }.to_query}"
+        controller.redirect_to "#{request.path}?#{{filters: CmAdmin::Utils.encode_filter_params(applied_filter_params)}.to_query}"
       end
 
       def fetch_records_for_show_or_associated_action
@@ -158,8 +158,8 @@ module CmAdmin
           "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, model.name.constantize).resolve
         else
           "CmAdmin::#{model.name}Policy#{controller.action_name.classify}Scope".constantize
-                                                                             .new(Current.user, model.name.constantize)
-                                                                             .resolve
+            .new(Current.user, model.name.constantize)
+            .resolve
         end
       end
 
@@ -173,11 +173,11 @@ module CmAdmin
 
         assign_ivar(:@reflection, model.ar_model.reflect_on_association(current_action.child_records))
         reflection = controller.instance_variable_get(:@reflection)
-        associated_model = if reflection.klass.column_names.include?('type')
-                             CmAdmin::Model.find_by(name: reflection.plural_name.classify)
-                           else
-                             CmAdmin::Model.find_by(name: reflection.klass.name)
-                           end
+        associated_model = if reflection.klass.column_names.include?("type")
+          CmAdmin::Model.find_by(name: reflection.plural_name.classify)
+        else
+          CmAdmin::Model.find_by(name: reflection.klass.name)
+        end
         assign_ivar(:@associated_model, associated_model)
 
         child_records = ar_object.send(current_action.child_records)
@@ -193,23 +193,23 @@ module CmAdmin
         return controller.redirect_to(default_view_url) if default_view_url.present?
 
         eager_load_associations = current_action.eager_load_associations.presence ||
-                                  CmAdmin::Models::Action.find_by(associated_model, name: 'index')&.eager_load_associations.presence
+          CmAdmin::Models::Action.find_by(associated_model, name: "index")&.eager_load_associations.presence
         child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
         child_records = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize
-                                                                                .new(Current.user, child_records)
-                                                                                .resolve
+          .new(Current.user, child_records)
+          .resolve
         child_records = apply_scopes(child_records)
 
-        associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: 'index')
+        associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: "index")
         filter_action = associated_index_action || current_action
         assign_ivar(:@filters, filter_action.filters)
         assign_ivar(:@applied_filter_params, associated_model.filter_params(action_params, action: filter_action))
         associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-                                 filter_by(action_params, child_records, parent_record: ar_object,
-                                                                         filter_params: applied_filter_params)
-                               else
-                                 child_records
-                               end
+          filter_by(action_params, child_records, parent_record: ar_object,
+            filter_params: applied_filter_params)
+        else
+          child_records
+        end
         assign_ivar(:@associated_ar_object, associated_ar_object)
         [ar_object, associated_model, associated_ar_object]
       end
@@ -243,7 +243,7 @@ module CmAdmin
       def validate_selected_ids(selected_ids, redirect_url)
         referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
 
-        index_action = CmAdmin::Models::Action.find_by(model, name: 'index')
+        index_action = CmAdmin::Models::Action.find_by(model, name: "index")
         records = "CmAdmin::#{model.name}PolicyIndexScope".constantize.new(Current.user, model.name.constantize).resolve
         records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
         records = apply_scopes(records, index_action)
@@ -258,8 +258,8 @@ module CmAdmin
         return unless applied_filter_params.present? && params[:filters].blank? && params[:clear_filters].blank? && !controller.request.xhr?
 
         redirect_query = controller.request.query_parameters
-                           .slice('current_ct_page_view_id', CtPageView::CLEARED_PARAM)
-                           .merge(filters: CmAdmin::Utils.encode_filter_params(applied_filter_params))
+          .slice("current_ct_page_view_id", CtPageView::CLEARED_PARAM)
+          .merge(filters: CmAdmin::Utils.encode_filter_params(applied_filter_params))
         "#{controller.request.path}?#{redirect_query.to_query}"
       end
     end

@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Dashboard < Base
-      Result = Struct.new(:ar_object, :applied_filter_params, :redirect_url, keyword_init: true)
+      Result = Struct.new(:ar_object, :applied_filter_params, :redirect_url)
 
       def call
         authorize_with_policy

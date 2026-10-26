@@ -7,7 +7,7 @@ module CmAdmin
         def serialize(model, ar_object)
           base_data = FieldValue.record_with_fields(ar_object, model, :show)
           if ar_object.respond_to?(:friendly_id) || ar_object.respond_to?(:formatted_id)
-            base_data['friendly_id'] =
+            base_data["friendly_id"] =
               ar_object.try(:friendly_id) || ar_object.try(:formatted_id)
           end
 
@@ -60,7 +60,7 @@ module CmAdmin
           base_data = record.as_json
           if record.class.respond_to?(:rich_text_association_names)
             record.class.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, '')
+              field_name = association_name.to_s.sub(/^rich_text_/, "")
               if record.respond_to?(field_name)
                 rich_text = record.send(field_name)
                 base_data[field_name] = rich_text&.body&.to_s
@@ -73,7 +73,7 @@ module CmAdmin
         def record_subset(record, attrs)
           return serialize_record_with_rich_text(record) if attrs.empty?
 
-          base_data = attrs.each_with_object({ 'id' => record.try(:id) }) do |attr, acc|
+          base_data = attrs.each_with_object({"id" => record.try(:id)}) do |attr, acc|
             next unless record.respond_to?(attr)
 
             acc[attr] = record.send(attr)
@@ -81,7 +81,7 @@ module CmAdmin
 
           if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
             record.class.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, '')
+              field_name = association_name.to_s.sub(/^rich_text_/, "")
               if record.respond_to?(field_name)
                 rich_text = record.send(field_name)
                 base_data[field_name] = rich_text&.body&.to_s

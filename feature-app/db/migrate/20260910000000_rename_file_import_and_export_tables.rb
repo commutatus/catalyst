@@ -1,7 +1,7 @@
 class RenameFileImportAndExportTables < ActiveRecord::Migration[8.0]
   MODEL_RENAMES = {
-    'FileImport' => 'CtFileImport',
-    'FileExport' => 'CtFileExport'
+    "FileImport" => "CtFileImport",
+    "FileExport" => "CtFileExport"
   }.freeze
 
   MODEL_REFERENCE_COLUMNS = {

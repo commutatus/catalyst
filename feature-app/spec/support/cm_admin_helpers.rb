@@ -26,13 +26,13 @@ module CmAdminHelpers
   def wait_for_index_search(text, wait: 10)
     page.document.synchronize(wait) do
       state = page.evaluate_script(INDEX_FRAME_STATE_JS)
-      query = Rack::Utils.parse_nested_query(URI(state['href']).query)
-      applied = (CmAdmin::Utils.decode_filter_params(query['filters']) || {})['search'].to_s
-      loaded = state['src'] == state['href'] && !state['busy'] && state['complete']
+      query = Rack::Utils.parse_nested_query(URI(state["href"]).query)
+      applied = (CmAdmin::Utils.decode_filter_params(query["filters"]) || {})["search"].to_s
+      loaded = state["src"] == state["href"] && !state["busy"] && state["complete"]
       next if applied == text && loaded
 
       raise Capybara::ExpectationNotMet,
-            "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
+        "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
     end
   end
 
@@ -52,7 +52,7 @@ module CmAdminHelpers
   end
 
   def row_positions(*names)
-    row_texts = all('tbody tr').map(&:text)
+    row_texts = all("tbody tr").map(&:text)
     names.map { |name| row_texts.index { |t| t.include?(name) } }
   end
 end
