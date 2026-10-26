@@ -20,7 +20,7 @@ RSpec.describe CmAdmin::ViewHelpers::WidgetHelper do
           password: {dir: "asc"}
         }
       )
-
+        
       expect(helper.send(:scoped_sort_params, table_widget)).to eq(
         "created_at" => {"dir" => "desc", "type" => "TIMESTAMP"}
       )
