@@ -48,8 +48,13 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        name_fields = all("input[name='demo_form[name]']", minimum: 2)
-        name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
+        first("input[name='demo_form[name]']").set("Updated Form Name", clear: :backspace)
+
+        # The other name input lives on the "Field Parameter Examples" step; only the
+        # current step's fields are in the DOM, so it has to be updated after navigating.
+        navigate_to_progressive_step(7)
+        first("input[name='demo_form[name]']").set("Updated Form Name", clear: :backspace)
+
         complete_progressive_form
 
         expect(page).to have_content("Demo Form was updated")
@@ -676,7 +681,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders a custom label when label option is set" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       expect(page).to have_content("Status (via collection)")
     end
@@ -686,7 +691,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders select options from a static collection array" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       collection_selects = page.all("select[name='demo_form[status]']")
       collection_select = collection_selects.last
@@ -697,7 +702,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders radio button group options from a static collection array" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       all_preference_radios = page.all("input[name='demo_form[preference]'][type='radio']")
       radio_values = all_preference_radios.map(&:value)
@@ -711,7 +716,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         expect(demo_form.is_featured).to be false
-        navigate_to_progressive_step(6)
+        navigate_to_progressive_step(7)
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
         expect(name_inputs.find { |i| i[:disabled] != 'true' }).to be_present
@@ -723,7 +728,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         demo_form.update!(is_featured: true)
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        navigate_to_progressive_step(6)
+        navigate_to_progressive_step(7)
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
         expect(name_inputs.find { |i| i[:disabled] == 'true' }).to be_present
@@ -735,7 +740,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders custom data attributes on the input element" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       expect(page).to have_css("input[data-custom-attr='test-value']", visible: false)
     end
@@ -745,7 +750,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "wraps the field in a col-N div matching the configured col_size" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       input = find("input[data-custom-attr='test-value']", visible: false)
       expect(input.ancestor(".col-6", visible: false)).to be_present
@@ -756,7 +761,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders radio button group labels with the specified CSS classes" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      navigate_to_progressive_step(6)
+      navigate_to_progressive_step(7)
 
       preference_labels = page.all("label.btn.btn-outline-primary.btn-sm", visible: false)
       expect(preference_labels).not_to be_empty
