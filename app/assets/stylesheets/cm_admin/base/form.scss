@@ -112,6 +112,7 @@
     &:not(:last-child)::after {
       content: "";
       flex: 1 1 auto;
+      min-width: 24px;
       height: 2px;
       background-color: $gray-500;
       margin: 0 12px;
@@ -295,10 +296,6 @@
     font-size: $t4-text;
     line-height: 1.5;
     border-radius: 4px;
-
-    i {
-      font-size: 12px;
-    }
   }
 }
 

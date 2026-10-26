@@ -5,16 +5,19 @@
     = form_obj.hidden_field :step, value: current_step_index, name: 'step'
     - if current_step_index.positive?
       = button_tag type: 'submit', name: 'wizard_action_back', value: 'Back', class: 'btn-secondary' do
-        i.fa-solid.fa-chevron-left
-        | Back
+        span.btn-content.icon-leading
+          i.fa-solid.fa-chevron-left
+          | Back
     = button_tag type: 'submit', name: 'wizard_action_next', value: button_label, class: 'btn-cta' do
-      = button_label
-      i class=(is_last_progressive_step ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right')
+      span.btn-content.icon-trailing
+        = button_label
+        i class=(is_last_progressive_step ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right')
   - else
     .btn-group.dropup
       = button_tag type: 'submit', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit' } do
-        i.fa-solid.fa-check
-        | #{submit_button_text}
+        span.btn-content.icon-leading
+          i.fa-solid.fa-check
+          | #{submit_button_text}
       - if show_dropdown
         button.btn.btn-cta.dropdown-toggle.dropdown-toggle-split type='button' data-bs-toggle='dropdown' aria-expanded='false'
           span.visually-hidden Toggle Dropdown
