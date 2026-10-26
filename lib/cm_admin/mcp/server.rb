@@ -14,7 +14,8 @@ module CmAdmin
           version: ::CmAdmin::VERSION,
           instructions: server_instructions(project),
           tools: build_tools,
-          description: server_description
+          description: server_description,
+          configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
         )
       end
 
