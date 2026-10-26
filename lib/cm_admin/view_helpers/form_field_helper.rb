@@ -434,7 +434,8 @@ module CmAdmin
       end
 
       # Extracts symbols from the input string.
-      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to
+      # [:draft_order_product_attributes] removes th draft_order by dropping it
       # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
       # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
       def extract_symbols(input)
@@ -452,7 +453,7 @@ module CmAdmin
 
         destroy_ids = progressive_attachment_destroy_ids
         content_tag(:div, data: { section: "image-preview" }.merge(data_attributes)) do
-          if attached.class == ActiveStorage::Attached::Many
+          if attached.instance_of?(ActiveStorage::Attached::Many)
             attached.each do |attachment|
               next if destroy_ids.include?(attachment.id.to_s)
 
@@ -482,7 +483,7 @@ module CmAdmin
           end
 
           truncated_name = attachment.filename.to_s
-          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..-1]}" if truncated_name.length > 15
+          truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..]}" if truncated_name.length > 15
           concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: { action: "click->single-file-upload#removeAttachment" }) do
@@ -563,7 +564,7 @@ module CmAdmin
           options.merge(html_attrs) do |key, oldval, newval|
             case key.to_s
             when "class"
-              oldval + " " + newval
+              "#{oldval} #{newval}"
             when "data", "aria"
               oldval.merge(newval)
             else

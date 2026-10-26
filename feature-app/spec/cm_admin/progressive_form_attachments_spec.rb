@@ -15,6 +15,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   def uploaded_file(path, content_type: 'text/plain')
     Rack::Test::UploadedFile.new(Rails.root.join(path).to_s, content_type)
   end
+
   def current_draft
     CtFormDraft.for_owner(user).order(:created_at).last
   end
