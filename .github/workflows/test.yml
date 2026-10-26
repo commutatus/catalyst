@@ -95,9 +95,11 @@ jobs:
       # Runner images now ship Chrome 155, which crashes every system spec session;
       # pin to the previous major until the image stabilizes
       - name: Pin Chrome
+        id: chrome
         uses: browser-actions/setup-chrome@v2
         with:
           chrome-version: "154"
+          install-chromedriver: true
 
       - name: Set up database
         working-directory: feature-app
@@ -119,9 +121,8 @@ jobs:
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
           SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
-        run: |
-          export CHROME_BIN="$(find /opt/hostedtoolcache/setup-chrome -name chrome -type f | head -1)"
-          bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
         if: always() && (github.ref == 'refs/heads/main' || failure())
