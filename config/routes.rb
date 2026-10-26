@@ -24,7 +24,7 @@ CmAdmin::Engine.routes.draw do
     get '/global_search', action: 'search', as: 'global_search'
   end
 
-  mount CmAdmin::Mcp::RackApp.build => '/mcp' if CmAdmin.config.mcp_enabled
+  match '/mcp', to: 'mcp#handle', via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
 
   # Custom routes for specific controllers
   scope 'requests' do
@@ -45,6 +45,7 @@ CmAdmin::Engine.routes.draw do
       send(:post, 'ct_page_views/:id/duplicate', to: "#{model.name.underscore}#duplicate_ct_page_view",
                                                  as: "duplicate_ct_page_view_#{model.name.underscore}")
       send(:get, 'fetch_drawer', to: "#{model.name.underscore}#fetch_drawer", as: "cm_fetch_drawer_#{model.name.underscore}")
+      send(:get, ':id/row_actions', to: "#{model.name.underscore}#row_actions", as: "cm_row_actions_#{model.name.underscore}")
       send(:get, ':id/custom_action_modal/:action_name', to: "#{model.name.underscore}#custom_action_modal",
                                                          as: "cm_custom_action_modal_#{model.name.underscore}")
 

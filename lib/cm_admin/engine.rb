@@ -18,6 +18,16 @@ module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
+    # Rake tasks (by prefix) that boot the app without loading platform settings from the database,
+    # e.g. so assets:precompile can run in an image build with no database.
+    EXCLUDED_PROCESSES = %w[db: assets:].freeze
+
+    def self.excluded_process_running?
+      return false unless defined?(Rake) && Rake.respond_to?(:application)
+
+      Rake.application.top_level_tasks.any? { |task| task.start_with?(*EXCLUDED_PROCESSES) }
+    end
+
     paths.add 'app/contracts', eager_load: true
     paths.add 'app/blueprints', eager_load: true
 
@@ -66,7 +76,7 @@ module CmAdmin
 
     initializer 'cm_admin.rswag_ui' do
       Rswag::Ui.configure do |c|
-        c.swagger_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
+        c.openapi_endpoint '/api-docs/v1/swagger.yaml', 'API V1 Docs'
       end
     end
 
@@ -167,8 +177,8 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
-      if !ActiveRecord::Base.db_task_running? && (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') &&
-           defined?(::CmPlatformSetting))
+      if !CmAdmin::Engine.excluded_process_running? &&
+         (ActiveRecord::Base.connection.data_sources.include?('cm_platform_settings') && defined?(::CmPlatformSetting))
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
