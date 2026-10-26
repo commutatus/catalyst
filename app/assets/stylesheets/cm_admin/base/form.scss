@@ -182,7 +182,8 @@
     color: $gray-600;
     white-space: nowrap;
 
-    @media screen and (width <= 767px) {
+    // stylelint-disable-next-line media-feature-range-notation -- sassc can't parse range syntax
+    @media screen and (max-width: 767px) {
       display: none;
     }
   }
