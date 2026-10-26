@@ -1,6 +1,8 @@
 module CmAdmin
   module Actions
     module ProgressiveFormHelpers
+      ATTACHMENT_DESTROY_IDS_KEY = '_cm_attachment_destroy_ids'.freeze
+
       def progressive_form?
         current_action&.progressive?
       end
@@ -32,7 +34,13 @@ module CmAdmin
       def progressive_form_state
         return {} unless progressive_form?
 
-        progressive_draft&.data_hash || {}
+        (progressive_draft&.data_hash || {}).except(ATTACHMENT_DESTROY_IDS_KEY)
+      end
+
+      def progressive_attachment_destroy_ids
+        return [] unless progressive_form?
+
+        Array(progressive_draft&.data_hash&.[](ATTACHMENT_DESTROY_IDS_KEY)).map(&:to_s)
       end
 
       def progressive_form_attributes(form_params)
@@ -43,9 +51,10 @@ module CmAdmin
                      end
         scalar_attributes, file_attributes = attributes.partition { |_key, value| !file_value?(value) }
         state = progressive_form_state.merge(scalar_attributes.to_h).stringify_keys
+        destroy_ids = (progressive_attachment_destroy_ids + Array(form_params['attachment_destroy_ids'])).map(&:to_s).uniq
         with_progressive_draft do |draft|
           draft.stage_files!(file_attributes.to_h) if file_attributes.any?
-          draft.data = state
+          draft.data = destroy_ids.any? ? state.merge(ATTACHMENT_DESTROY_IDS_KEY => destroy_ids) : state
         end
         state
       end

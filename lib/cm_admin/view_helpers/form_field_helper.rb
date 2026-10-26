@@ -251,7 +251,8 @@ module CmAdmin
 
           concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
                                  data_attributes: { 'single-file-upload-target': 'preview' })
-          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          attached_obj = form_obj.object.send(cm_field.field_name)
+          is_attached = attached_obj&.attached? && !progressive_attachment_destroy_ids.include?(attached_obj.id.to_s)
           is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
@@ -449,12 +450,15 @@ module CmAdmin
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
+        destroy_ids = progressive_attachment_destroy_ids
         content_tag(:div, data: { section: "image-preview" }.merge(data_attributes)) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
+              next if destroy_ids.include?(attachment.id.to_s)
+
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached&.attached?
+          elsif attached&.attached? && !destroy_ids.include?(attached.id.to_s)
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
