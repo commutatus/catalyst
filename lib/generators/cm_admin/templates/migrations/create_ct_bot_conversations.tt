@@ -3,6 +3,7 @@ class CreateCtBotConversations < ActiveRecord::Migration[<%= ActiveRecord::VERSI
     create_table :ct_bot_conversations do |t|
       t.string :title
       t.references :user, null: false, foreign_key: true
+      t.decimal :total_cost_cents, precision: 20, scale: 8, null: false, default: 0
 
       t.timestamps
     end

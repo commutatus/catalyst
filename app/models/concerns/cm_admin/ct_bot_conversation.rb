@@ -21,6 +21,7 @@ module CmAdmin
           column :title
           column :full_name, field_type: :association, association_name: 'user',
                              association_type: 'belongs_to', header: 'User'
+          column :total_cost, field_type: :money, header: 'Total Cost (USD)'
           column :created_at, field_type: :datetime
           column :updated_at, field_type: :datetime
         end
@@ -31,6 +32,7 @@ module CmAdmin
               field :title
               field :full_name, field_type: :association, association_name: 'user',
                                 association_type: 'belongs_to', label: 'User'
+              field :total_cost, label: 'Total Cost (USD)'
             end
             cm_section 'Log Details' do
               field :created_at, field_type: :datetime
@@ -45,6 +47,7 @@ module CmAdmin
             column :content, field_type: :rich_text
             column :status, field_type: :badge, badge_class: CmAdmin::CtBotMessage::STATUS_TAG_COLOR
             column :read, field_type: :boolean
+            column :total_cost, field_type: :money, header: 'Total Cost'
             column :created_at, field_type: :datetime
           end
         end

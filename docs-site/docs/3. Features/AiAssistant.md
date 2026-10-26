@@ -17,7 +17,8 @@ reply live, and can ask clarifying questions back when a request is ambiguous.
   via an `ask_user_question` tool and the user answers on an options card
 - **Per-role opt-in** — the `is_ai_assistant_enabled` flag on `CmRole`
 - **Cost tracking** — every LLM request is recorded as a `CtCostTracking`
-  (tokens per type, total cost, and the raw request payload for audit)
+  (tokens per type, total cost, and the raw request payload for audit), with
+  totals rolled up onto each message and conversation
 - **Permission-scoped answers** — tool calls run through the same Pundit
   policy scopes as the web UI, evaluated for the asking user
 
@@ -145,7 +146,9 @@ app **and** Sidekiq after changing them.
    a `CtBotArtifact` and rendered as a radio/checkbox card. Submitting an
    answer creates a user message, which triggers a fresh reply.
 6. `ruby_llm` usage entries are persisted as `CtCostTracking` records with
-   the request payload attached — visible per message and in the Cost
+   the request payload attached. Each tracking refreshes the message's
+   `total_cost` (sum of its trackings), which in turn refreshes the
+   conversation's `total_cost` — visible per message and in the Cost
    Trackings index (filterable by provider and model).
 7. On failure the reply is marked `failed` with a friendly error message and
    the exception is reported via Airbrake.
@@ -165,8 +168,10 @@ app **and** Sidekiq after changing them.
 
 ## Admin views
 
-- **Bot Conversations** — index + show (with a Messages tab) for auditing chats
-- **Bot Messages** — index/show per message, including a Cost Trackings tab
+- **Bot Conversations** — index + show (with a Messages tab) for auditing
+  chats, including a rolled-up Total Cost column
+- **Bot Messages** — index/show per message with Total Cost, including a Cost
+  Trackings tab
 - **Cost Trackings** — global index with provider/model filters
 
 Permission rows for `CtBotConversation`/`CtBotMessage` appear on a role only

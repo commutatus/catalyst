@@ -9,9 +9,17 @@ class CtCostTracking < ApplicationRecord
 
   monetize :total_cost_cents, allow_nil: true
 
+  after_commit :refresh_trackable_total_cost, on: %i[create destroy], if: -> { total_cost_cents.present? }
+
   def request_payload_json
     return unless request_payload.attached?
 
     @request_payload_json ||= JSON.parse(request_payload.download).with_indifferent_access
+  end
+
+  private
+
+  def refresh_trackable_total_cost
+    trackable.refresh_total_cost! if trackable&.persisted? && trackable.respond_to?(:refresh_total_cost!)
   end
 end
