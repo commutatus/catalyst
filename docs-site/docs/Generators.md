@@ -53,7 +53,7 @@ rails generate cm_admin:install
 - Sets up custom JavaScript and CSS files
 - Creates the application policy for authorization
 - Mounts the CM Admin engine in routes
-- Creates migrations for FileImport, CmIndexPreferences, and FileExports
+- Creates migrations for the `ct_file_imports`, `ct_file_exports` and `cm_index_preferences` tables
 - Installs i18n ActiveRecord for translations
 - Runs database migrations
 

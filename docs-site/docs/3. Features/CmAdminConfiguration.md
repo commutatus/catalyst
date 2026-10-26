@@ -1,16 +1,20 @@
 # CmAdmin Configuration
 
-All cm-admin global settings live in the initializer file (`config/initializers/zcm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The leading `z` in the filename ensures the initializer is loaded last in the Rails boot sequence, so any models it references are already defined.
+All cm-admin global settings live in the initializer file (`config/initializers/zcm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. Rails doesn't allow models to be autoloaded while initializers run, so wrap the block in `Rails.application.reloader.to_prepare`; it then runs once the app is ready and again after each code reload.
 
 ```ruby
 # config/initializers/zcm_admin.rb
-CmAdmin.configure do |config|
-  config.layout = 'admin'
-  config.included_models = [User, Post]
-  config.project_name = 'My App'
-  # ...see sections below for every option
+Rails.application.reloader.to_prepare do
+  CmAdmin.configure do |config|
+    config.layout = 'admin'
+    config.included_models = [User, Post]
+    config.project_name = 'My App'
+    # ...see sections below for every option
+  end
 end
 ```
+
+A model whose table doesn't exist yet (for example, before `db:migrate` has run) is skipped rather than failing the boot; it appears in the admin once its table has been created.
 
 ---
 
