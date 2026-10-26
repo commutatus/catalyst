@@ -15,12 +15,16 @@ class CtBotMessage < ApplicationRecord
   has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message
   has_many :cost_trackings, -> { order(:id) }, class_name: 'CtCostTracking', as: :trackable,
                                                dependent: :destroy, inverse_of: :trackable
+
+  monetize :total_cost_cents, allow_nil: true
+
   validates :content, presence: true, unless: -> { (assistant? && pending?) || files.attached? }
   validate :files_within_size_limit
 
   scope :unread, -> { where(read: false) }
 
   after_create_commit :request_reply, if: :user?
+  after_destroy_commit :refresh_conversation_total_cost
 
   def unread?
     !read
@@ -33,7 +37,16 @@ class CtBotMessage < ApplicationRecord
                                  { id: ActionView::RecordIdentifier.dom_id(self), html: })
   end
 
+  def refresh_total_cost!
+    update_column(:total_cost_cents, cost_trackings.sum(:total_cost_cents))
+    refresh_conversation_total_cost
+  end
+
   private
+
+  def refresh_conversation_total_cost
+    ct_bot_conversation.refresh_total_cost! unless ct_bot_conversation.destroyed?
+  end
 
   def files_within_size_limit
     return if files.none? { |file| file.blob.byte_size > MAX_FILE_SIZE }
