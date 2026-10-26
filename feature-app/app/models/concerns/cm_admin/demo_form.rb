@@ -1,5 +1,5 @@
 module CmAdmin
-  module DemoForm
+  module DemoForm # rubocop:disable Metrics/ModuleLength
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = { draft: 'cm-badge-yellow', published: 'cm-badge-green', rejected: 'cm-badge-red', archived: 'cm-badge-gray' }.freeze

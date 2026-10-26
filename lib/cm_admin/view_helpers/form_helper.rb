@@ -4,7 +4,7 @@ require 'uri'
 
 module CmAdmin
   module ViewHelpers
-    module FormHelper
+    module FormHelper # rubocop:disable Metrics/ModuleLength
       include FormFieldHelper
 
       REJECTABLE = %w[id created_at updated_at].freeze
