@@ -16,7 +16,7 @@ module CmAdmin
         puts "\n✅ Migration complete!"
 
         puts "👉 Add `CtBotConversation, CtBotMessage, CtCostTracking` to `config.included_models` in `zcm_admin.rb`"
-        puts "👉 Enable the AI Assistant on a role to show the chat widget (`is_ai_assistant_enabled`)"
+        puts "👉 Enable Catalyst AI on a role to show the chat widget (`is_ai_assistant_enabled`)"
         puts "⚙️ run `rails db:migrate`\n"
       end
     end

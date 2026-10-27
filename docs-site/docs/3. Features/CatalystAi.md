@@ -1,6 +1,6 @@
-# AI Assistant (CT Bot)
+# Catalyst AI (CT Bot)
 
-cm-admin ships with an opt-in AI assistant that lives inside the admin panel.
+cm-admin ships with Catalyst AI, an opt-in AI assistant that lives inside the admin panel.
 Users with an enabled role get a floating chat widget on every admin page and
 can ask questions in natural language — the assistant answers using read-only
 [MCP tools](./McpServer.md) against your admin-registered models, streams the
@@ -68,7 +68,7 @@ production:
 
 ### 5. Enable the assistant on roles
 
-Edit each `CmRole` in the admin panel and switch on **AI Assistant**. The
+Edit each `CmRole` in the admin panel and switch on **Catalyst AI**. The
 widget renders only for users whose role has the flag — and the chat
 endpoints return `404` without it.
 
@@ -107,7 +107,7 @@ end
 
 ## Platform settings
 
-Three admin-managed settings under the **AI Assistant** category configure
+Three admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
 `CmPlatformSetting.add_cm_default_settings` or the Platform Settings page):
 
@@ -157,7 +157,7 @@ app **and** Sidekiq after changing them.
 
 ## Security notes
 
-- All chat endpoints require an AI-Assistant-enabled role and scope every
+- All chat endpoints require a Catalyst-AI-enabled role and scope every
   query to `Current.user` — users can only read their own conversations.
 - Channel subscriptions use signed stream names; a stream for another user's
   conversation can't be forged.
@@ -175,4 +175,4 @@ app **and** Sidekiq after changing them.
 - **Cost Trackings** — global index with provider/model filters
 
 Permission rows for `CtBotConversation`/`CtBotMessage` appear on a role only
-while AI Assistant is enabled; disabling the flag removes them.
+while Catalyst AI is enabled; disabling the flag removes them.

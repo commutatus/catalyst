@@ -3,7 +3,7 @@
 - stream = CmAdmin::CtBotChannel.signed_stream(conversation) if conversation
 - current_page = pagy&.page || 1
 - next_page_path = cm_admin.ct_bot_conversation_path(conversation, page: pagy.next) if pagy&.next
-- title = conversation&.title || 'AI Assistant'
+- title = conversation&.title || 'New Chat'
 - read_url = cm_admin.mark_read_ct_bot_conversation_path(conversation) if conversation
 
 = turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
@@ -16,9 +16,9 @@
         i.fa-regular.fa-plus
       button.chat-widget__action.chat-widget__action--plain-no-border[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
         span.chat-widget__icon.chat-widget__icon--expand
-          i.fa-regular.fa-expand
+          i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
         span.chat-widget__icon.chat-widget__icon--collapse
-          i.fa-regular.fa-compress
+          i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
   .chat-widget__body[data-chat-widget-target="messages" data-stream=stream data-read-url=read_url]
     - unless conversation
       = render 'cm_admin/chat_widget/message', role: 'assistant', text: CtBotConversation.greeting
