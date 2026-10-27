@@ -111,7 +111,7 @@ Each app is also reachable directly at `https://cm-admin-pr-<number>.fly.dev`.
 - points `db:seed` at `db/seeds/review.rb`;
 - reads the Postmark token from the `POSTMARK_API_TOKEN` Fly secret, since only development credentials are committed;
 - builds mailer links from `APP_HOST`;
-- stores Active Storage uploads in the app's Tigris bucket.
+- stores Active Storage uploads in the app's Tigris bucket. The release command (`bin/review-app-release` → `tigris:configure_cors`) sets the bucket's CORS rules so browsers can direct-upload from `*.catalyst.platforms.commutatus.com` and `*.fly.dev`.
 
 ### The database
 

@@ -128,6 +128,13 @@ module CmAdmin
             form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
               html_attrs: {data: {default_year_selector: true}}
           end
+
+          cm_section "Constant Maps" do
+            nested_form_field :constant_maps, submit_text: "+ Add Constant Map" do
+              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+              form_field :file, input_type: :single_file_upload
+            end
+          end
         end
 
         custom_action name: "approve", display_name: "Approve", route_type: "member", verb: "patch",

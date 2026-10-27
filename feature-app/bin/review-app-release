@@ -7,3 +7,5 @@ bin/rails db:prepare
 # db:prepare's built-in seed runs while cm_admin models are not registered, so it skips permissions.
 # A standalone db:seed fills them in; it is safe to repeat because CmPermission validates uniqueness.
 bin/rails db:seed
+# Direct uploads go browser -> Tigris, so the bucket must allow the review domains via CORS.
+bin/rails tigris:configure_cors
