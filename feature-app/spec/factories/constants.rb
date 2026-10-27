@@ -35,5 +35,9 @@ FactoryBot.define do
       constant_type { "calendar_year" }
       name { Date.current.year.to_s }
     end
+
+    trait :color do
+      constant_type { "color" }
+    end
   end
 end

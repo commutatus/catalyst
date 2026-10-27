@@ -50,6 +50,21 @@ module CmAdmin
       [%w[Active true], %w[Inactive false]]
     end
 
+    def select_options_for_blog_category(_ = nil, _ = nil)
+      ::BlogCategory.order(:name).pluck(:name, :id)
+    end
+
+    def select_options_for_blog_post_status(_ = nil, _ = nil)
+      ::BlogPost.statuses.keys.map { |status| [status.to_s.titleize, status] }
+    end
+
+    def blog_post_preview_link(record, _field_name)
+      content_tag(:a, href: "/cm_admin/blog_posts/#{record.id}/preview") do
+        content_tag(:span, "Preview") +
+          content_tag(:i, "", class: "fa-regular fa-eye", style: "margin-left: 5px;")
+      end.html_safe
+    end
+
     def select_options_for_preference(_ = nil, _ = nil)
       [
         ["Option 1", "option_1"],

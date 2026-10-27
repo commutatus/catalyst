@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -63,6 +63,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_000000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "blog_categories", force: :cascade do |t|
+    t.bigint "color_id"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.string "slug"
+    t.datetime "updated_at", null: false
+    t.index ["color_id"], name: "index_blog_categories_on_color_id"
+    t.index ["slug"], name: "index_blog_categories_on_slug", unique: true
+  end
+
+  create_table "blog_posts", force: :cascade do |t|
+    t.datetime "archived_at"
+    t.bigint "blog_category_id"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.boolean "is_featured", default: false, null: false
+    t.datetime "published_at"
+    t.string "slug"
+    t.integer "status", default: 0, null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["blog_category_id"], name: "index_blog_posts_on_blog_category_id"
+    t.index ["user_id"], name: "index_blog_posts_on_user_id"
   end
 
   create_table "cm_ai_conversations", force: :cascade do |t|
@@ -659,6 +685,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_000000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "blog_categories", "constants", column: "color_id"
+  add_foreign_key "blog_posts", "blog_categories"
+  add_foreign_key "blog_posts", "users"
   add_foreign_key "cm_ai_messages", "cm_ai_conversations"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"

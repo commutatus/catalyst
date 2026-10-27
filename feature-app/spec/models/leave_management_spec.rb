@@ -3,6 +3,11 @@ require "rails_helper"
 RSpec.describe "Leave management models" do
   include ActiveSupport::Testing::TimeHelpers
 
+  # Seeds create a compensatory LeaveType and example requests/balances that
+  # clash with the "only one compensatory leave type" validation and the
+  # balance math asserted below.
+  before { truncate_tables!(:leave_types, :constants) }
+
   describe LeaveType do
     it "requires a carry-forward quota no greater than the annual quota" do
       leave_type = FactoryBot.build(:leave_type, :carry_forward, annual_quota: 10, maximum_carry_forward_quota: 11)

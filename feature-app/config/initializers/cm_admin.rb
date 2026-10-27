@@ -2,8 +2,8 @@ CmAdmin.configure do |config|
   # Sets the default layout to be used for admin
   config.layout = "admin"
   config.included_models = [Constant, User, CmRole, DemoForm, LeaveRequest, LeaveType, Holiday,
-    EmployeeLeaveBalance, CompensatoryLeaveCredit, CmPlatformSetting, CmSupportTicket, CmCronJob, CmCronJobLog, ApiToken, CmPrompt,
-    CtFileExport, CtFileImport]
+    EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, CmPlatformSetting, CmSupportTicket, CmCronJob,
+    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.use_catalyst_otp = true
@@ -24,6 +24,8 @@ CmAdmin.configure do |config|
       only the fields you need when listing.
     - LeaveRequest, LeaveType, EmployeeLeaveBalance, and CompensatoryLeaveCredit —
       leave-management records used to exercise admin workflows.
+    - BlogPost / BlogCategory — blog records with draft/published/archived
+      lifecycle actions used to exercise custom actions and filters.
     - Holiday — holiday dates excluded from leave duration calculations.
     - DemoForm / Constant — demo/test models, not production data.
 
