@@ -146,8 +146,15 @@ module CmAdmin
 
       def bulk_action_items(bulk_items, current_action_name)
         content_tag :div, class: "bulk-action-dropdown" do
-          concat(link_to("Bulk Actions", "#", class: "dropdown-toggle", role: "button", id: "dropdownMenuLink", data: {bs_toggle: "dropdown"},
-            aria: {expanded: false}))
+          concat(content_tag(:span, "", class: "table-info-separator", aria: {hidden: "true"}))
+
+          concat(
+            link_to("#", class: "btn-ghost bulk-action-toggle dropdown-toggle", role: "button", id: "dropdownMenuLink",
+              data: {bs_toggle: "dropdown"}, aria: {expanded: false}) do
+              concat(tag.i(class: "fa-regular fa-layer-group"))
+              concat(content_tag(:span, "Bulk Actions"))
+            end
+          )
 
           concat(
             content_tag(:ul, class: "dropdown-menu", aria: {labelledby: "dropdownMenuLink"}) do
@@ -161,9 +168,11 @@ module CmAdmin
         model_name = @associated_model&.name.presence || @model.name
 
         bulk_items.each do |bulk_action|
-          next unless bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+          next unless bulk_action.name.present?
 
-          scoped_model = bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+          scoped_model = policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          next unless scoped_model
 
           has_scoped_record = if current_action_name == "index"
             scoped_model.present?

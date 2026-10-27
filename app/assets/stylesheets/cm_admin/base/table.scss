@@ -98,6 +98,23 @@
     }
   }
 
+  .table-info-separator {
+    color: $ink-lightest-clr;
+    flex-shrink: 0;
+    &::before {
+      content: "\2022";
+    }
+  }
+
+  .table-selected-count {
+    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    line-height: 22px;
+    margin: 0;
+  }
+
   .bulk-action-bar {
     font-size: $t4-text;
   }
