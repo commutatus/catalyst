@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
 
 import {
+  buildDestroyAttachmentInput,
   buildDestroyAttachmentWrapper,
   buildPreviewImageElement,
   buildRemoveButtonElement,
-  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
   DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,
@@ -74,12 +74,7 @@ export default class extends Controller {
     const arId = destroyEl.dataset.arId;
     if (arId) {
       destroyEl.classList.add("hidden");
-
-      const hiddenInput = document.createElement("input");
-      hiddenInput.type = "hidden";
-      hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
-      hiddenInput.value = arId;
-      this.element.appendChild(hiddenInput);
+      this.element.appendChild(buildDestroyAttachmentInput(arId));
       return;
     }
 
