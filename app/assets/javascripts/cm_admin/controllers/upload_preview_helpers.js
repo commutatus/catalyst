@@ -175,7 +175,7 @@ export const markUploadProgressFailed = (progressEl, retryAction) => {
 
   progressEl
     .querySelector(".cm-upload-progress-icon")
-    ?.classList.add("fa-regular", "fa-circle-exclamation");
+    ?.classList.add("fa-solid", "fa-circle-exclamation");
 
   if (retryAction) {
     const retryButton = document.createElement("button");
