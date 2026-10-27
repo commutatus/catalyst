@@ -4,6 +4,7 @@ RSpec.describe "Sort - Functionality", type: :system do
   include Warden::Test::Helpers
 
   before do
+    DemoForm.delete_all
     User.delete_all
   end
 

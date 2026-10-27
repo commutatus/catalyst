@@ -4,6 +4,7 @@ RSpec.describe "Sort - UI", type: :system do
   include Warden::Test::Helpers
 
   before do
+    DemoForm.delete_all
     User.delete_all
     UserForm.delete_all
     Constant.delete_all
