@@ -19,8 +19,7 @@ concurrency:
 jobs:
   test:
     if: ${{ github.event_name == 'pull_request' || !contains(github.event.head_commit.message, '[skip-tests]') }}
-    # Pinned: ubuntu-latest migrated to Ubuntu 26 whose Chrome 155 breaks our system specs
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       BUNDLE_PATH: ${{ github.workspace }}/feature-app/vendor/bundle
@@ -92,15 +91,6 @@ jobs:
       - name: Install JS dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      # Runner images now ship Chrome 155, which crashes every system spec session;
-      # pin to the previous major until the image stabilizes
-      - name: Pin Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          chrome-version: "154"
-          install-chromedriver: true
-
       - name: Set up database
         working-directory: feature-app
         env:
@@ -121,7 +111,6 @@ jobs:
         env:
           RAILS_TEST_VERSION: ${{ matrix.rails-version }}
           SCREENSHOTS: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
-          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: bundle exec appraisal rails-${{ matrix.rails-version }} parallel_rspec spec
 
       - name: Upload screenshots
