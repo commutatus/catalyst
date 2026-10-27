@@ -2,7 +2,7 @@ module Blueprints
   module CmApi
     class CmSupportTicketBlueprint < Blueprinter::Base
       fields :id, :name, :description, :priority, :created_by_id, :created_by_name, :created_by_email,
-             :cm_admin_version, :browser_name, :browser_version
+        :cm_admin_version, :browser_name, :browser_version
 
       field :description do |ticket|
         ticket.description.body.to_s
@@ -17,7 +17,7 @@ module Blueprints
           ticket.attachments.map do |attachment|
             base64_content = begin
               Base64.strict_encode64(attachment.blob.download)
-            rescue StandardError
+            rescue
               nil
             end
 

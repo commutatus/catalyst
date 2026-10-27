@@ -8,9 +8,9 @@ module MentionNotifiable
       CmAdmin.send_email(
         to: mentioned.email,
         subject: subject,
-        partial_file_path: 'cm_admin/mailers/comments/mention_notification',
-        partial_locals: { comment: mentionable },
-        button_text: 'View Comments',
+        partial_file_path: "cm_admin/mailers/comments/mention_notification",
+        partial_locals: {comment: mentionable},
+        button_text: "View Comments",
         button_link: mentionable.cm_link
       )
     end

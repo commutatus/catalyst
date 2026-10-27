@@ -4,6 +4,6 @@ class BaseException < StandardError
   end
 
   def message
-    @message || 'Hello!'
+    @message || "Hello!"
   end
 end

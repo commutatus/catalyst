@@ -8,9 +8,9 @@ module CmAdmin
       log_webhook if CmAdmin.config.enable_webhook_processing
       process_webhook
       webhook_success_response
-    rescue StandardError => e
+    rescue => e
       Rails.logger.error("Webhook processing failed: #{e.class} #{e.message}")
-      Airbrake.notify(e, context: { message: 'Webhook processing failed' }) if defined?(Airbrake)
+      Airbrake.notify(e, context: {message: "Webhook processing failed"}) if defined?(Airbrake)
       webhook_error_response(e)
     end
 
@@ -21,7 +21,8 @@ module CmAdmin
     # Runs before the webhook is logged or processed, so
     # unauthenticated requests never create CmWebhookEvent records.
     # Render a response to reject the request.
-    def authenticate_webhook; end
+    def authenticate_webhook
+    end
 
     def log_webhook
       @webhook_event = find_existing_webhook_event || create_webhook_event
@@ -83,8 +84,8 @@ module CmAdmin
 
       @webhook_event.raw_payload.attach(
         io: StringIO.new(webhook_payload.to_json),
-        filename: 'payload.json',
-        content_type: 'application/json'
+        filename: "payload.json",
+        content_type: "application/json"
       )
     end
 
@@ -97,7 +98,7 @@ module CmAdmin
     # Override in subclass to return the permitted webhook payload.
     def webhook_payload
       raise NotImplementedError,
-            "#{self.class.name} must implement #webhook_payload to explicitly permit safe fields"
+        "#{self.class.name} must implement #webhook_payload to explicitly permit safe fields"
     end
 
     # Override in subclass to return the external event ID used for

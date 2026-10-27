@@ -69,7 +69,7 @@ end
 ```
 
 3. Add `belongs_to :cm_role, optional: true` in the `User` model.
-4. Include `CmRole` in the `config.included_models` section of `config/initializers/zcm_admin.rb`.
+4. Include `CmRole` in the `config.included_models` section of `config/initializers/cm_admin.rb`.
 5. Assign `cm_role_id` to `1` for any user in the `User` Model, and use that user to log in.
 
 ## Setting up scopes

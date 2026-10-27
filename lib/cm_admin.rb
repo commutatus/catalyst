@@ -1,83 +1,81 @@
-require 'zeitwerk'
-require 'slim'
-require 'cm_admin/version'
-require 'cm_admin/engine'
-require 'cm_admin/model'
-require 'cm_admin/view_helpers'
-require 'cm_admin/utils'
-require 'cm_admin/configuration'
-require 'cm_admin/migration_checker'
-require 'cm_admin/config_deploy_sync'
-require 'cm_admin/filter_conditions'
-require 'cm_admin/delivery_providers/email'
-require 'cm_admin/delivery_providers/gupshup'
-require 'rails_charts'
+require "zeitwerk"
+require "slim"
+require "cm_admin/version"
+require "cm_admin/engine"
+require "cm_admin/model"
+require "cm_admin/view_helpers"
+require "cm_admin/utils"
+require "cm_admin/configuration"
+require "cm_admin/migration_checker"
+require "cm_admin/config_deploy_sync"
+require "cm_admin/filter_conditions"
+require "cm_admin/delivery_providers/email"
+require "cm_admin/delivery_providers/gupshup"
+require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
-  module ActiveRecord
-    class Base
-      extend CmAdmin::FilterConditions
+  ActiveRecord::Base.class_eval do
+    extend CmAdmin::FilterConditions
 
-      # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
-      # attach `action_type` and `action_name` audit metadata sourced from
-      # `CmCurrent`. This lets every CRUD and custom-action mutation be
-      # queried as a first-class dimension on the `versions` table without
-      # developers repeating `meta:` configuration on every model.
-      #
-      # Meta is only injected when the host app's `versions` table actually
-      # has the `action_type` / `action_name` columns (added by the
-      # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
-      # haven't run it are not broken. Developer-supplied meta keys for
-      # `action_type` / `action_name` are always respected.
-      def self.has_paper_trail(options = {}, **keyword_options, &block)
-        options = options.merge(keyword_options)
-        if cm_admin_audit_metadata_available?
-          existing_meta = options[:meta] || {}
-          injected_meta = {
-            action_type: ->(_record) { ::CmCurrent.action_type },
-            action_name: ->(_record) { ::CmCurrent.action_name }
-          }
-          options[:meta] = injected_meta.merge(existing_meta)
-        end
-        super(options, &block)
+    # Wrap PaperTrail's `has_paper_trail` so cm-admin can automatically
+    # attach `action_type` and `action_name` audit metadata sourced from
+    # `CmCurrent`. This lets every CRUD and custom-action mutation be
+    # queried as a first-class dimension on the `versions` table without
+    # developers repeating `meta:` configuration on every model.
+    #
+    # Meta is only injected when the host app's `versions` table actually
+    # has the `action_type` / `action_name` columns (added by the
+    # `cm_admin:add_audit_metadata_to_versions` generator), so apps that
+    # haven't run it are not broken. Developer-supplied meta keys for
+    # `action_type` / `action_name` are always respected.
+    def self.has_paper_trail(options = {}, **keyword_options, &block)
+      options = options.merge(keyword_options)
+      if cm_admin_audit_metadata_available?
+        existing_meta = options[:meta] || {}
+        injected_meta = {
+          action_type: ->(_record) { ::CmCurrent.action_type },
+          action_name: ->(_record) { ::CmCurrent.action_name }
+        }
+        options[:meta] = injected_meta.merge(existing_meta)
       end
+      super(options, &block)
+    end
 
-      def self.cm_admin_audit_metadata_available?
-        return false unless defined?(::PaperTrail::Version)
-        return false unless ::PaperTrail::Version.table_exists?
+    def self.cm_admin_audit_metadata_available?
+      return false unless defined?(::PaperTrail::Version)
+      return false unless ::PaperTrail::Version.table_exists?
 
-        ::PaperTrail::Version.column_names.include?('action_type') &&
-          ::PaperTrail::Version.column_names.include?('action_name')
-      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
-        false
-      end
+      ::PaperTrail::Version.column_names.include?("action_type") &&
+        ::PaperTrail::Version.column_names.include?("action_name")
+    rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+      false
+    end
 
-      def self.cm_admin(&block)
-        # skip initialization for db migrate task.
-        return if db_task_running? || assets_task_running?
-        # The DSL reads the table's columns, so skip models whose table doesn't
-        # exist yet (e.g. while generators boot the app before db:migrate).
-        return unless cm_admin_table_available?
+    def self.cm_admin(&block)
+      # skip initialization for db migrate task.
+      return if db_task_running? || assets_task_running?
+      # The DSL reads the table's columns, so skip models whose table doesn't
+      # exist yet (e.g. while generators boot the app before db:migrate).
+      return unless cm_admin_table_available?
 
-        include(CmActionTextAttachable)
-        CmAdmin.initialize_model(self, &block)
-      end
+      include(CmActionTextAttachable)
+      CmAdmin.defer_model_initialization(self, &block)
+    end
 
-      def self.cm_admin_table_available?
-        table_exists?
-      rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
-        false
-      end
+    def self.cm_admin_table_available?
+      table_exists?
+    rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
+      false
+    end
 
-      def self.db_task_running?
-        defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('db:') && task != 'db:seed' }
-      end
+    def self.db_task_running?
+      defined?(Rake) && Rake.methods.include?(:application) &&
+        Rake.application&.top_level_tasks&.any? { |task| task.include?("db:") && task != "db:seed" }
+    end
 
-      def self.assets_task_running?
-        defined?(Rake) && Rake.methods.include?(:application) &&
-          Rake.application&.top_level_tasks&.any? { |task| task.include?('assets:') }
-      end
+    def self.assets_task_running?
+      defined?(Rake) && Rake.methods.include?(:application) &&
+        Rake.application&.top_level_tasks&.any? { |task| task.include?("assets:") }
     end
   end
 end
@@ -89,20 +87,63 @@ module CmAdmin
   class Error < StandardError; end
 
   class << self
-    def configure
-      # instance_eval(&block)
-      @config ||= Configuration.new
-      yield(@config)
+    # Configuration blocks called while the app is still booting are deferred
+    # until the engine's to_prepare hook, so the host initializer can reference
+    # app models (e.g. `config.included_models = [User]`) regardless of its
+    # filename or load order. Deferred blocks are replayed on every code reload
+    # so the model references never go stale in development.
+    #
+    # A host that wraps CmAdmin.configure in `Rails.application.reloader.to_prepare`
+    # re-registers the same block on each reload; it is replaced rather than run
+    # twice, since the engine's to_prepare hook runs right after it.
+    def configure(&block)
+      key = block.source_location
+      if !@configuration_prepared || deferred_configurations.key?(key)
+        deferred_configurations[key] = block
+      else
+        yield(config)
+      end
+    end
+
+    def apply_deferred_configuration!
+      @configuration_prepared = true
+      deferred_configurations.each_value { |block| block.call(config) }
+    end
+
+    def deferred_configurations
+      @deferred_configurations ||= {}
     end
 
     def config
       @config ||= Configuration.new
     end
 
+    # The cm_admin block is evaluated once the model's class body has finished
+    # loading, so it sees enums and other macros declared after the CmAdmin
+    # concern is included. Autoloaded models are initialized from the Zeitwerk
+    # on_load hook (see engine.rb); anything still pending is initialized the
+    # first time the registered models are read.
+    def defer_model_initialization(entity, &block)
+      pending_models[entity] = block
+    end
+
+    def initialize_pending_model(entity)
+      block = pending_models.delete(entity)
+      initialize_model(entity, &block) if block
+    end
+
+    def initialize_pending_models
+      initialize_pending_model(pending_models.each_key.first) until pending_models.empty?
+    end
+
+    def pending_models
+      @pending_models ||= {}.compare_by_identity
+    end
+
     def initialize_model(entity, &)
       return unless entity.is_a?(Class)
 
-      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({ name: entity.name })
+      CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({name: entity.name})
 
       config.cm_admin_models << CmAdmin::Model.new(entity, &)
     end
@@ -173,24 +214,24 @@ module CmAdmin
       notify_on_failure: true
     )
       record_attributes = if record
-                            {
-                              module_name: record.class.name,
-                              record_type: record.class.name,
-                              record_id: record.id,
-                              record_url: record_url_for(record)
-                            }
-                          else
-                            {}
-                          end
+        {
+          module_name: record.class.name,
+          record_type: record.class.name,
+          record_id: record.id,
+          record_url: record_url_for(record)
+        }
+      else
+        {}
+      end
 
       triggered_by_attributes = if Current.user
-                                   {
-                                     triggered_by_type: 'user',
-                                     triggered_by_id: Current.user.id
-                                   }
-                                 else
-                                   { triggered_by_type: 'system' }
-                                end
+        {
+          triggered_by_type: "user",
+          triggered_by_id: Current.user.id
+        }
+      else
+        {triggered_by_type: "system"}
+      end
 
       SendCmAdminEmailJob.perform_later(
         to: to,
@@ -226,12 +267,12 @@ module CmAdmin
     end
 
     def default_record_url(record)
-      return unless record && record.id
+      return unless record&.id
 
       be_url = Rails.application.credentials[:be_url]
       return unless be_url
 
-      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix('/')
+      mount_path = CmAdmin::Engine.mount_path.to_s.delete_prefix("/")
       "#{be_url}/#{mount_path}/#{record.class.name.underscore.pluralize}/#{record.id}"
     end
 
@@ -244,7 +285,7 @@ module CmAdmin
         # TODO: figure out a way to define this at once, for both bundle and CM Support
         Rails.application.credentials.dig(:cm_admin, :project_access_key)
       else
-        ENV.fetch('BUNDLE_CM___GEMS__COMMUTATUS__COM', nil)
+        ENV.fetch("BUNDLE_CM___GEMS__COMMUTATUS__COM", nil)
       end
     end
   end

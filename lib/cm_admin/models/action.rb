@@ -1,15 +1,16 @@
-require_relative 'actions/blocks'
+require_relative "actions/blocks"
 
 module CmAdmin
   module Models
     class Action
       include Actions::Blocks
+
       attr_accessor :name, :display_name, :verb, :layout_type, :layout, :partial, :path, :page_title, :page_description,
-                    :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
-                    :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
-                    :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
-                    :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
-                    :show_on_index, :title_icon
+        :child_records, :is_nested_field, :nested_table_name, :parent, :display_if, :route_type, :code_block,
+        :display_type, :action_type, :redirection_url, :icon_name, :icon_style, :scopes, :view_type, :kanban_attr,
+        :model_name, :redirect_to, :execution_mode, :eager_load_associations, :parent_path, :associated_model_name,
+        :alerts, :allow_create_action, :filters, :alert_type, :confirmation_text, :group_name, :relationship_type,
+        :show_on_index, :title_icon
 
       VALID_SORT_DIRECTION = Set[:asc, :desc].freeze
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
@@ -19,22 +20,22 @@ module CmAdmin
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
           case attributes[:layout_type]
-          when 'cm_association_index'
-            attributes[:layout] = '/cm_admin/main/associated_index'
-            attributes[:partial] = '/cm_admin/main/associated_table'
-          when 'cm_association_show'
-            attributes[:layout] = '/cm_admin/main/associated_show'
+          when "cm_association_index"
+            attributes[:layout] = "/cm_admin/main/associated_index"
+            attributes[:partial] = "/cm_admin/main/associated_table"
+          when "cm_association_show"
+            attributes[:layout] = "/cm_admin/main/associated_show"
           end
         end
         set_default_values
         attributes.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
         self.associated_model_name = child_records.to_s.classify.presence if associated_model_name.blank?
 
         validate_arguments
 
-        send('code_block=', block) if block_given?
+        send(:code_block=, block) if block_given?
       end
 
       def set_default_values
@@ -43,7 +44,7 @@ module CmAdmin
         self.display_type = :button
         self.action_type = :default
         self.scopes ||= []
-        self.icon_name = 'fa fa-th-large'
+        self.icon_name = "fa fa-th-large"
         self.alerts = []
         self.filters = []
         self.icon_style = nil
@@ -58,7 +59,6 @@ module CmAdmin
         self.show_on_index = false
       end
 
-      # rubocop:disable Naming/PredicateName
       def has_one?
         relationship_type.to_sym == :has_one
       end
@@ -66,18 +66,17 @@ module CmAdmin
       def has_many?
         relationship_type.to_sym == :has_many
       end
-      # rubocop:enable Naming/PredicateName
 
       def import?
-        name == 'import'
+        name == "import"
       end
 
       def export?
-        name == 'export'
+        name == "export"
       end
 
       def set_values(display_name, page_title, page_description, partial, redirect_to = nil, view_type = :table, confirmation_text: nil,
-                     display_if: nil)
+        display_if: nil)
         self.display_name = display_name
         self.page_title = page_title
         self.page_description = page_description
@@ -94,13 +93,13 @@ module CmAdmin
 
       def controller_action_name
         if %i[custom tab].include?(action_type)
-          'cm_custom_method'
+          "cm_custom_method"
         elsif action_type == :bulk_action
-          'cm_bulk_action'
-        elsif name == 'import'
-          'cm_import'
+          "cm_bulk_action"
+        elsif name == "import"
+          "cm_import"
         elsif action_type == :dashboard
-          'cm_dashboard'
+          "cm_dashboard"
         elsif parent
           "cm_#{parent}"
         else
@@ -117,16 +116,16 @@ module CmAdmin
       end
 
       def display_on_permission_page?
-        return true if action_type.to_s != 'tab_scoped'
+        return true if action_type.to_s != "tab_scoped"
 
         associated_model = CmAdmin::Model.find_by(name: associated_model_name)
         return false if associated_model.blank?
 
-        action_to_check = if name.to_s.start_with?('new_')
-                            'new'
-                          elsif name.to_s.start_with?('export_')
-                            'export'
-                          end
+        action_to_check = if name.to_s.start_with?("new_")
+          "new"
+        elsif name.to_s.start_with?("export_")
+          "export"
+        end
         associated_model.available_actions.any? { |action| action.name == action_to_check }
       end
 
@@ -141,16 +140,16 @@ module CmAdmin
       def validate_arguments
         unless VALID_DISPLAY_TYPES.include?(display_type.to_sym)
           raise ArgumentError,
-                "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{display_type} for #{name}"
+            "Kindly select a valid display type like #{VALID_DISPLAY_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{display_type} for #{name}"
         end
         unless VALID_ACTION_TYPES.include?(action_type.to_sym)
           raise ArgumentError,
-                "Kindly select a valid action type like #{VALID_ACTION_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{action_type} for #{name}"
+            "Kindly select a valid action type like #{VALID_ACTION_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{action_type} for #{name}"
         end
         return unless route_type.present? && VALID_ROUTE_TYPES.exclude?(route_type.to_sym)
 
-          raise ArgumentError,
-                "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{route_type} for #{name}"
+        raise ArgumentError,
+          "Kindly select a valid route type like #{VALID_ROUTE_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{route_type} for #{name}"
       end
     end
   end

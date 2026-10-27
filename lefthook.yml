@@ -1,0 +1,10 @@
+pre-commit:
+  commands:
+    standardrb:
+      glob: "*.rb"
+      run: |
+        if [ "$SKIP_STANDARDRB" = "1" ]; then
+          exit 0
+        fi
+        bundle exec standardrb --fix {staged_files}
+      stage_fixed: true

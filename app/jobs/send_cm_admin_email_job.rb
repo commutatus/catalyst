@@ -1,4 +1,4 @@
-require 'resolv'
+require "resolv"
 
 class SendCmAdminEmailJob < ApplicationJob
   retry_on StandardError, attempts: 0
@@ -15,20 +15,20 @@ class SendCmAdminEmailJob < ApplicationJob
   queue_as :default
 
   def perform(to:, subject:, cc: nil, bcc: nil, reply_to: nil, body: nil, from: nil, from_name: nil,
-              template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil,
-              button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
-              in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
-              logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
-              record_url: nil, triggered_by_type: 'system', triggered_by_id: nil,
-              notify_on_failure: true)
+    template: :standard, partial_file_path: nil, partial_locals: {}, button_text: nil,
+    button_link: nil, attachments: [], button_background_color: nil, message_id: nil,
+    in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
+    logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
+    record_url: nil, triggered_by_type: "system", triggered_by_id: nil,
+    notify_on_failure: true)
     @notify_on_failure = notify_on_failure
     to_valid, to_invalid = partition_recipients_by_domain(Array(to).map { |email| email.to_s.strip })
     cc_valid, cc_invalid = partition_recipients_by_domain(Array(cc).map { |email| email.to_s.strip })
     bcc_valid, bcc_invalid = partition_recipients_by_domain(Array(bcc).map { |email| email.to_s.strip })
 
-    to_recipients = recipients_with_status(to_valid, 'processing') + recipients_with_status(to_invalid, 'failed', 'failed_at', Time.current.iso8601)
-    cc_recipients = recipients_with_status(cc_valid, 'processing') + recipients_with_status(cc_invalid, 'failed', 'failed_at', Time.current.iso8601)
-    bcc_recipients = recipients_with_status(bcc_valid, 'processing') + recipients_with_status(bcc_invalid, 'failed', 'failed_at', Time.current.iso8601)
+    to_recipients = recipients_with_status(to_valid, "processing") + recipients_with_status(to_invalid, "failed", "failed_at", Time.current.iso8601)
+    cc_recipients = recipients_with_status(cc_valid, "processing") + recipients_with_status(cc_invalid, "failed", "failed_at", Time.current.iso8601)
+    bcc_recipients = recipients_with_status(bcc_valid, "processing") + recipients_with_status(bcc_invalid, "failed", "failed_at", Time.current.iso8601)
 
     email_job = create_email_log(
       to_recipients: to_recipients,
@@ -53,8 +53,8 @@ class SendCmAdminEmailJob < ApplicationJob
     )
 
     if to_valid.empty?
-      handle_email_failure(email_job, 'Invalid recipient address', 'InvalidRecipientDomainError',
-                           nil, to_recipients, cc_recipients, bcc_recipients)
+      handle_email_failure(email_job, "Invalid recipient address", "InvalidRecipientDomainError",
+        nil, to_recipients, cc_recipients, bcc_recipients)
       return
     end
 
@@ -69,24 +69,24 @@ class SendCmAdminEmailJob < ApplicationJob
       full_width: full_width
     ).deliver_now
 
-    postmark_message_id = delivered_mail.postmark_response&.dig('MessageID')
+    postmark_message_id = delivered_mail.postmark_response&.dig("MessageID")
     inactive_emails = extract_inactive_recipients(delivered_mail.postmark_response)
     has_invalid_domain_recipients = (to_invalid + cc_invalid + bcc_invalid).any?
     email_job&.update!(
       status: has_invalid_domain_recipients ? :failed : :processing,
       sent_at: Time.current,
-      failure_reason: has_invalid_domain_recipients ? 'Invalid recipient address' : nil,
+      failure_reason: has_invalid_domain_recipients ? "Invalid recipient address" : nil,
       failed_at: has_invalid_domain_recipients ? Time.current : nil,
       message_id: postmark_message_id,
-      to: recipients_with_status(to_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
-      cc: recipients_with_status(cc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails),
-      bcc: recipients_with_status(bcc_recipients, 'processed', 'processed_at', Time.current.iso8601, inactive_emails)
+      to: recipients_with_status(to_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails),
+      cc: recipients_with_status(cc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails),
+      bcc: recipients_with_status(bcc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails)
     )
     return unless has_invalid_domain_recipients && @notify_on_failure && email_job.present?
 
     begin
       send_failure_notification(email_job)
-    rescue StandardError => e
+    rescue => e
       Airbrake.notify(e)
     end
   rescue Postmark::Error => e
@@ -95,7 +95,7 @@ class SendCmAdminEmailJob < ApplicationJob
     else
       Airbrake.notify(e)
     end
-  rescue StandardError => e
+  rescue => e
     if email_job
       handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
     else
@@ -106,9 +106,9 @@ class SendCmAdminEmailJob < ApplicationJob
   private
 
   def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,
-                       subject:, template:, partial_file_path:, in_reply_to:, references:,
-                       delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
-                       record_url:, triggered_by_type:, triggered_by_id:)
+    subject:, template:, partial_file_path:, in_reply_to:, references:,
+    delivery_method_options:, attachments:, module_name:, record_type:, record_id:,
+    record_url:, triggered_by_type:, triggered_by_id:)
     return nil unless CmAdmin.config.enable_email_logging
 
     CmEmailLog.create(
@@ -124,7 +124,7 @@ class SendCmAdminEmailJob < ApplicationJob
       in_reply_to: in_reply_to,
       references: references,
       delivery_method_options: delivery_method_options.presence,
-      attachment_metadata: attachments.map { |a| { filename: a[:filename] } }.presence,
+      attachment_metadata: attachments.map { |a| {filename: a[:filename]} }.presence,
       module_name: module_name,
       record_type: record_type,
       record_id: record_id,
@@ -150,15 +150,15 @@ class SendCmAdminEmailJob < ApplicationJob
       error_code: error_code,
       raw_error_response: error&.backtrace&.first(10)&.join("\n"),
       failed_at: Time.current,
-      to: recipients_with_status(to_recipients, 'failed', 'failed_at', Time.current.iso8601),
-      cc: recipients_with_status(cc_recipients, 'failed', 'failed_at', Time.current.iso8601),
-      bcc: recipients_with_status(bcc_recipients, 'failed', 'failed_at', Time.current.iso8601)
+      to: recipients_with_status(to_recipients, "failed", "failed_at", Time.current.iso8601),
+      cc: recipients_with_status(cc_recipients, "failed", "failed_at", Time.current.iso8601),
+      bcc: recipients_with_status(bcc_recipients, "failed", "failed_at", Time.current.iso8601)
     )
     return unless @notify_on_failure && email_job.present?
 
     begin
       send_failure_notification(email_job)
-    rescue StandardError => e
+    rescue => e
       Airbrake.notify(e)
     end
   end
@@ -169,14 +169,14 @@ class SendCmAdminEmailJob < ApplicationJob
 
   def recipients_with_status(recipients, status, timestamp_field = nil, timestamp_value = nil, inactive_emails = nil)
     recipients.map do |recipient|
-      next { 'email' => recipient, 'status' => status } unless recipient.is_a?(Hash)
+      next {"email" => recipient, "status" => status} unless recipient.is_a?(Hash)
 
-      if inactive_emails&.include?(recipient['email'].to_s.downcase)
-        recipient.merge('status' => 'inactive_recipient', 'processed_at' => timestamp_value, 'failed_at' => Time.current.iso8601)
-      elsif recipient['status'] == 'failed' && status != 'failed'
+      if inactive_emails&.include?(recipient["email"].to_s.downcase)
+        recipient.merge("status" => "inactive_recipient", "processed_at" => timestamp_value, "failed_at" => Time.current.iso8601)
+      elsif recipient["status"] == "failed" && status != "failed"
         recipient
       else
-        recipient.merge('status' => status).tap do |r|
+        recipient.merge("status" => status).tap do |r|
           r[timestamp_field] = timestamp_value if timestamp_field.present?
         end
       end
@@ -184,16 +184,16 @@ class SendCmAdminEmailJob < ApplicationJob
   end
 
   def extract_inactive_recipients(postmark_response)
-    message = postmark_response&.dig('Message').to_s
-    return [] unless message.include?('will not deliver to these inactive addresses:')
+    message = postmark_response&.dig("Message").to_s
+    return [] unless message.include?("will not deliver to these inactive addresses:")
 
-    inactive_part = message.split('will not deliver to these inactive addresses:').last
+    inactive_part = message.split("will not deliver to these inactive addresses:").last
     inactive_part.to_s.scan(/[\w.+-]+@[\w.-]+/).map(&:downcase)
   end
 
   def partition_recipients_by_domain(emails)
     emails.partition do |email|
-      domain = email.to_s.split('@').last
+      domain = email.to_s.split("@").last
       next false if domain.blank?
 
       begin
@@ -205,7 +205,7 @@ class SendCmAdminEmailJob < ApplicationJob
 
           dns.getresources(domain, Resolv::DNS::Resource::IN::A).any?
         end
-      rescue StandardError
+      rescue
         true
       end
     end

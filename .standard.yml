@@ -1,0 +1,10 @@
+ignore:
+  - feature-app/artifacts/**/*
+  - feature-app/db/schema.rb
+  - feature-app/log/**/*
+  - feature-app/storage/**/*
+  - feature-app/tmp/**/*
+  - feature-app/vendor/**/*
+  - lib/generators/cm_admin/templates/graphql/graphql_schema.rb
+  - feature-app/spec/support/screenshot_helper.rb:
+    - Lint/Debugger

@@ -12,10 +12,10 @@ class CmNotifiable < ApplicationRecord
 
   def validate_value_format
     case notification_type
-    when 'email'
-      errors.add(:value, 'must be a valid email address') unless value.match?(URI::MailTo::EMAIL_REGEXP)
-    when 'slack_webhook'
-      errors.add(:value, 'must be a valid Slack webhook URL (https://hooks.slack.com/services/...)') unless valid_webhook_url?
+    when "email"
+      errors.add(:value, "must be a valid email address") unless value.match?(URI::MailTo::EMAIL_REGEXP)
+    when "slack_webhook"
+      errors.add(:value, "must be a valid Slack webhook URL (https://hooks.slack.com/services/...)") unless valid_webhook_url?
     end
   end
 
