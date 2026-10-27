@@ -20,8 +20,6 @@ module CmAdmin
         migration_template "migrations/create_cm_index_preferences.tt", "db/migrate/create_cm_index_preferences.rb"
         generate "i18n:active_record:install"
         rake "db:migrate"
-        # Copied last: it references CtFileImport and CtFileExport, so every boot
-        # above would fail if it existed before their tables did.
         copy_file "cm_admin_initializer.rb", "config/initializers/cm_admin.rb"
       end
     end
