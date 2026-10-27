@@ -7,7 +7,7 @@ module CmAdmin
 
       def build
         project = Rails.application.config.x.project_settings
-        env_prefix = Rails.env.production? ? '' : "#{Rails.env.downcase}_"
+        env_prefix = Rails.env.production? ? "" : "#{Rails.env.downcase}_"
         ::MCP::Server.new(
           name: "#{env_prefix}#{project.slug}",
           title: "#{env_prefix}#{project.name}",

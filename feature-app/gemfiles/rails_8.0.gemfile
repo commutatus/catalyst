@@ -21,7 +21,6 @@ gem "positioning"
 gem "postmark-rails"
 gem "puma"
 gem "rails", "~> 8.0.2"
-gem "rails_charts"
 gem "redis"
 gem "sassc-rails"
 gem "scout_apm"
@@ -35,8 +34,7 @@ gem "tzinfo-data", platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 
 group :development, :test do
   gem "byebug"
-  gem "rubocop", require: false
-  gem "rubocop-rspec"
+  gem "standard", require: false
   gem "factory_bot_rails"
   gem "faker"
   gem "rails-controller-testing"

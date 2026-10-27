@@ -1,11 +1,11 @@
 module Types::Objects::Base
   class AttachmentType < Types::BaseObject
-    field :id,          Int,      nil, null: false
-    field :filename,    String,   nil, null: false
-    field :url,         String,   nil, null: false
+    field :id, Int, nil, null: false
+    field :filename, String, nil, null: false
+    field :url, String, nil, null: false
 
     def id
-      if object.class.eql?(ActiveStorage::Variant)
+      if object.instance_of?(ActiveStorage::Variant)
         object.blob.id
       else
         object.id
@@ -13,7 +13,7 @@ module Types::Objects::Base
     end
 
     def filename
-      if object.class.eql?(ActiveStorage::Variant)
+      if object.instance_of?(ActiveStorage::Variant)
         object.blob.filename.to_s + "-" + object.variation.transformations[:resize]
       else
         object.filename.to_s
@@ -21,7 +21,7 @@ module Types::Objects::Base
     end
 
     def url
-      if object.class.eql?(ActiveStorage::Variant)
+      if object.instance_of?(ActiveStorage::Variant)
         Rails.application.routes.url_helpers.rails_representation_url(object)
       else
         object.service_url

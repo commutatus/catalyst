@@ -47,3 +47,7 @@ test:
 
 staging:
   <<: *defaults
+
+review:
+  <<: *defaults
+  monitor: false

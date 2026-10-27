@@ -2,7 +2,7 @@ class FilteredList
   attr_reader :data, :facets, :paging
 
   def initialize(paginated_list)
-    self.data   = paginated_list[:list]
+    self.data = paginated_list[:list]
     self.paging = paginated_list
   end
 

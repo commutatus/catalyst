@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'fileutils'
-require 'digest'
-require 'find'
+require "fileutils"
+require "digest"
+require "find"
 
 module CmAdmin
   # Syncs config folders bundled with the gem (e.g. `.hatchbox`) into the app
@@ -10,8 +10,8 @@ module CmAdmin
   # of the bundled deploy-config directory so drift is detected when the gem
   # updates without requiring a manual version bump.
   module ConfigDeploySync
-    MARKER_FILE = '.deploy-config'
-    SOURCE_DIR = File.expand_path('../../deploy-config', __dir__)
+    MARKER_FILE = ".deploy-config"
+    SOURCE_DIR = File.expand_path("../../deploy-config", __dir__)
 
     class << self
       def app_dir
@@ -27,7 +27,7 @@ module CmAdmin
 
         expected = File.read(marker_path).strip
         !expected.empty? && checksum(SOURCE_DIR) == expected && deployed_checksum == expected
-      rescue StandardError
+      rescue
         false
       end
 
@@ -48,7 +48,7 @@ module CmAdmin
 
         puts "\n\e[33m⚠️  Deploy Config is out of date\e[0m"
         puts "  Run `rails cm_admin:deploy_config:sync` and commit the changes.\n\n"
-        puts '-' * 80
+        puts "-" * 80
       end
 
       def checksum(dir)
@@ -56,12 +56,12 @@ module CmAdmin
         Find.find(dir).sort.each do |path|
           next unless File.file?(path)
 
-          digest.update(path.sub("#{dir}/", ''))
+          digest.update(path.sub("#{dir}/", ""))
           digest.file(path)
         end
         digest.hexdigest
-      rescue StandardError
-        ''
+      rescue
+        ""
       end
 
       def deployed_checksum
@@ -74,7 +74,7 @@ module CmAdmin
             Find.find(target).sort.each do |path|
               next unless File.file?(path)
 
-              digest.update(path.sub("#{app_dir}/", ''))
+              digest.update(path.sub("#{app_dir}/", ""))
               digest.file(path)
             end
           else
@@ -83,8 +83,8 @@ module CmAdmin
           end
         end
         digest.hexdigest
-      rescue StandardError
-        ''
+      rescue
+        ""
       end
     end
   end
