@@ -7,7 +7,7 @@ class ApiToken < ApplicationRecord
   belongs_to :user
 
   scope :user_only, -> { where(user_id: Current.user&.id) }
-  scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ..Time.current) }
+  scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ...Time.current) }
 
   validates :token, presence: true
   validates :token_type, presence: true
