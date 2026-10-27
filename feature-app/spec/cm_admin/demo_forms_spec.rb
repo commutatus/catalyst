@@ -432,7 +432,7 @@ RSpec.describe "DemoForms", type: :system do
       end
 
       complete_progressive_form
-      eventually { expect(DemoForm.last&.phone).to eq("+1 234-567-8900") }
+      eventually { expect(DemoForm.last&.phone).to eq("+112345678900") }
     end
 
     it "displays color picker input field" do

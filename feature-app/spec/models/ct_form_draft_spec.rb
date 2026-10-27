@@ -43,14 +43,14 @@ RSpec.describe CtFormDraft, type: :model do
       expect(record.image.attached?).to be(true)
     end
 
-    it "purges staged blobs on purge_and_destroy" do
+    it "purges staged blobs on destroy" do
       draft = FactoryBot.create(:ct_form_draft)
       file = uploaded_file("spec/support/fixtures/download.txt")
       draft.stage_files!("image" => file)
       draft.save!
       blob_id = draft.staged_attachments["image"]
 
-      draft.purge_and_destroy
+      draft.destroy
 
       expect(ActiveStorage::Blob.find_by(id: blob_id)).to be_nil
       expect(CtFormDraft.exists?(draft.id)).to be(false)

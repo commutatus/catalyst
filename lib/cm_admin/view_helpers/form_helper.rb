@@ -64,7 +64,7 @@ module CmAdmin
         has_errors = @ar_object&.errors&.any?
         visible_indexes = visible_progressive_step_indexes(action.steps.size, @current_step_index)
         content_tag(:div, class: "cm-form-stepper-wrapper") do
-          concat(content_tag(:ol, class: "cm-form-stepper #{has_errors ? "has-errors" : ""}") do
+          concat(content_tag(:ol, class: "cm-form-stepper #{"has-errors" if has_errors}") do
             previous_index = nil
             action.steps.each_with_index do |step, index|
               next unless visible_indexes.include?(index)
@@ -116,7 +116,7 @@ module CmAdmin
       def progressive_draft_for
         return unless @model && @current_action&.progressive?
 
-        CtFormDraft.where(
+        @progressive_draft_for ||= CtFormDraft.where(
           owner: Current.user,
           ar_model_name: @model.name,
           ar_action_name: @current_action.name,
@@ -185,7 +185,7 @@ module CmAdmin
       end
 
       def split_form_into_section(resource, form_obj, entities, is_modal_form: false)
-        content_tag :div, class: "form-section-container #{is_modal_form ? "cm-modal-form" : ""}" do
+        content_tag :div, class: "form-section-container #{"cm-modal-form" if is_modal_form}" do
           entities&.each do |entity|
             if entity.instance_of?(CmAdmin::Models::Row)
               concat create_rows(resource, form_obj, entity)
@@ -242,7 +242,7 @@ module CmAdmin
           section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
         end
 
-        content_tag(:div, class: "form-container__inner #{section.parent_section.present? ? "nested_section" : ""} #{section.html_attrs[:class]}",
+        content_tag(:div, class: "form-container__inner #{"nested_section" if section.parent_section.present?} #{section.html_attrs[:class]}",
                           **section.html_attrs.except(:class)) do
           concat content_tag(:h6, section.section_name, class: "nested-form-title") if section.parent_section.present?
           concat create_row_inside_section(resource, form_obj, section.rows) if section.rows.present?
@@ -287,7 +287,7 @@ module CmAdmin
           if field.input_type.eql?(:hidden)
             concat input_field_for_column(form_obj, field, is_required:)
           else
-            concat(content_tag(:div, class: "form-field #{field.disabled.call(form_obj.object) ? "disabled" : ""}") do
+            concat(content_tag(:div, class: "form-field #{"disabled" if field.disabled.call(form_obj.object)}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
               concat tag.small field.helper_text, class: "form-text text-muted" if field.helper_text.present?
@@ -303,7 +303,7 @@ module CmAdmin
 
         translated_label = I18n.t(field.label, default: field.label)
         content_tag(:div, class: "d-flex") do
-          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{is_required ? "required-label" : ""}"
+          concat form_obj.label field.label.underscore, translated_label, class: "field-label #{"required-label" if is_required}"
           concat set_label_link(field)
           concat set_drawer_form_button(field, form_obj)
         end

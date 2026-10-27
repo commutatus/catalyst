@@ -48,10 +48,6 @@ class CtFormDraft < ApplicationRecord
     record
   end
 
-  def purge_and_destroy
-    destroy
-  end
-
   private
 
   def purge_staged_files

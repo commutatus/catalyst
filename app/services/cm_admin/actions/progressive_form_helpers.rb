@@ -107,7 +107,7 @@ module CmAdmin
       end
 
       def clear_progressive_state
-        progressive_draft.purge_and_destroy if progressive_draft&.persisted?
+        progressive_draft.destroy if progressive_draft&.persisted?
       end
 
       def prepare_progressive_form

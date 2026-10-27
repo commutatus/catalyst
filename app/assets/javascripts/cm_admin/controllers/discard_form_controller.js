@@ -34,7 +34,7 @@ export default class extends Controller {
   }
 
   clearProgressiveStateAndNavigate() {
-    if (this.modelNameValue && this.actionNameValue) {
+    if (this.modelNameValue && this.actionNameValue && this.formIdValue) {
       this.clearProgressiveState().finally(() => this.navigateAfterDiscard());
     } else {
       this.navigateAfterDiscard();
@@ -46,7 +46,9 @@ export default class extends Controller {
       .querySelector('meta[name="csrf-token"]')
       ?.getAttribute("content");
 
-    return fetch("/cm_admin/cm_api/clear_progressive_form", {
+    const mountPath = window.cmAdminConfig?.mountPath || "/cm_admin";
+
+    return fetch(`${mountPath}/cm_api/clear_progressive_form`, {
       method: "DELETE",
       headers: {
         "X-CSRF-Token": csrfToken,
@@ -72,17 +74,22 @@ export default class extends Controller {
     }
 
     if (defaultRedirect) {
+      const cleanup = () => {
+        document.removeEventListener(
+          "turbo:before-fetch-response",
+          onFetchResponse,
+        );
+        document.removeEventListener("turbo:load", cleanup);
+      };
       const onFetchResponse = (event) => {
         if (event.detail.fetchResponse.statusCode >= 500) {
           event.preventDefault();
           Turbo.visit(defaultRedirect);
         }
+        cleanup();
       };
-      document.addEventListener(
-        "turbo:before-fetch-response",
-        onFetchResponse,
-        { once: true },
-      );
+      document.addEventListener("turbo:before-fetch-response", onFetchResponse);
+      document.addEventListener("turbo:load", cleanup);
     }
     window.history.back();
   }

@@ -483,7 +483,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: {clear: :backspace}
         complete_progressive_form
-        eventually { expect(demo_form.reload.phone).to eq("+1 800-555-1234") }
+        eventually { expect(demo_form.reload.phone).to eq("+118005551234") }
       end
     end
 

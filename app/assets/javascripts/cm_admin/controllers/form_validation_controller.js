@@ -15,11 +15,9 @@ export function buildE164Number(iti, nationalNumber) {
   return `+${dialCode}${nationalNumber.replace(/\D/g, "").replace(/^0+/, "")}`;
 }
 
-export function validateForm(form) {
+export function syncTelInputsToE164(form) {
   const element = form?.jquery ? form[0] : form;
-  if (!element) return [];
-  const errors = [];
-
+  if (!element) return;
   element.querySelectorAll('input[type="tel"]').forEach((input) => {
     const iti = input.itiInstance;
     if (!iti) return;
@@ -49,6 +47,14 @@ export function validateForm(form) {
     }
     hidden.value = formatted;
   });
+}
+
+export function validateForm(form) {
+  const element = form?.jquery ? form[0] : form;
+  if (!element) return [];
+  const errors = [];
+
+  syncTelInputsToE164(element);
 
   const inDestroyedNestedField = (field) => {
     const nestedField = field.closest(".nested-fields");
@@ -154,7 +160,7 @@ export default class extends Controller {
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
     this.onSubmit = this.onSubmit.bind(this);
     document.addEventListener("input", this.onFormInput);
-    document.addEventListener("submit", this.onSubmit);
+    document.addEventListener("submit", this.onSubmit, true);
     document.addEventListener("turbo:before-visit", this.onBeforeVisit);
     document.addEventListener("turbo:render", this.refreshLeaveGuard);
     this.refreshLeaveGuard();
@@ -168,7 +174,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
-    document.removeEventListener("submit", this.onSubmit);
+    document.removeEventListener("submit", this.onSubmit, true);
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     document.removeEventListener("turbo:render", this.refreshLeaveGuard);
     if (this.leaveGuardSet) {
@@ -185,6 +191,8 @@ export default class extends Controller {
 
   onSubmit(event) {
     if (event.target.matches?.("[data-ct-progressive-form]")) {
+      syncTelInputsToE164(event.target);
+      this.setConvertedTimes(event.target);
       window.hasUnsavedChanges = false;
     }
   }
