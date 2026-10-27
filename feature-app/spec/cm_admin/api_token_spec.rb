@@ -124,4 +124,52 @@ RSpec.describe ApiToken, type: :model do
       expect(api_token.token).to be_present
     end
   end
+
+  describe 'policy scopes' do
+    let(:other_user) { FactoryBot.create(:user) }
+
+    let!(:own_pat) { FactoryBot.create(:api_token, user: user, token_type: :pat) }
+    let!(:own_access) { FactoryBot.create(:api_token, user: user, token_type: :access) }
+    let!(:other_pat) { FactoryBot.create(:api_token, user: other_user, token_type: :pat) }
+
+    after do
+      Current.reset
+      CmCurrent.reset
+    end
+
+    describe '.user_only' do
+      it 'returns only tokens belonging to the current user' do
+        Current.user = user
+        expect(ApiToken.user_only).to match_array([own_pat, own_access])
+      end
+    end
+
+    describe '.pat' do
+      it 'returns only personal access tokens' do
+        expect(ApiToken.pat).to match_array([own_pat, other_pat])
+      end
+    end
+
+    it 'resolves the user_only scope through the index policy scope' do
+      role = FactoryBot.create(:cm_role)
+      scoped_user = FactoryBot.create(:user, cm_role: role)
+      CmPermission.create!(cm_role: role, ar_model_name: 'ApiToken', action_name: 'index', scope_name: 'user_only')
+      Current.user = scoped_user
+      CmCurrent.user_permissions = role.cm_permissions
+
+      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
+      expect(resolved).to match_array(ApiToken.where(user: scoped_user))
+    end
+
+    it 'resolves the pat scope through the index policy scope' do
+      role = FactoryBot.create(:cm_role)
+      scoped_user = FactoryBot.create(:user, cm_role: role)
+      CmPermission.create!(cm_role: role, ar_model_name: 'ApiToken', action_name: 'index', scope_name: 'pat')
+      Current.user = scoped_user
+      CmCurrent.user_permissions = role.cm_permissions
+
+      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
+      expect(resolved).to match_array([own_pat, other_pat])
+    end
+  end
 end

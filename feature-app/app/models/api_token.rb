@@ -16,6 +16,7 @@ class ApiToken < ApplicationRecord
 
   delegate :full_name, to: :user, prefix: true
 
+  scope :user_only, -> { where(user_id: Current.user&.id) }
   scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ..Time.current) }
 
   def token_type_display
