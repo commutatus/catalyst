@@ -119,13 +119,14 @@
         div
           - nested_table_field.fields.each do |field|
             - if field.is_a?(CmAdmin::Models::Field)
-              .form-field
-                - if field.label
-                  .field-label-wrapper
-                    - field_label = field.label || field.field_name.to_s.titleize
-                    label.field-label = I18n.t(field_label, default: field_label)
-                .field-input-wrapper
-                  = show_field_value(f.object, field) if call_display_if(field.display_if, f.object, params)
+              - if call_display_if(field.display_if, f.object, params)
+                .form-field
+                  - if field.label
+                    .field-label-wrapper
+                      - field_label = field.label || field.field_name.to_s.titleize
+                      label.field-label = I18n.t(field_label, default: field_label)
+                  .field-input-wrapper
+                    = show_field_value(f.object, field)
             - else
               .form-field class="#{field.input_type == :hidden ? 'hidden' : ''}"
                 - if field.label

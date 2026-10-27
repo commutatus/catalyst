@@ -188,6 +188,7 @@ module CmAdmin
           step "Constants" do
             cm_section "Constants" do
               nested_form_field :constant_maps, submit_text: "+ Add constant" do
+                field :name, field_type: :association, association_name: "constant", association_type: "belongs_to"
                 form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
               end
             end
