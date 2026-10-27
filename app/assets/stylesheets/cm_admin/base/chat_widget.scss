@@ -283,6 +283,10 @@
     &--plain-no-border {
       border-color: transparent;
     }
+
+    &--close {
+      display: none;
+    }
   }
 
   &__body {
@@ -611,6 +615,35 @@
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    &--open {
+      inset: 0;
+    }
+
+    &--open &__panel {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    &--open &__toggle {
+      display: none;
+    }
+
+    &__action {
+      &--expand {
+        display: none;
+      }
+
+      &--close {
+        display: flex;
+      }
     }
   }
 }
