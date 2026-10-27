@@ -21,7 +21,7 @@ In addition to record results, the search also suggests matching model pages (e.
 
 ### Step 1 — Register models for global search
 
-In your CmAdmin initializer (e.g., `config/initializers/zcm_admin.rb`), add the models you want to be searchable:
+In your CmAdmin initializer (e.g., `config/initializers/cm_admin.rb`), add the models you want to be searchable:
 
 ```ruby
 CmAdmin.configure do |config|
@@ -123,7 +123,7 @@ end
 ## Full Example
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.global_search_models = [User, Post, Comment]
 end
