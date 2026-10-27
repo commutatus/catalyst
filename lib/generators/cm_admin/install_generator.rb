@@ -7,7 +7,7 @@ module CmAdmin
 
       def copy_initializer
         generate "action_text:install"
-        copy_file "cm_admin_initializer.rb", "config/initializers/zcm_admin.rb"
+        copy_file "cm_admin_initializer.rb", "config/initializers/cm_admin.rb"
         copy_file "custom.js", "app/assets/javascripts/cm_admin/custom.js"
         copy_file "custom.css", "app/assets/stylesheets/cm_admin/custom.css"
         remove_file "app/assets/stylesheets/actiontext.css"

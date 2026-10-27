@@ -37,6 +37,12 @@ module CmAdmin
       end
     end
 
+    # Apply the host's CmAdmin.configure blocks once every app initializer has run.
+    # Must stay above the OTP to_prepare below, which reads the configured flags.
+    config.to_prepare do
+      CmAdmin.apply_deferred_configuration!
+    end
+
     # Evaluate each model's cm_admin block once its file has finished loading,
     # after any enums declared below the CmAdmin concern (see CmAdmin.defer_model_initialization).
     initializer "cm_admin.deferred_model_initialization" do
