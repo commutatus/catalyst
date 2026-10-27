@@ -5,10 +5,10 @@ module CmAdmin
 
       VALID_DIRECTIONS = %w[asc desc].freeze
       VALID_DATATYPES = %w[STRING INTEGER NUMERIC DATE TIMESTAMP].freeze
-      DEFAULT_DIRECTION = 'desc'.freeze
+      DEFAULT_DIRECTION = "desc".freeze
 
       def initialize(column:, display_name: nil, default: false, default_direction: nil,
-                     datatype: nil, sort_with: nil, display_if: nil)
+        datatype: nil, sort_with: nil, display_if: nil)
         @column = column.to_s
         @display_name = display_name || @column.titleize
         @default = default
@@ -51,8 +51,8 @@ module CmAdmin
               cm_model:,
               records:,
               sort:,
-              direction: params['dir'] || params[:dir],
-              datatype: params['type'] || params[:type]
+              direction: params["dir"] || params[:dir],
+              datatype: params["type"] || params[:type]
             )
           end
 
@@ -86,7 +86,7 @@ module CmAdmin
 
           reflection = find_sortable_association(cm_model, sort.column)
           if reflection.present?
-            association_column = sort.column.sub("#{reflection.name}_", '')
+            association_column = sort.column.sub("#{reflection.name}_", "")
             records = records.joins(reflection.name)
             associated_model = CmAdmin::Model.find_by(name: reflection.class_name)
             associated_jsonb_column = find_jsonb_column(associated_model, association_column)
@@ -110,12 +110,12 @@ module CmAdmin
 
         def normalized_direction(direction)
           direction = direction.to_s.downcase
-          VALID_DIRECTIONS.include?(direction) ? direction : 'asc'
+          VALID_DIRECTIONS.include?(direction) ? direction : "asc"
         end
 
         def normalized_datatype(datatype)
           datatype = datatype.to_s.upcase
-          VALID_DATATYPES.include?(datatype) ? datatype : 'STRING'
+          VALID_DATATYPES.include?(datatype) ? datatype : "STRING"
         end
 
         def find_jsonb_column(cm_model, column_name)

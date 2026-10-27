@@ -14,21 +14,21 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   let!(:demo_form) do
     FactoryBot.create(:demo_form,
-                      name: "Test Form",
-                      age: 25,
-                      price: 99.99,
-                      user: other_user,
-                      currency:,
-                      tag_ids: [tag1.id],
-                      category_ids: [category1.id],
-                      status: :draft,
-                      description: "Test description",
-                      is_active: true,
-                      is_featured: false,
-                      birth_date: Date.new(2000, 1, 15),
-                      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
-                      preference: "option_1",
-                      form_url: "https://example.com")
+      name: "Test Form",
+      age: 25,
+      price: 99.99,
+      user: other_user,
+      currency:,
+      tag_ids: [tag1.id],
+      category_ids: [category1.id],
+      status: :draft,
+      description: "Test description",
+      is_active: true,
+      is_featured: false,
+      birth_date: Date.new(2000, 1, 15),
+      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
+      preference: "option_1",
+      form_url: "https://example.com")
   end
 
   before do
@@ -78,7 +78,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("form_url")
 
-        fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: { clear: :backspace }
+        fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: {clear: :backspace}
         complete_progressive_form
 
         eventually { expect(demo_form.reload.form_url).to eq("https://newexample.com") }
@@ -101,7 +101,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves integer input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[age]", with: "30", fill_options: { clear: :backspace }
+        fill_in "demo_form[age]", with: "30", fill_options: {clear: :backspace}
         complete_progressive_form
 
         eventually { expect(demo_form.reload.age).to eq(30) }
@@ -121,7 +121,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves decimal input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[price]", with: "149.50", fill_options: { clear: :backspace }
+        fill_in "demo_form[price]", with: "149.50", fill_options: {clear: :backspace}
         complete_progressive_form
 
         eventually { expect(demo_form.reload.price).to eq(149.50) }
@@ -404,7 +404,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("description")
 
-        fill_in "demo_form[description]", with: "Updated long description text", fill_options: { clear: :backspace }
+        fill_in "demo_form[description]", with: "Updated long description text", fill_options: {clear: :backspace}
         complete_progressive_form
 
         eventually { expect(demo_form.reload.description).to eq("Updated long description text") }
@@ -481,7 +481,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("phone")
 
-        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: { clear: :backspace }
+        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: {clear: :backspace}
         complete_progressive_form
         eventually { expect(demo_form.reload.phone).to eq("+1 800-555-1234") }
       end
@@ -503,7 +503,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("email")
 
-        fill_in "demo_form[email]", with: "updated@example.com", fill_options: { clear: :backspace }
+        fill_in "demo_form[email]", with: "updated@example.com", fill_options: {clear: :backspace}
         complete_progressive_form
 
         eventually { expect(demo_form.reload.email).to eq("updated@example.com") }
@@ -605,19 +605,19 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "marks name field as required via data-cm-required attribute" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(first("input[name='demo_form[name]']")[:'data-cm-required']).to eq("true")
+      expect(first("input[name='demo_form[name]']")[:"data-cm-required"]).to eq("true")
     end
 
     it "marks age field as required via data-cm-required attribute" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(find("input[name='demo_form[age]']")[:'data-cm-required']).to eq("true")
+      expect(find("input[name='demo_form[age]']")[:"data-cm-required"]).to eq("true")
     end
 
     it "does not mark price field as required" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(find("input[name='demo_form[price]']")[:'data-cm-required']).not_to eq("true")
+      expect(find("input[name='demo_form[price]']")[:"data-cm-required"]).not_to eq("true")
     end
   end
 
@@ -648,9 +648,9 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: default_value" do
     it "pre-populates a switch field with default_value: true on the new form" do
       visit "/cm_admin/demo_forms/new"
-      within '#new_demo_form' do
-        fill_in 'demo_form_name', with: 'Test Form'
-        fill_in 'demo_form_age', with: 10
+      within "#new_demo_form" do
+        fill_in "demo_form_name", with: "Test Form"
+        fill_in "demo_form_age", with: 10
       end
       navigate_to_progressive_field("is_active")
 
@@ -719,7 +719,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         navigate_to_progressive_step(7)
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
-        expect(name_inputs.find { |i| i[:disabled] != 'true' }).to be_present
+        expect(name_inputs.find { |i| i[:disabled] != "true" }).to be_present
       end
     end
 
@@ -731,7 +731,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         navigate_to_progressive_step(7)
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
-        expect(name_inputs.find { |i| i[:disabled] == 'true' }).to be_present
+        expect(name_inputs.find { |i| i[:disabled] == "true" }).to be_present
       end
     end
   end
@@ -772,10 +772,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "when an image is already attached" do
       let!(:demo_form_with_image) do
         FactoryBot.create(:demo_form, :with_image,
-                          name: "Image Form",
-                          age: 25,
-                          user: other_user,
-                          currency:)
+          name: "Image Form",
+          age: 25,
+          user: other_user,
+          currency:)
       end
 
       it "renders an img thumbnail inside the upload wrapper" do

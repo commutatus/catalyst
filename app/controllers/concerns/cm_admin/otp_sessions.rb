@@ -16,7 +16,7 @@ module CmAdmin
       case CmAdmin.config.auth_method
       when :password then validate_password
       when :otp then validate_otp
-      else raise NotImplementedError, 'Override validate_credentials in your host app for custom auth methods'
+      else raise NotImplementedError, "Override validate_credentials in your host app for custom auth methods"
       end
     end
 
@@ -25,12 +25,12 @@ module CmAdmin
       otp = params[:otp]
       if user.present? && user.verify_otp?(otp)
         sign_in(user)
-        flash[:success] = 'Logged in successfully'
+        flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
         redirect_to after_sign_in_redirect_path(user)
       else
-        flash[:alert] = 'Invalid OTP'
+        flash[:alert] = "Invalid OTP"
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
     end
@@ -40,12 +40,12 @@ module CmAdmin
       password = params[:password]
       if user.present? && user.valid_password?(password)
         sign_in(user)
-        flash[:success] = 'Logged in successfully'
+        flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
         redirect_to after_sign_in_redirect_path(user)
       else
-        flash[:alert] = 'Invalid password'
+        flash[:alert] = "Invalid password"
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
     end
@@ -55,12 +55,12 @@ module CmAdmin
       if user.present?
         otp_request = user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
         if otp_request.errors.any?
-          flash[:alert] = otp_request.errors.full_messages.join(', ')
+          flash[:alert] = otp_request.errors.full_messages.join(", ")
         else
-          flash[:success] = 'OTP has been resent.'
+          flash[:success] = "OTP has been resent."
         end
       else
-        flash[:alert] = 'User not found.'
+        flash[:alert] = "User not found."
       end
       redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
     end
@@ -86,10 +86,11 @@ module CmAdmin
       user.update(last_active_at: Time.current)
     end
 
-    def after_successful_sign_in(user); end
+    def after_successful_sign_in(user)
+    end
 
     def after_sign_in_redirect_path(user)
-      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || '/cm_admin'
+      stored_location_for(resource_name) || user.cm_role&.default_redirect_path || "/cm_admin"
     end
   end
 end

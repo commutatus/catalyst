@@ -12,15 +12,15 @@ module CmAdmin
     module_function
 
     def call(env)
-      path_parameters = env['action_dispatch.request.path_parameters'] ||= {}
+      path_parameters = env["action_dispatch.request.path_parameters"] ||= {}
       controller_class = "CmAdmin::#{path_parameters[:service].to_s.camelize}WebhooksController".safe_constantize
 
       unless controller_class.is_a?(Class) && controller_class <= WebhooksController
-        return [404, { 'content-type' => 'text/plain' }, ['Not Found']]
+        return [404, {"content-type" => "text/plain"}, ["Not Found"]]
       end
 
       path_parameters[:controller] = controller_class.controller_path
-      path_parameters[:action] = 'receive'
+      path_parameters[:action] = "receive"
       controller_class.action(:receive).call(env)
     end
   end

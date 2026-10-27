@@ -7,7 +7,7 @@ class CreateCtFormDrafts < ActiveRecord::Migration[8.1]
       t.string :form_id, null: false
       t.string :ar_model_name, null: false
       t.string :ar_action_name, null: false
-      t.string :record_id, null: false, default: 'new'
+      t.string :record_id, null: false, default: "new"
       t.jsonb :data, default: {}
       t.jsonb :attachments, default: {}
       t.integer :step_index

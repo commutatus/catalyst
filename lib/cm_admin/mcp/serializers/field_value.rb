@@ -20,7 +20,7 @@ module CmAdmin
           end
 
           # Always include `id` in MCP responses so consumers can reference
-          result['id'] = record.id unless result.key?('id')
+          result["id"] = record.id unless result.key?("id")
           result
         end
 
@@ -28,16 +28,16 @@ module CmAdmin
           field_name = field.field_name
           field_type = field.respond_to?(:field_type) ? field.field_type : nil
 
-          value = if field_type.to_s == 'association'
-                    resolve_association_value(field, record)
-                  else
-                    record.send(field_name)
-                  end
+          value = if field_type.to_s == "association"
+            resolve_association_value(field, record)
+          else
+            record.send(field_name)
+          end
 
           value = value.body.to_s if field_type == :rich_text && value.respond_to?(:body)
           value = attachment_value(value) if field_type.to_s.in?(%w[attachment image])
           cast_value(value, field_type)
-        rescue StandardError
+        rescue
           nil
         end
 
@@ -45,8 +45,8 @@ module CmAdmin
           return value if value.nil?
 
           case type.to_s
-          when 'decimal' then value.is_a?(Numeric) ? value.to_f : value
-          when 'string' then value.to_s
+          when "decimal" then value.is_a?(Numeric) ? value.to_f : value
+          when "string" then value.to_s
           else value
           end
         end
@@ -55,7 +55,7 @@ module CmAdmin
           return nil unless value.respond_to?(:attached?) && value.attached?
 
           if value.is_a?(ActiveStorage::Attached::Many)
-            value.map(&:url).join(', ')
+            value.map(&:url).join(", ")
           else
             value.url
           end

@@ -1,9 +1,9 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe CmAdmin::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { { use_route: 'cm_admin/demo_forms' } }
+  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
   let(:user) { FactoryBot.create(:admin_user) }
   let!(:demo_forms) do
     %w[Alpha Bravo Charlie Delta Echo].map { |prefix| FactoryBot.create(:demo_form, name: "#{prefix} Record") }
@@ -15,31 +15,31 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     sign_in user
   end
 
-  describe 'GET #index' do
+  describe "GET #index" do
     before do
       get :index, params: request_params
     end
 
-    it 'returns a OK status response' do
+    it "returns a OK status response" do
       expect(response).to have_http_status(:ok)
     end
 
-    context 'without filters' do
-      it 'renders demo_forms' do
+    context "without filters" do
+      it "renders demo_forms" do
         all_demo_forms = DemoForm.all
         expect(assigns(:ar_object).data).to match_array(all_demo_forms)
       end
     end
 
-    context 'when filter is present' do
-      let(:request_params) { merge_params(filters: { search: demo_form.name }) }
-      it 'filter demo_forms' do
+    context "when filter is present" do
+      let(:request_params) { merge_params(filters: {search: demo_form.name}) }
+      it "filter demo_forms" do
         expect(assigns(:ar_object).data).to match_array([demo_form])
       end
     end
   end
 
-  describe 'POST #create' do
+  describe "POST #create" do
     let(:demo_form_attributes) { FactoryBot.attributes_for(:demo_form, user_id: user.id) }
     let(:request_params) { merge_params(step: 7, demo_form: demo_form_attributes) }
 
@@ -47,60 +47,60 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       post :create, params: request_params
     end
 
-    it 'returns a OK status response' do
+    it "returns a OK status response" do
       expect(response).to have_http_status(:found)
     end
 
-    it 'creates a new demo_form' do
+    it "creates a new demo_form" do
       expect(DemoForm.last.name).to eq(demo_form_attributes[:name])
     end
   end
 
-  describe 'PATCH #update' do
-    let(:demo_form_attributes) { { name: 'New Name' } }
+  describe "PATCH #update" do
+    let(:demo_form_attributes) { {name: "New Name"} }
     let(:request_params) { merge_params(id: demo_form.id, step: 7, demo_form: demo_form_attributes) }
 
     before do
       patch :update, params: request_params
     end
 
-    it 'returns a OK status response' do
+    it "returns a OK status response" do
       expect(response).to have_http_status(:found)
     end
 
-    it 'update given demo_form' do
+    it "update given demo_form" do
       expect(DemoForm.find(demo_form.id).name).to eq(demo_form_attributes[:name])
     end
   end
 
-  describe 'GET #show' do
+  describe "GET #show" do
     let(:request_params) { merge_params(id: demo_form.id) }
 
     before do
       get :show, params: request_params
     end
 
-    it 'returns a OK status response' do
+    it "returns a OK status response" do
       expect(response).to have_http_status(:ok)
     end
 
-    it 'renders given demo_form' do
+    it "renders given demo_form" do
       expect(assigns(:ar_object)).to eq(demo_form)
     end
   end
 
-  describe 'DELETE #destroy' do
+  describe "DELETE #destroy" do
     let(:request_params) { merge_params(id: demo_form.id) }
 
     before do
       delete :destroy, params: request_params
     end
 
-    it 'returns a OK status response' do
+    it "returns a OK status response" do
       expect(response).to have_http_status(:found)
     end
 
-    it 'deletes given demo_form' do
+    it "deletes given demo_form" do
       expect(DemoForm.exists?(demo_form.id)).to be_falsey
     end
   end

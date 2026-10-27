@@ -1,9 +1,9 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe CmAdmin::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { { use_route: 'cm_admin/demo_forms' } }
+  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
   let(:user) { FactoryBot.create(:admin_user) }
   let!(:constant) { FactoryBot.create(:constant) }
 
@@ -16,35 +16,35 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     CtFormDraft.for_owner(user).order(:created_at).last
   end
 
-  describe 'nested form fields on a progressive step' do
-    it 'retains nested attributes in the draft state' do
+  describe "nested form fields on a progressive step" do
+    it "retains nested attributes in the draft state" do
       post :create, params: merge_params(
         step: 6,
         demo_form: {
-          name: 'Test Form', age: 30, user_id: user.id,
-          constant_maps_attributes: { '0' => { constant_id: constant.id } }
+          name: "Test Form", age: 30, user_id: user.id,
+          constant_maps_attributes: {"0" => {constant_id: constant.id}}
         }
       )
 
       draft = current_draft
       expect(draft).to be_present
-      nested = draft.data['constant_maps_attributes'].values.first
-      expect(nested['constant_id'].to_i).to eq(constant.id)
+      nested = draft.data["constant_maps_attributes"].values.first
+      expect(nested["constant_id"].to_i).to eq(constant.id)
     end
 
-    it 'creates nested records when the final step is submitted' do
+    it "creates nested records when the final step is submitted" do
       post :create, params: merge_params(
         step: 6,
         demo_form: {
-          name: 'Test Form', age: 30, user_id: user.id,
-          constant_maps_attributes: { '0' => { constant_id: constant.id } }
+          name: "Test Form", age: 30, user_id: user.id,
+          constant_maps_attributes: {"0" => {constant_id: constant.id}}
         }
       )
 
       expect do
         post :create, params: merge_params(
           step: 7,
-          demo_form: { email: 'nested@example.com' }
+          demo_form: {email: "nested@example.com"}
         )
       end.to change(ConstantMap, :count).by(1)
 
@@ -53,7 +53,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       expect(current_draft).to be_nil
     end
 
-    it 'allows destroying nested records through the edit wizard' do
+    it "allows destroying nested records through the edit wizard" do
       demo_form = FactoryBot.create(:demo_form, user:)
       constant_map = FactoryBot.create(:constant_map, mappable: demo_form, constant:)
 
@@ -61,7 +61,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         id: demo_form.id,
         step: 5,
         demo_form: {
-          constant_maps_attributes: { '0' => { id: constant_map.id, _destroy: '1' } }
+          constant_maps_attributes: {"0" => {id: constant_map.id, _destroy: "1"}}
         }
       )
 
@@ -76,11 +76,11 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
   end
 
-  describe 're-rendering the form' do
-    it 'starts a fresh draft, wiping previous wizard state' do
+  describe "re-rendering the form" do
+    it "starts a fresh draft, wiping previous wizard state" do
       post :create, params: merge_params(
         step: 0,
-        demo_form: { name: 'Test Form', age: 30 }
+        demo_form: {name: "Test Form", age: 30}
       )
       draft = current_draft
 
@@ -91,15 +91,15 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
   end
 
-  describe 'wizard DSL' do
-    let(:action) { CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: 'DemoForm'), name: 'new') }
+  describe "wizard DSL" do
+    let(:action) { CmAdmin::Models::Action.find_by(CmAdmin::Model.find_by(name: "DemoForm"), name: "new") }
 
-    it 'declares the nested field inside the Constants step' do
-      step = action.steps.find { |s| s.name == 'Constants' }
+    it "declares the nested field inside the Constants step" do
+      step = action.steps.find { |s| s.name == "Constants" }
       expect(step).to be_present
 
       nested = step.entities.first.section_fields.map { |f| f[:object] }
-                   .find { |f| f.is_a?(CmAdmin::Models::NestedField) }
+        .find { |f| f.is_a?(CmAdmin::Models::NestedField) }
       expect(nested.field_name).to eq(:constant_maps)
       expect(nested.fields.map(&:field_name)).to include(:constant_id)
     end

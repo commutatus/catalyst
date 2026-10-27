@@ -40,9 +40,9 @@ class CtFormDraft < ApplicationRecord
       if attachable.is_a?(ActiveStorage::Attached::Many)
         existing_blobs = attachable.blobs
         new_blobs = blobs.reject { |blob| existing_blobs.map(&:id).include?(blob.id) }
-        record.public_send("#{field}=", existing_blobs + new_blobs) if new_blobs.any?
+        record.public_send(:"#{field}=", existing_blobs + new_blobs) if new_blobs.any?
       else
-        record.public_send("#{field}=", blobs.first)
+        record.public_send(:"#{field}=", blobs.first)
       end
     end
     record

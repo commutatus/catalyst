@@ -1,4 +1,4 @@
-require_relative 'actions/blocks'
+require_relative "actions/blocks"
 
 module CmAdmin
   module Models
@@ -7,7 +7,7 @@ module CmAdmin
 
       def initialize(attributes = {}, &block)
         super
-        self.icon_name ||= 'fa fa-layer-group'
+        self.icon_name ||= "fa fa-layer-group"
         self.verb = :post
       end
     end

@@ -19,7 +19,7 @@ class CreateCmEmailLogs < ActiveRecord::Migration[8.1]
       t.string :module_name
       t.references :record, polymorphic: true, null: true
       t.string :record_url
-      t.references :triggered_by, null: true, foreign_key: { to_table: :users }
+      t.references :triggered_by, null: true, foreign_key: {to_table: :users}
       t.string :triggered_by_type, null: true
       t.text :failure_reason
       t.string :error_code

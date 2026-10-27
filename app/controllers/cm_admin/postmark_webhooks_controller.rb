@@ -54,9 +54,9 @@ module CmAdmin
 
     def webhook_payload
       params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
-                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen,
-                    :OriginalLink, :ClickLocation, :UserAgent, :Platform,
-                    Metadata: {}, Client: {}, OS: {}, Geo: {}).to_h
+        :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen,
+        :OriginalLink, :ClickLocation, :UserAgent, :Platform,
+        Metadata: {}, Client: {}, OS: {}, Geo: {}).to_h
     end
 
     # Postmark sends separate webhooks per recipient for the same MessageID,
@@ -79,7 +79,7 @@ module CmAdmin
     end
 
     def webhook_event_timestamp(payload = params)
-      payload['ReceivedAt'] || payload['DeliveredAt'] || payload['BouncedAt'] || payload['OpenedAt']
+      payload["ReceivedAt"] || payload["DeliveredAt"] || payload["BouncedAt"] || payload["OpenedAt"]
     end
 
     def create_webhook_event

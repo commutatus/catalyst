@@ -26,13 +26,13 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   def wait_for_index_search(text, wait: 10)
     page.document.synchronize(wait) do
       state = page.evaluate_script(INDEX_FRAME_STATE_JS)
-      query = Rack::Utils.parse_nested_query(URI(state['href']).query)
-      applied = (CmAdmin::Utils.decode_filter_params(query['filters']) || {})['search'].to_s
-      loaded = state['src'] == state['href'] && !state['busy'] && state['complete']
+      query = Rack::Utils.parse_nested_query(URI(state["href"]).query)
+      applied = (CmAdmin::Utils.decode_filter_params(query["filters"]) || {})["search"].to_s
+      loaded = state["src"] == state["href"] && !state["busy"] && state["complete"]
       next if applied == text && loaded
 
       raise Capybara::ExpectationNotMet,
-            "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
+        "index search #{text.inspect} not applied yet (url search=#{applied.inspect}, frame=#{state.inspect})"
     end
   end
 
@@ -52,7 +52,7 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   end
 
   def row_positions(*names)
-    row_texts = all('tbody tr').map(&:text)
+    row_texts = all("tbody tr").map(&:text)
     names.map { |name| row_texts.index { |t| t.include?(name) } }
   end
 
@@ -60,10 +60,10 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   # page must already be loaded once so the storage key can be read off the
   # rendered modal; revisit the page afterwards for the state to take effect.
   def seed_index_view_state(visible: nil, hidden: nil, per_page: nil)
-    storage_key = page.find('#columnActionModal', visible: :all)['data-storage-key']
+    storage_key = page.find("#columnActionModal", visible: :all)["data-storage-key"]
     state = {}
-    state['columns'] = { 'visible' => Array(visible), 'hidden' => Array(hidden) } if visible || hidden
-    state['perPage'] = per_page.to_s if per_page
+    state["columns"] = {"visible" => Array(visible), "hidden" => Array(hidden)} if visible || hidden
+    state["perPage"] = per_page.to_s if per_page
     page.execute_script(
       "sessionStorage.setItem('cm_admin:view_state:' + arguments[0], JSON.stringify(arguments[1]))",
       storage_key, state
@@ -71,7 +71,7 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   end
 
   def index_view_state
-    storage_key = page.find('#columnActionModal', visible: :all)['data-storage-key']
+    storage_key = page.find("#columnActionModal", visible: :all)["data-storage-key"]
     page.evaluate_script(
       "JSON.parse(sessionStorage.getItem('cm_admin:view_state:' + arguments[0]) || '{}')",
       storage_key
@@ -81,18 +81,18 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   def click_progressive_next
     fill_progressive_step_requirements
     before_url = page.current_url
-    form_selector = page.has_selector?('#new_demo_form', wait: 0) ? '#new_demo_form' : '.cm-progressive-form'
-    step_before = page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value')
+    form_selector = page.has_selector?("#new_demo_form", wait: 0) ? "#new_demo_form" : ".cm-progressive-form"
+    step_before = page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value")
     find('button[name="wizard_action_next"]', visible: :all).click
     # Poll on a deadline rather than Timeout.timeout — hard-interrupting a
     # WebDriver request mid-flight desyncs the driver connection and poisons
     # every command that follows in the session.
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
     loop do
-      break if page.has_css?('.is-invalid', wait: 0.1) ||
-               (step_before && page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value') != step_before) ||
-               (step_before.nil? && page.current_url != before_url) ||
-               Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      break if page.has_css?(".is-invalid", wait: 0.1) ||
+        (step_before && page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value") != step_before) ||
+        (step_before.nil? && page.current_url != before_url) ||
+        Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
       sleep 0.1
     end
@@ -104,7 +104,7 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
       "select[name*='demo_form[#{field_name}]']",
       "textarea[name*='demo_form[#{field_name}]']",
       "[name*='demo_form[#{field_name}]']"
-    ].join(', ')
+    ].join(", ")
   end
 
   def navigate_to_progressive_field(field_name)
@@ -117,15 +117,15 @@ module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
   end
 
   def navigate_to_progressive_step(step_index)
-    form_selector = page.has_selector?('#new_demo_form', wait: 0) ? '#new_demo_form' : '.cm-progressive-form'
-    current = page.first(form_selector, minimum: 0)&.[]('data-progressive-form-step-value').to_i
+    form_selector = page.has_selector?("#new_demo_form", wait: 0) ? "#new_demo_form" : ".cm-progressive-form"
+    current = page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value").to_i
     (step_index - current).times { click_progressive_next }
   end
 
   def fill_progressive_step0_required
-    within '#new_demo_form' do
-      fill_in 'demo_form_name', with: 'Test Form'
-      fill_in 'demo_form_age', with: 30
+    within "#new_demo_form" do
+      fill_in "demo_form_name", with: "Test Form"
+      fill_in "demo_form_age", with: 30
     end
   end
 

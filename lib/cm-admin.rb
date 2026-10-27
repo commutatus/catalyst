@@ -1,1 +1,1 @@
-require 'cm_admin'
+require "cm_admin"

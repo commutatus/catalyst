@@ -6,10 +6,10 @@ class CmPrompt < ApplicationRecord
 
   has_rich_text :prompt
 
-  has_many :categories, as: :mappable, dependent: :destroy, class_name: 'ConstantMap'
+  has_many :categories, as: :mappable, dependent: :destroy, class_name: "ConstantMap"
   has_many :constants, through: :categories
 
-  validates :name, :slug, presence: true, uniqueness: { case_sensitive: false }
+  validates :name, :slug, presence: true, uniqueness: {case_sensitive: false}
 
   before_validation :set_slug_from_name
   after_save :create_category_associations
@@ -20,14 +20,14 @@ class CmPrompt < ApplicationRecord
 
     joins(:categories)
       .joins(:constants)
-      .where(categories: { constant: category })
+      .where(categories: {constant: category})
       .distinct
   }
 
   # Handle dynamic scope methods for cm_prompt_category filtering (e.g., estimation_only)
   def self.method_missing(method_name, *args, &)
-    if method_name.to_s.end_with?('_only')
-      category_name = method_name.to_s.gsub('_only', '').titleize
+    if method_name.to_s.end_with?("_only")
+      category_name = method_name.to_s.gsub("_only", "").titleize
       with_category(category_name)
     else
       super
@@ -35,11 +35,11 @@ class CmPrompt < ApplicationRecord
   end
 
   def self.respond_to_missing?(method_name, include_private = false)
-    method_name.to_s.end_with?('_only') || super
+    method_name.to_s.end_with?("_only") || super
   end
 
   def category_names
-    constants.cm_prompt_category.order(:name).map(&:name).join(', ')
+    constants.cm_prompt_category.order(:name).map(&:name).join(", ")
   end
 
   def category_ids

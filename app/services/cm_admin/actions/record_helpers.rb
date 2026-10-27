@@ -4,14 +4,14 @@ module CmAdmin
       def fetch_ar_object(model_object, id)
         return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 
-        return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?('formatted_id')
+        return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?("formatted_id")
 
         model_object.find(id)
       end
 
       def resource_params(form_params = params)
         columns = model.ar_model.columns_hash.map do |_key, ar_adapter|
-          ar_adapter.sql_type_metadata.sql_type.ends_with?('[]') ? Hash[ar_adapter.name, []] : ar_adapter.name.to_sym
+          ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? {ar_adapter.name => []} : ar_adapter.name.to_sym
         end
         columns += model.ar_model.stored_attributes.values.flatten
         permittable_fields = model.additional_permitted_fields + columns.reject { |i| CmAdmin::REJECTABLE_FIELDS.include?(i) }
@@ -23,16 +23,16 @@ module CmAdmin
           generate_nested_params(nested_table_field)
         end
         permittable_fields += nested_fields
-        model.ar_model.columns.map { |col| permittable_fields << col.name.split('_cents') if col.name.include?('_cents') }
+        model.ar_model.columns.map { |col| permittable_fields << col.name.split("_cents") if col.name.include?("_cents") }
         form_params.require(model.name.underscore.to_sym).permit(*permittable_fields)
       end
 
       def get_nested_table_fields(fields)
         nested_table_fields = []
         fields.each do |field|
-          if field.class == CmAdmin::Models::Row
+          if field.instance_of?(CmAdmin::Models::Row)
             nested_table_fields += field.sections.map(&:nested_table_fields).flatten
-          elsif field.class == CmAdmin::Models::Section
+          elsif field.instance_of?(CmAdmin::Models::Section)
             nested_table_fields += field.nested_table_fields.flatten
           end
         end
@@ -41,22 +41,20 @@ module CmAdmin
 
       def generate_nested_params(nested_table_field)
         nested_ar_model = if nested_table_field.parent_field
-                            nested_table_field.parent_field.to_s.classify.constantize
-                          else
-                            model.ar_model
-                          end
+          nested_table_field.parent_field.to_s.classify.constantize
+        else
+          model.ar_model
+        end
         reflection = nested_ar_model.reflect_on_association(nested_table_field.field_name.to_sym)
         table_name = reflection&.class_name&.constantize&.table_name
         association_name = reflection&.name
 
         column_names = table_name.to_s.classify.constantize.column_names
-        column_names = column_names.map { |column_name| column_name.gsub('_cents', '') }
+        column_names = column_names.map { |column_name| column_name.gsub("_cents", "") }
         column_names = column_names.reject { |column_name| CmAdmin::REJECTABLE_FIELDS.include?(column_name) }.map(&:to_sym) + %i[id _destroy]
 
-        if nested_table_field.associated_fields
-          nested_table_field.associated_fields.each do |associated_field|
-            column_names << generate_nested_params(associated_field)
-          end
+        nested_table_field.associated_fields&.each do |associated_field|
+          column_names << generate_nested_params(associated_field)
         end
         column_names += attachment_fields(table_name.to_s.classify.constantize)
         model.additional_permitted_fields.each do |permitted_field|
@@ -64,20 +62,17 @@ module CmAdmin
 
           process_nested_field_attributes(permitted_field, nested_table_field, column_names)
         end
-        Hash[
-          "#{association_name}_attributes",
-          column_names
-        ]
+        {"#{association_name}_attributes" => column_names}
       end
 
       def attachment_fields(model_object)
         model_object.reflect_on_all_associations.map do |reflection|
           next if reflection.options[:polymorphic]
 
-          if reflection.class.name.include?('HasOne')
-            reflection.name.to_s.gsub('_attachment', '').gsub('rich_text_', '').to_sym
-          elsif reflection.class.name.include?('HasMany')
-            Hash[reflection.name.to_s.gsub('_attachments', ''), []]
+          if reflection.class.name.include?("HasOne")
+            reflection.name.to_s.gsub("_attachment", "").gsub("rich_text_", "").to_sym
+          elsif reflection.class.name.include?("HasMany")
+            {reflection.name.to_s.gsub("_attachments", "") => []}
           end
         end.compact
       end
@@ -96,7 +91,7 @@ module CmAdmin
           case attr_item
           when Hash
             attr_item.with_indifferent_access.each do |key, value|
-              column_names << { key => [] } if value.is_a?(Array)
+              column_names << {key => []} if value.is_a?(Array)
             end
           when Symbol
             column_names << attr_item
@@ -120,9 +115,9 @@ module CmAdmin
         end
         if defined? "CmAdmin::#{controller.controller_name.classify}Policy".constantize
           controller.send(:authorize, ar_object,
-                          policy_class: "CmAdmin::#{controller.controller_name.classify}Policy".constantize)
+            policy_class: "CmAdmin::#{controller.controller_name.classify}Policy".constantize)
         end
-        aar_model = request.url.split('/')[-2].classify.constantize if params[:aar_id]
+        aar_model = request.url.split("/")[-2].classify.constantize if params[:aar_id]
         assign_ivar(:@associated_ar_object, fetch_ar_object(aar_model, params[:aar_id])) if params[:aar_id]
         nested_fields = get_nested_table_fields(model.available_fields[:new])
         nested_fields += get_nested_table_fields(model.available_fields[:edit])
@@ -130,8 +125,8 @@ module CmAdmin
         assign_ivar(:@reflections, reflections)
         nested_fields.each do |nested_field|
           table_name = nested_field.field_name
-          reflection = reflections.select { |x| x if x.name == table_name }.first
-          ar_object.send("build_#{table_name}") if controller.action_name == 'new' && reflection.macro != :has_many
+          reflection = reflections.find { |x| x if x.name == table_name }
+          ar_object.send(:"build_#{table_name}") if controller.action_name == "new" && reflection.macro != :has_many
         end
       end
 

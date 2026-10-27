@@ -5,18 +5,18 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        icon_name 'fa fa-database'
+        icon_name "fa fa-database"
         visible_on_sidebar false
-        policy_scopes [{ scope_name: 'by_current_user', display_name: 'User Only' }]
+        policy_scopes [{scope_name: "by_current_user", display_name: "User Only"}]
 
         cm_index do
-          page_title 'Comments'
+          page_title "Comments"
 
-          custom_action name: 'comments_create', route_type: 'collection', verb: 'post', path: 'create',
-                        display_type: :route do
-            content = params.dig('cm_comment', 'content')
-            commentable_type = params.dig('cm_comment', 'commentable_type')
-            commentable_id = params.dig('cm_comment', 'commentable_id')
+          custom_action name: "comments_create", route_type: "collection", verb: "post", path: "create",
+            display_type: :route do
+            content = params.dig("cm_comment", "content")
+            commentable_type = params.dig("cm_comment", "commentable_type")
+            commentable_id = params.dig("cm_comment", "commentable_id")
 
             comment = ::CmComment.new(content:, commentable_type:, commentable_id:)
             comment.commenter = Current.user

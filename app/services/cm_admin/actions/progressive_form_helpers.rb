@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     module ProgressiveFormHelpers # rubocop:disable Metrics/ModuleLength
-      ATTACHMENT_DESTROY_IDS_KEY = '_cm_attachment_destroy_ids'.freeze
+      ATTACHMENT_DESTROY_IDS_KEY = "_cm_attachment_destroy_ids".freeze
 
       def progressive_form?
         current_action&.progressive?
@@ -12,20 +12,20 @@ module CmAdmin
 
         @progressive_draft ||= begin
           draft = if params[:form_id].present?
-                    CtFormDraft.find_or_initialize_by(owner: Current.user, form_id: params[:form_id])
-                  else
-                    CtFormDraft.where(
-                      owner: Current.user,
-                      ar_model_name: model.name,
-                      ar_action_name: current_action.name,
-                      record_id: (params[:id].presence || 'new').to_s
-                    ).order(:created_at).last ||
-                      CtFormDraft.new(owner: Current.user, form_id: SecureRandom.uuid)
-                  end
+            CtFormDraft.find_or_initialize_by(owner: Current.user, form_id: params[:form_id])
+          else
+            CtFormDraft.where(
+              owner: Current.user,
+              ar_model_name: model.name,
+              ar_action_name: current_action.name,
+              record_id: (params[:id].presence || "new").to_s
+            ).order(:created_at).last ||
+              CtFormDraft.new(owner: Current.user, form_id: SecureRandom.uuid)
+          end
           if draft.new_record?
             draft.ar_model_name = model.name
             draft.ar_action_name = current_action.name
-            draft.record_id = (params[:id].presence || 'new').to_s
+            draft.record_id = (params[:id].presence || "new").to_s
           end
           draft
         end
@@ -45,13 +45,13 @@ module CmAdmin
 
       def progressive_form_attributes(form_params)
         attributes = if form_params.key?(model.name.underscore)
-                       resource_params(form_params).to_h
-                     else
-                       {}
-                     end
+          resource_params(form_params).to_h
+        else
+          {}
+        end
         scalar_attributes, file_attributes = attributes.partition { |_key, value| !file_value?(value) }
         state = progressive_form_state.merge(scalar_attributes.to_h).stringify_keys
-        destroy_ids = (progressive_attachment_destroy_ids + Array(form_params['attachment_destroy_ids'])).map(&:to_s).uniq
+        destroy_ids = (progressive_attachment_destroy_ids + Array(form_params["attachment_destroy_ids"])).map(&:to_s).uniq
         with_progressive_draft do |draft|
           draft.stage_files!(file_attributes.to_h) if file_attributes.any?
           draft.data = destroy_ids.any? ? state.merge(ATTACHMENT_DESTROY_IDS_KEY => destroy_ids) : state
@@ -88,7 +88,7 @@ module CmAdmin
         end
 
         unless step_valid?(step_index)
-          flash.now[:alert] = 'Please correct the errors before continuing'
+          flash.now[:alert] = "Please correct the errors before continuing"
           return render_progressive_step(status: :unprocessable_entity)
         end
 
@@ -103,7 +103,7 @@ module CmAdmin
       end
 
       def progressive_form_view
-        current_action.name == 'new' ? '/cm_admin/main/new' : '/cm_admin/main/edit'
+        (current_action.name == "new") ? "/cm_admin/main/new" : "/cm_admin/main/edit"
       end
 
       def clear_progressive_state
@@ -119,7 +119,7 @@ module CmAdmin
           form_id: SecureRandom.uuid,
           ar_model_name: model.name,
           ar_action_name: current_action.name,
-          record_id: (params[:id].presence || 'new').to_s,
+          record_id: (params[:id].presence || "new").to_s,
           data: {},
           step_index: 0
         )
@@ -137,7 +137,7 @@ module CmAdmin
       def render_progressive_step(status: :ok)
         if controller.request.format.turbo_stream?
           html = controller.render_to_string(progressive_form_view, formats: [:html])
-          controller.render turbo_stream: controller.helpers.turbo_stream.update_all('body', html), status:
+          controller.render turbo_stream: controller.helpers.turbo_stream.update_all("body", html), status:
         else
           controller.render(progressive_form_view, status:)
         end
@@ -179,7 +179,7 @@ module CmAdmin
           form_id: SecureRandom.uuid,
           ar_model_name: model.name,
           ar_action_name: current_action.name,
-          record_id: (params[:id].presence || 'new').to_s
+          record_id: (params[:id].presence || "new").to_s
         )
       end
 
