@@ -95,7 +95,10 @@ jobs:
         shell: bash
         run: |
           machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
-          flyctl machine start "$machine" --app "$FLY_APP"
+          for _ in {1..12}; do
+            flyctl machine start "$machine" --app "$FLY_APP" && break
+            sleep 10
+          done
           flyctl machine wait "$machine" --app "$FLY_APP" --state started --wait-timeout 2m
 
           bucket_env=$(flyctl ssh console --app "$FLY_APP" --machine "$machine" --quiet \
