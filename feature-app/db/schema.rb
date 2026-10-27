@@ -381,7 +381,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_120154) do
     t.datetime "updated_at", null: false
     t.index ["form_id"], name: "index_ct_form_drafts_on_form_id", unique: true
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"
-    t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner_type_and_owner_id"
   end
 
   create_table "ct_page_views", force: :cascade do |t|

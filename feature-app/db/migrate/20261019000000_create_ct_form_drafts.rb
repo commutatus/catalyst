@@ -1,7 +1,5 @@
 class CreateCtFormDrafts < ActiveRecord::Migration[8.1]
   def change
-    drop_table :ct_form_drafts if table_exists?(:ct_form_drafts)
-
     create_table :ct_form_drafts do |t|
       t.references :owner, polymorphic: true, null: false
       t.string :form_id, null: false
@@ -16,6 +14,5 @@ class CreateCtFormDrafts < ActiveRecord::Migration[8.1]
     end
 
     add_index :ct_form_drafts, :form_id, unique: true
-    add_index :ct_form_drafts, %i[owner_type owner_id]
   end
 end
