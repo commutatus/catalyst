@@ -597,7 +597,7 @@ rails generate cm_admin:add_bot_conversations
 
 - Add `CtBotConversation, CtBotMessage, CtCostTracking` to `config.included_models` in `zcm_admin.rb`
 - Run `rails db:migrate`
-- Add your OpenRouter key to credentials: `openrouter.api_key`
+- Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
 - Ensure `config/cable.yml` exists (Redis adapter recommended in production) — replies stream over ActionCable
 - Declare `mcp_actions` on the models the assistant may query
 - Enable **Catalyst AI** on each `CmRole` that should see the widget

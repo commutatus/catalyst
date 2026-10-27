@@ -51,8 +51,8 @@ rails credentials:edit
 ```
 
 ```yaml
-openrouter:
-  api_key: sk-or-...
+catalyst_ai:
+  openrouter_api_key: sk-or-...
 ```
 
 ### 4. Configure ActionCable
