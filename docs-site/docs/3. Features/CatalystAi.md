@@ -15,7 +15,7 @@ reply live, and can ask clarifying questions back when a request is ambiguous.
 - **Streaming replies** over ActionCable — the answer renders chunk by chunk
 - **Clarifying questions** — when the request is ambiguous, the assistant asks
   via an `ask_user_question` tool and the user answers on an options card
-- **Per-role opt-in** — the `is_ai_assistant_enabled` flag on `CmRole`
+- **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `CmRole`
 - **Cost tracking** — every LLM request is recorded as a `CtCostTracking`
   (tokens per type, total cost, and the raw request payload for audit), with
   totals rolled up onto each message and conversation
@@ -34,7 +34,7 @@ rails db:migrate
 ```
 
 This creates `ct_bot_conversations`, `ct_bot_messages`, `ct_bot_artifacts`,
-`ct_cost_trackings`, and adds `is_ai_assistant_enabled` to `cm_roles`. See the
+`ct_cost_trackings`, and adds `is_catalyst_ai_enabled` to `cm_roles`. See the
 [generator reference](../Generators.md#22-add-bot-conversations-generator).
 
 ### 2. Register the models
@@ -127,7 +127,7 @@ app **and** Sidekiq after changing them.
 ## How it works
 
 1. The widget renders in `layouts/cm_admin` when
-   `Current.user.cm_role.ai_assistant_enabled?`. It opens on the user's most
+   `Current.user.cm_role.catalyst_ai_enabled?`. It opens on the user's most
    recent conversation (or a fresh one) inside a lazy turbo frame.
 2. Sending a message creates a `CtBotMessage` (`role: :user`), which triggers
    `request_reply`: open artifacts are closed, a pending assistant message is

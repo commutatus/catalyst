@@ -53,7 +53,10 @@ class CtBotReplyJob < ApplicationJob
     reply&.update!(content: ERROR_MESSAGE, status: :failed, read: false)
   ensure
     track_cost(reply, agent, request_payloads)
-    reply.broadcast if reply&.persisted?
+    if reply&.persisted?
+      CmAdmin::CtBotUnreadChannel.broadcast_count(reply.ct_bot_conversation.user_id)
+      reply.broadcast
+    end
   end
 
   private
