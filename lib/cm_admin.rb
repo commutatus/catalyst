@@ -54,18 +54,9 @@ ActiveSupport.on_load(:active_record) do
     def self.cm_admin(&block)
       # skip initialization for db migrate task.
       return if db_task_running? || assets_task_running?
-      # The DSL reads the table's columns, so skip models whose table doesn't
-      # exist yet (e.g. while generators boot the app before db:migrate).
-      return unless cm_admin_table_available?
 
       include(CmActionTextAttachable)
       CmAdmin.defer_model_initialization(self, &block)
-    end
-
-    def self.cm_admin_table_available?
-      table_exists?
-    rescue ::ActiveRecord::NoDatabaseError, ::ActiveRecord::ConnectionNotEstablished
-      false
     end
 
     def self.db_task_running?

@@ -12,8 +12,6 @@ CmAdmin.configure do |config|
 end
 ```
 
-A model whose table doesn't exist yet (for example, before `db:migrate` has run) is skipped rather than failing the boot; it appears in the admin once its table has been created.
-
 ---
 
 ## Quick Reference
