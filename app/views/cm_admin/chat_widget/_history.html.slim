@@ -9,11 +9,13 @@
     .chat-widget__actions
       a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path aria-label="New chat" title="New chat"]
         i.fa-regular.fa-plus
-      button.chat-widget__action.chat-widget__action--plain-no-border[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
         span.chat-widget__icon.chat-widget__icon--expand
           i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
         span.chat-widget__icon.chat-widget__icon--collapse
           i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" aria-label="Close chat" title="Close"]
+        i.fa-regular.fa-x
   .chat-widget__history-list
     - if pagy.count.zero?
       .chat-widget__empty
