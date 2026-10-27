@@ -50,7 +50,6 @@ RSpec.describe "DemoForms", type: :system do
       set_flatpickr_date("demo_form_last_login_at", "01-05-2023 12:45")
     end
     click_progressive_next
-    # the session draft; UploadedFile does not survive the round trip)
     click_progressive_next
     click_progressive_next
 

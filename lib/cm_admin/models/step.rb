@@ -18,7 +18,8 @@ module CmAdmin
 
       def field_for_error?(attribute)
         attr = attribute.to_s
-        candidates = [attr, "#{attr}_id", "#{attr.singularize}_ids"].map(&:to_sym)
+        root_attr = attr.split(".").first
+        candidates = [attr, root_attr, "#{attr}_id", "#{attr.singularize}_ids", "#{root_attr.singularize}_ids"].map(&:to_sym)
         field_names.intersect?(candidates)
       end
 
