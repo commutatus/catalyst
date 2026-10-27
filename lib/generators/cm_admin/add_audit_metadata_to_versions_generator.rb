@@ -1,4 +1,4 @@
-require 'rails/generators'
+require "rails/generators"
 
 module CmAdmin
   module Generators
@@ -8,7 +8,7 @@ module CmAdmin
     # `has_paper_trail` wrapper (see `lib/cm_admin.rb`) automatically populates
     # them from `CmCurrent` — no per-model configuration required.
     class AddAuditMetadataToVersionsGenerator < Rails::Generators::Base
-      source_root File.expand_path('templates', __dir__)
+      source_root File.expand_path("templates", __dir__)
 
       def add_audit_metadata
         unless versions_table_exists?
@@ -23,12 +23,12 @@ module CmAdmin
           return
         end
 
-        say "\nFound `versions` table missing audit metadata columns: #{@missing.join(', ')}"
+        say "\nFound `versions` table missing audit metadata columns: #{@missing.join(", ")}"
 
-        timestamp = Time.current.strftime('%Y%m%d%H%M%S')
+        timestamp = Time.current.strftime("%Y%m%d%H%M%S")
         migration_file = "db/migrate/#{timestamp}_add_audit_metadata_to_versions.rb"
 
-        template 'migrations/add_audit_metadata_to_versions.tt', migration_file
+        template "migrations/add_audit_metadata_to_versions.tt", migration_file
 
         say "\n✅ Migration created: #{migration_file}"
         say "⚙️  Run `rails db:migrate`\n"

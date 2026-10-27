@@ -1,4 +1,4 @@
-require_relative 'utils/helpers'
+require_relative "utils/helpers"
 
 module CmAdmin
   module Models
@@ -58,7 +58,7 @@ module CmAdmin
         @filter_with = nil
         set_default_values
         options.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
       end
 
@@ -120,7 +120,7 @@ module CmAdmin
         def filtered_data(filter_params, records, filters)
           filter_params&.each do |scope_type, scope_value|
             filter_method = FILTER_METHOD_TYPES[scope_type]
-            records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
+            records = send(:"cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
         end
@@ -145,21 +145,21 @@ module CmAdmin
           end
           terms = scope_value.downcase.split(/\s+/)
           terms = terms.map do |e|
-            "#{e.gsub('*', '%').prepend('%')}%".gsub(/%+/, '%')
+            "#{e.tr('*', '%').prepend('%')}%".squeeze("%")
           end
-          sql = ''
+          sql = ""
           query_variables.each.with_index do |column, i|
             sql.concat("#{column}::TEXT ILIKE ?")
-            sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
+            sql.concat(" OR ") unless query_variables.size.eql?(i + 1)
           end
 
           if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
+            associations_hash = filter.db_column_name.reverse.find { |x| x if x.is_a?(Hash) }
             records = records.left_joins(associations_hash.keys).distinct
           end
 
           records.where(
-            terms.map { |_term| "(#{sql})" }.join(' AND '),
+            terms.map { |_term| "(#{sql})" }.join(" AND "),
             *terms.map { |e| [e] * query_variables.size }.flatten
           )
         end
@@ -223,24 +223,24 @@ module CmAdmin
           result = nil
 
           params.each do |param|
-            base = result.nil? || param[:operator].to_s == 'or' ? records : result
+            base = result.nil? || param[:operator].to_s == "or" ? records : result
             filtered = apply_advanced_condition(param, base, filters)
             next if filtered.nil?
 
-            result = result.nil? || param[:operator].to_s != 'or' ? filtered : result.or(filtered)
+            result = result.nil? || param[:operator].to_s != "or" ? filtered : result.or(filtered)
           end
 
           result
         end
 
         def apply_advanced_condition(param, records, filters)
-          return apply_advanced_conditions(param[:value], records, filters) if param[:filter_type].to_s == 'group'
+          return apply_advanced_conditions(param[:value], records, filters) if param[:filter_type].to_s == "group"
 
           method_name = FILTER_METHOD_TYPES[param[:filter_type]]
           return if method_name.blank?
 
           scope_value = { param[:filter_name] => param[:value] }
-          send("cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
+          send(:"cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
         end
 
         def apply_dropdown_condition(records, filter, key, value, condition)

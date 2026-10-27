@@ -2,7 +2,7 @@
 
 module Users
   class SessionsController < Devise::SessionsController
-    layout 'cm_session'
+    layout "cm_session"
     helper CmAdmin::ViewHelpers
 
     include CmAdmin::OtpSessions
@@ -37,16 +37,16 @@ module Users
 
     def update_password
       unless current_user.valid_password?(params[:current_password])
-        return render json: { success: false, message: 'The current password you entered is incorrect. Please try again.' },
-                      status: :unprocessable_entity
+        return render json: {success: false, message: "The current password you entered is incorrect. Please try again."},
+          status: :unprocessable_entity
       end
 
       if current_user.update(password: params[:password], password_confirmation: params[:password_confirmation])
         bypass_sign_in(current_user)
-        render json: { success: true, message: 'Password updated successfully.' }
+        render json: {success: true, message: "Password updated successfully."}
       else
-        errors = current_user.errors.full_messages.join('<br>')
-        render json: { success: false, message: errors }, status: :unprocessable_entity
+        errors = current_user.errors.full_messages.join("<br>")
+        render json: {success: false, message: errors}, status: :unprocessable_entity
       end
     end
 
@@ -65,7 +65,7 @@ module Users
       HTML
       CmAdmin.send_email(
         to: user.email,
-        subject: 'Reset your password',
+        subject: "Reset your password",
         body:
       )
     end

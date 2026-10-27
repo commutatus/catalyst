@@ -3,7 +3,7 @@ module CustomFilterScopes
 
   included do
     scope :custom_search, lambda { |query|
-      where('name ILIKE ?', "%#{query}%")
+      where("name ILIKE ?", "%#{query}%")
     }
 
     # filter_with scopes receive (value, condition) since v8.2.0; see the v8.2.0 upgrade guide

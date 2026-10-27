@@ -30,7 +30,7 @@ module CmAdmin
 
       def filter_options_for(filter)
         model_to_use = @associated_model.presence || @model
-        is_field_enum = model_to_use&.ar_model&.defined_enums&.keys&.include?(filter.db_column_name.to_s)
+        is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
         select_options = if filter.helper_method
                            send(filter.helper_method)
@@ -44,13 +44,13 @@ module CmAdmin
 
         if filter_empty_option_allowed?(filter) && !select_options.frozen?
           select_options = select_options.dup
-          select_options.unshift(['(Empty)', 'cm_empty'])
+          select_options.unshift(["(Empty)", "cm_empty"])
           select_options.uniq!
         end
 
-        return select_options unless filter.allow_select_all_option && filter.filter_type.to_s == 'multi_select'
+        return select_options unless filter.allow_select_all_option && filter.filter_type.to_s == "multi_select"
 
-        ([['(Select All)', CmAdmin::Models::Filter::SELECT_ALL_VALUE]] + select_options.to_a).uniq
+        ([["(Select All)", CmAdmin::Models::Filter::SELECT_ALL_VALUE]] + select_options.to_a).uniq
       end
 
       def filter_option_pair(option)
@@ -70,7 +70,7 @@ module CmAdmin
       def filter_selected_display_text(value, options)
         return value unless value.present? && options.first.is_a?(Array)
 
-        options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(', ')
+        options.filter_map { |collection| collection[0] if collection[1].to_s.eql?(value) }.join(", ")
       end
 
       def filter_selected_display_texts(value, options)
@@ -86,13 +86,14 @@ module CmAdmin
                  'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
         return data unless %i[single_select multi_select range string].include?(filter.filter_type)
 
-        data.merge!('bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside')
+        data['bs-toggle'] = 'dropdown'
+        data['bs-auto-close'] = 'outside'
         data[:action] += ' hide.bs.dropdown->filter#applyOnPopupClose' unless filter.filter_type == :single_select
         data
       end
 
       def filter_chip_classes(filter)
-        "filter-chip #{filter.filter_type == :single_select ? 'dropdown' : ''}"
+        "filter-chip #{'dropdown' if filter.filter_type == :single_select}"
       end
 
       def filter_chip_display_value(filter, value)
@@ -104,7 +105,7 @@ module CmAdmin
           text += " + #{value.size - 1}" if value.size > 1
           text
         when :date
-          dates = value.split(' to ')
+          dates = value.split(" to ")
           start_date = Date.parse(dates[0])
           end_date = dates[1].present? ? Date.parse(dates[1]) : nil
           "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
@@ -114,7 +115,7 @@ module CmAdmin
       end
 
       def filter_chip_remove_classes(value)
-        "filter-chip-remove #{value.present? ? '' : 'hidden'}"
+        "filter-chip-remove #{'hidden' unless value.present?}"
       end
 
       def filters_applied?

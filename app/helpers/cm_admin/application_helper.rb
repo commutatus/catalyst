@@ -4,6 +4,7 @@ module CmAdmin
     include SupportTicketHelper
     include CmEmailLogHelper
     include CmWebhookEventHelper
+
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
@@ -21,10 +22,10 @@ module CmAdmin
     def validate_cm_path_policy(path_helper)
       recognized_path = cm_recognize_path(path_helper)
 
-      model_name = recognized_path[:controller].split('/').last.singularize.classify
+      model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send("#{action_name}?")
+      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
     end
 
     def action(action_name)
@@ -44,7 +45,7 @@ module CmAdmin
       invalid_rows = model_name.send(field_name)
       return unless invalid_rows.present?
 
-      content_tag(:table, class: 'cm-error-table') do
+      content_tag(:table, class: "cm-error-table") do
         concat error_header
         concat error_items(invalid_rows)
       end
@@ -53,8 +54,8 @@ module CmAdmin
     def error_header
       content_tag :thead do
         content_tag :tr do
-          concat content_tag(:th, 'Row Number')
-          concat content_tag(:th, 'Error')
+          concat content_tag(:th, "Row Number")
+          concat content_tag(:th, "Error")
         end
       end
     end
@@ -80,7 +81,7 @@ module CmAdmin
           concat content_tag(:div, errors)
         else
           errors.each do |error|
-            message = error[1].instance_of?(Array) ? error[1].join(', ') : error[1]
+            message = error[1].instance_of?(Array) ? error[1].join(", ") : error[1]
             concat content_tag(:div, "#{error[0].titleize} - #{message}")
           end
         end
@@ -95,12 +96,12 @@ module CmAdmin
       elsif association_key?(ar_object, key)
         format_association_label(ar_object, key, value)
       else
-        value.presence || '-'
+        value.presence || "-"
       end
     end
 
     def history_action_label(version)
-      return if version.action_type.blank? || version.action_type == 'default'
+      return if version.action_type.blank? || version.action_type == "default"
 
       cm_model = CmAdmin::Model.find_by(name: version.item_type)
       action_name = version.action_name&.humanize
@@ -109,24 +110,24 @@ module CmAdmin
         action_name = action.formatted_name if action&.display_name.present?
       end
 
-      { label: action_name, type_label: history_action_type_label(version.action_type) }
+      {label: action_name, type_label: history_action_type_label(version.action_type)}
     end
 
     def history_action_type_label(action_type)
       case action_type.to_s
-      when 'custom' then 'Custom Action'
-      when 'bulk_action' then 'Bulk Action'
-      when 'tab' then 'Tab Action'
+      when "custom" then "Custom Action"
+      when "bulk_action" then "Bulk Action"
+      when "tab" then "Tab Action"
       else action_type.to_s.titleize
       end
     end
 
     def is_show_action_available(model, ar_object)
-      return has_valid_policy(ar_object, 'show') if ar_object.is_a?(OpenStruct)
+      return has_valid_policy(ar_object, "show") if ar_object.is_a?(OpenStruct)
 
-      cm_action = model && CmAdmin::Models::Action.find_by(model, name: 'show')
+      cm_action = model && CmAdmin::Models::Action.find_by(model, name: "show")
       display_action?(action: cm_action, record: ar_object, model: model)
-    rescue StandardError
+    rescue
       false
     end
 
@@ -146,7 +147,7 @@ module CmAdmin
       hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
       return [] unless hash.is_a?(Hash)
 
-      if hash.key?('model') || hash.key?(:model)
+      if hash.key?("model") || hash.key?(:model)
         [hash]
       else
         hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
@@ -157,27 +158,27 @@ module CmAdmin
 
     def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
       chain = normalize_cm_bc(existing_cm_bc)
-      new_model = new_entry['model'] || new_entry[:model]
-      new_id = new_entry['id'] || new_entry[:id]
+      new_model = new_entry["model"] || new_entry[:model]
+      new_id = new_entry["id"] || new_entry[:id]
       truncate_idx = chain.index do |entry|
-        (entry['model'] || entry[:model]) == new_model && (entry['id'] || entry[:id]) == new_id
+        (entry["model"] || entry[:model]) == new_model && (entry["id"] || entry[:id]) == new_id
       end
       chain = chain[0...truncate_idx] if truncate_idx
       chain + [new_entry]
     end
 
     def cm_bc_query_string(chain)
-      return '' if chain.blank?
+      return "" if chain.blank?
 
       chain.each_with_index.map do |entry, idx|
         entry.to_query("cm_bc[#{idx}]")
-      end.join('&')
+      end.join("&")
     end
 
     def append_query_to_url(url, query_string)
       return url if query_string.blank?
 
-      separator = url.include?('?') ? '&' : '?'
+      separator = url.include?("?") ? "&" : "?"
       "#{url}#{separator}#{query_string}"
     end
 
@@ -186,7 +187,7 @@ module CmAdmin
 
       uri = URI.parse(url)
       query_params = Rack::Utils.parse_nested_query(uri.query)
-      query_params['cm_bc'] = chain
+      query_params["cm_bc"] = chain
       uri.query = query_params.to_query
       uri.to_s
     rescue URI::InvalidURIError
@@ -196,79 +197,79 @@ module CmAdmin
     def cm_breadcrumb(model, params, ar_object)
       links = []
       begin
-        model_name   = model.name.underscore
+        model_name = model.name.underscore
         model_plural = model.formatted_name.pluralize
-        model_key    = model.available_actions.find { |a| a.name == "show" }&.page_title
+        model_key = model.available_actions.find { |a| a.name == "show" }&.page_title
 
         show_path = if %i[custom tab].include?(model.current_action.action_type) &&
-                       model.current_action.layout_type != 'cm_association_index'
-                      model.current_action.path
-                    else
-                      cm_admin.send("cm_show_#{model_name}_path", params[:id])
-                    end
+            model.current_action.layout_type != "cm_association_index"
+          model.current_action.path
+        else
+          cm_admin.send(:"cm_show_#{model_name}_path", params[:id])
+        end
 
         bc_chain = normalize_cm_bc(params[:cm_bc])
 
         if bc_chain.present?
           bc_chain.each_with_index do |entry, idx|
-            bc_model    = entry['model'] || entry[:model]
-            bc_id       = entry['id'] || entry[:id]
-            bc_assoc    = entry['associated'] || entry[:associated]
-            bc_parent   = CmAdmin::Model.find_by(name: bc_model.classify)
-            bc_plural   = bc_parent&.model_name&.pluralize || bc_model.pluralize
-            bc_obj      = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
+            bc_model = entry["model"] || entry[:model]
+            bc_id = entry["id"] || entry[:id]
+            bc_assoc = entry["associated"] || entry[:associated]
+            bc_parent = CmAdmin::Model.find_by(name: bc_model.classify)
+            bc_plural = bc_parent&.model_name&.pluralize || bc_model.pluralize
+            bc_obj = fetch_model_record(bc_model.classify.safe_constantize, bc_id)
             bc_show_key = bc_parent&.available_actions&.find { |a| a.name == "show" }&.page_title
 
             partial_chain = bc_chain[0...idx]
 
-            prev_assoc = idx > 0 ? (bc_chain[idx - 1]['associated'] || bc_chain[idx - 1][:associated]) : nil
+            prev_assoc = (idx > 0) ? (bc_chain[idx - 1]["associated"] || bc_chain[idx - 1][:associated]) : nil
             skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
 
-            links << { text: "#{bc_plural} /", path: cm_admin.send("cm_index_#{bc_model}_path", view_type: params[:view_type]) } unless skip_index
+            links << {text: "#{bc_plural} /", path: cm_admin.send(:"cm_index_#{bc_model}_path", view_type: params[:view_type])} unless skip_index
 
             bc_title = bc_id.to_s.titleize
             if bc_obj && bc_show_key.is_a?(Symbol)
               bc_title = begin
                 bc_obj.send(bc_show_key)
-              rescue StandardError
+              rescue
                 bc_id.to_s
               end
             end
-            bc_show_path = cm_admin.send("cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            bc_show_path = cm_admin.send(:"cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
             bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
-            links << { text: "#{bc_title} /", path: bc_show_path }
+            links << {text: "#{bc_title} /", path: bc_show_path}
 
             next unless bc_assoc.present?
 
-            association_name = if cm_admin.respond_to?("cm_#{bc_assoc.pluralize}_#{bc_model}_path")
-                                 bc_assoc.pluralize
-                               else
-                                 bc_assoc
-                               end
-            path = cm_admin.send("cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            association_name = if cm_admin.respond_to?(:"cm_#{bc_assoc.pluralize}_#{bc_model}_path")
+              bc_assoc.pluralize
+            else
+              bc_assoc
+            end
+            path = cm_admin.send(:"cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
             path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
-            links << { text: "#{bc_assoc.titleize} /", path: path }
+            links << {text: "#{bc_assoc.titleize} /", path: path}
           end
 
-          show_path = cm_admin.send("cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
+          show_path = cm_admin.send(:"cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
         else
-          links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path", view_type: params[:view_type]) }
+          links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path", view_type: params[:view_type])}
         end
 
         title_text = params[:id].to_s.titleize
         if ar_object.present? && model_key.is_a?(Symbol)
           title_text = begin
             ar_object.send(model_key)
-          rescue StandardError
+          rescue
             params[:id].to_s.titleize
           end
         end
-        links << { text: title_text, path: show_path }
-      rescue StandardError => e
+        links << {text: title_text, path: show_path}
+      rescue => e
         Airbrake.notify(e)
         links = []
-        links << { text: "#{model_plural} /", path: cm_admin.send("cm_index_#{model_name}_path") }
-        links << { text: params[:id].to_s.titleize.to_s, path: show_path } if show_path.present?
+        links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path")}
+        links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?
       end
 
       links
@@ -277,9 +278,9 @@ module CmAdmin
     def render_alert_flash(header:, body:, icon:)
       alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
-        partial: 'cm_admin/main/alert_banner',
+        partial: "cm_admin/main/alert_banner",
         formats: [:html],
-        locals: { alert:, icon_class: icon, alert_wrapper: true }
+        locals: {alert:, icon_class: icon, alert_wrapper: true}
       )
     end
 
@@ -290,9 +291,9 @@ module CmAdmin
       associated_record = associated_klass && fetch_model_record(associated_klass, record.associated_model_id)
       cm_model = associated_klass && CmAdmin::Model.find_by(name: associated_klass.name)
       return record.associated_model_id.to_s unless associated_record &&
-                                                    is_show_action_available(cm_model, associated_record)
+        is_show_action_available(cm_model, associated_record)
 
-      content_tag :a, href: cm_admin.send("cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+      content_tag :a, href: cm_admin.send(:"cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
         record.associated_model_id.to_s
       end
     end
@@ -329,19 +330,19 @@ module CmAdmin
         download_url = blob.url(disposition: :attachment)
 
         modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
-          new_caption = content_tag(:figcaption, class: 'attachment__caption') do
-            content_tag(:div, class: 'attachment__info') do
+          new_caption = content_tag(:figcaption, class: "attachment__caption") do
+            content_tag(:div, class: "attachment__info") do
               concat(
-                link_to(download_url, class: 'attachment__name', title: "Download #{filename}") do
+                link_to(download_url, class: "attachment__name", title: "Download #{filename}") do
                   filename
                 end
               )
               concat(
-                link_to(download_url, class: 'attachment__download', title: "Download #{filename}") do
-                  content_tag(:i, '', class: 'fa-solid fa-download')
+                link_to(download_url, class: "attachment__download", title: "Download #{filename}") do
+                  content_tag(:i, "", class: "fa-solid fa-download")
                 end
               )
-              concat(content_tag(:span, number_to_human_size(filesize), class: 'attachment__size'))
+              concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
             end
           end
           new_caption
@@ -358,7 +359,7 @@ module CmAdmin
     def extract_blob_from_sgid(sgid)
       attachable = ActionText::Attachable.from_attachable_sgid(sgid)
       attachable if attachable.is_a?(ActiveStorage::Blob)
-    rescue StandardError => e
+    rescue => e
       Rails.logger.debug "Error extracting blob from sgid: #{e.message}"
       nil
     end
@@ -368,16 +369,16 @@ module CmAdmin
     end
 
     def association_key?(model, key)
-      return false unless key.end_with?('_id') || key == 'id'
+      return false unless key.end_with?("_id") || key == "id"
 
-      association_name = key.delete_suffix('_id').presence || key
+      association_name = key.delete_suffix("_id").presence || key
       model.respond_to?(key) && model.respond_to?(association_name)
     end
 
     def format_association_label(model, key, value)
-      return '-' if value.blank?
+      return "-" if value.blank?
 
-      association_name = key.delete_suffix('_id').presence || key
+      association_name = key.delete_suffix("_id").presence || key
 
       association_reflection = model.class.reflect_on_association(association_name)
       return value.to_s if association_reflection.nil?
@@ -407,7 +408,7 @@ module CmAdmin
       return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 
       model_object.find(id)
-    rescue StandardError
+    rescue
       nil
     end
   end

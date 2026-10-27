@@ -2,52 +2,52 @@ module CmAdmin
   DEFAULT_ACTIONS = {
     index: {
       verb: :get,
-      path: '/'
+      path: "/"
     },
     new: {
       verb: :get,
-      path: 'new'
+      path: "new"
     },
     show: {
       verb: :get,
-      path: ':id'
+      path: ":id"
     },
     create: {
       verb: :post,
-      path: '/'
+      path: "/"
     },
     edit: {
       verb: :get,
-      path: ':id/edit'
+      path: ":id/edit"
     },
     update: {
       verb: :patch,
-      path: ':id'
+      path: ":id"
     },
     destroy: {
       verb: :delete,
-      path: ':id'
+      path: ":id"
     },
     history: {
       verb: :get,
-      path: ':id/history'
+      path: ":id/history"
     },
     custom_action: {
       verb: :post
     },
     export: {
       verb: :post,
-      path: 'export_to_file'
+      path: "export_to_file"
     },
     mentions: {
       verb: :get,
-      path: 'mentions'
+      path: "mentions"
     },
     rich_text_templates: {
       verb: :get,
-      path: 'rich_text_templates'
+      path: "rich_text_templates"
     }
   }.freeze
   REJECTABLE_FIELDS = %w[id created_at updated_at].freeze
-  NO_ACCESS = 'No Access'.freeze
+  NO_ACCESS = "No Access".freeze
 end

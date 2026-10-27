@@ -4,12 +4,12 @@ namespace :cm_admin do
   namespace :scss do
     desc "Build CM Admin CSS with Sass"
     task build: :environment do
-      CmAdminCssBundler.run_npm!("build:css", env: { "BUILD_COMMAND" => CmAdminCssBundler.sass_build_command })
+      CmAdminCssBundler.run_npm!("build:css", env: {"BUILD_COMMAND" => CmAdminCssBundler.sass_build_command})
     end
 
     desc "Watch CM Admin CSS with Sass"
     task watch: :environment do
-      CmAdminCssBundler.run_npm!("watch:css", env: { "BUILD_COMMAND" => CmAdminCssBundler.sass_build_command })
+      CmAdminCssBundler.run_npm!("watch:css", env: {"BUILD_COMMAND" => CmAdminCssBundler.sass_build_command})
     end
   end
 end
