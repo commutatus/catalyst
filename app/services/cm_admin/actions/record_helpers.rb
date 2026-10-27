@@ -1,6 +1,6 @@
 module CmAdmin
   module Actions
-    module RecordHelpers # rubocop:disable Metrics/ModuleLength
+    module RecordHelpers
       def fetch_ar_object(model_object, id)
         return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
 

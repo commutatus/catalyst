@@ -1,6 +1,6 @@
 module CmAdmin
   module Actions
-    module ProgressiveFormHelpers # rubocop:disable Metrics/ModuleLength
+    module ProgressiveFormHelpers
       ATTACHMENT_DESTROY_IDS_KEY = "_cm_attachment_destroy_ids".freeze
 
       def progressive_form?

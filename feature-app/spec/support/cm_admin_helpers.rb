@@ -1,4 +1,4 @@
-module CmAdminHelpers # rubocop:disable Metrics/ModuleLength
+module CmAdminHelpers
   INDEX_SEARCH_INPUT_SELECTOR = '[data-filter-target="searchInput"]'.freeze
   INDEX_FRAME_STATE_JS = <<~JS.freeze
     (() => {

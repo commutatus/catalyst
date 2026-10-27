@@ -4,7 +4,7 @@ require "uri"
 
 module CmAdmin
   module ViewHelpers
-    module FormHelper # rubocop:disable Metrics/ModuleLength
+    module FormHelper
       include FormFieldHelper
 
       REJECTABLE = %w[id created_at updated_at].freeze
@@ -238,7 +238,7 @@ module CmAdmin
       def set_form_for_fields(resource, form_obj, section)
         if section.dynamic_fields.present?
           section.section_fields = []
-          associated_record = params["associated_class"]&.classify&.constantize&.find_by(id: params["associated_id"])
+          associated_record = associated_record_from_params
           section.instance_exec(form_obj.object, associated_record, &section.dynamic_fields)
         end
 

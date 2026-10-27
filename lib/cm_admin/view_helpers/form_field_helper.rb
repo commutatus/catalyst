@@ -1,6 +1,6 @@
 module CmAdmin
   module ViewHelpers
-    module FormFieldHelper # rubocop:disable Metrics/ModuleLength
+    module FormFieldHelper
       def input_field_for_column(form_obj, cm_field, is_required: nil)
         return unless call_display_if(cm_field.display_if, form_obj.object, params)
 

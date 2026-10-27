@@ -1,6 +1,6 @@
 module CmAdmin
   module Models
-    module DslMethod # rubocop:disable Metrics/ModuleLength
+    module DslMethod
       extend ActiveSupport::Concern
 
       # Create a table for index page with pagination.
