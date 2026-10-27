@@ -11,6 +11,7 @@ module CmAdmin
     def ct_dropdown_filter_condition(column:, value: nil, condition: nil, table: table_name)
       value = nil if value == 'cm_empty'
       value = value.map { |v| v == 'cm_empty' ? nil : v } if value.is_a?(Array)
+      return all if value.respond_to?(:empty?) && value.empty? && EMPTY_FILTER_CONDITIONS.exclude?(condition.to_s)
 
       case condition.to_s
       when 'is_not'

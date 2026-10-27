@@ -281,18 +281,9 @@ module CmAdmin
         case filter.filter_type
         when :search
           default_filter_params['search'] = value
-        when :date, :range
-          default_filter_params['date'] ||= {}
-          default_filter_params['date'][filter.db_column_name.to_s] = value
-        when :single_select
-          default_filter_params['single_select'] ||= {}
-          default_filter_params['single_select'][filter.db_column_name.to_s] = value
-        when :multi_select
-          default_filter_params['multi_select'] ||= {}
-          default_filter_params['multi_select'][filter.db_column_name.to_s] = value
-        when :string
-          default_filter_params['string'] ||= {}
-          default_filter_params['string'][filter.db_column_name.to_s] = value
+        when :date, :range, :single_select, :multi_select, :string
+          default_filter_params[filter.filter_type.to_s] ||= {}
+          default_filter_params[filter.filter_type.to_s][filter.db_column_name.to_s] = value
         end
       end
       default_filter_params.with_indifferent_access
