@@ -4,7 +4,7 @@ class CtBotAgent < RubyLLM::Agent
   instructions do
     if CmAdmin.config.mcp_system_prompt.present?
       <<~TEXT
-        You are a helpful AI assistant for #{Rails.application.config.x.project_settings.name}.
+        You are Catalyst AI, a helpful assistant for #{Rails.application.config.x.project_settings.name}.
 
         Context for application:
         #{CmAdmin.config.mcp_system_prompt}

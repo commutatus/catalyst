@@ -21,12 +21,12 @@ class CmPlatformSetting < ApplicationRecord
       category: 'Login Page', input_type: :single_file_upload },
     { name: 'Lexxy Template', description: 'The default Lexxy template.',
       category: 'RichText Templates' },
-    { name: 'CT Bot Greeting', description: 'The greeting message shown at the start of every AI Assistant chat.',
-      value: 'Hi! How can I help you today?', category: 'AI Assistant' },
-    { name: 'CT Bot Model', category: 'AI Assistant',
-      description: 'The OpenRouter model ID used by the AI Assistant (e.g. openai/gpt-5.6). Leave blank for the default.' },
-    { name: 'CT Bot Queue', description: 'The Sidekiq queue used to process AI Assistant replies.',
-      value: 'default', category: 'AI Assistant' }
+    { name: 'CT Bot Greeting', description: 'The greeting message shown at the start of every Catalyst AI chat.',
+      value: 'Hi! How can I help you today?', category: 'Catalyst AI' },
+    { name: 'CT Bot Model', category: 'Catalyst AI',
+      description: 'The OpenRouter model ID used by Catalyst AI (e.g. openai/gpt-5.6). Leave blank for the default.' },
+    { name: 'CT Bot Queue', description: 'The Sidekiq queue used to process Catalyst AI replies.',
+      value: 'default', category: 'Catalyst AI' }
 
   ].freeze
 
