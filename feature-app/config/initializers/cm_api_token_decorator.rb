@@ -1,7 +1,7 @@
 module CmAdmin
   module ApiTokenDecorator
-    MCP_SETUP_GUIDE_URL = "https://docs.google.com/document/d/1BRMDEIeXnXrdLMs-fpwqaZwDDlbdAv-8LqJs7e_-MVc/edit?tab=t.0#heading=h.xhqjajc228oy".freeze
-    MCP_DATA_GUIDE_URL = "https://drive.google.com/file/d/156tYJd61PWU8hpyo2166WeKHbsKKf5Mk/view?usp=drive_link".freeze
+    MCP_SETUP_GUIDE_URL = 'https://docs.google.com/document/d/1BRMDEIeXnXrdLMs-fpwqaZwDDlbdAv-8LqJs7e_-MVc/edit?tab=t.0#heading=h.xhqjajc228oy'.freeze
+    MCP_DATA_GUIDE_URL = 'https://drive.google.com/file/d/156tYJd61PWU8hpyo2166WeKHbsKKf5Mk/view?usp=drive_link'.freeze
 
     INDEX_DESCRIPTION = <<~HTML.freeze
       <br />
@@ -31,6 +31,6 @@ Rails.application.config.to_prepare do
   cm_model = CmAdmin.config.cm_admin_models.find { |m| m.ar_model == ApiToken }
   next unless cm_model
 
-  index_action = cm_model.available_actions.find { |a| a.name == "index" }
+  index_action = cm_model.available_actions.find { |a| a.name == 'index' }
   index_action&.page_description = CmAdmin::ApiTokenDecorator::INDEX_DESCRIPTION
 end

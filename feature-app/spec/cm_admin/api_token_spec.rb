@@ -33,64 +33,64 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
-  describe "expiry status" do
-    it "reports expired when expires_at has passed even if stored status is live" do
+  describe 'expiry status' do
+    it 'reports expired when expires_at has passed even if stored status is live' do
       api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.hour.ago)
-      expect(api_token.status).to eq("expired")
+      expect(api_token.status).to eq('expired')
       expect(api_token.expired?).to be true
       expect(api_token.live?).to be false
     end
 
-    it "reports live when expires_at is in the future" do
+    it 'reports live when expires_at is in the future' do
       api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
-      expect(api_token.status).to eq("live")
+      expect(api_token.status).to eq('live')
       expect(api_token.live?).to be true
       expect(api_token.expired?).to be false
     end
 
-    it "does not auto-expire when expires_at is nil" do
+    it 'does not auto-expire when expires_at is nil' do
       api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: nil)
-      expect(api_token.status).to eq("live")
+      expect(api_token.status).to eq('live')
       expect(api_token.live?).to be true
     end
 
-    it "stays expired for manually expired tokens regardless of expires_at" do
+    it 'stays expired for manually expired tokens regardless of expires_at' do
       api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.day.from_now)
-      expect(api_token.status).to eq("expired")
+      expect(api_token.status).to eq('expired')
       expect(api_token.expired?).to be true
       expect(api_token.live?).to be false
     end
   end
 
-  describe "status sync on save" do
-    it "revives an expired token when expires_at is extended to the future" do
+  describe 'status sync on save' do
+    it 'revives an expired token when expires_at is extended to the future' do
       api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.hour.ago)
       api_token.update!(expires_at: 1.day.from_now)
-      expect(api_token.reload[:status]).to eq("live")
+      expect(api_token.reload[:status]).to eq('live')
       expect(api_token.live?).to be true
     end
 
-    it "revives an expired token when expires_at is cleared" do
+    it 'revives an expired token when expires_at is cleared' do
       api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.hour.ago)
       api_token.update!(expires_at: nil)
-      expect(api_token.reload[:status]).to eq("live")
+      expect(api_token.reload[:status]).to eq('live')
     end
 
-    it "persists expired status when a time-expired token is saved" do
+    it 'persists expired status when a time-expired token is saved' do
       api_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.hour.ago)
-      api_token.update!(name: "Still Expired")
-      expect(api_token.reload[:status]).to eq("expired")
+      api_token.update!(name: 'Still Expired')
+      expect(api_token.reload[:status]).to eq('expired')
     end
 
-    it "keeps an expired token expired when expires_at stays in the past" do
+    it 'keeps an expired token expired when expires_at stays in the past' do
       api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.hour.ago)
-      api_token.update!(name: "Renamed Token")
-      expect(api_token.reload[:status]).to eq("expired")
+      api_token.update!(name: 'Renamed Token')
+      expect(api_token.reload[:status]).to eq('expired')
     end
   end
 
-  describe ".expire_overdue!" do
-    it "marks only overdue live tokens as expired" do
+  describe '.expire_overdue!' do
+    it 'marks only overdue live tokens as expired' do
       overdue_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
       overdue_token.update_columns(status: :live, expires_at: 1.hour.ago)
       live_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
@@ -99,15 +99,15 @@ RSpec.describe ApiToken, type: :model do
 
       expect(ApiToken.expire_overdue!).to eq(1)
 
-      expect(overdue_token.reload[:status]).to eq("expired")
-      expect(live_token.reload[:status]).to eq("live")
-      expect(no_expiry_token.reload[:status]).to eq("live")
-      expect(already_expired.reload[:status]).to eq("expired")
+      expect(overdue_token.reload[:status]).to eq('expired')
+      expect(live_token.reload[:status]).to eq('live')
+      expect(no_expiry_token.reload[:status]).to eq('live')
+      expect(already_expired.reload[:status]).to eq('expired')
     end
   end
 
-  describe "verify! token lookup" do
-    it "excludes time-expired tokens from the live token lookup" do
+  describe 'verify! token lookup' do
+    it 'excludes time-expired tokens from the live token lookup' do
       expired_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
       expired_token.update_columns(expires_at: 1.hour.ago)
 
@@ -116,7 +116,7 @@ RSpec.describe ApiToken, type: :model do
       expect(lookup).not_to include(expired_token)
     end
 
-    it "includes live tokens with a future or missing expiry" do
+    it 'includes live tokens with a future or missing expiry' do
       live_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: 1.day.from_now)
       no_expiry_token = FactoryBot.create(:api_token, user: user, status: :live, expires_at: nil)
 
@@ -126,8 +126,8 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
-  describe "#token_type_display" do
-    it "returns PAT for personal access tokens" do
+  describe '#token_type_display' do
+    it 'returns PAT for personal access tokens' do
       api_token = FactoryBot.build(:api_token, user: user, token_type: :pat)
       expect(api_token.token_type_display).to eq("PAT")
     end
@@ -145,7 +145,7 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
-  describe "policy scopes" do
+  describe 'policy scopes' do
     let(:other_user) { FactoryBot.create(:user) }
 
     let!(:own_pat) { FactoryBot.create(:api_token, user: user, token_type: :pat) }
@@ -157,23 +157,23 @@ RSpec.describe ApiToken, type: :model do
       CmCurrent.reset
     end
 
-    describe ".user_only" do
-      it "returns only tokens belonging to the current user" do
+    describe '.user_only' do
+      it 'returns only tokens belonging to the current user' do
         Current.user = user
         expect(ApiToken.user_only).to match_array([own_pat, own_access])
       end
     end
 
-    describe ".pat" do
-      it "returns only personal access tokens" do
+    describe '.pat' do
+      it 'returns only personal access tokens' do
         expect(ApiToken.pat).to match_array([own_pat, other_pat])
       end
     end
 
-    it "resolves the user_only scope through the index policy scope" do
+    it 'resolves the user_only scope through the index policy scope' do
       role = FactoryBot.create(:cm_role)
       scoped_user = FactoryBot.create(:user, cm_role: role)
-      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "user_only")
+      CmPermission.create!(cm_role: role, ar_model_name: 'ApiToken', action_name: 'index', scope_name: 'user_only')
       Current.user = scoped_user
       CmCurrent.user_permissions = role.cm_permissions
 
@@ -181,10 +181,10 @@ RSpec.describe ApiToken, type: :model do
       expect(resolved).to match_array(ApiToken.where(user: scoped_user))
     end
 
-    it "resolves the pat scope through the index policy scope" do
+    it 'resolves the pat scope through the index policy scope' do
       role = FactoryBot.create(:cm_role)
       scoped_user = FactoryBot.create(:user, cm_role: role)
-      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "pat")
+      CmPermission.create!(cm_role: role, ar_model_name: 'ApiToken', action_name: 'index', scope_name: 'pat')
       Current.user = scoped_user
       CmCurrent.user_permissions = role.cm_permissions
 

@@ -28,7 +28,7 @@ class ApiToken < ApplicationRecord
   end
 
   def status
-    expired_by_time? ? "expired" : super
+    expired_by_time? ? 'expired' : super
   end
 
   def expired?
@@ -52,7 +52,7 @@ class ApiToken < ApplicationRecord
   def sync_status_with_expiry
     if expired_by_time?
       self.status = :expired
-    elsif persisted? && will_save_change_to_expires_at? && self[:status] == "expired"
+    elsif persisted? && will_save_change_to_expires_at? && self[:status] == 'expired'
       self.status = :live
     end
   end
