@@ -30,5 +30,10 @@ FactoryBot.define do
     trait :category do
       constant_type { "category" }
     end
+
+    trait :calendar_year do
+      constant_type { "calendar_year" }
+      name { Date.current.year.to_s }
+    end
   end
 end

@@ -8,6 +8,14 @@ module CmAdmin
       ::User.all.map { |user| [user.full_name, user.id] }
     end
 
+    def select_options_for_leave_type(_ = nil, _ = nil)
+      ::LeaveType.order(:name).pluck(:name, :id)
+    end
+
+    def select_options_for_active_leave_type(_ = nil, _ = nil)
+      ::LeaveType.active.order(:name).pluck(:name, :id)
+    end
+
     def all_constant_types_option(_ = nil, _ = nil)
       ::CONSTANT_TYPES.map { |constant_type| [constant_type.to_s.titleize, constant_type] }
     end

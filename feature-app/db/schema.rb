@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_27_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -311,6 +311,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["uuid"], name: "index_cm_webhook_events_on_uuid", unique: true
   end
 
+  create_table "compensatory_leave_credits", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.decimal "credit_value", precision: 2, scale: 1, null: false
+    t.date "earned_on", null: false
+    t.date "expires_on"
+    t.text "reason", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "status_change_log", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_compensatory_leave_credits_on_user_id"
+  end
+
   create_table "constant_maps", force: :cascade do |t|
     t.bigint "constant_id", null: false
     t.datetime "created_at", null: false
@@ -415,6 +428,56 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["currency_id"], name: "index_demo_forms_on_currency_id"
     t.index ["position"], name: "index_demo_forms_on_position"
     t.index ["user_id"], name: "index_demo_forms_on_user_id"
+  end
+
+  create_table "employee_leave_balances", force: :cascade do |t|
+    t.bigint "calendar_year_id"
+    t.datetime "created_at", null: false
+    t.bigint "leave_type_id", null: false
+    t.decimal "total_credited", precision: 6, scale: 1, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["calendar_year_id"], name: "index_employee_leave_balances_on_calendar_year_id"
+    t.index ["leave_type_id"], name: "index_employee_leave_balances_on_leave_type_id"
+    t.index ["user_id", "leave_type_id", "calendar_year_id"], name: "idx_user_leave_type_calendar_year", unique: true
+    t.index ["user_id"], name: "index_employee_leave_balances_on_user_id"
+  end
+
+  create_table "holidays", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "date", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["date"], name: "index_holidays_on_date", unique: true
+  end
+
+  create_table "leave_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "day_session"
+    t.integer "duration_type", null: false
+    t.date "end_date", null: false
+    t.bigint "leave_type_id", null: false
+    t.text "reason", null: false
+    t.date "start_date", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "status_change_log", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["leave_type_id"], name: "index_leave_requests_on_leave_type_id"
+    t.index ["user_id"], name: "index_leave_requests_on_user_id"
+  end
+
+  create_table "leave_types", force: :cascade do |t|
+    t.integer "annual_quota"
+    t.integer "apply_before_days"
+    t.datetime "created_at", null: false
+    t.integer "expiry_days"
+    t.boolean "is_carry_forward", default: false, null: false
+    t.boolean "is_compensatory", default: false, null: false
+    t.integer "maximum_carry_forward_quota"
+    t.string "name", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "otp_requests", force: :cascade do |t|
@@ -607,10 +670,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
   add_foreign_key "cm_support_ticket_employees", "cm_support_tickets"
   add_foreign_key "cm_support_tickets", "users", column: "created_by_id"
   add_foreign_key "cm_support_tickets", "users", column: "updated_by_id"
+  add_foreign_key "compensatory_leave_credits", "users"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
+  add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
+  add_foreign_key "employee_leave_balances", "leave_types"
+  add_foreign_key "employee_leave_balances", "users"
+  add_foreign_key "leave_requests", "leave_types"
+  add_foreign_key "leave_requests", "users"
   add_foreign_key "otp_requests", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
