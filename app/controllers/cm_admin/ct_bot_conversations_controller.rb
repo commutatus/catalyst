@@ -2,7 +2,7 @@ module CmAdmin
   class CtBotConversationsController < ApplicationController
     include Pagy::Backend
 
-    before_action :ensure_ai_assistant_enabled
+    before_action :ensure_catalyst_ai_enabled
 
     helper ::LocalTimeHelper
 
@@ -13,11 +13,7 @@ module CmAdmin
         user_conversations.includes(ct_bot_messages: :rich_text_content).order(updated_at: :desc),
         items: PER_PAGE
       )
-      back_path = if params[:conversation_id].present?
-                    ct_bot_conversation_path(params[:conversation_id])
-                  else
-                    new_ct_bot_conversation_path
-                  end
+      back_path = ct_bot_conversation_path(params[:conversation_id]) if params[:conversation_id].present?
       render partial: 'cm_admin/chat_widget/history', locals: { conversations:, pagy:, back_path: }
     end
 
@@ -52,13 +48,14 @@ module CmAdmin
 
     def mark_read
       user_conversations.find(params[:id]).ct_bot_messages.unread.update_all(read: true)
+      CmAdmin::CtBotUnreadChannel.broadcast_count(Current.user.id)
       head :no_content
     end
 
     private
 
-    def ensure_ai_assistant_enabled
-      head :not_found unless Current.user&.cm_role&.ai_assistant_enabled?
+    def ensure_catalyst_ai_enabled
+      head :not_found unless Current.user&.cm_role&.catalyst_ai_enabled?
     end
 
     def user_conversations

@@ -14,6 +14,7 @@ module CmAdmin
         actions only: %i[index show history]
         display_name 'Cost Tracking'
         icon_name 'fa-solid fa-money-bill'
+        policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
 
         cm_index do
           page_title 'Cost Trackings'
