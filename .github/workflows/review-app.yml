@@ -91,10 +91,7 @@ jobs:
           flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
             --remote-only --ha=false --wait-timeout 10m
 
-      # Direct uploads go browser -> Tigris, so the bucket must allow the review domains via CORS. Tigris matches
-      # origins exactly (no wildcards), so both hosts the app is served on are listed. flyctl can't set CORS and only
-      # prints a bucket's keys when it creates it, so they are read back from the app's secrets on the running machine.
-      - name: Allow direct uploads to the Tigris bucket
+      - name: Set up CORS for direct uploads to the Tigris bucket
         run: |
           bucket_env=$(flyctl ssh console --app "$FLY_APP" --quiet \
             -C "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 BUCKET_NAME" | tr -d '\r')
