@@ -3,7 +3,7 @@ class CtFileImport < ApplicationRecord
 
   belongs_to :added_by, polymorphic: true
 
-  enum :status, { in_progress: 0, success: 1, failed: 2, queued: 3, partial_success: 4 }
+  enum :status, {in_progress: 0, success: 1, failed: 2, queued: 3, partial_success: 4}
   enum :import_type, ::CmAdmin::Models::Importer::VALID_IMPORTER_TYPES
 
   has_one_attached :import_file
@@ -43,20 +43,20 @@ class CtFileImport < ApplicationRecord
   def import_email_subject
     module_name = associated_model_name.titleize
     case status.to_s
-    when 'success'
+    when "success"
       "#{module_name} import completed successfully"
-    when 'partial_success'
+    when "partial_success"
       "#{module_name} import completed with errors"
-    when 'failed'
+    when "failed"
       "#{module_name} import failed"
     end
   end
 
   def import_email_partial_path
     {
-      'success' => 'cm_admin/mailers/file_import/success',
-      'partial_success' => 'cm_admin/mailers/file_import/partial_success',
-      'failed' => 'cm_admin/mailers/file_import/failed'
+      "success" => "cm_admin/mailers/file_import/success",
+      "partial_success" => "cm_admin/mailers/file_import/partial_success",
+      "failed" => "cm_admin/mailers/file_import/failed"
     }[status.to_s]
   end
 end

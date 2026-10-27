@@ -1,9 +1,9 @@
-require 'pagy'
-require 'digest'
+require "pagy"
+require "digest"
 
 module CmAdmin
   module ViewHelpers
-    module NavigationHelper # rubocop:disable Metrics/ModuleLength
+    module NavigationHelper
       include Pagy::Frontend
 
       def navigation_links(navigation_type)
@@ -23,29 +23,29 @@ module CmAdmin
           path = "#{CmAdmin::Engine.mount_path}/#{model.name.underscore.pluralize}"
 
           if policy([:cm_admin, model.name.classify.constantize]).index?
-            if navigation_type == 'sidebar'
+            if navigation_type == "sidebar"
               translated_name = translate_name(model.formatted_name.pluralize)
               icon_class = extract_icon_class(model.icon_name)
-              current_path_class = request.path == path ? 'selected-item' : ''
-              menu_item_attrs = { class: "menu-item #{current_path_class}" }
+              current_path_class = (request.path == path) ? "selected-item" : ""
+              menu_item_attrs = {class: "menu-item #{current_path_class}"}
               menu_icon_attrs = {
-                class: 'menu-icon',
-                'data-bs-toggle': 'tooltip',
-                'data-bs-placement': 'right',
-                'data-bs-offset': '0,14',
-                'data-bs-title': translated_name
+                class: "menu-icon",
+                "data-bs-toggle": "tooltip",
+                "data-bs-placement": "right",
+                "data-bs-offset": "0,14",
+                "data-bs-title": translated_name
               }
               content_tag(:a, href: path) do
                 content_tag(:div, menu_item_attrs) do
                   content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
-                    content_tag(:span, translated_name, class: 'menu-name', title: translated_name) + content_tag(:span, ''.html_safe, class: 'list-arrow')
+                    content_tag(:span, translated_name, class: "menu-name", title: translated_name) + content_tag(:span, "".html_safe, class: "list-arrow")
                 end
               end
-            elsif navigation_type == 'quick_links'
-              content_tag(:a, href: path, class: 'visible') do
-                content_tag(:div, class: 'result-item') do
-                  content_tag(:div, class: 'result-text') do
-                    content_tag(:span, class: 'result-icon') do
+            elsif navigation_type == "quick_links"
+              content_tag(:a, href: path, class: "visible") do
+                content_tag(:div, class: "result-item") do
+                  content_tag(:div, class: "result-text") do
+                    content_tag(:span, class: "result-icon") do
                       concat tag.i class: model.icon_name.to_s
                     end +
                       content_tag(:span) do
@@ -66,41 +66,41 @@ module CmAdmin
 
           item_id = generate_item_id(main_item[:path], main_item[:query])
           popover_content = generate_sub_menu_content(main_item)
-          path = main_item[:children].present? ? collapse_path(main_item, popover_content) : { href: get_route(main_item[:path], main_item[:query]) }
+          path = main_item[:children].present? ? collapse_path(main_item, popover_content) : {href: get_route(main_item[:path], main_item[:query])}
           is_parent_active = current_tab_by_id?(item_id, main_item) || current_tab_by_url?(main_item)
           is_child_active = main_item[:children].to_a.any? do |sub_item|
             sub_item_id = generate_item_id(sub_item[:path], sub_item[:query])
             current_tab_by_id?(sub_item_id, sub_item) || current_tab_by_url?(sub_item) || current_path_belongs_to_item?(sub_item)
           end
-          current_path_class = is_parent_active || is_child_active ? 'selected-item' : ''
+          current_path_class = (is_parent_active || is_child_active) ? "selected-item" : ""
 
-          if navigation_type == 'sidebar'
+          if navigation_type == "sidebar"
             translated_name = translate_name(main_item[:display_name])
             icon_class = extract_icon_class(main_item[:icon_name])
-            menu_item_attrs = { class: "menu-item #{current_path_class}" }
+            menu_item_attrs = {class: "menu-item #{current_path_class}"}
             menu_icon_attrs = {
-              class: 'menu-icon',
-              'data-bs-toggle': 'tooltip',
-              'data-bs-placement': 'right',
-              'data-bs-offset': '0,14',
-              'data-bs-title': translated_name
+              class: "menu-icon",
+              "data-bs-toggle": "tooltip",
+              "data-bs-placement": "right",
+              "data-bs-offset": "0,14",
+              "data-bs-title": translated_name
             }
 
             content_tag(:a, path) do
               content_tag(:div, menu_item_attrs) do
                 content_tag(:span, menu_icon_attrs) { tag.i(class: icon_class) } +
-                  content_tag(:span, translated_name, class: 'menu-name', title: translated_name) + content_tag(:span, class: 'list-arrow') do
-                    main_item[:children].present? ? tag.i(class: 'sidebar-dropdown-svg fa fa-chevron-down') : ''.html_safe
+                  content_tag(:span, translated_name, class: "menu-name", title: translated_name) + content_tag(:span, class: "list-arrow") do
+                    main_item[:children].present? ? tag.i(class: "sidebar-dropdown-svg fa fa-chevron-down") : "".html_safe
                   end
               end +
                 generate_sub_menu(main_item)
             end
-          elsif navigation_type == 'quick_links'
+          elsif navigation_type == "quick_links"
             (main_item[:children].presence || [main_item]).filter_map do |item|
               next unless should_display_item?(item)
 
-              content_tag(:a, href: get_route(item[:path], item[:query]), class: 'visible') do
-                content_tag(:div, class: 'result-item') do
+              content_tag(:a, href: get_route(item[:path], item[:query]), class: "visible") do
+                content_tag(:div, class: "result-item") do
                   content_tag(:span) { tag.i(class: extract_icon_class(item[:icon_name])) } +
                     content_tag(:span, item[:display_name].presence || @policy_model&.formatted_name&.pluralize)
                 end
@@ -113,7 +113,7 @@ module CmAdmin
       def should_display_item?(sidebar_item)
         return true if sidebar_item[:children]&.any? { |sub_item| should_display_item?(sub_item) }
 
-        if sidebar_item[:path]&.start_with?('cm_') && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
+        if sidebar_item[:path]&.start_with?("cm_") && (sidebar_item[:display_if].nil? || sidebar_item[:display_if]&.call(current_user))
           return validate_cm_path_policy(sidebar_item[:path])
         end
 
@@ -127,42 +127,42 @@ module CmAdmin
       def collapse_path(main_item, popover_content = nil)
         collapse_id = "#{(main_item[:display_name].presence || @policy_model&.display_name).parameterize}Collapse"
         path = {
-          'data-bs-toggle' => 'collapse',
-          'href' => "##{collapse_id}",
-          'role' => 'button',
-          'aria-expanded' => 'true',
-          'aria-controls' => collapse_id,
-          'data-cm-nav-id' => "##{collapse_id}"
+          "data-bs-toggle" => "collapse",
+          "href" => "##{collapse_id}",
+          "role" => "button",
+          "aria-expanded" => "true",
+          "aria-controls" => collapse_id,
+          "data-cm-nav-id" => "##{collapse_id}"
         }
 
         return path if popover_content.blank?
 
         path.merge(
-          'data-sidebar-has-children' => 'true',
-          'data-sidebar-popover-content' => popover_content,
-          'data-action' => 'click->sidebar#toggleCollapsedPopover'
+          "data-sidebar-has-children" => "true",
+          "data-sidebar-popover-content" => popover_content,
+          "data-action" => "click->sidebar#toggleCollapsedPopover"
         )
       end
 
       def generate_sub_menu_content(sidebar_item)
         return nil unless sidebar_item[:children].present?
 
-        content_tag(:div, class: 'cm-sidebar-popover-menu') do
+        content_tag(:div, class: "cm-sidebar-popover-menu") do
           sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
         end
       end
 
       def generate_sub_menu(sidebar_item)
-        return ''.html_safe unless sidebar_item[:children].present?
+        return "".html_safe unless sidebar_item[:children].present?
 
         sub_menu = sidebar_item[:children].filter_map { |sub_item| sub_menu_link(sub_item) }.join.html_safe
         is_visible = sidebar_item[:children].any? do |sub_item|
           item_id = generate_item_id(sub_item[:path], sub_item[:query])
           current_tab_by_id?(item_id, sub_item) || current_tab_by_url?(sub_item) || current_path_belongs_to_item?(sub_item)
         end
-        sub_menu_state_class = is_visible ? 'show cm-sidebar-submenu' : 'collapse cm-sidebar-submenu'
+        sub_menu_state_class = is_visible ? "show cm-sidebar-submenu" : "collapse cm-sidebar-submenu"
         sub_menu_div_id = (sidebar_item[:display_name].presence || @policy_model&.formatted_name&.pluralize.to_s).parameterize
-        content_tag(:div, id: "#{sub_menu_div_id}Collapse", 'data-cm-nav-id': "#{sub_menu_div_id}Collapse", class: sub_menu_state_class) do
+        content_tag(:div, id: "#{sub_menu_div_id}Collapse", "data-cm-nav-id": "#{sub_menu_div_id}Collapse", class: sub_menu_state_class) do
           sub_menu
         end
       end
@@ -172,31 +172,31 @@ module CmAdmin
 
         item_id = generate_item_id(sub_item[:path], sub_item[:query])
         is_active = current_tab_by_id?(item_id, sub_item) || current_tab_by_url?(sub_item)
-        current_path_class = is_active ? 'selected-item' : ''
+        current_path_class = is_active ? "selected-item" : ""
         display_name = translate_name(sub_item[:display_name] || @policy_model&.formatted_name&.pluralize)
 
         content_tag(:a, href: get_route(sub_item[:path], sub_item[:query])) do
           content_tag(:div, class: "menu-item submenu-item #{current_path_class}") do
-            content_tag(:span, class: 'menu-icon') { tag.i(class: extract_icon_class(sub_item[:icon_name])) } +
-              content_tag(:span, display_name, class: 'menu-name', title: display_name)
+            content_tag(:span, class: "menu-icon") { tag.i(class: extract_icon_class(sub_item[:icon_name])) } +
+              content_tag(:span, display_name, class: "menu-name", title: display_name)
           end
         end
       end
 
       def get_route(path, query = nil)
-        return '' unless path.present?
+        return "" unless path.present?
 
-        base_url = if path.start_with?('cm_')
-                     cm_admin.send(path.to_sym)
-                   elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
-                     send(path.to_sym)
-                   else
-                     path
-                   end
+        base_url = if path.start_with?("cm_")
+          cm_admin.send(path.to_sym)
+        elsif Rails.application.routes.url_helpers.method_defined?(path.to_sym)
+          send(path.to_sym)
+        else
+          path
+        end
         return base_url unless query.present?
 
         processed_query = process_query(query)
-        separator = base_url.include?('?') ? '&' : '?'
+        separator = base_url.include?("?") ? "&" : "?"
         "#{base_url}#{separator}#{processed_query.to_query}"
       end
 
@@ -208,7 +208,7 @@ module CmAdmin
           processed_query = process_query(query)
           components << normalize_query(processed_query).to_json
         end
-        Digest::MD5.hexdigest(components.join('|'))
+        Digest::MD5.hexdigest(components.join("|"))
       end
 
       def normalize_query(query)
@@ -226,12 +226,12 @@ module CmAdmin
       end
 
       def generate_current_request_id(item_path)
-        return nil unless item_path&.start_with?('cm_')
+        return nil unless item_path&.start_with?("cm_")
 
         item_path_result = cm_admin.send(item_path.to_sym)
         return nil unless item_path_result == request.path
 
-        current_query = request.query_parameters.except('page')
+        current_query = request.query_parameters.except("page")
         generate_item_id(item_path, current_query.presence)
       end
 
@@ -240,9 +240,9 @@ module CmAdmin
         return false unless item[:path].present?
 
         item_url = get_route(item[:path], item[:query])
-        item_base_path = item_url.split('?').first
+        item_base_path = item_url.split("?").first
 
-        current_query = request.query_parameters.except('page')
+        current_query = request.query_parameters.except("page")
         current_url = current_query.present? ? "#{request.path}?#{current_query.to_query}" : request.path
 
         return true if item_url == current_url
@@ -251,17 +251,17 @@ module CmAdmin
 
         return true if item_base_path == request.path
 
-        return true if request.path.start_with?("#{item_base_path}/")
+        true if request.path.start_with?("#{item_base_path}/")
       end
 
       # Check if current path belongs to item (for parent menu expansion)
       def current_path_belongs_to_item?(item)
-        return false unless item[:path].present? && item[:path].start_with?('cm_')
+        return false unless item[:path].present? && item[:path].start_with?("cm_")
 
         begin
           item_base_path = cm_admin.send(item[:path].to_sym)
           request.path.start_with?(item_base_path)
-        rescue StandardError => e
+        rescue => e
           Rails.logger.warn("Navigation helper error for #{item[:path]}: #{e.message}")
           false
         end
@@ -273,7 +273,7 @@ module CmAdmin
       end
 
       def extract_icon_class(icon_name)
-        icon_name.presence || @policy_model&.icon_name || 'fa fa-th-large'
+        icon_name.presence || @policy_model&.icon_name || "fa fa-th-large"
       end
     end
   end

@@ -1,7 +1,7 @@
 module CmAdmin
   module Actions
     class Index < Base
-      Result = Struct.new(:records, :ar_object, :filters, :applied_filter_params, :redirect_url, keyword_init: true)
+      Result = Struct.new(:records, :ar_object, :filters, :applied_filter_params, :redirect_url)
 
       def call
         authorize_with_policy(controller.instance_variable_get(:@ar_object))
@@ -28,7 +28,7 @@ module CmAdmin
       end
 
       def filtered_object(records, applied_filter_params)
-        if params[:view_type] == 'kanban'
+        if params[:view_type] == "kanban"
           kanban_filter_by(params, records, model.filter_params(params), is_turbo_stream: controller.request.format.turbo_stream?)
         else
           filter_by(params, records, filter_params: applied_filter_params)

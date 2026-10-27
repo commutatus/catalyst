@@ -1,14 +1,14 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe CmAdmin::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
-  let(:default_params) { { use_route: 'cm_admin/demo_forms' } }
+  let(:default_params) { {use_route: "cm_admin/demo_forms"} }
 
-  let!(:admin_role) { CmRole.find_or_create_by(name: 'Test Admin') }
-  let!(:viewer_role) { CmRole.find_or_create_by(name: 'Test Viewer') }
-  let!(:editor_role) { CmRole.find_or_create_by(name: 'Test Editor') }
-  let!(:empty_role) { CmRole.find_or_create_by(name: 'Test Empty') }
+  let!(:admin_role) { CmRole.find_or_create_by(name: "Test Admin") }
+  let!(:viewer_role) { CmRole.find_or_create_by(name: "Test Viewer") }
+  let!(:editor_role) { CmRole.find_or_create_by(name: "Test Editor") }
+  let!(:empty_role) { CmRole.find_or_create_by(name: "Test Empty") }
 
   let!(:admin_user) { FactoryBot.create(:user, cm_role: admin_role) }
   let!(:viewer_user) { FactoryBot.create(:user, cm_role: viewer_role) }
@@ -24,154 +24,154 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     %w[index show new create edit update destroy].each do |action|
       CmPermission.find_or_create_by(
         cm_role_id: admin_role.id,
-        ar_model_name: 'DemoForm',
+        ar_model_name: "DemoForm",
         action_name: action
       ) do |permission|
-        permission.scope_name = 'all'
+        permission.scope_name = "all"
       end
     end
 
     %w[index show].each do |action|
       CmPermission.find_or_create_by(
         cm_role_id: viewer_role.id,
-        ar_model_name: 'DemoForm',
+        ar_model_name: "DemoForm",
         action_name: action
       ) do |permission|
-        permission.scope_name = 'all'
+        permission.scope_name = "all"
       end
     end
 
     %w[index show new create edit update].each do |action|
       CmPermission.find_or_create_by(
         cm_role_id: editor_role.id,
-        ar_model_name: 'DemoForm',
+        ar_model_name: "DemoForm",
         action_name: action
       ) do |permission|
-        permission.scope_name = 'all'
+        permission.scope_name = "all"
       end
     end
   end
 
-  describe 'Authorization Tests' do
-    context 'when user has role with no permissions' do
+  describe "Authorization Tests" do
+    context "when user has role with no permissions" do
       before { sign_in no_role_user }
 
-      it 'denies access to index' do
+      it "denies access to index" do
         get :index, params: default_params
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to show' do
+      it "denies access to show" do
         get :show, params: default_params.merge(id: demo_form.id)
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to new' do
+      it "denies access to new" do
         get :new, params: default_params
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to create' do
+      it "denies access to create" do
         post :create, params: default_params.merge(
           demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
         )
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to edit' do
+      it "denies access to edit" do
         get :edit, params: default_params.merge(id: demo_form.id)
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to update' do
+      it "denies access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: 'Updated Name' }
+          demo_form: {name: "Updated Name"}
         )
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to destroy' do
+      it "denies access to destroy" do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
         if DemoForm.count < initial_count
           fail "Expected destroy to be denied but record was deleted"
         else
-          expect(response).to redirect_to('/cm_admin/access-denied')
+          expect(response).to redirect_to("/cm_admin/access-denied")
         end
       end
     end
 
-    context 'when user has viewer role (read-only)' do
+    context "when user has viewer role (read-only)" do
       before { sign_in viewer_user }
 
-      it 'allows access to index' do
+      it "allows access to index" do
         get :index, params: default_params
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to show' do
+      it "allows access to show" do
         get :show, params: default_params.merge(id: demo_form.id)
         expect(response).to have_http_status(:ok)
       end
 
-      it 'denies access to new' do
+      it "denies access to new" do
         get :new, params: default_params
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to create' do
+      it "denies access to create" do
         post :create, params: default_params.merge(
           demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
         )
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to edit' do
+      it "denies access to edit" do
         get :edit, params: default_params.merge(id: demo_form.id)
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to update' do
+      it "denies access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: 'Updated Name' }
+          demo_form: {name: "Updated Name"}
         )
-        expect(response).to redirect_to('/cm_admin/access-denied')
+        expect(response).to redirect_to("/cm_admin/access-denied")
       end
 
-      it 'denies access to destroy' do
+      it "denies access to destroy" do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
         if DemoForm.count < initial_count
           fail "Expected destroy to be denied but record was deleted"
         else
-          expect(response).to redirect_to('/cm_admin/access-denied')
+          expect(response).to redirect_to("/cm_admin/access-denied")
         end
       end
     end
 
-    context 'when user has editor role (no destroy)' do
+    context "when user has editor role (no destroy)" do
       before { sign_in editor_user }
 
-      it 'allows access to index' do
+      it "allows access to index" do
         get :index, params: default_params
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to show' do
+      it "allows access to show" do
         get :show, params: default_params.merge(id: demo_form.id)
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to new' do
+      it "allows access to new" do
         get :new, params: default_params
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to create' do
+      it "allows access to create" do
         expect {
           post :create, params: default_params.merge(
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
@@ -180,51 +180,51 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         expect(response).to have_http_status(:found)
       end
 
-      it 'allows access to edit' do
+      it "allows access to edit" do
         get :edit, params: default_params.merge(id: demo_form.id)
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to update' do
+      it "allows access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: 'Updated Name' }
+          demo_form: {name: "Updated Name"}
         )
         expect(response).to have_http_status(:found)
-        expect(demo_form.reload.name).to eq('Updated Name')
+        expect(demo_form.reload.name).to eq("Updated Name")
       end
 
-      it 'denies access to destroy' do
+      it "denies access to destroy" do
         initial_count = DemoForm.count
         delete :destroy, params: default_params.merge(id: demo_form.id)
 
         if DemoForm.count < initial_count
           fail "Expected destroy to be denied but record was deleted"
         else
-          expect(response).to redirect_to('/cm_admin/access-denied')
+          expect(response).to redirect_to("/cm_admin/access-denied")
         end
       end
     end
 
-    context 'when user has admin role (full access)' do
+    context "when user has admin role (full access)" do
       before { sign_in admin_user }
 
-      it 'allows access to index' do
+      it "allows access to index" do
         get :index, params: default_params
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to show' do
+      it "allows access to show" do
         get :show, params: default_params.merge(id: demo_form.id)
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to new' do
+      it "allows access to new" do
         get :new, params: default_params
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to create' do
+      it "allows access to create" do
         expect {
           post :create, params: default_params.merge(
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
@@ -233,21 +233,21 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         expect(response).to have_http_status(:found)
       end
 
-      it 'allows access to edit' do
+      it "allows access to edit" do
         get :edit, params: default_params.merge(id: demo_form.id)
         expect(response).to have_http_status(:ok)
       end
 
-      it 'allows access to update' do
+      it "allows access to update" do
         patch :update, params: default_params.merge(
           id: demo_form.id,
-          demo_form: { name: 'Admin Updated' }
+          demo_form: {name: "Admin Updated"}
         )
         expect(response).to have_http_status(:found)
-        expect(demo_form.reload.name).to eq('Admin Updated')
+        expect(demo_form.reload.name).to eq("Admin Updated")
       end
 
-      it 'allows access to destroy' do
+      it "allows access to destroy" do
         expect {
           delete :destroy, params: default_params.merge(id: demo_forms.last.id)
         }.to change(DemoForm, :count).by(-1)
@@ -255,29 +255,29 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
   end
 
-  describe 'Permission Scope Tests' do
-    let!(:published_forms) { FactoryBot.create_list(:demo_form, 2, status: 'published', user: admin_user) }
-    let!(:draft_forms) { FactoryBot.create_list(:demo_form, 2, status: 'draft', user: admin_user) }
+  describe "Permission Scope Tests" do
+    let!(:published_forms) { FactoryBot.create_list(:demo_form, 2, status: "published", user: admin_user) }
+    let!(:draft_forms) { FactoryBot.create_list(:demo_form, 2, status: "draft", user: admin_user) }
 
-    let!(:limited_role) { CmRole.find_or_create_by(name: 'Test Limited') }
+    let!(:limited_role) { CmRole.find_or_create_by(name: "Test Limited") }
     let!(:limited_user) { FactoryBot.create(:user, cm_role: limited_role) }
 
     before do
       allow(DemoForm).to receive(:published).and_return(
-        DemoForm.where(status: 'published')
+        DemoForm.where(status: "published")
       )
 
       CmPermission.find_or_create_by(
         cm_role_id: limited_role.id,
-        ar_model_name: 'DemoForm',
-        action_name: 'index',
-        scope_name: 'published'
+        ar_model_name: "DemoForm",
+        action_name: "index",
+        scope_name: "published"
       )
 
       sign_in limited_user
     end
 
-    it 'filters records based on permission scope' do
+    it "filters records based on permission scope" do
       get :index, params: default_params
 
       assigned_records = assigns(:ar_object).data

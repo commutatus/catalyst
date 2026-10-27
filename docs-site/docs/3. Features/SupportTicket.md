@@ -35,7 +35,7 @@ This Rake task generates three migration files
 - Third to add created_by_name and email to cm_comment
 
 ### Initializer
-Add the CmSupportTicket to zcm_admin.rb file
+Add the CmSupportTicket to cm_admin.rb file
 
 ```ruby
 CmAdmin.configure do |config|

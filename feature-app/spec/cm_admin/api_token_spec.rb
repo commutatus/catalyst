@@ -1,34 +1,34 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe ApiToken, type: :model do
   let(:user) { FactoryBot.create(:user) }
 
-  describe 'validations' do
-    it 'is valid with valid attributes' do
+  describe "validations" do
+    it "is valid with valid attributes" do
       api_token = FactoryBot.build(:api_token, user: user)
       expect(api_token).to be_valid
     end
 
-    it 'requires a name for personal access tokens' do
+    it "requires a name for personal access tokens" do
       api_token = FactoryBot.build(:api_token, user: user, name: nil)
       expect(api_token).not_to be_valid
       expect(api_token.errors[:name]).to include("can't be blank")
     end
 
-    it 'requires a name for non-pat token types' do
+    it "requires a name for non-pat token types" do
       api_token = FactoryBot.build(:api_token, user: user, name: nil, token_type: :access)
       expect(api_token).not_to be_valid
       expect(api_token.errors[:name]).to include("can't be blank")
     end
 
-    it 'limits name to 100 characters' do
-      api_token = FactoryBot.build(:api_token, user: user, name: 'a' * 101)
+    it "limits name to 100 characters" do
+      api_token = FactoryBot.build(:api_token, user: user, name: "a" * 101)
       expect(api_token).not_to be_valid
-      expect(api_token.errors[:name]).to include('is too long (maximum is 100 characters)')
+      expect(api_token.errors[:name]).to include("is too long (maximum is 100 characters)")
     end
 
-    it 'accepts a name of exactly 100 characters' do
-      api_token = FactoryBot.build(:api_token, user: user, name: 'a' * 100)
+    it "accepts a name of exactly 100 characters" do
+      api_token = FactoryBot.build(:api_token, user: user, name: "a" * 100)
       expect(api_token).to be_valid
     end
   end
@@ -109,17 +109,17 @@ RSpec.describe ApiToken, type: :model do
   describe '#token_type_display' do
     it 'returns PAT for personal access tokens' do
       api_token = FactoryBot.build(:api_token, user: user, token_type: :pat)
-      expect(api_token.token_type_display).to eq('PAT')
+      expect(api_token.token_type_display).to eq("PAT")
     end
 
-    it 'returns the titleized type for other token types' do
+    it "returns the titleized type for other token types" do
       api_token = FactoryBot.build(:api_token, user: user, token_type: :access)
-      expect(api_token.token_type_display).to eq('Access')
+      expect(api_token.token_type_display).to eq("Access")
     end
   end
 
-  describe 'callbacks' do
-    it 'generates a token on create' do
+  describe "callbacks" do
+    it "generates a token on create" do
       api_token = FactoryBot.create(:api_token, user: user)
       expect(api_token.token).to be_present
     end

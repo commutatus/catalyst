@@ -20,7 +20,7 @@ class ApiToken < ApplicationRecord
   delegate :full_name, to: :user, prefix: true
 
   def token_type_display
-    pat? ? 'PAT' : token_type.to_s.titleize
+    pat? ? "PAT" : token_type.to_s.titleize
   end
 
   def cm_display_name
@@ -46,7 +46,7 @@ class ApiToken < ApplicationRecord
   def self.verify!(token, token_type: 'access')
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access
-    raise StandardError, 'Invalid token' unless data.key?(:user_id)
+    raise StandardError, "Invalid token" unless data.key?(:user_id)
 
     return if data[:user_id].zero?
 
@@ -74,7 +74,7 @@ class ApiToken < ApplicationRecord
 
   def generate_token
     new_token = case token_type
-                when 'access', 'refresh'
+                when "access", "refresh"
                   generate_jwt_token
                 else
                   SecureRandom.hex(32)
@@ -83,7 +83,7 @@ class ApiToken < ApplicationRecord
   end
 
   def generate_jwt_token
-    exp = token_type == 'access' ? 2.hours.from_now.to_i : 6.months.from_now.to_i
+    exp = token_type == "access" ? 2.hours.from_now.to_i : 6.months.from_now.to_i
     payload = {
       user_id: user_id,
       token_type: token_type,
@@ -97,6 +97,6 @@ class ApiToken < ApplicationRecord
   end
 
   def set_expires_at
-    self.expires_at ||= token_type == 'refresh' ? 6.months.from_now : 2.hours.from_now
+    self.expires_at ||= token_type == "refresh" ? 6.months.from_now : 2.hours.from_now
   end
 end

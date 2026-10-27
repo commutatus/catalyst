@@ -2,7 +2,8 @@
 
 class CronJobWorker
   include Sidekiq::Worker
-  require 'open3'
+
+  require "open3"
 
   sidekiq_options queue: :cm_cron, retry: false
 
@@ -22,7 +23,7 @@ class CronJobWorker
         execution_log: output,
         completed_at: Time.current
       )
-    rescue StandardError => e
+    rescue => e
       stack_trace = e.full_message(highlight: true, order: :top)
 
       cron_job_log.update!(
@@ -48,7 +49,7 @@ class CronJobWorker
       error_message:,
       log_url:
     )
-  rescue StandardError => e
+  rescue => e
     Sidekiq.logger.error "Failed to send cron job notification: #{e.message}"
   end
 
@@ -64,14 +65,14 @@ class CronJobWorker
 
     Open3.popen3(command) do |_stdin, stdout, stderr, wait_thr|
       stdout.each_line do |line|
-        timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] #{line.strip}"
+        timestamped_line = "[#{Time.current.strftime("%Y-%m-%d %H:%M:%S")}] #{line.strip}"
         logs << timestamped_line
         Sidekiq.logger.info timestamped_line
         $stdout.puts timestamped_line
       end
 
       stderr.each_line do |line|
-        timestamped_line = "[#{Time.current.strftime('%Y-%m-%d %H:%M:%S')}] ERROR: #{line.strip}"
+        timestamped_line = "[#{Time.current.strftime("%Y-%m-%d %H:%M:%S")}] ERROR: #{line.strip}"
         logs << timestamped_line
         Sidekiq.logger.error timestamped_line
         $stdout.puts timestamped_line

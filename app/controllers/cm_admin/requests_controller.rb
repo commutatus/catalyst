@@ -5,7 +5,7 @@ module CmAdmin
     def options
       respond_to do |format|
         format.json do
-          helper_method = request.headers['X-CM-Helper-Method']
+          helper_method = request.headers["X-CM-Helper-Method"]
           parent_field = params[:parent_field]
           parent_value = params[:parent_value]
           options = []

@@ -9,7 +9,7 @@ class ApiToken < ApplicationRecord
   validates :token, presence: true
   validates :token_type, presence: true
   validates :name, presence: true
-  validates :name, length: { maximum: 100 }
+  validates :name, length: {maximum: 100}
 
   before_validation :generate_token, on: :create
   before_save :sync_status_with_expiry
@@ -20,7 +20,7 @@ class ApiToken < ApplicationRecord
   scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ...Time.current) }
 
   def token_type_display
-    pat? ? 'PAT' : token_type.to_s.titleize
+    pat? ? "PAT" : token_type.to_s.titleize
   end
 
   def cm_display_name

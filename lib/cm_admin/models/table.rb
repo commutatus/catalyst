@@ -2,7 +2,7 @@ module CmAdmin
   module Models
     class Table
       attr_accessor :source_method, :table_id, :eager_load_associations, :per_page, :columns, :associated_model_name,
-                    :display_if, :parent_action_name, :sort_columns, :default_scopes, :title, :description, :ar_model
+        :display_if, :parent_action_name, :sort_columns, :default_scopes, :title, :description, :ar_model
 
       def initialize(source_method, parent_action_name, options = {}, &)
         @source_method = source_method
@@ -15,7 +15,7 @@ module CmAdmin
         set_default_values
 
         options.each do |key, value|
-          send("#{key}=", value) if respond_to?("#{key}=")
+          send(:"#{key}=", value) if respond_to?(:"#{key}=")
         end
 
         instance_eval(&) if block_given?
@@ -49,11 +49,11 @@ module CmAdmin
       #   sort column: 'created_at', display_name: 'Created At', default: true, default_direction: 'desc'
       #   sort column: 'updated_at', display_name: 'Updated At'
       def sort(column:, display_name: nil, default: false, default_direction: nil,
-               datatype: nil, sort_with: nil, display_if: nil)
+        datatype: nil, sort_with: nil, display_if: nil)
         @sort_columns ||= []
         @sort_columns.reject! { |col| col.column == column.to_s }
         @sort_columns << CmAdmin::Models::Sort.new(column:, display_name:, default:, default_direction:,
-                                                   datatype:, sort_with:, display_if:)
+          datatype:, sort_with:, display_if:)
       end
     end
   end
