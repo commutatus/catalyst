@@ -7,7 +7,8 @@ namespace :tigris do
       next
     end
 
-    service.client.put_bucket_cors(
+    # S3Service#client is an Aws::S3::Resource; the low-level client is one level down.
+    service.client.client.put_bucket_cors(
       bucket: service.bucket.name,
       cors_configuration: {
         cors_rules: [
