@@ -72,6 +72,7 @@ module CmAdmin
         cm_new page_title: "Add Demo Form", page_description: "Enter all details to add Demo Form" do
           step "Details" do
             cm_section "Details" do
+              field :new_content_image, field_type: :image, height: 200, width: 200              
               form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
               form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
               form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"
@@ -138,6 +139,12 @@ module CmAdmin
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
           step "Details" do
             cm_section "Details" do
+              field :name, label: "Current Name"
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR, label: "Current Status"
+              field :image, field_type: :image, label: "Current Image"
+              row do
+                field :id, label: "Record ID"
+              end
               form_field :name, input_type: :string, placeholder: "Enter form name", helper_text: "The name should be unique", is_required: true
               form_field :age, input_type: :integer, placeholder: "Enter age", helper_text: "Must be a positive number", is_required: true
               form_field :price, input_type: :decimal, placeholder: "Enter price", helper_text: "Price in USD"

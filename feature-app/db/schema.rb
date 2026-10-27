@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_27_120154) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -368,16 +368,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
   end
 
   create_table "ct_form_drafts", force: :cascade do |t|
-    t.string "owner_type", null: false
-    t.bigint "owner_id", null: false
-    t.string "form_id", null: false
-    t.string "ar_model_name", null: false
     t.string "ar_action_name", null: false
-    t.string "record_id", default: "new", null: false
-    t.jsonb "data", default: {}
+    t.string "ar_model_name", null: false
     t.jsonb "attachments", default: {}
-    t.integer "step_index"
     t.datetime "created_at", null: false
+    t.jsonb "data", default: {}
+    t.string "form_id", null: false
+    t.bigint "owner_id", null: false
+    t.string "owner_type", null: false
+    t.string "record_id", default: "new", null: false
+    t.integer "step_index"
     t.datetime "updated_at", null: false
     t.index ["form_id"], name: "index_ct_form_drafts_on_form_id", unique: true
     t.index ["owner_type", "owner_id"], name: "index_ct_form_drafts_on_owner"

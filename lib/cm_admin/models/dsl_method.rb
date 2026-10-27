@@ -122,10 +122,12 @@ module CmAdmin
       # @example Editing page with a redirect
       #   cm_edit(display_name: 'Edit Post', page_title: "Edit Post", page_description: 'Enter all details to edit Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
+      #       field :cover_image, field_type: :image
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
       #     end
       #   end
+      #  +field+ can be used alongside +form_field+ to display record values read-only on the form.
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+
@@ -151,10 +153,12 @@ module CmAdmin
       # @example Creating a new page with a redirect
       #   cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
       #     cm_section 'Details' do
+      #       field :cover_image, field_type: :image
       #       form_field :title, input_type: :string
       #       form_field :body, input_type: :rich_text
       #     end
       #   end
+      #  +field+ can be used alongside +form_field+ to display record values read-only on the form.
       #  Create a form field for form
       #  @param form_field [String] the name of field
       #  @param input_type [Symbol] the type of field, +:integer+, +:decimal+, +:string+, +:single_select+, +:multi_select+, +:date+, +:date_time+, +:text+, +:switch+, +:custom_single_select+, +:checkbox_group+, +:radio_button+, +:custom_string+, +:custom_date+, +:radio_button_group+

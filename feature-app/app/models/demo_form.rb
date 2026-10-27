@@ -33,6 +33,10 @@ class DemoForm < ApplicationRecord
     Constant.where(id: category_ids).order(:id).map(&:name).join(", ")
   end
 
+  def new_content_image
+    "https://miro.medium.com/v2/1*SdXRP8f2Lhin89Tht_GRIA.jpeg"
+  end
+
   scope :age_range, lambda { |from, to|
     if from.present? && to.present?
       where("age BETWEEN ? AND ?", from.to_i, to.to_i)

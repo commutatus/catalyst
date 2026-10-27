@@ -106,7 +106,10 @@ module CmAdmin
         when :image
           attachment = ar_object.send(field.field_name)
           content_tag(:div, class: "d-flex") do
-            if attachment.attached?
+            if attachment.is_a?(String)
+              image = image_tag(attachment, height: field.height, width: field.width, class: "rounded")
+              for_card_index ? image : content_tag(:a, image, href: attachment, target: "_blank", data: {turbo_frame: "_top"})
+            elsif attachment.respond_to?(:attached?) && attachment.attached?
               if has_one_image_attached?(ar_object, field)
                 attachment_with_preview(attachment, field, for_card_index:)
               elsif has_many_image_attached?(ar_object, field)
@@ -207,18 +210,18 @@ module CmAdmin
         section.instance_exec(ar_object, associated_record, &section.dynamic_fields)
       end
 
-      def show_field(ar_object, field)
+      def show_field(ar_object, field, label_class: "card-info__label")
         return show_widget(ar_object, field) unless field.is_a?(CmAdmin::Models::Field)
-        return unless field.display_if.call(ar_object)
+        return unless call_display_if(field.display_if, ar_object, params)
 
         begin
           content_tag(:div, class: "card-info") do
-            concat show_field_label(ar_object, field) if field.label
+            concat show_field_label(ar_object, field, label_class:) if field.label
             concat value_with_prefix_and_suffix(ar_object, field)
           end
         rescue => e
           content_tag(:div, class: "card-info") do
-            concat show_field_label(ar_object, field) if field.label
+            concat show_field_label(ar_object, field, label_class:) if field.label
             concat capture_field_error(e, ar_object, field.field_name)
           end
         end
@@ -305,8 +308,8 @@ module CmAdmin
         render partial: "cm_admin/main/alert_banner", locals: {alert: alert, icon_class: icon_class}
       end
 
-      def show_field_label(ar_object, field)
-        content_tag(:div, class: "card-info__label") do
+      def show_field_label(ar_object, field, label_class: "card-info__label")
+        content_tag(:div, class: label_class) do
           field_label = if field.label_method.present?
             send(field.label_method, ar_object, field.field_name).to_s
           elsif field.label.present?

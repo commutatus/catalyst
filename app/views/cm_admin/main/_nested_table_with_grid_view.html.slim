@@ -22,10 +22,10 @@
         
         - nested_table_field.fields.each_with_index do |field, index|
           - if index.zero?
-            th data-field-type="#{field.input_type}" data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}" *field.header_html_attrs
+            th data-field-type="#{field.respond_to?(:input_type) ? field.input_type : field.field_type}" data-action-title-pad="#{colspan_count}" colspan="#{colspan_count}" *field.header_html_attrs
               = nested_table_field.label.to_s.presence || field.label.to_s.presence || field.field_name.to_s.titleize
           - else
-            th data-field-type="#{field.input_type}" *field.header_html_attrs
+            th data-field-type="#{field.respond_to?(:input_type) ? field.input_type : field.field_type}" *field.header_html_attrs
               = I18n.t(field.label.to_s, default: field.label.to_s)
     
     tbody class="grid-template-column-#{nested_table_field.grid_column_count} insert-cm-nested-position-#{uniq_no}" data-section="nested-form-body"

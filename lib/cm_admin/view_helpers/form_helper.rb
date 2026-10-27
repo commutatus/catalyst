@@ -280,6 +280,7 @@ module CmAdmin
       def set_form_field(resource, form_obj, field)
         return unless call_display_if(field.display_if, form_obj.object, params)
         return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
+        return set_display_field(form_obj, field) if field.is_a?(CmAdmin::Models::Field)
 
         is_required = is_field_presence_validated?(form_obj, field)
 
@@ -295,6 +296,12 @@ module CmAdmin
               concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
             end)
           end
+        end
+      end
+
+      def set_display_field(form_obj, field)
+        content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : "col") do
+          concat show_field(form_obj.object, field, label_class: "field-label")
         end
       end
 
@@ -441,6 +448,8 @@ module CmAdmin
       end
 
       def nested_field_presence_validated?(assoc_name, field)
+        return false unless field.respond_to?(:is_required)
+
         reflection = @ar_object.class.reflect_on_association(assoc_name)
         return field.is_required unless reflection&.klass
 

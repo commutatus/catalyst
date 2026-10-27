@@ -965,7 +965,7 @@ eager_load_associations(associations = [])
 
 ## `field`
 
-Add a field to the show page to display model data.
+Add a field to the show page to display model data. It can also be used inside `cm_section` or `row` blocks under `cm_new`/`cm_edit` (including inside `nested_form_field`) to render record values read-only on the form — useful for showing images, badges, or other contextual data alongside `form_field` inputs.
 
 ### Parameters
 
@@ -1039,7 +1039,19 @@ field :price, prefix: '$', suffix: 'USD'
 field :admin_notes, display_if: ->(record) { record.admin_visible? }
 ```
 
-8. Field with Association
+8. Field inside a `cm_new`/`cm_edit` form (read-only display)
+
+```ruby
+cm_edit page_title: 'Edit Post' do
+  cm_section 'Details' do
+    field :cover_image, field_type: :image
+    field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+    form_field :title, input_type: :string
+  end
+end
+```
+
+9. Field with Association
 
 a. Belongs to association (works for `:belongs_to` and `:has_one`)
 
