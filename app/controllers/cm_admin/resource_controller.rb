@@ -5,6 +5,7 @@ module CmAdmin
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
     include CmAdmin::CtPageViews
+
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -13,7 +14,7 @@ module CmAdmin
     after_action :reset_audit_context
 
     def cm_index(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'index')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "index")
       @alerts = @current_action.alerts
       result = CmAdmin::Actions::Index.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @filters = result.filters
@@ -23,21 +24,21 @@ module CmAdmin
       @ar_object = result.ar_object
 
       respond_to do |format|
-        if params[:view_type] == 'kanban'
+        if params[:view_type] == "kanban"
           if turbo_frame_request?
-            format.html { render partial: '/cm_admin/main/kanban' }
+            format.html { render partial: "/cm_admin/main/kanban" }
           else
             format.turbo_stream { render "/cm_admin/main/#{action_name}" }
             format.html { render "/cm_admin/main/#{action_name}" }
           end
-        elsif params[:view_type] == 'card'
+        elsif params[:view_type] == "card"
           if turbo_frame_request?
-            format.html { render partial: '/cm_admin/main/card' }
+            format.html { render partial: "/cm_admin/main/card" }
           else
             format.html { render "/cm_admin/main/#{action_name}" }
           end
         elsif turbo_frame_request?
-          format.html { render partial: '/cm_admin/main/table' }
+          format.html { render partial: "/cm_admin/main/table" }
         else
           format.html { render "/cm_admin/main/#{action_name}" }
         end
@@ -55,9 +56,9 @@ module CmAdmin
       @ar_object = result.ar_object
       respond_to do |format|
         if turbo_frame_request? || request.xhr?
-          format.html { render partial: '/cm_admin/main/dashboard_container' }
+          format.html { render partial: "/cm_admin/main/dashboard_container" }
         else
-          format.html { render '/cm_admin/main/dashboard' }
+          format.html { render "/cm_admin/main/dashboard" }
         end
       end
     end
@@ -77,47 +78,47 @@ module CmAdmin
 
       return head :not_found unless @widget
 
-      render partial: '/cm_admin/main/dashboard_widget'
+      render partial: "/cm_admin/main/dashboard_widget"
     end
 
     def cm_show(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'show')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "show")
       result = CmAdmin::Actions::Record.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       @alerts = @current_action.alerts
       respond_to do |format|
         if request.xhr?
-          format.html { render partial: '/cm_admin/main/show_content', locals: { via_xhr: true } }
+          format.html { render partial: "/cm_admin/main/show_content", locals: { via_xhr: true } }
         else
-          format.html { render '/cm_admin/main/' + action_name }
+          format.html { render "/cm_admin/main/" + action_name }
         end
         format.json { render json: @ar_object.to_builder.target! }
       end
     end
 
     def cm_new(_params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "new")
       result = CmAdmin::Actions::New.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       return redirect_to result.redirect_url if result.redirect_url
 
       @ar_object = result.ar_object
       @alerts = @current_action.alerts
-      respond_to { |format| format.html { render '/cm_admin/main/' + action_name } }
+      respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
 
     def cm_edit(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "edit")
       result = CmAdmin::Actions::Edit.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       return redirect_to result.redirect_url if result.redirect_url
 
       @ar_object = result.ar_object
       @alerts = @current_action.alerts
-      respond_to { |format| format.html { render '/cm_admin/main/' + action_name } }
+      respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
 
     def cm_update(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'edit')
-      set_audit_context(action_type: 'default', action_name: 'update')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "edit")
+      set_audit_context(action_type: "default", action_name: "update")
       result = CmAdmin::Actions::Update.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
 
@@ -125,8 +126,8 @@ module CmAdmin
     end
 
     def cm_create(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'new')
-      set_audit_context(action_type: 'default', action_name: 'create')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "new")
+      set_audit_context(action_type: "default", action_name: "create")
       result = CmAdmin::Actions::Create.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
 
@@ -134,21 +135,21 @@ module CmAdmin
     end
 
     def cm_destroy(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'destroy')
-      set_audit_context(action_type: 'default', action_name: 'destroy')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "destroy")
+      set_audit_context(action_type: "default", action_name: "destroy")
       result = CmAdmin::Actions::Destroy.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       respond_to do |format|
         if result.success
           format.html { redirect_to result.redirect_url, flash: { success: "#{@model.formatted_name} was deleted" } }
-        elsif params[:from_action] == 'show'
-          show_url = cm_admin.send("cm_show_#{@model.name.underscore}_path", @ar_object.id)
+        elsif params[:from_action] == "show"
+          show_url = cm_admin.send(:"cm_show_#{@model.name.underscore}_path", @ar_object.id)
           format.html do
             redirect_to show_url,
                         flash: { custom_action_error: render_alert_flash(
                           header: "#{@model.formatted_name} Deletion Failed",
                           body: result.error_message,
-                          icon: 'fa fa-exclamation-triangle'
+                          icon: "fa fa-exclamation-triangle"
                         ) }
           end
         else
@@ -163,13 +164,13 @@ module CmAdmin
       respond_to do |format|
         if result.success
           format.html do
-            redirect_to cm_admin.send("cm_show_ct_file_import_path", result.ar_object.id),
-                        flash: { success: 'Your import is queued, it will be processed soon!' }
+            redirect_to cm_admin.send(:cm_show_ct_file_import_path, result.ar_object.id),
+                        flash: { success: "Your import is queued, it will be processed soon!" }
           end
         else
           format.html do
-            redirect_back fallback_location: cm_admin.send("cm_index_#{@model.name.underscore}_path"),
-                          flash: { success: 'Your import is successfully queued.' }
+            redirect_back fallback_location: cm_admin.send(:"cm_index_#{@model.name.underscore}_path"),
+                          flash: { success: "Your import is successfully queued." }
           end
         end
       end
@@ -183,7 +184,7 @@ module CmAdmin
       @submit_button_text = result.submit_button_text
       @ar_object = result.ar_object
       respond_to do |format|
-        format.html { render '/cm_admin/main/import' }
+        format.html { render "/cm_admin/main/import" }
       end
     end
 
@@ -237,11 +238,11 @@ module CmAdmin
     end
 
     def cm_history(_params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'history')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "history")
       result = CmAdmin::Actions::Record.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       respond_to do |format|
-        format.html { render '/cm_admin/main/history' }
+        format.html { render "/cm_admin/main/history" }
       end
     end
 
@@ -257,13 +258,13 @@ module CmAdmin
     end
 
     def cm_mentions(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: 'mentions')
+      @current_action = CmAdmin::Models::Action.find_by(@model, name: "mentions")
       result = CmAdmin::Actions::Mentions.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @applied_filter_params = result.applied_filter_params
       @ar_object = result.ar_object
 
       respond_to do |format|
-        format.html { render partial: 'cm_admin/main/mentions_list', collection: @ar_object.data, as: :mention_model_record }
+        format.html { render partial: "cm_admin/main/mentions_list", collection: @ar_object.data, as: :mention_model_record }
       end
     end
 
@@ -273,19 +274,19 @@ module CmAdmin
       @ar_object = result.ar_object
       @current_action = result.action
       modal_partial = if result.destroy
-                        { partial: '/layouts/destroy_action_modal',
+                        { partial: "/layouts/destroy_action_modal",
                           locals: { ar_object: @ar_object,
-                                    from_action: 'custom_action_modal',
+                                    from_action: "custom_action_modal",
                                     current_action: @current_action } }
                       else
-                        { partial: '/layouts/custom_action_modal',
+                        { partial: "/layouts/custom_action_modal",
                           locals: { custom_action: @current_action,
                                     ar_object: @ar_object } }
                       end
 
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update('custom-action-modal-container', **modal_partial)
+          render turbo_stream: turbo_stream.update("custom-action-modal-container", **modal_partial)
         end
       end
     end
@@ -299,48 +300,48 @@ module CmAdmin
       @ar_object = result.ar_object
       @drawer_parent_id = result.drawer_parent_id
       if result.new_record
-        render partial: 'layouts/drawer_form', locals: { drawer_title: result.drawer_title, from_field_id: params[:from_field_id],
+        render partial: "layouts/drawer_form", locals: { drawer_title: result.drawer_title, from_field_id: params[:from_field_id],
                                                          field_name: params[:field_name] }
-      elsif params[:action_name] == 'show'
+      elsif params[:action_name] == "show"
         @alerts = @action.alerts
-        render partial: 'layouts/drawer_show'
+        render partial: "layouts/drawer_show"
       else
         @alerts = @action.alerts
-        render partial: 'layouts/drawer_form', locals: { drawer_title: result.drawer_title }
+        render partial: "layouts/drawer_form", locals: { drawer_title: result.drawer_title }
       end
     end
 
     def row_actions
       @model = Model.find_by({ name: controller_name.classify })
-      return render json: { error: 'Model not found' }, status: :not_found if @model.blank?
+      return render json: { error: "Model not found" }, status: :not_found if @model.blank?
 
       @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
       referrer = params[:referrer]
       cm_bc = begin
         referrer_query = referrer.present? ? URI.parse(referrer).query : nil
-        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)['cm_bc'] : nil
+        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)["cm_bc"] : nil
       rescue URI::InvalidURIError
         nil
       end
-      locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == 'true',
+      locals = { cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == "true",
                  referrer: referrer, cm_bc: cm_bc }
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.update(
             "row-actions-#{@ar_object.id}",
-            partial: 'cm_admin/main/row_action_items',
+            partial: "cm_admin/main/row_action_items",
             locals: locals
           )
         end
       end
     rescue ActiveRecord::RecordNotFound
-      render json: { error: 'Record not found' }, status: :not_found
+      render json: { error: "Record not found" }, status: :not_found
     end
 
     def set_alert(type:, header:, message:, icon:)
-      raise ArgumentError, 'Invalid alert type' unless %i[success error].include?(type)
+      raise ArgumentError, "Invalid alert type" unless %i[success error].include?(type)
 
-      status = type == :success ? 'successful' : 'unsuccessful'
+      status = type == :success ? "successful" : "unsuccessful"
       alert_header = header.presence || "#{@action&.formatted_name || 'Action'} was #{status}"
       if @action.alert_type&.to_sym == :banner
         flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
@@ -438,24 +439,24 @@ module CmAdmin
 
     def respond_with_child_records(format)
       if turbo_frame_request? || request.xhr?
-        format.html { render partial: '/cm_admin/main/associated_table' }
+        format.html { render partial: "/cm_admin/main/associated_table" }
       else
         format.html { render @action.layout }
       end
     end
 
     def respond_with_page(format)
-      format.html { render @action.partial, layout: @action.layout || 'cm_admin' }
+      format.html { render @action.partial, layout: @action.layout || "cm_admin" }
     end
 
     def respond_with_form_page(format)
-      @action.parent_path = if @action.parent == 'index'
-                              cm_admin.send("cm_index_#{@action.model_name.underscore}_path", nil)
+      @action.parent_path = if @action.parent == "index"
+                              cm_admin.send(:"cm_index_#{@action.model_name.underscore}_path", nil)
                             else
-                              cm_admin.send("cm_#{@action.parent}_#{@action.model_name.underscore}_path",
+                              cm_admin.send(:"cm_#{@action.parent}_#{@action.model_name.underscore}_path",
                                             @ar_object.id)
                             end
-      format.html { render '/cm_admin/main/new' }
+      format.html { render "/cm_admin/main/new" }
     end
 
     def respond_with_code_block(format, params)
@@ -481,8 +482,8 @@ module CmAdmin
                         elsif @action.parent.present?
                           CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
                         end
-      show_path = if cm_admin.respond_to?("cm_show_#{@model.name.underscore}_path")
-                    cm_admin.send("cm_show_#{@model.name.underscore}_path", response_object.id)
+      show_path = if cm_admin.respond_to?(:"cm_show_#{@model.name.underscore}_path")
+                    cm_admin.send(:"cm_show_#{@model.name.underscore}_path", response_object.id)
                   end
       redirect_url = @current_action.redirection_url.presence ||
                      @action.redirection_url.presence ||
@@ -494,18 +495,18 @@ module CmAdmin
         type: :success,
         header: success_alert&.dig(:header),
         message: success_alert&.dig(:body),
-        icon: success_alert&.dig(:icon) || 'fa fa-check-circle'
+        icon: success_alert&.dig(:icon) || "fa fa-check-circle"
       )
-      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
       format.html { redirect_to "#{redirect_url}#{row_anchor}", allow_other_host: true }
-      format.json { render json: { status: 'success', redirect_url: "#{redirect_url}#{row_anchor}" } }
+      format.json { render json: { status: "success", redirect_url: "#{redirect_url}#{row_anchor}" } }
     end
 
     def respond_for_failure_custom_method_form_page(format, response_object)
-      @ar_object.errors.add(:base, response_object.errors.full_messages.join(', '))
+      @ar_object.errors.add(:base, response_object.errors.full_messages.join(", "))
       format.html { render "/cm_admin/main/new" }
       format.json do
-        render json: { status: 'error', message: response_object.errors.full_messages.join(', ') },
+        render json: { status: "error", message: response_object.errors.full_messages.join(", ") },
                status: :unprocessable_entity
       end
     end
@@ -513,12 +514,12 @@ module CmAdmin
     def respond_for_failure_custom_method(format, params, response_object)
       error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
       error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
-      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
       set_alert(
         type: :error,
         header: error_alert&.dig(:header),
         message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
-        icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+        icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
       )
       format.html { redirect_to "#{request.referrer}#{row_anchor}" }
       format.json do
@@ -534,8 +535,8 @@ module CmAdmin
       redirect_to = @action.redirect_to.call(@ar_object)
       CmAdmin::Engine.mount_path +
         "/#{@model.ar_model.model_name.route_key}/" +
-        redirect_to&.gsub(':id', response_object&.id.to_s)
-                   &.gsub(':parent_id', @ar_object&.id.to_s)
+        redirect_to&.gsub(":id", response_object&.id.to_s)
+                   &.gsub(":parent_id", @ar_object&.id.to_s)
     end
 
     def handle_and_respond_for_custom_method_errors(format, params, err)
@@ -546,13 +547,13 @@ module CmAdmin
           type: :error,
           header: error_alert&.dig(:header),
           message: "<ul><li>#{error_msg}</li></ul>",
-          icon: error_alert&.dig(:icon) || 'fa-solid fa-circle-xmark'
+          icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         )
-        row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ''
+        row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
         redirect_to "#{request.referrer}#{row_anchor}"
       end
       format.json do
-        render json: { status: 'error', message: error_msg }, status: :unprocessable_entity
+        render json: { status: "error", message: error_msg }, status: :unprocessable_entity
       end
     end
   end

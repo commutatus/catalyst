@@ -1,5 +1,5 @@
 Airbrake.configure do |config|
-  config.host = 'https://errors.services.commutatus.com'
+  config.host = "https://errors.services.commutatus.com"
   config.project_id = 1 # CHANGE_ME
   config.project_key = Rails.application.credentials.dig(:airbrake, :project_key)
   config.environment = Rails.env
@@ -7,10 +7,10 @@ Airbrake.configure do |config|
 
   # airbrake.io supports various features that are out of scope for
   # Errbit. Disable them:
-  config.job_stats           = false
-  config.query_stats         = false
-  config.performance_stats   = false
-  config.remote_config       = false
+  config.job_stats = false
+  config.query_stats = false
+  config.performance_stats = false
+  config.remote_config = false
 end
 
 Airbrake.add_filter do |notice|

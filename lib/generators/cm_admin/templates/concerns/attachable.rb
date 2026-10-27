@@ -22,16 +22,16 @@ module Attachable
 
   def save_attachment
     self.class.attachment_types.each do |attachment_type|
-      next if send("#{attachment_type}_file").blank?
+      next if send(:"#{attachment_type}_file").blank?
 
       arr = []
-      if send("#{attachment_type}_file").class.eql?(Array)
-        arr = send("#{attachment_type}_file")
+      if send(:"#{attachment_type}_file").instance_of?(Array)
+        arr = send(:"#{attachment_type}_file")
       else
-        arr << send("#{attachment_type}_file")
+        arr << send(:"#{attachment_type}_file")
       end
       arr.each do |x|
-        regexp = %r{\Adata:([-\w]+/[-\w\+\.]+)?;base64,(.*)}m
+        regexp = %r{\Adata:([-\w]+/[-\w+.]+)?;base64,(.*)}m
         data_uri_parts = x[:content].match(regexp) || []
         decoded_data = Base64.decode64(data_uri_parts[2])
         filename = x[:filename]
@@ -44,18 +44,18 @@ module Attachable
   end
 
   def attached_url(attachment_type)
-    if send(attachment_type.to_s).attached? && send(attachment_type.to_s).class == ActiveStorage::Attached::One
+    if send(attachment_type.to_s).attached? && send(attachment_type.to_s).instance_of?(ActiveStorage::Attached::One)
       Rails.application.routes.url_helpers.rails_blob_url(send(attachment_type.to_s))
-    elsif send(attachment_type.to_s).attached? && send(attachment_type.to_s).class == ActiveStorage::Attached::Many
+    elsif send(attachment_type.to_s).attached? && send(attachment_type.to_s).instance_of?(ActiveStorage::Attached::Many)
       send(attachment_type.to_s)
     end
   end
 
   private
 
-    def add_accessors_for_attachment_types
-      self.class.attachment_types.each do |attachment_type|
-        singleton_class.class_eval { attr_accessor "#{attachment_type}_file" }
-      end
+  def add_accessors_for_attachment_types
+    self.class.attachment_types.each do |attachment_type|
+      singleton_class.class_eval { attr_accessor :"#{attachment_type}_file" }
     end
+  end
 end

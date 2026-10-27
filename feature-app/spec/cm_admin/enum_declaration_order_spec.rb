@@ -1,11 +1,11 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'cm_admin block evaluation order' do
-  after { CmAdmin::Model.delete_entity('EnumAfterConcernForm') }
+RSpec.describe "cm_admin block evaluation order" do
+  after { CmAdmin::Model.delete_entity("EnumAfterConcernForm") }
 
-  it 'sees enums declared after the cm_admin block' do
+  it "sees enums declared after the cm_admin block" do
     model = Class.new(ApplicationRecord) do
-      self.table_name = 'demo_forms'
+      self.table_name = "demo_forms"
 
       cm_admin do
         actions only: %i[index]
@@ -14,14 +14,14 @@ RSpec.describe 'cm_admin block evaluation order' do
         end
       end
 
-      enum :status, { draft: 0, published: 1 }
+      enum :status, {draft: 0, published: 1}
     end
-    stub_const('EnumAfterConcernForm', model)
+    stub_const("EnumAfterConcernForm", model)
     CmAdmin.initialize_pending_model(model)
 
-    cm_model = CmAdmin::Model.find_by(name: 'EnumAfterConcernForm')
-    index_action = cm_model.available_actions.find { |action| action.name.to_s == 'index' }
-    status_filter = index_action.filters.find { |filter| filter.db_column_name.to_s == 'status' }
+    cm_model = CmAdmin::Model.find_by(name: "EnumAfterConcernForm")
+    index_action = cm_model.available_actions.find { |action| action.name.to_s == "index" }
+    status_filter = index_action.filters.find { |filter| filter.db_column_name.to_s == "status" }
 
     expect(status_filter.filter_type).to eq(:multi_select)
     expect(status_filter.collection).to eq([%w[Draft draft], %w[Published published]])

@@ -2,7 +2,8 @@
 
 class CmCronJobLog < ApplicationRecord
   include CmAdmin::CmCronJobLog
-  belongs_to :cron_job, class_name: 'CmCronJob', foreign_key: :cron_job_id, touch: :last_run_at
+
+  belongs_to :cron_job, class_name: "CmCronJob", foreign_key: :cron_job_id, touch: :last_run_at
 
   after_save_commit :keep_last_10_records
 

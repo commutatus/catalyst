@@ -9,7 +9,7 @@ module Auth
       # Include default devise modules. Others available are:
       # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
       devise :database_authenticatable, :registerable,
-             :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
+        :recoverable, :rememberable, :validatable, :cm_admin_authenticatable
 
       before_save :assign_random_password, if: -> { encrypted_password.blank? && password.blank? }
 
@@ -40,14 +40,14 @@ module Auth
       private
 
       def password_match
-        errors.add(:base, 'Passwords do not match') unless password == password_confirmation
+        errors.add(:base, "Passwords do not match") unless password == password_confirmation
       end
 
       def password_complexity
-        errors.add(:password, "must contain at least one lowercase letter") unless password =~ /[a-z]/
-        errors.add(:password, "must contain at least one uppercase letter") unless password =~ /[A-Z]/
-        errors.add(:password, "must contain at least one digit") unless password =~ /\d/
-        errors.add(:password, "must contain at least one special character") unless password =~ /[^A-Za-z0-9]/
+        errors.add(:password, "must contain at least one lowercase letter") unless /[a-z]/.match?(password)
+        errors.add(:password, "must contain at least one uppercase letter") unless /[A-Z]/.match?(password)
+        errors.add(:password, "must contain at least one digit") unless /\d/.match?(password)
+        errors.add(:password, "must contain at least one special character") unless /[^A-Za-z0-9]/.match?(password)
       end
     end
   end

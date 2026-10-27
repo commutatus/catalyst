@@ -7,8 +7,8 @@ module CmAdmin
       # It also contains rows, which contains sections and fields.
 
       attr_accessor :section_name, :section_fields, :display_if, :current_action, :cm_model, :parent_section,
-                    :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
-                    :partial, :widgets, :dynamic_fields
+        :nested_table_fields, :rows, :col_size, :current_nested_field, :nested_sections, :html_attrs,
+        :partial, :widgets, :dynamic_fields
 
       def initialize(section_name, current_action, cm_model, display_if, html_attrs, col_size, partial = nil, dynamic_fields = nil, &)
         @section_fields = []
@@ -35,13 +35,13 @@ module CmAdmin
           @current_nested_field.fields << CmAdmin::Models::Field.new(field_name, options)
         else
           field_obj = CmAdmin::Models::Field.new(field_name, options)
-          @section_fields << { type: :field, object: field_obj }
+          @section_fields << {type: :field, object: field_obj}
         end
       end
 
       def alert_box(options = {})
         alert_obj = CmAdmin::Models::Alert.new(options)
-        @section_fields << { type: :field, object: alert_obj }
+        @section_fields << {type: :field, object: alert_obj}
       end
 
       def chart(field_name, options = {})
@@ -63,7 +63,7 @@ module CmAdmin
           @current_nested_field.fields << CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
         else
           form_field_obj = CmAdmin::Models::FormField.new(field_name, options[:input_type], options)
-          @section_fields << { type: :field, object: form_field_obj }
+          @section_fields << {type: :field, object: form_field_obj}
         end
       end
 
@@ -73,7 +73,7 @@ module CmAdmin
           @current_nested_field.associated_fields << nested_field
         else
           @nested_table_fields << nested_field
-          @section_fields << { type: :nested_field, object: nested_field }
+          @section_fields << {type: :nested_field, object: nested_field}
         end
         previous_nested_field = @current_nested_field
         @current_nested_field = nested_field
@@ -91,7 +91,7 @@ module CmAdmin
         nested_section.parent_section = self
         @nested_sections ||= []
         @nested_sections << nested_section
-        @section_fields << { type: :nested_section, object: nested_section }
+        @section_fields << {type: :nested_section, object: nested_section}
       end
     end
   end

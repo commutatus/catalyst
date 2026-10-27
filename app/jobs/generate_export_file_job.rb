@@ -16,7 +16,7 @@ class GenerateExportFileJob < ApplicationJob
     end
 
     send_export_email(file_export)
-  rescue StandardError => e
+  rescue => e
     file_export&.mark_failed(e.message)
     raise e
   end
@@ -32,7 +32,7 @@ class GenerateExportFileJob < ApplicationJob
     subject = "#{model} Export is ready for download"
 
     SendCmAdminEmailJob.perform_later(to: file_export.exported_by.email, subject: subject, body: html_body,
-                                      button_text: 'Download Excel', button_link: link)
+      button_text: "Download Excel", button_link: link)
   end
 
   def set_current_for_development
@@ -42,6 +42,6 @@ class GenerateExportFileJob < ApplicationJob
     host = URI.parse(url).host
     protocol = URI.parse(url).scheme
     port = URI.parse(url).port
-    ActiveStorage::Current.url_options = { host:, protocol:, port: }
+    ActiveStorage::Current.url_options = {host:, protocol:, port:}
   end
 end

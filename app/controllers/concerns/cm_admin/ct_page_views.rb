@@ -3,7 +3,7 @@ module CmAdmin
     extend ActiveSupport::Concern
 
     def list_ct_page_view
-      @model = Model.find_by({ name: controller_name.classify })
+      @model = Model.find_by({name: controller_name.classify})
       actions_service.set_current_ct_page_view
 
       saved_views = actions_service.page_views_for(@model.name, params[:associated_ar_model_name]).search_filter(params[:search])
@@ -12,22 +12,22 @@ module CmAdmin
     end
 
     def create_ct_page_view
-      @model = Model.find_by({ name: controller_name.classify })
+      @model = Model.find_by({name: controller_name.classify})
       ct_page_view = CtPageView.create!(ct_page_view_params)
 
       redirect_to ct_page_view.apply_url(request.referrer)
     end
 
     def update_ct_page_view
-      @model = Model.find_by({ name: controller_name.classify })
+      @model = Model.find_by({name: controller_name.classify})
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
       attributes = if params[:ct_page_view]&.key?(:filter_params)
-                     ct_page_view_params.compact
-                   else
-                     params.require(:ct_page_view).permit(:name, :is_default)
-                   end
+        ct_page_view_params.compact
+      else
+        params.require(:ct_page_view).permit(:name, :is_default)
+      end
       ct_page_view.update!(attributes)
 
       saved_views = actions_service.page_views_for(ct_page_view.ar_model_name, ct_page_view.associated_ar_model_name)
@@ -35,7 +35,7 @@ module CmAdmin
     end
 
     def destroy_ct_page_view
-      @model = Model.find_by({ name: controller_name.classify })
+      @model = Model.find_by({name: controller_name.classify})
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
@@ -50,7 +50,7 @@ module CmAdmin
     end
 
     def duplicate_ct_page_view
-      @model = Model.find_by({ name: controller_name.classify })
+      @model = Model.find_by({name: controller_name.classify})
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
@@ -67,9 +67,9 @@ module CmAdmin
 
     def render_page_view_list(saved_views)
       render turbo_stream: turbo_stream.replace(
-        'ct_page_views_content',
-        partial: 'cm_admin/page_view/ct_page_view_list',
-        locals: { saved_views: saved_views, current_ct_page_view: @current_ct_page_view }
+        "ct_page_views_content",
+        partial: "cm_admin/page_view/ct_page_view_list",
+        locals: {saved_views: saved_views, current_ct_page_view: @current_ct_page_view}
       )
     end
 
@@ -92,7 +92,7 @@ module CmAdmin
         visible_columns: visible_columns,
         hidden_columns: hidden_columns - visible_columns,
         records_per_page: permitted[:records_per_page].to_i.positive? ? permitted[:records_per_page].to_i : ::DEFAULT_PER_PAGE,
-        view_type: permitted[:view_type].to_s.delete_suffix('_view').presence_in(CtPageView.view_types.keys) || 'table'
+        view_type: permitted[:view_type].to_s.delete_suffix("_view").presence_in(CtPageView.view_types.keys) || "table"
       }
     end
 

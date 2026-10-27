@@ -10,7 +10,7 @@ FactoryBot.define do
           next if cm_model.blank?
 
           actions = cm_model.available_actions.map(&:name) - %w[create update]
-          params[model] = actions.index_with { { 'is_checked' => '1', 'scope_name' => 'all' } }
+          params[model] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
         end
         cm_role.update_permissions(permission_params)
         cm_role.cm_permissions.reset
