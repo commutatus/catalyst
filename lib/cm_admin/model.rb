@@ -39,9 +39,9 @@ module CmAdmin
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
-                  :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
+      :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
-                :global_search_fields, :mcp_enabled, :description
+      :global_search_fields, :mcp_enabled, :description
 
     attr_reader :name, :ar_model, :importer
 
@@ -56,11 +56,11 @@ module CmAdmin
       @additional_permitted_fields ||= []
       @current_action = nil
       @available_tabs ||= []
-      @available_fields ||= { index: [], show: [], edit: [], new: [], import: [] }.with_indifferent_access
+      @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
       @params = nil
       @override_policy = false
       @filters ||= []
-      @policy_scopes ||= [{ display_name: "Full Access", scope_name: "all" }]
+      @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
       @default_scopes ||= []
       @sort_columns ||= []
       @comments_tab ||= {}
@@ -105,8 +105,8 @@ module CmAdmin
       return @comments_tab if value.equal?(CONFIG_OPTION_NOT_SET)
 
       action = CmAdmin::Models::Action.new(name: "comments", verb: "get", path: ":id/comments", partial: "cm_admin/main/comments",
-                                           layout_type: "cm_association_index", action_type: :tab, display_type: :page,
-                                           model_name: name, associated_model_name: "CmComment")
+        layout_type: "cm_association_index", action_type: :tab, display_type: :page,
+        model_name: name, associated_model_name: "CmComment")
       @available_actions << action
       @available_tabs << CmAdmin::Models::Tab.new(value[:tab_name].presence || "Comments", "comments", nil, true)
       @comments_tab = value.with_indifferent_access
@@ -115,7 +115,7 @@ module CmAdmin
     def policy_scopes(value = CONFIG_OPTION_NOT_SET)
       return @policy_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
 
-      @policy_scopes = ([{ display_name: "Full Access", scope_name: "all" }] + value).uniq
+      @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
     end
 
     def default_scopes(value = CONFIG_OPTION_NOT_SET)
@@ -187,7 +187,7 @@ module CmAdmin
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
-                   page_title: nil, page_description: nil, display_name: nil, &)
+      page_title: nil, page_description: nil, display_name: nil, &)
       @importer = CmAdmin::Models::Importer.new(class_name:, importer_type:, sample_file_path:, route_type:, display_if:, page_configuration:)
       page_title ||= page_configuration[:title] || "Import #{formatted_name}"
       page_description ||= page_configuration[:description] || "Import files by uploading a CSV or Excel file."
@@ -195,7 +195,7 @@ module CmAdmin
       previous_action = @current_action
       @current_action = CmAdmin::Models::Action.find_by(self, name: "import")
       unless @current_action
-        path = route_type == :collection ? "import" : ":id/import"
+        path = (route_type == :collection) ? "import" : ":id/import"
         @current_action = CmAdmin::Models::Action.new(
           name: "import",
           verb: :get,
@@ -232,10 +232,10 @@ module CmAdmin
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
         @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
-                                  filter_by(params, child_records)
-                                else
-                                  child_records
-                                end
+          filter_by(params, child_records)
+        else
+          child_records
+        end
         return @ar_object, @associated_model, @associated_ar_object
       end
       @ar_object
@@ -281,7 +281,7 @@ module CmAdmin
         value = filter.default_value.call
         case filter.filter_type
         when :search
-          default_filter_params['search'] = value
+          default_filter_params["search"] = value
         when :date, :range, :single_select, :multi_select, :string
           default_filter_params[filter.filter_type.to_s] ||= {}
           default_filter_params[filter.filter_type.to_s][filter.db_column_name.to_s] = value
@@ -302,16 +302,16 @@ module CmAdmin
       string_columns = extract_filter_columns(filter_list, :string)
 
       filter_parameters = if permitted_params.is_a?(ActionController::Parameters)
-                            permitted_params
-                          else
-                            ActionController::Parameters.new(permitted_params)
-                          end
+        permitted_params
+      else
+        ActionController::Parameters.new(permitted_params)
+      end
       permitted_params = filter_parameters.permit(:search,
-                                                  date: date_columns,
-                                                  range: range_columns,
-                                                  single_select: single_select_columns,
-                                                  multi_select: multi_select_columns,
-                                                  string: string_columns)
+        date: date_columns,
+        range: range_columns,
+        single_select: single_select_columns,
+        multi_select: multi_select_columns,
+        string: string_columns)
       advanced = filter_parameters[:advanced]
       if advanced.present? && advanced.is_a?(Array)
         processed_advanced = advanced.filter_map do |item|
@@ -330,7 +330,7 @@ module CmAdmin
     end
 
     def extract_multi_select_columns(filter_list)
-      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| { x.db_column_name.to_s => [] } }
+      filter_list.select { |x| x.filter_type.eql?(:multi_select) }.map { |x| {x.db_column_name.to_s => []} }
     end
 
     def apply_default_filters(permitted_params, action: nil)

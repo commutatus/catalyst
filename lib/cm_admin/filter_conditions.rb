@@ -9,19 +9,19 @@ module CmAdmin
     }.with_indifferent_access.freeze
 
     def ct_dropdown_filter_condition(column:, value: nil, condition: nil, table: table_name)
-      value = nil if value == 'cm_empty'
-      value = value.map { |v| v == 'cm_empty' ? nil : v } if value.is_a?(Array)
+      value = nil if value == "cm_empty"
+      value = value.map { |v| (v == "cm_empty") ? nil : v } if value.is_a?(Array)
       return all if value.respond_to?(:empty?) && value.empty? && EMPTY_FILTER_CONDITIONS.exclude?(condition.to_s)
 
       case condition.to_s
       when "is_not"
-        where.not(table => { column => value })
+        where.not(table => {column => value})
       when "is_empty"
-        where(table => { column => nil })
+        where(table => {column => nil})
       when "is_not_empty"
-        where.not(table => { column => nil })
+        where.not(table => {column => nil})
       else
-        where(table => { column => value })
+        where(table => {column => value})
       end
     end
 
@@ -30,7 +30,7 @@ module CmAdmin
     # negated conditions also match NULL rows. A blank value is treated as no
     # filter except for the empty checks, which take no value.
     def ct_string_filter_condition(column:, value: nil, condition: nil, table: table_name)
-      condition = condition.to_s.presence || 'contains'
+      condition = condition.to_s.presence || "contains"
       value = value.to_s.strip
       return all if value.blank? && EMPTY_FILTER_CONDITIONS.exclude?(condition)
 
@@ -38,15 +38,15 @@ module CmAdmin
       escaped_value = sanitize_sql_like(value)
 
       case condition
-      when 'is'
+      when "is"
         where("#{column_sql} ILIKE ?", escaped_value)
-      when 'is_not'
+      when "is_not"
         where("#{column_sql} NOT ILIKE ? OR #{column_sql} IS NULL", escaped_value)
-      when 'does_not_contain'
+      when "does_not_contain"
         where("#{column_sql} NOT ILIKE ? OR #{column_sql} IS NULL", "%#{escaped_value}%")
-      when 'is_empty'
+      when "is_empty"
         where("#{column_sql} IS NULL OR #{column_sql} = ''")
-      when 'is_not_empty'
+      when "is_not_empty"
         where("#{column_sql} IS NOT NULL AND #{column_sql} != ''")
       else # 'contains' — the standard filter bar applies a contains match
         where("#{column_sql} ILIKE ?", "%#{escaped_value}%")
@@ -70,7 +70,7 @@ module CmAdmin
       when *RANGE_FILTER_OPERATORS.keys
         where("#{column_sql} #{RANGE_FILTER_OPERATORS[condition]} ?", from_value)
       else
-        where(table => { column => from_value..to_value })
+        where(table => {column => from_value..to_value})
       end
     end
   end

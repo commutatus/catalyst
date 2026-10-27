@@ -10,10 +10,10 @@ module CmAdmin
 
         if defined?(@applied_filter_params) && @applied_filter_params.present?
           value = if column_name
-                    @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s)
-                  else
-                    @applied_filter_params[filter_type.to_s]
-                  end
+            @applied_filter_params[filter_type.to_s]&.dig(column_name.to_s)
+          else
+            @applied_filter_params[filter_type.to_s]
+          end
           return value unless value.nil?
         end
 
@@ -33,14 +33,14 @@ module CmAdmin
         is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
         select_options = if filter.helper_method
-                           send(filter.helper_method)
-                         elsif filter.collection
-                           filter.collection
-                         elsif is_field_enum
-                           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
-                         else
-                           []
-                         end
+          send(filter.helper_method)
+        elsif filter.collection
+          filter.collection
+        elsif is_field_enum
+          model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
+        else
+          []
+        end
 
         if filter_empty_option_allowed?(filter) && !select_options.frozen?
           select_options = select_options.dup
@@ -82,18 +82,18 @@ module CmAdmin
       end
 
       def filter_input_data(filter)
-        data = { 'filter-target' => 'filterInput', action: 'click->filter#openFilter',
-                 'filter-type' => filter.filter_type, 'db-column' => filter.db_column_name }
+        data = {"filter-target" => "filterInput", :action => "click->filter#openFilter",
+                "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
         return data unless %i[single_select multi_select range string].include?(filter.filter_type)
 
-        data['bs-toggle'] = 'dropdown'
-        data['bs-auto-close'] = 'outside'
-        data[:action] += ' hide.bs.dropdown->filter#applyOnPopupClose' unless filter.filter_type == :single_select
+        data["bs-toggle"] = "dropdown"
+        data["bs-auto-close"] = "outside"
+        data[:action] += " hide.bs.dropdown->filter#applyOnPopupClose" unless filter.filter_type == :single_select
         data
       end
 
       def filter_chip_classes(filter)
-        "filter-chip #{'dropdown' if filter.filter_type == :single_select}"
+        "filter-chip #{"dropdown" if filter.filter_type == :single_select}"
       end
 
       def filter_chip_display_value(filter, value)
@@ -108,14 +108,14 @@ module CmAdmin
           dates = value.split(" to ")
           start_date = Date.parse(dates[0])
           end_date = dates[1].present? ? Date.parse(dates[1]) : nil
-          "#{start_date.strftime('%b %-d, %Y')} to #{end_date&.strftime('%b %-d, %Y')}"
+          "#{start_date.strftime("%b %-d, %Y")} to #{end_date&.strftime("%b %-d, %Y")}"
         else
           value.to_s
         end
       end
 
       def filter_chip_remove_classes(value)
-        "filter-chip-remove #{'hidden' unless value.present?}"
+        "filter-chip-remove #{"hidden" unless value.present?}"
       end
 
       def filters_applied?

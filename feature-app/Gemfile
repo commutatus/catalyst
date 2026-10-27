@@ -51,4 +51,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "fabrication", "~> 3.0", :groups => [:development, :test]
+gem "fabrication", "~> 3.0", groups: [:development, :test]

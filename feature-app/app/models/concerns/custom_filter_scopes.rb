@@ -32,22 +32,22 @@ module CustomFilterScopes
     }
 
     scope :sort_by_age_nulls_first, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
       order(Arel.sql("age #{direction} NULLS FIRST"))
     }
 
     scope :sort_by_name_case_insensitive, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
       order(Arel.sql("LOWER(name) #{direction} NULLS LAST"))
     }
 
     scope :sort_by_user_full_name, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
       joins(:user).order(Arel.sql("LOWER(users.first_name) #{direction}, LOWER(users.last_name) #{direction} NULLS LAST"))
     }
 
     scope :sort_by_status_custom, lambda { |direction|
-      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : 'ASC'
+      direction = %w[asc desc].include?(direction&.downcase) ? direction.upcase : "ASC"
       order(Arel.sql("CASE status
                       WHEN 1 THEN 1  -- published
                       WHEN 0 THEN 2  -- draft

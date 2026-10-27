@@ -1,3 +1,3 @@
 Fabricator(:cm_role) do
-  name 'Admin'
+  name "Admin"
 end
