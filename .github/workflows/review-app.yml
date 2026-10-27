@@ -92,8 +92,13 @@ jobs:
             --remote-only --ha=false --wait-timeout 10m
 
       - name: Set up CORS for direct uploads to the Tigris bucket
+        shell: bash
         run: |
-          bucket_env=$(flyctl ssh console --app "$FLY_APP" --quiet \
+          machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
+          flyctl machine start "$machine" --app "$FLY_APP"
+          flyctl machine wait "$machine" --app "$FLY_APP" --state started --wait-timeout 2m
+
+          bucket_env=$(flyctl ssh console --app "$FLY_APP" --machine "$machine" --quiet \
             -C "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 BUCKET_NAME" | tr -d '\r')
           { read -r access_key; read -r secret_key; read -r endpoint; read -r bucket; } <<< "$bucket_env"
           echo "::add-mask::$access_key"
