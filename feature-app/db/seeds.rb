@@ -37,7 +37,7 @@ demo_users = [
   {email: "carol@example.com", first_name: "Carol", last_name: "Clark"}
 ]
 demo_users.each do |attrs|
-  Fabricate(:user, cm_role:, **attrs) unless User.exists?(email: attrs[:email])
+  User.create!(cm_role:, **attrs) unless User.exists?(email: attrs[:email])
 end
 
 puts "<------------------- Creating Demo Forms -------------------->"
@@ -129,6 +129,6 @@ demo_forms_data.each do |attrs|
   timestamps = attrs.extract!(:created_at, :updated_at)
   next if DemoForm.exists?(name: attrs[:name])
 
-  form = Fabricate(:demo_form, **attrs)
+  form = DemoForm.create!(attrs)
   form.update_columns(timestamps) if timestamps.present?
 end
