@@ -9,6 +9,7 @@
   &__toggle {
     @include transition-linear;
     @include flex($justify: center, $align: center);
+    position: relative;
     width: 40px;
     height: 40px;
     padding: 0;
@@ -23,6 +24,20 @@
     &:hover {
       background: $blue-regular-clr;
     }
+  }
+
+  &__badge {
+    @include flex($justify: center, $align: center);
+    @include font($size: 10px, $color: $white, $weight: 600);
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background-color: $red-regular-clr;
+    pointer-events: none;
   }
 
   &__panel {
@@ -183,6 +198,53 @@
     padding: 0 4px;
     border-radius: 8px;
     background-color: $blue;
+  }
+
+  &__empty {
+    @include flex($direction: column, $align: center, $justify: center);
+    height: 100%;
+    gap: 16px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  &__empty-icon {
+    color: $ink-lightest-clr;
+    font-size: 32px;
+  }
+
+  &__empty-content {
+    @include flex($direction: column);
+    gap: 4px;
+  }
+
+  &__empty-title {
+    @include font($size: $t4-text, $color: $ink-regular-clr, $weight: 600);
+    margin: 0;
+  }
+
+  &__empty-description {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+    margin: 0;
+  }
+
+  &__empty-action {
+    @include transition-linear;
+    @include flex($align: center, $justify: center);
+    gap: 6px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $blue;
+    color: $white;
+    font-size: $t5-text;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $blue-regular-clr;
+      color: $white;
+    }
   }
 
   &__actions {

@@ -10,6 +10,7 @@ module CmAdmin
         actions only: %i[index show history]
         icon_name 'fa-regular fa-message'
         display_name 'Bot Message'
+        policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
         visible_on_sidebar false
 
         cm_index do

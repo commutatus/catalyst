@@ -1,6 +1,6 @@
 module CmAdmin
   class CtBotMessagesController < ApplicationController
-    before_action :ensure_ai_assistant_enabled
+    before_action :ensure_catalyst_ai_enabled
 
     def create
       conversation = ::CtBotConversation.where(user: Current.user).find(params[:ct_bot_conversation_id])
@@ -11,8 +11,8 @@ module CmAdmin
 
     private
 
-    def ensure_ai_assistant_enabled
-      head :not_found unless Current.user&.cm_role&.ai_assistant_enabled?
+    def ensure_catalyst_ai_enabled
+      head :not_found unless Current.user&.cm_role&.catalyst_ai_enabled?
     end
   end
 end

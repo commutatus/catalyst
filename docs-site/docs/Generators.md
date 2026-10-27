@@ -591,7 +591,7 @@ rails generate cm_admin:add_bot_conversations
 - Creates migration for `ct_bot_messages` (user/assistant messages with rich text content and file attachments)
 - Creates migration for `ct_bot_artifacts` (interactive elements such as clarifying-question cards)
 - Creates migration for `ct_cost_trackings` (per-request token usage and cost)
-- Creates migration adding `is_ai_assistant_enabled` to `cm_roles` (per-role opt-in flag)
+- Creates migration adding `is_catalyst_ai_enabled` to `cm_roles` (per-role opt-in flag)
 
 **Next steps:**
 

@@ -4,15 +4,30 @@ import { createConsumer } from "@rails/actioncable";
 let consumer;
 
 export default class extends Controller {
-  static targets = ["messages", "input", "files", "submit"];
+  static targets = ["messages", "input", "files", "submit", "badge"];
 
   connect() {
     this.markRead = this.markRead.bind(this);
     document.addEventListener("visibilitychange", this.markRead);
+    if (!this.element.dataset.unreadStream) return;
+
+    consumer ||= createConsumer();
+    this.unreadSubscription = consumer.subscriptions.create(
+      { channel: "CmAdmin::CtBotUnreadChannel", stream: this.element.dataset.unreadStream },
+      { received: ({ count }) => this.setBadge(count) }
+    );
   }
 
   disconnect() {
     document.removeEventListener("visibilitychange", this.markRead);
+    this.unreadSubscription?.unsubscribe();
+  }
+
+  setBadge(count) {
+    if (!this.hasBadgeTarget) return;
+
+    this.badgeTarget.textContent = count;
+    this.badgeTarget.classList.toggle("hidden", count === 0);
   }
 
   messagesTargetConnected(element) {

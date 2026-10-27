@@ -2,8 +2,9 @@
 = turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
   .chat-widget__header
     .chat-widget__header-start
-      a.chat-widget__back[href=back_path aria-label="Back to chat" title="Back"]
-        i.fa-regular.fa-arrow-left
+      - if back_path
+        a.chat-widget__back[href=back_path aria-label="Back to chat" title="Back"]
+          i.fa-regular.fa-arrow-left
       span.chat-widget__title Chats
     .chat-widget__actions
       a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path aria-label="New chat" title="New chat"]
@@ -15,11 +16,15 @@
           i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
   .chat-widget__history-list
     - if pagy.count.zero?
-      div class="text-center py-8"
-        p class="text-gray-500 text-sm"
-          | No conversations yet
-          br
-          | Start a new conversation to get started
+      .chat-widget__empty
+        .chat-widget__empty-icon
+          i.fa-regular.fa-messages
+        .chat-widget__empty-content
+          p.chat-widget__empty-title No conversations yet
+          p.chat-widget__empty-description Start a new conversation to get started
+        a.chat-widget__empty-action[href=cm_admin.new_ct_bot_conversation_path]
+          i.fa-regular.fa-plus
+          span Start a new conversation
     - else
       = turbo_frame_tag "chat_widget_history_page_#{pagy.page}", class: 'chat-widget__page' do
         - conversations.each do |conversation|

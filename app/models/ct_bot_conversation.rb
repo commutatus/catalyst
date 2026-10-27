@@ -11,6 +11,8 @@ class CtBotConversation < ApplicationRecord
   has_many :ct_bot_messages, dependent: :destroy
   has_many :ct_bot_artifacts, through: :ct_bot_messages
 
+  scope :only_current_user, -> { where(user: Current.user) }
+
   monetize :total_cost_cents, allow_nil: true
 
   def self.greeting

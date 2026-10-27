@@ -22,6 +22,7 @@ class CtBotMessage < ApplicationRecord
   validate :files_within_size_limit
 
   scope :unread, -> { where(read: false) }
+  scope :only_current_user, -> { where(ct_bot_conversation: CtBotConversation.only_current_user) }
 
   after_create_commit :request_reply, if: :user?
   after_destroy_commit :refresh_conversation_total_cost
