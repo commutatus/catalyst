@@ -8,7 +8,7 @@ class DemoForm < ApplicationRecord
   has_one_attached :image
   has_many_attached :documents
 
-  enum :status, { draft: 0, published: 1, rejected: 2, archived: 3 }
+  enum :status, {draft: 0, published: 1, rejected: 2, archived: 3}
 
   belongs_to :user
   belongs_to :currency, class_name: "Constant", optional: true
@@ -17,8 +17,8 @@ class DemoForm < ApplicationRecord
   has_many :constants, through: :constant_maps
 
   validates :name, :age, presence: true
-  validates :form_url, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: 'must be a valid URL' }, allow_blank: true
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :form_url, format: {with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: "must be a valid URL"}, allow_blank: true
+  validates :email, format: {with: URI::MailTo::EMAIL_REGEXP}, allow_blank: true
   validate :publish_only_from_draft, if: :will_save_change_to_status?
 
   delegate :name, to: :currency, prefix: true, allow_nil: true
@@ -46,8 +46,8 @@ class DemoForm < ApplicationRecord
 
   def publish_only_from_draft
     from, to = status_change_to_be_saved
-    return unless to == 'published' && %w[rejected archived].include?(from)
+    return unless to == "published" && %w[rejected archived].include?(from)
 
-    errors.add(:status, 'can publish only from draft status')
+    errors.add(:status, "can publish only from draft status")
   end
 end

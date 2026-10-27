@@ -20,24 +20,24 @@ module CmAdmin
           @current_action.code_block.call(id)
           @error_message = nil
           @formatted_error_message = nil
-        rescue StandardError => e
+        rescue => e
           @error_message = e.message
           record_identifier = ERB::Util.html_escape(ar_object.send(column_name).to_s)
           @formatted_error_message =
             case e
             when NoMethodError, NameError
-              "#{record_identifier} - #{e.message.slice(0..(e.message.index(' for') || -1))}"
+              "#{record_identifier} - #{e.message.slice(0..(e.message.index(" for") || -1))}"
             when ActiveRecord::RecordInvalid
-              "#{record_identifier} - #{e.record.errors.full_messages.join(', ')}"
+              "#{record_identifier} - #{e.record.errors.full_messages.join(", ")}"
             else
               "#{record_identifier} - #{e.message}"
             end
         end
         if @error_message
-          @invalid_records << OpenStruct.new({ row_identifier: ar_object.send(column_name), formatted_error_message: @formatted_error_message,
-                                               error_message: @error_message, failed_id: ar_object.id })
+          @invalid_records << OpenStruct.new({row_identifier: ar_object.send(column_name), formatted_error_message: @formatted_error_message,
+                                               error_message: @error_message, failed_id: ar_object.id})
         end
-        @success_records << OpenStruct.new({ row_identifier: ar_object.send(column_name) }) unless @error_message
+        @success_records << OpenStruct.new({row_identifier: ar_object.send(column_name)}) unless @error_message
       end
       self
     end
@@ -48,13 +48,13 @@ module CmAdmin
       begin
         @current_action.code_block.call(@params[:selected_ids].split(","))
         @error_message = nil
-      rescue StandardError => e
+      rescue => e
         @formatted_error_message = e.message
         @error_message = e.message
       end
       if @error_message
-        @invalid_records << OpenStruct.new({ row_identifier: ar_object.map(&column_name), formatted_error_message: @formatted_error_message,
-                                             error_message: @error_message, failed_id: @params[:selected_ids].split(",") })
+        @invalid_records << OpenStruct.new({row_identifier: ar_object.map(&column_name), formatted_error_message: @formatted_error_message,
+                                             error_message: @error_message, failed_id: @params[:selected_ids].split(",")})
       end
       self
     end
