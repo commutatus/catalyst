@@ -6,22 +6,21 @@ class AddCtFormDraftExpiryAndCleanupCronJob < ActiveRecord::Migration[8.1]
   def up
     add_column :ct_form_drafts, :expiry_on, :date
 
-    CmCronJob.find_or_create_by!(name: "Clean expired form drafts") do |job|
-      job.cron_string = "@daily"
-      job.command = %(bin/rails runner "CtFormDraft.where('expiry_on <= ?', Date.current).destroy_all")
-      job.status = :active
-    end
-  rescue Redis::CannotConnectError
-    # CmCronJob's after_save_commit registers the Sidekiq cron entry, which needs
-    # Redis. During deploys (e.g. review-app releases) Redis may not be up yet;
-    # the job is registered on the next Sidekiq boot (see lib/cm_admin/engine.rb).
-    warn "Clean expired form drafts could not be scheduled yet"
+    # Raw SQL keeps this migration working when Redis is down at deploy time —
+    # creating via the model would try to register the Sidekiq cron entry in
+    # after_save_commit. The job is scheduled on the next Sidekiq boot instead
+    # (see lib/cm_admin/engine.rb). status: 1 = active.
+    execute <<~SQL
+      INSERT INTO cm_cron_jobs (name, cron_string, command, status, created_at, updated_at)
+      SELECT 'Clean expired form drafts', '@daily',
+             'bin/rails runner "CtFormDraft.where(''expiry_on <= ?'', Date.current).destroy_all"',
+             1, NOW(), NOW()
+      WHERE NOT EXISTS (SELECT 1 FROM cm_cron_jobs WHERE name = 'Clean expired form drafts')
+    SQL
   end
 
   def down
-    CmCronJob.find_by(name: "Clean expired form drafts")&.destroy
-    remove_column :ct_form_drafts, :expiry_on
-  rescue Redis::CannotConnectError
+    execute "DELETE FROM cm_cron_jobs WHERE name = 'Clean expired form drafts'"
     remove_column :ct_form_drafts, :expiry_on
   end
 end
