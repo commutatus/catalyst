@@ -47,7 +47,7 @@ module CmAdmin
         }.compact_blank
 
         association_query[:view_type] = params[:view_type] if params[:view_type].present?
-        association_query[:cm_bc] = params[:cm_bc] if params[:cm_bc].present?
+        association_query[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{CmAdmin::Engine.mount_path}/#{@associated_model.name.tableize}/new?#{association_query.to_query}"
       end
