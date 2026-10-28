@@ -3,20 +3,21 @@
 class CmCronJob < ApplicationRecord
   has_paper_trail
   include CmAdmin::CmCronJob
+
   enum :status, %i[disabled active]
 
-  has_many :cron_job_logs, class_name: 'CmCronJobLog', foreign_key: :cron_job_id, dependent: :destroy
-  has_many :notifiables, as: :notifiable, dependent: :destroy, class_name: 'CmNotifiable'
+  has_many :cron_job_logs, class_name: "CmCronJobLog", foreign_key: :cron_job_id, dependent: :destroy
+  has_many :notifiables, as: :notifiable, dependent: :destroy, class_name: "CmNotifiable"
 
   PREDEFINED_CRON_STRING = {
-    '@hourly' => '0 * * * *',
-    '@daily' => '0 0 * * *',
-    '@weekly' => '0 0 * * 0',
-    '@monthly' => '0 0 1 * *',
-    '@yearly' => '0 0 1 1 *'
+    "@hourly" => "0 * * * *",
+    "@daily" => "0 0 * * *",
+    "@weekly" => "0 0 * * 0",
+    "@monthly" => "0 0 1 * *",
+    "@yearly" => "0 0 1 1 *"
   }.freeze
 
-  has_one :last_run_log, -> { order(completed_at: :desc) }, class_name: 'CmCronJobLog', foreign_key: :cron_job_id
+  has_one :last_run_log, -> { order(completed_at: :desc) }, class_name: "CmCronJobLog", foreign_key: :cron_job_id
 
   validates :cron_string, :command, presence: true
   validates :name, presence: true, uniqueness: true
@@ -31,10 +32,10 @@ class CmCronJob < ApplicationRecord
   scope :active, -> { where(status: :active) }
 
   scope :filter_last_run_status, lambda { |status, _condition = nil|
-    if status == 'scheduled'
-      left_joins(:cron_job_logs).where(cm_cron_job_logs: { id: nil }).distinct
+    if status == "scheduled"
+      left_joins(:cron_job_logs).where(cm_cron_job_logs: {id: nil}).distinct
     else
-      left_joins(:cron_job_logs).where(cm_cron_job_logs: { status: status }).distinct
+      left_joins(:cron_job_logs).where(cm_cron_job_logs: {status: status}).distinct
     end
   }
 
@@ -45,7 +46,7 @@ class CmCronJob < ApplicationRecord
   def schedule_job
     remove_job
     create_job
-    disable_job if status == 'disabled'
+    disable_job if status == "disabled"
   end
 
   def disable_job
@@ -53,7 +54,7 @@ class CmCronJob < ApplicationRecord
   end
 
   def execute_job
-    return unless status == 'active'
+    return unless status == "active"
 
     Sidekiq::Cron::Job.find(name)&.enqueue!
   end
@@ -62,10 +63,10 @@ class CmCronJob < ApplicationRecord
     Sidekiq::Cron::Job.create(
       name: name,
       cron: formatted_cron_string,
-      class: 'CronJobWorker',
+      class: "CronJobWorker",
       args: [id],
-      queue: 'cm_cron',
-      namespace: 'cm_cron'
+      queue: "cm_cron",
+      namespace: "cm_cron"
     )
   end
 
@@ -75,7 +76,7 @@ class CmCronJob < ApplicationRecord
   end
 
   def last_run_status
-    last_run_log&.status || 'scheduled'
+    last_run_log&.status || "scheduled"
   end
 
   def last_run_output

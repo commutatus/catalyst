@@ -10,20 +10,26 @@ class ApiToken < ApplicationRecord
 
   validates :token, presence: true
   validates :token_type, presence: true
+  validates :name, presence: true
+  validates :name, length: {maximum: 100}
 
   before_validation :generate_token, :set_expires_at, on: :create
 
   delegate :full_name, to: :user, prefix: true
 
-  def self.verify!(token, token_type: 'access')
+  def token_type_display
+    pat? ? "PAT" : token_type.to_s.titleize
+  end
+
+  def self.verify!(token, token_type: "access")
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access
-    raise StandardError, 'Invalid token' unless data.key?(:user_id)
+    raise StandardError, "Invalid token" unless data.key?(:user_id)
 
     return if data[:user_id].zero?
 
     token_record = ApiToken.live.find_by(token:, user_id: data[:user_id])
-    raise StandardError, 'Token not found' unless token_record
+    raise StandardError, "Token not found" unless token_record
 
     token_record
   end
@@ -32,16 +38,16 @@ class ApiToken < ApplicationRecord
 
   def generate_token
     new_token = case token_type
-                when 'access', 'refresh'
-                  generate_jwt_token
-                else
-                  SecureRandom.hex(32)
-                end
+    when "access", "refresh"
+      generate_jwt_token
+    else
+      SecureRandom.hex(32)
+    end
     self.token ||= new_token
   end
 
   def generate_jwt_token
-    exp = token_type == 'access' ? 2.hours.from_now.to_i : 6.months.from_now.to_i
+    exp = (token_type == "access") ? 2.hours.from_now.to_i : 6.months.from_now.to_i
     payload = {
       user_id: user_id,
       token_type: token_type,
@@ -55,6 +61,6 @@ class ApiToken < ApplicationRecord
   end
 
   def set_expires_at
-    self.expires_at ||= token_type == 'refresh' ? 6.months.from_now : 2.hours.from_now
+    self.expires_at ||= (token_type == "refresh") ? 6.months.from_now : 2.hours.from_now
   end
 end

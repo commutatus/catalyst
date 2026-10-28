@@ -73,7 +73,7 @@ class ModelSummaryService
 
       begin
         summary[col.name] = @scope.group(col.name).count
-      rescue StandardError
+      rescue
         next
       end
     end

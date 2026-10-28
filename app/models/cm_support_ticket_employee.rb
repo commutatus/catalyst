@@ -1,6 +1,6 @@
 class CmSupportTicketEmployee < ApplicationRecord
   belongs_to :cm_support_ticket
-  belongs_to :employee, class_name: 'Employee', foreign_key: 'employee_id'
+  belongs_to :employee, class_name: "Employee", foreign_key: "employee_id"
 
   after_commit :send_email_to_assignee
 
@@ -14,7 +14,7 @@ class CmSupportTicketEmployee < ApplicationRecord
       to: employee.email,
       subject: subject,
       partial_file_path: "cm_admin/mailers/cm_support_ticket/user_notification",
-      partial_locals: { cm_support_ticket: },
+      partial_locals: {cm_support_ticket:},
       button_text: "View Ticket",
       button_link: cm_support_ticket.cm_link
     )

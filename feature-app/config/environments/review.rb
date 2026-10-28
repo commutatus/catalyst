@@ -1,0 +1,14 @@
+# PR review apps (see fly.review.toml and .github/workflows/review-app.yml). Behaves like staging.
+require_relative "staging"
+
+Rails.application.configure do
+  # db:seed (and db:prepare on an empty database) loads review-app seeds instead of db/seeds.rb.
+  config.paths["db/seeds.rb"] = "db/seeds/review.rb"
+
+  # Only development credentials are committed, so the Postmark token comes from a Fly secret.
+  config.action_mailer.postmark_settings = {api_token: ENV.fetch("POSTMARK_API_TOKEN", nil)}
+  config.action_mailer.default_url_options = {host: ENV.fetch("APP_HOST", "localhost"), protocol: "https"}
+
+  # Uploads go to the app's Tigris bucket (see the workflow) so they survive redeploys.
+  config.active_storage.service = :tigris
+end

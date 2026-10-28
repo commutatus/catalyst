@@ -1,5 +1,6 @@
 class CmComment < ApplicationRecord
   include BridgeSync
+
   has_paper_trail
 
   has_rich_text :content
@@ -10,7 +11,7 @@ class CmComment < ApplicationRecord
   belongs_to :commenter, polymorphic: true, optional: true
   belongs_to :commentable, polymorphic: true
 
-  has_many :user_mentions, as: :mentionable, dependent: :destroy, class_name: 'CmUserMention'
+  has_many :user_mentions, as: :mentionable, dependent: :destroy, class_name: "CmUserMention"
 
   validates :content, presence: true
 
@@ -26,7 +27,7 @@ class CmComment < ApplicationRecord
   def mentioned_records
     html_doc = Nokogiri::HTML.fragment(content.to_s)
     html_doc.css('action-text-attachment[content-type="application/vnd.actiontext.mention"]').map do |node|
-      ActionText::Attachable.from_attachable_sgid(node['sgid'])
+      ActionText::Attachable.from_attachable_sgid(node["sgid"])
     end
   end
 
@@ -74,14 +75,14 @@ class CmComment < ApplicationRecord
   end
 
   def comment_created_notification_base
-    subject        = "💬 New Comment on Support Ticket [##{commentable.id}]"
+    subject = "💬 New Comment on Support Ticket [##{commentable.id}]"
     bridge_app_url = Rails.application.routes.default_url_options[:host]
-    bridge_link    = "#{bridge_app_url}/cm_admin/cm_support_tickets/#{commentable.id}"
-    email_base     = {
+    bridge_link = "#{bridge_app_url}/cm_admin/cm_support_tickets/#{commentable.id}"
+    email_base = {
       subject: subject,
-      partial_file_path: 'cm_admin/mailers/cm_comment/created_notification',
-      partial_locals: { comment: self },
-      button_text: 'View Comments'
+      partial_file_path: "cm_admin/mailers/cm_comment/created_notification",
+      partial_locals: {comment: self},
+      button_text: "View Comments"
     }
     [email_base, bridge_link]
   end

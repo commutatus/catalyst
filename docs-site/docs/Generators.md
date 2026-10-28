@@ -22,6 +22,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_cron_job_notifications`           | Creates notification system for cron job alerts                             |
 | `rails generate cm_admin:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                        |
 | `rails generate cm_admin:add_token_type_to_api_token`          | Migration to add token types to API tokens                                  |
+| `rails generate cm_admin:add_name_to_api_token`                | Migration to add a name field to API tokens                                 |
 | `rails generate cm_admin:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                  |
 | `rails generate cm_admin:file_import_improvement`              | Migration to add tracking columns to file imports                           |
 | `rails generate cm_admin:file_export_improvement`              | Migration to upgrade file export functionality                              |
@@ -30,6 +31,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_email_logs`                       | Creates the cm_email_logs table for recording CmAdmin.send_email deliveries |
 | `rails generate cm_admin:rename_file_import_and_export_tables` | Rename file_imports and file_exports tables                                 |
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
+| `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
 
 ---
@@ -47,7 +49,7 @@ rails generate cm_admin:install
 **What it does:**
 
 - Installs Action Text for rich text editing
-- Creates the CM Admin initializer (`config/initializers/zcm_admin.rb`)
+- Creates the CM Admin initializer (`config/initializers/cm_admin.rb`)
 - Sets up custom JavaScript and CSS files
 - Creates the application policy for authorization
 - Mounts the CM Admin engine in routes
@@ -144,7 +146,7 @@ rails generate cm_admin:add_scheduler
 
 **Next steps:**
 
-- Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`
+- Add `CmCronJob, CmCronJobLog` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 - Start Sidekiq for background job processing
 
@@ -191,7 +193,7 @@ rails generate cm_admin:add_cm_support_ticket
 
 **Next steps:**
 
-- Add `CmSupportTicket` to `config.included_models` in `zcm_admin.rb`
+- Add `CmSupportTicket` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -285,7 +287,7 @@ rails generate cm_admin:add_prompts_with_constants
 
 **Next steps:**
 
-- Add `CmPrompt` to `config.included_models` in `zcm_admin.rb`
+- Add `CmPrompt` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 - Ensure Lexxy gem is installed (~> 0.8)
 
@@ -416,7 +418,7 @@ rails generate cm_admin:add_otp_requests
   has_many :otp_requests, dependent: :destroy
   include OtpAuthenticatable
   ```
-- Enable in `zcm_admin.rb`:
+- Enable in `cm_admin.rb`:
   ```ruby
   config.use_catalyst_otp = true
   config.auth_method = :otp  # or :password, :custom
@@ -527,6 +529,53 @@ Enable **webhook logging** for your admin panel. Incoming webhooks are persisted
 
 ---
 
+### 21. Add Webhook Event Recipient Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_webhook_event_recipient
+```
+
+**What it does:**
+
+- Adds a polymorphic `recipient` association (`recipient_type`/`recipient_id` + index) to `cm_webhook_events` — links each event to the recipient it belongs to, populated at webhook receipt by matching the payload's recipient email against the log's record
+- Adds an `original_link` column — for Click events, the clicked URL, denormalized at receipt so clicks can be grouped and counted in SQL
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+For installations that already ran `add_webhook_events`. Per-recipient open/click tracking (recipient columns, Click Details, Events tab, campaign engagement metrics) depends on these columns. The migration is idempotent — it skips columns that already exist, so it is safe to run more than once.
+
+---
+
+### 22. Add Description to API Token Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_name_to_api_token
+```
+
+**What it does:**
+
+- Creates a migration to add a `name` string column to the `api_tokens` table
+- Backfills existing records with `'Unnamed Token'` so every token is identifiable
+- Drops the legacy `description` column if it exists (added by v8.2.14's `add_description_to_api_token`)
+
+**Next steps:**
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+**Upgrade existing installations** to give every API token a mandatory, human-readable name (max 100 characters), making it easier to identify what each token is used for and to search tokens by name.
+
+---
+
 ## Recommended Setup Order
 
 For new projects, run generators in this order:
@@ -540,4 +589,4 @@ For new projects, run generators in this order:
 
 ## Troubleshooting
 
-**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `zcm_admin.rb`.
+**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `cm_admin.rb`.

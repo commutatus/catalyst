@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'mcp'
+require "mcp"
 
 module CmAdmin
   module Mcp

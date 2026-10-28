@@ -1,5 +1,5 @@
 {
-  "commit": "a1caf033c72f263af7d2bcb0003fd6a6888fae3a",
+  "commit": "ee551eed0e1835cf062af1d96916a6abaa30409e",
   "platform": "rails",
   "managed_rules": [
     "active-record.md",
@@ -10,6 +10,7 @@
     "jobs.md",
     "migrations.md",
     "prettier.md",
-    "rubocop.md"
+    "rubocop.md",
+    "services.md"
   ]
 }

@@ -1,0 +1,15 @@
+# Used for builds of Dockerfile.review; paths are relative to the repo root (the build context).
+.git
+**/node_modules
+**/vendor/bundle
+**/.bundle
+**/log/*
+**/tmp/*
+feature-app/storage/*
+feature-app/public/assets
+feature-app/artifacts
+feature-app/config/master.key
+feature-app/config/credentials/*.key
+feature-app/config/database.yml
+docs-site/node_modules
+docs-site/build

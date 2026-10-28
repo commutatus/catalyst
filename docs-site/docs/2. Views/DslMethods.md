@@ -25,6 +25,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`field`](#field)                                     | Add a field to the show page.                                 |
 | [`filter`](#filter)                                   | Add filters to index/list page.                               |
 | [`form_field`](#form_field)                           | Add a field to the new or edit form.                          |
+| [`title_icon`](#title_icon)                           | Add an icon button with link and tooltip next to the title.   |
 | [`kanban_view`](#kanban_view)                         | Show index page as Kanban board view.                         |
 | [`page_description`](#page_description)               | Set page description.                                         |
 | [`page_title`](#page_title)                           | Set page title.                                               |
@@ -238,16 +239,53 @@ page_title(title)
 
 ## `page_description`
 
-Set page description for the current action.
+Set page description for the current action. Rendered below the page title in the header on every action that displays the top navbar.
+
+The description supports rich text (HTML) — text formatting, lists and hyperlinks are allowed. Media elements (images, videos, iframes) are stripped by sanitization. Links open in a new tab automatically. Long descriptions are truncated to two lines with a **View more / View less** toggle.
 
 | Name          | Type     | Description              |
 | ------------- | -------- | ------------------------ |
-| `description` | `String` | Description of the page. |
+| `description` | `String` | Description of the page (HTML allowed). |
 
 ### Method Signature
 
 ```ruby
 page_description(description)
+```
+
+### Example
+
+```ruby
+cm_index do
+  page_description '<p>This is an optional rich text field and its content is truncated after two lines to keep the layout clean and concise.</p><ul><li><strong>Key highlight:</strong> Lorem ipsum dolor sit amet.</li></ul>'
+end
+```
+
+---
+
+## `title_icon`
+
+Configure an optional icon button rendered next to the page title in the header. The icon links to a URL (e.g. a video or document) and shows a tooltip on hover. The button renders only when both `icon_name` and `url` are provided.
+
+| Name         | Type     | Description                                                              |
+| ------------ | -------- | ------------------------------------------------------------------------ |
+| `icon_name`  | `String` | Icon class for the button (e.g. `fa-solid fa-circle-info`).              |
+| `url`        | `String` | URL the icon button links to (opens in a new tab).                       |
+| `tooltip`    | `String` | Optional tooltip text describing the button's purpose.                   |
+| `display_if` | `Proc`   | Optional lambda controlling the button's visibility.                     |
+
+### Method Signature
+
+```ruby
+title_icon(icon_name: nil, url: nil, tooltip: nil, display_if: nil)
+```
+
+### Example
+
+```ruby
+cm_index do
+  title_icon icon_name: 'fa-solid fa-circle-info', url: 'https://example.com/tutorial', tooltip: 'Click to view tutorial'
+end
 ```
 
 ---
@@ -447,7 +485,7 @@ Create a new column for index layout.
 | Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field_name`            | `String`                   | The name of the field.                                                                                                                                                                                                                                                                                        |
-| `field_type`            | `Symbol`                   | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`.                                                                |
+| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`.                                                                |
 | `header`                | `String`                   | The header of the field.                                                                                                                                                                                                                                                                                      |
 | `format`                | `String`                   | The format of the field for date fields.                                                                                                                                                                                                                                                                      |
 | `prefix`                | `String`                   | Prefix to display before the field value.                                                                                                                                                                                                                                                                     |
@@ -467,13 +505,14 @@ Create a new column for index layout.
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
 | `viewable`              | `Boolean`                  | Whether the column is viewable. Default is `true`.                                                                                                                                                                                                                                                            |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `badge_class`           | `Hash`                     | Tag classes for the field. Example: `{ approved: 'completed', draft: 'active-two', rejected: 'danger' }`. This will add a CSS class to the tag.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `cm-badge-*` classes (see [Status Tags](../3.%20Features/status-tags.md)). Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }`.                                                                                                                                                               |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
 | `association_type`      | `Symbol`                   | Type of the association (`:belongs_to`, `:has_one`, `:has_many`).                                                                                                                                                                                                                                             |
 | `add_to_filter`         | `Boolean`                  | Whether to add this column to filters. Default is `true`.                                                                                                                                                                                                                                                     |
 | `card_image`            | `Boolean`                  | Whether this column is the card image for card/kanban view. Default is `false`.                                                                                                                                                                                                                               |
+| `card_title`            | `Boolean`                  | Whether this column is the card title for card/kanban view. When no column is marked as the title, the first column is used as the title. Default is `false`.                                                                                                                                                 |
 | `card_footer`           | `Boolean`                  | Whether this column is the card footer for card/kanban view. Default is `false`.                                                                                                                                                                                                                              |
 | `no_wrap`               | `Boolean`                  | Whether to wrap the content of the field or not. Default is `false`.                                                                                                                                                                                                                                          |
 | `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                             |
@@ -933,7 +972,7 @@ Add a field to the show page to display model data.
 | Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field_name`            | `Symbol`                   | The name of the field (usually a model attribute or method).                                                                                                                                                                                                                                                  |
-| `field_type`            | `Symbol`                   | The type of field. Can be `:string`, `:text`, `:image`, `:date`, `:rich_text`, `:time`, `:integer`, `:decimal`, `:custom`, `:datetime`, `:money`, `:money_with_symbol`, `:link`, `:link_to_email`, `:link_to_phone`, `:association`, `:enum`, `:tag`, `:attachment`, or `:drawer`. Default: `:string`.        |
+| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`. Default: `:string`.        |
 | `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                 |
 | `label_method`          | `Symbol`                   | Method to call on the association for displaying the label.                                                                                                                                                                                                                                                   |
 | `format`                | `String`                   | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                                                                                     |
@@ -945,7 +984,7 @@ Add a field to the show page to display model data.
 | `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
 | `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
 | `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `badge_class`           | `Hash`                     | CSS classes for tag fields. Example: `{ approved: 'success', draft: 'warning' }`. Default: `{}`.                                                                                                                                                                                                              |
+| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `cm-badge-*` classes. Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
 | `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
@@ -966,7 +1005,7 @@ field :created_at, field_type: :date, format: '%d %b, %Y'
 2. Field with tag styling
 
 ```ruby
-field :status, field_type: :badge, badge_class: { approved: 'success', draft: 'warning', rejected: 'danger' }
+field :status, field_type: :badge, badge_class: { approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }
 ```
 
 3. Field with custom helper

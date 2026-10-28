@@ -1,4 +1,4 @@
-require 'devise/strategies/authenticatable'
+require "devise/strategies/authenticatable"
 module Devise
   module Strategies
     class CmAdminAuthenticatable < Authenticatable
@@ -11,7 +11,7 @@ module Devise
         if @user&.can_access_admin_panel?
           success!
         else
-          fail!('This email doesn’t match our records. Please contact your admin for help.')
+          fail!("This email doesn’t match our records. Please contact your admin for help.")
         end
       end
 

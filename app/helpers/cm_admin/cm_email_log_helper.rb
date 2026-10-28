@@ -11,14 +11,14 @@ module CmAdmin
     def cm_email_log_recipient_options
       ::CmEmailLog.pluck(:to).flat_map do |t|
         recipients = parse_recipients(t)
-        recipients.map { |r| r.is_a?(Hash) ? r['email'] : r }
+        recipients.map { |r| r.is_a?(Hash) ? r["email"] : r }
       end.compact.uniq.map { |email| [email, email] }
     end
 
     def parse_recipients(t)
       return Array(t) unless t.is_a?(String)
 
-      JSON.parse(t.presence || '[]')
+      JSON.parse(t.presence || "[]")
     rescue JSON::ParserError
       [t]
     end
@@ -30,23 +30,23 @@ module CmAdmin
     end
 
     def cm_email_log_module_name_display(record, _field_name)
-      record.module_name.presence || '-'
+      record.module_name.presence || "-"
     end
 
     def cm_email_log_record_display(record, field_name)
-      return '-' if record.record_url.blank?
+      return "-" if record.record_url.blank?
 
-      link_to cm_email_log_record_link_text(record, field_name), record.record_url, target: '_blank', data: { turbo_frame: '_top' }
+      link_to cm_email_log_record_link_text(record, field_name), record.record_url, target: "_blank", data: {turbo_frame: "_top"}
     end
 
     def format_recipient_date(recipient, field_name)
       value = recipient.send(field_name)
-      return '—' if value.blank?
+      return "—" if value.blank?
 
       parsed = value.is_a?(String) ? Time.zone.parse(value) : value
-      local_time(parsed, '%I:%M:%S %p, %d %b, %Y')
+      local_time(parsed, "%I:%M:%S %p, %d %b, %Y")
     rescue ArgumentError, TypeError
-      '—'
+      "—"
     end
   end
 end

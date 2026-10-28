@@ -3,6 +3,7 @@ module CmAdmin
     include Pundit::Authorization
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
 
@@ -15,7 +16,7 @@ module CmAdmin
       results_mutex = Mutex.new
       current_user = Current.user
       current_permissions = CmCurrent.user_permissions
-      pool = Concurrent::FixedThreadPool.new(ENV.fetch('GLOBAL_SEARCH_THREAD_POOL_SIZE', 5).to_i)
+      pool = Concurrent::FixedThreadPool.new(ENV.fetch("GLOBAL_SEARCH_THREAD_POOL_SIZE", 5).to_i)
 
       CmAdmin.config.global_search_models.each_with_index do |model, index|
         pool.post do
@@ -26,7 +27,7 @@ module CmAdmin
           next unless searchable?(cm_admin_model)
 
           records = scoped_records(cm_admin_model)
-          filters = CmAdmin::Models::Action.find_by(cm_admin_model, name: 'index').filters
+          filters = CmAdmin::Models::Action.find_by(cm_admin_model, name: "index").filters
           records = CmAdmin::Models::Filter.cm_search_filter(query, records, filters)
           records = records.limit(5)
           next if records.empty?
@@ -56,9 +57,9 @@ module CmAdmin
       model_suggestions = find_matching_models(query)
 
       render turbo_stream: turbo_stream.update(
-        'global_search_results',
-        partial: 'cm_admin/global_search/results',
-        locals: { results: results, model_suggestions: model_suggestions }
+        "global_search_results",
+        partial: "cm_admin/global_search/results",
+        locals: {results: results, model_suggestions: model_suggestions}
       )
     end
 
@@ -67,16 +68,16 @@ module CmAdmin
     def searchable?(model)
       return false if model.blank?
 
-      action = CmAdmin::Models::Action.find_by(model, name: 'index')
+      action = CmAdmin::Models::Action.find_by(model, name: "index")
       has_valid_policy(model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
-    rescue StandardError
+    rescue
       false
     end
 
     def scoped_records(model)
       scope_class = "CmAdmin::#{model.name}PolicyIndexScope".constantize
       records = scope_class.new(Current.user, model.name.constantize).resolve
-      action = CmAdmin::Models::Action.find_by(model, name: 'index')
+      action = CmAdmin::Models::Action.find_by(model, name: "index")
       (Array(model.default_scopes) + Array(action.scopes)).compact.uniq.each { |s| records = records.send(s) }
       records
     end
@@ -140,7 +141,7 @@ module CmAdmin
         next unless has_valid_policy(model.ar_model.new, :index)
 
         url = "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}"
-        sidebar_links_by_url[url] || { model_name: model_name, url: url, icon: model.icon_name }
+        sidebar_links_by_url[url] || {model_name: model_name, url: url, icon: model.icon_name}
       end
       matching_sidebar_links = sidebar_links.select { |link| link[:model_name].downcase.include?(query.downcase) }
 

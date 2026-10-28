@@ -23,7 +23,7 @@ OTP delivery can go through email, phone (WhatsApp via Gupshup), or both. See [C
 ### 1. Enable Catalyst OTP in the initializer
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.auth_method = :otp          # or :password, :custom
   config.use_catalyst_otp = true     # registers the gem's Devise strategy + model

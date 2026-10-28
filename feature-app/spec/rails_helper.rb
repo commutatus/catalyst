@@ -1,19 +1,19 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
-require 'spec_helper'
-require 'capybara/rspec'
-require_relative 'support/flatpickr_helpers'
-require_relative 'support/capybara'
-require_relative 'support/cm_admin_helpers'
-require_relative 'support/screenshot_helper'
+require "spec_helper"
+require "capybara/rspec"
+require_relative "support/flatpickr_helpers"
+require_relative "support/capybara"
+require_relative "support/cm_admin_helpers"
+require_relative "support/screenshot_helper"
 
-ENV['RAILS_ENV'] ||= 'test'
-require_relative '../config/environment'
+ENV["RAILS_ENV"] ||= "test"
+require_relative "../config/environment"
 # Prevent database truncation if the environment is production
-abort('The Rails environment is running in production mode!') if Rails.env.production?
+abort("The Rails environment is running in production mode!") if Rails.env.production?
 # Uncomment the line below in case you have `--require rails_helper` in the `.rspec` file
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
-require 'rspec/rails'
+require "rspec/rails"
 Capybara.save_path = Rails.root.join("artifacts/screenshots").to_s
 FileUtils.mkdir_p(Capybara.save_path)
 # Add additional requires below this line. Rails is not loaded until this point!
@@ -43,12 +43,12 @@ end
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [
-    Rails.root.join('spec/fixtures')
+    Rails.root.join("spec/fixtures")
   ]
 
   config.include FlatpickrHelpers, type: :feature
   config.include FlatpickrHelpers, type: :system
-  config.include CmAdminHelpers, type: :system
+  config.include CmAdminHelpers
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false
@@ -80,7 +80,7 @@ RSpec.configure do |config|
 end
 
 def merge_params(params = {})
-  return {} unless defined?(:default_params)
+  return {} unless defined?(default_params)
 
   default_params.merge(params)
 end

@@ -4,10 +4,17 @@
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'fg-reset'
-    h4 = action_title
-    - if @current_action.name == 'index' && @current_action.page_description.present?
-      .entity-header__description
-        == @current_action.page_description
+    h4
+      = action_title
+      = title_icon
+    - if @current_action.page_description.present?
+      .entity-header__description data-controller="page-description"
+        .entity-header__description-text.is-clamped.lexxy-content data-page-description-target="text"
+          == page_description_content
+        span.entity-header__description-toggle.d-none data-page-description-target="toggle"
+          span.entity-header__description-ellipsis data-page-description-target="ellipsis"
+            | …
+          = link_to 'View more', '#', data: { page_description_target: 'label', action: 'click->page-description#toggle' }
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list

@@ -4,16 +4,17 @@ FactoryBot.define do
 
     trait :with_full_permissions do
       after(:create) do |cm_role|
-        models = %w[DemoForm User DemoFormDefault UserForm DemoFormFilterWith DemoFormDefaultFilterWith CmRole Constant CtFileExport]
-        models.each do |model|
+        models = %w[DemoForm User DemoFormDefault UserForm DemoFormFilterWith DemoFormDefaultFilterWith CmRole Constant CtFileExport
+          LeaveRequest LeaveType Holiday EmployeeLeaveBalance CompensatoryLeaveCredit BlogPost BlogCategory]
+        permission_params = models.each_with_object({}) do |model, params|
           cm_model = CmAdmin::Model.find_by(name: model)
           next if cm_model.blank?
 
-          available_actions = cm_model.available_actions.map(&:name)
-          available_actions.each do |action|
-            cm_role.cm_permissions.create(action_name: action, ar_model_name: model, scope_name: 'all')
-          end
+          actions = cm_model.available_actions.map(&:name) - %w[create update]
+          params[model] = actions.index_with { {"is_checked" => "1", "scope_name" => "all"} }
         end
+        cm_role.update_permissions(permission_params)
+        cm_role.cm_permissions.reset
       end
     end
   end

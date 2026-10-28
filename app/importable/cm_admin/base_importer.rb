@@ -1,6 +1,6 @@
-require 'roo'
-require 'csv'
-require 'tempfile'
+require "roo"
+require "csv"
+require "tempfile"
 
 module CmAdmin
   class BaseImporter
@@ -8,7 +8,7 @@ module CmAdmin
 
     InvalidRow = Struct.new(:line_number, :identifier, :errors)
 
-    CSV_ENCODING = 'UTF-8'.freeze
+    CSV_ENCODING = "UTF-8".freeze
 
     attr_reader :file_import, :invalid_rows, :row_count, :success_count
 
@@ -40,11 +40,11 @@ module CmAdmin
       end
     rescue InvalidHeaderError => e
       @valid_header = false
-      report_error(1, 'invalid_header', e.message)
+      report_error(1, "invalid_header", e.message)
     rescue NotImplementedError => e
-      report_error(1, 'not_implemented', e.message)
-    rescue StandardError => e
-      report_error(1, 'general_error', e.message)
+      report_error(1, "not_implemented", e.message)
+    rescue => e
+      report_error(1, "general_error", e.message)
     end
 
     def import_status
@@ -62,7 +62,7 @@ module CmAdmin
 
     def process_row_safely(row, line_number)
       process_row(row, line_number)
-    rescue StandardError => e
+    rescue => e
       report_error(line_number, identifier_for(row), e.message)
     end
 
@@ -87,12 +87,12 @@ module CmAdmin
     end
 
     def identifier_for(_row)
-      '-'
+      "-"
     end
 
     def each_row(&block)
       with_downloaded_file do |path, extension|
-        extension == :csv ? each_csv_row(path, &block) : each_excel_row(path, extension, &block)
+        (extension == :csv) ? each_csv_row(path, &block) : each_excel_row(path, extension, &block)
       end
     end
 
@@ -100,7 +100,7 @@ module CmAdmin
       content = file_import.import_file.download
       extension = detect_extension(content)
       Tempfile.create(["cm_admin_import_#{file_import.id}", ".#{extension}"], binmode: true) do |tempfile|
-        tempfile.write(extension == :csv ? normalize_to_utf8(content) : content)
+        tempfile.write((extension == :csv) ? normalize_to_utf8(content) : content)
         tempfile.flush
         yield tempfile.path, extension
       end
@@ -159,7 +159,7 @@ module CmAdmin
     end
 
     def detect_delimiter(path)
-      csv_first_line(path).include?("\t") ? "\t" : ','
+      csv_first_line(path).include?("\t") ? "\t" : ","
     end
 
     def csv_first_line(path)
@@ -167,8 +167,8 @@ module CmAdmin
     end
 
     def normalize_to_utf8(content)
-      content.dup.force_encoding('UTF-8').delete_prefix("\uFEFF").scrub do |bytes|
-        bytes.force_encoding('Windows-1252').encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
+      content.dup.force_encoding("UTF-8").delete_prefix("\uFEFF").scrub do |bytes|
+        bytes.force_encoding("Windows-1252").encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
       end
     end
 
@@ -178,7 +178,7 @@ module CmAdmin
 
     def validate_headers!(headers)
       missing = self.class.required_headers - headers
-      raise InvalidHeaderError, "Missing required header(s): #{missing.join(', ')}" if missing.any?
+      raise InvalidHeaderError, "Missing required header(s): #{missing.join(", ")}" if missing.any?
     end
 
     def sanitize_column_value(value)

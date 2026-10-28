@@ -92,7 +92,7 @@ If your application uses multiple layouts (e.g., a separate layout for public-fa
 Add the `layout_css_files` option in your CM Admin initializer:
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 
 CmAdmin.configure do |config|
   config.layout = 'admin'
@@ -137,7 +137,7 @@ If your application depends on stylesheets provided by Ruby gems (e.g., `bootstr
 Add the `stylesheet_import_paths` option in your CM Admin initializer:
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 
 CmAdmin.configure do |config|
   config.stylesheet_import_paths = [
