@@ -376,6 +376,7 @@ module CmAdmin
 
         html_class = ["cm_#{resource.class.name.downcase}_form", ("cm-progressive-form" if progressive)].compact.join(" ")
         form_data = {is_drawer_form: @is_drawer_form, controller: "#{controller_name} form-validation"}
+        form_data[:turbo] = false if @is_drawer_form
         html_attrs = {class: html_class}
         if progressive
           form_data[:ct_progressive_form] = true

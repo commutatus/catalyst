@@ -303,6 +303,7 @@ module CmAdmin
 
       result = CmAdmin::Actions::Drawer.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
       @action = result.action
+      @current_action = @action
       @ar_object = result.ar_object
       @drawer_parent_id = result.drawer_parent_id
       if result.new_record
