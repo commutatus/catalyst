@@ -10,7 +10,7 @@
 @layer custom {
   // stylelint-disable no-invalid-position-at-import-rule
   @import "./bootstrap_overrides";
-  @import "./helpers/index.scss";
+  @import "./helpers/index";
   @import "./base/scaffold";
   @import "./base/auth";
   @import "./base/common";

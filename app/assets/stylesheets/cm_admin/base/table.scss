@@ -359,7 +359,7 @@
       gap: 8px;
 
       // Bootstrap 6 buttons don't wrap their label, so let the row wrap on narrow screens.
-      @media screen and (max-width: 991px) {
+      @media screen and (width <= 991px) {
         flex-wrap: wrap;
         justify-content: center;
       }
