@@ -67,7 +67,7 @@ module CmAdmin::CmRole
           cm_show_section "Role details" do
             field :name
             field :default_redirect_path
-            field :is_catalyst_ai_enabled, field_type: :boolean, label: 'Catalyst AI Enabled'
+            field :is_catalyst_ai_enabled, field_type: :boolean, label: 'Catalyst AI'
           end
           cm_show_section "Log Details" do
             field :created_at, field_type: :date, format: "%d %b, %Y"
