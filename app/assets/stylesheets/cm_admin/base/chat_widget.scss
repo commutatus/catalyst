@@ -414,10 +414,6 @@
     background-color: $grey-lightest-clr;
   }
 
-  &__question-title {
-    @include font($size: $t5-text, $color: $ink-regular-clr);
-  }
-
   &__options {
     @include flex($direction: column, $align: stretch);
     gap: 8px;

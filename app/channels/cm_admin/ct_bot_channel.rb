@@ -6,7 +6,7 @@ module CmAdmin
       end
 
       def signed_stream(conversation)
-        verifier.generate(conversation.id)
+        verifier.generate(conversation.id, expires_in: 24.hours)
       end
 
       def verifier

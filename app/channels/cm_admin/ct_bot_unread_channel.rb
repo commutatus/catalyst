@@ -14,7 +14,7 @@ module CmAdmin
       end
 
       def signed_stream(user)
-        verifier.generate(user.id)
+        verifier.generate(user.id, expires_in: 24.hours)
       end
 
       def verifier
