@@ -576,6 +576,60 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_113451) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "job_application_answers", force: :cascade do |t|
+    t.text "answer"
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.bigint "job_application_id", null: false
+    t.bigint "job_question_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_job_application_answers_on_created_by_id"
+    t.index ["job_application_id", "job_question_id"], name: "idx_on_job_application_id_job_question_id_333c956b56", unique: true
+    t.index ["job_application_id"], name: "index_job_application_answers_on_job_application_id"
+    t.index ["job_question_id"], name: "index_job_application_answers_on_job_question_id"
+    t.index ["updated_by_id"], name: "index_job_application_answers_on_updated_by_id"
+  end
+
+  create_table "job_applications", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.bigint "job_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.bigint "user_id", null: false
+    t.index ["created_by_id"], name: "index_job_applications_on_created_by_id"
+    t.index ["job_id", "user_id"], name: "index_job_applications_on_job_id_and_user_id", unique: true
+    t.index ["job_id"], name: "index_job_applications_on_job_id"
+    t.index ["updated_by_id"], name: "index_job_applications_on_updated_by_id"
+    t.index ["user_id"], name: "index_job_applications_on_user_id"
+  end
+
+  create_table "job_questions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.boolean "is_required", default: true, null: false
+    t.bigint "job_id", null: false
+    t.text "question", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_job_questions_on_created_by_id"
+    t.index ["job_id"], name: "index_job_questions_on_job_id"
+    t.index ["updated_by_id"], name: "index_job_questions_on_updated_by_id"
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_jobs_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_jobs_on_updated_by_id"
+  end
+
   create_table "otp_requests", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "delivery_channel"
@@ -785,6 +839,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_113451) do
   add_foreign_key "employee_leave_balances", "users"
   add_foreign_key "leave_requests", "leave_types"
   add_foreign_key "leave_requests", "users"
+  add_foreign_key "job_application_answers", "job_applications"
+  add_foreign_key "job_application_answers", "job_questions"
+  add_foreign_key "job_application_answers", "users", column: "created_by_id"
+  add_foreign_key "job_application_answers", "users", column: "updated_by_id"
+  add_foreign_key "job_applications", "jobs"
+  add_foreign_key "job_applications", "users"
+  add_foreign_key "job_applications", "users", column: "created_by_id"
+  add_foreign_key "job_applications", "users", column: "updated_by_id"
+  add_foreign_key "job_questions", "jobs"
+  add_foreign_key "job_questions", "users", column: "created_by_id"
+  add_foreign_key "job_questions", "users", column: "updated_by_id"
+  add_foreign_key "jobs", "users", column: "created_by_id"
+  add_foreign_key "jobs", "users", column: "updated_by_id"
   add_foreign_key "otp_requests", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
