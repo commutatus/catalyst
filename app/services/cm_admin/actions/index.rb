@@ -6,7 +6,7 @@ module CmAdmin
       def call
         authorize_with_policy(controller.instance_variable_get(:@ar_object))
         records = policy_scope
-        records = records.lazy_preload(*action.eager_load_associations) if action.eager_load_associations.present?
+        records = records.includes(action.eager_load_associations) if action.eager_load_associations.present?
         records = apply_scopes(records)
         set_current_ct_page_view
         applied_filter_params = model.filter_params(params, action:)
