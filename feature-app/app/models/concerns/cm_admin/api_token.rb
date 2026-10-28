@@ -23,7 +23,7 @@ module CmAdmin
           column :created_at, field_type: :datetime
         end
 
-        cm_show page_title: "API Token" do
+        cm_show page_title: :name do
           tab :profile, "" do
             cm_section "Token Details" do
               field :id
