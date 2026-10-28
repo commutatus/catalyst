@@ -27,6 +27,7 @@ module CmAdmin
           column :read, field_type: :boolean
           column :total_cost, field_type: :money, header: 'Total Cost (USD)'
           column :created_at, field_type: :datetime
+          column :completed_at, field_type: :datetime
         end
 
         cm_show page_title: :id do
@@ -43,6 +44,7 @@ module CmAdmin
             end
             cm_section 'Log Details' do
               field :created_at, field_type: :datetime
+              field :completed_at, field_type: :datetime
               field :updated_at, field_type: :datetime, label: 'Last Updated At'
             end
           end

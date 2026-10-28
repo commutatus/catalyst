@@ -6,6 +6,7 @@ class CreateCtBotMessages < ActiveRecord::Migration[<%= ActiveRecord::VERSION::M
       t.integer :status, null: false, default: 0
       t.boolean :read, null: false, default: true
       t.decimal :total_cost_cents, precision: 20, scale: 8, null: false, default: 0
+      t.datetime :completed_at
 
       t.timestamps
     end
