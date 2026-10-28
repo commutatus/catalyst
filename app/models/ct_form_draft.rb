@@ -4,7 +4,7 @@ class CtFormDraft < ApplicationRecord
 
   validates :form_id, presence: true, uniqueness: true
 
-  before_create :set_expiry_on
+  before_create :set_expiry_at
   before_destroy :purge_staged_files
 
   scope :for_owner, ->(owner) { where(owner:) }
@@ -51,8 +51,8 @@ class CtFormDraft < ApplicationRecord
 
   private
 
-  def set_expiry_on
-    self.expiry_on ||= Date.current + 30
+  def set_expiry_at
+    self.expiry_at ||= 30.days.from_now
   end
 
   def purge_staged_files
