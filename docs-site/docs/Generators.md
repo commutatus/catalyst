@@ -33,6 +33,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
+| `rails generate cm_admin:add_cron_job`                         | Seeds an active cm-admin cron job via a migration                            |
 
 ---
 
@@ -573,6 +574,41 @@ rails generate cm_admin:add_name_to_api_token
 **Why you need it:**
 
 **Upgrade existing installations** to give every API token a mandatory, human-readable name (max 100 characters), making it easier to identify what each token is used for and to search tokens by name.
+
+---
+
+### 23. Add Cron Job Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_cron_job "Purge expired form drafts" \
+  --command 'bin/rails runner "CtFormDraft.where(%q{created_at < ?}, 30.days.ago).destroy_all"' \
+  --cron @monthly \
+  --status active
+```
+
+**Options:**
+
+- `JOB_NAME` (required, positional) — the job's display name, e.g. `"Purge expired form drafts"`
+- `--command` (required) — the shell command the job executes (e.g. a `bin/rails runner` cleanup)
+- `--cron` (optional, default `@monthly`) — `@hourly`/`@daily`/`@weekly`/`@monthly`/`@yearly` or a 5-field crontab
+- `--status` (optional, default `active`) — `active` (scheduled) or `disabled`
+- `--notification-emails` (optional) — comma-separated email addresses for failure notifications
+
+**What it does:**
+
+- Creates a reversible migration that seeds a `CmCronJob` (idempotent via `find_or_create_by!`)
+- The job is created with the given status — `active` means it is scheduled in Sidekiq
+
+**Next steps:**
+
+- Run `rails db:migrate` (Redis must be reachable — `CmCronJob`'s `after_save_commit` registers the Sidekiq cron entry)
+- Manage the job from `/cm_admin/cm_cron_jobs` (enable/disable/run manually, view logs)
+
+**Why you need it:**
+
+Seed scheduled maintenance jobs (e.g. monthly purges of expired records) from a migration so they exist in every environment — including review apps — without manual setup.
 
 ---
 
