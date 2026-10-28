@@ -28,11 +28,12 @@ module CmAdmin
       def field_names_for(entity)
         case entity
         when CmAdmin::Models::Section
-          entity.section_fields.map { |field| field[:object].field_name.to_sym }
+          entity.section_fields.flat_map { |field| field_names_for(field[:object]) } +
+            entity.rows.flat_map { |row| field_names_for(row) }
         when CmAdmin::Models::Row
-          entity.sections.flat_map { |section| field_names_for(section) }
+          (entity.sections + entity.row_fields).flat_map { |item| field_names_for(item) }
         else
-          []
+          entity.respond_to?(:field_name) ? [entity.field_name.to_sym] : []
         end
       end
     end

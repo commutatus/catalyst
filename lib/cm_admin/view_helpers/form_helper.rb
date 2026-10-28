@@ -450,11 +450,12 @@ module CmAdmin
         has_presence_validator || field.is_required
       end
 
-      def find_model_name(form_obj, field)
+      def find_model_name(form_obj, field, record = nil)
         return unless field.can_create_new_entity.presence
         return field.can_create_new_entity[:model] if field.can_create_new_entity.is_a?(Hash) && field.can_create_new_entity[:model].present?
 
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).find do |association|
+        record_class = (record || form_obj.object).class
+        associated_field = record_class.reflect_on_all_associations(:belongs_to).find do |association|
           "#{association.name}_id" == field.field_name.to_s
         end
         associated_field&.klass&.name
