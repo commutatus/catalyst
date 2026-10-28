@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The OTP field itself is Bootstrap 6's OTP input (`.otp[data-bs-otp]`); this controller
-// focuses it and runs the resend countdown.
 export default class extends Controller {
   static targets = ["otp", "resendLink", "countdown"];
   static values = { resendSeconds: { type: Number, default: 30 } };
