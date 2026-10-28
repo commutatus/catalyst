@@ -4,27 +4,10 @@ class CtBotReplyJob < ApplicationJob
   ERROR_MESSAGE = 'Sorry, something went wrong. Please try again. ' \
                   'If the problem persists, contact the developer.'.freeze
   BROADCAST_INTERVAL = 0.25
-  WAIT_PERIOD = 2.seconds
-  TOKEN_TTL = 1.day
 
-  def self.schedule(reply)
-    token = SecureRandom.uuid
-    Sidekiq.redis do |redis|
-      redis.set(redis_key(reply.ct_bot_conversation_id), token, ex: TOKEN_TTL.to_i)
-    end
-    set(wait: WAIT_PERIOD).perform_later(reply.id, token)
-  end
-
-  def self.redis_key(conversation_id)
-    "ct_bot_reply:conversation:#{conversation_id}"
-  end
-
-  def perform(reply_id, token)
+  def perform(reply_id)
     reply = CtBotMessage.find_by(id: reply_id)
     return unless reply
-
-    stored_token = Sidekiq.redis { |redis| redis.get(self.class.redis_key(reply.ct_bot_conversation_id)) }
-    return reply.destroy if stored_token != token
 
     conversation = reply.ct_bot_conversation
     Current.user = conversation.user
