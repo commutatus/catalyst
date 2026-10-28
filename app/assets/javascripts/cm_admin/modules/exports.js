@@ -169,17 +169,22 @@ document.addEventListener("turbo:load", function () {
   const exportModal = $('[data-behaviour="export-modal"]');
   if (!exportModal.length) return;
 
-  exportModal.on("hidden.bs.dialog", function () {
-    const exportFormBody = $("[data-behaviour='export-form-container']");
-    const exportProcessing = $("[data-behaviour='export-processing']");
-    const exportTitle = $("[data-behaviour='export-modal-title']");
-    const exportFooter = $("[data-behaviour='export-modal-footer']");
-    const exportContent = $("[data-behaviour='export-modal-content']");
-    exportTitle.html("Export Data");
-    exportProcessing.addClass("hidden");
-    exportFormBody.removeClass("hidden");
-    exportFooter.removeClass("hidden");
-    exportContent.addClass("export-modal-content");
-    exportContent.removeClass("cm-dialog-content");
+  // Bootstrap 6 events are native only, so jQuery's .on() never sees them.
+  exportModal.each(function () {
+    this.addEventListener("hidden.bs.dialog", resetExportModal);
   });
 });
+
+function resetExportModal() {
+  const exportFormBody = $("[data-behaviour='export-form-container']");
+  const exportProcessing = $("[data-behaviour='export-processing']");
+  const exportTitle = $("[data-behaviour='export-modal-title']");
+  const exportFooter = $("[data-behaviour='export-modal-footer']");
+  const exportContent = $("[data-behaviour='export-modal-content']");
+  exportTitle.html("Export Data");
+  exportProcessing.addClass("hidden");
+  exportFormBody.removeClass("hidden");
+  exportFooter.removeClass("hidden");
+  exportContent.addClass("export-modal-content");
+  exportContent.removeClass("cm-dialog-content");
+}

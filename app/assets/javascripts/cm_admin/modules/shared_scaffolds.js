@@ -88,8 +88,18 @@ function manageTableScroll() {
   }
 }
 
+// Bootstrap 6 dispatches its events (show.bs.menu, hidden.bs.dialog, ...) as native
+// DOM events only. jQuery would read "show.bs.menu" as a "show" event in the
+// "bs.menu" namespace, so delegate them with addEventListener instead.
+const onBootstrapEvent = (eventName, selector, handler) => {
+  document.addEventListener(eventName, (event) => {
+    const element = event.target.closest?.(selector);
+    if (element) handler.call(element, event);
+  });
+};
+
 // Show actions when dropdown is opened
-$(document).on(
+onBootstrapEvent(
   "show.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -100,7 +110,7 @@ $(document).on(
 );
 
 // Handle after dropdown is fully shown
-$(document).on(
+onBootstrapEvent(
   "shown.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -110,7 +120,7 @@ $(document).on(
 );
 
 // Hide actions when dropdown is closed (unless hovering)
-$(document).on(
+onBootstrapEvent(
   "hide.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -121,7 +131,7 @@ $(document).on(
 );
 
 // Handle after dropdown is fully hidden
-$(document).on(
+onBootstrapEvent(
   "hidden.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -210,7 +220,7 @@ $(document).on("turbo:load", function () {
   }
 });
 
-$(document).on("hide.bs.dialog", ".dialog", function () {
+onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
   const errorContainer = $(this).find(
     '[data-behaviour="modal-error-container"]',
   );
@@ -220,7 +230,7 @@ $(document).on("hide.bs.dialog", ".dialog", function () {
 });
 
 // Fix for Select2 in dynamically loaded modals
-$(document).on("shown.bs.dialog", ".dialog", function (e) {
+onBootstrapEvent("shown.bs.dialog", ".dialog", function (e) {
   const modalElement = $(this);
 
   modalElement.find(".select-2, select").each(function () {
