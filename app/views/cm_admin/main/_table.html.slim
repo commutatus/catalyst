@@ -3,6 +3,7 @@
   - has_export = has_valid_policy(@ar_object, :export)
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
+  - visible_columns = table_columns.select { |column| column.display_if.call(Current.user) && column.viewable }
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
     - if bulk_actions.present?
@@ -15,9 +16,8 @@
           - if show_checkboxes
             th.check-box-space
               input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
-          - table_columns.each do |column|
-            - if column.display_if.call(Current.user) && column.viewable
-              th class=('d-none' if @hidden_columns.include?(column)) data-field-type="#{column.field_type}" data-column-name=column.field_name = I18n.t(column.header, default: column.header)
+          - visible_columns.each do |column|
+            th class=('d-none' if @hidden_columns.include?(column)) data-field-type="#{column.field_type}" data-column-name=column.field_name = I18n.t(column.header, default: column.header)
           th data-field-type='action-cell-th'
       tbody
         - @ar_object.data.each do |ar_object|
@@ -26,7 +26,7 @@
               td.check-box-space
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
-              - if column.display_if.call(Current.user) && column.viewable
+              - if visible_columns.include?(column)
                 td class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.no_wrap ? '' : 'text-ellipsis'}"
                     - if index == 0 && is_show_action_available(@model, ar_object) && !([:link, :custom, :attachment, :drawer, :image].include?(column.field_type))

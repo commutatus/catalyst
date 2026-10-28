@@ -11,51 +11,81 @@ class CmRole < ApplicationRecord
   has_paper_trail
 
   def update_permissions(permission_params)
-    saved = {}
-    cm_permissions.group_by(&:ar_model_name).each do |model_name, permissions|
-      saved[model_name] ||= {}
-      permissions.each do |permission|
-        saved[model_name][permission.action_name] = permission.scope_name
-      end
-    end
+    transaction do
+      lock!
 
-    changes = []
-    deleted = {}
-    permission_params.each do |model_name, action_arr|
-      action_arr.each do |action_name, selected_option|
-        permission_selected = selected_option.has_key?("is_checked")
-        scope_name = selected_option["scope_name"]
+      saved = cm_permissions.pluck(:ar_model_name, :action_name, :scope_name)
+        .each_with_object({}) do |(model_name, action_name, scope_name), result|
+          result[model_name] ||= {}
+          result[model_name][action_name] = scope_name
+        end
 
-        next if saved[model_name].nil? && !permission_selected
+      changes = {}
+      deleted = Hash.new { |hash, key| hash[key] = [] }
 
-        # new model introduced or previously unselected permission or scope change and the permission is selected
-        if (saved[model_name].nil? || saved[model_name][action_name].nil? || saved[model_name][action_name] != scope_name) && permission_selected
-          changes << {cm_role_id: id, ar_model_name: model_name, action_name:, scope_name:}
-          if action_name == "new"
-            changes << {cm_role_id: id, ar_model_name: model_name, action_name: "create", scope_name:}
-          elsif action_name == "edit"
-            changes << {cm_role_id: id, ar_model_name: model_name, action_name: "update", scope_name:}
-          end
-        elsif !permission_selected # unselected permission, delete regardless
-          deleted[model_name] ||= []
-          deleted[model_name] << action_name
-          if action_name == "new"
-            deleted[model_name] << "create"
-          elsif action_name == "edit"
-            deleted[model_name] << "update"
+      permission_params.each do |model_name, action_arr|
+        next unless action_arr.respond_to?(:each)
+
+        action_arr.each do |action_name, selected_option|
+          next unless selected_option.respond_to?(:key?)
+
+          permission_selected = selected_option.key?("is_checked") || selected_option.key?(:is_checked)
+          scope_name = selected_option["scope_name"] || selected_option[:scope_name]
+          scope_name = scope_name.to_s.strip if scope_name.present?
+
+          next if saved[model_name].nil? && !permission_selected
+
+          changed = saved[model_name].nil? || saved[model_name][action_name].nil? ||
+            saved[model_name][action_name] != scope_name
+
+          # New model introduced or previously unselected permission or scope
+          # change, and the permission is selected.
+          if changed && permission_selected
+            add_permission_change(changes, model_name, action_name, scope_name)
+            if action_name == "new"
+              add_permission_change(changes, model_name, "create", scope_name)
+            elsif action_name == "edit"
+              add_permission_change(changes, model_name, "update", scope_name)
+            end
+          elsif !permission_selected # unselected permission, delete regardless
+            deleted[model_name] << action_name
+            if action_name == "new"
+              deleted[model_name] << "create"
+            elsif action_name == "edit"
+              deleted[model_name] << "update"
+            end
           end
         end
       end
-    end
 
-    deleted.each do |model_name, action_arr|
-      cm_permissions.where(ar_model_name: model_name, action_name: action_arr).delete_all
-    end
+      changes = changes.values
+      CmPermission.validate_scopes!(changes)
 
-    CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
+      deleted.each do |model_name, action_arr|
+        cm_permissions.where(ar_model_name: model_name, action_name: action_arr.uniq).delete_all
+      end
+
+      CmPermission.upsert_all(changes, unique_by: :index_cm_permissions_on_model_action_role, record_timestamps: true) if changes.present?
+
+      # `upsert_all` / `delete_all` bypass the association callbacks. The
+      # Postgres trigger bumps `permissions_version`; `touch` keeps the
+      # fallback cache key (`updated_at`) correct for apps that have not run
+      # the trigger migration yet. Reload so this object is not stale.
+      touch if changes.present? || deleted.present?
+      reload
+    end
   end
 
   private
+
+  def add_permission_change(changes, model_name, action_name, scope_name)
+    changes[[model_name, action_name]] ||= {
+      cm_role_id: id,
+      ar_model_name: model_name,
+      action_name:,
+      scope_name:
+    }
+  end
 
   def valid_default_redirect_path
     return if default_redirect_path.blank?

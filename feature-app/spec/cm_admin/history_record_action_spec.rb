@@ -12,6 +12,7 @@ RSpec.describe CmAdmin::Actions::Record do
       allow(Current).to receive(:user).and_return(user)
       allow(scope_class).to receive(:new).with(user, CtFileExport).and_return(policy_scope)
       stub_const("CmAdmin::CtFileExportPolicyShowScope", scope_class)
+      allow(CtFileExport).to receive(:find).and_return(record)
     end
 
     it "fetches the requested record for the history action through the show policy scope" do

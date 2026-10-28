@@ -38,6 +38,16 @@ module CmAdmin
     MCP_ALL_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
+    # Never allow a permission scope to reach these ActiveRecord methods, even
+    # if a host app accidentally adds one to `policy_scopes`.
+    FORBIDDEN_PERMISSION_SCOPES = %w[
+      delete_all destroy_all update_all insert_all upsert_all
+      delete_by destroy_by touch_all update_columns update_column
+      update_counters increment_counter decrement_counter
+      find_by_sql select_all exec_query exec_update
+      unscoped
+    ].freeze
+
     attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
@@ -75,11 +85,11 @@ module CmAdmin
 
     class << self
       def find_by(search_hash)
-        CmAdmin.config.cm_admin_models.find { |x| x.name == search_hash[:name] }
+        CmAdmin.config.cm_admin_models_by_name[search_hash[:name]]
       end
 
       def delete_entity(entity_name)
-        CmAdmin.config.cm_admin_models.delete_if { |x| x.name == entity_name }
+        CmAdmin.config.remove_cm_admin_model(entity_name)
       end
     end
 
@@ -116,6 +126,52 @@ module CmAdmin
       return @policy_scopes if value.equal?(CONFIG_OPTION_NOT_SET)
 
       @policy_scopes = ([{display_name: "Full Access", scope_name: "all"}] + value).uniq
+    end
+
+    # The only scopes that may be stored in a permission row for this model.
+    #
+    # This is the write-time and read-time allowlist. It is derived from the
+    # declared `policy_scopes` (plus the associated model's scopes for tab
+    # actions) and always excludes destructive ActiveRecord bulk methods.
+    def allowed_permission_scopes(action_name = nil)
+      scopes = Array(policy_scopes).filter_map { |entry| permission_scope_name(entry) }
+
+      action = permission_scope_action(action_name)
+      if action&.tab_action?
+        associated_model = associated_model_for(action)
+        scopes.concat(associated_model.allowed_permission_scopes) if associated_model.present?
+      end
+
+      scopes
+        .map { |scope| CmAdmin::PermissionScopes.normalize(scope) }
+        .reject(&:blank?)
+        .reject { |scope| FORBIDDEN_PERMISSION_SCOPES.include?(scope) }
+        .uniq
+        .freeze
+    end
+
+    def permission_scope_allowed?(scope_name, action_name = nil)
+      CmAdmin::PermissionScopes.allowed?(scope_name, model: self, action_name:)
+    end
+
+    # Resolve the model config behind a tab action. `associated_model_name` is
+    # usually enough, but some tabs are declared with an association name (for
+    # example `user_pat_tokens`), so fall back to the association's class.
+    def associated_model_for(action)
+      return if action.blank?
+
+      associated_model = CmAdmin::Model.find_by(name: action.associated_model_name)
+      return associated_model if associated_model.present?
+      return if action.child_records.blank?
+
+      reflection = ar_model.reflect_on_association(action.child_records.to_sym)
+      return if reflection.nil?
+
+      CmAdmin::Model.find_by(name: reflection.klass.name)
+    rescue NameError, ArgumentError
+      # Some tabs use an association whose class is not an admin model (or is
+      # not loaded yet). Such tabs have no permission scopes to offer.
+      nil
     end
 
     def default_scopes(value = CONFIG_OPTION_NOT_SET)
@@ -422,13 +478,10 @@ module CmAdmin
           end
 
           define_method :resolve do
-            # action_name = Current.request_params.dig("action")
             permission = find_permission_by(ar_model, action)
-            if permission.present? && permission.scope_name.present?
-              scope.send(permission.scope_name)
-            else
-              scope.all
-            end
+            model_config = CmAdmin::Model.find_by(name: ar_model.name)
+
+            CmAdmin::PermissionScopes.resolve(scope, permission, model: model_config, action_name: action.name)
           end
 
           private
@@ -441,6 +494,22 @@ module CmAdmin
     end
 
     private
+
+    def permission_scope_name(entry)
+      case entry
+      when Hash
+        entry[:scope_name] || entry["scope_name"]
+      when String, Symbol
+        entry
+      end
+    end
+
+    def permission_scope_action(action_name)
+      return action_name if action_name.is_a?(CmAdmin::Models::Action)
+      return if action_name.blank?
+
+      available_actions.find { |action| action.name.to_s == action_name.to_s }
+    end
 
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)

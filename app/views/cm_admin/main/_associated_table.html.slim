@@ -3,6 +3,7 @@
   - has_export = has_valid_policy(@ar_object, "export_#{@action.name}")
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
+  - visible_columns = table_columns.select { |column| column.display_if.call(Current.user) && column.viewable }
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
     - if bulk_actions.present?
@@ -16,9 +17,8 @@
             th.check-box-space
               span
                 input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
-          - table_columns.each do |column|
-            - if column.display_if.call(Current.user) && column.viewable
-              th class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name = I18n.t(column.header, default: column.header)
+          - visible_columns.each do |column|
+            th class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name = I18n.t(column.header, default: column.header)
           - if row_action_available?(@associated_model, @associated_ar_object)
             th data-field-type='action-cell-th'
       tbody.cm-table__body
@@ -29,7 +29,7 @@
                 span
                   input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
-              - if column.display_if.call(Current.user) && column.viewable
+              - if visible_columns.include?(column)
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.field_type.to_s} #{column.cm_css_class} "
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)

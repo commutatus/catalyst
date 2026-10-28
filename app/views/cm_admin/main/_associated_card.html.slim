@@ -6,6 +6,8 @@ p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_objec
       = custom_action_items(action, 'index')
 .card-list-container
   .card-grid
+    - card_columns = @model.available_fields[@action.name.to_sym]
+    - visible_card_columns = card_columns.select { |column| column.display_if.call(Current.user) && column.viewable }
     - @associated_ar_object.data.each do |ar_object|
       .col
         .item-card
@@ -23,8 +25,8 @@ p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_objec
           - else
             = image_tag("https://www.hawaiilife.com/images/tile/missing.png", class: "card-img-top")
           .card-body
-            - @model.available_fields[@action.name.to_sym].each_with_index do |column, index|
-              - if column.display_if.call(Current.user) && column.viewable
+            - card_columns.each_with_index do |column, index|
+              - if visible_card_columns.include?(column)
                 .card-text
                   th = "#{column.header.titleize}:"
                   span.cell-content-wrapper

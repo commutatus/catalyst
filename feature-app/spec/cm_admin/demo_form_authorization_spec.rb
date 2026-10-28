@@ -255,6 +255,24 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
     end
   end
 
+  describe "Permission Lookup Performance" do
+    before { sign_in admin_user }
+
+    it "loads the role permissions once instead of per table cell" do
+      permission_queries = []
+      subscriber = lambda do |_name, _start, _finish, _id, payload|
+        permission_queries << payload[:sql] if payload[:sql].include?("FROM \"cm_permissions\"")
+      end
+
+      ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+        get :index, params: default_params
+      end
+
+      expect(response).to have_http_status(:ok)
+      expect(permission_queries.size).to be <= 1
+    end
+  end
+
   describe "Permission Scope Tests" do
     let!(:published_forms) { FactoryBot.create_list(:demo_form, 2, status: "published", user: admin_user) }
     let!(:draft_forms) { FactoryBot.create_list(:demo_form, 2, status: "draft", user: admin_user) }
@@ -267,6 +285,10 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         DemoForm.where(status: "published")
       )
 
+      @demo_form_model = CmAdmin::Model.find_by(name: "DemoForm")
+      @original_policy_scopes = @demo_form_model.policy_scopes
+      @demo_form_model.policy_scopes([{display_name: "Published", scope_name: "published"}])
+
       CmPermission.find_or_create_by(
         cm_role_id: limited_role.id,
         ar_model_name: "DemoForm",
@@ -275,6 +297,10 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       )
 
       sign_in limited_user
+    end
+
+    after do
+      @demo_form_model.policy_scopes(@original_policy_scopes)
     end
 
     it "filters records based on permission scope" do

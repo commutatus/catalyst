@@ -2,6 +2,7 @@ require "zeitwerk"
 require "slim"
 require "cm_admin/version"
 require "cm_admin/engine"
+require "cm_admin/permission_scopes"
 require "cm_admin/model"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
@@ -12,6 +13,8 @@ require "cm_admin/filter_conditions"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
 require "rails_charts"
+require "pg_trunk"
+require "cm_admin/pg_trunk_registry_compatibility"
 
 ActiveSupport.on_load(:active_record) do
   ActiveRecord::Base.class_eval do
@@ -136,7 +139,7 @@ module CmAdmin
 
       CmAdmin::Model.delete_entity(entity.name) if CmAdmin::Model.find_by({name: entity.name})
 
-      config.cm_admin_models << CmAdmin::Model.new(entity, &)
+      config.add_cm_admin_model(CmAdmin::Model.new(entity, &))
     end
 
     # Sends an email using the CmAdmin email system

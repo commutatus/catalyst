@@ -6,23 +6,21 @@ module CmAdmin
     end
 
     def find_permission_by(ar_model, action, scope = nil)
-      if scope.present?
-        search_hash = {ar_model_name: ar_model.name, action_name: action.name}
-        search_hash[:scope_name] = scope if scope.present?
-        CmCurrent.user_permissions.find_by(search_hash)
-      else
-        CmCurrent.user_permissions.find_by(ar_model_name: ar_model.name, action_name: action.name)
-      end
+      search_hash = {
+        ar_model_name: ar_model.respond_to?(:name) ? ar_model.name : ar_model.to_s,
+        action_name: action.respond_to?(:name) ? action.name : action.to_s
+      }
+      search_hash[:scope_name] = scope if scope.present?
+
+      CmAdmin::PermissionSet.wrap(CmCurrent.user_permissions).find_by(search_hash)
     end
 
     def cm_permission_scoped_records(model_class)
-      permissions = CmCurrent.user_permissions
-      scope_name = permissions&.find_by(ar_model_name: model_class.name, action_name: "index")&.scope_name
+      model_name = model_class.respond_to?(:name) ? model_class.name : model_class.to_s
+      permission = find_permission_by(model_class, "index")
+      model = CmAdmin::Model.find_by(name: model_name)
 
-      return model_class.all if scope_name.blank? || scope_name == "all"
-      return model_class.all unless model_class.respond_to?(scope_name)
-
-      model_class.public_send(scope_name)
+      CmAdmin::PermissionScopes.resolve(model_class, permission, model:, action_name: "index")
     end
   end
 end

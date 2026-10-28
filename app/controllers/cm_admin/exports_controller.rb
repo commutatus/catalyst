@@ -33,7 +33,7 @@ module CmAdmin
     private
 
     def set_current_user_permission
-      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
+      CmCurrent.user_permissions = CmAdmin::PermissionSet.for_role(Current.user.cm_role) if Current.user.cm_role.present?
     end
   end
 end

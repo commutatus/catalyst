@@ -264,16 +264,14 @@ module CmAdmin
       end
 
       def apply_permission_scope(ar_object)
-        model_class = ar_object.name.constantize
-        dashboard_scope_name = get_dashboard_permission_scope(model_class)
-        ar_object.send(dashboard_scope_name)
-      end
+        model_class = ar_object.respond_to?(:klass) ? ar_object.klass : ar_object
+        model_name = model_class.respond_to?(:name) ? model_class.name : model_class.to_s
+        model = CmAdmin::Model.find_by(name: model_name)
+        permission = if defined?(@current_action) && @current_action.present?
+          find_permission_by(model_class, @current_action)
+        end
 
-      def get_dashboard_permission_scope(model_class)
-        return nil unless defined?(@current_action) && @current_action.present?
-
-        permission = find_permission_by(model_class, @current_action)
-        permission&.scope_name
+        CmAdmin::PermissionScopes.resolve(ar_object, permission, model:, action_name: @current_action&.name)
       end
     end
   end

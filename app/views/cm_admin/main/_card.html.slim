@@ -9,6 +9,7 @@
 
   .card-list-container
     .card-grid
+      - visible_columns = @selected_columns.select { |column| column.display_if.call(Current.user) && column.viewable }
       - @ar_object.data.each_slice(3) do |chunk|
         - chunk.each do |ar_object|
           .col
@@ -21,14 +22,13 @@
               - image_column = nil
               - body_columns = []
               - footer_columns = []
-              - @selected_columns.each do |column|
-                - if column.display_if.call(Current.user) && column.viewable
-                  - if column.card_image
-                    - image_column = column
-                  - elsif column.card_footer
-                    - footer_columns << column
-                  - else
-                    - body_columns << column
+              - visible_columns.each do |column|
+                - if column.card_image
+                  - image_column = column
+                - elsif column.card_footer
+                  - footer_columns << column
+                - else
+                  - body_columns << column
 
               - title_column = body_columns.find(&:card_title) || body_columns.first
               - subtitle_columns = body_columns - [title_column]

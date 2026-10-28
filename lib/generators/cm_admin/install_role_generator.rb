@@ -19,7 +19,9 @@ module CmAdmin
           model.available_actions.each do |action|
             next if %w[custom_action_modal custom_action create update].include?(action.name)
 
-            ::CmRole.find_by(name: "Admin").cm_permissions.where(ar_model_name: model.name, action_name: action.name).first_or_create!
+            ::CmRole.find_by(name: "Admin").cm_permissions
+              .where(ar_model_name: model.name, action_name: action.name)
+              .first_or_create!(scope_name: "all")
           end
         end
         puts "Created default role"

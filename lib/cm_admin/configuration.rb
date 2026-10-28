@@ -8,7 +8,7 @@ module CmAdmin
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :use_catalyst_otp, :user_lookup
     attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
-    attr_writer :user_class, :cm_admin_models
+    attr_writer :user_class
 
     def initialize
       @layout = "admin"
@@ -42,6 +42,28 @@ module CmAdmin
     def cm_admin_models
       CmAdmin.initialize_pending_models
       @cm_admin_models
+    end
+
+    def cm_admin_models=(models)
+      @cm_admin_models = models
+      @cm_admin_models_by_name = nil
+    end
+
+    def add_cm_admin_model(model)
+      cm_admin_models << model
+      @cm_admin_models_by_name = nil
+      model
+    end
+
+    def remove_cm_admin_model(name)
+      removed = cm_admin_models.reject! { |model| model.name == name }
+      @cm_admin_models_by_name = nil if removed
+      removed
+    end
+
+    # Constant-time lookup used on hot rendering paths (sidebar, tables).
+    def cm_admin_models_by_name
+      @cm_admin_models_by_name ||= cm_admin_models.index_by(&:name)
     end
 
     def auth_method=(method)

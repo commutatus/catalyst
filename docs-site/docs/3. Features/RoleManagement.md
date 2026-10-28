@@ -88,6 +88,14 @@ cm_admin do
 end
 ```
 
+Scope names must be ActiveRecord scope methods on the model, written in
+`snake_case` (for example `published` or `only_current_user`). cm-admin checks
+the name against the model's declared `policy_scopes` both when a permission is
+saved and when it is resolved. Unknown, malformed, and destructive scopes
+(`delete_all`, `destroy_all`, `update_all`, `insert_all`, `upsert_all`, and
+similar bulk methods) are rejected. A permission that resolves to an invalid
+scope returns no records instead of every record.
+
 ## Using Permission Scopes in Code
 
 The `cm_permission_scoped_records` helper method allows you to filter records based on the current user's permission scope for a given model. This is useful when you need to apply the same scoping logic outside of the standard CmAdmin interfaces (e.g., in background jobs, custom controllers, or models).
@@ -122,13 +130,48 @@ cm_permission_scoped_records(model_class)
 1. Looks up the current user's role and permissions
 2. Finds the permission for the given model with action `'index'`
 3. If the permission has a scope name (other than `'all'`), calls that scope on the model
-4. Falls back to `model_class.all` if no scope is defined or scope does not exist
+4. Returns `model_class.none` when the scope is missing, unknown, malformed, or an ActiveRecord bulk method (fail-closed)
 
 ### Requirements
 
 - User must have a `cm_role` association
 - Role must have `cm_permissions` with the appropriate model and `'index'` action
 - The model must define the scope method specified in the permission
+
+## Permission Cache Invalidation
+
+cm-admin loads a role's permissions once per request into `CmAdmin::PermissionSet`
+and caches them under a key that includes the role id, its
+`permissions_version`, and `updated_at`. Normal ActiveRecord writes also
+invalidate the cache, but direct SQL writes (`update_all`, `upsert_all`, raw
+`UPDATE`/`DELETE`, console sessions, other services) do not run callbacks.
+
+To make those writes invalidate the cache too, add the permission versioning
+migration:
+
+```bash
+rails generate cm_admin:add_cm_permission_versioning
+rails db:migrate
+```
+
+The migration:
+
+- adds `cm_roles.permissions_version`
+- creates `AFTER INSERT/UPDATE/DELETE` row triggers on `cm_permissions` with
+  [pg_trunk](https://github.com/nepalez/pg_trunk)
+- creates an `AFTER TRUNCATE` statement trigger, because truncate does not fire
+  row-level triggers
+- backfills blank `scope_name` values to `all`, which is what they meant before
+  scopes were validated
+
+Existing apps that skip this migration keep working because the cache key falls
+back to `cm_roles.updated_at`, but direct SQL writes will not invalidate the
+cache until the migration is applied.
+
+Because `pg_trunk` records objects in its own `pg_trunk` table, `db/schema.rb`
+now contains `create_function` / `create_trigger` calls. cm-admin ships a small
+compatibility layer for Rails 8.1, which moved `schema_migrations` creation to
+instance methods.
 
 ## Overriding Policies
 
@@ -205,15 +248,23 @@ First, add the following permission helper methods to your User model:
 
 ```ruby
 def permission_with_scope?(model_name:, action_name:, scope_name:)
-  cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
+  permissions = ::CmCurrent.user_permissions
+  return cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists? if permissions.nil?
+
+  permissions.find_by(ar_model_name: model_name, action_name:, scope_name:).present?
 end
 
 def has_permission?(model_name, action_name)
   return false unless cm_role.present?
 
-  cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name)
+  permissions = ::CmCurrent.user_permissions
+  return cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name) if permissions.nil?
+
+  permissions.find_by(ar_model_name: model_name, action_name:).present?
 end
 ```
+
+`CmCurrent.user_permissions` is an in-memory index populated once per request by cm-admin, so these checks stay query-free during sidebar, table, and action rendering. The database fallback keeps the methods usable in jobs or other contexts where cm-admin has not loaded the current user's permissions.
 
 ### Use `permission_with_scope?` for scoped permissions
 

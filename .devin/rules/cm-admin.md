@@ -31,15 +31,23 @@ First, add the following permission helper methods to your User model:
 
 ```ruby
 def permission_with_scope?(model_name:, action_name:, scope_name:)
-  cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists?
+  permissions = ::CmCurrent.user_permissions
+  return cm_role.cm_permissions.where(ar_model_name: model_name, action_name:, scope_name:).exists? if permissions.nil?
+
+  permissions.find_by(ar_model_name: model_name, action_name:, scope_name:).present?
 end
 
 def has_permission?(model_name, action_name)
   return false unless cm_role.present?
 
-  cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name)
+  permissions = ::CmCurrent.user_permissions
+  return cm_role.cm_permissions.exists?(ar_model_name: model_name, action_name: action_name) if permissions.nil?
+
+  permissions.find_by(ar_model_name: model_name, action_name:).present?
 end
 ```
+
+`CmCurrent.user_permissions` is an in-memory index populated once per request by cm-admin, so these checks stay query-free during sidebar, table, and action rendering. The database fallback keeps the methods usable in jobs or other contexts where cm-admin has not loaded the current user's permissions.
 
 ### Use `permission_with_scope?` for scoped permissions
 

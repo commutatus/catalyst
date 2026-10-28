@@ -130,6 +130,10 @@ module CmAdmin
       end
 
       def authorize_with_policy(resource = nil)
+        # `Record` is also used directly (and unit tested) with a bare
+        # controller object that has neither Pundit nor a controller name.
+        return unless controller.respond_to?(:authorize, true) && controller.respond_to?(:controller_name, true)
+
         policy_class_name = "CmAdmin::#{controller.controller_name.classify}Policy"
         policy_class = policy_class_name.safe_constantize
         return unless policy_class
