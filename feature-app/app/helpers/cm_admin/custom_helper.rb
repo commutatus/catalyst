@@ -16,6 +16,10 @@ module CmAdmin
       ::Constant.pluck(:name, :id)
     end
 
+    def select_options_for_constant(_ = nil, _ = nil)
+      ::Constant.order(:name).pluck(:name, :id)
+    end
+
     ::CONSTANT_TYPES.each do |constant_type|
       define_method "select_options_for_#{constant_type}" do |_ = nil, _ = nil|
         ::Constant.send(constant_type).order(:position, :name).map { |c| [c.name, c.id] }

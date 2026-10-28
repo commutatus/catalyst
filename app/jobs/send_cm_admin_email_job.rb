@@ -6,7 +6,7 @@ class SendCmAdminEmailJob < ApplicationJob
   POSTMARK_ERRORS = {
     Postmark::InactiveRecipientError =>
       "Recipient email address is inactive or has bounced. The recipient needs to be reactivated in Postmark or use a different email address.",
-    Postmark::InvalidMessageError =>
+    Postmark::ApiInputError =>
       "Invalid email message. Please check that the email has a valid subject and body content.",
     Postmark::Error =>
       ->(e) { "Postmark API error: #{e.message}. Please check your Postmark configuration and try again." }

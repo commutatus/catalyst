@@ -70,10 +70,10 @@ export default class extends Controller {
       destroyEl.classList.add("hidden");
 
       const hiddenInput = document.createElement("input");
-      hiddenInput.type = "text";
+      hiddenInput.type = "hidden";
       hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
       hiddenInput.value = arId;
-      destroyEl.appendChild(hiddenInput);
+      this.element.appendChild(hiddenInput);
 
       this.clearInput();
       this.showLabel();

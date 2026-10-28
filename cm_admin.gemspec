@@ -25,13 +25,20 @@ Gem::Specification.new do |spec|
   }
   # spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
+  # Only ship what the engine needs at runtime. package.json and package-lock.json are
+  # used by CmAdminCssBundler (npm install in the gem root) and deploy-config by ConfigDeploySync.
   # The Markdown docs are shipped so coding agents can read version-matched docs locally.
+  # Docker builds (e.g. PR review apps) copy the source without .git, so fall back to a glob there.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    `git ls-files -z`.split("\x0").reject do |f|
-      f.match(%r{^(test|spec|features|feature-app)/}) ||
-        (f.start_with?('docs-site/') && !f.match(%r{^docs-site/docs/.*\.md\z}))
+    tracked_files = if File.exist?('.git')
+                      `git ls-files -z`.split("\x0")
+                    else
+                      Dir.glob('**/*').select { |f| File.file?(f) }
+                    end
+    tracked_files.select do |f|
+      f.match?(%r{\A(app|config|deploy-config|lib|vendor)/}) ||
+        f.match?(%r{\Adocs-site/docs/.*\.md\z}) ||
+        %w[package.json package-lock.json README.md LICENSE.txt CHANGELOG.md].include?(f)
     end
   end
   spec.bindir        = 'exe'

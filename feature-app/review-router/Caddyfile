@@ -1,0 +1,19 @@
+{
+	admin off
+	# Fly terminates TLS in front of this app.
+	auto_https off
+}
+
+:8080 {
+	@review header_regexp pr Host ^pr-(\d+)\.catalyst\.platforms\.commutatus\.com$
+	handle @review {
+		# Flycast wakes a suspended review app on the request, like its public URL does.
+		reverse_proxy cm-admin-pr-{re.pr.1}.flycast:80 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		respond "No review app here." 404
+	}
+}

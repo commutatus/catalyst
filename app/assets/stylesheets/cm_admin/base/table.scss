@@ -536,6 +536,7 @@
     display: grid;
     grid-template-columns: 14px 1fr;
     grid-gap: 8px;
+    align-items: center;
     width: 100%;
     padding: 8px 16px;
     @include font($size: $t4-text, $color: $primary-text-clr);
@@ -560,5 +561,52 @@
     &:hover {
       background: $grey-lighter-clr;
     }
+  }
+}
+
+.lazy-row-actions-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px;
+
+  .lazy-row-actions-loading-bar {
+    height: 22px;
+    border-radius: $radius-4;
+    background: linear-gradient(90deg, $grey-lighter-clr 25%, $grey-light-clr 50%, $grey-lighter-clr 75%);
+    background-size: 200% 100%;
+    animation: lazy-row-actions-shimmer 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes lazy-row-actions-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.modal-fetch-spinner {
+  vertical-align: middle;
+}
+
+.custom-action-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-action-loading-spinner {
+  .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: $brand-color;
+    border-width: 0.25em;
   }
 }

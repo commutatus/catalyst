@@ -1,14 +1,21 @@
 # .github/workflows/linters.yml
 name: linters
-on: [pull_request]
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - 'docs/**'
+      - 'docs-site/docs/**'
+      - 'docs-site/static/**'
 
 jobs:
   linters:
     name: runner / linters
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3
@@ -20,17 +27,17 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-check # Possible values are github-pr-check, github-pr-review
           fail_level: none
-          fail_on_error: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: stylelint
         uses: reviewdog/action-stylelint@v1
         with:
           reporter: github-pr-review # Change reporter.
           stylelint_input: "**/*.scss"
+          packages: "stylelint@17 stylelint-config-standard-scss@17"
 
   security:
     name: Security
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v6

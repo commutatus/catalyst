@@ -174,6 +174,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       it 'allows access to create' do
         expect {
           post :create, params: default_params.merge(
+            step: 7,
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
           )
         }.to change(DemoForm, :count).by(1)
@@ -188,6 +189,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       it 'allows access to update' do
         patch :update, params: default_params.merge(
           id: demo_form.id,
+          step: 7,
           demo_form: { name: 'Updated Name' }
         )
         expect(response).to have_http_status(:found)
@@ -227,6 +229,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       it 'allows access to create' do
         expect {
           post :create, params: default_params.merge(
+            step: 7,
             demo_form: FactoryBot.attributes_for(:demo_form, user_id: admin_user.id)
           )
         }.to change(DemoForm, :count).by(1)
@@ -241,6 +244,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       it 'allows access to update' do
         patch :update, params: default_params.merge(
           id: demo_form.id,
+          step: 7,
           demo_form: { name: 'Admin Updated' }
         )
         expect(response).to have_http_status(:found)

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Entrypoint for PR review apps: Redis runs in the same machine so it suspends along with Puma.
+set -euo pipefail
+
+redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1 ||
+  redis-server --daemonize yes --bind 127.0.0.1 --port 6379 --save '' --appendonly no
+until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do sleep 0.1; done
+
+exec "$@"

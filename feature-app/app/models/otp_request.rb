@@ -4,8 +4,13 @@ class OtpRequest < ApplicationRecord
   after_create :send_otp_email
   belongs_to :user
   enum :status, { created: 0, verified: 1, resent: 2, time_out: 3, cancelled: 4 }
+  enum :delivery_channel, { email: 0 }
 
   validate :otp_sent_recently?, on: :create
+
+  def self.delivery_channel_for(_identifier)
+    :email
+  end
 
   def send_otp_email
     body = <<~HTML

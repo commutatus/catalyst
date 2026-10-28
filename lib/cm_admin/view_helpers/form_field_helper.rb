@@ -6,7 +6,7 @@ module CmAdmin
 
         value = field_value_generator(form_obj, cm_field)
         is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
-        is_invalid = form_obj.object.errors[cm_field.field_name].present?
+        is_invalid = field_error_messages(form_obj.object, cm_field.field_name).present?
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid
         target_action = @model.available_actions.select { |x| x.name == cm_field.target[:action_name].to_s }.first if cm_field.target.present?
@@ -233,7 +233,7 @@ module CmAdmin
         form_obj.rich_text_area(cm_field.field_name, options) { build_lexxy_prompt }
       end
 
-      def cm_single_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+      def cm_single_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         data_attrs = {
           'field-type': "single_file_upload",
           controller: "single-file-upload",
@@ -251,9 +251,10 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, {}, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
                                  data_attributes: { 'single-file-upload-target': 'preview' })
-          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          attached_obj = form_obj.object.send(cm_field.field_name)
+          is_attached = attached_obj&.attached? && !progressive_attachment_destroy_ids.include?(attached_obj.id.to_s)
           is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
@@ -273,7 +274,7 @@ module CmAdmin
         end
       end
 
-      def cm_multi_file_upload_field(form_obj, cm_field, _value, additional_class, _target_action, _options_url)
+      def cm_multi_file_upload_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         data_attrs = {
           'field-type': "multi_file_upload",
           controller: "multi-file-upload",
@@ -291,7 +292,7 @@ module CmAdmin
           input_data_attrs = cm_field.html_attrs || {}
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, input_data_attrs, add_placeholder: false)
 
-          concat attachment_list(form_obj, cm_field, _value, additional_class, _target_action,
+          concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
                                  data_attributes: { 'multi-file-upload-target': 'preview' })
           concat(
             label_tag(
@@ -384,6 +385,21 @@ module CmAdmin
 
       ### HELPER METHOD ###
 
+      # Validation errors on associations land on the association name
+      # (e.g. :user for `belongs_to :user`), while the field uses the
+      # foreign key (:user_id) — so both spellings are checked.
+      def field_error_attributes(field_name)
+        name = field_name.to_s
+        attributes = [name.to_sym]
+        attributes << name.sub(/_id$/, '').to_sym if name.end_with?('_id')
+        attributes << name.sub(/_ids$/, '').pluralize.to_sym if name.end_with?('_ids')
+        attributes
+      end
+
+      def field_error_messages(object, field_name)
+        field_error_attributes(field_name).flat_map { |attribute| object.errors[attribute] }
+      end
+
       def build_field_data_attributes(cm_field, extra_attributes = {})
         {
           cm_id: cm_field.field_name,
@@ -436,12 +452,15 @@ module CmAdmin
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
+        destroy_ids = progressive_attachment_destroy_ids
         content_tag(:div, data: { section: "image-preview" }.merge(data_attributes)) do
           if attached.class == ActiveStorage::Attached::Many
             attached.each do |attachment|
+              next if destroy_ids.include?(attachment.id.to_s)
+
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached&.attached?
+          elsif attached&.attached? && !destroy_ids.include?(attached.id.to_s)
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end

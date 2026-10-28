@@ -5,7 +5,7 @@ gem 'airbrake'
 gem 'appraisal'
 gem 'aws-sdk-s3', '>= 1.104'
 gem 'bootsnap', require: false
-gem 'cm-admin', '8.2.6.beta3', path: '../'
+gem 'cm-admin', '8.3.4.beta1', path: '../'
 gem 'devise'
 gem 'groupdate'
 gem 'image_processing'
@@ -48,5 +48,6 @@ end
 
 group :test do
   gem 'capybara'
+  gem 'parallel_tests'
   gem 'selenium-webdriver'
 end

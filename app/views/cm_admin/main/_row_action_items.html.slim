@@ -1,0 +1,39 @@
+- edit_action = available_actions(cm_model, ar_object, 'edit')
+- destroy_action = available_actions(cm_model, ar_object, 'destroy')
+- custom_actions = available_actions(cm_model, ar_object, 'custom_actions')
+- show_edit = edit_action.present? && display_action?(action: edit_action.first, record: ar_object, model: cm_model)
+- show_destroy = destroy_action.present? && display_action?(action: destroy_action.first, record: ar_object, model: cm_model)
+- grouped_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: ar_object, model: cm_model) }.group_by(&:group_name)
+- if show_edit
+  - if is_kanban_view
+    - drawer_fetch_url = "#{CmAdmin::Engine.mount_path}/#{cm_model.name.tableize}/fetch_drawer?ar_object_id=#{ar_object.id}&action_name=edit"
+    .popup-option.text-primary data-behaviour="offcanvas" data-drawer-fetch-url="#{drawer_fetch_url}"
+      span
+        i.fa.fa-edit
+      | Edit
+  - else
+    - edit_options = referrer.present? ? { referrer: referrer } : {}
+    - edit_options[:cm_bc] = cm_bc if cm_bc.present?
+    - path = cm_admin.send("cm_edit_#{cm_model.name.underscore}_path", ar_object, edit_options)
+    = link_to path, data: { turbo_frame: "_top" } do
+      .popup-option.text-primary
+        span
+          i.fa.fa-edit
+        | Edit
+- if show_destroy
+  div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{ar_object.id}"
+    .popup-option.text-danger
+      span
+        i.fa.fa-trash
+      | #{I18n.t(destroy_action.first&.formatted_name, default: destroy_action.first&.formatted_name)}
+- grouped_custom_actions.each do |group_name, actions|
+  - if group_name.present?
+    li.menu-header
+      i class="#{actions.first.group_icon_name} me-3" style="#{actions.first.group_icon_style};"
+      | #{group_name}
+  - actions.each do |custom_action|
+    == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: cm_model, ar_object: ar_object, custom_action: custom_action, variant: :popup_option }
+- if !show_edit && !show_destroy && grouped_custom_actions.values.none?
+  li
+    .popup-option.text-muted
+      | No actions available

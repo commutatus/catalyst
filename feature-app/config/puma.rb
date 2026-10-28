@@ -41,3 +41,22 @@ pidfile ENV.fetch('PIDFILE') { 'tmp/pids/server.pid' }
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
+
+# PR review apps run Sidekiq inside Puma so a single machine can suspend when idle.
+# Needs a single-mode Puma (no `workers`) and Redis at REDIS_URL.
+if ENV['EMBEDDED_SIDEKIQ'] == 'true'
+  embedded_sidekiq = nil
+
+  after_booted do
+    embedded_sidekiq = Sidekiq.configure_embed do |config|
+      config.queues = %w[default mailers]
+      config.concurrency = 2
+    end
+    embedded_sidekiq.run
+  end
+
+  # Puma can run this hook inside a signal trap, where Sidekiq's mutexes cannot be used, so stop it from a thread.
+  after_stopped do
+    Thread.new { embedded_sidekiq&.stop }.join
+  end
+end
