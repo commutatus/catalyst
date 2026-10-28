@@ -57,9 +57,7 @@ class CtBotMessage < ApplicationRecord
 
   def request_reply
     ct_bot_conversation.ct_bot_artifacts.where(closed_at: nil).update_all(closed_at: Time.current)
-    ct_bot_conversation.ct_bot_messages.assistant.pending
-                       .where(created_at: CtBotReplyJob::WAIT_PERIOD.ago..).destroy_all
     reply = ct_bot_conversation.ct_bot_messages.create!(role: :assistant, status: :pending, content: '')
-    CtBotReplyJob.schedule(reply)
+    CtBotReplyJob.perform_later(reply.id)
   end
 end

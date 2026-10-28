@@ -131,10 +131,7 @@ app **and** Sidekiq after changing them.
    recent conversation (or a fresh one) inside a lazy turbo frame.
 2. Sending a message creates a `CtBotMessage` (`role: :user`), which triggers
    `request_reply`: open artifacts are closed, a pending assistant message is
-   created, and `CtBotReplyJob.schedule` enqueues a job with a Redis-stored
-   token after a 2-second delay. Rapid follow-up messages replace the pending
-   reply and invalidate the older job's token, so rapid typing coalesces into
-   one reply.
+   created, and `CtBotReplyJob` is enqueued to answer it.
 3. The job builds a `CtBotAgent` — a `ruby_llm` agent connected in-process to
    `CmAdmin::Mcp::Server` — loads the conversation history, and calls `ask`.
    `Current.user` is set to the conversation owner, so every MCP tool call is
