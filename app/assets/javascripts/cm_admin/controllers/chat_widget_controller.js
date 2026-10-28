@@ -3,8 +3,19 @@ import { createConsumer } from "@rails/actioncable";
 
 let consumer;
 
+const TOOLTIP_CONFIG = { offset: [0, 6] };
+
 export default class extends Controller {
-  static targets = ["messages", "input", "files", "submit", "badge"];
+  static targets = [
+    "messages",
+    "input",
+    "files",
+    "submit",
+    "badge",
+    "toggle",
+    "expand",
+    "tooltip"
+  ];
 
   connect() {
     this.markRead = this.markRead.bind(this);
@@ -13,8 +24,16 @@ export default class extends Controller {
 
     consumer ||= createConsumer();
     this.unreadSubscription = consumer.subscriptions.create(
-      { channel: "CmAdmin::CtBotUnreadChannel", stream: this.element.dataset.unreadStream },
-      { received: ({ count }) => this.setBadge(count) }
+      {
+        channel: "CmAdmin::CtBotUnreadChannel",
+        stream: this.element.dataset.unreadStream
+      },
+      {
+        received: ({ count }) => {
+          this.setBadge(count);
+          this.refreshHistory();
+        }
+      }
     );
   }
 
@@ -30,8 +49,13 @@ export default class extends Controller {
     this.badgeTarget.classList.toggle("hidden", count === 0);
   }
 
+  refreshHistory() {
+    const frame = this.element.querySelector("turbo-frame#chat_widget");
+    if (frame?.querySelector(".chat-widget__history-list")) frame.reload();
+  }
+
   messagesTargetConnected(element) {
-    element.scrollTop = element.scrollHeight;
+    this.scrollToBottom(element);
     this.markRead();
     this.updateSubmit();
     if (!element.dataset.stream) return;
@@ -56,13 +80,23 @@ export default class extends Controller {
     } else {
       element.insertAdjacentHTML("beforeend", html);
     }
-    element.scrollTop = element.scrollHeight;
+    this.scrollToBottom(element);
     this.markRead();
     this.updateSubmit();
   }
 
+  scrollToBottom(element) {
+    element.scrollTop = element.scrollHeight;
+    requestAnimationFrame(() => {
+      if (element.isConnected) element.scrollTop = element.scrollHeight;
+    });
+  }
+
   get isPending() {
-    return this.hasMessagesTarget && !!this.messagesTarget.querySelector("[data-pending]");
+    return (
+      this.hasMessagesTarget &&
+      !!this.messagesTarget.querySelector("[data-pending]")
+    );
   }
 
   updateSubmit() {
@@ -114,8 +148,26 @@ export default class extends Controller {
     return element.id?.startsWith("chat_widget_messages_page_");
   }
 
+  tooltipTargetConnected(element) {
+    window.bootstrap?.Tooltip.getOrCreateInstance(element, TOOLTIP_CONFIG);
+  }
+
+  tooltipTargetDisconnected(element) {
+    window.bootstrap?.Tooltip.getInstance(element)?.dispose();
+  }
+
+  toggleTargetConnected(element) {
+    this.updateToggleTooltip(element);
+  }
+
+  expandTargetConnected(element) {
+    this.updateExpandTooltip(element);
+  }
+
   toggle() {
     this.element.classList.toggle("chat-widget--open");
+    if (this.hasToggleTarget) this.updateToggleTooltip(this.toggleTarget);
+    if (this.isOpen) this.refreshHistory();
     if (this.isOpen && this.hasInputTarget) {
       requestAnimationFrame(() => this.inputTarget.focus());
     }
@@ -124,6 +176,32 @@ export default class extends Controller {
 
   toggleExpand() {
     this.element.classList.toggle("chat-widget--expanded");
+    if (this.hasExpandTarget) this.updateExpandTooltip(this.expandTarget);
+  }
+
+  updateToggleTooltip(element) {
+    this.setTooltipTitle(
+      element,
+      this.isOpen ? "Close Catalyst AI" : "Ask Catalyst AI a Question!"
+    );
+  }
+
+  updateExpandTooltip(element) {
+    this.setTooltipTitle(
+      element,
+      this.element.classList.contains("chat-widget--expanded")
+        ? "Minimise"
+        : "Expand"
+    );
+  }
+
+  setTooltipTitle(element, title) {
+    element.setAttribute("data-bs-title", title);
+    const tooltip = window.bootstrap?.Tooltip.getInstance(element);
+    if (tooltip) {
+      tooltip.dispose();
+      window.bootstrap.Tooltip.getOrCreateInstance(element, TOOLTIP_CONFIG);
+    }
   }
 
   onInputKeydown(event) {
@@ -140,14 +218,15 @@ export default class extends Controller {
     const { editor, selection } = element;
     if (!editor || !selection) return false;
 
-    return editor.getEditorState().read(
-      () => !!selection.isInsideList || selection.isInsideCodeBlock
-    );
+    return editor
+      .getEditorState()
+      .read(() => !!selection.isInsideList || selection.isInsideCodeBlock);
   }
 
   send(event) {
     const hasFiles = this.hasFilesTarget && this.filesTarget.files.length > 0;
-    if (this.isPending || (this.inputTarget.isBlank && !hasFiles)) event.preventDefault();
+    if (this.isPending || (this.inputTarget.isBlank && !hasFiles))
+      event.preventDefault();
   }
 
   get isOpen() {

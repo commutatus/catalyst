@@ -259,29 +259,27 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    border: 1px solid $ink-regular-clr;
     border-radius: $radius-4;
-    background: transparent;
-    color: $ink-regular-clr;
     font-size: $t6-text;
     text-decoration: none;
     cursor: pointer;
 
-    &:hover {
-      background-color: $grey-lighter-clr;
+    &--secondary {
+      @extend .btn, .btn-outline-dark, .btn-sm;
     }
 
     &--primary {
-      border-color: $blue-regular-clr;
-      color: $blue-regular-clr;
-
-      &:hover {
-        background-color: $blue-lightest-clr;
-      }
+      @extend .btn, .btn-outline-primary, .btn-sm;
     }
 
     &--plain-no-border {
-      border-color: transparent;
+      border: 1px solid transparent;
+      background: transparent;
+      color: $ink-regular-clr;
+
+      &:hover {
+        background-color: $grey-lighter-clr;
+      }
     }
 
     &--close {
@@ -333,14 +331,13 @@
     * + pre,
     * + blockquote,
     * + table,
-    * + hr,
     * + h1,
     * + h2,
     * + h3,
     * + h4,
     * + h5,
     * + h6 {
-      margin-top: 8px;
+      margin-top: 12px;
     }
 
     ul,
@@ -354,6 +351,10 @@
     ul,
     ol {
       padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 4px;
     }
 
     h1,
@@ -390,7 +391,7 @@
     }
 
     hr {
-      margin-bottom: 0;
+      margin: 12px 0;
     }
   }
 
@@ -460,14 +461,17 @@
     @include flex($direction: column);
     gap: 2px;
     min-width: 0;
+    cursor: pointer;
   }
 
   &__option-label {
     @include font($size: $t5-text, $color: $ink-regular-clr, $weight: 500);
+    cursor: pointer;
   }
 
   &__option-description {
     @include font($size: 10px, $color: $ink-lighter-clr);
+    cursor: pointer;
   }
 
   &__option-submit {

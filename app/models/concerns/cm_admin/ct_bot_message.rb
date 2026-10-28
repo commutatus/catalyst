@@ -9,12 +9,12 @@ module CmAdmin
       cm_admin do
         actions only: %i[index show history]
         icon_name 'fa-regular fa-message'
-        display_name 'Bot Message'
+        display_name 'Catalyst AI Messages'
         policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
         visible_on_sidebar false
 
         cm_index do
-          page_title 'Bot Messages'
+          page_title 'Catalyst AI Messages'
 
           eager_load_associations [:rich_text_content, { files_attachments: :blob }]
 
