@@ -1,5 +1,5 @@
 class CreateCtFormDrafts < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
-  def change
+  def up
     create_table :ct_form_drafts do |t|
       t.references :owner, polymorphic: true, null: false
       t.string :form_id, null: false
@@ -9,10 +9,30 @@ class CreateCtFormDrafts < ActiveRecord::Migration[<%= ActiveRecord.version.to_s
       t.jsonb :data, default: {}
       t.jsonb :attachments, default: {}
       t.integer :step_index
+      t.date :expiry_on
 
       t.timestamps
     end
 
     add_index :ct_form_drafts, :form_id, unique: true
+
+    # Seeds an ACTIVE daily cm-admin cron job that destroys drafts whose
+    # expiry_on has passed (CtFormDraft sets it to created_at + 30 days).
+    # Guarded so this works before `cm_admin:add_scheduler` has been run.
+    # Scheduled on the next Sidekiq boot (see lib/cm_admin/engine.rb).
+    return unless table_exists?(:cm_cron_jobs)
+
+    execute <<~SQL
+      INSERT INTO cm_cron_jobs (name, cron_string, command, status, created_at, updated_at)
+      SELECT 'Clean expired form drafts', '@daily',
+             'bin/rails runner "CtFormDraft.where(''expiry_on <= ?'', Date.current).destroy_all"',
+             1, NOW(), NOW()
+      WHERE NOT EXISTS (SELECT 1 FROM cm_cron_jobs WHERE name = 'Clean expired form drafts')
+    SQL
+  end
+
+  def down
+    execute "DELETE FROM cm_cron_jobs WHERE name = 'Clean expired form drafts'" if table_exists?(:cm_cron_jobs)
+    drop_table :ct_form_drafts
   end
 end
