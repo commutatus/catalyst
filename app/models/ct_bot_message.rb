@@ -24,6 +24,7 @@ class CtBotMessage < ApplicationRecord
   scope :unread, -> { where(read: false) }
   scope :only_current_user, -> { where(ct_bot_conversation: CtBotConversation.only_current_user) }
 
+  before_save :set_completed_at, if: -> { !pending? && completed_at.nil? }
   after_create_commit :request_reply, if: :user?
   after_destroy_commit :refresh_conversation_total_cost
 
@@ -44,6 +45,10 @@ class CtBotMessage < ApplicationRecord
   end
 
   private
+
+  def set_completed_at
+    self.completed_at = Time.current
+  end
 
   def refresh_conversation_total_cost
     ct_bot_conversation.refresh_total_cost! unless ct_bot_conversation.destroyed?
