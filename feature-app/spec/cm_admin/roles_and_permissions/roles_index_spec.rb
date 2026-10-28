@@ -4,7 +4,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
   include Warden::Test::Helpers
 
   before { DemoForm.delete_all }
-  before { User.delete_all }
+  before { truncate_tables!(:users) }
   before { CmPermission.delete_all }
   before { CmRole.delete_all }
 

@@ -4,7 +4,7 @@ RSpec.describe "Sort - Functionality", type: :system do
   include Warden::Test::Helpers
 
   before do
-    User.delete_all
+    truncate_tables!(:users)
   end
 
   let(:user) { FactoryBot.create(:admin_user) }
@@ -133,7 +133,7 @@ RSpec.describe "Sort - Functionality", type: :system do
   end
 
   context "Constant" do
-    before { Constant.delete_all }
+    before { truncate_tables!(:constants) }
 
     let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: "currency", override_position: 3) }
     let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: "tag", override_position: 2) }
