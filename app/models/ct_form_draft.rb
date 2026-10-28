@@ -4,6 +4,7 @@ class CtFormDraft < ApplicationRecord
 
   validates :form_id, presence: true, uniqueness: true
 
+  before_create :set_expiry_on
   before_destroy :purge_staged_files
 
   scope :for_owner, ->(owner) { where(owner:) }
@@ -49,6 +50,10 @@ class CtFormDraft < ApplicationRecord
   end
 
   private
+
+  def set_expiry_on
+    self.expiry_on ||= Date.current + 30
+  end
 
   def purge_staged_files
     purge_staged_blobs!(staged_attachments.values.flatten.compact.uniq)
