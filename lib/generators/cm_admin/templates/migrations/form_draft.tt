@@ -16,8 +16,6 @@ class CreateCtFormDrafts < ActiveRecord::Migration[<%= ActiveRecord.version.to_s
 
     add_index :ct_form_drafts, :form_id, unique: true
 
-    return unless table_exists?(:cm_cron_jobs)
-
     execute <<~SQL
       INSERT INTO cm_cron_jobs (name, cron_string, command, status, created_at, updated_at)
       SELECT 'Clean expired form drafts', '@daily',
@@ -28,7 +26,7 @@ class CreateCtFormDrafts < ActiveRecord::Migration[<%= ActiveRecord.version.to_s
   end
 
   def down
-    execute "DELETE FROM cm_cron_jobs WHERE name = 'Clean expired form drafts'" if table_exists?(:cm_cron_jobs)
+    execute "DELETE FROM cm_cron_jobs WHERE name = 'Clean expired form drafts'"
     drop_table :ct_form_drafts
   end
 end
