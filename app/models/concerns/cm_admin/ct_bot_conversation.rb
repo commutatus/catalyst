@@ -6,11 +6,11 @@ module CmAdmin
       cm_admin do
         actions only: %i[index show messages history]
         icon_name 'fa-regular fa-comments'
-        display_name 'Bot Conversation'
+        display_name 'Catalyst AI Conversations'
         policy_scopes [{ display_name: 'User Only', scope_name: :only_current_user }]
 
         cm_index do
-          page_title 'Bot Conversations'
+          page_title 'Catalyst AI Conversations'
 
           filter %i[title], :search, placeholder: 'Search'
 

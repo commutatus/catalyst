@@ -8,18 +8,18 @@
 
 = turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
   .chat-widget__header
-    span.chat-widget__title[title=title] = title
+    span.chat-widget__title[data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title=title] = title
     .chat-widget__actions
-      a.chat-widget__action.chat-widget__action--plain[href=history_path aria-label="Chat history" title="Chat history"]
+      a.chat-widget__action.chat-widget__action--secondary[href=history_path data-chat-widget-target="tooltip" aria-label="Chat history" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Chat history"]
         i.fa-light.fa-messages
-      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path aria-label="New chat" title="New chat"]
+      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path data-chat-widget-target="tooltip" aria-label="New chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="New chat"]
         i.fa-regular.fa-plus
-      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" aria-label="Toggle expand" title="Expand"]
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" data-chat-widget-target="expand tooltip" aria-label="Toggle expand" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Expand"]
         span.chat-widget__icon.chat-widget__icon--expand
           i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
         span.chat-widget__icon.chat-widget__icon--collapse
           i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
-      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" aria-label="Close chat" title="Close"]
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="tooltip" aria-label="Close chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Close"]
         i.fa-regular.fa-x
   .chat-widget__body[data-chat-widget-target="messages" data-stream=stream data-read-url=read_url]
     - unless conversation
@@ -39,7 +39,7 @@
     = form.file_field :files, multiple: true, include_hidden: false, class: 'hidden',
                       data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': CtBotMessage::MAX_FILE_SIZE }
     .chat-widget__composer-footer
-      label.chat-widget__attach[for=form.field_id(:files) aria-label="Attach file" title="Attach file" data-multi-file-upload-target="label"]
+      label.chat-widget__attach[for=form.field_id(:files) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file" data-multi-file-upload-target="label"]
         i.fa-regular.fa-paperclip
       button.chat-widget__send[type="submit" aria-label="Send message" data-chat-widget-target="submit"]
         i.fa-regular.fa-arrow-right

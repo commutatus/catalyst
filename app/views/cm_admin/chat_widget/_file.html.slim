@@ -5,4 +5,4 @@
 div[data-section="destroy-attachment"]
   a[href=file_url target="_blank" rel="noopener"]
     = image_tag(inline_image ? file_url : '/assets/preview_unavailable.png', height: 50, width: 50, class: 'rounded')
-  a.btn-link[href=file_url target="_blank" rel="noopener" title=filename] = truncated_name
+  a.btn-link[href=file_url target="_blank" rel="noopener" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title=filename] = truncated_name
