@@ -49,7 +49,7 @@ rails generate cm_admin:install
 **What it does:**
 
 - Installs Action Text for rich text editing
-- Creates the CM Admin initializer (`config/initializers/zcm_admin.rb`)
+- Creates the CM Admin initializer (`config/initializers/cm_admin.rb`)
 - Sets up custom JavaScript and CSS files
 - Creates the application policy for authorization
 - Mounts the CM Admin engine in routes
@@ -146,7 +146,7 @@ rails generate cm_admin:add_scheduler
 
 **Next steps:**
 
-- Add `CmCronJob, CmCronJobLog` to `config.included_models` in `zcm_admin.rb`
+- Add `CmCronJob, CmCronJobLog` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 - Start Sidekiq for background job processing
 
@@ -193,7 +193,7 @@ rails generate cm_admin:add_cm_support_ticket
 
 **Next steps:**
 
-- Add `CmSupportTicket` to `config.included_models` in `zcm_admin.rb`
+- Add `CmSupportTicket` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 
 **Why you need it:**
@@ -287,7 +287,7 @@ rails generate cm_admin:add_prompts_with_constants
 
 **Next steps:**
 
-- Add `CmPrompt` to `config.included_models` in `zcm_admin.rb`
+- Add `CmPrompt` to `config.included_models` in `cm_admin.rb`
 - Run `rails db:migrate`
 - Ensure Lexxy gem is installed (~> 0.8)
 
@@ -418,7 +418,7 @@ rails generate cm_admin:add_otp_requests
   has_many :otp_requests, dependent: :destroy
   include OtpAuthenticatable
   ```
-- Enable in `zcm_admin.rb`:
+- Enable in `cm_admin.rb`:
   ```ruby
   config.use_catalyst_otp = true
   config.auth_method = :otp  # or :password, :custom
@@ -589,4 +589,4 @@ For new projects, run generators in this order:
 
 ## Troubleshooting
 
-**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `zcm_admin.rb`.
+**Missing models:** After running feature generators, remember to add the new models to `config.included_models` in `cm_admin.rb`.
