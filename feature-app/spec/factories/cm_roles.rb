@@ -5,7 +5,7 @@ FactoryBot.define do
     trait :with_full_permissions do
       after(:create) do |cm_role|
         models = %w[DemoForm User DemoFormDefault UserForm DemoFormFilterWith DemoFormDefaultFilterWith CmRole Constant CtFileExport
-          LeaveRequest LeaveType Holiday EmployeeLeaveBalance CompensatoryLeaveCredit BlogPost BlogCategory]
+          LeaveRequest LeaveType Holiday EmployeeLeaveBalance CompensatoryLeaveCredit BlogPost BlogCategory Job JobApplication]
         permission_params = models.each_with_object({}) do |model, params|
           cm_model = CmAdmin::Model.find_by(name: model)
           next if cm_model.blank?

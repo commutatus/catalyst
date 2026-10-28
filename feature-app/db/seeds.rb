@@ -8,7 +8,7 @@
 
 cm_role = CmRole.find_or_create_by!(name: "Admin")
 models = %w[User CmRole Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
-  CompensatoryLeaveCredit].freeze
+  CompensatoryLeaveCredit Job JobApplication].freeze
 models.each do |model|
   cm_model = CmAdmin::Model.find_by(name: model)
   next if cm_model.blank?
@@ -92,3 +92,37 @@ CompensatoryLeaveCredit.find_or_create_by!(user: leave_user, earned_on: Date.cur
   credit.expires_on = Date.current + 28.days
   credit.reason = "Weekend release support"
 end
+
+puts "<------------------- Creating Job Management Examples -------------------->"
+backend_job = Job.find_or_create_by!(title: "Backend Engineer") do |record|
+  record.description = "Build and maintain the platform APIs."
+  record.status = :open
+end
+backend_job.job_questions.find_or_create_by!(question: "Why do you want to join?")
+backend_job.job_questions.find_or_create_by!(question: "Share your portfolio link") do |record|
+  record.is_required = false
+end
+
+Job.find_or_create_by!(title: "Engineering Manager") do |record|
+  record.description = "Draft listing pending headcount approval."
+  record.status = :draft
+end
+
+Job.find_or_create_by!(title: "Site Reliability Engineer") do |record|
+  record.description = "Filled earlier this year."
+  record.status = :closed
+end
+
+application = JobApplication.find_or_initialize_by(job: backend_job, user: leave_user)
+if application.new_record?
+  answers = {
+    "Why do you want to join?" => "I love building APIs.",
+    "Share your portfolio link" => "https://example.com/portfolio"
+  }
+  backend_job.job_questions.each do |question|
+    application.job_application_answers.build(job_question: question, answer: answers[question.question])
+  end
+  application.save!
+end
+
+puts "<------------------- Job Management Examples Created -------------------->"
