@@ -43,18 +43,6 @@ Generate the necessary files:
 rails g cm_admin:add_scheduler
 ```
 
-### 1b. ✨ Seed a Cron Job (optional)
-
-To create a specific job from a migration — e.g. a monthly cleanup of expired records — use the cron job generator:
-
-```bash
-rails g cm_admin:add_cron_job "Purge expired form drafts" \
-  --command 'bin/rails runner "CtFormDraft.where(%q{created_at < ?}, 30.days.ago).destroy_all"' \
-  --cron @monthly --status active
-```
-
-This creates a reversible migration seeding an **active** `CmCronJob` (idempotent), so the job exists in every environment without manual setup. See [Generators](../Generators.md#23-add-cron-job-generator) for all options.
-
 ---
 
 ### 2. 🧱 Ensure Required Models Exist
