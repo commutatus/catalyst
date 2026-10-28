@@ -35,6 +35,7 @@ PR opened / reopened / pushed to / marked ready for review
        │    └─ release command: bin/review-app-release
        │         ├─ bin/rails db:prepare   (schema + seeds on first run, migrations after)
        │         └─ bin/rails db:seed      (fills in cm_admin permissions)
+       ├─ Set the Tigris bucket's CORS rules     (so browsers can direct-upload to it)
        ├─ Allocate a private Flycast address     (so the router can reach the app)
        └─ Post or update the "Review app:" comment on the PR
 
@@ -111,7 +112,7 @@ Each app is also reachable directly at `https://cm-admin-pr-<number>.fly.dev`.
 - points `db:seed` at `db/seeds/review.rb`;
 - reads the Postmark token from the `POSTMARK_API_TOKEN` Fly secret, since only development credentials are committed;
 - builds mailer links from `APP_HOST`;
-- stores Active Storage uploads in the app's Tigris bucket. The release command (`bin/review-app-release` → `tigris:configure_cors`) sets the bucket's CORS rules so browsers can direct-upload from the app's own review domains (`APP_HOST` and the `.fly.dev` host — Tigris matches origins exactly, no wildcards).
+- stores Active Storage uploads in the app's Tigris bucket.
 
 ### The database
 
