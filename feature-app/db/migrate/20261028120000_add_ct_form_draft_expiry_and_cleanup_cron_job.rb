@@ -6,10 +6,6 @@ class AddCtFormDraftExpiryAndCleanupCronJob < ActiveRecord::Migration[8.1]
   def up
     add_column :ct_form_drafts, :expiry_on, :date
 
-    # Raw SQL keeps this migration working when Redis is down at deploy time —
-    # creating via the model would try to register the Sidekiq cron entry in
-    # after_save_commit. The job is scheduled on the next Sidekiq boot instead
-    # (see lib/cm_admin/engine.rb). status: 1 = active.
     execute <<~SQL
       INSERT INTO cm_cron_jobs (name, cron_string, command, status, created_at, updated_at)
       SELECT 'Clean expired form drafts', '@daily',
