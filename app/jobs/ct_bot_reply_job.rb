@@ -14,6 +14,7 @@ class CtBotReplyJob < ApplicationJob
 
     *history, last = conversation.ct_bot_messages.with_rich_text_content.with_attached_files
                                  .where.not(role: :assistant, status: :pending)
+                                 .where(created_at: ..reply.created_at)
                                  .order(:created_at)
     agent = CtBotAgent.new
     request_payloads = []
@@ -25,9 +26,7 @@ class CtBotReplyJob < ApplicationJob
 
     response = stream_reply(agent, last, reply)
     questions = pending_questions(agent)
-    unless questions.any? || (response.stopped? && response.content.present?)
-      raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
-    end
+    raise "Unexpected finish_reason: #{response.finish_reason.inspect}" unless questions.any? || (response.stopped? && response.content.present?)
 
     save_reply(reply, response.content, questions)
   rescue StandardError => e
