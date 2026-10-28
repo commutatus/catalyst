@@ -236,6 +236,7 @@
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
   @extend .dropdown;
+
   display: flex;
   align-items: center;
   gap: 16px;
@@ -245,17 +246,19 @@
       vertical-align: middle;
     }
   }
+
   .bulk-action-toggle {
     --bs-btn-color: var(--bs-primary);
     --bs-btn-hover-color: var(--bs-primary);
     --bs-btn-active-color: var(--bs-primary);
-    --bs-btn-disabled-color: var(--bs-primary);
+    --bs-btn-disabled-color: var(--bs-secondary-color);
     --bs-btn-bg: transparent;
     --bs-btn-border-color: transparent;
     --bs-btn-hover-border-color: transparent;
     --bs-btn-active-border-color: transparent;
     --bs-btn-disabled-bg: transparent;
     --bs-btn-disabled-border-color: transparent;
+
     text-decoration: none;
   }
   .bulk-action-item {
