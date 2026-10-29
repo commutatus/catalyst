@@ -19,7 +19,7 @@
       .auth-card__form-body
         .success-alert
           = render '/layouts/shared/error_messages'
-        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions', action: 'submit->auth-sessions#submit' } do |f|
+        = form_with url: validate_email_path, method: :post, data: { turbo: false, controller: 'auth-sessions button-state', action: 'submit->auth-sessions#submit submit->button-state#start' } do |f|
           - if is_phone_or_email
             / Phone field — shown by default (phone is prioritized)
             .form-field-wrapper data-auth-mode="phone"
@@ -52,4 +52,5 @@
             = hidden_field_tag identifier_field_type, '', data: { auth_mirror: identifier_field_type }
             = hidden_field_tag "user[#{identifier_field_type == 'phone' ? 'phone_number' : 'email'}]", '', data: { auth_mirror: identifier_field_type }
           .form-actions
-            = f.submit 'Continue', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta'
+            = f.button 'Continue', type: 'submit', id: 'login-submit-btn', class: 'btn-cta auth-btn-cta',
+              data: { loading_text: is_password_based ? 'Please wait…' : 'Sending OTP…' }

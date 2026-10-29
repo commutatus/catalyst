@@ -1,7 +1,7 @@
 - path = used_for == 'sign_in' ? '/validate_credentials' : '/validate_reset_password_otp'
 - hidden_identifier = @identifier || @email
 - resend_path = used_for == 'sign_in' ? resend_otp_path(identifier: hidden_identifier, email: hidden_identifier) : send_reset_password_otp_path(email: hidden_identifier)
-= form_tag(path, data: { turbo: false, controller: 'otp-input', otp_input_resend_seconds_value: 30 }) do
+= form_tag(path, data: { turbo: false, controller: 'otp-input button-state', otp_input_resend_seconds_value: 30, action: 'submit->button-state#start' }) do
   .field
     = hidden_field_tag :identifier, hidden_identifier
     = hidden_field_tag :email, hidden_identifier
@@ -18,9 +18,10 @@
           aria: { label: "OTP digit #{index + 1}" },
           data: { otp_input_target: 'digit', action: 'input->otp-input#input keydown->otp-input#keydown paste->otp-input#paste focus->otp-input#select' }
   .form-actions
-    = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta'
+    = button_tag used_for == 'sign_in' ? 'Login' : 'Submit', type: 'submit', class: 'btn-cta auth-btn-cta',
+      data: { loading_text: used_for == 'sign_in' ? 'Logging you in…' : 'Verifying OTP…' }
   .resend-otp-container
-    = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', action: 'click->otp-input#guardResend' } do
+    = link_to resend_path, class: 'resend-otp-btn', id: 'resendOtpBtn', data: { turbo: false, otp_input_target: 'resendLink', loading_text: 'Resending OTP…', action: 'click->otp-input#guardResend click->button-state#start' } do
       i.fa-solid.fa-rotate-right
       span Resend OTP
     span.resend-countdown data-otp-input-target='countdown'
