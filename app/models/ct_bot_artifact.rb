@@ -1,5 +1,5 @@
 class CtBotArtifact < ApplicationRecord
-  enum :kind, { question: 0 }
+  enum :kind, {question: 0}
 
   belongs_to :ct_bot_message, inverse_of: :ct_bot_artifacts
 
@@ -17,14 +17,14 @@ class CtBotArtifact < ApplicationRecord
 
   def answer!(labels)
     labels = Array(labels).compact_blank.uniq
-    return false if labels.empty? || (labels - Array(options).pluck('label')).any? || (labels.many? && !multi_select)
+    return false if labels.empty? || (labels - Array(options).pluck("label")).any? || (labels.many? && !multi_select)
 
     with_lock do
       next false unless open?
 
-      update!(response: { selected: labels }, closed_at: Time.current)
+      update!(response: {selected: labels}, closed_at: Time.current)
       ct_bot_message.ct_bot_conversation.ct_bot_messages
-                    .create!(role: :user, status: :success, content: ERB::Util.html_escape(labels.join(', ')))
+        .create!(role: :user, status: :success, content: ERB::Util.html_escape(labels.join(", ")))
       true
     end
   end
@@ -32,6 +32,6 @@ class CtBotArtifact < ApplicationRecord
   private
 
   def question_present
-    errors.add(:payload, 'must include a question') if payload['question'].blank?
+    errors.add(:payload, "must include a question") if payload["question"].blank?
   end
 end

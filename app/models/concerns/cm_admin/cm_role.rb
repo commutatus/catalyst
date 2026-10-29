@@ -13,10 +13,10 @@ module CmAdmin::CmRole
 
         filter [:name], :search, placeholder: "Search"
 
-        importable class_name: 'PermissionsImporter',
-                   importer_type: 'custom_importer',
-                   sample_file_path: '/permissions_import_sheet.csv',
-                   display_if: ->(_) { current_action&.name == 'index' }
+        importable class_name: "PermissionsImporter",
+          importer_type: "custom_importer",
+          sample_file_path: "/permissions_import_sheet.csv",
+          display_if: ->(_) { current_action&.name == "index" }
 
         bulk_action name: "export_permissions",
           display_name: "Export Permissions",
@@ -49,9 +49,9 @@ module CmAdmin::CmRole
         end
 
         column :name
-        column :is_catalyst_ai_enabled, field_type: :boolean, header: 'Catalyst AI'
-        column :created_at, field_type: :date, format: '%d %b, %Y'
-        column :updated_at, field_type: :date, format: '%d %b, %Y'
+        column :is_catalyst_ai_enabled, field_type: :boolean, header: "Catalyst AI"
+        column :created_at, field_type: :date, format: "%d %b, %Y"
+        column :updated_at, field_type: :date, format: "%d %b, %Y"
       end
 
       cm_show page_title: :name do
@@ -67,7 +67,7 @@ module CmAdmin::CmRole
           cm_show_section "Role details" do
             field :name
             field :default_redirect_path
-            field :is_catalyst_ai_enabled, field_type: :boolean, label: 'Catalyst AI'
+            field :is_catalyst_ai_enabled, field_type: :boolean, label: "Catalyst AI"
           end
           cm_show_section "Log Details" do
             field :created_at, field_type: :date, format: "%d %b, %Y"
@@ -83,9 +83,9 @@ module CmAdmin::CmRole
         cm_section "Details" do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-                                             helper_text: 'Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users'
-          form_field :is_catalyst_ai_enabled, input_type: :switch, label: 'Catalyst AI',
-                                              helper_text: 'Enable the Catalyst AI chat widget for users with this role'
+            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
+          form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
+            helper_text: "Enable the Catalyst AI chat widget for users with this role"
         end
       end
 
@@ -93,9 +93,9 @@ module CmAdmin::CmRole
         cm_section "Details" do
           form_field :name, input_type: :string
           form_field :default_redirect_path, input_type: :string,
-                                             helper_text: 'Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users'
-          form_field :is_catalyst_ai_enabled, input_type: :switch, label: 'Catalyst AI',
-                                              helper_text: 'Enable the Catalyst AI chat widget for users with this role'
+            helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
+          form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
+            helper_text: "Enable the Catalyst AI chat widget for users with this role"
         end
       end
     end

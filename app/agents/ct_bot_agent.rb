@@ -1,6 +1,6 @@
 class CtBotAgent < RubyLLM::Agent
   model provider: :openrouter do
-    PLATFORM_SETTINGS['ct-bot-model'].presence || 'openai/gpt-5.6-sol'
+    PLATFORM_SETTINGS["ct-bot-model"].presence || "openai/gpt-5.6-sol"
   end
 
   instructions do

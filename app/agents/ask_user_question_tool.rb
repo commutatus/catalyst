@@ -6,14 +6,14 @@ class AskUserQuestionTool < RubyLLM::Tool
   TEXT
 
   parameters do
-    string :question, description: 'The question to ask the user'
-    array :options, description: 'Suggested answers the user can pick from', required: false do
+    string :question, description: "The question to ask the user"
+    array :options, description: "Suggested answers the user can pick from", required: false do
       object do
-        string :label, description: 'Short answer text (1-5 words)'
-        string :description, description: 'What choosing this option means', required: false
+        string :label, description: "Short answer text (1-5 words)"
+        string :description, description: "What choosing this option means", required: false
       end
     end
-    boolean :multi_select, description: 'Allow the user to pick more than one option', required: false
+    boolean :multi_select, description: "Allow the user to pick more than one option", required: false
   end
 
   requires_approval { nil }

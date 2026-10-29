@@ -27,8 +27,8 @@ class CmRole < ApplicationRecord
     deleted = {}
     permission_params.each do |model_name, action_arr|
       action_arr.each do |action_name, selected_option|
-        permission_selected = selected_option.key?('is_checked')
-        scope_name = selected_option['scope_name']
+        permission_selected = selected_option.key?("is_checked")
+        scope_name = selected_option["scope_name"]
 
         next if saved[model_name].nil? && !permission_selected
 

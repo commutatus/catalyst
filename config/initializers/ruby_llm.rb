@@ -1,4 +1,4 @@
-require 'ruby_llm'
+require "ruby_llm"
 
 RubyLLM.configure do |config|
   config.openrouter_api_key = Rails.application.credentials.dig(:catalyst_ai, :openrouter_api_key)

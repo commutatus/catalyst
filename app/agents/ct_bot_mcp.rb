@@ -12,9 +12,10 @@ class CtBotMcp < RubyLLM::MCP
       @server.handle_json(message.to_json)
       nil
     end
-    alias cancel notify
+    alias_method :cancel, :notify
 
-    def close; end
+    def close
+    end
   end
 
   transport { Transport.new }

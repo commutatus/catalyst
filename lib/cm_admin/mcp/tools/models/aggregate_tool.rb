@@ -26,9 +26,9 @@ module CmAdmin
             }
             if numeric_columns.any?
               properties[:column] = {
-                type: 'string',
+                type: "string",
                 enum: numeric_columns,
-                description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(', ')}; optional for count)"
+                description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(", ")}; optional for count)"
               }
             end
 

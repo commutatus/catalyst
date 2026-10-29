@@ -8,7 +8,7 @@ class CtCostTracking < ApplicationRecord
   belongs_to :trackable, polymorphic: true
 
   scope :only_current_user, lambda {
-    where(trackable_type: 'CtBotMessage', trackable_id: CtBotMessage.only_current_user.select(:id))
+    where(trackable_type: "CtBotMessage", trackable_id: CtBotMessage.only_current_user.select(:id))
   }
 
   monetize :total_cost_cents, allow_nil: true

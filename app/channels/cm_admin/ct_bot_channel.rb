@@ -10,7 +10,7 @@ module CmAdmin
       end
 
       def verifier
-        Rails.application.message_verifier('cm_admin/ct_bot_channel')
+        Rails.application.message_verifier("cm_admin/ct_bot_channel")
       end
     end
 

@@ -3,8 +3,8 @@ class CtBotConversation < ApplicationRecord
 
   has_paper_trail
 
-  DEFAULT_GREETING = 'Hi! How can I help you today?'.freeze
-  GREETING_SETTING_SLUG = 'ct-bot-greeting'.freeze
+  DEFAULT_GREETING = "Hi! How can I help you today?".freeze
+  GREETING_SETTING_SLUG = "ct-bot-greeting".freeze
 
   belongs_to :user, class_name: CmAdmin.config.user_class.to_s
 

@@ -1,6 +1,6 @@
 class CtBotMessage < ApplicationRecord
-  enum :role, { user: 0, assistant: 1 }
-  enum :status, { pending: 0, success: 1, failed: 2 }
+  enum :role, {user: 0, assistant: 1}
+  enum :status, {pending: 0, success: 1, failed: 2}
 
   include CmAdmin::CtBotMessage
 
@@ -13,8 +13,8 @@ class CtBotMessage < ApplicationRecord
 
   belongs_to :ct_bot_conversation, touch: true
   has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message
-  has_many :cost_trackings, -> { order(:id) }, class_name: 'CtCostTracking', as: :trackable,
-                                               dependent: :destroy, inverse_of: :trackable
+  has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
+    dependent: :destroy, inverse_of: :trackable
 
   monetize :total_cost_cents, allow_nil: true
 
@@ -33,10 +33,10 @@ class CtBotMessage < ApplicationRecord
   end
 
   def broadcast
-    html = CmAdmin::CtBotConversationsController.render(partial: 'cm_admin/chat_widget/ct_bot_message',
-                                                        locals: { message: self })
+    html = CmAdmin::CtBotConversationsController.render(partial: "cm_admin/chat_widget/ct_bot_message",
+      locals: {message: self})
     ActionCable.server.broadcast(CmAdmin::CtBotChannel.broadcasting_for_conversation(ct_bot_conversation_id),
-                                 { id: ActionView::RecordIdentifier.dom_id(self), html: })
+      {id: ActionView::RecordIdentifier.dom_id(self), html:})
   end
 
   def refresh_total_cost!
@@ -62,7 +62,7 @@ class CtBotMessage < ApplicationRecord
 
   def request_reply
     ct_bot_conversation.ct_bot_artifacts.where(closed_at: nil).update_all(closed_at: Time.current)
-    reply = ct_bot_conversation.ct_bot_messages.create!(role: :assistant, status: :pending, content: '')
+    reply = ct_bot_conversation.ct_bot_messages.create!(role: :assistant, status: :pending, content: "")
     CtBotReplyJob.perform_later(reply.id)
   end
 end
