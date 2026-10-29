@@ -412,9 +412,6 @@ module CmAdmin
             show_dropdown: @current_action&.name != "import",
             form_class: "cm_#{form_obj.object.class.name.downcase}_form",
             is_drawer_form: @is_drawer_form,
-            model_name: @model&.name&.underscore,
-            table_name: @model&.ar_model&.table_name,
-            action_name: @current_action&.name,
             form_id: (progressive_draft_for&.form_id if progressive))
         end
       end

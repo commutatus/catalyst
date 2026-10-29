@@ -95,7 +95,6 @@ module CmAdmin
         return advance_to_next_step(step_index) unless last_progressive_step?(step_index)
 
         resource_responder
-        clear_progressive_state if ar_object.errors.empty?
       end
 
       def save_progressive_step_index(step_index)

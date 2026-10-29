@@ -266,11 +266,11 @@ module CmAdmin
             associated_model_name:, allow_create_action:, eager_load_associations:,
             relationship_type:)
           nested_new_action = CmAdmin::Models::Action.new(
-            name: "new_#{action_name}".to_s, child_records: associated_model, action_type: :tab_scoped,
+            name: "new_#{action_name}", child_records: associated_model, action_type: :tab_scoped,
             associated_model_name:, route_type: "collection"
           )
           nested_export_action = CmAdmin::Models::Action.new(
-            name: "export_#{action_name}".to_s, child_records: associated_model, action_type: :tab_scoped,
+            name: "export_#{action_name}", child_records: associated_model, action_type: :tab_scoped,
             associated_model_name:, route_type: "collection"
           )
           @current_action = action
@@ -325,7 +325,6 @@ module CmAdmin
       def step(name, &)
         raise "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
 
-        @current_action.steps ||= []
         current_step = CmAdmin::Models::Step.new(name, current_action: @current_action, cm_model: self)
         @current_action.steps << current_step
         previous_step = @current_step

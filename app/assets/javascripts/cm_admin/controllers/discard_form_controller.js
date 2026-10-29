@@ -2,9 +2,6 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static values = {
-    modelName: String,
-    actionName: String,
-    recordId: String,
     formId: String,
   };
 
@@ -34,7 +31,7 @@ export default class extends Controller {
   }
 
   clearProgressiveStateAndNavigate() {
-    if (this.modelNameValue && this.actionNameValue && this.formIdValue) {
+    if (this.formIdValue) {
       this.clearProgressiveState().finally(() => this.navigateAfterDiscard());
     } else {
       this.navigateAfterDiscard();
@@ -54,12 +51,7 @@ export default class extends Controller {
         "X-CSRF-Token": csrfToken,
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({
-        model_name: this.modelNameValue || "",
-        action_name: this.actionNameValue || "",
-        record_id: this.recordIdValue || "",
-        form_id: this.formIdValue || "",
-      }),
+      body: new URLSearchParams({ form_id: this.formIdValue }),
     }).catch(() => {});
   }
 

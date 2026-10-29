@@ -35,6 +35,7 @@ module CmAdmin
     include Models::Blocks
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
+
     MCP_ALL_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
@@ -363,6 +364,7 @@ module CmAdmin
       if available_actions.present?
         klass = Class.new(CmAdmin::ResourceController) do
           include Pundit::Authorization
+
           rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
           available_actions.each do |action|
@@ -397,6 +399,7 @@ module CmAdmin
       if available_actions.present?
         klass = Class.new(ApplicationPolicy) do
           include CmAdmin::PermissionHelper
+
           available_actions.each do |action|
             define_method :"#{action.name}?" do
               return false unless Current.user.respond_to?(:cm_role_id)
