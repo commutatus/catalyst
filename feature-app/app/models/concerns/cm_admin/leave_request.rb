@@ -114,7 +114,8 @@ module CmAdmin
               helper_method: :select_options_for_user,
               display_if: ->(_) { Current.user&.permission_with_scope?(model_name: "LeaveRequest", action_name: "new", scope_name: "all") },
               label: "Leave Applicant", placeholder: "Select leave applicant"
-            form_field :leave_type_id, input_type: :single_select, helper_method: :select_options_for_active_leave_type
+            form_field :leave_type_id, input_type: :single_select, helper_method: :select_options_for_active_leave_type,
+              can_create_new_entity: true
             form_field :duration_type, input_type: :single_select,
               html_attrs: {"data-action": "change->fields#show",
                            "data-cm-visible-id": "end_date day_session",

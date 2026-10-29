@@ -262,10 +262,21 @@ export default class extends Controller {
       this.saveAndContinue(form);
       return;
     }
-    HTMLFormElement.prototype.submit.call(form);
+    this.submitForm(form);
     window.hasUnsavedChanges = false;
     this.hideDropdown();
     if (form.dataset.isDrawerForm !== "true") this.showLoading();
+  }
+
+  // A native form.submit() skips submit listeners, so the jQuery ones (drawer
+  // forms sent over AJAX, nested row positions) would never run. jQuery's
+  // trigger runs them first and only submits natively if none prevented it.
+  submitForm(form) {
+    if (window.jQuery) {
+      window.jQuery(form).trigger("submit");
+    } else {
+      HTMLFormElement.prototype.submit.call(form);
+    }
   }
 
   setConvertedTimes(form) {
