@@ -20,7 +20,7 @@ module CmAdmin
         copy_file "current.rb", "app/models/current.rb"
         inject_into_file "app/models/#{model_name.underscore}.rb", before: "end\n" do
           <<-RUBY
-  # Remove this once role is setup and mentioned in zcm_admin.rb
+  # Remove this once role is setup and mentioned in cm_admin.rb
   def super_admin?
     true
   end

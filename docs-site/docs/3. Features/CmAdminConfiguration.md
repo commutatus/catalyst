@@ -1,9 +1,9 @@
 # CmAdmin Configuration
 
-All cm-admin global settings live in the initializer file (`config/initializers/zcm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The leading `z` in the filename ensures the initializer is loaded last in the Rails boot sequence, so any models it references are already defined.
+All cm-admin global settings live in the initializer file (`config/initializers/cm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The block is applied once every app initializer has run, so the file can have any name and the models it references can rely on your other initializers (Devise, constants, etc.). Changes to the block need a server restart, but model references in it are refreshed on every code reload in development.
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.layout = 'admin'
   config.included_models = [User, Post]

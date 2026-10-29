@@ -48,16 +48,6 @@ To release a new version of the Gem you can use Github Actions.
 Go to Actions tab in your repository and click on `Bump Gem` workflow.
 You will see `Run workflow` button click on it and choose `Bump Type`, then click `Run Workflow` and it will bump the version of the gem and push the changes to the repository.
 
-## Integration Guidelines
-
-To ensure smooth integration of the `cm_admin` gem with your Rails application, follow these guidelines:
-
-#### 1. Initializer File Naming
-
-The initializer must be named `zcm_admin.rb`.
-
-The leading `z` ensures that the file is loaded last in the Rails boot sequence.
-
 ## Contributing
 
 Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/cm-admin).

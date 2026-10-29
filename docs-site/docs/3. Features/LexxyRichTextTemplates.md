@@ -35,7 +35,7 @@ rails db:migrate
 Update your CM Admin configuration:
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.included_models = [Constant, User, CmRole, DemoForm, CmPlatformSetting, CmSupportTicket, CmCronJob, CmCronJobLog, ApiToken, CmPrompt]
   # ... other configuration

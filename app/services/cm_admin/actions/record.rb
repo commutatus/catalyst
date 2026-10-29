@@ -2,7 +2,7 @@ module CmAdmin
   module Actions
     class Record < Base
       def call
-        ar_object = if action.name == "show"
+        ar_object = if %w[show history].include?(action.name)
           scoped_model = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, model.name.constantize).resolve
           fetch_ar_object(scoped_model, params[:id])
         else
