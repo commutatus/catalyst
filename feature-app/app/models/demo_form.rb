@@ -20,6 +20,8 @@ class DemoForm < ApplicationRecord
   validates :form_url, format: {with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: "must be a valid URL"}, allow_blank: true
   validates :email, format: {with: URI::MailTo::EMAIL_REGEXP}, allow_blank: true
 
+  monetize :budget_cents, allow_nil: true
+
   delegate :name, to: :currency, prefix: true, allow_nil: true
   delegate :full_name, to: :user, prefix: true, allow_nil: true
 

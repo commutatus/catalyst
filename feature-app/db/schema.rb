@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -431,6 +431,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
     t.integer "age"
     t.string "api_token"
     t.date "birth_date"
+    t.bigint "budget_cents"
     t.bigint "category_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.bigint "currency_id"

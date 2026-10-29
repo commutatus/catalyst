@@ -27,6 +27,12 @@ module CmAdmin
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :email
           column :user_id
+          column :age
+          column :price
+          column :budget
+          column :image, field_type: :image
+          column :short_code, field_type: :association, association_name: :currency, association_type: :belongs_to,
+            header: "Currency Code"
         end
 
         cm_show page_title: :name do
@@ -37,7 +43,10 @@ module CmAdmin
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :age, field_type: :integer
               field :price, field_type: :decimal, display_if: ->(demo_form) { demo_form.is_active? }
+              field :budget, field_type: :money
               field :currency_name
+              field :short_code, field_type: :association, association_name: "currency", association_type: "belongs_to",
+                label: "Currency Code"
               field :tag_names
               field :category_names
               field :birth_date, field_type: :date, format: "%d-%m-%Y"

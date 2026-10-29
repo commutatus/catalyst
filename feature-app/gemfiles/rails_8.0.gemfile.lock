@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (8.3.8)
+    cm-admin (8.3.11)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -606,6 +606,7 @@ DEPENDENCIES
   image_processing
   importmap-rails
   jbuilder
+  json_schemer
   jwt
   lograge
   money-rails
