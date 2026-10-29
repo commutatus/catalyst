@@ -26,7 +26,9 @@ class CtBotReplyJob < ApplicationJob
 
     response = stream_reply(agent, last, reply)
     questions = pending_questions(agent)
-    raise "Unexpected finish_reason: #{response.finish_reason.inspect}" unless questions.any? || (response.stopped? && response.content.present?)
+    unless questions.any? || (response.stopped? && response.content.present?)
+      raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
+    end
 
     save_reply(reply, response.content, questions)
   rescue StandardError => e
