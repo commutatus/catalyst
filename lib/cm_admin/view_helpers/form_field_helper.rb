@@ -55,7 +55,7 @@ module CmAdmin
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         content_tag :div, class: "form-check form-switch" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-          classes = "field-control form-check-input #{additional_class}"
+          classes = "form-check-input #{additional_class}"
           additional_attributes = {
             id: switch_id,
             role: "switch",
@@ -137,7 +137,7 @@ module CmAdmin
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        formatted_value = value.instance_of?(String) ? DateTime.parse(value).strftime("%d-%m-%Y") : value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
 
         classes = "field-control #{additional_class}"
         data_attributes = {behaviour: "date-only"}
@@ -161,7 +161,7 @@ module CmAdmin
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        formatted_value = value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
         classes = "field-control #{additional_class}"
 
         data_attributes = {behaviour: "date-only"}
@@ -177,20 +177,9 @@ module CmAdmin
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        parsed_value = if value.present? && value.instance_of?(String)
-          DateTime.parse(value)
-        else
-          value
-        end
-
         timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
         user_timezone = timezone_value.to_s == "user_timezone"
-        display_value = if parsed_value.present? && timezone_value.present? && !user_timezone
-          parsed_value.in_time_zone(timezone_value)
-        else
-          parsed_value
-        end
-        formatted_value = display_value&.strftime("%d-%m-%Y %H:%M")
+        formatted_value = format_date_value(value, "%d-%m-%Y %H:%M", timezone: (timezone_value unless user_timezone))
 
         classes = "field-control #{additional_class}"
         additional_attributes = {
@@ -577,6 +566,18 @@ module CmAdmin
       end
 
       private
+
+      def safe_parse_datetime(value)
+        DateTime.parse(value)
+      rescue ArgumentError
+        nil
+      end
+
+      def format_date_value(value, format, timezone: nil)
+        parsed = value.instance_of?(String) ? safe_parse_datetime(value) : value
+        parsed = parsed.in_time_zone(timezone) if parsed.present? && timezone.present?
+        parsed&.strftime(format) || (value if value.instance_of?(String))
+      end
 
       def call_display_if(display_if_proc, record, params)
         if display_if_proc.parameters.length >= 2 && display_if_proc.parameters[1][0] != :rest
