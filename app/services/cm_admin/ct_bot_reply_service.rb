@@ -18,7 +18,7 @@ module CmAdmin
       Current.user = conversation.user
 
       response = stream_reply
-      unless pending_questions.any? || (response.stopped? && response.content.present?)
+      if pending_questions.empty? && (!response.stopped? || response.content.blank?)
         raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
       end
 

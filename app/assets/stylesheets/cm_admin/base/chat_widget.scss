@@ -4,7 +4,7 @@
   right: 40px;
   bottom: 40px;
   gap: 12px;
-  z-index: 1040;
+  z-index: $zindex-fixed;
 
   &__toggle {
     @include transition-linear;

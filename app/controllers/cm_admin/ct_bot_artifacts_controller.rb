@@ -1,17 +1,13 @@
 module CmAdmin
   class CtBotArtifactsController < ApplicationController
-    before_action :ensure_catalyst_ai_enabled
+    include CatalystAiAccess
 
     def answer
-      conversation = ::CtBotConversation.where(user: Current.user).find(params[:ct_bot_conversation_id])
-      conversation.ct_bot_artifacts.question.find(params[:id]).answer!(params.permit(selected: [])[:selected])
+      conversation = CtBotArtifacts::Answer.call(
+        user: Current.user, conversation_id: params[:ct_bot_conversation_id], id: params[:id],
+        selected: params.permit(selected: [])[:selected]
+      )
       redirect_to ct_bot_conversation_path(conversation), status: :see_other
-    end
-
-    private
-
-    def ensure_catalyst_ai_enabled
-      head :not_found unless Current.user&.cm_role&.catalyst_ai_enabled?
     end
   end
 end

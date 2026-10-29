@@ -1,0 +1,33 @@
+module CmAdmin
+  module CtBotConversations
+    class Create < Base
+      TITLE_LENGTH = 200
+
+      def initialize(user:, message_params:)
+        super(user:)
+        @message_params = message_params
+      end
+
+      def call
+        conversation.ct_bot_messages.build(role: :assistant, status: :success, content: ::CtBotConversation.greeting)
+        conversation.ct_bot_messages.build(message_params.merge(role: :user, status: :success))
+        conversation.save
+        conversation
+      end
+
+      private
+
+      attr_reader :message_params
+
+      def conversation
+        @conversation ||= conversations.new(title:)
+      end
+
+      def title
+        title = ActionController::Base.helpers.strip_tags(message_params[:content]).to_s.squish.presence ||
+          Array(message_params[:files]).map(&:original_filename).join(", ")
+        title.truncate(TITLE_LENGTH)
+      end
+    end
+  end
+end
