@@ -13,7 +13,7 @@ class JobApplication < ApplicationRecord
 
   validates :user_id, uniqueness: {scope: :job_id, message: "has already applied for this job"}
   validate :job_must_be_open, on: :create
-  validate :required_questions_must_be_answered
+  validate :required_questions_must_be_answered, on: :create
 
   delegate :title, :description, to: :job, prefix: true, allow_nil: true
   delegate :full_name, to: :user, prefix: true, allow_nil: true

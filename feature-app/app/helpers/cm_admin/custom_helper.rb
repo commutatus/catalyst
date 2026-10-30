@@ -80,11 +80,12 @@ module CmAdmin
     def job_apply_link(record, _field_name)
       return unless record.open?
 
-      apply_url = "/cm_admin/job_applications/new?" + {
+      mount_path = CmAdmin::Engine.mount_path
+      apply_url = "#{mount_path}/job_applications/new?" + {
         associated_class: "job",
         associated_id: record.id,
         foreign_key: "job_id",
-        referrer: "/cm_admin/jobs/#{record.id}/job_applications"
+        referrer: "#{mount_path}/jobs/#{record.id}/job_applications"
       }.to_query
       link_to "Apply", apply_url, class: "btn-secondary", data: {turbo_frame: "_top"}
     end
