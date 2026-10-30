@@ -1,3 +1,6 @@
+# Lint for the oldest Ruby the gem supports (cm_admin.gemspec), not the one running StandardRB
+ruby_version: 3.3
+
 ignore:
   - feature-app/artifacts/**/*
   - feature-app/db/schema.rb
