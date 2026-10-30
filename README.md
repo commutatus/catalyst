@@ -57,17 +57,14 @@ bin/ci
 ```
 
 This runs StandardRB on Ruby files and Stylelint on SCSS files changed on this
-branch, then runs `gh signoff` to mark the commit as linted. `gh signoff`
+branch, then runs `gh signoff ' linting'` to mark the commit as linted. `gh signoff`
 requires the [gh-signoff](https://github.com/basecamp/gh-signoff) extension
-(`gh extension install basecamp/gh-signoff`). The
-`runner / linters` workflow checks for a
-successful `signoff` commit status first: when present, it skips hosted linting;
-when absent, it runs StandardRB and Stylelint in GitHub Actions. The `Security`
+(`gh extension install basecamp/gh-signoff`). Linting runs locally only —
+there is no hosted linters workflow. The `Security`
 workflow job remains hosted in GitHub Actions.
 
-For the signoff to act as the merge requirement, configure the repository's
-branch rules to require the `signoff` status context. A signoff posted after the
-workflow has already checked statuses will not cancel a lint run that's underway.
+The `signoff/ linting` status is a required merge check — a branch cannot merge
+without it, so `bin/ci` must run on the latest pushed commit.
 
 ## Contributing
 
