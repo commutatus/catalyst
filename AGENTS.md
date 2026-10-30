@@ -126,9 +126,8 @@ cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB 
 npx prettier --write <changed .js/.css/.scss/.json files>
 ```
 
-CI runs Brakeman (`.github/workflows/security.yml`). StandardRB and stylelint are covered locally
-by `bin/ci` plus the `signoff` commit status (see README). A lefthook pre-commit hook
-(`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
+CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
+pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
 
 ## Docs site
 
@@ -152,10 +151,9 @@ npm run build    # or `npm start` for a dev server
   Chrome and chromedriver into `~/.cache/selenium` on the first run (needs network access).
 - **No `RAILS_MASTER_KEY` is needed** for the test environment.
 - **Setup changes tracked files.** `bundle install` can bump the `cm-admin` version in
-  `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`, and `npm ci` rewrites the root
-  `yarn.lock`. Revert or leave these out of your
+  `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
-  `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles yarn.lock`.
+  `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
 - The root `spec/` holds only the bundler scaffold spec. CI does
   not run it; write specs under `feature-app/spec/`.
 - See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
