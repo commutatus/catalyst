@@ -9,6 +9,24 @@ module CmAdmin
         model_object.find(id)
       end
 
+      def scoped_records_source(scope_class = nil)
+        scope_class ||= "CmAdmin::#{model.name}Policy#{controller.action_name.classify}Scope".safe_constantize
+        scope_class ? scope_class.new(Current.user, model.name.constantize).resolve : ar_model
+      end
+
+      def ensure_within_permission_scope(ar_object, scope_class = nil)
+        scope = scoped_records_source(scope_class)
+        return if scope.equal?(ar_model) || !scope.respond_to?(:scope_for_create)
+
+        scope.scope_for_create.stringify_keys.each do |attribute, expected|
+          record_value = ar_object[attribute]
+          next if record_value.nil?
+          next if record_value == ar_object.class.type_for_attribute(attribute).cast(expected)
+
+          raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope"
+        end
+      end
+
       def resource_params(form_params = params)
         columns = model.ar_model.columns_hash.map do |_key, ar_adapter|
           ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? {ar_adapter.name => []} : ar_adapter.name.to_sym

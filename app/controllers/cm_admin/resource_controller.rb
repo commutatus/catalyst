@@ -316,7 +316,9 @@ module CmAdmin
       @model = current_model
       return render json: {error: "Model not found"}, status: :not_found if @model.blank?
 
-      @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
+      scope_class = "CmAdmin::#{@model.name}PolicyIndexScope".safe_constantize
+      records_source = scope_class ? scope_class.new(Current.user, @model.ar_model).resolve : @model.ar_model
+      @ar_object = actions_service.fetch_ar_object(records_source, params[:id])
       referrer = params[:referrer]
       cm_bc = begin
         referrer_query = referrer.present? ? URI.parse(referrer).query : nil
