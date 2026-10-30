@@ -33,6 +33,8 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
+| `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature               |
+| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input        |
 
 ---
 
@@ -573,6 +575,60 @@ rails generate cm_admin:add_name_to_api_token
 **Why you need it:**
 
 **Upgrade existing installations** to give every API token a mandatory, human-readable name (max 100 characters), making it easier to identify what each token is used for and to search tokens by name.
+
+---
+
+### 22. Add Bot Conversations Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_bot_conversations
+```
+
+**What it does:**
+
+- Creates migration for `ct_bot_conversations` (chat conversations per user)
+- Creates migration for `ct_bot_messages` (user/assistant messages with rich text content and file attachments)
+- Creates migration for `ct_bot_artifacts` (interactive elements such as clarifying-question cards)
+- Creates migration for `ct_cost_trackings` (per-request token usage and cost)
+- Creates migration adding `is_catalyst_ai_enabled` to `cm_roles` (per-role opt-in flag)
+
+**Next steps:**
+
+- Add `CtBotConversation, CtBotMessage, CtCostTracking` to `config.included_models` in `zcm_admin.rb`
+- Run `rails db:migrate`
+- Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
+- Ensure `config/cable.yml` exists (Redis adapter recommended in production) — replies stream over ActionCable
+- Declare `mcp_actions` on the models the assistant may query
+- Enable **Catalyst AI** on each `CmRole` that should see the widget
+
+**Why you need it:**
+
+Sets up **Catalyst AI (CT Bot)** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](./3.%20Features/CatalystAi.md) for the full feature guide.
+
+---
+
+### 24. Add Bot Transcriptions Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_bot_transcriptions
+```
+
+**What it does:**
+
+- Creates migration for `ct_bot_transcriptions` (voice recordings with their transcribed text, status and cost, optionally linked to a conversation and message)
+
+**Next steps:**
+
+- Add `CtBotTranscription` to `config.included_models` in `zcm_admin.rb`
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Enables **voice input** in the Catalyst AI chat widget (added in v8.4.1). Run it after `add_bot_conversations` — on existing Catalyst AI installs and fresh installs alike. See the [v8.4.1 upgrade guide](./5.%20Upgrade%20Guide/v8.4.1.md).
 
 ---
 

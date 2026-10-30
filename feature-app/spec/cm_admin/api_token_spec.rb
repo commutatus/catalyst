@@ -192,4 +192,24 @@ RSpec.describe ApiToken, type: :model do
       expect(resolved).to match_array([own_pat, other_pat])
     end
   end
+
+  describe "versioning" do
+    it "is paper trail enabled" do
+      expect(ApiToken.new).to respond_to(:versions)
+    end
+
+    it "creates a version on create" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      expect(api_token.versions.count).to eq(1)
+      expect(api_token.versions.last.event).to eq("create")
+    end
+
+    it "creates a version on update" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      api_token.update!(name: "Renamed Token")
+      expect(api_token.versions.count).to eq(2)
+      expect(api_token.versions.last.event).to eq("update")
+      expect(api_token.versions.last.object_changes).to include("name")
+    end
+  end
 end

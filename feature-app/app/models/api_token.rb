@@ -1,4 +1,6 @@
 class ApiToken < ApplicationRecord
+  has_paper_trail
+
   include CmAdmin::ApiToken
 
   belongs_to :user

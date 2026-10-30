@@ -10,6 +10,7 @@
       - all_permissions = @ar_object.cm_permissions.group_by(&:ar_model_name)
       - cm_models.each do |model|
         - next if model.override_policy == true
+        - next if CmRole::CATALYST_AI_MODELS.include?(model.name) && !@ar_object.catalyst_ai_enabled?
         .form-container[data-section="permission-model-item"]
           .form-title-wrapper
             .title-switch

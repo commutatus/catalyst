@@ -1,4 +1,6 @@
 class ApiToken < ApplicationRecord
+  has_paper_trail
+
   enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 

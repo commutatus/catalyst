@@ -25,6 +25,15 @@ CmAdmin::Engine.routes.draw do
 
   match "/mcp", to: "mcp#handle", via: %i[get post delete], as: :mcp if CmAdmin.config.mcp_enabled
 
+  resources :ct_bot_conversations, path: "bot_conversations", only: %i[index new show create] do
+    patch :mark_read, on: :member, path: "read"
+    resources :ct_bot_messages, path: "messages", only: :create
+    resources :ct_bot_artifacts, path: "artifacts", only: [] do
+      post :answer, on: :member
+    end
+  end
+  resources :ct_bot_transcriptions, path: "bot_transcriptions", only: :create
+
   # Custom routes for specific controllers
   scope "requests" do
     get "options", to: "requests#options", as: "requests_options"
