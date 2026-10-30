@@ -46,3 +46,6 @@ app/assets/builds/*
 
 # Failure screenshots from system specs
 /artifacts
+
+# Ignore locally installed gems (BUNDLE_PATH in CI).
+/vendor/bundle
