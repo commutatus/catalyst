@@ -4,6 +4,7 @@ module CmAdmin
     include Pagy::Backend
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+    include CmAdmin::ProgressiveFormHelper
     include CmAdmin::CtPageViews
 
     helper CmAdmin::ViewHelpers
@@ -122,6 +123,8 @@ module CmAdmin
       result = CmAdmin::Actions::Update.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
 
+      return actions_service.progressive_form_responder(params) if result.progressive
+
       actions_service.resource_responder
     end
 
@@ -130,6 +133,8 @@ module CmAdmin
       set_audit_context(action_type: "default", action_name: "create")
       result = CmAdmin::Actions::Create.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
+
+      return actions_service.progressive_form_responder(params) if result.progressive
 
       actions_service.resource_responder
     end
@@ -298,6 +303,7 @@ module CmAdmin
 
       result = CmAdmin::Actions::Drawer.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
       @action = result.action
+      @current_action = @action
       @ar_object = result.ar_object
       @drawer_parent_id = result.drawer_parent_id
       if result.new_record

@@ -55,7 +55,7 @@ module CmAdmin
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         content_tag :div, class: "form-check form-switch" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-          classes = "field-control form-check-input #{additional_class}"
+          classes = "form-check-input #{additional_class}"
           additional_attributes = {
             id: switch_id,
             role: "switch",
@@ -137,7 +137,7 @@ module CmAdmin
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        formatted_value = value.instance_of?(String) ? DateTime.parse(value).strftime("%d-%m-%Y") : value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
 
         classes = "field-control #{additional_class}"
         data_attributes = {behaviour: "date-only"}
@@ -161,7 +161,7 @@ module CmAdmin
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        formatted_value = value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
         classes = "field-control #{additional_class}"
 
         data_attributes = {behaviour: "date-only"}
@@ -177,20 +177,9 @@ module CmAdmin
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        parsed_value = if value.present? && value.instance_of?(String)
-          DateTime.parse(value)
-        else
-          value
-        end
-
         timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
         user_timezone = timezone_value.to_s == "user_timezone"
-        display_value = if parsed_value.present? && timezone_value.present? && !user_timezone
-          parsed_value.in_time_zone(timezone_value)
-        else
-          parsed_value
-        end
-        formatted_value = display_value&.strftime("%d-%m-%Y %H:%M")
+        formatted_value = format_date_value(value, "%d-%m-%Y %H:%M", timezone: (timezone_value unless user_timezone))
 
         classes = "field-control #{additional_class}"
         additional_attributes = {
@@ -251,7 +240,8 @@ module CmAdmin
 
           concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
             data_attributes: {"single-file-upload-target": "preview"})
-          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          attached_obj = form_obj.object.send(cm_field.field_name)
+          is_attached = attached_obj&.attached? && !progressive_attachment_destroy_ids.include?(attached_obj.id.to_s)
           is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
@@ -433,7 +423,8 @@ module CmAdmin
       end
 
       # Extracts symbols from the input string.
-      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to
+      # [:draft_order_product_attributes] removes th draft_order by dropping it
       # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
       # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
       def extract_symbols(input)
@@ -449,12 +440,15 @@ module CmAdmin
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
+        destroy_ids = progressive_attachment_destroy_ids
         content_tag(:div, data: {section: "image-preview"}.merge(data_attributes)) do
           if attached.instance_of?(ActiveStorage::Attached::Many)
             attached.each do |attachment|
+              next if destroy_ids.include?(attachment.id.to_s)
+
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached&.attached?
+          elsif attached&.attached? && !destroy_ids.include?(attached.id.to_s)
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
@@ -559,7 +553,7 @@ module CmAdmin
           options.merge(html_attrs) do |key, oldval, newval|
             case key.to_s
             when "class"
-              oldval + " " + newval
+              "#{oldval} #{newval}"
             when "data", "aria"
               oldval.merge(newval)
             else
@@ -573,8 +567,20 @@ module CmAdmin
 
       private
 
+      def safe_parse_datetime(value)
+        DateTime.parse(value)
+      rescue ArgumentError
+        nil
+      end
+
+      def format_date_value(value, format, timezone: nil)
+        parsed = value.instance_of?(String) ? safe_parse_datetime(value) : value
+        parsed = parsed.in_time_zone(timezone) if parsed.present? && timezone.present?
+        parsed&.strftime(format) || (value if value.instance_of?(String))
+      end
+
       def call_display_if(display_if_proc, record, params)
-        if display_if_proc.parameters.length >= 2
+        if display_if_proc.parameters.length >= 2 && display_if_proc.parameters[1][0] != :rest
           display_if_proc.call(record, params)
         else
           display_if_proc.call(record)
