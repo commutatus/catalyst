@@ -1,6 +1,6 @@
 module CmAdmin
   class CtBotArtifactsController < ApplicationController
-    include CatalystAiAccess
+    include CatalystAgentAccess
 
     def answer
       conversation = CtBotArtifacts::Answer.call(

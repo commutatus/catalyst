@@ -1,7 +1,7 @@
 module CmAdmin
   class CtBotConversationsController < ApplicationController
     include Pagy::Backend
-    include CatalystAiAccess
+    include CatalystAgentAccess
 
     helper ::LocalTimeHelper
 
@@ -42,7 +42,7 @@ module CmAdmin
     private
 
     def message_params
-      params.require(:ct_bot_message).permit(:content, files: [])
+      params.require(:ct_bot_message).permit(:content, files: [], ct_bot_transcription_ids: [])
     end
   end
 end

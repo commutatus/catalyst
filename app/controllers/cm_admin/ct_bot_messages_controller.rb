@@ -1,6 +1,6 @@
 module CmAdmin
   class CtBotMessagesController < ApplicationController
-    include CatalystAiAccess
+    include CatalystAgentAccess
 
     def create
       conversation = CtBotMessages::Create.call(
@@ -12,7 +12,7 @@ module CmAdmin
     private
 
     def message_params
-      params.require(:ct_bot_message).permit(:content, files: [])
+      params.require(:ct_bot_message).permit(:content, files: [], ct_bot_transcription_ids: [])
     end
   end
 end
