@@ -1,0 +1,171 @@
+# AGENTS.md
+
+Setup and test guide for AI coding agents working on cm-admin.
+
+## Repository layout
+
+| Path           | What it is                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/` (root)     | The `cm-admin` Rails engine / gem (`cm_admin.gemspec`, Ruby >= 3.3). Code lives in `app/`, `lib/`, `config/`. |
+| `feature-app/` | A Rails app that mounts the engine via `gem "cm-admin", path: "../"`. **All real specs run here.**            |
+| `docs-site/`   | Docusaurus 3 documentation site.                                                                              |
+
+`feature-app/` runs its specs under an [Appraisal](https://github.com/thoughtbot/appraisal) matrix
+(`feature-app/Appraisals`): `rails-8.0` and `rails-8.1`. CI runs both.
+
+## Toolchain
+
+Ruby and Node versions come from `.tool-versions` — root and `feature-app/` files agree, and
+CI reads the same files. Just run `mise install` from the repo root; don't hardcode versions here.
+
+| Tool       | Version    | Notes                                                                              |
+| ---------- | ---------- | ---------------------------------------------------------------------------------- |
+| PostgreSQL | 17         | User `postgres` / password `postgres` on `localhost:5432`.                         |
+| Chrome     | any recent | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`).         |
+
+## Fresh environment setup (Ubuntu / Debian)
+
+Run everything from the repo root unless a step `cd`s. Steps 1–2 are one-time machine setup;
+steps 3–6 match the CI job.
+
+### 1. Ruby and Node
+
+```bash
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise trust -a
+~/.local/bin/mise install                  # installs ruby + node versions pinned in .tool-versions
+eval "$(~/.local/bin/mise env -s bash)"    # load the toolchain into this shell
+ruby -v && node -v
+```
+
+Building gems with native extensions (`pg`, etc.) needs:
+
+```bash
+sudo apt-get update && sudo apt-get install -y build-essential libpq-dev libyaml-dev libssl-dev zlib1g-dev libffi-dev
+```
+
+### 2. PostgreSQL 17
+
+Either a container (same as the CI service):
+
+```bash
+docker run -d --name cm-admin-pg -p 5432:5432 \
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres postgres:17
+```
+
+or a native install (use this if Docker Hub rate-limits you):
+
+```bash
+sudo apt-get install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+sudo apt-get install -y postgresql-17
+sudo service postgresql start
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+```
+
+### 3. Ruby gems
+
+`RAILS_TEST_VERSION` picks the appraisal (`8.0` or `8.1`); CI uses it for every step below.
+
+```bash
+export RAILS_TEST_VERSION=8.1
+export BUNDLE_PATH="$PWD/feature-app/vendor/bundle" BUNDLE_JOBS=4 BUNDLE_RETRY=3
+
+cd feature-app
+bundle install
+bundle exec appraisal generate                # don't use `appraisal install`: it installs every appraisal
+BUNDLE_GEMFILE="$PWD/gemfiles/rails_${RAILS_TEST_VERSION}.gemfile" bundle install
+cd ..
+```
+
+No private gem credentials are needed: `BUNDLE_CM___GEMS__COMMUTATUS__COM` in the workflow is not
+used by any Gemfile.
+
+### 4. JS dependencies (repo root)
+
+```bash
+npm ci --prefer-offline --no-audit --no-fund
+```
+
+### 5. Test database
+
+```bash
+cd feature-app
+cp config/database.yml.ci config/database.yml
+RAILS_ENV=test bundle exec rails db:drop db:create db:migrate
+RAILS_ENV=test bundle exec rake parallel:drop parallel:create parallel:load_schema parallel:seed
+```
+
+### 6. Assets
+
+```bash
+RAILS_ENV=test bundle exec rails assets:precompile
+```
+
+## Running tests
+
+From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
+
+```bash
+# Full suite, exactly like CI (parallel, one process per CPU core)
+bundle exec appraisal rails-${RAILS_TEST_VERSION} parallel_rspec spec
+
+# A single file or example, while iterating (uses feature-app/Gemfile.lock)
+bundle exec rspec spec/models/blog_management_spec.rb
+bundle exec rspec spec/cm_admin/display_if_spec.rb:42
+```
+
+- `SCREENSHOTS=1` captures a screenshot for every system example. Failing examples always get one.
+  They are written to `feature-app/artifacts/screenshots/`.
+- To test the other Rails version, set `RAILS_TEST_VERSION=8.0` and repeat steps 3, 5 and 6.
+
+## Lint
+
+```bash
+cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB (config in root .standard.yml)
+npx prettier --write <changed .js/.css/.scss/.json files>
+```
+
+CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
+pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
+
+### Signoff
+
+PRs need the `signoff/ linting` commit status before merge; it is the only required signoff (plain
+`gh signoff` is not needed). It uses the `basecamp/gh-signoff` gh extension
+(`gh extension install basecamp/gh-signoff`) and signs the current branch's HEAD commit, which must be pushed.
+
+```bash
+bin/ci   # lints files changed since origin/main, then runs `gh signoff " linting"`
+```
+
+`gh signoff` refuses to run with uncommitted or untracked files; run it from a clean checkout (e.g. a
+`git worktree` of the PR branch). If the PR branch predates `bin/ci`, run `origin/main`'s copy against it.
+
+## Docs site
+
+```bash
+cd docs-site
+npm ci
+npm run build    # or `npm start` for a dev server
+```
+
+## Gotchas
+
+- **`config/database.yml` is machine-specific and gitignored.** Always create it from
+  `config/database.yml.ci`; never commit it.
+- **Parallel test databases** are named `feature_test_app_test<TEST_ENV_NUMBER>`
+  (`feature_test_app_test`, `feature_test_app_test2`, …). After a schema change, rerun step 5.
+- **`assets:precompile` runs `npm install` in the engine root** via `CmAdminCssBundler`
+  (`lib/cm_admin_css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
+  It needs Node and network access. After changing engine SCSS, rerun step 6.
+- **System specs need Chrome.** Capybara uses headless Chrome through Selenium
+  (`feature-app/spec/support/capybara.rb`). If no Chrome is installed, Selenium Manager downloads
+  Chrome and chromedriver into `~/.cache/selenium` on the first run (needs network access).
+- **No `RAILS_MASTER_KEY` is needed** for the test environment.
+- **Setup changes tracked files.** `bundle install` can bump the `cm-admin` version in
+  `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
+  commits unless the change is intended:
+  `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
+- There is no root `spec/` directory; write specs under `feature-app/spec/`.
+- See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).

@@ -1,0 +1,758 @@
+.chat-widget {
+  @include flex($direction: column, $align: flex-end);
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+  gap: 12px;
+  z-index: $zindex-fixed;
+
+  &__toggle {
+    @include transition-linear;
+    @include flex($justify: center, $align: center);
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: $circle;
+    background-color: $blue;
+    color: $white;
+    font-size: $t1-text;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    cursor: pointer;
+
+    &:hover {
+      background: $blue-regular-clr;
+    }
+  }
+
+  &__badge {
+    @include flex($justify: center, $align: center);
+    @include font($size: 10px, $color: $white, $weight: 600);
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background-color: $red-regular-clr;
+    pointer-events: none;
+  }
+
+  &__panel {
+    display: none;
+    flex-direction: column;
+    width: 375px;
+    max-width: calc(100vw - 80px);
+    height: 640px;
+    max-height: calc(100vh - 132px);
+    overflow: hidden;
+    background-color: $white;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-8;
+    box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.2);
+    transition: width 0.2s ease;
+  }
+
+  &--open &__panel {
+    display: flex;
+  }
+
+  &--expanded &__panel {
+    width: 750px;
+  }
+
+  &__view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &__page {
+    @include flex($direction: column);
+    gap: inherit;
+  }
+
+  &__header {
+    @include flex($align: center, $justify: space-between);
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid $grey-lighter-clr;
+  }
+
+  &__title {
+    @include font($size: $t1-text, $color: $ink-regular-clr, $weight: 600);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__icon {
+    @include flex($justify: center, $align: center);
+  }
+
+  &__icon--close,
+  &__icon--collapse,
+  &--open &__icon--open,
+  &--expanded &__icon--expand {
+    display: none;
+  }
+
+  &--open &__icon--close,
+  &--expanded &__icon--collapse {
+    display: flex;
+  }
+
+  &__header-start {
+    @include flex($align: center);
+    gap: 12px;
+  }
+
+  &__back {
+    @include transition-linear;
+    @include flex($justify: center, $align: center);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $grey-lighter-clr;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $grey-light-clr;
+    }
+  }
+
+  &__history-list {
+    display: block;
+    flex: 1;
+    padding: 4px 0;
+    overflow-y: auto;
+  }
+
+  &__history-item {
+    @include flex($justify: space-between, $align: flex-start);
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $grey-lightest-clr;
+    }
+  }
+
+  &__history-content {
+    @include flex($direction: column);
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__history-title,
+  &__history-preview {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__history-title {
+    @include font($size: $t4-text, $color: $ink-regular-clr, $weight: 600);
+  }
+
+  &__history-preview {
+    @include font($size: $t5-text, $color: $ink-lighter-clr);
+  }
+
+  &__history-meta {
+    @include flex($direction: column, $align: flex-end);
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  &__history-time {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+  }
+
+  &__history-item--unread &__history-time {
+    color: $blue;
+  }
+
+  &__history-badge {
+    @include flex($justify: center, $align: center);
+    @include font($size: 10px, $color: $white, $weight: 600);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background-color: $blue;
+  }
+
+  &__empty {
+    @include flex($direction: column, $align: center, $justify: center);
+    height: 100%;
+    gap: 16px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  &__empty-icon {
+    color: $ink-lightest-clr;
+    font-size: 32px;
+  }
+
+  &__empty-content {
+    @include flex($direction: column);
+    gap: 4px;
+  }
+
+  &__empty-title {
+    @include font($size: $t4-text, $color: $ink-regular-clr, $weight: 600);
+    margin: 0;
+  }
+
+  &__empty-description {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+    margin: 0;
+  }
+
+  &__empty-action {
+    @include transition-linear;
+    @include flex($align: center, $justify: center);
+    gap: 6px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $blue;
+    color: $white;
+    font-size: $t5-text;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $blue-regular-clr;
+      color: $white;
+    }
+  }
+
+  &__actions {
+    @include flex($align: center);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  &__action {
+    @include transition-linear;
+    @include flex($justify: center, $align: center);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: $radius-4;
+    font-size: $t6-text;
+    text-decoration: none;
+    cursor: pointer;
+
+    &--secondary {
+      @extend .btn, .btn-outline-dark, .btn-sm;
+    }
+
+    &--primary {
+      @extend .btn, .btn-outline-primary, .btn-sm;
+    }
+
+    &--plain-no-border {
+      border: 1px solid transparent;
+      background: transparent;
+      color: $ink-regular-clr;
+
+      &:hover {
+        background-color: $grey-lighter-clr;
+      }
+    }
+
+    &--close {
+      display: none;
+    }
+  }
+
+  &__body {
+    @include flex($direction: column);
+    flex: 1;
+    gap: 12px;
+    padding: 16px;
+    overflow-y: auto;
+
+    > :first-child {
+      margin-top: auto;
+    }
+  }
+
+  &__load-more {
+    @include font($size: $t6-text, $color: $ink-lighter-clr);
+    display: block;
+    padding: 8px 16px;
+    text-align: center;
+  }
+
+  &__message {
+    @include flex($direction: column, $align: flex-start);
+    gap: 4px;
+    max-width: 85%;
+
+    &--user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+  }
+
+  &__bubble {
+    @include font($size: $t6-text, $color: $ink-regular-clr);
+    padding: 8px 12px;
+    border-radius: $radius-4;
+    background-color: $grey-lighter-clr;
+    border: 1px solid $grey-light-clr;
+    word-break: break-word;
+
+    * + p,
+    * + ul,
+    * + ol,
+    * + pre,
+    * + blockquote,
+    * + table,
+    * + h1,
+    * + h2,
+    * + h3,
+    * + h4,
+    * + h5,
+    * + h6 {
+      margin-top: 12px;
+    }
+
+    ul,
+    ol,
+    pre,
+    blockquote,
+    table {
+      margin-bottom: 0;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 4px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-size: inherit;
+      font-weight: 600;
+    }
+
+    code {
+      padding: 1px 4px;
+      border-radius: $radius-4;
+      background-color: $grey-light-clr;
+      color: inherit;
+    }
+
+    pre {
+      padding: 8px;
+      border-radius: $radius-4;
+      background-color: $grey-light-clr;
+      white-space: pre-wrap;
+
+      code {
+        padding: 0;
+      }
+    }
+
+    blockquote {
+      padding-left: 8px;
+      border-left: 3px solid $grey-light-clr;
+    }
+
+    hr {
+      margin: 12px 0;
+    }
+  }
+
+  &__message--user &__bubble {
+    background-color: $blue-light-clr;
+    border-color: $blue-light-clr;
+  }
+
+  &__footer {
+    @include flex($align: center);
+    gap: 6px;
+  }
+
+  &__message--user &__footer {
+    flex-direction: row-reverse;
+  }
+
+  &__meta {
+    @include font($size: 10px, $color: $ink-lightest-clr);
+  }
+
+  &__copy {
+    @include flex($align: center, $justify: center);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-4;
+    background: transparent;
+    font-size: 11px;
+    color: $ink-lightest-clr;
+
+    &:hover,
+    &:focus-visible {
+      color: $ink-regular-clr;
+      background-color: $grey-light-clr;
+    }
+  }
+
+  &__question {
+    @include flex($direction: column, $align: stretch);
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-4;
+    background-color: $grey-lightest-clr;
+  }
+
+  &__options {
+    @include flex($direction: column, $align: stretch);
+    gap: 8px;
+    width: 100%;
+  }
+
+  &__option {
+    @include transition-linear;
+    @include flex($align: flex-start);
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-4;
+    background-color: $white;
+    color: $ink-regular-clr;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $blue-regular-clr;
+    }
+
+    &:has(:checked) {
+      border-color: $blue-regular-clr;
+      background-color: $blue-lightest-clr;
+    }
+  }
+
+  &__option-input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: $blue;
+    cursor: pointer;
+  }
+
+  &__option-text {
+    @include flex($direction: column);
+    gap: 2px;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  &__option-label {
+    @include font($size: $t5-text, $color: $ink-regular-clr, $weight: 500);
+    cursor: pointer;
+  }
+
+  &__option-description {
+    @include font($size: 10px, $color: $ink-lighter-clr);
+    cursor: pointer;
+  }
+
+  &__option-submit {
+    @include transition-linear;
+    align-self: flex-end;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $blue;
+    color: $white;
+    font-size: $t5-text;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $blue-regular-clr;
+    }
+  }
+
+  &__composer {
+    margin: 0 16px 16px;
+    padding: 8px 12px;
+    border: 1px solid $grey-light-clr;
+    border-radius: $radius-4;
+
+    &:focus-within {
+      border-color: $blue-regular-clr;
+    }
+  }
+
+  &__input {
+    @include font($size: $t5-text, $color: $ink-regular-clr);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+
+    lexxy-toolbar
+      > :not(
+        [name="bold"],
+        [name="italic"],
+        [name="underline"],
+        [name="unordered-list"],
+        [name="ordered-list"]
+      ) {
+      display: none !important;
+    }
+  }
+
+  &__composer-footer {
+    @include flex($align: center, $justify: space-between);
+  }
+
+  &__composer-actions {
+    @include flex($align: center);
+    gap: 8px;
+  }
+
+  &__mic {
+    @include transition-linear;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+    cursor: pointer;
+
+    &:hover {
+      color: $blue-regular-clr;
+    }
+  }
+
+  &__voice {
+    @include flex($align: center);
+    display: none;
+    gap: 8px;
+    min-height: 24px;
+    font-size: $t6-text;
+    color: $ink-lighter-clr;
+  }
+
+  @each $state in recording, transcribing, failed {
+    &__composer[data-voice-state="#{$state}"] &__voice--#{$state} {
+      display: flex;
+    }
+  }
+
+  &__composer:not([data-voice-state="idle"]) &__composer-footer,
+  &__composer:not([data-voice-state="idle"]) &__input {
+    display: none;
+  }
+
+  &__voice--failed {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  &__waveform {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    color: $ink-lighter-clr;
+  }
+
+  &__voice-timer {
+    @include font($size: $t6-text, $color: $ink-regular-clr, $weight: 500);
+    flex-shrink: 0;
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__voice-error {
+    @include flex($align: center);
+    gap: 8px;
+  }
+
+  &__voice-error-icon {
+    flex-shrink: 0;
+    color: $red-regular-clr;
+    font-size: $t4-text;
+  }
+
+  &__voice-error-text {
+    flex: 1;
+    min-width: 0;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+  }
+
+  &__voice-footer {
+    @include flex($align: center, $justify: space-between);
+  }
+
+  &__attach {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+    cursor: pointer;
+
+    &:hover,
+    &.drag-over {
+      color: $blue-regular-clr;
+    }
+  }
+
+  &__files {
+    @include flex($wrap: wrap);
+    gap: 6px;
+
+    &:empty {
+      display: none;
+    }
+
+    [data-section="destroy-attachment"] {
+      justify-content: flex-start;
+      gap: 8px;
+      max-width: 220px;
+      min-width: 0;
+      margin-bottom: 0;
+      padding: 4px 8px 4px 4px;
+
+      a:has(img) {
+        display: flex;
+        flex-shrink: 0;
+      }
+
+      img {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+      }
+
+      .btn-link {
+        display: block;
+        font-size: $t6-text;
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-align: left;
+        text-overflow: ellipsis;
+      }
+
+      .btn-ghost {
+        @include flex($justify: center, $align: center);
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        font-size: $t6-text;
+      }
+    }
+  }
+
+  &__composer &__files {
+    max-height: 100px;
+    margin-bottom: 8px;
+    overflow-y: auto;
+  }
+
+  &__send {
+    @include flex($justify: center, $align: center);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-4;
+    background-color: $blue;
+    color: $white;
+    font-size: $t6-text;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $blue-regular-clr;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    &--open {
+      inset: 0;
+    }
+
+    &--open &__panel {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    &--open &__toggle {
+      display: none;
+    }
+
+    &__action {
+      &--expand {
+        display: none;
+      }
+
+      &--close {
+        display: flex;
+      }
+    }
+  }
+}

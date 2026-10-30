@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_113451) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -262,6 +262,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
     t.datetime "created_at", null: false
     t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/cm_admin/users"
+    t.boolean "is_catalyst_ai_enabled", default: false, null: false
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
@@ -370,6 +371,75 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
     t.citext "short_code"
     t.datetime "updated_at", null: false
     t.index ["parent_id"], name: "index_constants_on_parent_id"
+  end
+
+  create_table "ct_bot_artifacts", force: :cascade do |t|
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_message_id", null: false
+    t.integer "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "response"
+    t.string "tool_call_id"
+    t.datetime "updated_at", null: false
+    t.index ["ct_bot_message_id"], name: "index_ct_bot_artifacts_on_ct_bot_message_id"
+  end
+
+  create_table "ct_bot_conversations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "title"
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["created_at"], name: "index_ct_bot_conversations_on_created_at", order: :desc
+    t.index ["updated_at"], name: "index_ct_bot_conversations_on_updated_at", order: :desc
+    t.index ["user_id"], name: "index_ct_bot_conversations_on_user_id"
+  end
+
+  create_table "ct_bot_messages", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_conversation_id", null: false
+    t.boolean "read", default: true, null: false
+    t.integer "role", null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_ct_bot_messages_on_created_at", order: :desc
+    t.index ["ct_bot_conversation_id"], name: "index_ct_bot_messages_on_ct_bot_conversation_id"
+  end
+
+  create_table "ct_bot_transcriptions", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_conversation_id"
+    t.bigint "ct_bot_message_id"
+    t.string "error_message"
+    t.string "request_id"
+    t.integer "status", default: 0, null: false
+    t.text "text"
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["ct_bot_conversation_id"], name: "index_ct_bot_transcriptions_on_ct_bot_conversation_id"
+    t.index ["ct_bot_message_id"], name: "index_ct_bot_transcriptions_on_ct_bot_message_id"
+    t.index ["user_id"], name: "index_ct_bot_transcriptions_on_user_id"
+  end
+
+  create_table "ct_cost_trackings", force: :cascade do |t|
+    t.bigint "cache_read_tokens"
+    t.datetime "created_at", null: false
+    t.jsonb "details", default: {}
+    t.bigint "input_tokens"
+    t.string "model"
+    t.bigint "output_tokens"
+    t.string "provider"
+    t.bigint "thinking_tokens"
+    t.decimal "total_cost_cents", precision: 20, scale: 8
+    t.bigint "trackable_id", null: false
+    t.string "trackable_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trackable_type", "trackable_id"], name: "index_ct_cost_trackings_on_trackable"
   end
 
   create_table "ct_file_exports", force: :cascade do |t|
@@ -702,6 +772,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_120000) do
   add_foreign_key "compensatory_leave_credits", "users"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
+  add_foreign_key "ct_bot_artifacts", "ct_bot_messages"
+  add_foreign_key "ct_bot_conversations", "users"
+  add_foreign_key "ct_bot_messages", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_messages"
+  add_foreign_key "ct_bot_transcriptions", "users"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"

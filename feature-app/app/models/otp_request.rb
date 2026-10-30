@@ -13,14 +13,12 @@ class OtpRequest < ApplicationRecord
   end
 
   def send_otp_email
-    body = <<~HTML
-      <p> Hi,</p>
-      <p>Your OTP is <strong>#{otp}</strong></p>
-    HTML
+    project_name = Rails.configuration.x.project_settings.name
     CmAdmin.send_email(
       to: user.email,
-      subject: "Your #{Rails.configuration.x.project_settings.name} OTP is #{otp}",
-      body:
+      subject: "Your #{project_name} OTP is #{otp}",
+      partial_file_path: "cm_admin/mailers/otp/otp_email",
+      partial_locals: {otp:, project_name:}
     )
   end
 
