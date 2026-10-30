@@ -122,12 +122,13 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 ## Lint
 
 ```bash
-cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB (config in root .standard.yml)
+cd feature-app && bundle exec standardrb <changed .rb files>   # StandardRB (config in root .standard.yml)
 npx prettier --write <changed .js/.css/.scss/.json files>
 ```
 
-CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
-pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
+There is no hosted lint workflow: StandardRB and stylelint run locally via `bin/ci` (see Signoff below).
+Brakeman runs in GitHub Actions (`.github/workflows/security.yml`). A lefthook pre-commit hook
+(`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
 
 ### Signoff
 
