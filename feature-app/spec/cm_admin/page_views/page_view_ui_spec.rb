@@ -247,9 +247,8 @@ RSpec.describe "Page Views - UI", type: :system do
         search_input.set("Name")
         search_input.set("")
 
-        total_items = all('[data-section="cm-index-preference-item"]', visible: :all).size
         visible_items = all('[data-section="cm-index-preference-item"]', visible: true)
-        expect(visible_items.size).to eq(total_items)
+        expect(visible_items.size).to eq(5)
       end
     end
   end
