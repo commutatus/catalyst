@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { createConsumer } from "@rails/actioncable";
-
-let consumer;
+import getConsumer from "cm_admin/modules/cable";
 
 const TOOLTIP_CONFIG = { offset: [0, 6] };
 
@@ -22,8 +20,7 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.markRead);
     if (!this.element.dataset.unreadStream) return;
 
-    consumer ||= createConsumer();
-    this.unreadSubscription = consumer.subscriptions.create(
+    this.unreadSubscription = getConsumer().subscriptions.create(
       {
         channel: "CmAdmin::CtBotUnreadChannel",
         stream: this.element.dataset.unreadStream
@@ -60,8 +57,7 @@ export default class extends Controller {
     this.updateSubmit();
     if (!element.dataset.stream) return;
 
-    consumer ||= createConsumer();
-    element.subscription = consumer.subscriptions.create(
+    element.subscription = getConsumer().subscriptions.create(
       { channel: "CmAdmin::CtBotChannel", stream: element.dataset.stream },
       { received: (data) => this.renderMessage(element, data) }
     );

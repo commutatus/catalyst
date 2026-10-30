@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { createConsumer } from "@rails/actioncable";
-
-let consumer;
+import getConsumer from "cm_admin/modules/cable";
 
 const MAX_DURATION_MS = 5 * 60 * 1000;
 const TRANSCRIPTION_TIMEOUT_MS = 2 * 60 * 1000;
@@ -144,9 +142,8 @@ export default class extends Controller {
   subscribe() {
     if (this.subscribed) return this.subscribed;
 
-    consumer ||= createConsumer();
     this.subscribed = new Promise((resolve, reject) => {
-      this.subscription = consumer.subscriptions.create(
+      this.subscription = getConsumer().subscriptions.create(
         {
           channel: "CmAdmin::CtBotTranscriptionChannel",
           stream: this.streamValue

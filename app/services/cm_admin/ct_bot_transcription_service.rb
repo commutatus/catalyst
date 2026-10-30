@@ -14,7 +14,8 @@ module CmAdmin
       mime_type = content_type.to_s.split(";").first.to_s.strip
       return nil unless mime_type.start_with?("audio/")
 
-      {"mp4" => "m4a", "x-m4a" => "m4a", "x-wav" => "wav"}
+      {"mp4" => "m4a", "x-m4a" => "m4a", "mpeg" => "mp3", "x-wav" => "wav", "wave" => "wav",
+       "x-pn-wav" => "wav"}
         .fetch(mime_type.split("/").last, mime_type.split("/").last)
     end
 
