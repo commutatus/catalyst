@@ -167,6 +167,5 @@ npm run build    # or `npm start` for a dev server
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
-- The root `spec/` holds only the bundler scaffold spec. CI does
-  not run it; write specs under `feature-app/spec/`.
+- There is no root `spec/` directory; write specs under `feature-app/spec/`.
 - See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
