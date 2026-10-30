@@ -400,8 +400,42 @@
     border-color: $blue-light-clr;
   }
 
+  &__footer {
+    @include flex($align: center);
+    gap: 6px;
+  }
+
+  &__message--user &__footer {
+    flex-direction: row-reverse;
+  }
+
   &__meta {
     @include font($size: 10px, $color: $ink-lightest-clr);
+  }
+
+  &__copy {
+    @include flex($align: center, $justify: center);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-4;
+    background: transparent;
+    font-size: 11px;
+    color: $ink-lightest-clr;
+    opacity: 0;
+    transition: opacity 0.15s linear;
+
+    &:hover,
+    &:focus-visible {
+      color: $ink-regular-clr;
+      background-color: $grey-light-clr;
+    }
+  }
+
+  &__message:hover &__copy,
+  &__copy:focus-visible {
+    opacity: 1;
   }
 
   &__question {
@@ -519,6 +553,88 @@
   }
 
   &__composer-footer {
+    @include flex($align: center, $justify: space-between);
+  }
+
+  &__composer-actions {
+    @include flex($align: center);
+    gap: 8px;
+  }
+
+  &__mic {
+    @include transition-linear;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+    cursor: pointer;
+
+    &:hover {
+      color: $blue-regular-clr;
+    }
+  }
+
+  &__voice {
+    @include flex($align: center);
+    display: none;
+    gap: 8px;
+    min-height: 24px;
+    font-size: $t6-text;
+    color: $ink-lighter-clr;
+  }
+
+  @each $state in recording, transcribing, failed {
+    &__composer[data-voice-state="#{$state}"] &__voice--#{$state} {
+      display: flex;
+    }
+  }
+
+  &__composer:not([data-voice-state="idle"]) &__composer-footer,
+  &__composer:not([data-voice-state="idle"]) &__input {
+    display: none;
+  }
+
+  &__voice--failed {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  &__waveform {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    color: $ink-lighter-clr;
+  }
+
+  &__voice-timer {
+    @include font($size: $t6-text, $color: $ink-regular-clr, $weight: 500);
+    flex-shrink: 0;
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__voice-error {
+    @include flex($align: center);
+    gap: 8px;
+  }
+
+  &__voice-error-icon {
+    flex-shrink: 0;
+    color: $red-regular-clr;
+    font-size: $t4-text;
+  }
+
+  &__voice-error-text {
+    flex: 1;
+    min-width: 0;
+    color: $ink-regular-clr;
+    font-size: $t4-text;
+  }
+
+  &__voice-footer {
     @include flex($align: center, $justify: space-between);
   }
 

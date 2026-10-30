@@ -25,7 +25,7 @@ module CmAdmin
             helper_method: :ct_cost_tracking_provider_options
 
           column :id
-          column [{ct_bot_message: "id"}], header: "Trackable", field_type: :association,
+          column [{ct_bot_message: "id"}, {ct_bot_transcription: "id"}], header: "Trackable", field_type: :association,
             association_name: "trackable", association_type: "polymorphic"
           column :provider
           column :model
@@ -40,7 +40,7 @@ module CmAdmin
         cm_show page_title: :id do
           tab :profile, "" do
             cm_section "Usage Details" do
-              field [{ct_bot_message: "id"}], label: "Trackable", field_type: :association,
+              field [{ct_bot_message: "id"}, {ct_bot_transcription: "id"}], label: "Trackable", field_type: :association,
                 association_name: "trackable", association_type: "polymorphic"
               field :provider
               field :model

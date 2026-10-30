@@ -1,6 +1,17 @@
 import { Controller } from "@hotwired/stimulus";
+import TurndownService from "turndown";
+import { gfm } from "turndown-plugin-gfm";
+
+const turndown = new TurndownService({
+  headingStyle: "atx",
+  hr: "---",
+  codeBlockStyle: "fenced",
+  bulletListMarker: "-",
+  emDelimiter: "_"
+}).use(gfm);
 
 export default class extends Controller {
+  static targets = ["source"];
   static toastMessage = "Copied to clipboard";
 
   async copy(event) {
@@ -19,6 +30,10 @@ export default class extends Controller {
   }
 
   copyableText() {
+    if (this.hasSourceTarget) {
+      return { text: turndown.turndown(this.sourceTarget.innerHTML), html: this.sourceTarget.innerHTML.trim() };
+    }
+
     const wrapper = this.element.closest(".cell-content-wrapper");
     if (!wrapper) return { text: "", html: "" };
 

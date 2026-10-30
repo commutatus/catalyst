@@ -1,18 +1,24 @@
 - message_id = local_assigns[:id]
 - message_class = "chat-widget__message--#{role}"
 - files = Array(local_assigns[:files])
-.chat-widget__message[id=message_id class=message_class data-unread=local_assigns[:unread] data-pending=local_assigns[:pending]]
+- copyable = text.present? && !local_assigns[:pending]
+.chat-widget__message[id=message_id class=message_class data-unread=local_assigns[:unread] data-pending=local_assigns[:pending] data-controller=("copy" if copyable)]
   - if files.any?
     .chat-widget__files[data-section="image-preview"]
       - files.each do |file|
         = render 'cm_admin/chat_widget/file', file:
   - if text.present? || files.none?
-    .chat-widget__bubble.lexxy-content
+    .chat-widget__bubble.lexxy-content[data-copy-target=("source" if copyable)]
       - if text.present?
         = text
       - else
         i.fa-solid.fa-spinner.fa-spin
   - Array(local_assigns[:artifacts]).each do |artifact|
     = render artifact.to_partial_path, artifact:
-  - if local_assigns[:meta].present?
-    span.chat-widget__meta = meta
+  - if copyable || local_assigns[:meta].present?
+    .chat-widget__footer
+      - if copyable
+        button.chat-widget__copy[type="button" aria-label="Copy as Markdown" data-action="click->copy#copy" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Copy as Markdown"]
+          i.fa-regular.fa-copy
+      - if local_assigns[:meta].present?
+        span.chat-widget__meta = meta

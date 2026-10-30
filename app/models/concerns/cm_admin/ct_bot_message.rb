@@ -62,6 +62,15 @@ module CmAdmin
             column :total_cost, header: "Total Cost"
             column :created_at, field_type: :datetime
           end
+
+          tab :transcriptions, "ct_bot_transcriptions", associated_model: "ct_bot_transcriptions",
+            layout_type: "cm_association_index" do
+            column :id
+            column :status, field_type: :badge, badge_class: CmAdmin::CtBotTranscription::STATUS_TAG_COLOR
+            column :text
+            column :total_cost, field_type: :money, header: "Total Cost"
+            column :created_at, field_type: :datetime
+          end
         end
       end
     end

@@ -34,6 +34,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
 | `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature               |
+| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input        |
 
 ---
 
@@ -605,6 +606,29 @@ rails generate cm_admin:add_bot_conversations
 **Why you need it:**
 
 Sets up **Catalyst AI (CT Bot)** — an in-app chat widget that answers admin users' questions using your MCP-enabled models. See [Catalyst AI](./3.%20Features/CatalystAi.md) for the full feature guide.
+
+---
+
+### 24. Add Bot Transcriptions Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_bot_transcriptions
+```
+
+**What it does:**
+
+- Creates migration for `ct_bot_transcriptions` (voice recordings with their transcribed text, status and cost, optionally linked to a conversation and message)
+
+**Next steps:**
+
+- Add `CtBotTranscription` to `config.included_models` in `zcm_admin.rb`
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Enables **voice input** in the Catalyst AI chat widget (added in v8.4.1). Run it after `add_bot_conversations` — on existing Catalyst AI installs and fresh installs alike. See the [v8.4.1 upgrade guide](./5.%20Upgrade%20Guide/v8.4.1.md).
 
 ---
 
