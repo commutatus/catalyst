@@ -30,18 +30,22 @@ reply live, and can ask clarifying questions back when a request is ambiguous.
 
 ```bash
 rails generate cm_admin:add_bot_conversations
+rails generate cm_admin:add_bot_transcriptions
 rails db:migrate
 ```
 
-This creates `ct_bot_conversations`, `ct_bot_messages`, `ct_bot_artifacts`,
-`ct_cost_trackings`, and adds `is_catalyst_ai_enabled` to `cm_roles`. See the
-[generator reference](../Generators.md#22-add-bot-conversations-generator).
+`add_bot_conversations` creates `ct_bot_conversations`, `ct_bot_messages`,
+`ct_bot_artifacts`, `ct_cost_trackings`, and adds `is_catalyst_ai_enabled` to
+`cm_roles`. `add_bot_transcriptions` (added in v8.4.1) creates
+`ct_bot_transcriptions` for voice input. See the generator reference for
+[Add Bot Conversations](../Generators.md#22-add-bot-conversations-generator)
+and [Add Bot Transcriptions](../Generators.md#24-add-bot-transcriptions-generator).
 
 ### 2. Register the models
 
 ```ruby
 # config/initializers/zcm_admin.rb
-config.included_models = [..., CtBotConversation, CtBotMessage, CtCostTracking]
+config.included_models = [..., CtBotConversation, CtBotMessage, CtBotTranscription, CtCostTracking]
 ```
 
 ### 3. Add your OpenRouter API key
@@ -107,15 +111,16 @@ end
 
 ## Platform settings
 
-Three admin-managed settings under the **Catalyst AI** category configure
+Four admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
 `CmPlatformSetting.add_cm_default_settings` or the Platform Settings page):
 
-| Setting         | Slug             | Purpose                                        | Default                         |
-| --------------- | ---------------- | ---------------------------------------------- | ------------------------------- |
-| CT Bot Greeting | `ct-bot-greeting` | Message shown at the start of every new chat  | `Hi! How can I help you today?` |
-| CT Bot Model    | `ct-bot-model`    | OpenRouter model ID (e.g. `openai/gpt-5.6`)   | `openai/gpt-5.6-sol`            |
-| CT Bot Queue    | `ct-bot-queue`    | Sidekiq queue used for `CtBotReplyJob`         | `default`                       |
+| Setting                    | Slug                         | Purpose                                                          | Default                         |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------- | ------------------------------- |
+| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                     | `Hi! How can I help you today?` |
+| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                      | `openai/gpt-5.6-sol`            |
+| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `CtBotReplyJob` and `CtBotTranscriptionJob` | `default`                     |
+| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input               | `openai/gpt-transcribe`         |
 
 :::note
 Platform settings are loaded into `PLATFORM_SETTINGS` at boot. Restart the
@@ -149,6 +154,12 @@ app **and** Sidekiq after changing them.
    Trackings index (filterable by provider and model).
 7. On failure the reply is marked `failed` with a friendly error message and
    the exception is reported via Airbrake.
+8. Voice input uploads the recording as a `CtBotTranscription` (audio
+   attached, linked to the open conversation if any) and enqueues
+   `CtBotTranscriptionJob`. The job stores the transcribed text, status and
+   cost (as `CtCostTracking`), then broadcasts the result over the signed
+   `CmAdmin::CtBotTranscriptionChannel` stream. When a message is sent in that
+   conversation, the transcription is linked to the `CtBotMessage`.
 
 ---
 
@@ -169,6 +180,8 @@ app **and** Sidekiq after changing them.
   chats, including a rolled-up Total Cost column
 - **Bot Messages** — index/show per message with Total Cost, including a Cost
   Trackings tab
+- **Bot Transcriptions** — index/show per voice recording with its audio,
+  text, status and Total Cost, including a Cost Trackings tab
 - **Cost Trackings** — global index with provider/model filters
 
 Permission rows for `CtBotConversation`/`CtBotMessage` appear on a role only

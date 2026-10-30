@@ -13,6 +13,7 @@ class CtBotMessage < ApplicationRecord
 
   belongs_to :ct_bot_conversation, touch: true
   has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message
+  has_many :ct_bot_transcriptions, dependent: :nullify
   has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
     dependent: :destroy, inverse_of: :trackable
 

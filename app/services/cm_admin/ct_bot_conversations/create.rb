@@ -5,13 +5,14 @@ module CmAdmin
 
       def initialize(user:, message_params:)
         super(user:)
-        @message_params = message_params
+        @transcription_ids = message_params[:ct_bot_transcription_ids]
+        @message_params = message_params.except(:ct_bot_transcription_ids)
       end
 
       def call
         conversation.ct_bot_messages.build(role: :assistant, status: :success, content: ::CtBotConversation.greeting)
-        conversation.ct_bot_messages.build(message_params.merge(role: :user, status: :success))
-        conversation.save
+        message = conversation.ct_bot_messages.build(message_params.merge(role: :user, status: :success))
+        link_transcriptions(message, @transcription_ids) if conversation.save
         conversation
       end
 

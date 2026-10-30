@@ -9,6 +9,8 @@ class CtCostTracking < ApplicationRecord
 
   scope :only_current_user, lambda {
     where(trackable_type: "CtBotMessage", trackable_id: CtBotMessage.only_current_user.select(:id))
+      .or(where(trackable_type: "CtBotTranscription", trackable_id: CtBotTranscription.only_current_user.select(:id)))
+      .distinct
   }
 
   monetize :total_cost_cents, allow_nil: true
