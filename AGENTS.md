@@ -1,8 +1,6 @@
 # AGENTS.md
 
-Setup and test guide for AI coding agents working on cm-admin. The commands below mirror
-[`.github/workflows/test.yml`](.github/workflows/test.yml), which is the source of truth — if the
-two disagree, follow the workflow and update this file.
+Setup and test guide for AI coding agents working on cm-admin.
 
 ## Repository layout
 
@@ -17,12 +15,13 @@ two disagree, follow the workflow and update this file.
 
 ## Toolchain
 
-| Tool       | Version        | Notes                                                                                      |
-| ---------- | -------------- | ------------------------------------------------------------------------------------------ |
-| Ruby       | 3.4 (`3.4.2`)  | Same version everywhere: root `.tool-versions`, `feature-app/.tool-versions`, `feature-app/.ruby-version`, and CI. |
-| Node.js    | 26 (`26.3.0`)  | From `.tool-versions` (root and `feature-app/` agree). Needed for the Sass build and `docs-site/`. |
-| PostgreSQL | 17             | User `postgres` / password `postgres` on `localhost:5432`.                                 |
-| Chrome     | any recent     | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`).                 |
+Ruby and Node versions come from `.tool-versions` — root and `feature-app/` files agree, and
+CI reads the same files. Just run `mise install` from the repo root; don't hardcode versions here.
+
+| Tool       | Version    | Notes                                                                              |
+| ---------- | ---------- | ---------------------------------------------------------------------------------- |
+| PostgreSQL | 17         | User `postgres` / password `postgres` on `localhost:5432`.                         |
+| Chrome     | any recent | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`).         |
 
 ## Fresh environment setup (Ubuntu / Debian)
 
@@ -34,7 +33,7 @@ steps 3–6 match the CI job.
 ```bash
 curl -fsSL https://mise.run | sh
 ~/.local/bin/mise trust -a
-~/.local/bin/mise install                  # ruby 3.4.2 + node 26.3.0 from .tool-versions
+~/.local/bin/mise install                  # installs ruby + node versions pinned in .tool-versions
 eval "$(~/.local/bin/mise env -s bash)"    # load the toolchain into this shell
 ruby -v && node -v
 ```
