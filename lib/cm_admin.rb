@@ -56,6 +56,7 @@ ActiveSupport.on_load(:active_record) do
       return if db_task_running? || assets_task_running?
 
       include(CmActionTextAttachable)
+
       CmAdmin.defer_model_initialization(self, &block)
     end
 

@@ -8,7 +8,7 @@ module CmAdmin
     included do
       cm_admin do
         icon_name "fa fa-key"
-        actions except: %i[history mention]
+        actions except: %i[mention]
 
         cm_index page_title: "API Tokens" do
           filter %i[name], :search, placeholder: "Search by Name"
@@ -23,7 +23,7 @@ module CmAdmin
           column :created_at, field_type: :datetime
         end
 
-        cm_show page_title: "API Token" do
+        cm_show page_title: :name do
           tab :profile, "" do
             cm_section "Token Details" do
               field :id
@@ -43,7 +43,7 @@ module CmAdmin
           cm_section "Token Details" do
             form_field :name, input_type: :string, is_required: true, html_attrs: {maxlength: 100},
               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
-            form_field :token_type, input_type: :single_select, collection: [["PAT", "pat"]]
+            form_field :token_type, input_type: :single_select, collection: [%w[PAT pat]]
             form_field :expires_at, input_type: :date_time
           end
         end
