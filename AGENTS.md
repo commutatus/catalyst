@@ -19,14 +19,10 @@ two disagree, follow the workflow and update this file.
 
 | Tool       | Version        | Notes                                                                                      |
 | ---------- | -------------- | ------------------------------------------------------------------------------------------ |
-| Ruby       | 3.3 (`3.3.12`) | From root `.tool-versions`. CI uses Ruby 3.3 for `feature-app/` too.                       |
-| Node.js    | 26 (`26.2.0`)  | From root `.tool-versions` (CI uses `26.3.0`). Needed for the Sass build and `docs-site/`. |
+| Ruby       | 3.4 (`3.4.2`)  | Same version everywhere: root `.tool-versions`, `feature-app/.tool-versions`, `feature-app/.ruby-version`, and CI. |
+| Node.js    | 26 (`26.3.0`)  | From `.tool-versions` (root and `feature-app/` agree). Needed for the Sass build and `docs-site/`. |
 | PostgreSQL | 17             | User `postgres` / password `postgres` on `localhost:5432`.                                 |
 | Chrome     | any recent     | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`).                 |
-
-> `feature-app/.tool-versions` and `feature-app/.ruby-version` say Ruby `3.4.2`, but CI runs
-> `feature-app/` on Ruby 3.3. If you use mise/asdf shell hooks, `cd feature-app` silently switches
-> Ruby. Load the root toolchain into the environment once (step 1) and don't let a hook override it.
 
 ## Fresh environment setup (Ubuntu / Debian)
 
@@ -38,8 +34,8 @@ steps 3–6 match the CI job.
 ```bash
 curl -fsSL https://mise.run | sh
 ~/.local/bin/mise trust -a
-~/.local/bin/mise install                  # ruby 3.3.12 + node 26.2.0 from .tool-versions
-eval "$(~/.local/bin/mise env -s bash)"    # run from the repo root so Ruby 3.3 wins
+~/.local/bin/mise install                  # ruby 3.4.2 + node 26.3.0 from .tool-versions
+eval "$(~/.local/bin/mise env -s bash)"    # load the toolchain into this shell
 ruby -v && node -v
 ```
 
@@ -131,8 +127,9 @@ cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB 
 npx prettier --write <changed .js/.css/.scss/.json files>
 ```
 
-CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
-pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
+CI runs Brakeman (`.github/workflows/security.yml`). StandardRB and stylelint are covered locally
+by `bin/ci` plus the `signoff` commit status (see README). A lefthook pre-commit hook
+(`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
 
 ## Docs site
 
@@ -157,9 +154,9 @@ npm run build    # or `npm start` for a dev server
 - **No `RAILS_MASTER_KEY` is needed** for the test environment.
 - **Setup changes tracked files.** `bundle install` can bump the `cm-admin` version in
   `feature-app/Gemfile.lock` and `feature-app/gemfiles/*.lock`, and `npm ci` rewrites the root
-  `yarn.lock`. `feature-app/vendor/bundle/` is not gitignored. Revert or leave these out of your
+  `yarn.lock`. Revert or leave these out of your
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles yarn.lock`.
-- The root `spec/` holds only the bundler scaffold spec (its second example always fails). CI does
+- The root `spec/` holds only the bundler scaffold spec. CI does
   not run it; write specs under `feature-app/spec/`.
 - See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
