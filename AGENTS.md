@@ -129,6 +129,19 @@ npx prettier --write <changed .js/.css/.scss/.json files>
 CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
 pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
 
+### Signoff
+
+PRs need the `signoff/ linting` commit status before merge; it is the only required signoff (plain
+`gh signoff` is not needed). It uses the `basecamp/gh-signoff` gh extension
+(`gh extension install basecamp/gh-signoff`) and signs the current branch's HEAD commit, which must be pushed.
+
+```bash
+bin/ci   # lints files changed since origin/main, then runs `gh signoff " linting"`
+```
+
+`gh signoff` refuses to run with uncommitted or untracked files; run it from a clean checkout (e.g. a
+`git worktree` of the PR branch). If the PR branch predates `bin/ci`, run `origin/main`'s copy against it.
+
 ## Docs site
 
 ```bash
