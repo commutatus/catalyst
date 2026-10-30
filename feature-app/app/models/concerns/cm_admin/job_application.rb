@@ -41,8 +41,13 @@ module CmAdmin
             job_application.job ||= assoc_record if assoc_record.is_a?(::Job)
             job_application.build_answers_for_questions
 
-            form_field :job_id, input_type: :single_select, helper_method: :select_options_for_open_job, is_required: true,
-              helper_text: "Select a job to load its questions"
+            if job_application.job.present?
+              form_field :job_id, input_type: :hidden, is_required: true, disabled: ->(_) { true }
+            else
+              form_field :job_id, input_type: :single_select, helper_method: :select_options_for_open_job, is_required: true,
+                helper_text: "Select a job to load its questions"
+            end
+
             form_field :job_title, input_type: :string, label: "Job", disabled: ->(_) { true }, display_if: ->(obj) { obj.job.present? }
             form_field :job_description, input_type: :text, disabled: ->(_) { true }, display_if: ->(obj) { obj.job.present? }
           }
