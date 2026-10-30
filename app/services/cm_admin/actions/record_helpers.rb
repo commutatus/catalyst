@@ -2,16 +2,11 @@ module CmAdmin
   module Actions
     module RecordHelpers
       def fetch_ar_object(model_object, id)
-        return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
-
-        return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?("formatted_id")
-
-        model_object.find(id)
+        ScopedRecordLookup.fetch_ar_object(model_object, id)
       end
 
-      def scoped_records_source(scope_class = nil)
-        scope_class ||= "CmAdmin::#{model.name}Policy#{controller.action_name.classify}Scope".safe_constantize
-        scope_class ? scope_class.new(Current.user, model.name.constantize).resolve : ar_model
+      def scoped_records_source(scope_class = nil, action_name: controller.action_name)
+        ScopedRecordLookup.records_source(ar_model, model.name, action_name, scope_class)
       end
 
       def ensure_within_permission_scope(ar_object, scope_class = nil)
