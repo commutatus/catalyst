@@ -10,6 +10,7 @@ class CtBotConversation < ApplicationRecord
 
   has_many :ct_bot_messages, dependent: :destroy
   has_many :ct_bot_artifacts, through: :ct_bot_messages
+  has_many :ct_bot_transcriptions, dependent: :nullify
 
   scope :only_current_user, -> { where(user: Current.user) }
 
@@ -20,6 +21,7 @@ class CtBotConversation < ApplicationRecord
   end
 
   def refresh_total_cost!
-    update_column(:total_cost_cents, ct_bot_messages.sum(:total_cost_cents))
+    update_column(:total_cost_cents, ct_bot_messages.sum(:total_cost_cents) +
+      ct_bot_transcriptions.sum(:total_cost_cents))
   end
 end

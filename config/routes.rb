@@ -32,6 +32,7 @@ CmAdmin::Engine.routes.draw do
       post :answer, on: :member
     end
   end
+  resources :ct_bot_transcriptions, path: "bot_transcriptions", only: :create
 
   # Custom routes for specific controllers
   scope "requests" do

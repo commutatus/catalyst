@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_113451) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -409,6 +409,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_000005) do
     t.index ["ct_bot_conversation_id"], name: "index_ct_bot_messages_on_ct_bot_conversation_id"
   end
 
+  create_table "ct_bot_transcriptions", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_conversation_id"
+    t.bigint "ct_bot_message_id"
+    t.string "error_message"
+    t.string "request_id"
+    t.integer "status", default: 0, null: false
+    t.text "text"
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["ct_bot_conversation_id"], name: "index_ct_bot_transcriptions_on_ct_bot_conversation_id"
+    t.index ["ct_bot_message_id"], name: "index_ct_bot_transcriptions_on_ct_bot_message_id"
+    t.index ["user_id"], name: "index_ct_bot_transcriptions_on_user_id"
+  end
+
   create_table "ct_cost_trackings", force: :cascade do |t|
     t.bigint "cache_read_tokens"
     t.datetime "created_at", null: false
@@ -758,6 +775,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_000005) do
   add_foreign_key "ct_bot_artifacts", "ct_bot_messages"
   add_foreign_key "ct_bot_conversations", "users"
   add_foreign_key "ct_bot_messages", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_messages"
+  add_foreign_key "ct_bot_transcriptions", "users"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
