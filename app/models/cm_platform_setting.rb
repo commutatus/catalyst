@@ -20,7 +20,13 @@ class CmPlatformSetting < ApplicationRecord
     {name: "Login Image", description: "The background or side image for login pages.",
      category: "Login Page", input_type: :single_file_upload},
     {name: "Lexxy Template", description: "The default Lexxy template.",
-     category: "RichText Templates"}
+     category: "RichText Templates"},
+    {name: "CT Bot Greeting", description: "The greeting message shown at the start of every Catalyst AI chat.",
+     value: "Hi! How can I help you today?", category: "Catalyst AI"},
+    {name: "CT Bot Model", category: "Catalyst AI",
+     description: "The OpenRouter model ID used by Catalyst AI (e.g. openai/gpt-5.6). Leave blank for the default."},
+    {name: "CT Bot Queue", description: "The Sidekiq queue used to process Catalyst AI replies.",
+     value: "default", category: "Catalyst AI"}
 
   ].freeze
 

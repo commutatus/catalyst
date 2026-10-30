@@ -1,0 +1,13 @@
+- if artifact.open?
+  - form_url = cm_admin.answer_ct_bot_conversation_ct_bot_artifact_path(artifact.ct_bot_message.ct_bot_conversation_id, artifact)
+  - input_type = artifact.multi_select ? 'checkbox' : 'radio'
+  = form_with url: form_url, class: 'chat-widget__question' do
+    .chat-widget__options
+      - Array(artifact.options).each do |option|
+        label.chat-widget__option
+          input.chat-widget__option-input[type=input_type name="selected[]" value=option['label'] required=!artifact.multi_select]
+          span.chat-widget__option-text
+            span.chat-widget__option-label = option['label']
+            - if option['description'].present?
+              span.chat-widget__option-description = option['description']
+    button.chat-widget__option-submit[type="submit"] Continue
