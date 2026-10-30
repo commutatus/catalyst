@@ -18,7 +18,7 @@ cm-admin is published to the private **CM Gems** registry via two manually dispa
 ```
 build (main branch only)
   ├─ Checkout with MARVIN_GH_PAT
-  ├─ Set up Ruby 3.4 + bundler cache
+  ├─ Set up Ruby 4.0 + bundler cache
   ├─ gem install gem-release
   ├─ gem bump --version <bump_type>     → updates lib/cm_admin/version.rb
   ├─ bundle install                     → refreshes Gemfile.lock

@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (8.3.8)
+    cm-admin (8.3.12)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -663,4 +663,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   2.6.5
+   4.0.20

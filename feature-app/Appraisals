@@ -1,5 +1,7 @@
 appraise "rails-8.0" do
   gem "rails", "~> 8.0.2"
+  # minitest < 5.27 caps Ruby below 4.0, and Rails 8.0 predates minitest 6
+  gem "minitest", "~> 5.27"
 end
 
 appraise "rails-8.1" do

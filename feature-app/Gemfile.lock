@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (8.3.10)
+    cm-admin (8.3.12)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -247,6 +247,7 @@ GEM
       railties (>= 6.1.0)
     faker (3.5.2)
       i18n (>= 1.8.11, < 2)
+    ffi (1.17.2)
     ffi (1.17.2-arm64-darwin)
     ffi (1.17.2-x86_64-linux-gnu)
     fugit (1.12.1)
@@ -353,6 +354,7 @@ GEM
     parser (3.3.13.0)
       ast (~> 2.4.1)
       racc
+    pg (1.6.2)
     pg (1.6.2-arm64-darwin)
     pg (1.6.2-x86_64-linux)
     positioning (0.4.7)
@@ -562,7 +564,7 @@ GEM
     unicode (0.4.4.5)
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
-    unicode-emoji (4.1.0)
+    unicode-emoji (4.3.0)
     uri (1.1.1)
     useragent (0.16.11)
     virtus (2.0.0)
@@ -635,4 +637,4 @@ DEPENDENCIES
   web-console
 
 BUNDLED WITH
-   2.6.5
+   4.0.20

@@ -50,7 +50,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3
+          ruby-version: "4.0"
           working-directory: feature-app
 
       - name: Restore Ruby gems
@@ -58,9 +58,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: feature-app/vendor/bundle
-          key: ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ruby-4.0-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-ruby-3.3-rails-${{ matrix.rails-version }}-
+            ${{ runner.os }}-${{ runner.arch }}-ruby-4.0-rails-${{ matrix.rails-version }}-
 
       - name: Install dependencies
         working-directory: feature-app
