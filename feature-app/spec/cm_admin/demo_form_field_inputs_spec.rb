@@ -18,7 +18,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       age: 25,
       price: 99.99,
       user: other_user,
-      currency: currency,
+      currency:,
       tag_ids: [tag1.id],
       category_ids: [category1.id],
       status: :draft,
@@ -48,9 +48,14 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves string input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        name_fields = all("input[name='demo_form[name]']", minimum: 2)
-        name_fields.each { |field| field.set("Updated Form Name", clear: :backspace) }
-        find('input[value="Submit"]', visible: false).click
+        first("input[name='demo_form[name]']").set("Updated Form Name", clear: :backspace)
+
+        # The other name input lives on the "Field Parameter Examples" step; only the
+        # current step's fields are in the DOM, so it has to be updated after navigating.
+        navigate_to_progressive_step(7)
+        first("input[name='demo_form[name]']").set("Updated Form Name", clear: :backspace)
+
+        complete_progressive_form
 
         expect(page).to have_content("Demo Form was updated")
         expect(demo_form.reload.name).to eq("Updated Form Name")
@@ -61,6 +66,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays URL input field with correct value" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("form_url")
+
         url_field = find("input[name='demo_form[form_url]']")
         expect(url_field).to be_present
         expect(url_field.value).to eq("https://example.com")
@@ -69,8 +76,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves URL input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("form_url")
+
         fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.form_url).to eq("https://newexample.com") }
       end
@@ -93,7 +102,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[age]", with: "30", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.age).to eq(30) }
       end
@@ -113,7 +122,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         fill_in "demo_form[price]", with: "149.50", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.price).to eq(149.50) }
       end
@@ -135,7 +144,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         select "EUR", from: "demo_form[currency_id]"
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.currency_id).to eq(new_currency.id) }
       end
@@ -144,6 +153,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "Multi select input type" do
       it "displays multi select dropdown with correct options selected" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("tag_ids")
 
         tag_select = page.all("select[name='demo_form[tag_ids][]']").first
         expect(tag_select).to be_present
@@ -155,9 +166,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves multi select input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("tag_ids")
+
         select "Important", from: "demo_form[tag_ids][]"
         select "Urgent", from: "demo_form[tag_ids][]"
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
       end
@@ -169,6 +182,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays checkbox group with correct options checked" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("category_ids")
+
         category_checkboxes = page.all("input[name='demo_form[category_ids][]'][type='checkbox']", visible: false)
         expect(category_checkboxes).not_to be_empty
 
@@ -179,9 +194,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves checkbox group input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("category_ids")
+
         check "Category B"
 
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.category_ids).to include(category1.id, category2.id) }
       end
@@ -190,6 +207,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "Radio button group input type" do
       it "displays radio button group with correct option selected" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("user_id")
 
         user_radios = page.all("input[name='demo_form[user_id]'][type='radio']")
         expect(user_radios).not_to be_empty
@@ -202,9 +221,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves radio button group input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("user_id")
+
         # everything below is out of view port
         choose other_user.full_name, allow_label_click: true, exact: true
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.user_id).to eq(other_user.id) }
       end
@@ -213,6 +234,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "Radio button input type" do
       it "displays radio button options with correct selection" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("preference")
 
         preference_radios = page.all("input[name='demo_form[preference]'][type='radio']")
         expect(preference_radios).not_to be_empty
@@ -224,8 +247,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves radio button input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("preference")
+
         choose "Option 2", allow_label_click: true, exact: true
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.preference).to eq("option_2") }
       end
@@ -237,6 +262,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays switch toggle with correct state" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("is_active")
+
         switch_field = find("input[name='demo_form[is_active]'][type='checkbox']", visible: false)
         expect(switch_field).to be_present
         expect(switch_field).to be_checked
@@ -245,9 +272,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "toggles and saves switch input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("is_active")
+
         # Find and click the switch label or wrapper
         find("label", text: "Is Active").click
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.is_active).to eq(false) }
       end
@@ -257,6 +286,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays checkbox with correct state" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("is_featured")
+
         checkbox_field = find("input[name='demo_form[is_featured]'][type='checkbox']", visible: false)
         expect(checkbox_field).to be_present
         expect(checkbox_field).not_to be_checked
@@ -265,8 +296,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "checks and saves checkbox input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("is_featured")
+
         check "Is Featured"
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.is_featured).to eq(true) }
       end
@@ -278,6 +311,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays date input with correct value" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("birth_date")
+
         date_field = find("input[name='demo_form[birth_date]']", visible: false)
         expect(date_field).to be_present
         expect(date_field["data-behaviour"]).to eq("date-only")
@@ -287,6 +322,22 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       it "uses flatpickr's default year selector when data-default-year-selector is set" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        navigate_to_progressive_field("birth_date")
+
+        plugin_plugins = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
+        JS
+        expect(plugin_plugins).to be_positive
+
+        plugin_year_input = page.execute_script(<<~JS)
+          const el = document.querySelector("input[name='demo_form[birth_date]']");
+          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
+          return wrapper ? getComputedStyle(wrapper).display : null;
+        JS
+        expect(plugin_year_input).to eq("none")
+
+        navigate_to_progressive_field("renewal_date")
 
         default_selector_field = find("input[name='demo_form[renewal_date]']", visible: false)
         expect(default_selector_field).to be_present
@@ -299,25 +350,12 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         JS
         expect(default_selector_plugins).to eq(0)
 
-        plugin_plugins = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
-        JS
-        expect(plugin_plugins).to be > 0
-
         default_selector_year_input = page.execute_script(<<~JS)
           const el = document.querySelector("input[name='demo_form[renewal_date]']");
           const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
           return wrapper ? getComputedStyle(wrapper).display : null;
         JS
         expect(default_selector_year_input).not_to eq("none")
-
-        plugin_year_input = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
-          return wrapper ? getComputedStyle(wrapper).display : null;
-        JS
-        expect(plugin_year_input).to eq("none")
 
         manually_entered_year = page.execute_script(<<~JS)
           const el = document.querySelector("input[name='demo_form[renewal_date]']");
@@ -337,6 +375,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays datetime input with correct value" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("last_login_at")
+
         datetime_field = find("input[name='demo_form[last_login_at]']", visible: false)
         expect(datetime_field).to be_present
         expect(datetime_field["data-behaviour"]).to eq("date-time")
@@ -352,6 +392,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         # Description field has display_if condition - need active form
         expect(demo_form.is_active).to be true
 
+        navigate_to_progressive_field("description")
+
         description_field = find("textarea[name='demo_form[description]']", visible: false)
         expect(description_field).to be_present
         expect(description_field.value).to eq("Test description")
@@ -360,8 +402,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves textarea input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("description")
+
         fill_in "demo_form[description]", with: "Updated long description text", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.description).to eq("Updated long description text") }
       end
@@ -373,6 +417,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays rich text editor" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("content")
+
         # Rich text editor uses trix-editor
         rich_text_editor = find("lexxy-editor[input=\"demo_form_content_trix_input_demo_form_#{demo_form.id}\"]", visible: false)
         expect(rich_text_editor).to be_present
@@ -381,10 +427,12 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves rich text content" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
         # Fill in the hidden input that trix uses
+        navigate_to_progressive_field("content")
+
         editor = find("lexxy-editor .lexxy-editor__content[contenteditable='true']", visible: false)
         editor.click
         editor.set("Rich formatted content")
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>")) }
       end
@@ -396,6 +444,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays single file upload field" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("image")
+
         file_field = find("input[name='demo_form[image]'][type='file']", visible: false)
         expect(file_field).to be_present
         expect(file_field[:multiple]).to eq("false")
@@ -405,6 +455,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "Multi file upload input type" do
       it "displays multiple file upload field" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("documents")
 
         files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
         expect(files_field).to be_present
@@ -418,6 +470,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays phone input field" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("phone")
+
         phone_field = find("input[name='demo_form[phone]']", visible: false)
         expect(phone_field).to be_present
       end
@@ -425,9 +479,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves phone input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        navigate_to_progressive_field("phone")
 
+        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: {clear: :backspace}
+        complete_progressive_form
         eventually { expect(demo_form.reload.phone).to eq("+118005551234") }
       end
     end
@@ -435,6 +490,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "Email input type" do
       it "displays email input field with type=email" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("email")
 
         email_field = find("input[name='demo_form[email]']")
         expect(email_field).to be_present
@@ -444,8 +501,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves email input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("email")
+
         fill_in "demo_form[email]", with: "updated@example.com", fill_options: {clear: :backspace}
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.email).to eq("updated@example.com") }
       end
@@ -455,6 +514,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays color picker input field with type=color" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("theme_color")
+
         color_field = find("input[name='demo_form[theme_color]']", visible: false)
         expect(color_field).to be_present
         expect(color_field[:type]).to eq("color")
@@ -463,8 +524,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves color picker input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("theme_color")
+
         page.execute_script("document.querySelector('input[name=\"demo_form[theme_color]\"]').value = '#ff5733'")
-        find('input[value="Submit"]', visible: false).click
+        complete_progressive_form
 
         eventually { expect(demo_form.reload.theme_color).to eq("#ff5733") }
       end
@@ -494,11 +557,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders configured placeholder on email field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+      navigate_to_progressive_field("email")
+
       expect(find("input[name='demo_form[email]']")[:placeholder]).to eq("user@example.com")
     end
 
     it "renders configured placeholder on phone field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_field("phone")
 
       expect(find("input[name='demo_form[phone]']", visible: false)[:placeholder]).to eq("+1 234 567 8900")
     end
@@ -520,11 +587,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders helper text for email field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+      navigate_to_progressive_field("email")
+
       expect(page).to have_content("Enter a valid email address")
     end
 
     it "renders helper text for color picker field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_field("theme_color")
 
       expect(page).to have_content("Pick a theme color")
     end
@@ -556,6 +627,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         expect(demo_form.is_active).to be true
+        navigate_to_progressive_field("description")
+
         expect(page).to have_css("textarea[name='demo_form[description]']", visible: false)
       end
     end
@@ -565,6 +638,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         demo_form.update!(is_active: false)
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_step(3)
+
         expect(page).not_to have_css("textarea[name='demo_form[description]']", visible: true)
       end
     end
@@ -573,6 +648,11 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: default_value" do
     it "pre-populates a switch field with default_value: true on the new form" do
       visit "/cm_admin/demo_forms/new"
+      within "#new_demo_form" do
+        fill_in "demo_form_name", with: "Test Form"
+        fill_in "demo_form_age", with: 10
+      end
+      navigate_to_progressive_field("is_active")
 
       is_active_field = find("input[name='demo_form[is_active]'][type='checkbox']", visible: false)
       expect(is_active_field).to be_checked
@@ -580,6 +660,9 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     it "pre-populates a single_select field with a string default_value on the new form" do
       visit "/cm_admin/demo_forms/new"
+
+      fill_progressive_step0_required
+      navigate_to_progressive_field("status")
 
       status_select = first("select[name='demo_form[status]']")
       expect(status_select.value).to eq("draft")
@@ -590,11 +673,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders the default titleized field name as the label" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+      navigate_to_progressive_field("is_active")
+
       expect(page).to have_content("Is Active")
     end
 
     it "renders a custom label when label option is set" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_step(7)
 
       expect(page).to have_content("Status (via collection)")
     end
@@ -604,6 +691,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders select options from a static collection array" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+      navigate_to_progressive_step(7)
+
       collection_selects = page.all("select[name='demo_form[status]']")
       collection_select = collection_selects.last
       option_values = collection_select.all("option").map(&:value)
@@ -612,6 +701,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
     it "renders radio button group options from a static collection array" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_step(7)
 
       all_preference_radios = page.all("input[name='demo_form[preference]'][type='radio']")
       radio_values = all_preference_radios.map(&:value)
@@ -625,6 +716,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         expect(demo_form.is_featured).to be false
+        navigate_to_progressive_step(7)
+
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
         expect(name_inputs.find { |i| i[:disabled] != "true" }).to be_present
       end
@@ -634,6 +727,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "renders the field as disabled" do
         demo_form.update!(is_featured: true)
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_step(7)
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
         expect(name_inputs.find { |i| i[:disabled] == "true" }).to be_present
@@ -645,6 +740,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders custom data attributes on the input element" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+      navigate_to_progressive_step(7)
+
       expect(page).to have_css("input[data-custom-attr='test-value']", visible: false)
     end
   end
@@ -652,6 +749,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: col_size" do
     it "wraps the field in a col-N div matching the configured col_size" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_step(7)
 
       input = find("input[data-custom-attr='test-value']", visible: false)
       expect(input.ancestor(".col-6", visible: false)).to be_present
@@ -661,6 +760,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
   describe "form_field parameter: header_html_attrs" do
     it "renders radio button group labels with the specified CSS classes" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+      navigate_to_progressive_step(7)
 
       preference_labels = page.all("label.btn.btn-outline-primary.btn-sm", visible: false)
       expect(preference_labels).not_to be_empty
@@ -674,11 +775,13 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
           name: "Image Form",
           age: 25,
           user: other_user,
-          currency: currency)
+          currency:)
       end
 
       it "renders an img thumbnail inside the upload wrapper" do
         visit "/cm_admin/demo_forms/#{demo_form_with_image.id}/edit"
+
+        navigate_to_progressive_field("image")
 
         within("[data-controller='single-file-upload']") do
           expect(page).to have_css("img", visible: false)
@@ -689,6 +792,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "when no image is attached" do
       it "renders the upload label without a thumbnail" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("image")
 
         within("[data-controller='single-file-upload']") do
           expect(page).not_to have_css("img", visible: true)

@@ -16,6 +16,8 @@ class DemoForm < ApplicationRecord
   has_many :constant_maps, as: :mappable, dependent: :destroy
   has_many :constants, through: :constant_maps
 
+  accepts_nested_attributes_for :constant_maps, allow_destroy: true
+
   validates :name, :age, presence: true
   validates :form_url, format: {with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: "must be a valid URL"}, allow_blank: true
   validates :email, format: {with: URI::MailTo::EMAIL_REGEXP}, allow_blank: true
