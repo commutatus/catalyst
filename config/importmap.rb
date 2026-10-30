@@ -9,6 +9,7 @@ pin "date-fns", to: "https://ga.jspm.io/npm:date-fns@3.6.0/index.mjs"
 pin "moment", to: "https://ga.jspm.io/npm:moment@2.29.4/moment.js"
 pin "lexxy", to: "lexxy.js" # 1.0.0
 pin "@rails/actiontext", to: "https://ga.jspm.io/npm:@rails/actiontext@8.1.100/app/assets/javascripts/actiontext.esm.js"
+pin "@rails/actioncable", to: "https://ga.jspm.io/npm:@rails/actioncable@8.1.100/app/assets/javascripts/actioncable.esm.js"
 pin "@rails/activestorage", to: "https://ga.jspm.io/npm:@rails/activestorage@8.1.100/app/assets/javascripts/activestorage.esm.js"
 pin "daterangepicker", to: "https://ga.jspm.io/npm:daterangepicker@3.1.0/daterangepicker.js"
 pin "local-time", to: "https://ga.jspm.io/npm:local-time@3.0.2/app/assets/javascripts/local-time.es2017-esm.js"

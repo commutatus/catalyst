@@ -1,0 +1,69 @@
+module CmAdmin
+  module CtBotMessage
+    extend ActiveSupport::Concern
+
+    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple"}.freeze
+    STATUS_TAG_COLOR = {pending: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red"}.freeze
+
+    included do
+      cm_admin do
+        actions only: %i[index show history]
+        icon_name "fa-regular fa-message"
+        display_name "Catalyst AI Messages"
+        policy_scopes [{display_name: "User Only", scope_name: :only_current_user}]
+        visible_on_sidebar false
+
+        cm_index do
+          page_title "Catalyst AI Messages"
+
+          eager_load_associations [:rich_text_content, {files_attachments: :blob}]
+
+          column :id
+          column :title, field_type: :association, association_name: "ct_bot_conversation",
+            association_type: "belongs_to", header: "Conversation"
+          column :role, field_type: :badge, badge_class: ROLE_TAG_COLOR
+          column :content, field_type: :rich_text
+          column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+          column :read, field_type: :boolean
+          column :total_cost, field_type: :money, header: "Total Cost (USD)"
+          column :created_at, field_type: :datetime
+          column :completed_at, field_type: :datetime
+        end
+
+        cm_show page_title: :id do
+          tab :profile, "" do
+            cm_section "Message Details" do
+              field :title, field_type: :association, association_name: "ct_bot_conversation",
+                association_type: "belongs_to", label: "Conversation"
+              field :role, field_type: :badge, badge_class: ROLE_TAG_COLOR
+              field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
+              field :read, field_type: :boolean
+              field :content, field_type: :rich_text
+              field :files, field_type: :attachment
+              field :total_cost, label: "Total Cost (USD)"
+            end
+            cm_section "Log Details" do
+              field :created_at, field_type: :datetime
+              field :completed_at, field_type: :datetime
+              field :updated_at, field_type: :datetime, label: "Last Updated At"
+            end
+          end
+
+          tab :cost_trackings, "cost_trackings", associated_model: "cost_trackings",
+            layout_type: "cm_association_index",
+            associated_model_name: "CtCostTracking" do
+            column :id
+            column :provider
+            column :model
+            column :input_tokens, field_type: :integer
+            column :output_tokens, field_type: :integer
+            column :cache_read_tokens, field_type: :integer
+            column :thinking_tokens, field_type: :integer
+            column :total_cost, header: "Total Cost"
+            column :created_at, field_type: :datetime
+          end
+        end
+      end
+    end
+  end
+end
