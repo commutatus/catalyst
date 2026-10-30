@@ -8,7 +8,7 @@
 
 cm_role = CmRole.find_or_create_by!(name: "Admin")
 models = %w[User CmRole Constant DemoForm LeaveRequest LeaveType Holiday EmployeeLeaveBalance
-  CompensatoryLeaveCredit].freeze
+            CompensatoryLeaveCredit].freeze
 models.each do |model|
   cm_model = CmAdmin::Model.find_by(name: model)
   next if cm_model.blank?
@@ -27,10 +27,10 @@ end
 employee_role.update!(default_redirect_path: "/cm_admin/leave_requests") unless
   employee_role.default_redirect_path == "/cm_admin/leave_requests"
 employee_access = {
-  "LeaveRequest" => {actions: %w[index show new cancel], scope: "user_only"},
-  "LeaveType" => {actions: %w[index show], scope: "all"},
-  "EmployeeLeaveBalance" => {actions: %w[index show], scope: "user_only"},
-  "CompensatoryLeaveCredit" => {actions: %w[index show new], scope: "user_only"}
+  "LeaveRequest" => { actions: %w[index show new cancel], scope: "user_only" },
+  "LeaveType" => { actions: %w[index show], scope: "all" },
+  "EmployeeLeaveBalance" => { actions: %w[index show], scope: "user_only" },
+  "CompensatoryLeaveCredit" => { actions: %w[index show new], scope: "user_only" }
 }
 employee_permissions = employee_access.each_with_object({}) do |(model, access), permissions|
   cm_model = CmAdmin::Model.find_by(name: model)
@@ -39,7 +39,7 @@ employee_permissions = employee_access.each_with_object({}) do |(model, access),
   actions = cm_model.available_actions.map(&:name) - %w[create update]
   permissions[model] = actions.index_with do |action|
     if access[:actions].include?(action)
-      {"is_checked" => "1", "scope_name" => access[:scope]}
+      { "is_checked" => "1", "scope_name" => access[:scope] }
     else
       {}
     end
@@ -61,9 +61,9 @@ end
 
 puts "<------------------- Creating Demo Users -------------------->"
 demo_users = [
-  {email: "alice@example.com", first_name: "Alice", last_name: "Anderson"},
-  {email: "bob@example.com", first_name: "Bob", last_name: "Brown"},
-  {email: "carol@example.com", first_name: "Carol", last_name: "Clark"}
+  { email: "alice@example.com", first_name: "Alice", last_name: "Anderson" },
+  { email: "bob@example.com", first_name: "Bob", last_name: "Brown" },
+  { email: "carol@example.com", first_name: "Carol", last_name: "Clark" }
 ]
 demo_users.each do |attrs|
   User.create!(cm_role:, **attrs) unless User.exists?(email: attrs[:email])
@@ -160,6 +160,8 @@ demo_forms_data.each do |attrs|
 
   form = DemoForm.create!(attrs)
   form.update_columns(timestamps) if timestamps.present?
+end
+
 puts "<------------------- Creating Leave Management Examples -------------------->"
 leave_user = User.find_or_create_by!(email: "taylor.morgan@example.com") do |user|
   user.first_name = "Taylor"
