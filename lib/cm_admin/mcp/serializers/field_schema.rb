@@ -2,9 +2,6 @@ module CmAdmin
   module Mcp
     module Serializers
       module FieldSchema
-        MONEY_FIELD_TYPES = %w[money money_with_symbol].freeze
-        DATE_FIELD_TYPES = %w[date datetime].freeze
-
         module_function
 
         def index_properties(cm_model)
@@ -58,39 +55,25 @@ module CmAdmin
 
           owner = field_owner(field, model)
           if owner && (field.field_name.is_a?(String) || field.field_name.is_a?(Symbol))
-            return money_schema if money_field?(owner, field)
+            return map_column_type_to_json_schema(:money) if owner.try(:monetized_attributes)&.key?(field.field_name.to_s)
 
             column = owner.columns_hash[field.field_name.to_s]
             enum_values = owner.defined_enums[field.field_name.to_s]
             return map_column_type_to_json_schema(column.type, enum_values:, array: column.array) if column
           end
 
-          # Without a column the value comes from a method or store accessor that may return a Date or a timestamp
-          # string, so date and datetime fields are declared as plain strings, which accept either
-          return {type: %w[string null]} if DATE_FIELD_TYPES.include?(field.field_type.to_s)
+          return {type: %w[string null]} if field.field_type.to_s.in?(%w[date datetime])
 
           map_column_type_to_json_schema(field.field_type)
         end
 
-        # Association fields read their value from the associated record, so their type comes from that model.
-        # An unresolvable association falls back to the field type rather than dropping the whole tool.
         def field_owner(field, model)
           return model unless field.field_type.to_s == "association"
 
-          reflection = model.reflect_on_association(field.association_name) if field.association_name.present?
+          reflection = model.reflect_on_association(field.association_name)
           reflection.klass if reflection && !reflection.polymorphic?
         rescue NameError
           nil
-        end
-
-        # Checked before the column lookup because money-rails attributes have no column of the same name
-        def money_field?(owner, field)
-          owner.try(:monetized_attributes)&.key?(field.field_name.to_s) || MONEY_FIELD_TYPES.include?(field.field_type.to_s)
-        end
-
-        # Matches Money#to_hash (money-rails), which serializes as {cents:, currency_iso:}
-        def money_schema
-          {type: %w[object null], properties: {cents: {type: "integer"}, currency_iso: {type: "string"}}}
         end
 
         def column_properties(model)
@@ -123,6 +106,7 @@ module CmAdmin
           when :date, :datetime, :timestamp, :time
             {type: "string", format: (column_type == :date) ? "date" : "date-time"}
           when :json, :jsonb then {type: "object"}
+          when :money, :money_with_symbol then {type: "object", properties: {cents: {type: "integer"}, currency_iso: {type: "string"}}}
           else {type: "string"}
           end
 

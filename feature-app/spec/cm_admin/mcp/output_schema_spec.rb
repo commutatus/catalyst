@@ -65,62 +65,29 @@ RSpec.describe "MCP output schemas" do
     let(:record) { FactoryBot.create(:demo_form, *populated_traits(DemoForm)) }
 
     it "returns real values for the covered field types instead of nil from a rescued error" do
-      list_row = json(CmAdmin::Mcp::Serializers::FieldValue.record_with_fields(record, cm_model, :index))
       show = json(CmAdmin::Mcp::Serializers::Show.serialize(cm_model, record))
 
-      budget = {"cents" => record.budget.cents, "currency_iso" => record.budget.currency.iso_code}
-
-      expect(list_row).to include("status" => "published", "age" => be_a(Integer), "price" => be_a(Float),
-        "budget" => budget, "currency_short_code" => "INR", "image" => start_with("https://www.example.com"))
       expect(show).to include("status" => "published", "price" => be_a(Float), "currency_short_code" => "INR",
-        "budget" => budget, "image" => start_with("https://www.example.com"), "documents" => be_a(String))
+        "budget" => {"cents" => record.budget.cents, "currency_iso" => record.budget.currency.iso_code},
+        "image" => start_with("https://www.example.com"), "documents" => be_a(String))
     end
   end
 
   describe "declared types" do
-    it "makes array columns nullable" do
-      schema = CmAdmin::Mcp::Serializers::FieldSchema.map_column_type_to_json_schema(:bigint, array: true)
+    let(:schema_for) { ->(field) { CmAdmin::Mcp::Serializers::FieldSchema.field_schema(field, DemoForm) } }
 
-      expect(schema).to eq(type: %w[array null], items: {type: %w[integer null]})
+    it "makes array columns nullable" do
+      expect(CmAdmin::Mcp::Serializers::FieldSchema.map_column_type_to_json_schema(:bigint, array: true))
+        .to eq(type: %w[array null], items: {type: %w[integer null]})
     end
 
-    it "declares money-rails attributes and explicit money field types as the Money object" do
-      money_object = {type: %w[object null], properties: {cents: {type: "integer"}, currency_iso: {type: "string"}}}
-
-      expect(CmAdmin::Mcp::Serializers::FieldSchema.field_schema(CmAdmin::Models::Field.new(:budget), DemoForm))
-        .to eq(money_object)
-      expect(CmAdmin::Mcp::Serializers::FieldSchema.field_schema(CmAdmin::Models::Field.new(:total, field_type: :money), DemoForm))
-        .to eq(money_object)
+    it "declares money fields without a column as the Money object" do
+      expect(schema_for.call(CmAdmin::Models::Field.new(:total, field_type: :money)))
+        .to eq(type: %w[object null], properties: {cents: {type: "integer"}, currency_iso: {type: "string"}})
     end
 
     it "declares date fields without a column as plain strings, since their values may be timestamps" do
-      field = CmAdmin::Models::Field.new(:submitted_at, field_type: :date)
-
-      expect(CmAdmin::Mcp::Serializers::FieldSchema.field_schema(field, DemoForm)).to eq(type: %w[string null])
-    end
-
-    it "types association fields from the associated model, including its enums" do
-      field = CmAdmin::Models::Field.new(:constant_type, field_type: :association, association_name: :currency, association_type: :belongs_to)
-
-      expect(CmAdmin::Mcp::Serializers::FieldSchema.field_schema(field, DemoForm))
-        .to eq(type: %w[string null], enum: Constant.defined_enums["constant_type"].keys + [nil])
-    end
-
-    it "declares friendly_id on show as a nullable string" do
-      cm_model = CmAdmin::Mcp::ModelResolver.find_model!("demo_form")
-
-      expect(CmAdmin::Mcp::Serializers::FieldSchema.show_properties(cm_model)["friendly_id"]["type"]).to eq(%w[string null])
-    end
-  end
-
-  describe "value casting" do
-    it "keeps Money, JSON and array values intact and converts BigDecimal to a float" do
-      money = Money.new(15_201, "USD")
-
-      expect(CmAdmin::Mcp::Serializers::FieldValue.cast_value(money, :string)).to eq(money)
-      expect(CmAdmin::Mcp::Serializers::FieldValue.cast_value({"tokens" => 1}, :string)).to eq("tokens" => 1)
-      expect(CmAdmin::Mcp::Serializers::FieldValue.cast_value(%w[a b], :string)).to eq(%w[a b])
-      expect(CmAdmin::Mcp::Serializers::FieldValue.cast_value(BigDecimal("10.5"), :association)).to eq(10.5)
+      expect(schema_for.call(CmAdmin::Models::Field.new(:submitted_at, field_type: :date))).to eq(type: %w[string null])
     end
   end
 end

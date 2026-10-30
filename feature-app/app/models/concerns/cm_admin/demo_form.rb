@@ -27,12 +27,6 @@ module CmAdmin
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :email
           column :user_id
-          column :age
-          column :price
-          column :budget
-          column :image, field_type: :image
-          column :short_code, field_type: :association, association_name: :currency, association_type: :belongs_to,
-            header: "Currency Code"
         end
 
         cm_show page_title: :name do

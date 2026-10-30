@@ -42,7 +42,7 @@ module CmAdmin
         end
 
         def cast_value(value, type)
-          return value if value.nil? || structured_value?(value)
+          return value if value.nil? || value.is_a?(Array) || value.respond_to?(:to_hash)
           return value.to_f if value.is_a?(BigDecimal)
 
           case type.to_s
@@ -50,11 +50,6 @@ module CmAdmin
           when "string" then value.to_s
           else value
           end
-        end
-
-        # Money (money-rails) and JSON/array columns serialize as objects or arrays, so they must not be flattened to strings
-        def structured_value?(value)
-          value.is_a?(Array) || value.respond_to?(:to_hash)
         end
 
         def attachment_value(value)
