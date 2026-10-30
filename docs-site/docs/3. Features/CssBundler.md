@@ -4,14 +4,14 @@
 
 CM Admin includes a CSS bundling system that compiles Sass/SCSS stylesheets. The bundler handles both the core CM Admin stylesheets and your application's custom styles
 
-The system is built around a shared helper module `CmAdminCssBundler` that provides common functionality for running yarn-based CSS build processes.
+The system is built around a shared helper module `CmAdminCssBundler` that provides common functionality for running npm-based CSS build processes.
 
 ## How It Works
 
 The CSS bundler follows these steps:
 
-1. **Install dependencies** — Runs `yarn install` in the CM Admin engine directory
-2. **Execute build script** — Runs the specified yarn script (e.g., `build:css`, `watch:css`)
+1. **Install dependencies** — Runs `npm install` in the CM Admin engine directory
+2. **Execute build script** — Runs the specified npm script (e.g., `build:css`, `watch:css`)
 3. **Compile stylesheets** — Uses Sass to compile SCSS files to CSS with optimized flags
 
 ## Application Setup
@@ -201,9 +201,9 @@ your-app/
 
 ### Common Issues
 
-**"yarn install failed"**
+**"npm install failed"**
 
-- Ensure Node.js and Yarn are installed
+- Ensure Node.js and npm are installed
 - Check that the CM Admin engine directory exists and is accessible
 
 **Compiled CSS not updating**
