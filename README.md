@@ -35,7 +35,7 @@ For demo repo check [here](https://github.com/commutatus/cm-admin-panel-demo)
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Tests live in `feature-app/spec` — run `bundle exec rspec` from the `feature-app` directory. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
@@ -47,16 +47,6 @@ To release a new version of the Gem you can use Github Actions.
 
 Go to Actions tab in your repository and click on `Bump Gem` workflow.
 You will see `Run workflow` button click on it and choose `Bump Type`, then click `Run Workflow` and it will bump the version of the gem and push the changes to the repository.
-
-## Integration Guidelines
-
-To ensure smooth integration of the `cm_admin` gem with your Rails application, follow these guidelines:
-
-#### 1. Initializer File Naming
-
-The initializer must be named `zcm_admin.rb`.
-
-The leading `z` ensures that the file is loaded last in the Rails boot sequence.
 
 ## Contributing
 
