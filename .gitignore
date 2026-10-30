@@ -4,14 +4,11 @@
 /coverage/
 /doc/
 /pkg/
-/spec/reports/
 tmp/
 node_modules/
 app/assets/builds/*
 !app/assets/builds/.keep
 public/cm-admin-packs/
-# rspec failure tracking
-.rspec_status
 .rubocop-*
 **/.DS_Store
 .idea
