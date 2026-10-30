@@ -18,9 +18,16 @@ module CmAdmin
         scope = scoped_records_source(scope_class)
         return if scope.equal?(ar_model) || !scope.respond_to?(:scope_for_create)
 
-        scope.scope_for_create.stringify_keys.each do |attribute, expected|
+        constraints = scope.scope_for_create.stringify_keys
+        if constraints.empty?
+          raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope" unless scope.where_clause.empty?
+
+          return
+        end
+
+        constraints.each do |attribute, expected|
           record_value = ar_object[attribute]
-          next if record_value.nil?
+          next if record_value.nil? && ar_object.new_record?
           next if record_value == ar_object.class.type_for_attribute(attribute).cast(expected)
 
           raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope"

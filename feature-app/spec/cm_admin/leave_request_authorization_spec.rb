@@ -85,6 +85,15 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
       }.not_to change { own_request.reload.user_id }
     end
 
+    it "does not move an in-scope record out of scope by nulling the scoped attribute" do
+      expect {
+        patch :update, params: default_params.merge(
+          id: own_request.id,
+          leave_request: {user_id: nil}
+        )
+      }.not_to change { own_request.reload.user_id }
+    end
+
     it "does not destroy another user's record" do
       expect {
         expect {
@@ -126,6 +135,48 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
       patch :cancel, params: default_params.merge(id: own_request.id)
 
       expect(own_request.reload.status).to eq("cancelled")
+    end
+  end
+
+  describe "non-verifiable scope enforcement (approved_or_availed)" do
+    let!(:scoped_role) { CmRole.find_or_create_by(name: "Test Leave Complex Scope") }
+    let!(:scoped_user) { FactoryBot.create(:user, cm_role: scoped_role) }
+    let!(:scoped_balance) do
+      FactoryBot.create(:employee_leave_balance, user: scoped_user, leave_type:, total_credited: 20)
+    end
+    let!(:scoped_request) do
+      FactoryBot.create(:leave_request, user: scoped_user, leave_type:, status: :approved,
+        start_date: 6.weeks.from_now.to_date, end_date: 6.weeks.from_now.to_date)
+    end
+
+    before do
+      sign_in scoped_user
+
+      %w[index show new create edit update destroy].each do |action|
+        CmPermission.find_or_create_by(cm_role_id: scoped_role.id, ar_model_name: "LeaveRequest", action_name: action) do |permission|
+          permission.scope_name = "approved_or_availed"
+        end
+      end
+    end
+
+    it "denies updates it cannot verify stay in scope" do
+      expect {
+        patch :update, params: default_params.merge(
+          id: scoped_request.id,
+          leave_request: {reason: "Mutated beyond verifiable scope"}
+        )
+      }.not_to change { scoped_request.reload.reason }
+    end
+
+    it "denies creates it cannot verify stay in scope" do
+      leave_params = FactoryBot.attributes_for(:leave_request).merge(
+        user_id: scoped_user.id, leave_type_id: leave_type.id,
+        start_date: 8.weeks.from_now.to_date, end_date: 8.weeks.from_now.to_date
+      )
+
+      expect {
+        post :create, params: default_params.merge(leave_request: leave_params)
+      }.not_to change(LeaveRequest, :count)
     end
   end
 

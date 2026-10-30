@@ -229,7 +229,13 @@ module CmAdmin
       @current_action = current_action
       scope_class = "CmAdmin::#{@name}Policy#{current_action.name.classify}Scope".safe_constantize
       records_source = scope_class ? scope_class.new(Current.user, @ar_model).resolve : @ar_model
-      @ar_object = records_source.find(params[:id])
+      @ar_object = if records_source.respond_to?(:friendly)
+        records_source.friendly.find(params[:id])
+      elsif params[:id].to_s.match?(/\A[A-Z]+-\d+\z/) && records_source.column_names.include?("formatted_id")
+        records_source.find_by!(formatted_id: params[:id])
+      else
+        records_source.find(params[:id])
+      end
       if @current_action.child_records
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
