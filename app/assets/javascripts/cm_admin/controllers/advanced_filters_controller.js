@@ -170,10 +170,6 @@ export default class extends Controller {
     if (!operator || !control) return;
 
     const mode = operator.selectedOptions[0]?.dataset.valueMode ?? "single";
-    const filterType = condition
-      .querySelector(FIELD_SELECTOR)
-      ?.selectedOptions[0]?.dataset.filterType;
-    control.hidden = mode === "none" && filterType === "string";
     this.setValueControlDisabled(control, mode === "none");
     if (mode === "none") {
       this.hideValueDropdown(control);

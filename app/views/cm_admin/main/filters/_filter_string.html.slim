@@ -6,7 +6,7 @@
     .popup-base
       .popup-inner
         .input-container
-          = tag.input type: 'text', value: value.to_s, placeholder: filter.placeholder,
+          = tag.input type: 'text', value: value.to_s, placeholder: filter.placeholder, class: 'form-control',
                       data: { 'filter-target' => 'filter', action: 'keydown.enter->filter#applyInputFilter',
                               filter_type: filter.filter_type, db_column: filter.db_column_name }
         .popup-footer
