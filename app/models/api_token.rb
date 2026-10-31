@@ -1,7 +1,6 @@
 class ApiToken < ApplicationRecord
   has_paper_trail
 
-  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 
   include CmAdmin::ApiToken
@@ -9,6 +8,8 @@ class ApiToken < ApplicationRecord
   belongs_to :user
 
   scope :user_only, -> { where(user_id: Current.user&.id) }
+  scope :live, -> { where(expires_at: [nil, Time.current..]) }
+  scope :expired, -> { where(expires_at: ...Time.current) }
 
   validates :token, presence: true
   validates :token_type, presence: true
@@ -27,6 +28,19 @@ class ApiToken < ApplicationRecord
     "[#{id}] #{name}"
   end
 
+  # Expiry is derived solely from expires_at; there is no stored status column.
+  def live?
+    expires_at.nil? || expires_at.future?
+  end
+
+  def expired?
+    !live?
+  end
+
+  def status
+    live? ? "live" : "expired"
+  end
+
   def self.verify!(token, token_type: "access")
     secret_token = Rails.application.credentials.dig(:auth, :"#{token_type}_token_secret")
     data = JWT.decode(token, secret_token).first.with_indifferent_access
@@ -34,7 +48,7 @@ class ApiToken < ApplicationRecord
 
     return if data[:user_id].zero?
 
-    token_record = ApiToken.unexpired.find_by(token:, user_id: data[:user_id])
+    token_record = ApiToken.live.find_by(token:, user_id: data[:user_id])
     raise StandardError, "Token not found" unless token_record
 
     token_record

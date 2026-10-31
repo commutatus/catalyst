@@ -34,45 +34,44 @@ RSpec.describe ApiToken, type: :model do
   end
 
   describe "expiry" do
-    it "is unexpired when expires_at is in the future" do
+    it "is live when expires_at is in the future" do
       api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.day.from_now)
-      expect(api_token.unexpired?).to be true
-      expect(api_token.expiry_status).to eq("live")
+      expect(api_token.status).to eq("live")
+      expect(api_token).to be_live
+      expect(api_token).not_to be_expired
     end
 
-    it "is unexpired when expires_at is nil" do
+    it "is live when expires_at is nil" do
       api_token = FactoryBot.create(:api_token, user: user, expires_at: nil)
-      expect(api_token.unexpired?).to be true
-      expect(api_token.expiry_status).to eq("live")
+      expect(api_token.status).to eq("live")
+      expect(api_token).to be_live
     end
 
     it "is expired once expires_at has passed" do
       api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago)
-      expect(api_token.unexpired?).to be false
-      expect(api_token.expiry_status).to eq("expired")
-    end
-
-    it "ignores the stored status column" do
-      api_token = FactoryBot.create(:api_token, user: user, status: :expired, expires_at: 1.day.from_now)
-      expect(api_token.expiry_status).to eq("live")
-      expect(ApiToken.unexpired).to include(api_token)
+      expect(api_token.status).to eq("expired")
+      expect(api_token).to be_expired
+      expect(api_token).not_to be_live
     end
 
     it "is re-enabled by moving expires_at into the future" do
       api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago)
       api_token.update!(expires_at: 1.day.from_now)
-      expect(api_token.expiry_status).to eq("live")
+      expect(api_token.status).to eq("live")
     end
   end
 
-  describe ".unexpired" do
-    it "returns tokens with a future or missing expiry and excludes past ones" do
-      future_token = FactoryBot.create(:api_token, user: user, expires_at: 1.day.from_now)
-      no_expiry_token = FactoryBot.create(:api_token, user: user, expires_at: nil)
-      past_token = FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago)
+  describe ".live and .expired" do
+    let!(:future_token) { FactoryBot.create(:api_token, user: user, expires_at: 1.day.from_now) }
+    let!(:no_expiry_token) { FactoryBot.create(:api_token, user: user, expires_at: nil) }
+    let!(:past_token) { FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago) }
 
-      expect(ApiToken.unexpired).to include(future_token, no_expiry_token)
-      expect(ApiToken.unexpired).not_to include(past_token)
+    it "returns tokens with a future or missing expiry as live" do
+      expect(ApiToken.live).to contain_exactly(future_token, no_expiry_token)
+    end
+
+    it "returns tokens whose expiry has passed as expired" do
+      expect(ApiToken.expired).to contain_exactly(past_token)
     end
   end
 
