@@ -76,11 +76,11 @@ module CmAdmin
       next if Devise::ALL.include?(:cm_admin_authenticatable)
 
       Devise.add_module(:cm_admin_authenticatable, {
-        strategy: true,
-        controller: :sessions,
-        model: "devise/models/cm_admin_authenticatable",
-        route: :session
-      })
+                          strategy: true,
+                          controller: :sessions,
+                          model: "devise/models/cm_admin_authenticatable",
+                          route: :session
+                        })
     end
 
     initializer "cm_admin.api_docs_routes" do |app|
@@ -144,7 +144,13 @@ module CmAdmin
 
         config.on(:startup) do
           Rails.logger.info "Loading Sidekiq schedules..."
-          ::CmCronJob.all.each(&:schedule_job)
+          if ::ApiToken.table_exists?
+            ::CmCronJob.find_or_create_by!(name: "Expire API Tokens") do |job|
+              job.cron_string = "@hourly"
+              job.command = "bundle exec rake cm_admin:expire_api_tokens"
+            end
+          end
+          ::CmCronJob.active.each(&:schedule_job)
           Rails.logger.info "Sidekiq schedules loaded successfully."
         end
 
@@ -196,7 +202,7 @@ module CmAdmin
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
       if !CmAdmin::Engine.excluded_process_running? &&
-          ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
+         ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
