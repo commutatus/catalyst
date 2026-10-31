@@ -76,11 +76,11 @@ module CmAdmin
       next if Devise::ALL.include?(:cm_admin_authenticatable)
 
       Devise.add_module(:cm_admin_authenticatable, {
-                          strategy: true,
-                          controller: :sessions,
-                          model: "devise/models/cm_admin_authenticatable",
-                          route: :session
-                        })
+        strategy: true,
+        controller: :sessions,
+        model: "devise/models/cm_admin_authenticatable",
+        route: :session
+      })
     end
 
     initializer "cm_admin.api_docs_routes" do |app|
@@ -179,7 +179,6 @@ module CmAdmin
     rake_tasks do
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_css.rake")
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
-      load CmAdmin::Engine.root.join("lib/tasks/cm_admin_api_tokens.rake")
     end
 
     initializer "cm_admin.action_text" do
@@ -196,7 +195,7 @@ module CmAdmin
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
 
       if !CmAdmin::Engine.excluded_process_running? &&
-         ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
+          ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
         ::CmPlatformSetting.sync_project_settings_to_config
       end
     end
