@@ -102,6 +102,13 @@ RAILS_ENV=test bundle exec rake parallel:drop parallel:create parallel:load_sche
 RAILS_ENV=test bundle exec rails assets:precompile
 ```
 
+## Claude Code cloud sessions
+
+No setup script is needed: the `SessionStart` hook in `.claude/hooks/cloud-setup.sh` installs Ruby
+and Node from `.tool-versions` (via mise) and the gems, starts PostgreSQL and Redis, creates
+`config/database.yml`, prepares the test database, builds assets if missing and exports
+`RAILS_TEST_VERSION`, `BUNDLE_PATH` and the toolchain for later commands.
+
 ## Running tests
 
 From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
