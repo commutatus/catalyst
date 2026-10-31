@@ -133,8 +133,7 @@ cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB 
 npx prettier --write <changed .js/.css/.scss/.json files>
 ```
 
-CI also runs stylelint on `**/*.scss` and Brakeman (`.github/workflows/linters.yml`). A lefthook
-pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
+CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files.
 
 ### Signoff
 
