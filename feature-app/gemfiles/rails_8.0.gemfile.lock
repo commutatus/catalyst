@@ -646,7 +646,6 @@ DEPENDENCIES
   jbuilder
   jwt
   lograge
-  minitest (~> 5.27)
   money-rails
   paper_trail
   parallel_tests
