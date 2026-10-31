@@ -54,7 +54,7 @@ jobs:
 
       - name: Restore Ruby gems
         id: gem-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: feature-app/vendor/bundle
           key: ${{ runner.os }}-${{ runner.arch }}-ruby-${{ hashFiles('feature-app/.ruby-version') }}-rails-${{ matrix.rails-version }}-${{ hashFiles('feature-app/Gemfile.lock', format('feature-app/gemfiles/rails_{0}.gemfile.lock', matrix.rails-version)) }}
@@ -77,7 +77,7 @@ jobs:
 
       - name: Save Ruby gems
         if: steps.gem-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: feature-app/vendor/bundle
           key: ${{ steps.gem-cache.outputs.cache-primary-key }}
