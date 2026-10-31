@@ -144,13 +144,7 @@ module CmAdmin
 
         config.on(:startup) do
           Rails.logger.info "Loading Sidekiq schedules..."
-          if ::ApiToken.table_exists?
-            ::CmCronJob.find_or_create_by!(name: "Expire API Tokens") do |job|
-              job.cron_string = "@hourly"
-              job.command = "bundle exec rake cm_admin:expire_api_tokens"
-            end
-          end
-          ::CmCronJob.active.each(&:schedule_job)
+          ::CmCronJob.all.each(&:schedule_job)
           Rails.logger.info "Sidekiq schedules loaded successfully."
         end
 
