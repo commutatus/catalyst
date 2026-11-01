@@ -59,7 +59,7 @@ module CmAdmin
         filtered_result.paging = {}
         filtered_result.paging["next_page"] = true
 
-        group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
+        group_column = current_action.kanban_column_for(model.ar_model, params[:kanban_column_name])
         group_record_count = final_data_without_sort.group(group_column).count
 
         per_page = params[:per_page] || 20
@@ -68,7 +68,7 @@ module CmAdmin
         filtered_result.paging["next_page"] = (page.to_i < max_page)
         filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
-        column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
+        column_names = model.ar_model.send(group_column.pluralize).keys
         if current_action.kanban_attr[:only].present?
           column_names &= current_action.kanban_attr[:only]
         elsif current_action.kanban_attr[:exclude].present?

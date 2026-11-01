@@ -111,6 +111,12 @@ module CmAdmin
         display_name.presence || name.titleize
       end
 
+      # Only enum columns can be kanban columns, so a requested column outside the
+      # model's enums falls back to the one configured in the DSL.
+      def kanban_column_for(ar_model, requested_column = nil)
+        requested_column.to_s.presence_in(ar_model.defined_enums.keys) || kanban_attr[:column_name].to_s
+      end
+
       def tab_action?
         %w[tab tab_scoped].include?(action_type.to_s)
       end

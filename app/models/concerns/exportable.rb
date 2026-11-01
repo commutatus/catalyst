@@ -21,8 +21,9 @@ module Exportable
 
   def generate_excel
     params = self.params.with_indifferent_access
-    klass = params[:class_name].constantize
+    self.class.validate_export_params!(params)
     model = CmAdmin::Model.find_by(name: params[:class_name])
+    klass = model.ar_model
     action_name = params[:action_name] || "index"
     current_action = CmAdmin::Models::Action.find_by(model, name: action_name)
 
@@ -83,6 +84,41 @@ module Exportable
   end
 
   class_methods do
+    # Export params arrive as hidden form fields, so any value later used to load a
+    # class or call a method must match what the cm_admin DSL declares.
+    def validate_export_params!(params)
+      params = params.to_h.with_indifferent_access
+      model = CmAdmin::Model.find_by(name: params[:class_name].to_s)
+      raise ArgumentError, "Invalid export model" unless model
+
+      if params[:associated_class_name].present? && CmAdmin::Model.find_by(name: params[:associated_class_name].to_s).nil?
+        raise ArgumentError, "Invalid export associated model"
+      end
+
+      current_action = CmAdmin::Models::Action.find_by(model, name: (params[:action_name].presence || "index").to_s)
+
+      if params[:child_records].present? && current_action&.child_records.to_s != params[:child_records].to_s
+        raise ArgumentError, "Invalid export child records"
+      end
+
+      if params[:table_source_method].present? &&
+          export_table_widget(model.available_fields[current_action&.name.to_s.to_sym], params[:table_source_method]).nil?
+        raise ArgumentError, "Invalid export table"
+      end
+
+      true
+    end
+
+    def export_table_widget(fields, table_source_method)
+      Array(fields).flat_map do |field|
+        case field
+        when CmAdmin::Models::Row then Array(field.widgets) + Array(field.sections).flat_map { |section| Array(section.widgets) }
+        when CmAdmin::Models::Section then Array(field.widgets)
+        else []
+        end
+      end.find { |widget| widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s }
+    end
+
     def email_html_body(model, expires_at)
       <<~HTML
         <p style="color: #333333; font-weight: 700; font-size: 16px; line-height: 36px; margin: 0; margin-bottom: 16px;">
@@ -100,20 +136,8 @@ module Exportable
 
   private
 
-  def find_table_widget(available_columns, table_source_method)
-    available_columns.flat_map do |col|
-      next unless col.is_a?(CmAdmin::Models::Row)
-
-      col.sections.flat_map do |section|
-        section.widgets.select do |widget|
-          widget.is_a?(CmAdmin::Models::Table) && widget.source_method.to_s == table_source_method.to_s
-        end
-      end
-    end.first
-  end
-
   def available_columns_for_table(available_columns, table_source_method)
-    target_table = find_table_widget(available_columns, table_source_method)
+    target_table = self.class.export_table_widget(available_columns, table_source_method)
     return [] unless target_table
 
     target_table.columns
