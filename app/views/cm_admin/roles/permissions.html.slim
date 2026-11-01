@@ -1,5 +1,5 @@
 .form-page.permission-form
-  = form_for CmPermission.new, url: cm_admin.send('cm_create_role_permission_cm_role_path', @ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
+  = form_for CmPermission.new, url: cm_admin.cm_create_role_permission_cm_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
     - cm_models = CmAdmin.config.cm_admin_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group
@@ -63,4 +63,4 @@
       = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
         = content_tag(:span, '', class: 'spinner-border spinner-border-sm', role: 'status')
         |  Submitting...
-      = link_to 'Discard', cm_admin.send('cm_index_cm_role_path'), class: "btn-secondary ml-10"
+      = link_to 'Discard', cm_admin.cm_index_cm_role_path, class: "btn-secondary ml-10"
