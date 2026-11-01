@@ -3,6 +3,17 @@
     "pr": "",
     "sessionUrl": false
   },
+  "permissions": {
+    "allow": [
+      "Bash(bundle exec rspec *)",
+      "Bash(bundle exec standardrb *)",
+      "Bash(npx prettier *)",
+      "Bash(git fetch *)",
+      "Bash(ruby -v)",
+      "Bash(pg_isready *)",
+      "Bash(redis-cli ping)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -12,6 +23,18 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-setup.sh",
             "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh",
+            "timeout": 60
           }
         ]
       }
