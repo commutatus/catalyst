@@ -283,15 +283,9 @@ module CmAdmin
         case filter.filter_type
         when :search
           default_filter_params["search"] = value
-        when :date, :range
-          default_filter_params["date"] ||= {}
-          default_filter_params["date"][filter.db_column_name.to_s] = value
-        when :single_select
-          default_filter_params["single_select"] ||= {}
-          default_filter_params["single_select"][filter.db_column_name.to_s] = value
-        when :multi_select
-          default_filter_params["multi_select"] ||= {}
-          default_filter_params["multi_select"][filter.db_column_name.to_s] = value
+        when :date, :range, :single_select, :multi_select, :string
+          default_filter_params[filter.filter_type.to_s] ||= {}
+          default_filter_params[filter.filter_type.to_s][filter.db_column_name.to_s] = value
         end
       end
       default_filter_params.with_indifferent_access
@@ -306,6 +300,7 @@ module CmAdmin
       range_columns = extract_filter_columns(filter_list, :range)
       single_select_columns = extract_filter_columns(filter_list, :single_select)
       multi_select_columns = extract_multi_select_columns(filter_list)
+      string_columns = extract_filter_columns(filter_list, :string)
 
       filter_parameters = if permitted_params.is_a?(ActionController::Parameters)
         permitted_params
@@ -316,7 +311,8 @@ module CmAdmin
         date: date_columns,
         range: range_columns,
         single_select: single_select_columns,
-        multi_select: multi_select_columns)
+        multi_select: multi_select_columns,
+        string: string_columns)
       advanced = filter_parameters[:advanced]
       if advanced.present? && advanced.is_a?(Array)
         processed_advanced = advanced.filter_map do |item|
