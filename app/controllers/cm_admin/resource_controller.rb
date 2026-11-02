@@ -14,7 +14,8 @@ module CmAdmin
     after_action :reset_audit_context
 
     def cm_index(params)
-      return unless (result = run_page_action(CmAdmin::Actions::Index, "index"))
+      result = run_page_action(CmAdmin::Actions::Index, "index")
+      return if performed?
 
       @filters = result.filters
       @applied_filter_params = result.applied_filter_params
@@ -25,7 +26,8 @@ module CmAdmin
     end
 
     def cm_dashboard(params)
-      return unless (result = run_page_action(CmAdmin::Actions::Dashboard, action_name))
+      result = run_page_action(CmAdmin::Actions::Dashboard, action_name)
+      return if performed?
 
       @applied_filter_params = result.applied_filter_params
       respond_to do |format|
@@ -68,13 +70,15 @@ module CmAdmin
     end
 
     def cm_new(_params)
-      return unless run_page_action(CmAdmin::Actions::New, "new")
+      run_page_action(CmAdmin::Actions::New, "new")
+      return if performed?
 
       respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
 
     def cm_edit(params)
-      return unless run_page_action(CmAdmin::Actions::Edit, "edit")
+      run_page_action(CmAdmin::Actions::Edit, "edit")
+      return if performed?
 
       respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
@@ -327,16 +331,15 @@ module CmAdmin
       result
     end
 
-    # Like run_action, for actions that render a page: also sets @alerts and
-    # follows the service's redirect, returning nil when it redirected.
+    # Like run_action, for actions that render a page: also sets @alerts, or
+    # redirects when the service returns a redirect_url (callers check performed?).
     def run_page_action(service_class, name)
       result = run_action(service_class, name)
       if result.redirect_url
         redirect_to result.redirect_url
-        return
+      else
+        @alerts = @current_action.alerts
       end
-
-      @alerts = @current_action.alerts
       result
     end
 
