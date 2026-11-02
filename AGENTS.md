@@ -138,7 +138,7 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 ## Lint
 
 ```bash
-cd feature-app && bundle exec standardrb <changed .rb files>   # config in root .standard.yml
+(cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
 npx prettier --write <changed .js/.css/.scss/.json files>
 npx stylelint <changed .scss files>                             # needs Stylelint installed, see below
 ```
