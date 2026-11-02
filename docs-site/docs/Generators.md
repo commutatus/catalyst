@@ -23,6 +23,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_prompts_with_constants`           | Adds Lexxy rich text templates with category support                        |
 | `rails generate cm_admin:add_token_type_to_api_token`          | Migration to add token types to API tokens                                  |
 | `rails generate cm_admin:add_name_to_api_token`                | Migration to add a name field to API tokens                                 |
+| `rails generate cm_admin:remove_status_from_api_token`         | Drops api_tokens.status; expiry is derived from expires_at                  |
 | `rails generate cm_admin:add_unique_index_to_permissions`      | Migration to prevent duplicate permissions                                  |
 | `rails generate cm_admin:file_import_improvement`              | Migration to add tracking columns to file imports                           |
 | `rails generate cm_admin:file_export_improvement`              | Migration to upgrade file export functionality                              |
@@ -629,6 +630,49 @@ rails generate cm_admin:add_bot_transcriptions
 **Why you need it:**
 
 Enables **voice input** in the Catalyst AI chat widget (added in v8.4.1). Run it after `add_bot_conversations` — on existing Catalyst AI installs and fresh installs alike. See the [v8.4.1 upgrade guide](./5.%20Upgrade%20Guide/v8.4.1.md).
+
+---
+
+### 25. Remove Status from API Token Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:remove_status_from_api_token
+```
+
+**What it does:**
+
+- Stamps `expires_at` with the current time on tokens stored as `expired` that would otherwise still be valid by date, so none are re-enabled
+- Drops the `status` column from `api_tokens`
+- The `down` migration re-adds `status` and marks tokens whose `expires_at` has passed as `expired`
+
+**Next steps:**
+
+- Replace `enum :status, %i[live expired]` in your `ApiToken` model with the derived scopes and methods (the cm-admin API Tokens pages call `status` and `live?`):
+
+```ruby
+scope :live, -> { where(expires_at: [nil, Time.current..]) }
+scope :expired, -> { where(expires_at: ...Time.current) }
+
+def live?
+  expires_at.nil? || expires_at.future?
+end
+
+def expired?
+  !live?
+end
+
+def status
+  live? ? "live" : "expired"
+end
+```
+
+- Run `rails db:migrate`
+
+**Why you need it:**
+
+Whether an API token is live is now derived only from `expires_at`. `ApiToken#status`, `#live?`, `#expired?` and the `live` / `expired` scopes are computed from it.
 
 ---
 

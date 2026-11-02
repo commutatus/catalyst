@@ -1,7 +1,6 @@
 class ApiToken < ApplicationRecord
   has_paper_trail
 
-  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
 
   include CmAdmin::ApiToken
@@ -9,7 +8,8 @@ class ApiToken < ApplicationRecord
   belongs_to :user
 
   scope :user_only, -> { where(user_id: Current.user&.id) }
-  scope :overdue, -> { live.where.not(expires_at: nil).where(expires_at: ...Time.current) }
+  scope :live, -> { where(expires_at: [nil, Time.current..]) }
+  scope :expired, -> { where(expires_at: ...Time.current) }
 
   validates :token, presence: true
   validates :token_type, presence: true
@@ -17,7 +17,6 @@ class ApiToken < ApplicationRecord
   validates :name, length: {maximum: 100}
 
   before_validation :generate_token, :set_expires_at, on: :create
-  before_save :sync_status_with_expiry
 
   delegate :full_name, to: :user, prefix: true
 
@@ -29,20 +28,17 @@ class ApiToken < ApplicationRecord
     "[#{id}] #{name}"
   end
 
-  def status
-    expired_by_time? ? "expired" : super
+  # Expiry is derived solely from expires_at; there is no stored status column.
+  def live?
+    expires_at.nil? || expires_at.future?
   end
 
   def expired?
-    super || expired_by_time?
+    !live?
   end
 
-  def live?
-    super && !expired_by_time?
-  end
-
-  def self.expire_overdue!
-    overdue.update_all(status: :expired, updated_at: Time.current)
+  def status
+    live? ? "live" : "expired"
   end
 
   def self.verify!(token, token_type: "access")
@@ -52,27 +48,13 @@ class ApiToken < ApplicationRecord
 
     return if data[:user_id].zero?
 
-    token_record = ApiToken.live
-      .where(expires_at: [nil, Time.current..])
-      .find_by(token:, user_id: data[:user_id])
+    token_record = ApiToken.live.find_by(token:, user_id: data[:user_id])
     raise StandardError, "Token not found" unless token_record
 
     token_record
   end
 
   private
-
-  def expired_by_time?
-    expires_at.present? && expires_at.past?
-  end
-
-  def sync_status_with_expiry
-    if expired_by_time?
-      self.status = :expired
-    elsif persisted? && will_save_change_to_expires_at? && self[:status] == "expired"
-      self.status = :live
-    end
-  end
 
   def generate_token
     new_token = case token_type

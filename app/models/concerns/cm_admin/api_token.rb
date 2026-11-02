@@ -36,7 +36,7 @@ module CmAdmin
               modal_configuration: {title: "Expire Token",
                                     confirmation_text: "Expire Token"} do
               api_token = ::ApiToken.find(params[:id])
-              api_token.update!(status: :expired, expires_at: Time.current)
+              api_token.update!(expires_at: Time.current)
               api_token
             end
             @action.alert_box body: "Manually expiring this token will affect active connections. The token can be re-enabled by editing it and setting a future expiry date.",
