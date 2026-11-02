@@ -14,27 +14,25 @@ module CmAdmin
     after_action :reset_audit_context
 
     def cm_index(params)
-      result = run_page_action(CmAdmin::Actions::Index, "index")
-      return if performed?
-
-      @filters = result.filters
-      @applied_filter_params = result.applied_filter_params
-      respond_to do |format|
-        format.turbo_stream { render index_template } if params[:view_type] == "kanban" && !turbo_frame_request?
-        format.html { render index_template }
+      run_page_action(CmAdmin::Actions::Index, "index") do |result|
+        @filters = result.filters
+        @applied_filter_params = result.applied_filter_params
+        respond_to do |format|
+          format.turbo_stream { render index_template } if params[:view_type] == "kanban" && !turbo_frame_request?
+          format.html { render index_template }
+        end
       end
     end
 
     def cm_dashboard(params)
-      result = run_page_action(CmAdmin::Actions::Dashboard, action_name)
-      return if performed?
-
-      @applied_filter_params = result.applied_filter_params
-      respond_to do |format|
-        if turbo_frame_request? || request.xhr?
-          format.html { render partial: "/cm_admin/main/dashboard_container" }
-        else
-          format.html { render "/cm_admin/main/dashboard" }
+      run_page_action(CmAdmin::Actions::Dashboard, action_name) do |result|
+        @applied_filter_params = result.applied_filter_params
+        respond_to do |format|
+          if turbo_frame_request? || request.xhr?
+            format.html { render partial: "/cm_admin/main/dashboard_container" }
+          else
+            format.html { render "/cm_admin/main/dashboard" }
+          end
         end
       end
     end
@@ -58,29 +56,28 @@ module CmAdmin
     end
 
     def cm_show(params)
-      run_page_action(CmAdmin::Actions::Record, "show")
-      respond_to do |format|
-        if request.xhr?
-          format.html { render partial: "/cm_admin/main/show_content", locals: {via_xhr: true} }
-        else
-          format.html { render "/cm_admin/main/" + action_name }
+      run_page_action(CmAdmin::Actions::Record, "show") do
+        respond_to do |format|
+          if request.xhr?
+            format.html { render partial: "/cm_admin/main/show_content", locals: {via_xhr: true} }
+          else
+            format.html { render "/cm_admin/main/" + action_name }
+          end
+          format.json { render json: @ar_object.to_builder.target! }
         end
-        format.json { render json: @ar_object.to_builder.target! }
       end
     end
 
     def cm_new(_params)
-      run_page_action(CmAdmin::Actions::New, "new")
-      return if performed?
-
-      respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
+      run_page_action(CmAdmin::Actions::New, "new") do
+        respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
+      end
     end
 
     def cm_edit(params)
-      run_page_action(CmAdmin::Actions::Edit, "edit")
-      return if performed?
-
-      respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
+      run_page_action(CmAdmin::Actions::Edit, "edit") do
+        respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
+      end
     end
 
     def cm_update(params)
@@ -331,16 +328,14 @@ module CmAdmin
       result
     end
 
-    # Like run_action, for actions that render a page: also sets @alerts, or
-    # redirects when the service returns a redirect_url (callers check performed?).
+    # Like run_action, for actions that render a page: redirects when the service
+    # returns a redirect_url, otherwise sets @alerts and yields the result to render.
     def run_page_action(service_class, name)
       result = run_action(service_class, name)
-      if result.redirect_url
-        redirect_to result.redirect_url
-      else
-        @alerts = @current_action.alerts
-      end
-      result
+      return redirect_to(result.redirect_url) if result.redirect_url
+
+      @alerts = @current_action.alerts
+      yield result
     end
 
     def index_template
