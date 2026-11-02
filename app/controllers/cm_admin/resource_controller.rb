@@ -14,46 +14,20 @@ module CmAdmin
     after_action :reset_audit_context
 
     def cm_index(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "index")
-      @alerts = @current_action.alerts
-      result = CmAdmin::Actions::Index.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
+      return unless (result = run_page_action(CmAdmin::Actions::Index, "index"))
+
       @filters = result.filters
       @applied_filter_params = result.applied_filter_params
-      return redirect_to result.redirect_url if result.redirect_url
-
-      @ar_object = result.ar_object
-
       respond_to do |format|
-        if params[:view_type] == "kanban"
-          if turbo_frame_request?
-            format.html { render partial: "/cm_admin/main/kanban" }
-          else
-            format.turbo_stream { render "/cm_admin/main/#{action_name}" }
-            format.html { render "/cm_admin/main/#{action_name}" }
-          end
-        elsif params[:view_type] == "card"
-          if turbo_frame_request?
-            format.html { render partial: "/cm_admin/main/card" }
-          else
-            format.html { render "/cm_admin/main/#{action_name}" }
-          end
-        elsif turbo_frame_request?
-          format.html { render partial: "/cm_admin/main/table" }
-        else
-          format.html { render "/cm_admin/main/#{action_name}" }
-        end
+        format.turbo_stream { render index_template } if params[:view_type] == "kanban" && !turbo_frame_request?
+        format.html { render index_template }
       end
     end
 
     def cm_dashboard(params)
-      dashboard_action_name = action_name
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
-      @alerts = @current_action.alerts
-      result = CmAdmin::Actions::Dashboard.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @applied_filter_params = result.applied_filter_params
-      return redirect_to result.redirect_url if result.redirect_url
+      return unless (result = run_page_action(CmAdmin::Actions::Dashboard, action_name))
 
-      @ar_object = result.ar_object
+      @applied_filter_params = result.applied_filter_params
       respond_to do |format|
         if turbo_frame_request? || request.xhr?
           format.html { render partial: "/cm_admin/main/dashboard_container" }
@@ -82,10 +56,7 @@ module CmAdmin
     end
 
     def cm_show(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "show")
-      result = CmAdmin::Actions::Record.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
-      @alerts = @current_action.alerts
+      run_page_action(CmAdmin::Actions::Record, "show")
       respond_to do |format|
         if request.xhr?
           format.html { render partial: "/cm_admin/main/show_content", locals: {via_xhr: true} }
@@ -97,48 +68,29 @@ module CmAdmin
     end
 
     def cm_new(_params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "new")
-      result = CmAdmin::Actions::New.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      return redirect_to result.redirect_url if result.redirect_url
+      return unless run_page_action(CmAdmin::Actions::New, "new")
 
-      @ar_object = result.ar_object
-      @alerts = @current_action.alerts
       respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
 
     def cm_edit(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "edit")
-      result = CmAdmin::Actions::Edit.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      return redirect_to result.redirect_url if result.redirect_url
+      return unless run_page_action(CmAdmin::Actions::Edit, "edit")
 
-      @ar_object = result.ar_object
-      @alerts = @current_action.alerts
       respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
     end
 
     def cm_update(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "edit")
-      set_audit_context(action_type: "default", action_name: "update")
-      result = CmAdmin::Actions::Update.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
-
+      run_action(CmAdmin::Actions::Update, "edit", audit: "update")
       actions_service.resource_responder
     end
 
     def cm_create(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "new")
-      set_audit_context(action_type: "default", action_name: "create")
-      result = CmAdmin::Actions::Create.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
-
+      run_action(CmAdmin::Actions::Create, "new", audit: "create")
       actions_service.resource_responder
     end
 
     def cm_destroy(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "destroy")
-      set_audit_context(action_type: "default", action_name: "destroy")
-      result = CmAdmin::Actions::Destroy.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
+      result = run_action(CmAdmin::Actions::Destroy, "destroy", audit: "destroy")
       respond_to do |format|
         if result.success
           format.html { redirect_to result.redirect_url, flash: {success: "#{@model.formatted_name} was deleted"} }
@@ -239,9 +191,7 @@ module CmAdmin
     end
 
     def cm_history(_params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "history")
-      result = CmAdmin::Actions::Record.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
+      run_action(CmAdmin::Actions::Record, "history")
       respond_to do |format|
         format.html { render "/cm_admin/main/history" }
       end
@@ -259,10 +209,8 @@ module CmAdmin
     end
 
     def cm_mentions(params)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: "mentions")
-      result = CmAdmin::Actions::Mentions.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
+      result = run_action(CmAdmin::Actions::Mentions, "mentions")
       @applied_filter_params = result.applied_filter_params
-      @ar_object = result.ar_object
 
       respond_to do |format|
         format.html { render partial: "cm_admin/main/mentions_list", collection: @ar_object.data, as: :mention_model_record }
@@ -368,6 +316,35 @@ module CmAdmin
     def actions_service
       @actions_service ||= CmAdmin::Actions::Base.new(action: @current_action || @action, ar_model: @model&.ar_model,
         params:, controller: self)
+    end
+
+    # Looks up the default action, runs its service and assigns @ar_object.
+    def run_action(service_class, name, audit: nil)
+      @current_action = CmAdmin::Models::Action.find_by(@model, name:)
+      set_audit_context(action_type: "default", action_name: audit) if audit
+      result = service_class.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
+      @ar_object = result.ar_object
+      result
+    end
+
+    # Like run_action, for actions that render a page: also sets @alerts and
+    # follows the service's redirect, returning nil when it redirected.
+    def run_page_action(service_class, name)
+      result = run_action(service_class, name)
+      if result.redirect_url
+        redirect_to result.redirect_url
+        return
+      end
+
+      @alerts = @current_action.alerts
+      result
+    end
+
+    def index_template
+      view_type = params[:view_type].presence_in(%w[kanban card]) || "table"
+      return {partial: "/cm_admin/main/#{view_type}"} if turbo_frame_request?
+
+      "/cm_admin/main/#{action_name}"
     end
 
     def set_current_request_context
