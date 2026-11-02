@@ -17,18 +17,18 @@ RSpec.describe "Sort - UI", type: :system do
   context "User" do
     let!(:user_old) do
       FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Old",
-                                     email: "alice_old@example.com",
-                                     created_at: 3.days.ago, updated_at: 1.day.ago)
+        email: "alice_old@example.com",
+        created_at: 3.days.ago, updated_at: 1.day.ago)
     end
     let!(:user_mid) do
       FactoryBot.create(:admin_user, first_name: "Bob", last_name: "Mid",
-                                     email: "bob_mid@example.com",
-                                     created_at: 2.days.ago, updated_at: 3.days.ago)
+        email: "bob_mid@example.com",
+        created_at: 2.days.ago, updated_at: 3.days.ago)
     end
     let!(:user_new) do
       FactoryBot.create(:admin_user, first_name: "Charlie", last_name: "New",
-                                     email: "charlie_new@example.com",
-                                     created_at: 1.day.ago, updated_at: 2.days.ago)
+        email: "charlie_new@example.com",
+        created_at: 1.day.ago, updated_at: 2.days.ago)
     end
 
     context "sort UI elements" do
@@ -216,15 +216,15 @@ RSpec.describe "Sort - UI", type: :system do
   context "DemoForm" do
     let!(:form_old) do
       FactoryBot.create(:demo_form, name: "Old Form", user: user,
-                                    created_at: 3.days.ago, updated_at: 1.day.ago)
+        created_at: 3.days.ago, updated_at: 1.day.ago)
     end
     let!(:form_mid) do
       FactoryBot.create(:demo_form, name: "Mid Form", user: user,
-                                    created_at: 2.days.ago, updated_at: 3.days.ago)
+        created_at: 2.days.ago, updated_at: 3.days.ago)
     end
     let!(:form_new) do
       FactoryBot.create(:demo_form, name: "New Form", user: user,
-                                    created_at: 1.day.ago, updated_at: 2.days.ago)
+        created_at: 1.day.ago, updated_at: 2.days.ago)
     end
 
     context "sort UI elements for default sort columns" do
@@ -284,15 +284,15 @@ RSpec.describe "Sort - UI", type: :system do
   context "UserForm" do
     let!(:form_with_null_age) do
       FactoryBot.create(:user_form, name: "Null Age Form", user: user, age: nil,
-                                    created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
+        created_at: 3.days.ago, updated_at: 1.day.ago, status: :published)
     end
     let!(:form_with_age) do
       FactoryBot.create(:user_form, name: "With Age Form", user: user, age: 25,
-                                    created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
+        created_at: 2.days.ago, updated_at: 3.days.ago, status: :draft)
     end
     let!(:form_with_high_age) do
       FactoryBot.create(:user_form, name: "High Age Form", user: user, age: 50,
-                                    created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
+        created_at: 1.day.ago, updated_at: 2.days.ago, status: :rejected)
     end
 
     context "sort_with UI elements" do
