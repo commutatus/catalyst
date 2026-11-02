@@ -3,12 +3,7 @@ require "rails_helper"
 RSpec.describe "Sort - UI", type: :system do
   include Warden::Test::Helpers
 
-  before do
-    DemoForm.delete_all
-    User.delete_all
-    UserForm.delete_all
-    truncate_tables!(:users, :constants)
-  end
+  before { truncate_tables!(:users, :constants, :user_forms) }
 
   let(:user) { FactoryBot.create(:admin_user) }
   let(:other_user) { FactoryBot.create(:admin_user) }
