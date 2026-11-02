@@ -125,7 +125,6 @@ class ApiToken < ApplicationRecord
 
   enum :token_type, %i[access refresh pat]
 
-  # Expiry is derived from expires_at; there is no stored status column.
   scope :live, -> { where(expires_at: [nil, Time.current..]) }
 
   validates :token, presence: true

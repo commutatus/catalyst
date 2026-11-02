@@ -28,7 +28,6 @@ class ApiToken < ApplicationRecord
     "[#{id}] #{name}"
   end
 
-  # Expiry is derived solely from expires_at; there is no stored status column.
   def live?
     expires_at.nil? || expires_at.future?
   end
