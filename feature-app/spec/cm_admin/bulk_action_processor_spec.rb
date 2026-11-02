@@ -49,7 +49,23 @@ RSpec.describe CmAdmin::BulkActionProcessor do
       it "prefixes the record identifier to the validation messages" do
         processor.perform_individual_action
 
-        expect(processor.invalid_records.first.formatted_error_message).to eq("Alpha - Name can't be blank")
+        expect(processor.invalid_records.first.formatted_error_message).to eq("Alpha - Name can&#39;t be blank")
+      end
+    end
+
+    context "when validation messages contain HTML" do
+      let(:code_block) do
+        lambda do |id|
+          record = DemoForm.find(id)
+          record.errors.add(:base, "<img src=x onerror=alert(1)>")
+          raise ActiveRecord::RecordInvalid, record
+        end
+      end
+
+      it "escapes validation text in the formatted message" do
+        processor.perform_individual_action
+
+        expect(processor.invalid_records.first.formatted_error_message).to eq("Alpha - &lt;img src=x onerror=alert(1)&gt;")
       end
     end
 
@@ -60,6 +76,16 @@ RSpec.describe CmAdmin::BulkActionProcessor do
         processor.perform_individual_action
 
         expect(processor.invalid_records.first.formatted_error_message).to start_with("Alpha - undefined method")
+      end
+    end
+
+    context "when the exception contains HTML" do
+      let(:code_block) { ->(_id) { raise "<img src=x onerror=alert(1)>" } }
+
+      it "escapes exception text in the formatted message" do
+        processor.perform_individual_action
+
+        expect(processor.invalid_records.first.formatted_error_message).to eq("Alpha - &lt;img src=x onerror=alert(1)&gt;")
       end
     end
 
@@ -81,6 +107,16 @@ RSpec.describe CmAdmin::BulkActionProcessor do
 
   describe "#perform_bulk_action" do
     let(:code_block) { ->(_ids) { raise StandardError, "bulk exploded" } }
+
+    context "when the exception contains HTML" do
+      let(:code_block) { ->(_ids) { raise "<img src=x onerror=alert(1)>" } }
+
+      it "escapes exception text in the formatted message" do
+        processor.perform_bulk_action
+
+        expect(processor.invalid_records.first.formatted_error_message).to eq("&lt;img src=x onerror=alert(1)&gt;")
+      end
+    end
 
     it "records a single failure wrapping all selected ids" do
       processor.perform_bulk_action

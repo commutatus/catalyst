@@ -63,6 +63,18 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       let(:successful_records) { [success_record] }
       let(:failed_records) { [failure_record] }
 
+      it "redirects HTML requests with both alerts" do
+        expect(controller).to receive(:set_alert).with(type: :success, header: nil,
+          message: "1 rows were processed successfully", icon: "fa fa-check-circle").and_call_original
+        expect(controller).to receive(:set_alert).with(type: :error, header: nil,
+          message: include("Bravo - Name can't be blank"), icon: "fa fa-circle-xmark").and_call_original
+
+        patch :bulk_approve, params: request_params, format: :html
+
+        expect(response).to redirect_to("/cm_admin/demo_forms")
+        expect(flash.keys).to include("custom_action_success", "custom_action_error")
+      end
+
       it "returns a partial_success payload with both banners" do
         patch :bulk_approve, params: request_params, format: :json
 
