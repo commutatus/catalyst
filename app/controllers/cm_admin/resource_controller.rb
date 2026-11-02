@@ -64,7 +64,7 @@ module CmAdmin
     end
 
     def cm_dashboard_widget
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return head :not_found if @model.blank?
 
       dashboard_action_name = params[:dashboard_action_name].presence || action_name
@@ -159,7 +159,7 @@ module CmAdmin
     end
 
     def cm_import(params)
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::Import.new(action: @model.current_action, ar_model: @model.ar_model, params:, controller: self).call
       respond_to do |format|
         if result.success
@@ -177,7 +177,7 @@ module CmAdmin
     end
 
     def import_form
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::Import.new(action: nil, ar_model: @model.ar_model, params:, controller: self).form
       @current_action = @action = result.action
       @importer = result.importer
@@ -189,7 +189,7 @@ module CmAdmin
     end
 
     def cm_bulk_action(params)
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       result = CmAdmin::Actions::Bulk.new(action: @action, ar_model: @model.ar_model, params:, controller: self).call
       successful_records = result.successful_records
@@ -270,7 +270,7 @@ module CmAdmin
     end
 
     def custom_action_modal
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::CustomActionModal.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       @current_action = result.action
@@ -293,7 +293,7 @@ module CmAdmin
     end
 
     def fetch_drawer
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return if @model.blank?
 
       result = CmAdmin::Actions::Drawer.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
@@ -313,7 +313,7 @@ module CmAdmin
     end
 
     def row_actions
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return render json: {error: "Model not found"}, status: :not_found if @model.blank?
 
       @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
