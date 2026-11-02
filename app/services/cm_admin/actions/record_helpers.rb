@@ -2,11 +2,31 @@ module CmAdmin
   module Actions
     module RecordHelpers
       def fetch_ar_object(model_object, id)
-        return model_object.friendly.find(id) if model_object.respond_to?(:friendly)
+        ScopedRecordLookup.fetch_ar_object(model_object, id)
+      end
 
-        return model_object.find_by!(formatted_id: id) if id.to_s.match?(/\A[A-Z]+-\d+\z/) && model_object.column_names.include?("formatted_id")
+      def scoped_records_source(scope_class = nil, action_name: controller.action_name)
+        ScopedRecordLookup.records_source(ar_model, model.name, action_name, scope_class)
+      end
 
-        model_object.find(id)
+      def ensure_within_permission_scope(ar_object, scope_class = nil)
+        scope = scoped_records_source(scope_class)
+        return if scope.equal?(ar_model) || !scope.respond_to?(:scope_for_create)
+
+        constraints = scope.scope_for_create.stringify_keys
+        if constraints.empty?
+          raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope" unless scope.where_clause.empty?
+
+          return
+        end
+
+        constraints.each do |attribute, expected|
+          record_value = ar_object[attribute]
+          next if record_value.nil? && ar_object.new_record?
+          next if record_value == ar_object.class.type_for_attribute(attribute).cast(expected)
+
+          raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope"
+        end
       end
 
       def resource_params(form_params = params)

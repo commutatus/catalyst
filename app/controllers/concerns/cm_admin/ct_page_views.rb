@@ -3,7 +3,7 @@ module CmAdmin
     extend ActiveSupport::Concern
 
     def list_ct_page_view
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       actions_service.set_current_ct_page_view
 
       saved_views = actions_service.page_views_for(@model.name, params[:associated_ar_model_name]).search_filter(params[:search])
@@ -12,14 +12,14 @@ module CmAdmin
     end
 
     def create_ct_page_view
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       ct_page_view = CtPageView.create!(ct_page_view_params)
 
       redirect_to ct_page_view.apply_url(request.referrer)
     end
 
     def update_ct_page_view
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
@@ -35,7 +35,7 @@ module CmAdmin
     end
 
     def destroy_ct_page_view
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
@@ -50,7 +50,7 @@ module CmAdmin
     end
 
     def duplicate_ct_page_view
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       actions_service.set_current_ct_page_view
 
       ct_page_view = CtPageView.find_by!(id: params[:id], owner: Current.user)
@@ -64,6 +64,11 @@ module CmAdmin
     end
 
     private
+
+    # The DSL model registered for this controller, e.g. UsersController -> "User".
+    def current_model
+      @current_model ||= Model.find_by(name: controller_name.classify)
+    end
 
     def render_page_view_list(saved_views)
       render turbo_stream: turbo_stream.replace(

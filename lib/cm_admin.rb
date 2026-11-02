@@ -2,7 +2,9 @@ require "zeitwerk"
 require "slim"
 require "cm_admin/version"
 require "cm_admin/engine"
+require "cm_admin/scoped_record_lookup"
 require "cm_admin/model"
+require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
 require "cm_admin/configuration"
@@ -56,6 +58,7 @@ ActiveSupport.on_load(:active_record) do
       return if db_task_running? || assets_task_running?
 
       include(CmActionTextAttachable)
+
       CmAdmin.defer_model_initialization(self, &block)
     end
 
@@ -78,10 +81,31 @@ module CmAdmin
   class Error < StandardError; end
 
   class << self
-    def configure
-      # instance_eval(&block)
-      @config ||= Configuration.new
-      yield(@config)
+    # Configuration blocks called while the app is still booting are deferred
+    # until the engine's to_prepare hook, so the host initializer can reference
+    # app models (e.g. `config.included_models = [User]`) regardless of its
+    # filename or load order. Deferred blocks are replayed on every code reload
+    # so the model references never go stale in development.
+    #
+    # A host that wraps CmAdmin.configure in `Rails.application.reloader.to_prepare`
+    # re-registers the same block on each reload; it is replaced rather than run
+    # twice, since the engine's to_prepare hook runs right after it.
+    def configure(&block)
+      key = block.source_location
+      if !@configuration_prepared || deferred_configurations.key?(key)
+        deferred_configurations[key] = block
+      else
+        yield(config)
+      end
+    end
+
+    def apply_deferred_configuration!
+      @configuration_prepared = true
+      deferred_configurations.each_value { |block| block.call(config) }
+    end
+
+    def deferred_configurations
+      @deferred_configurations ||= {}
     end
 
     def config

@@ -227,7 +227,8 @@ module CmAdmin
       return unless current_action
 
       @current_action = current_action
-      @ar_object = @ar_model.name.classify.constantize.find(params[:id])
+      records_source = ScopedRecordLookup.records_source(@ar_model, @name, current_action.name)
+      @ar_object = ScopedRecordLookup.fetch_ar_object(records_source, params[:id])
       if @current_action.child_records
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
@@ -369,7 +370,7 @@ module CmAdmin
           available_actions.each do |action|
             define_method action.name.to_sym do
               # controller_name & action_name from ActionController
-              @model = CmAdmin::Model.find_by(name: controller_name.classify)
+              @model = current_model
               @model.params = params
               @action = CmAdmin::Models::Action.find_by(@model, name: action_name)
               @model.current_action = @action
@@ -413,7 +414,7 @@ module CmAdmin
       policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
 
       available_actions.each do |action|
-        next if %w[custom_action_modal custom_action create update].include?(action.name)
+        next if %w[custom_action_modal custom_action].include?(action.name)
 
         klass = Class.new(policy) do
           def initialize(user, scope)

@@ -4,9 +4,8 @@ RSpec.describe "Sort - UI", type: :system do
   include Warden::Test::Helpers
 
   before do
-    User.delete_all
     UserForm.delete_all
-    Constant.delete_all
+    truncate_tables!(:users, :constants)
   end
 
   let(:user) { FactoryBot.create(:admin_user) }
