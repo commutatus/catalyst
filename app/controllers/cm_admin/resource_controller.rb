@@ -316,7 +316,9 @@ module CmAdmin
       @model = current_model
       return render json: {error: "Model not found"}, status: :not_found if @model.blank?
 
-      @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
+      @ar_object = actions_service.fetch_ar_object(
+        actions_service.scoped_records_source(action_name: "index"), params[:id]
+      )
       referrer = params[:referrer]
       cm_bc = begin
         referrer_query = referrer.present? ? URI.parse(referrer).query : nil

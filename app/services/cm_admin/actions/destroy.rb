@@ -2,7 +2,7 @@ module CmAdmin
   module Actions
     class Destroy < Base
       def call
-        ar_object = fetch_ar_object(ar_model, params[:id])
+        ar_object = fetch_ar_object(scoped_records_source, params[:id])
         redirect_url = destroy_redirect_url
         prepare_resource(ar_object)
         success = ar_object.destroy
