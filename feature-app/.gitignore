@@ -46,3 +46,6 @@ app/assets/builds/*
 
 # Failure screenshots from system specs
 /artifacts
+
+# Gems installed with BUNDLE_PATH=vendor/bundle (as in CI)
+/vendor/bundle

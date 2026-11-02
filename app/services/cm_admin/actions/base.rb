@@ -1,6 +1,7 @@
 module CmAdmin
   module Actions
     class Base
+      include CmAdmin::RouteHelper
       include RecordHelpers
       include Filtering
       include DrawerHelpers
@@ -27,12 +28,12 @@ module CmAdmin
             elsif params["referrer"]
               params["referrer"]
             else
-              cm_admin.send(:"cm_show_#{model.name.underscore}_path", ar_object)
+              ct_path(:show, model, ar_object)
             end
             redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
             ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"]).destroy_all if params["attachment_destroy_ids"].present?
             success = if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another"
-              show_path = cm_admin.send(:"cm_show_#{model.name.underscore}_path", ar_object)
+              show_path = ct_path(:show, model, ar_object)
               "#{model&.formatted_name} was created. <a class='toast-link' href='#{show_path}' target='_blank'>View now.</a>".html_safe
             elsif current_action&.name == "new"
               "#{model&.formatted_name} was created."
@@ -50,7 +51,7 @@ module CmAdmin
               ar_object&.id
             end
             if params["commit_action"] == "save_and_continue"
-              base_reload_url = cm_admin.send(:"cm_edit_#{model.name.underscore}_path", ar_object)
+              base_reload_url = ct_path(:edit, model, ar_object)
               reload_url = append_cm_bc_to_redirect_url(base_reload_url)
             end
             format.json { controller.render json: {message: success, data: {id: ar_object&.id, name:}, reload_url:}, status: :ok }
@@ -67,7 +68,7 @@ module CmAdmin
         end
       rescue => e
         controller.respond_to do |format|
-          format.html { controller.redirect_to request.referrer || cm_admin.send(:"cm_index_#{model.name.underscore}_path"), alert: e.message }
+          format.html { controller.redirect_to request.referrer || ct_path(:index, model), alert: e.message }
           format.json { controller.render json: {message: e.message}, status: :unprocessable_entity }
         end
       end

@@ -365,7 +365,7 @@ module CmAdmin
           available_actions.each do |action|
             define_method action.name.to_sym do
               # controller_name & action_name from ActionController
-              @model = CmAdmin::Model.find_by(name: controller_name.classify)
+              @model = current_model
               @model.params = params
               @action = CmAdmin::Models::Action.find_by(@model, name: action_name)
               @model.current_action = @action

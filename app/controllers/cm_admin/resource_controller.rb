@@ -64,7 +64,7 @@ module CmAdmin
     end
 
     def cm_dashboard_widget
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return head :not_found if @model.blank?
 
       dashboard_action_name = params[:dashboard_action_name].presence || action_name
@@ -143,7 +143,7 @@ module CmAdmin
         if result.success
           format.html { redirect_to result.redirect_url, flash: {success: "#{@model.formatted_name} was deleted"} }
         elsif params[:from_action] == "show"
-          show_url = cm_admin.send(:"cm_show_#{@model.name.underscore}_path", @ar_object.id)
+          show_url = ct_path(:show, @model, @ar_object.id)
           format.html do
             redirect_to show_url,
               flash: {custom_action_error: render_alert_flash(
@@ -159,17 +159,17 @@ module CmAdmin
     end
 
     def cm_import(params)
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::Import.new(action: @model.current_action, ar_model: @model.ar_model, params:, controller: self).call
       respond_to do |format|
         if result.success
           format.html do
-            redirect_to cm_admin.send(:cm_show_ct_file_import_path, result.ar_object.id),
+            redirect_to cm_admin.cm_show_ct_file_import_path(result.ar_object.id),
               flash: {success: "Your import is queued, it will be processed soon!"}
           end
         else
           format.html do
-            redirect_back fallback_location: cm_admin.send(:"cm_index_#{@model.name.underscore}_path"),
+            redirect_back fallback_location: ct_path(:index, @model),
               flash: {success: "Your import is successfully queued."}
           end
         end
@@ -177,7 +177,7 @@ module CmAdmin
     end
 
     def import_form
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::Import.new(action: nil, ar_model: @model.ar_model, params:, controller: self).form
       @current_action = @action = result.action
       @importer = result.importer
@@ -189,7 +189,7 @@ module CmAdmin
     end
 
     def cm_bulk_action(params)
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
       result = CmAdmin::Actions::Bulk.new(action: @action, ar_model: @model.ar_model, params:, controller: self).call
       successful_records = result.successful_records
@@ -270,7 +270,7 @@ module CmAdmin
     end
 
     def custom_action_modal
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       result = CmAdmin::Actions::CustomActionModal.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
       @ar_object = result.ar_object
       @current_action = result.action
@@ -293,7 +293,7 @@ module CmAdmin
     end
 
     def fetch_drawer
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return if @model.blank?
 
       result = CmAdmin::Actions::Drawer.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
@@ -313,7 +313,7 @@ module CmAdmin
     end
 
     def row_actions
-      @model = Model.find_by({name: controller_name.classify})
+      @model = current_model
       return render json: {error: "Model not found"}, status: :not_found if @model.blank?
 
       @ar_object = actions_service.fetch_ar_object(@model.ar_model, params[:id])
@@ -426,9 +426,9 @@ module CmAdmin
 
     def respond_with_form_page(format)
       @action.parent_path = if @action.parent == "index"
-        cm_admin.send(:"cm_index_#{@action.model_name.underscore}_path", nil)
+        ct_path(:index, @action.model_name, nil)
       else
-        cm_admin.send(:"cm_#{@action.parent}_#{@action.model_name.underscore}_path",
+        ct_path(@action.parent, @action.model_name,
           @ar_object.id)
       end
       format.html { render "/cm_admin/main/new" }
@@ -458,7 +458,7 @@ module CmAdmin
         CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
       end
       show_path = if cm_admin.respond_to?(:"cm_show_#{@model.name.underscore}_path")
-        cm_admin.send(:"cm_show_#{@model.name.underscore}_path", response_object.id)
+        ct_path(:show, @model, response_object.id)
       end
       redirect_url = @current_action.redirection_url.presence ||
         @action.redirection_url.presence ||

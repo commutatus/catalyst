@@ -48,6 +48,24 @@ To release a new version of the Gem you can use Github Actions.
 Go to Actions tab in your repository and click on `Bump Gem` workflow.
 You will see `Run workflow` button click on it and choose `Bump Type`, then click `Run Workflow` and it will bump the version of the gem and push the changes to the repository.
 
+# Local lint and GitHub signoff
+
+After committing and pushing your changes, run the local CI checks:
+
+```sh
+bin/ci
+```
+
+This runs StandardRB on Ruby files and Stylelint on SCSS files changed on this
+branch, then runs `gh signoff ' linting'` to mark the commit as linted. `gh signoff`
+requires the [gh-signoff](https://github.com/basecamp/gh-signoff) extension
+(`gh extension install basecamp/gh-signoff`). Linting runs locally only —
+there is no hosted linters workflow. The `Security`
+workflow job remains hosted in GitHub Actions.
+
+The `signoff/ linting` status is a required merge check — a branch cannot merge
+without it, so `bin/ci` must run on the latest pushed commit.
+
 ## Contributing
 
 Bug reports and pull requests are welcome on [GitHub](https://github.com/commutatus/cm-admin).
