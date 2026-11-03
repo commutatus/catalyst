@@ -17,9 +17,18 @@ import {
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
+import { trackPendingUpload } from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
+
+  connect() {
+    this.abortOnDrawerHidden = this.abortOnDrawerHidden.bind(this);
+    const drawer = this.element.closest(".cm-drawer");
+    if (drawer) {
+      drawer.addEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+    }
+  }
 
   get uploadUrl() {
     return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
@@ -79,10 +88,16 @@ export default class extends Controller {
     });
     this.activeUploader = uploader;
     destroyWrapper._upload.uploader = uploader;
+    // Capture the tracker locally: retryUpload replaces the wrapper's tracker
+    // when it restarts, so the old uploader's promise must not settle against
+    // the new one.
+    const uploadEnded = trackPendingUpload(this.element.closest("form"));
+    destroyWrapper._upload.uploadEnded = uploadEnded;
 
     uploader
       .upload()
       .then((signedId) => {
+        uploadEnded();
         const hiddenInput = document.createElement("input");
         hiddenInput.type = "hidden";
         hiddenInput.name = this.inputTarget.name;
@@ -93,6 +108,7 @@ export default class extends Controller {
         if (this.activeUploader === uploader) this.activeUploader = null;
       })
       .catch((error) => {
+        uploadEnded();
         if (error.name === "AbortError") return;
         markUploadProgressFailed(progressEl, "click->single-file-upload#retryUpload");
         if (this.activeUploader === uploader) this.activeUploader = null;
@@ -110,14 +126,40 @@ export default class extends Controller {
     if (!upload) return;
 
     upload.uploader?.abort();
+    upload.uploadEnded?.();
     destroyEl.classList.remove("upload-failed");
     destroyEl.querySelector(".cm-upload-progress")?.remove();
     this.startDirectUpload(upload.file, destroyEl);
   }
 
+  abortAllUploads() {
+    if (this.activeUploader) {
+      this.activeUploader.abort();
+      this.activeUploader = null;
+    }
+    this.previewTarget
+      ?.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
+      .forEach((wrapper) => wrapper._upload?.uploadEnded?.());
+    // A submit deferred until uploads finish is no longer wanted once the
+    // uploads are being cancelled (e.g. the drawer is closed).
+    const form = this.element.closest("form");
+    delete form?.dataset.waitingSubmit;
+  }
+
+  abortOnDrawerHidden() {
+    this.abortAllUploads();
+  }
+
   disconnect() {
-    this.activeUploader?.abort();
-    this.activeUploader = null;
+    if (this.activeUploader) {
+      this.activeUploader.abort();
+      this.activeUploader = null;
+    }
+    this.previewTarget
+      ?.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
+      .forEach((wrapper) => wrapper._upload?.uploadEnded?.());
+    const drawer = this.element.closest(".cm-drawer");
+    drawer?.removeEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
   }
 
   removeAttachment(event) {
@@ -192,6 +234,7 @@ export default class extends Controller {
       .querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
       .forEach((wrapper) => {
         if (wrapper.querySelector(`input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`)) return;
+        wrapper._upload?.uploadEnded?.();
         wrapper.remove();
       });
   }
