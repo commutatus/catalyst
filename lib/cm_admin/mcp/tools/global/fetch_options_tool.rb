@@ -2,37 +2,67 @@ module CmAdmin
   module Mcp
     module Tools
       module Global
-        module FetchOptionsTool
-          module_function
+        class FetchOptionsTool < Base
+          tool_name "fetch_options"
+          description "Fetch options for a select field or filter given its helper method name."
+          input_schema({
+            "type" => "object",
+            "properties" => {
+              "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
+              "model_name" => {"type" => "string", "description" => "Optional: model name (e.g., User, DemoForm)"},
+              "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
+            },
+            "required" => ["helper_method"]
+          })
+          annotations read_only_hint: true, idempotent_hint: true
 
-          def build
-            ::MCP::Tool.define(
-              name: "fetch_options",
-              description: "Fetch options for a select field or filter given its helper method name.",
-              input_schema: {
-                "type" => "object",
-                "properties" => {
-                  "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
-                  "model_name" => {"type" => "string", "description" => "Optional: model name (e.g., User, DemoForm)"},
-                  "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
-                },
-                "required" => ["helper_method"]
-              },
-              annotations: {read_only_hint: true, idempotent_hint: true}
-            ) do |server_context: nil, **args|
-              _ = server_context
-              args = args.transform_keys(&:to_s)
-              options = ModelResolver.lookup_options(args["helper_method"], args["model_name"], args["context"])
-              payload = {
+          class << self
+            def perform(args, _server_context)
+              options = lookup_options(args["helper_method"], args["model_name"], args["context"])
+              {
                 helper_method: args["helper_method"],
                 options: options.map { |k, v| {"label" => k, "value" => v} }
               }
-              ::MCP::Tool::Response.new([{type: "text", text: payload.to_json}], structured_content: payload)
+            end
+
+            private
+
+            def lookup_options(helper_method, model_name = nil, context = nil)
+              sym = helper_method.to_sym
+              record = build_context_record(context)
+
+              if ::CmAdmin::CustomHelper.method_defined?(sym)
+                helper = build_helper_context
+                return helper.send(sym, record)
+              end
+
+              if model_name.present?
+                model_class = model_name.constantize
+                return record ? model_class.send(sym, record) : model_class.send(sym) if model_class.respond_to?(sym)
+              end
+
+              ::CmAdmin.config.cm_admin_models.each do |model|
+                klass = model.name.constantize
+                next unless klass.respond_to?(sym)
+
+                return record ? klass.send(sym, record) : klass.send(sym)
+              end
+              []
             rescue => e
-              ::MCP::Tool::Response.new(
-                [{type: "text", text: {error: e.class.to_s, message: e.message}.to_json}],
-                error: true
-              )
+              Rails.logger.error "[mcp] lookup_options error for #{helper_method}: #{e.message}"
+              []
+            end
+
+            def build_context_record(context)
+              return nil if context.blank?
+
+              OpenStruct.new(context.is_a?(Hash) ? context : context.to_h)
+            end
+
+            def build_helper_context
+              helper = Object.new.extend(::CmAdmin::CustomHelper)
+              helper.define_singleton_method(:params) { ActionController::Parameters.new }
+              helper
             end
           end
         end

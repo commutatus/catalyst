@@ -102,7 +102,7 @@ already discover through `list_models` and the tool schemas.
 
 ### 4. Wire up Personal Access Tokens (PATs)
 
-The auth middleware looks up tokens against your host app's `ApiToken`
+The MCP controller's auth check looks up tokens against your host app's `ApiToken`
 model. The model needs a `token_type` enum (with at least a `pat` value) and
 an `expires_at` column.
 
@@ -149,7 +149,7 @@ class Current < ActiveSupport::CurrentAttributes
 end
 ```
 
-> The middleware also sets `CmCurrent.user_permissions` (cached on
+> The controller also sets `CmCurrent.user_permissions` (cached on
 > `cm_role.cache_key_with_version`) so `CmAdmin::PermissionHelper` and
 > `Pundit::<Model>Policy` work exactly as they do for web requests.
 
@@ -426,28 +426,28 @@ and appear as `CmAdmin::McpController#handle`.
 HTTP POST /cm_admin/mcp
        │
        ▼
-CmAdmin::McpController                  ← thin ActionController::API wrapper, so APM agents record requests
+CmAdmin::McpController                  ← ActionController::API; before_action validates Bearer PAT, sets Current/CmCurrent
        │
        ▼
-CmAdmin::Mcp::Middleware::Auth          ← validates Bearer PAT, sets Current/CmCurrent
+MCP::Server + StreamableHTTPTransport   ← built per request (stateless), per the ruby-sdk controller flow
        │
        ▼
-MCP::Server::Transports::StreamableHTTPTransport (stateless)
-       │
-       ▼
-MCP::Server  ───────  Tools registered by CmAdmin::Mcp::ToolFactory
-                      └── per-model list / show
-                      list_models tool
+Tools: MCP::Tool subclasses
+  ├── Global classes (list_models, fetch_options)
+  └── Per-model anonymous subclasses built by Tools::Base.build_for
+      (list / get / aggregate, dispatched by each tool's action_suffix)
 ```
 
 Source files:
 
+- `app/controllers/cm_admin/mcp_controller.rb` — Bearer PAT auth + per-request server/transport
 - `lib/cm_admin/mcp/server.rb` — builds `MCP::Server` instance
-- `lib/cm_admin/mcp/rack_app.rb` — lazy Rack composition
-- `lib/cm_admin/mcp/middleware/auth.rb` — Bearer PAT auth
+- `lib/cm_admin/mcp/registry.rb` — MCP-enabled model catalog
+- `lib/cm_admin/mcp/filters.rb` — MCP filter arguments → `CmAdmin::Models::Filter` queries
+- `lib/cm_admin/mcp/tools/base.rb` — `MCP::Tool` base class (build, naming, response + error handling)
+- `lib/cm_admin/mcp/tools/global/list_models_tool.rb` — discovery tool
+- `lib/cm_admin/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
+- `lib/cm_admin/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
 - `lib/cm_admin/mcp/authorization.rb` — Pundit `policy_scope` / `authorize!`
-- `lib/cm_admin/mcp/tool_factory.rb` — per-model tool generation
-- `lib/cm_admin/mcp/show_serializer.rb` — nested_fields + tabs for show
-- `lib/cm_admin/mcp/tools/list_models_tool.rb` — discovery tool
-- `lib/cm_admin/mcp/tools/fetch_options_tool.rb` — select filter options fetcher
-- `lib/cm_admin/mcp/model_resolver.rb` — filter schema generation and option lookup
+- `lib/cm_admin/mcp/tool_schema.rb` — cm_admin fields/filters → tool input/output schemas
+- `lib/cm_admin/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)

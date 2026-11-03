@@ -1,9 +1,9 @@
 module CmAdmin
   module Mcp
-    module Serializers
-      module FieldSchema
-        module_function
+    class ToolSchema
+      SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
 
+      class << self
         def index_properties(cm_model)
           field_properties(cm_model, :index)
         end
@@ -11,6 +11,41 @@ module CmAdmin
         def show_properties(cm_model)
           field_properties(cm_model, :show)
         end
+
+        def filter_schema(cm_model)
+          index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
+          return {properties: {}, required: []} unless index_action
+
+          properties = index_action.filters.each_with_object({}) do |filter, acc|
+            next if filter.filter_type == :search
+
+            name = Array(filter.db_column_name).first.to_s
+            acc[name] = build_filter_schema(filter, name, cm_model.name)
+          end
+
+          {properties: properties, required: []}.with_indifferent_access
+        rescue => e
+          Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
+          {properties: {}, required: []}.with_indifferent_access
+        end
+
+        def action_fields(cm_model, action_name)
+          return cm_model.available_fields[action_name] if action_name == :index
+
+          cm_model.available_fields[action_name].each_with_object([]) do |entity, acc|
+            collect_fields(entity, acc)
+          end
+        end
+
+        def field_key(field)
+          return nil unless field.respond_to?(:field_name)
+
+          return "#{field.association_name}_#{field.field_name}" if field.field_type == :association
+
+          field.field_name.to_s
+        end
+
+        private
 
         def field_properties(cm_model, action_name)
           model = cm_model.ar_model || cm_model.name.constantize
@@ -31,22 +66,6 @@ module CmAdmin
           end
 
           properties.with_indifferent_access
-        end
-
-        def action_fields(cm_model, action_name)
-          return cm_model.available_fields[action_name] if action_name == :index
-
-          cm_model.available_fields[action_name].each_with_object([]) do |entity, acc|
-            collect_fields(entity, acc)
-          end
-        end
-
-        def field_key(field)
-          return nil unless field.respond_to?(:field_name)
-
-          return "#{field.association_name}_#{field.field_name}" if field.field_type == :association
-
-          field.field_name.to_s
         end
 
         def field_schema(field, model)
@@ -119,11 +138,22 @@ module CmAdmin
           end
         end
 
-        def association_field_with_array_name?(field)
-          return false unless field.respond_to?(:field_type) && field.respond_to?(:field_name) &&
-            field.respond_to?(:association_name)
+        def build_filter_schema(filter, filter_name, model_name)
+          schema = {
+            :type => (filter.filter_type == :multi_select) ? "array" : "string",
+            :description => filter.placeholder || filter.display_name || filter_name.humanize,
+            "x-filter-type" => filter.filter_type.to_s
+          }.with_indifferent_access
+          schema[:items] = {type: "string"} if filter.filter_type == :multi_select
+          return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
-          field.field_type.to_s == "association" && field.field_name.is_a?(Array) && field.association_name.present?
+          if filter.helper_method
+            schema["x-helper-method"] = filter.helper_method.to_s
+            schema["x-model-name"] = model_name
+          elsif filter.collection.present?
+            schema["x-collection"] = filter.collection.to_s
+          end
+          schema
         end
       end
     end
