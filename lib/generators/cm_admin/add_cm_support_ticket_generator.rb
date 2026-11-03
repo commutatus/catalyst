@@ -16,7 +16,7 @@ module CmAdmin
         template "migrations/add_created_by_to_cm_comments.tt", "db/migrate/#{timestamp}_add_created_by_to_cm_comments.rb"
 
         say "\n✅ Support ticket setup complete!"
-        say "👉 Add `CmSupportTicket` to `config.included_models` in `zcm_admin.rb`"
+        say "👉 Add `CmSupportTicket` to `config.included_models` in `cm_admin.rb`"
         say "⚙️  Then run `rails db:migrate`\n"
       end
     end

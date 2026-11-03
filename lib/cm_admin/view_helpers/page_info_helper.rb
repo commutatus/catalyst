@@ -88,7 +88,7 @@ module CmAdmin
       end
 
       def custom_action_icon(custom_action, _current_action_name)
-        button_to cm_admin.send(:"cm_#{custom_action.name}_#{@model.name.underscore}_path"), method: :post, params: {selected_ids: ""} do
+        button_to ct_path(custom_action.name, @model), method: :post, params: {selected_ids: ""} do
           content_tag(:span) do
             if custom_action.icon_style.present?
               content_tag(:i, "", class: custom_action.icon_name, style: custom_action.icon_style)
@@ -131,7 +131,7 @@ module CmAdmin
       end
 
       def custom_page_button(custom_action)
-        path = cm_admin.send(:"cm_#{custom_action.name}_#{@model.name.underscore}_path", @ar_object.id, custom_action.url_params)
+        path = ct_path(custom_action.name, @model, @ar_object.id, custom_action.url_params)
         link_to path, class: "btn-secondary ms-2", method: :get, target: "_blank" do
           concat(content_tag(:span) do
             if custom_action.icon_style.present?
@@ -146,8 +146,15 @@ module CmAdmin
 
       def bulk_action_items(bulk_items, current_action_name)
         content_tag :div, class: "bulk-action-dropdown" do
-          concat(link_to("Bulk Actions", "#", class: "dropdown-toggle", role: "button", id: "dropdownMenuLink", data: {bs_toggle: "dropdown"},
-            aria: {expanded: false}))
+          concat(content_tag(:span, "", class: "table-info-separator", aria: {hidden: "true"}))
+
+          concat(
+            link_to("#", class: "btn-ghost bulk-action-toggle dropdown-toggle", role: "button", id: "dropdownMenuLink",
+              data: {bs_toggle: "dropdown"}, aria: {expanded: false}) do
+              concat(tag.i(class: "fa-regular fa-layer-group"))
+              concat(content_tag(:span, "Bulk Actions"))
+            end
+          )
 
           concat(
             content_tag(:ul, class: "dropdown-menu", aria: {labelledby: "dropdownMenuLink"}) do
@@ -161,9 +168,11 @@ module CmAdmin
         model_name = @associated_model&.name.presence || @model.name
 
         bulk_items.each do |bulk_action|
-          next unless bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+          next unless bulk_action.name.present?
 
-          scoped_model = bulk_action.name.present? && policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+          scoped_model = policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
+
+          next unless scoped_model
 
           has_scoped_record = if current_action_name == "index"
             scoped_model.present?
@@ -187,7 +196,7 @@ module CmAdmin
       def bulk_action_button(bulk_action)
         model_name = @associated_model.present? ? @associated_model.name : @model.name
         concat(content_tag(:li, class: "bulk-action-item", data: {action: bulk_action.name}) do
-          button_to cm_admin.send(:"cm_#{bulk_action.name}_#{model_name.underscore}_path"), method: :post,
+          button_to ct_path(bulk_action.name, model_name), method: :post,
             params: {selected_ids: "", associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id}, class: "bulk-action-button dropdown-item" do
             concat(content_tag(:div, class: "bulk-action-icon") do
               if bulk_action.icon_style.present?
@@ -218,7 +227,7 @@ module CmAdmin
 
       def bulk_action_page(bulk_action)
         concat(content_tag(:li, class: "bulk-action-item", data: {action: bulk_action.name}) do
-          link_to cm_admin.send(:"cm_#{bulk_action.name}_#{@model.name.underscore}_path", @ar_object, bulk_action.url_params),
+          link_to ct_path(bulk_action.name, @model, @ar_object, bulk_action.url_params),
             class: "dropdown-item" do
             concat(content_tag(:div, class: "bulk-action-icon") do
               if bulk_action.icon_style.present?

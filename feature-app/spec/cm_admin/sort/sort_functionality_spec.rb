@@ -3,9 +3,7 @@ require "rails_helper"
 RSpec.describe "Sort - Functionality", type: :system do
   include Warden::Test::Helpers
 
-  before do
-    User.delete_all
-  end
+  before { truncate_tables!(:users) }
 
   let(:user) { FactoryBot.create(:admin_user) }
   let(:other_user) { FactoryBot.create(:admin_user) }
@@ -133,11 +131,18 @@ RSpec.describe "Sort - Functionality", type: :system do
   end
 
   context "Constant" do
-    before { Constant.delete_all }
+    before { truncate_tables!(:constants) }
 
-    let!(:const_a) { FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: "currency", override_position: 3) }
-    let!(:const_b) { FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: "tag", override_position: 2) }
-    let!(:const_c) { FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: "category", override_position: 1) }
+    let!(:const_a) do
+      FactoryBot.create(:constant, name: "ZZZ Test Alpha #{Time.now.to_i}", created_at: 3.days.ago, constant_type: "currency", override_position: 3)
+    end
+    let!(:const_b) do
+      FactoryBot.create(:constant, name: "ZZZ Test Beta #{Time.now.to_i + 1}", created_at: 2.days.ago, constant_type: "tag", override_position: 2)
+    end
+    let!(:const_c) do
+      FactoryBot.create(:constant, name: "ZZZ Test Gamma #{Time.now.to_i + 2}", created_at: 1.day.ago, constant_type: "category",
+        override_position: 1)
+    end
 
     context "default sort" do
       it "sorts by created_at descending by default" do

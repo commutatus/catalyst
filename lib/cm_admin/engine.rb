@@ -1,10 +1,13 @@
 require "rails"
+require "action_cable/engine"
+require "commonmarker"
 require "devise"
 require "importmap-rails"
 require "sidekiq"
 require "sidekiq-cron"
 require "lexxy"
 require "rswag/ui"
+require "ruby_llm"
 require_relative "cm_mcp"
 require_relative "webhook_router"
 
@@ -35,6 +38,12 @@ module CmAdmin
       if Rails.env.production? && CmAdmin::VERSION.include?("beta")
         raise "CmAdmin: beta version (#{CmAdmin::VERSION}) is not allowed in #{Rails.env} environment."
       end
+    end
+
+    # Apply the host's CmAdmin.configure blocks once every app initializer has run.
+    # Must stay above the OTP to_prepare below, which reads the configured flags.
+    config.to_prepare do
+      CmAdmin.apply_deferred_configuration!
     end
 
     # Evaluate each model's cm_admin block once its file has finished loading,

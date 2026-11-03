@@ -127,6 +127,15 @@ module CmAdmin
             column :expires_at
             column :created_at
           end
+
+          tab :leave_balances, "employee_leave_balances", associated_model: :employee_leave_balances,
+            layout_type: "cm_association_index", associated_model_name: "EmployeeLeaveBalance" do
+            column :leave_type_name, header: "Leave Type"
+            column :calendar_year_name, header: "Calendar Year"
+            column :total_credited, header: "Total Credited"
+            column :used_leaves, header: "Used Leaves"
+            column :available_balance, header: "Available Leaves"
+          end
         end
 
         cm_new display_name: "Add User", page_title: "Add User", page_description: "Enter all details to add User" do

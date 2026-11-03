@@ -6,7 +6,7 @@ Configure how dates and date-times are displayed across the **cm-admin** interfa
 
 ## 1. Configuration
 
-In `zcm_admin.rb` (initializer):
+In `cm_admin.rb` (initializer):
 
 ```ruby
 CmAdmin.configure do |config|

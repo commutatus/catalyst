@@ -1,0 +1,40 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::RouteHelper do
+  let(:blog_post) { BlogPost.new(id: 42) }
+  let(:url_helpers) { CmAdmin::Engine.routes.url_helpers }
+
+  describe ".ct_path" do
+    it "builds the route for a CmAdmin::Model" do
+      cm_model = CmAdmin::Model.find_by(name: "BlogPost")
+
+      expect(described_class.ct_path(:index, cm_model)).to eq(url_helpers.cm_index_blog_post_path)
+    end
+
+    it "builds the route for an ActiveRecord class" do
+      expect(described_class.ct_path(:show, BlogPost, 42)).to eq(url_helpers.cm_show_blog_post_path(42))
+    end
+
+    it "builds the route for an ActiveRecord record" do
+      expect(described_class.ct_path(:edit, blog_post, blog_post)).to eq(url_helpers.cm_edit_blog_post_path(42))
+    end
+
+    it "builds the route for a route segment and passes query params through" do
+      expect(described_class.ct_path("index", "blog_post", view_type: "kanban"))
+        .to eq(url_helpers.cm_index_blog_post_path(view_type: "kanban"))
+    end
+  end
+
+  describe "#ct_path" do
+    it "uses the cm_admin route proxy when one is available" do
+      routes = double(cm_show_blog_post_path: "/proxied/blog_posts/42")
+      helper = Class.new {
+        include CmAdmin::RouteHelper
+
+        define_method(:cm_admin) { routes }
+      }.new
+
+      expect(helper.ct_path(:show, blog_post, 42)).to eq("/proxied/blog_posts/42")
+    end
+  end
+end

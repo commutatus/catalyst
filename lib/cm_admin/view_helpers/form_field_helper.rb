@@ -83,7 +83,7 @@ module CmAdmin
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
-          target_url: target_action&.name ? cm_admin.send(:"cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
+          target_url: target_action&.name ? ct_path(target_action&.name, @model) : "",
           select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
           controller: "select",
@@ -105,7 +105,7 @@ module CmAdmin
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
-          target_url: target_action&.name ? cm_admin.send(:"cm_#{target_action&.name}_#{@model.name.underscore}_path") : "",
+          target_url: target_action&.name ? ct_path(target_action&.name, @model) : "",
           cm_helper_method: cm_field.helper_method&.to_s
         }
         options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
@@ -327,7 +327,7 @@ module CmAdmin
           data_attributes = {
             field_name: cm_field.field_name,
             target_action: target_action&.name,
-            target_url: target_action&.name ? cm_admin.send(:"cm_#{target_action&.name}_#{@model.name.underscore}_path") : ""
+            target_url: target_action&.name ? ct_path(target_action&.name, @model) : ""
           }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, add_placeholder: false)
 
