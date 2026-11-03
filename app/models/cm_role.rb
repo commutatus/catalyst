@@ -6,6 +6,7 @@ class CmRole < ApplicationRecord
 
   has_many :cm_permissions, dependent: :destroy
   has_many :users, dependent: :nullify, class_name: CmAdmin.config.user_class.to_s
+  has_and_belongs_to_many :cm_user_groups
 
   validates :name, uniqueness: true, presence: true
   validate :valid_default_redirect_path
