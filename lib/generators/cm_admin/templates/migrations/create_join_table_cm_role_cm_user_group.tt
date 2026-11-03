@@ -1,8 +1,0 @@
-class CreateJoinTableCmRoleCmUserGroup < ActiveRecord::Migration[<%= Rails::VERSION::STRING.to_f %>]
-  def change
-    create_join_table :cm_roles, :cm_user_groups do |t|
-      t.index [:cm_role_id, :cm_user_group_id]
-      t.index [:cm_user_group_id, :cm_role_id]
-    end
-  end
-end

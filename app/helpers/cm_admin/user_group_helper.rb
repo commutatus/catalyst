@@ -1,7 +1,7 @@
 module CmAdmin
   module UserGroupHelper
-    def select_options_for_cm_user_groups(_ = nil, _ = nil)
-      ::CmUserGroup.order(:name).pluck(:name, :id)
+    def select_options_for_ct_user_groups(_ = nil, _ = nil)
+      ::CtUserGroup.order(:name).pluck(:name, :id)
     end
 
     def select_options_for_cm_roles(record_or_field = nil, value_or_name = nil)
@@ -15,7 +15,7 @@ module CmAdmin
       end
 
       if group_name.present?
-        group = ::CmUserGroup.find_by(name: group_name.to_s.titleize) || ::CmUserGroup.find_by(name: group_name)
+        group = ::CtUserGroup.find_by(name: group_name.to_s.titleize) || ::CtUserGroup.find_by(name: group_name)
         roles = group ? group.cm_roles.order(:name) : ::CmRole.none
       end
       roles.pluck(:name, :id)
