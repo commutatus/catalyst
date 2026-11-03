@@ -6,10 +6,11 @@ module CmAdmin
       source_root File.expand_path("templates", __dir__)
 
       def create_migration
-        generate "migration", "CreateCtUserGroup name:string"
-        timestamp = Time.now.strftime("%Y%m%d%H%M%S")
-        template "migrations/create_join_table_cm_role_ct_user_group.tt",
-          "db/migrate/#{timestamp}_create_join_table_cm_role_ct_user_group.rb"
+        timestamp = Time.now
+        %w[create_ct_user_groups create_join_table_cm_role_ct_user_group].each do |migration|
+          template "migrations/#{migration}.tt", "db/migrate/#{timestamp.strftime("%Y%m%d%H%M%S")}_#{migration}.rb"
+          timestamp += 2.seconds
+        end
         rake "db:migrate"
       end
 
