@@ -32,6 +32,7 @@ gem "stimulus-rails"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 gem "fabrication", "~> 3.0", groups: [:development, :test]
+gem "lookbook", groups: [:development, :review]
 
 group :development, :test do
   gem "byebug"
@@ -43,7 +44,6 @@ group :development, :test do
 end
 
 group :development do
-  gem "lookbook"
   gem "web-console"
 end
 

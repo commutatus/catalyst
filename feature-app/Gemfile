@@ -42,7 +42,6 @@ group :development, :test do
 end
 
 group :development do
-  gem "lookbook"
   gem "web-console"
 end
 
@@ -53,3 +52,5 @@ group :test do
 end
 
 gem "fabrication", "~> 3.0", groups: [:development, :test]
+# Review apps serve Lookbook too, so component changes can be checked on the PR.
+gem "lookbook", groups: [:development, :review]

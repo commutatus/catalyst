@@ -165,7 +165,8 @@ class with a sidecar Slim template (`button_component.rb` + `button_component.ht
   `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
 
 Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
-(`cd feature-app && bin/rails s`).
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+for signed-in reviewers only.
 
 ## Docs site
 
