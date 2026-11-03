@@ -40,7 +40,7 @@
     .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
     lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
     = form.file_field :files, multiple: true, include_hidden: false, class: 'hidden',
-                      direct_upload: respond_to?(:rails_direct_uploads_url),
+                      direct_upload: main_app.respond_to?(:rails_direct_uploads_url),
                       data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': CtBotMessage::MAX_FILE_SIZE }
     .chat-widget__composer-footer
       .chat-widget__composer-actions
