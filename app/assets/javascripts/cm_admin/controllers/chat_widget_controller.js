@@ -238,8 +238,6 @@ export default class extends Controller {
       event.preventDefault();
   }
 
-  // Direct-uploaded files are removed from the input and staged as hidden
-  // signed_id inputs named after it, so count those too.
   get stagedFileCount() {
     const form = this.hasFilesTarget ? this.filesTarget.form : null;
     if (!form) return 0;
