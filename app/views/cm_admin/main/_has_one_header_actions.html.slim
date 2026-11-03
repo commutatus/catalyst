@@ -15,7 +15,7 @@
             == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
 
     - if edit_action.present? && display_action?(action: edit_action.first, record: @associated_ar_object)
-      - edit_path = cm_admin.send("cm_edit_#{@associated_model.name.underscore}_path", @associated_ar_object, referrer: request.path)
+      - edit_path = ct_path(:edit, @associated_model, @associated_ar_object, referrer: request.path)
       = link_to edit_path, class: 'btn-primary', data: { turbo_frame: "_top" } do
         i.fa.fa-edit
         span = I18n.t('cm_admin.edit', default: 'Edit')

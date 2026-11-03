@@ -423,19 +423,12 @@
     background: transparent;
     font-size: 11px;
     color: $ink-lightest-clr;
-    opacity: 0;
-    transition: opacity 0.15s linear;
 
     &:hover,
     &:focus-visible {
       color: $ink-regular-clr;
       background-color: $grey-light-clr;
     }
-  }
-
-  &__message:hover &__copy,
-  &__copy:focus-visible {
-    opacity: 1;
   }
 
   &__question {

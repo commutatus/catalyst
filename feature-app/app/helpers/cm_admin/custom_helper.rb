@@ -38,6 +38,18 @@ module CmAdmin
       ::DemoForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
 
+    def select_options_for_job_status(_ = nil, _ = nil)
+      ::Job.statuses.keys.map { |status| [status.to_s.titleize, status] }
+    end
+
+    def select_options_for_job(_ = nil, _ = nil)
+      ::Job.order(:title).pluck(:title, :id)
+    end
+
+    def select_options_for_open_job(_ = nil, _ = nil)
+      ::Job.open.order(:title).pluck(:title, :id)
+    end
+
     def select_options_for_user_form_status(_ = nil, _ = nil)
       ::UserForm.statuses.keys.map { |status| [status.to_s.titleize, status] }
     end
@@ -67,6 +79,19 @@ module CmAdmin
         content_tag(:span, "Preview") +
           content_tag(:i, "", class: "fa-regular fa-eye", style: "margin-left: 5px;")
       end.html_safe
+    end
+
+    def job_apply_link(record, _field_name)
+      return unless record.open?
+
+      mount_path = CmAdmin::Engine.mount_path
+      apply_url = "#{mount_path}/job_applications/new?" + {
+        associated_class: "job",
+        associated_id: record.id,
+        foreign_key: "job_id",
+        referrer: "#{mount_path}/jobs/#{record.id}/job_applications"
+      }.to_query
+      link_to "Apply", apply_url, class: "btn-secondary", data: {turbo_frame: "_top"}
     end
 
     def select_options_for_preference(_ = nil, _ = nil)

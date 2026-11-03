@@ -374,7 +374,12 @@ module CmAdmin
 
         bulk_action name: "bulk_status_update", display_name: "Update Status",
           icon_name: "fa-light fa-arrow-progress", display_type: :form_modal,
-          execution_mode: :bulk,
+          success_message: lambda { |records|
+            {body: "#{records.size} demo form(s) were updated with the selected status."}
+          },
+          error_message: lambda { |records|
+            {body: "#{records.size} demo form(s) failed to update with the selected status."}
+          },
           modal_configuration: {title: "Select Status", confirmation_text: "Submit"} do
           form do
             cm_section "" do

@@ -3,15 +3,6 @@ import { markViewChanged } from "cm_admin/utils/view_state";
 window.jQuery = jQuery;
 window.$ = jQuery;
 
-// This is a hack to fix 'process is not defined'
-// Ref article: https://adambien.blog/roller/abien/entry/uncaught_referenceerror_process_is_not
-// Based on this filter dropdown works.
-window.process = {
-  env: {
-    NODE_ENV: "development"
-  }
-};
-
 import "moment";
 import "bootstrap";
 import "@popperjs/core";

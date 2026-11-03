@@ -28,8 +28,11 @@ class CmPlatformSetting < ApplicationRecord
     {name: "CT Bot Queue", description: "The Sidekiq queue used to process Catalyst AI replies.",
      value: "default", category: "Catalyst AI"},
     {name: "CT Bot Transcription Model", category: "Catalyst AI",
-     description: "The OpenRouter model ID used by Catalyst AI for transcription (e.g. openai/gpt-5.6). Leave blank for the default."}
-
+     description: "The OpenRouter model ID used by Catalyst AI for transcription (e.g. openai/gpt-5.6). Leave blank for the default."},
+    {name: "Enable User Groups",
+     description: "When on, roles can be mapped to user groups and role dropdowns filter by the selected user group. " \
+       "Create the user groups and map roles first — dropdowns are empty for a user group that has no roles or doesn't exist.",
+     value: false, input_type: :switch}
   ].freeze
 
   PROJECT_SETTINGS_SLUG_MAP = {
@@ -81,6 +84,13 @@ class CmPlatformSetting < ApplicationRecord
     return nil unless ::Constant.respond_to?(:setting_category)
 
     ::Constant.setting_category.find_or_create_by(name: name)
+  end
+
+  def self.user_groups_enabled?
+    setting = find_by(slug: "enable-user-groups")
+    return false unless setting
+
+    setting.value == true || %w[t true 1].include?(setting.value.to_s.downcase.strip)
   end
 
   def self.lexxy_templates

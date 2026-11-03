@@ -327,9 +327,8 @@ module Exportable
     be_url = Rails.application.credentials[:be_url]
     return nil unless be_url.present?
 
-    model_name = model.name.underscore
     record_id = record_identifier(record)
-    path = CmAdmin::Engine.routes.url_helpers.send(:"cm_show_#{model_name}_path", record_id)
+    path = CmAdmin::RouteHelper.ct_path(:show, model, record_id)
     "#{be_url}#{path}"
   rescue
     nil
