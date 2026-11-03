@@ -49,6 +49,9 @@ RSpec.configure do |config|
   config.include FlatpickrHelpers, type: :feature
   config.include FlatpickrHelpers, type: :system
   config.include CmAdminHelpers
+  config.include ViewComponent::TestHelpers, type: :component
+  config.include Capybara::RSpecMatchers, type: :component
+  config.define_derived_metadata(file_path: %r{/spec/components/}) { |metadata| metadata[:type] ||= :component }
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

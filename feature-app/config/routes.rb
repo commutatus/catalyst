@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   end
 
   mount CmAdmin::Engine => "/cm_admin"
+  mount Lookbook::Engine, at: "/lookbook" if defined?(Lookbook::Engine)
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Defines the root path route ("/")
