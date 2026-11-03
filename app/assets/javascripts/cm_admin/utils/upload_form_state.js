@@ -6,7 +6,7 @@
 //   while uploads run.
 
 export const UPLOAD_SUBMIT_BUTTON_SELECTOR =
-  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]';
+  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
 
 const pendingUploads = new WeakMap(); // form -> Set of tokens
 
@@ -44,11 +44,38 @@ export const trackPendingUpload = (form) => {
   };
 };
 
+export const UPLOAD_IN_PROGRESS_TOOLTIP =
+  "Files are still uploading. Please wait to submit.";
+
+// Disabled buttons get `pointer-events: none` and fire no mouse events, so the
+// tooltip is attached to the wrapper around them instead of the buttons.
+const toggleUploadTooltip = (wrapper, uploading) => {
+  const Tooltip = window.bootstrap?.Tooltip;
+  if (uploading) {
+    if (Tooltip) {
+      Tooltip.getOrCreateInstance(wrapper, {
+        title: UPLOAD_IN_PROGRESS_TOOLTIP,
+        placement: "top",
+        offset: [0, 6],
+      });
+    } else {
+      wrapper.title = UPLOAD_IN_PROGRESS_TOOLTIP;
+    }
+    return;
+  }
+  Tooltip?.getInstance(wrapper)?.dispose();
+  wrapper.removeAttribute("title");
+};
+
 const setUploadingState = (form, uploading) => {
   form.dataset.uploading = uploading ? "true" : "false";
+  const wrappers = new Set();
   form.querySelectorAll(UPLOAD_SUBMIT_BUTTON_SELECTOR).forEach((button) => {
     button.disabled = uploading;
+    const wrapper = button.closest(".btn-group") || button.parentElement;
+    if (wrapper) wrappers.add(wrapper);
   });
+  wrappers.forEach((wrapper) => toggleUploadTooltip(wrapper, uploading));
   if (!uploading && form.dataset.waitingSubmit === "true") {
     delete form.dataset.waitingSubmit;
     form.requestSubmit();
