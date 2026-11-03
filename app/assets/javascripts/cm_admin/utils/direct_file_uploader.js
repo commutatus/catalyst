@@ -5,22 +5,22 @@ import { DirectUpload } from "@rails/activestorage";
 // file so the record attaches it like a regular upload.
 export class DirectFileUploader {
   constructor(file, url, { onProgress } = {}) {
-    this.onProgress = onProgress;
     this.aborted = false;
     this.completed = false;
-    this.settled = false;
-    this.createXhr = null;
-    this.storeXhr = null;
+
+    const watch = (xhr) => {
+      // Requests are handed over before send(), when abort() can't stop them.
+      if (this.aborted) xhr.send = () => {};
+      this.xhr = xhr;
+    };
 
     this.directUpload = new DirectUpload(file, url, {
-      directUploadWillCreateBlobWithXHR: (xhr) => {
-        this.createXhr = this.watchXhr(xhr);
-      },
+      directUploadWillCreateBlobWithXHR: watch,
       directUploadWillStoreFileWithXHR: (xhr) => {
-        this.storeXhr = this.watchXhr(xhr);
+        watch(xhr);
         xhr.upload.addEventListener("progress", (event) => {
-          if (event.lengthComputable && this.onProgress) {
-            this.onProgress(Math.min(event.loaded / event.total, 0.99));
+          if (event.lengthComputable && onProgress) {
+            onProgress(Math.min(event.loaded / event.total, 0.99));
           }
         });
       },
@@ -29,19 +29,12 @@ export class DirectFileUploader {
 
   upload() {
     return new Promise((resolve, reject) => {
-      this.rejectUpload = reject;
-
+      this.reject = reject;
       this.directUpload.create((error, blob) => {
-        if (this.aborted) {
-          this.settle(() => reject(abortError()));
-        } else if (error) {
-          this.settle(() =>
-            reject(error instanceof Error ? error : new Error(String(error))),
-          );
-        } else {
-          this.completed = true;
-          this.settle(() => resolve(blob.signed_id));
-        }
+        if (this.aborted) return;
+        if (error) return reject(new Error(error));
+        this.completed = true;
+        resolve(blob.signed_id);
       });
     });
   }
@@ -49,32 +42,9 @@ export class DirectFileUploader {
   abort() {
     if (this.completed || this.aborted) return;
     this.aborted = true;
-    this.createXhr?.abort();
-    this.storeXhr?.abort();
-    // Active Storage never calls back for an aborted request, and an abort
-    // during checksumming has no request to cancel yet, so settle here.
-    if (this.rejectUpload) this.settle(() => this.rejectUpload(abortError()));
-  }
-
-  // DirectUpload hands each XHR over after open() but before send(), and only
-  // listens for load/error - so an aborted request would never settle.
-  watchXhr(xhr) {
-    if (this.aborted) {
-      // abort() before send() does not stop the request, so skip sending it:
-      // otherwise a file removed mid-checksum would still upload in full.
-      xhr.send = () => {};
-      return xhr;
-    }
-    xhr.addEventListener("abort", () => {
-      if (this.rejectUpload) this.settle(() => this.rejectUpload(abortError()));
-    });
-    return xhr;
-  }
-
-  settle(callback) {
-    if (this.settled) return;
-    this.settled = true;
-    callback();
+    this.xhr?.abort();
+    // Active Storage never calls back for an aborted request, so reject here.
+    this.reject?.(abortError());
   }
 }
 
