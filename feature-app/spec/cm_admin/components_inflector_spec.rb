@@ -1,0 +1,24 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::ComponentsInflector do
+  subject(:inflector) { described_class.new(Rails::Autoloaders::Inflector) }
+
+  it "camelizes a ui folder inside cm_admin as UI" do
+    expect(inflector.camelize("ui", "/gem/app/components/cm_admin/ui")).to eq("UI")
+  end
+
+  it "leaves the host app's own ui folders alone" do
+    expect(inflector.camelize("ui", "/host/app/components/ui")).to eq("Ui")
+    expect(inflector.camelize("ui", "/host/app/components/admin/ui")).to eq("Ui")
+  end
+
+  it "delegates everything else to the wrapped inflector" do
+    expect(inflector.camelize("button_component", "/gem/app/components/cm_admin/ui/button_component.rb"))
+      .to eq("ButtonComponent")
+  end
+
+  it "is installed on the main autoloader, so the components resolve" do
+    expect(Rails.autoloaders.main.inflector).to be_a(described_class)
+    expect(CmAdmin::UI::ButtonComponent).to be < CmAdmin::ApplicationComponent
+  end
+end

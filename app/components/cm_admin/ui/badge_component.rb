@@ -1,6 +1,6 @@
 module CmAdmin
-  module Ui
-    class StatusTagComponent < CmAdmin::ApplicationComponent
+  module UI
+    class BadgeComponent < CmAdmin::ApplicationComponent
       COLORS = %i[gray blue yellow orange purple cyan green red].freeze
 
       # badge_class lets host apps keep passing their own classes from the `badge_class:` column option;

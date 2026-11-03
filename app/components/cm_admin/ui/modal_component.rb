@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class ModalComponent < CmAdmin::ApplicationComponent
       SIZES = %i[sm md lg xl].freeze
 

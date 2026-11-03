@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Ui::AlertComponent do
+RSpec.describe CmAdmin::UI::AlertComponent do
   it "renders the banner inside a Bootstrap alert of the given type" do
     render_inline(described_class.new(header: "Saved", body: "All good", type: :success))
 

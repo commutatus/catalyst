@@ -278,7 +278,7 @@ module CmAdmin
 
     def render_alert_flash(header:, body:, icon:)
       render_to_string(
-        CmAdmin::Ui::AlertComponent.new(header:, body:, icon:, wrapper: false),
+        CmAdmin::UI::AlertComponent.new(header:, body:, icon:, wrapper: false),
         formats: [:html],
         layout: false
       )

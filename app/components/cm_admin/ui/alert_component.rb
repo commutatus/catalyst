@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class AlertComponent < CmAdmin::ApplicationComponent
       TYPES = %i[primary secondary success danger warning info light dark].freeze
       DEFAULT_ICONS = {

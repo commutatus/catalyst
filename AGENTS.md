@@ -157,7 +157,7 @@ class with a sidecar Slim template (`button_component.rb` + `button_component.ht
 
 - `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
   raises instead of rendering the wrong markup.
-- `CmAdmin::Ui::*` holds Bootstrap-backed primitives (button, modal, alert, status tag, info tooltip).
+- `CmAdmin::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
 - Components only get data through their constructor: don't read `@model`, `params` or `Current` inside them.
 - When moving a helper or partial to a component, keep the old helper method or partial as a thin wrapper that
   renders the component, as host apps may call or override it.

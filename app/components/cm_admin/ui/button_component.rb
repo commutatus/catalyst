@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class ButtonComponent < CmAdmin::ApplicationComponent
       VARIANTS = %i[cta primary secondary ghost transparent danger link dark].freeze
       TYPES = %i[button submit reset].freeze

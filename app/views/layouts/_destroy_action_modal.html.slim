@@ -1,4 +1,4 @@
-= render CmAdmin::Ui::ModalComponent.new(id: "#{@model.name.classify}DestroyModal-#{ar_object.id}", title: current_action.page_title) do |modal|
+= render CmAdmin::UI::ModalComponent.new(id: "#{@model.name.classify}DestroyModal-#{ar_object.id}", title: current_action.page_title) do |modal|
   - modal.with_body do
     - if current_action.partial.present?
       = render current_action.partial, ar_object: ar_object, from_action: from_action, current_action: current_action

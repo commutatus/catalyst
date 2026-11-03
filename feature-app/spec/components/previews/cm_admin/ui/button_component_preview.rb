@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class ButtonComponentPreview < ViewComponent::Preview
       # @param label text
       # @param variant select { choices: [cta, primary, secondary, ghost, transparent, danger, link, dark] }

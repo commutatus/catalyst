@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class ModalComponentPreview < ViewComponent::Preview
       # The modal is rendered already open so it is visible in the preview.
       # @param title text

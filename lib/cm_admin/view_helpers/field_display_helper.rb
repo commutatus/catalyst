@@ -77,7 +77,7 @@ module CmAdmin
           badge_class = field.badge_class[status_value].to_s
           badge_helper_text = field.badge_helper_texts[status_value].to_s
 
-          render CmAdmin::Ui::StatusTagComponent.new(label: status_value.to_s.titleize.upcase,
+          render CmAdmin::UI::BadgeComponent.new(label: status_value.to_s.titleize.upcase,
             badge_class:, helper_text: badge_helper_text)
         when :color_picker
           color = ar_object.send(field.field_name)
@@ -158,7 +158,7 @@ module CmAdmin
       def cm_info_tooltip(helper_text)
         return unless helper_text.present?
 
-        render CmAdmin::Ui::InfoTooltipComponent.new(text: helper_text)
+        render CmAdmin::UI::InfoTooltipComponent.new(text: helper_text)
       end
 
       def capture_field_error(err, ar_object, field_name)
@@ -289,7 +289,7 @@ module CmAdmin
 
         return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
-        render CmAdmin::Ui::AlertComponent.from_model(alert)
+        render CmAdmin::UI::AlertComponent.from_model(alert)
       end
 
       def show_field_label(ar_object, field)

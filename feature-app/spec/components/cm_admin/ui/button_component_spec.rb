@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Ui::ButtonComponent do
+RSpec.describe CmAdmin::UI::ButtonComponent do
   it "renders a button with the variant class and a safe default type" do
     render_inline(described_class.new(label: "Save", variant: :cta))
 

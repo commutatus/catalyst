@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::Ui::ModalComponent do
+RSpec.describe CmAdmin::UI::ModalComponent do
   it "renders a labelled Bootstrap modal with a close button" do
     render_inline(described_class.new(id: "deleteModal", title: "Delete record"))
 

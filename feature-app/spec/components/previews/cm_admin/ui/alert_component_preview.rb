@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class AlertComponentPreview < ViewComponent::Preview
       # @param header text
       # @param body textarea

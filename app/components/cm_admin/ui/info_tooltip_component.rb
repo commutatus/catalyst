@@ -1,5 +1,5 @@
 module CmAdmin
-  module Ui
+  module UI
     class InfoTooltipComponent < CmAdmin::ApplicationComponent
       def initialize(text:, placement: :top)
         @text = text
