@@ -159,9 +159,6 @@
     object-fit: contain;
   }
 
-  // Keep the file row on one line in narrow containers (e.g. nested-form
-  // cards): the info column may shrink and wrap its text, but the preview
-  // thumbnail/icon and remove button never wrap onto their own line.
   > img,
   > a,
   > .cm-upload-file-icon {

@@ -2,9 +2,7 @@ module CmAdmin::Utils
   class << self
     # File params arrive either as ActionDispatch::Http::UploadedFile (regular
     # multipart submit) or as Active Storage signed ids (direct upload, where
-    # the JS swaps the file input for a hidden signed_id). Resolve the blob for
-    # both so callers never hit `undefined method 'original_filename' for an
-    # instance of String` when a direct-uploaded param is a plain string.
+    # the JS swaps the file input for a hidden signed_id).
     def uploaded_file_blob(file)
       return file.blob if file.respond_to?(:blob) && file.blob
       return if file.respond_to?(:original_filename)
