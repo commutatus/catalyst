@@ -5,21 +5,22 @@ import { DirectUpload } from "@rails/activestorage";
 // file so the record attaches it like a regular upload.
 export class DirectFileUploader {
   constructor(file, url, { onProgress } = {}) {
-    this.onProgress = onProgress;
     this.aborted = false;
     this.completed = false;
-    this.createXhr = null;
-    this.storeXhr = null;
+
+    const watch = (xhr) => {
+      // Requests are handed over before send(), when abort() can't stop them.
+      if (this.aborted) xhr.send = () => {};
+      this.xhr = xhr;
+    };
 
     this.directUpload = new DirectUpload(file, url, {
-      directUploadWillCreateBlobWithXHR: (xhr) => {
-        this.createXhr = xhr;
-      },
+      directUploadWillCreateBlobWithXHR: watch,
       directUploadWillStoreFileWithXHR: (xhr) => {
-        this.storeXhr = xhr;
+        watch(xhr);
         xhr.upload.addEventListener("progress", (event) => {
-          if (event.lengthComputable && this.onProgress) {
-            this.onProgress(Math.min(event.loaded / event.total, 0.99));
+          if (event.lengthComputable && onProgress) {
+            onProgress(Math.min(event.loaded / event.total, 0.99));
           }
         });
       },
@@ -28,24 +29,22 @@ export class DirectFileUploader {
 
   upload() {
     return new Promise((resolve, reject) => {
+      this.reject = reject;
       this.directUpload.create((error, blob) => {
-        if (this.aborted) {
-          reject(abortError());
-        } else if (error) {
-          reject(error instanceof Error ? error : new Error(String(error)));
-        } else {
-          this.completed = true;
-          resolve(blob.signed_id);
-        }
+        if (this.aborted) return;
+        if (error) return reject(new Error(error));
+        this.completed = true;
+        resolve(blob.signed_id);
       });
     });
   }
 
   abort() {
-    if (this.completed) return;
+    if (this.completed || this.aborted) return;
     this.aborted = true;
-    this.createXhr?.abort();
-    this.storeXhr?.abort();
+    this.xhr?.abort();
+    // Active Storage never calls back for an aborted request, so reject here.
+    this.reject?.(abortError());
   }
 }
 
