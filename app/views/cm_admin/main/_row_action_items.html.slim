@@ -14,7 +14,7 @@
   - else
     - edit_options = referrer.present? ? { referrer: referrer } : {}
     - edit_options[:cm_bc] = cm_bc if cm_bc.present?
-    - path = cm_admin.send("cm_edit_#{cm_model.name.underscore}_path", ar_object, edit_options)
+    - path = ct_path(:edit, cm_model, ar_object, edit_options)
     = link_to path, data: { turbo_frame: "_top" } do
       .popup-option.text-primary
         span

@@ -18,6 +18,7 @@ module CmAdmin
           filter %i[name], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
           filter :user_id, :single_select, helper_method: :select_options_for_user
+          filter :email, :string, placeholder: "Search email"
           filter :age, :range, placeholder: "Form Age"
           filter :created_at, :date, placeholder: "Created at"
           filter :updated_at, :date, placeholder: "Updated at"
@@ -292,7 +293,12 @@ module CmAdmin
 
         bulk_action name: "bulk_status_update", display_name: "Update Status",
           icon_name: "fa-light fa-arrow-progress", display_type: :form_modal,
-          execution_mode: :bulk,
+          success_message: lambda { |records|
+            {body: "#{records.size} demo form(s) were updated with the selected status."}
+          },
+          error_message: lambda { |records|
+            {body: "#{records.size} demo form(s) failed to update with the selected status."}
+          },
           modal_configuration: {title: "Select Status", confirmation_text: "Submit"} do
           form do
             cm_section "" do

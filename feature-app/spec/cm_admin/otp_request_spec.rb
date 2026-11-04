@@ -55,7 +55,8 @@ RSpec.describe OtpRequest, type: :model do
       expect(CmAdmin).to have_received(:send_email).with(
         to: user.email,
         subject: "Your #{Rails.configuration.x.project_settings.name} OTP is 123456",
-        body: include("123456")
+        partial_file_path: "cm_admin/mailers/otp/otp_email",
+        partial_locals: {otp: "123456", project_name: Rails.configuration.x.project_settings.name}
       )
       expect(request).to be_persisted
     end

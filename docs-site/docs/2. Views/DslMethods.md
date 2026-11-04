@@ -739,7 +739,7 @@ Create a new filter for a model.
 | Name                      | Type      | Description                                                                                                                                                                                                  |
 | ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `db_column_name`          | `String`  | The name of the database column.                                                                                                                                                                             |
-| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, or `:single_select`.                                                                                                               |
+| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, `:single_select`, or `:string`.                                                                                                               |
 | `placeholder`             | `String`  | The placeholder text for the filter.                                                                                                                                                                         |
 | `helper_method`           | `String`  | The helper method for the filter. Should be defined in `custom_helper.rb`.                                                                                                                                   |
 | `filter_with`             | `Symbol`  | Filter using the scope name on the model.                                                                                                                                                                    |
@@ -759,6 +759,7 @@ filter('status', :single_select, collection: ['draft', 'published'])
 filter('status', :multi_select,  helper_method: 'status_collection')
 filter('age', :range)
 filter('status', :multi_select, collection: ['draft', 'published'], allow_select_all_option: true)
+filter('email', :string)
 ```
 
 2. Creating a filter with default value lambda

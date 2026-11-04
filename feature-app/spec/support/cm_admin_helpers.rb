@@ -36,6 +36,16 @@ module CmAdminHelpers
     end
   end
 
+  # Wipes tables and everything that references them via foreign keys.
+  # delete_all fails on seeded rows (e.g. users <- blog_posts, leave_requests,
+  # cm_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
+  # does not.
+  def truncate_tables!(*table_names)
+    connection = ActiveRecord::Base.connection
+    quoted = table_names.map { |name| connection.quote_table_name(name) }.join(", ")
+    connection.execute("TRUNCATE #{quoted} CASCADE")
+  end
+
   # Retries the block until its expectations pass, for checks Capybara can't wait on
   # by itself (e.g. a record updated by a form submission). Use instead of `sleep`.
   # (Capybara's `synchronize` can't do this: RSpec failures aren't StandardErrors.)

@@ -3,7 +3,9 @@ require "slim"
 require "ar_lazy_preload"
 require "cm_admin/version"
 require "cm_admin/engine"
+require "cm_admin/scoped_record_lookup"
 require "cm_admin/model"
+require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
 require "cm_admin/configuration"
@@ -57,6 +59,7 @@ ActiveSupport.on_load(:active_record) do
       return if db_task_running? || assets_task_running?
 
       include(CmActionTextAttachable)
+
       CmAdmin.defer_model_initialization(self, &block)
     end
 

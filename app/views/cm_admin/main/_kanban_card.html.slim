@@ -25,8 +25,8 @@
       - if title_column
         - if is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(title_column.field_type)
           h6.card-title
-            - link_field_text = ar_object.send(title_column.field_name).presence || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-            = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
+            - link_field_text = ar_object.send(title_column.field_name).presence || ct_path(:show, ar_object, ar_object)
+            = link_to link_field_text, ct_path(:show, ar_object, ar_object, view_type: 'kanban'), data: { turbo_frame: "_top" }
         - else
           h6.card-title
             = show_field_value(ar_object, title_column)
