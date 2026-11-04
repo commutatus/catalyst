@@ -35,12 +35,24 @@ module CmAdmin
           current_action&.filters || []
         end
         final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
-        pagy, records = controller.send(:pagy, final_data)
+        estimated_count = estimated_pagination_count(final_data)
+        pagy_vars = estimated_count ? {count: estimated_count, estimated_count: true} : {}
+        pagy, records = controller.send(:pagy, final_data, pagy_vars)
         filtered_result.data = records
         filtered_result.pagy = pagy
         filtered_result.parent_record = parent_record
         filtered_result.associated_model = associated_model.name if associated_model
         filtered_result
+      end
+
+      def estimated_pagination_count(records)
+        threshold = CmAdmin.config.count_threshold
+        return nil if threshold.blank?
+
+        estimate = records.fast_count
+        return nil if estimate.nil? || estimate < threshold
+
+        estimate
       end
 
       def kanban_filter_by(params, records, filter_params = {}, _sort_params = {}, is_turbo_stream: false)
