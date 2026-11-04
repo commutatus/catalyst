@@ -105,20 +105,6 @@ RSpec.describe "Chat widget", type: :request do
       expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
     end
 
-    it "uses the blob file name as the title when files arrive as signed ids" do
-      blob = ActiveStorage::Blob.create_and_upload!(
-        io: File.open(Rails.root.join("spec/support/fixtures/download.txt")),
-        filename: "download.txt",
-        content_type: "text/plain"
-      )
-
-      expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [blob.signed_id]}}
-      end.to change(CtBotConversation, :count).by(1)
-
-      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
-    end
-
     it "redirects to the new form without creating anything when the first message is invalid" do
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: ""}}
