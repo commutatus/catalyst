@@ -9,6 +9,7 @@ module CmAdmin
       include Helpers::Filtering
       include Helpers::Drawer
       include Helpers::PageView
+      include Helpers::CtBot
 
       Result = Struct.new(:ar_object, :redirect_url, :head, :formats)
 
