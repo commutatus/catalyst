@@ -91,33 +91,6 @@ jobs:
           flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
             --remote-only --ha=false --wait-timeout 10m
 
-      - name: Set up CORS for direct uploads to the Tigris bucket
-        shell: bash
-        run: |
-          machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
-          for _ in {1..12}; do
-            flyctl machine start "$machine" --app "$FLY_APP" && break
-            sleep 10
-          done
-          flyctl machine wait "$machine" --app "$FLY_APP" --state started --wait-timeout 2m
-
-          bucket_env=$(flyctl ssh console --app "$FLY_APP" --machine "$machine" --quiet \
-            -C "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 BUCKET_NAME" | tr -d '\r')
-          { read -r access_key; read -r secret_key; read -r endpoint; read -r bucket; } <<< "$bucket_env"
-          echo "::add-mask::$access_key"
-          echo "::add-mask::$secret_key"
-
-          cors=$(jq -n --arg app "https://$APP_DOMAIN" --arg fly "https://$FLY_APP.fly.dev" '{CORSRules: [{
-            AllowedOrigins: [$app, $fly],
-            AllowedMethods: ["GET", "HEAD", "PUT", "POST"],
-            AllowedHeaders: ["*"],
-            ExposeHeaders: ["ETag"],
-            MaxAgeSeconds: 3600
-          }]}')
-          AWS_ACCESS_KEY_ID="$access_key" AWS_SECRET_ACCESS_KEY="$secret_key" \
-            aws s3api put-bucket-cors --endpoint-url "$endpoint" --region auto \
-            --bucket "$bucket" --cors-configuration "$cors"
-
       # After the deploy: on an app with no IPs yet, the first deploy only adds public ones.
       - name: Allocate Flycast address for the router
         run: |

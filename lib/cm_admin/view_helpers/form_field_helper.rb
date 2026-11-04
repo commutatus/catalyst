@@ -264,7 +264,6 @@ module CmAdmin
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
-          options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
           options[:data] = (options[:data] || {}).merge(
             {action: "change->single-file-upload#inputChanged", "single-file-upload-target": "input"}
           )
@@ -303,7 +302,6 @@ module CmAdmin
               concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
             end
           )
-          options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
           options[:data] = (options[:data] || {}).merge(
             {action: "change->multi-file-upload#inputChanged", "multi-file-upload-target": "input"}
           )
@@ -481,12 +479,7 @@ module CmAdmin
 
           truncated_name = attachment.filename.to_s
           truncated_name = "#{truncated_name[0..7]}...#{truncated_name[-7..]}" if truncated_name.length > 15
-          concat(content_tag(:div, class: "cm-upload-file-info") do
-            concat content_tag(:span, truncated_name, class: "btn-link")
-            if attachment.respond_to?(:blob) && attachment.blob
-              concat content_tag(:span, number_to_human_size(attachment.blob.byte_size), class: "cm-upload-file-size")
-            end
-          end)
+          concat content_tag(:span, truncated_name, class: "btn-link")
           if cm_field.input_type == :single_file_upload
             concat(content_tag(:button, "", class: "btn-ghost", type: "button", data: {action: "click->single-file-upload#removeAttachment"}) do
               concat tag.i(class: "fa-regular fa-xmark")
