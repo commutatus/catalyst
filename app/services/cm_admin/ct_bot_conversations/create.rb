@@ -30,14 +30,8 @@ module CmAdmin
         title.truncate(TITLE_LENGTH)
       end
 
-      # Files arrive either as UploadedFile objects (multipart submit) or as
-      # Active Storage signed ids (direct upload), so resolve the name for both.
       def file_name_for(file)
-        return file.original_filename if file.respond_to?(:original_filename)
-
-        ActiveStorage::Blob.find_signed(file)&.filename.to_s
-      rescue ActiveSupport::MessageVerifier::InvalidSignature, ActiveRecord::RecordNotFound
-        file.to_s
+        CmAdmin::Utils.uploaded_file_name(file)
       end
     end
   end

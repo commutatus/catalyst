@@ -239,6 +239,24 @@ module CmAdmin
           end
         end
 
+        custom_action name: "upload_documents", display_name: "Upload Documents",
+          route_type: "member", verb: "post",
+          icon_name: "fa-regular fa-cloud-arrow-up", path: ":id/upload_documents",
+          display_type: :form_modal,
+          modal_configuration: {title: "Upload Documents", confirmation_text: "Upload"} do
+          form do
+            cm_section "" do
+              alert_box body: "Attach documents to this demo form.", type: :info
+              form_field :documents, input_type: :multi_file_upload
+            end
+          end
+          on_submit do
+            @demo_form = ::DemoForm.find(params[:id])
+            @demo_form.documents.attach(params.dig(:demo_form, :documents))
+            @demo_form
+          end
+        end
+
         custom_action name: "toggle_favorite", display_name: "Toggle Favorite", route_type: "member", verb: "post",
           icon_name: "fa-regular fa-star", path: ":id/toggle_favorite",
           display_type: :button, display_if: ->(df) { !df.is_featured? } do

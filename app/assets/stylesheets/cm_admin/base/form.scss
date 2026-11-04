@@ -159,6 +159,15 @@
     object-fit: contain;
   }
 
+  // Keep the file row on one line in narrow containers (e.g. nested-form
+  // cards): the info column may shrink and wrap its text, but the preview
+  // thumbnail/icon and remove button never wrap onto their own line.
+  > img,
+  > a,
+  > .cm-upload-file-icon {
+    flex-shrink: 0;
+  }
+
   .cm-upload-file-icon {
     width: 50px;
     text-align: center;
@@ -170,12 +179,15 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    flex: 1 1 auto;
+    min-width: 0;
 
     .btn-link {
       width: auto;
       padding: 0;
       line-height: 1.4;
       text-align: left;
+      overflow-wrap: anywhere;
     }
 
     .cm-upload-file-size {
@@ -187,6 +199,8 @@
   .btn-ghost {
     color: $red-regular-clr;
     border: none;
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   &.upload-failed {
@@ -401,7 +415,6 @@
   }
 }
 
-
 .cm-switch-label {
   font-size: $t4-text;
   font-weight: 600;
@@ -409,6 +422,6 @@
 
 .form-floating {
   label {
-    color: $floating-label-color !important; 
+    color: $floating-label-color !important;
   }
 }

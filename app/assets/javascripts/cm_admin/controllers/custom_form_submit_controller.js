@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 import { validateForm } from "cm_admin/controllers/form_validation_controller";
+import {
+  hasPendingUploads,
+  UPLOADS_SETTLED_EVENT,
+} from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
   submit(event) {
@@ -8,6 +12,13 @@ export default class extends Controller {
     const modal = this.element.closest(".modal");
     const form = modal.querySelector("form");
     if (!form) return;
+
+    if (hasPendingUploads(form)) {
+      form.addEventListener(UPLOADS_SETTLED_EVENT, () => this.submit(event), {
+        once: true,
+      });
+      return;
+    }
 
     const submitButton = this.element;
     const spinnerButton = submitButton.parentElement.querySelector(
@@ -120,7 +131,10 @@ export default class extends Controller {
                 <div class="alert-banner-text">${errorMessage}</div>
               </div>
             </div>`;
-            errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+            errorContainer.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
           }
         });
     } else {

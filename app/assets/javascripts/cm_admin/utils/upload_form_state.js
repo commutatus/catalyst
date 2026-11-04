@@ -1,14 +1,20 @@
 // Tracks in-flight direct uploads per form so the rest of the UI can react:
 // - Submit/CTA buttons are disabled while any file is still uploading, so a
-//   form can't be submitted before all signed_ids are staged.
+//   form can't be submitted before all signed_ids are staged. Buttons rendered
+//   outside the <form> (e.g. modal footers) are covered too.
 // - A submit that arrives anyway (e.g. pressing Enter) is deferred until the
 //   pending uploads settle, then re-dispatched. Inputs stay fully usable
 //   while uploads run.
+// - Leaving or reloading the page while uploads run triggers the browser's
+//   native "unsaved changes" warning instead of silently losing progress.
 
 export const UPLOAD_SUBMIT_BUTTON_SELECTOR =
-  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
+  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]:not([data-behaviour="discard_form"]), [data-controller~="custom-form-submit"]';
+
+export const UPLOADS_SETTLED_EVENT = "cm-admin:uploads-settled";
 
 const pendingUploads = new WeakMap(); // form -> Set of tokens
+const uploadingForms = new Set(); // forms with at least one pending upload
 
 let submitGuardBound = false;
 
@@ -16,6 +22,8 @@ export const hasPendingUploads = (form) => {
   const tokens = form ? pendingUploads.get(form) : null;
   return !!tokens && tokens.size > 0;
 };
+
+export const hasAnyPendingUploads = () => uploadingForms.size > 0;
 
 // Registers one in-flight upload against the closest form. Returns a `done`
 // callback that must be called exactly once when that upload settles (success,
@@ -27,6 +35,7 @@ export const trackPendingUpload = (form) => {
   if (!tokens) {
     tokens = new Set();
     pendingUploads.set(form, tokens);
+    uploadingForms.add(form);
     setUploadingState(form, true);
   }
   const token = {};
@@ -39,7 +48,11 @@ export const trackPendingUpload = (form) => {
     tokens.delete(token);
     if (tokens.size === 0) {
       pendingUploads.delete(form);
+      uploadingForms.delete(form);
       setUploadingState(form, false);
+      form.dispatchEvent(
+        new CustomEvent(UPLOADS_SETTLED_EVENT, { bubbles: true }),
+      );
     }
   };
 };
@@ -67,10 +80,36 @@ const toggleUploadTooltip = (wrapper, uploading) => {
   wrapper.removeAttribute("title");
 };
 
+const submitButtonsFor = (form) => {
+  const buttons = new Set();
+  const belongsToForm = (button) => {
+    const owner = button.closest("form");
+    return !owner || owner === form;
+  };
+
+  [form, form.closest(".modal"), form.closest(".offcanvas")]
+    .filter(Boolean)
+    .forEach((scope) => {
+      scope
+        .querySelectorAll(UPLOAD_SUBMIT_BUTTON_SELECTOR)
+        .forEach((button) => {
+          if (belongsToForm(button)) buttons.add(button);
+        });
+    });
+
+  if (form.id) {
+    document
+      .querySelectorAll(`button[form="${CSS.escape(form.id)}"]`)
+      .forEach((button) => buttons.add(button));
+  }
+
+  return buttons;
+};
+
 const setUploadingState = (form, uploading) => {
   form.dataset.uploading = uploading ? "true" : "false";
   const wrappers = new Set();
-  form.querySelectorAll(UPLOAD_SUBMIT_BUTTON_SELECTOR).forEach((button) => {
+  submitButtonsFor(form).forEach((button) => {
     button.disabled = uploading;
     const wrapper = button.closest(".btn-group") || button.parentElement;
     if (wrapper) wrappers.add(wrapper);
@@ -78,6 +117,10 @@ const setUploadingState = (form, uploading) => {
   wrappers.forEach((wrapper) => toggleUploadTooltip(wrapper, uploading));
   if (!uploading && form.dataset.waitingSubmit === "true") {
     delete form.dataset.waitingSubmit;
+    // The form is being submitted — it's no longer "unsaved". The button-click
+    // path in form_validation_controller clears this flag itself; the deferred
+    // requestSubmit path has to, or the leave guard double-prompts.
+    window.hasUnsavedChanges = false;
     form.requestSubmit();
   }
 };
@@ -97,4 +140,18 @@ const bindSubmitGuardOnce = () => {
     },
     true,
   );
+
+  window.addEventListener("beforeunload", (event) => {
+    if (!hasAnyPendingUploads()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
+  document.addEventListener("turbo:before-visit", (event) => {
+    if (!hasAnyPendingUploads()) return;
+    const confirmed = window.confirm(
+      "Files are still uploading. If you leave now, upload progress will be lost.",
+    );
+    if (!confirmed) event.preventDefault();
+  });
 };

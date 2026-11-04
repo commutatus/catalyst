@@ -7,7 +7,7 @@
 
 // Optical vertical alignment of Font Awesome svg icons sitting next to text
 .cm-admin .btn svg:not(:only-child),
-.cm-admin [class^='btn-']:not(.popup-option) svg:not(:only-child),
+.cm-admin [class^="btn-"]:not(.popup-option) svg:not(:only-child),
 .modal .modal-footer button svg:not(:only-child) {
   margin-top: -1px;
 }
@@ -20,6 +20,9 @@
   --bs-btn-border-color: var(--bs-primary);
   --bs-btn-hover-color: var(--bs-white);
   --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-disabled-bg: #{shade-color($primary, 10%)};
+  --bs-btn-disabled-border-color: var(--bs-primary);
   @extend .btn, .btn-sm, .btn-icon-spacing;
   &:active {
     background-color: #{shade-color($primary, 10%)} !important;

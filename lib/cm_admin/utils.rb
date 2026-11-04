@@ -1,5 +1,25 @@
 module CmAdmin::Utils
   class << self
+    # File params arrive either as ActionDispatch::Http::UploadedFile (regular
+    # multipart submit) or as Active Storage signed ids (direct upload, where
+    # the JS swaps the file input for a hidden signed_id). Resolve the blob for
+    # both so callers never hit `undefined method 'original_filename' for an
+    # instance of String` when a direct-uploaded param is a plain string.
+    def uploaded_file_blob(file)
+      return file.blob if file.respond_to?(:blob) && file.blob
+      return if file.respond_to?(:original_filename)
+
+      ActiveStorage::Blob.find_signed(file.to_s)
+    rescue ActiveSupport::MessageVerifier::InvalidSignature, ActiveRecord::RecordNotFound
+      nil
+    end
+
+    def uploaded_file_name(file)
+      return file.original_filename.to_s if file.respond_to?(:original_filename)
+
+      uploaded_file_blob(file)&.filename.to_s.presence || file.to_s
+    end
+
     def serialize_csv_columns(*columns, **hashes)
       # Turns an arbitrary list of args and kwargs into a list of params to be used in a form
       # For example, turns CmAdmin::Utils.serialize_csv_columns(:a, :b, c: [:d, e: :h], f: :g)
