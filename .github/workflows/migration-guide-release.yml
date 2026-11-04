@@ -65,9 +65,27 @@ jobs:
         run: ruby /tmp/release-tools/lib/generate_migration_guide.rb "$VERSION" /tmp/release-context > /tmp/migration-guide.json
 
       - name: Update Upgrade Guide docs
+        id: update
         run: |
           git checkout -B main origin/main
           ruby /tmp/release-tools/lib/update_upgrade_guide.rb "$VERSION" /tmp/migration-guide.json
+          if [ -n "$(git status --porcelain -- "docs-site/docs/5. Upgrade Guide/")" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The guide is AI-written and pushed straight to main; a broken MDX page or link would fail every later docs deploy
+      - name: Set up Node.js
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "25"
+
+      - name: Verify docs build
+        if: steps.update.outputs.changed == 'true'
+        working-directory: docs-site
+        run: |
+          npm ci
+          npm run build
 
       - name: Commit and push
         run: |

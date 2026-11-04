@@ -48,6 +48,11 @@ following the style of the reference guide below:
     for clarifications. Explain how to find affected code where possible
     (e.g. a `grep` command for a removed method).
   - End with `## Checklist`: a short numbered list of every action, in order.
+  - The page is compiled as MDX: wrap identifiers, hashes, generics and HTML
+    tags in backticks or code blocks, and never write a bare `{`, `}` or `<`
+    in prose. Only link to documents and headings that appear in the inputs
+    below (the Generators headings, existing upgrade guides, docs diff);
+    broken links fail the docs build.
   - Only describe changes supported by the inputs below. Never invent generator
     names, options, commands or file paths; if something is unclear, say what
     the reader should verify instead of guessing.
