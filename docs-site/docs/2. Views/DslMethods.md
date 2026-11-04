@@ -962,6 +962,17 @@ eager_load_associations [:constant]
 eager_load_associations(associations = [])
 ```
 
+> **Note:** cm-admin resolves these associations through [`ar_lazy_preload`](https://github.com/DmitryTsepelev/ar_lazy_preload) rather than ActiveRecord `includes`. Instead of loading every association eagerly at query time, the associations are registered on the relation and loaded for all returned records in a single query on first access — same N+1 protection, deferred until actually used.
+>
+> Host apps can go further and remove the need to declare `eager_load_associations` at all by enabling global auto-preload in an initializer:
+>
+> ```ruby
+> # config/initializers/ar_lazy_preload.rb
+> ArLazyPreload.config.auto_preload = true
+> ```
+>
+> With `auto_preload`, every accessed association is preloaded for the whole relation on first access — at the cost of occasionally preloading associations only a single record needs.
+
 ---
 
 ## `field`

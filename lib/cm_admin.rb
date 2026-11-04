@@ -1,5 +1,6 @@
 require "zeitwerk"
 require "slim"
+require "ar_lazy_preload"
 require "cm_admin/version"
 require "cm_admin/engine"
 require "cm_admin/scoped_record_lookup"
