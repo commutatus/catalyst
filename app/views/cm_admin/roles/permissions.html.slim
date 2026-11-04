@@ -1,5 +1,5 @@
 .form-page.permission-form
-  = form_for CmPermission.new, url: cm_admin.send('cm_create_role_permission_cm_role_path', @ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
+  = form_for CmPermission.new, url: cm_admin.cm_create_role_permission_cm_role_path(@ar_object), method: :post, html: { data: { controller: 'form-validation' } } do |f|
     - cm_models = CmAdmin.config.cm_admin_models.sort_by{|k, v| k.display_name}
     .permission-search-wrapper
       .input-group
@@ -10,6 +10,7 @@
       - all_permissions = @ar_object.cm_permissions.group_by(&:ar_model_name)
       - cm_models.each do |model|
         - next if model.override_policy == true
+        - next if CmRole::CATALYST_AI_MODELS.include?(model.name) && !@ar_object.catalyst_ai_enabled?
         .form-container[data-section="permission-model-item"]
           .form-title-wrapper
             .title-switch.switch
@@ -62,4 +63,4 @@
       = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'form_submit_spinner' }, disabled: true) do
         = content_tag(:span, '', class: 'spinner-border spinner-sm', role: 'status')
         |  Submitting...
-      = link_to 'Discard', cm_admin.send('cm_index_cm_role_path'), class: "btn-secondary ml-10"
+      = link_to 'Discard', cm_admin.cm_index_cm_role_path, class: "btn-secondary ml-10"

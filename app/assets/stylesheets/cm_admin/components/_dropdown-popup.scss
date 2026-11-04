@@ -80,6 +80,16 @@
       }
     }
 
+    .input-container {
+      padding: 8px;
+
+      input {
+        &::placeholder {
+          font-size: $t4-text;
+        }
+      }
+    }
+
     .range-container {
       display: flex;
       padding: 8px;

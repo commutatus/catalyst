@@ -10,7 +10,7 @@ module CmAdmin
         :allow_select_all_option
 
       SELECT_ALL_VALUE = "cm_select_all".freeze
-      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
+      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
       FILTER_METHOD_TYPES = {
         date: "date_and_range",
@@ -18,14 +18,16 @@ module CmAdmin
         single_select: "dropdown",
         multi_select: "dropdown",
         advanced: "advanced",
-        search: "search"
+        search: "search",
+        string: "string"
       }.with_indifferent_access.freeze
       OPERATORS_BY_FILTER_TYPE = {
         range: %i[between not_between is is_not greater_than less_than greater_than_or_equal_to less_than_or_equal_to
           is_empty is_not_empty],
         single_select: %i[is is_not is_empty is_not_empty],
         multi_select: %i[is is_not is_empty is_not_empty],
-        date: %i[between not_between is_empty is_not_empty]
+        date: %i[between not_between is_empty is_not_empty],
+        string: %i[is is_not contains does_not_contain is_empty is_not_empty]
       }.with_indifferent_access.freeze
       OPERATOR_VALUE_MODES = {
         between: :range,
@@ -37,7 +39,8 @@ module CmAdmin
         range: :between,
         single_select: :is,
         multi_select: :is,
-        date: :between
+        date: :between,
+        string: :contains
       }.with_indifferent_access.freeze
       DEFAULT_OPERATORS = %i[is is_not].freeze
 
@@ -78,6 +81,8 @@ module CmAdmin
         placeholder = case filter_type
         when :search
           "Search"
+        when :string
+          "Search #{humanized_field_value(db_column_name)}"
         when :single_select, :multi_select
           "Select/search #{humanized_field_value(db_column_name)}"
         else
@@ -189,6 +194,21 @@ module CmAdmin
           records
         end
 
+        def cm_string_filter(scope_value, records, filters, condition = nil)
+          return records unless scope_value.present? && filters.present?
+
+          filters = filters.select { |filter| filter.filter_type.eql?(:string) }
+
+          scope_value.each do |key, value|
+            string_filters = filters.select { |filter| filter.db_column_name.to_s == key.to_s }
+
+            string_filters.each do |filter|
+              records = apply_string_condition(records, filter, key, value, condition)
+            end
+          end
+          records
+        end
+
         def cm_advanced_filter(params, records, filters)
           return records if params.blank? || filters.blank?
 
@@ -233,6 +253,12 @@ module CmAdmin
           return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
 
           records.ct_range_filter_condition(column: key, value:, condition:)
+        end
+
+        def apply_string_condition(records, filter, key, value, condition)
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
+
+          records.ct_string_filter_condition(column: key, value:, condition:)
         end
 
         def apply_filter_with(records, filter, value, condition)

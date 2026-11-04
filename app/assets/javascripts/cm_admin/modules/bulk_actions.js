@@ -5,6 +5,11 @@ function toggleBulkActionSection() {
   $('[data-section="cm-bulk-action"]').toggleClass('hidden', !isChecked);
 }
 
+function updateSelectedCount(count) {
+  $('[data-section="cm-selected-count"]').toggleClass('hidden', count === 0);
+  $('[data-behaviour="selected-count-number"]').text(count);
+}
+
 function setSelectedIds() {
   const selectedIds = $('[data-behaviour="bulk-action-checkbox"]:checked')
     .map(function () {
@@ -22,6 +27,7 @@ function setSelectedIds() {
   }
 
   window.history.replaceState({}, '', url.toString());
+  updateSelectedCount(selectedIds.length);
   updateBulkActionForm(selectedIds);
 }
 

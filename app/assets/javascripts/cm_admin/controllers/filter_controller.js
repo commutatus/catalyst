@@ -7,6 +7,7 @@ import {
 import { markViewChanged } from "cm_admin/utils/view_state";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
+const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
 const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
 const CHECKBOX_SELECTOR = '[data-behaviour="multi-select-filter-checkbox"]';
 const CHIPS_AREA_SELECTOR = '[data-filter-target="chipsArea"]';
@@ -54,6 +55,36 @@ function setParam(object, path, value, append = false) {
   } else {
     parent[finalKey] = value;
   }
+}
+
+function deleteParam(object, path) {
+  const parents = [];
+  let parent = object;
+  for (const key of path.slice(0, -1)) {
+    if (!parent[key] || typeof parent[key] !== "object") return;
+    parents.push([parent, key]);
+    parent = parent[key];
+  }
+  delete parent[path.at(-1)];
+  for (const [container, key] of parents.reverse()) {
+    if (Object.keys(container[key]).length === 0) delete container[key];
+  }
+}
+
+function sameFilterValue(currentValue, filterValue) {
+  if (Array.isArray(currentValue) || Array.isArray(filterValue)) {
+    if (!Array.isArray(currentValue) || !Array.isArray(filterValue))
+      return false;
+
+    const normalize = (values) => values.map(String).sort();
+    return (
+      JSON.stringify(normalize(currentValue)) ===
+      JSON.stringify(normalize(filterValue))
+    );
+  }
+
+  const normalize = (value) => (hasValue(value) ? String(value) : "");
+  return normalize(currentValue) === normalize(filterValue);
 }
 
 export function getParamsAsObject(query) {
@@ -124,7 +155,19 @@ export function getFilteredData(
     const path = filterColumn
       ? ["filters", filterType, filterColumn]
       : ["filters", filterType];
-    setParam(params, path, filterValue);
+
+    const currentValue = path.reduce(
+      (value, key) =>
+        value && typeof value === "object" ? value[key] : undefined,
+      params
+    );
+    if (sortData == null && sameFilterValue(currentValue, filterValue)) return;
+
+    if (hasValue(filterValue)) {
+      setParam(params, path, filterValue);
+    } else {
+      deleteParam(params, path);
+    }
 
     if (hasActiveFilters(params.filters)) delete params.clear_filters;
     else params.clear_filters = "true";
@@ -180,7 +223,10 @@ export default class extends Controller {
   }
 
   filterChanged(event) {
-    const input = event.currentTarget;
+    this.commitFilterInput(event.currentTarget);
+  }
+
+  commitFilterInput(input) {
     const { filterType, dbColumn } = input.dataset;
     let filterValue;
     let displayValue;
@@ -217,14 +263,52 @@ export default class extends Controller {
       filterValue =
         input.parentElement.querySelector('input[type="hidden"]')?.value ||
         dateValue;
+    } else if (filterType === "string") {
+      filterValue = input.value.trim();
+      displayValue = filterValue;
     } else {
       filterValue = input.value;
       displayValue = filterValue;
     }
 
-    this.updateFilterChip(input, displayValue, filterValue);
+    this.updateFilterChip(input, displayValue ?? "", filterValue);
     this.showClearButton(filterValue);
     getFilteredData(filterType, filterValue, dbColumn);
+  }
+
+  applyInputFilter(event) {
+    // Let footer buttons handle Enter via their own click actions instead of
+    // treating it as an apply.
+    if (event.type === "keydown" && event.target.closest("button")) return;
+    event.preventDefault();
+    const wrapper = event.currentTarget.closest(".position-relative");
+    this.commitWrapperFilter(
+      wrapper,
+      wrapper.querySelector(FILTER_INPUT_SELECTOR)
+    );
+    this.closeFilterPopup(event);
+  }
+
+  applyOnPopupClose(event) {
+    const filterInput = event.currentTarget;
+    const wrapper = filterInput.closest(".position-relative");
+    if (wrapper) this.commitWrapperFilter(wrapper, filterInput);
+  }
+
+  commitWrapperFilter(wrapper, filterInput) {
+    if (filterInput.dataset.filterType === "multi_select") {
+      const values = this.selectedMultiValues(wrapper);
+      this.updateMultiSelectDisplay(wrapper, values);
+      this.showClearButton(values);
+      getFilteredData(
+        filterInput.dataset.filterType,
+        values,
+        filterInput.dataset.dbColumn
+      );
+    } else {
+      const field = wrapper.querySelector(FILTER_FIELD_SELECTOR);
+      if (field) this.commitFilterInput(field);
+    }
   }
 
   restrictRangeInput(event) {
@@ -399,24 +483,7 @@ export default class extends Controller {
       this.syncSelectAll(wrapper, option);
     }
     this.renderMultiSelectChips(wrapper);
-
-    const values = this.selectedMultiValues(wrapper);
-    this.updateMultiSelectDisplay(wrapper, values);
-    this.showClearButton(values);
-    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
-    getFilteredData(
-      filterInput.dataset.filterType,
-      values,
-      filterInput.dataset.dbColumn
-    );
-  }
-
-  closeMultiSelect(event) {
-    const wrapper = event.currentTarget.closest(".position-relative");
-    wrapper
-      .querySelector('[data-behaviour="multi-select-filter-dropdown"]')
-      .classList.remove("show");
-    wrapper.querySelector(FILTER_INPUT_SELECTOR).classList.remove("show");
+    this.updateMultiSelectPopupState(wrapper);
   }
 
   clearMultiSelect(event) {
@@ -430,14 +497,24 @@ export default class extends Controller {
     wrapper
       .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
       .forEach((chip) => chip.remove());
-    this.updateMultiSelectDisplay(wrapper, []);
+    this.updateMultiSelectPopupState(wrapper);
+  }
 
-    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
-    getFilteredData(
-      filterInput.dataset.filterType,
-      [],
-      filterInput.dataset.dbColumn
-    );
+  closeFilterPopup(event) {
+    const wrapper = event.currentTarget.closest(".position-relative");
+    bootstrap.Menu.getOrCreateInstance(
+      wrapper.querySelector(FILTER_INPUT_SELECTOR)
+    ).hide();
+  }
+
+  clearInputFilter(event) {
+    event.preventDefault();
+    event.currentTarget
+      .closest(".position-relative")
+      .querySelectorAll(FILTER_FIELD_SELECTOR)
+      .forEach((input) => {
+        input.value = "";
+      });
   }
 
   selectSingleOption(option, filterValue) {
@@ -463,13 +540,8 @@ export default class extends Controller {
 
     this.syncSelectAll(wrapper, option);
     this.renderMultiSelectChips(wrapper);
-
-    const values = this.selectedMultiValues(wrapper);
-    this.updateMultiSelectDisplay(wrapper, values);
+    this.updateMultiSelectPopupState(wrapper);
     this.clearDropdownSearch(option);
-    this.showClearButton(values);
-    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
-    getFilteredData("multi_select", values, filterInput.dataset.dbColumn);
   }
 
   syncSelectAll(wrapper, changedOption = null) {
@@ -525,6 +597,16 @@ export default class extends Controller {
     return this.selectedMultiOptions(wrapper).map(
       (option) => option.dataset.value
     );
+  }
+
+  updateMultiSelectPopupState(wrapper) {
+    const hasValues = this.selectedMultiValues(wrapper).length > 0;
+    wrapper
+      .querySelector(CHIPS_AREA_SELECTOR)
+      .classList.toggle("active", hasValues);
+    wrapper
+      .querySelector(".popup-footer")
+      ?.classList.toggle("active", hasValues);
   }
 
   updateMultiSelectDisplay(wrapper, values) {

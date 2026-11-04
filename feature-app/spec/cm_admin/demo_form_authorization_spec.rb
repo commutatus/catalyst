@@ -256,6 +256,8 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
   end
 
   describe "Permission Scope Tests" do
+    before { DemoForm.delete_all }
+
     let!(:published_forms) { FactoryBot.create_list(:demo_form, 2, status: "published", user: admin_user) }
     let!(:draft_forms) { FactoryBot.create_list(:demo_form, 2, status: "draft", user: admin_user) }
 

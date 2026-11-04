@@ -1,6 +1,6 @@
 td.row-action-cell
   .row-action-tool
-    .btn-group data-controller="row-actions" data-row-actions-url-value=cm_admin.send("cm_row_actions_#{cm_model.name.underscore}_path", ar_object.id) data-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-row-actions-referrer-value=request.fullpath
+    .btn-group data-controller="row-actions" data-row-actions-url-value=ct_path(:row_actions, cm_model, ar_object.id) data-row-actions-kanban-value=(is_kanban_view ? 'true' : 'false') data-row-actions-referrer-value=request.fullpath
       button.btn-ghost[type="button" data-bs-toggle="menu" data-bs-placement="left-start" aria-expanded="false"]
         span
           i.fa.fa-bars.bolder

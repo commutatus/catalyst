@@ -5,6 +5,7 @@ module CmAdmin
     require_relative "../../app/helpers/cm_admin/cm_email_log_helper"
     require_relative "../../app/helpers/cm_admin/cm_webhook_event_helper"
 
+    include CmAdmin::RouteHelper
     include ActionDropdownHelper
     include AdvancedFilterHelper
     include CmEmailLogHelper
@@ -58,7 +59,7 @@ module CmAdmin
     def modal_body(klass, action_name, associated_klass, columns = nil, table_source_method = nil)
       form_id = "export-to-file-form-#{action_name.to_s.gsub(/[^a-zA-Z0-9]/, "")}"
       tag.div class: "dialog-body", data: {behaviour: "export-modal-body-form"} do
-        form_tag cm_admin.send(:send_export_email_path), id: form_id, style: "width: 100%;", class: "cm-admin-csv-export-form",
+        form_tag cm_admin.send_export_email_path, id: form_id, style: "width: 100%;", class: "cm-admin-csv-export-form",
           data: {turbo: false, behaviour: "export-form-submit"} do
           concat export_scope_alert
           concat tag.p "You'll receive the exported file in your email soon.", class: "hidden", data: {behaviour: "export-processing"}

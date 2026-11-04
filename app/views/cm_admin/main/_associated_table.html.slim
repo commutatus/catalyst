@@ -5,6 +5,12 @@
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
     p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+    - if show_checkboxes
+      p.table-selected-count.hidden data-section="cm-selected-count"
+        span.table-info-separator aria-hidden="true"
+        span.selected-count-label
+          span data-behaviour="selected-count-number" 0
+          |  selected
     - if bulk_actions.present?
       .bulk-action-bar.hidden data-section="cm-bulk-action"
         = bulk_action_items(bulk_actions, 'index')

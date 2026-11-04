@@ -227,7 +227,8 @@ module CmAdmin
       return unless current_action
 
       @current_action = current_action
-      @ar_object = @ar_model.name.classify.constantize.find(params[:id])
+      records_source = ScopedRecordLookup.records_source(@ar_model, @name, current_action.name)
+      @ar_object = ScopedRecordLookup.fetch_ar_object(records_source, params[:id])
       if @current_action.child_records
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
@@ -282,15 +283,9 @@ module CmAdmin
         case filter.filter_type
         when :search
           default_filter_params["search"] = value
-        when :date, :range
-          default_filter_params["date"] ||= {}
-          default_filter_params["date"][filter.db_column_name.to_s] = value
-        when :single_select
-          default_filter_params["single_select"] ||= {}
-          default_filter_params["single_select"][filter.db_column_name.to_s] = value
-        when :multi_select
-          default_filter_params["multi_select"] ||= {}
-          default_filter_params["multi_select"][filter.db_column_name.to_s] = value
+        when :date, :range, :single_select, :multi_select, :string
+          default_filter_params[filter.filter_type.to_s] ||= {}
+          default_filter_params[filter.filter_type.to_s][filter.db_column_name.to_s] = value
         end
       end
       default_filter_params.with_indifferent_access
@@ -305,6 +300,7 @@ module CmAdmin
       range_columns = extract_filter_columns(filter_list, :range)
       single_select_columns = extract_filter_columns(filter_list, :single_select)
       multi_select_columns = extract_multi_select_columns(filter_list)
+      string_columns = extract_filter_columns(filter_list, :string)
 
       filter_parameters = if permitted_params.is_a?(ActionController::Parameters)
         permitted_params
@@ -315,7 +311,8 @@ module CmAdmin
         date: date_columns,
         range: range_columns,
         single_select: single_select_columns,
-        multi_select: multi_select_columns)
+        multi_select: multi_select_columns,
+        string: string_columns)
       advanced = filter_parameters[:advanced]
       if advanced.present? && advanced.is_a?(Array)
         processed_advanced = advanced.filter_map do |item|
@@ -369,7 +366,7 @@ module CmAdmin
           available_actions.each do |action|
             define_method action.name.to_sym do
               # controller_name & action_name from ActionController
-              @model = CmAdmin::Model.find_by(name: controller_name.classify)
+              @model = current_model
               @model.params = params
               @action = CmAdmin::Models::Action.find_by(@model, name: action_name)
               @model.current_action = @action
@@ -413,7 +410,7 @@ module CmAdmin
       policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
 
       available_actions.each do |action|
-        next if %w[custom_action_modal custom_action create update].include?(action.name)
+        next if %w[custom_action_modal custom_action].include?(action.name)
 
         klass = Class.new(policy) do
           def initialize(user, scope)

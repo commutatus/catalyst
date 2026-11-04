@@ -16,6 +16,9 @@ export default class extends Controller {
     const errorContainer = modal.querySelector(
       '[data-behaviour="modal-error-container"]',
     );
+    const successContainer = modal.querySelector(
+      '[data-behaviour="modal-success-container"]',
+    );
 
     const submitErrors = validateForm($(form));
 
@@ -25,6 +28,10 @@ export default class extends Controller {
       if (errorContainer) {
         errorContainer.classList.add("hidden");
         errorContainer.innerHTML = "";
+      }
+      if (successContainer) {
+        successContainer.classList.add("hidden");
+        successContainer.innerHTML = "";
       }
 
       let url = form.getAttribute("action");
@@ -79,14 +86,37 @@ export default class extends Controller {
           const errorMessage =
             error?.message || "An error occurred. Please try again.";
 
+          if (successContainer && error?.success_message) {
+            successContainer.classList.remove("hidden");
+            successContainer.innerHTML = `
+            <div class="alert-banner-body">
+              <div class="alert-banner-icon">
+                <i class="${error.success_icon || "fa fa-check-circle"} fs-lg ms-3"></i>
+              </div>
+              <div class="alert-banner-content">
+                ${
+                  error.success_header
+                    ? `<div class="alert-banner-header"><p>${error.success_header}</p></div>`
+                    : ""
+                }
+                <div class="alert-banner-text">${error.success_message}</div>
+              </div>
+            </div>`;
+          }
+
           if (errorContainer) {
             errorContainer.classList.remove("hidden");
             errorContainer.innerHTML = `
             <div class="alert-banner-body">
               <div class="alert-banner-icon">
-                <i class="fa fa-circle-xmark fs-lg ms-3"></i>
+                <i class="${error.error_icon || "fa fa-circle-xmark"} fs-lg ms-3"></i>
               </div>
               <div class="alert-banner-content">
+                ${
+                  error.error_header
+                    ? `<div class="alert-banner-header"><p>${error.error_header}</p></div>`
+                    : ""
+                }
                 <div class="alert-banner-text">${errorMessage}</div>
               </div>
             </div>`;

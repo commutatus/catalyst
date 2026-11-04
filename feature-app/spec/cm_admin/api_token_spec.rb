@@ -33,6 +33,48 @@ RSpec.describe ApiToken, type: :model do
     end
   end
 
+  describe "expiry" do
+    it "is live when expires_at is in the future" do
+      api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.day.from_now)
+      expect(api_token.status).to eq("live")
+      expect(api_token).to be_live
+      expect(api_token).not_to be_expired
+    end
+
+    it "is live when expires_at is nil" do
+      api_token = FactoryBot.create(:api_token, user: user, expires_at: nil)
+      expect(api_token.status).to eq("live")
+      expect(api_token).to be_live
+    end
+
+    it "is expired once expires_at has passed" do
+      api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago)
+      expect(api_token.status).to eq("expired")
+      expect(api_token).to be_expired
+      expect(api_token).not_to be_live
+    end
+
+    it "is re-enabled by moving expires_at into the future" do
+      api_token = FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago)
+      api_token.update!(expires_at: 1.day.from_now)
+      expect(api_token.status).to eq("live")
+    end
+  end
+
+  describe ".live and .expired" do
+    let!(:future_token) { FactoryBot.create(:api_token, user: user, expires_at: 1.day.from_now) }
+    let!(:no_expiry_token) { FactoryBot.create(:api_token, user: user, expires_at: nil) }
+    let!(:past_token) { FactoryBot.create(:api_token, user: user, expires_at: 1.hour.ago) }
+
+    it "returns tokens with a future or missing expiry as live" do
+      expect(ApiToken.live).to contain_exactly(future_token, no_expiry_token)
+    end
+
+    it "returns tokens whose expiry has passed as expired" do
+      expect(ApiToken.expired).to contain_exactly(past_token)
+    end
+  end
+
   describe "#token_type_display" do
     it "returns PAT for personal access tokens" do
       api_token = FactoryBot.build(:api_token, user: user, token_type: :pat)
@@ -49,6 +91,74 @@ RSpec.describe ApiToken, type: :model do
     it "generates a token on create" do
       api_token = FactoryBot.create(:api_token, user: user)
       expect(api_token.token).to be_present
+    end
+  end
+
+  describe "policy scopes" do
+    let(:other_user) { FactoryBot.create(:user) }
+
+    let!(:own_pat) { FactoryBot.create(:api_token, user: user, token_type: :pat) }
+    let!(:own_access) { FactoryBot.create(:api_token, user: user, token_type: :access) }
+    let!(:other_pat) { FactoryBot.create(:api_token, user: other_user, token_type: :pat) }
+
+    after do
+      Current.reset
+      CmCurrent.reset
+    end
+
+    describe ".user_only" do
+      it "returns only tokens belonging to the current user" do
+        Current.user = user
+        expect(ApiToken.user_only).to match_array([own_pat, own_access])
+      end
+    end
+
+    describe ".pat" do
+      it "returns only personal access tokens" do
+        expect(ApiToken.pat).to match_array([own_pat, other_pat])
+      end
+    end
+
+    it "resolves the user_only scope through the index policy scope" do
+      role = FactoryBot.create(:cm_role)
+      scoped_user = FactoryBot.create(:user, cm_role: role)
+      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "user_only")
+      Current.user = scoped_user
+      CmCurrent.user_permissions = role.cm_permissions
+
+      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
+      expect(resolved).to match_array(ApiToken.where(user: scoped_user))
+    end
+
+    it "resolves the pat scope through the index policy scope" do
+      role = FactoryBot.create(:cm_role)
+      scoped_user = FactoryBot.create(:user, cm_role: role)
+      CmPermission.create!(cm_role: role, ar_model_name: "ApiToken", action_name: "index", scope_name: "pat")
+      Current.user = scoped_user
+      CmCurrent.user_permissions = role.cm_permissions
+
+      resolved = CmAdmin::ApiTokenPolicyIndexScope.new(scoped_user, ApiToken).resolve
+      expect(resolved).to match_array([own_pat, other_pat])
+    end
+  end
+
+  describe "versioning" do
+    it "is paper trail enabled" do
+      expect(ApiToken.new).to respond_to(:versions)
+    end
+
+    it "creates a version on create" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      expect(api_token.versions.count).to eq(1)
+      expect(api_token.versions.last.event).to eq("create")
+    end
+
+    it "creates a version on update" do
+      api_token = FactoryBot.create(:api_token, user: user)
+      api_token.update!(name: "Renamed Token")
+      expect(api_token.versions.count).to eq(2)
+      expect(api_token.versions.last.event).to eq("update")
+      expect(api_token.versions.last.object_changes).to include("name")
     end
   end
 end

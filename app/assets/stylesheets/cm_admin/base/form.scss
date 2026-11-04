@@ -236,8 +236,26 @@
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
   @extend .position-relative;
+
+  display: flex;
+  align-items: center;
   [data-bs-toggle="menu"] {
     font-size: $t4-text;
+  }
+
+  .bulk-action-toggle {
+    --btn-color: var(--primary-base);
+    --btn-hover-color: var(--primary-base);
+    --btn-active-color: var(--primary-base);
+    --btn-disabled-color: var(--fg-3);
+    --btn-bg: transparent;
+    --btn-border-color: transparent;
+    --btn-hover-border-color: transparent;
+    --btn-active-border-color: transparent;
+    --btn-disabled-bg: transparent;
+    --btn-disabled-border-color: transparent;
+
+    text-decoration: none;
   }
   .bulk-action-item {
     form {

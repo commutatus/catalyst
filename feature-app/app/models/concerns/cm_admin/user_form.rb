@@ -13,6 +13,7 @@ module CmAdmin
           filter %i[name], :search, placeholder: "Search", filter_with: :custom_search
           filter :status, :multi_select, helper_method: :select_options_for_user_form_status, filter_with: :custom_status_filter
           filter :user_id, :single_select, helper_method: :select_options_for_user, filter_with: :custom_user_filter
+          filter :email, :string, placeholder: "Search email", filter_with: :custom_email_filter
           filter :age, :range, placeholder: "Form Age", filter_with: :custom_age_range
           filter :created_at, :date, placeholder: "Created at", filter_with: :custom_created_at_range
 

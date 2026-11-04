@@ -70,7 +70,7 @@ module CmAdmin
       def filter_selected_display_text(value, options)
         return value unless value.present? && options.first.is_a?(Array)
 
-        options.map { |collection| collection[0] if collection[1].to_s.eql?(value) }.compact.join(", ")
+        options.filter_map { |collection| collection[0] if collection[1].to_s.eql?(value) }.join(", ")
       end
 
       def filter_selected_display_texts(value, options)
@@ -84,10 +84,11 @@ module CmAdmin
       def filter_input_data(filter)
         data = {"filter-target" => "filterInput", :action => "click->filter#openFilter",
                 "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
-        if %i[single_select multi_select range].include?(filter.filter_type)
-          data["bs-toggle"] = "menu"
-          data["bs-auto-close"] = "outside"
-        end
+        return data unless %i[single_select multi_select range string].include?(filter.filter_type)
+
+        data["bs-toggle"] = "menu"
+        data["bs-auto-close"] = "outside"
+        data[:action] += " hide.bs.menu->filter#applyOnPopupClose" unless filter.filter_type == :single_select
         data
       end
 

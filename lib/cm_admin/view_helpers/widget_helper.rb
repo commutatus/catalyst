@@ -151,7 +151,7 @@ module CmAdmin
         return {} unless dashboard_filters.present?
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-        scoped_filters = %i[multi_select single_select date range].each_with_object({}) do |filter_type, hash|
+        scoped_filters = %i[multi_select single_select date range string].each_with_object({}) do |filter_type, hash|
           next unless all_filters[filter_type].present?
 
           filter_data = all_filters[filter_type].respond_to?(:permit!) ? all_filters[filter_type].permit! : all_filters[filter_type]
