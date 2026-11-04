@@ -1,10 +1,7 @@
 module CmAdmin
   module Actions
     class Import < Base
-      FormResult = Struct.new(:action, :importer, :submit_button_text, :ar_object)
-
       def call
-        model = controller.instance_variable_get(:@model)
         params[:ct_file_import][:associated_model_name] ||= model.name
         allowed_params = params.permit(ct_file_import: %i[associated_model_name associated_model_id import_file]).to_h
         file_import = ::CtFileImport.new(allowed_params[:ct_file_import])
@@ -17,19 +14,12 @@ module CmAdmin
         end
 
         file_import.save!
-        Result.new(ar_object: file_import, success: controller.send(:has_valid_policy, file_import, "show"))
-      end
-
-      def form
-        import_action = CmAdmin::Models::Action.find_by(model, name: "import")
-        model.current_action = import_action
-        ar_object = ::CtFileImport.new
-        ar_object.associated_model_name = params[:associated_model_name] || model.name
-        ar_object.associated_model_id = params[:associated_model_id]
-        FormResult.new(action: import_action,
-          importer: model.importer,
-          submit_button_text: model.instance_variable_get(:@submit_button_text) || "Import",
-          ar_object:)
+        html = if controller.send(:has_valid_policy, file_import, "show")
+          {redirect_to: cm_admin.cm_show_ct_file_import_path(file_import.id), flash: {success: "Your import is queued, it will be processed soon!"}}
+        else
+          {redirect_back_or_to: ct_path(:index, model), flash: {success: "Your import is successfully queued."}}
+        end
+        respond(html:)
       end
     end
   end
