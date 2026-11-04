@@ -1,7 +1,8 @@
 PATH
   remote: .
   specs:
-    cm-admin (8.5.2)
+    cm-admin (8.5.1)
+      ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
       cocoon (~> 1.2.15)
@@ -108,6 +109,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
+    ar_lazy_preload (2.1.2)
     ast (2.4.3)
     axiom-types (0.1.1)
       descendants_tracker (~> 0.0.4)

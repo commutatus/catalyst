@@ -145,26 +145,132 @@
 }
 
 //upload attachment style
-[data-section="image-preview"] {
-  [data-section="destroy-attachment"] {
-    background-color: $grey-lightest-clr;
-    mix-blend-mode: multiply;
-    padding: 8px;
-    margin-bottom: 5px;
+[data-section="destroy-attachment"] {
+  background-color: $grey-lightest-clr;
+  mix-blend-mode: multiply;
+  padding: 8px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: $radius-6;
+  img {
+    object-fit: contain;
+  }
+
+  .cm-upload-file-icon {
+    width: 50px;
+    text-align: center;
+    font-size: 28px;
+    color: $ink-secondary-clr;
+  }
+
+  .cm-upload-file-info {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: $radius-6;
-    img {
-      object-fit: contain;
-    }
+    flex-direction: column;
+    align-items: flex-start;
+
     .btn-link {
-      width: 125px;
-      justify-content: start !important;
+      width: auto;
+      padding: 0;
+      line-height: 1.4;
+      text-align: left;
     }
-    .btn-ghost {
-      color: $red-regular-clr;
+
+    .cm-upload-file-size {
+      font-size: $t6-text;
+      color: $ink-secondary-clr;
+    }
+  }
+
+  .btn-ghost {
+    color: $red-regular-clr;
+    border: none;
+  }
+
+  &.upload-failed {
+    border: 1px solid $error-clr;
+  }
+
+  .cm-upload-progress {
+    flex: 0 0 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+
+    .cm-upload-progress-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: $radius-6;
+      background-color: $grey-regular-clr;
+      overflow: hidden;
+
+      .cm-upload-progress-fill {
+        height: 100%;
+        width: 0;
+        background-color: $brand-color;
+        transition: width 0.2s ease;
+      }
+    }
+
+    .cm-upload-progress-status {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 80px;
+    }
+
+    .cm-upload-progress-icon {
+      display: none;
+      font-size: 12px;
+    }
+
+    .cm-upload-progress-label {
+      font-size: $t6-text;
+      color: $ink-secondary-clr;
+    }
+
+    .cm-upload-progress-retry {
+      background: none;
       border: none;
+      padding: 0;
+      font-size: $t6-text;
+      color: $brand-color;
+      cursor: pointer;
+    }
+
+    &.complete {
+      .cm-upload-progress-fill {
+        background-color: $positive-clr;
+      }
+
+      .cm-upload-progress-label {
+        color: $positive-clr;
+      }
+
+      .cm-upload-progress-icon {
+        display: inline;
+        color: $positive-clr;
+      }
+    }
+
+    &.failed {
+      .cm-upload-progress-fill {
+        background-color: $error-clr;
+      }
+
+      .cm-upload-progress-label {
+        color: $error-clr;
+      }
+
+      .cm-upload-progress-icon {
+        display: inline;
+        color: $error-clr;
+      }
     }
   }
 }

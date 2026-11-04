@@ -6,7 +6,7 @@ module CmAdmin
       def call
         authorize_resource
         records = policy_scope
-        records = records.includes(action.eager_load_associations) if action.eager_load_associations.present?
+        records = records.lazy_preload(*action.eager_load_associations) if action.eager_load_associations.present?
         records = apply_scopes(records)
         search_query = params.delete(:filter)
         params[:filters] = {search: search_query} if search_query.present?

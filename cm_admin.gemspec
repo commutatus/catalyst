@@ -44,6 +44,7 @@ Gem::Specification.new do |spec|
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
+  spec.add_dependency "ar_lazy_preload", ">= 2.1"
   spec.add_dependency "blueprinter"
   spec.add_dependency "caxlsx_rails"
   spec.add_dependency "cocoon", "~> 1.2.15"

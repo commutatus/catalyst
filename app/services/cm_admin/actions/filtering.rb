@@ -122,7 +122,7 @@ module CmAdmin
 
       def prepare_records_with_scopes(records)
         records = apply_scopes(records)
-        records = records.includes(model.eager_load_associations) if model.eager_load_associations.present?
+        records = records.lazy_preload(*current_action.eager_load_associations) if current_action.eager_load_associations.present?
         records
       end
 
@@ -206,7 +206,7 @@ module CmAdmin
 
         eager_load_associations = current_action.eager_load_associations.presence ||
           CmAdmin::Models::Action.find_by(associated_model, name: "index")&.eager_load_associations.presence
-        child_records = child_records.includes(eager_load_associations) if eager_load_associations.present?
+        child_records = child_records.lazy_preload(*eager_load_associations) if eager_load_associations.present?
         child_records = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize
           .new(Current.user, child_records)
           .resolve
@@ -257,7 +257,7 @@ module CmAdmin
 
         index_action = CmAdmin::Models::Action.find_by(model, name: "index")
         records = "CmAdmin::#{model.name}PolicyIndexScope".constantize.new(Current.user, model.name.constantize).resolve
-        records = records.includes(index_action.eager_load_associations) if index_action.eager_load_associations.present?
+        records = records.lazy_preload(*index_action.eager_load_associations) if index_action.eager_load_associations.present?
         records = apply_scopes(records, index_action)
 
         filter_params = model.filter_params(referrer_params, action: index_action)
