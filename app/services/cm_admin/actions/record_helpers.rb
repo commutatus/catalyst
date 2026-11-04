@@ -38,6 +38,7 @@ module CmAdmin
         permittable_fields += attachment_fields(model.ar_model.name.constantize)
         nested_table_fields = get_nested_table_fields(model.available_fields[:new])
         nested_table_fields += get_nested_table_fields(model.available_fields[:edit])
+        nested_table_fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
         nested_fields = nested_table_fields.uniq.map do |nested_table_field|
           generate_nested_params(nested_table_field)
         end

@@ -5,6 +5,27 @@
   gap: 4px;
 }
 
+.btn-content {
+  i,
+  svg {
+    font-size: 1em;
+  }
+}
+
+.btn-content.icon-leading {
+  i,
+  svg {
+    margin-right: 6px;
+  }
+}
+
+.btn-content.icon-trailing {
+  i,
+  svg {
+    margin-left: 6px;
+  }
+}
+
 // Optical vertical alignment of Font Awesome svg icons sitting next to text
 .cm-admin .btn svg:not(:only-child),
 .cm-admin [class^='btn-']:not(.popup-option) svg:not(:only-child),

@@ -4,6 +4,7 @@ module CmAdmin
     require_relative "../../app/helpers/environment_helper"
     require_relative "../../app/helpers/cm_admin/cm_email_log_helper"
     require_relative "../../app/helpers/cm_admin/cm_webhook_event_helper"
+    require_relative "../../app/helpers/cm_admin/user_group_helper"
 
     include CmAdmin::RouteHelper
     include ActionDropdownHelper
@@ -19,6 +20,7 @@ module CmAdmin
     include WidgetHelper
     include EnvironmentHelper
     include AuthorizationHelper
+    include UserGroupHelper
     include NestedFormHelper
     include SharedHelper
     include SortHelper

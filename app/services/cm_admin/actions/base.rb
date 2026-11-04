@@ -6,8 +6,9 @@ module CmAdmin
       include Filtering
       include DrawerHelpers
       include PageViewHelpers
+      include ProgressiveFormHelpers
 
-      Result = Struct.new(:ar_object, :redirect_url, :success, :error_message)
+      Result = Struct.new(:ar_object, :redirect_url, :success, :error_message, :progressive, keyword_init: true)
 
       def initialize(action:, ar_model:, params:, controller:)
         @action = action
@@ -21,6 +22,7 @@ module CmAdmin
       def resource_responder
         controller.respond_to do |format|
           if ar_object.save
+            clear_progressive_state if current_action && %w[new edit].include?(current_action.name)
             base_redirect_url = if current_action.redirect_to.present?
               current_action.redirect_to.call(ar_object)
             elsif %w[submit_and_add_another save_and_continue].include?(params["commit_action"])
@@ -31,7 +33,8 @@ module CmAdmin
               ct_path(:show, model, ar_object)
             end
             redirect_url = append_cm_bc_to_redirect_url(base_redirect_url)
-            ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"]).destroy_all if params["attachment_destroy_ids"].present?
+            attachment_destroy_ids = (Array(params["attachment_destroy_ids"]) + progressive_attachment_destroy_ids).uniq
+            ActiveStorage::Attachment.where(id: attachment_destroy_ids).destroy_all if attachment_destroy_ids.any?
             success = if current_action&.name == "new" && params["commit_action"] == "submit_and_add_another"
               show_path = ct_path(:show, model, ar_object)
               "#{model&.formatted_name} was created. <a class='toast-link' href='#{show_path}' target='_blank'>View now.</a>".html_safe
@@ -57,8 +60,13 @@ module CmAdmin
             format.json { controller.render json: {message: success, data: {id: ar_object&.id, name:}, reload_url:}, status: :ok }
           else
             format.html do
-              controller.render "/cm_admin/main/new",
-                alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"
+              if progressive_form?
+                flash.now[:alert] = "Please correct the errors before continuing"
+                controller.render progressive_form_view, status: :unprocessable_entity
+              else
+                controller.render "/cm_admin/main/new",
+                  alert: "#{ctrl_action&.formatted_name} #{model&.formatted_name} was unsuccessful"
+              end
             end
             format.json do
               formatted_error_response = ar_object.errors.full_messages.join(",")
