@@ -24,7 +24,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
 
   before do
     sign_in user
-    allow_any_instance_of(CmAdmin::Actions::Bulk).to receive(:call).and_return(bulk_result)
+    allow_any_instance_of(CmAdmin::Actions::Bulk).to receive(:process).and_return(bulk_result)
   end
 
   describe "PATCH #bulk_approve" do
