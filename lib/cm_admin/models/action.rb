@@ -107,7 +107,7 @@ module CmAdmin
 
       def controller_action_name
         if %i[custom tab].include?(action_type)
-          "cm_custom_method"
+          "cm_custom_action"
         elsif action_type == :bulk_action
           "cm_bulk_action"
         elsif name == "import"

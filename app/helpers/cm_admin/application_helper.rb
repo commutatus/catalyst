@@ -1,5 +1,7 @@
 module CmAdmin
   module ApplicationHelper
+    include RouteHelper
+    include BreadcrumbChainHelper
     include EnvironmentHelper
     include SupportTicketHelper
     include CmEmailLogHelper
@@ -135,65 +137,6 @@ module CmAdmin
       model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
     end
 
-    def normalize_cm_bc(cm_bc_param)
-      return [] if cm_bc_param.blank?
-
-      if cm_bc_param.is_a?(Array)
-        return cm_bc_param.map do |e|
-          e.is_a?(ActionController::Parameters) ? e.to_unsafe_h : e
-        end
-      end
-
-      hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
-      return [] unless hash.is_a?(Hash)
-
-      if hash.key?("model") || hash.key?(:model)
-        [hash]
-      else
-        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
-          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
-        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
-      end
-    end
-
-    def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
-      chain = normalize_cm_bc(existing_cm_bc)
-      new_model = new_entry["model"] || new_entry[:model]
-      new_id = new_entry["id"] || new_entry[:id]
-      truncate_idx = chain.index do |entry|
-        (entry["model"] || entry[:model]) == new_model && (entry["id"] || entry[:id]) == new_id
-      end
-      chain = chain[0...truncate_idx] if truncate_idx
-      chain + [new_entry]
-    end
-
-    def cm_bc_query_string(chain)
-      return "" if chain.blank?
-
-      chain.each_with_index.map do |entry, idx|
-        entry.to_query("cm_bc[#{idx}]")
-      end.join("&")
-    end
-
-    def append_query_to_url(url, query_string)
-      return url if query_string.blank?
-
-      separator = url.include?("?") ? "&" : "?"
-      "#{url}#{separator}#{query_string}"
-    end
-
-    def append_cm_bc_to_url(url, chain)
-      return url if url.blank? || chain.blank?
-
-      uri = URI.parse(url)
-      query_params = Rack::Utils.parse_nested_query(uri.query)
-      query_params["cm_bc"] = chain
-      uri.query = query_params.to_query
-      uri.to_s
-    rescue URI::InvalidURIError
-      url
-    end
-
     def cm_breadcrumb(model, params, ar_object)
       links = []
       begin
@@ -205,7 +148,7 @@ module CmAdmin
             model.current_action.layout_type != "cm_association_index"
           model.current_action.path
         else
-          cm_admin.send(:"cm_show_#{model_name}_path", params[:id])
+          ct_path(:show, model_name, params[:id])
         end
 
         bc_chain = normalize_cm_bc(params[:cm_bc])
@@ -225,7 +168,7 @@ module CmAdmin
             prev_assoc = (idx > 0) ? (bc_chain[idx - 1]["associated"] || bc_chain[idx - 1][:associated]) : nil
             skip_index = prev_assoc.present? && prev_assoc.pluralize == bc_model.pluralize
 
-            links << {text: "#{bc_plural} /", path: cm_admin.send(:"cm_index_#{bc_model}_path", view_type: params[:view_type])} unless skip_index
+            links << {text: "#{bc_plural} /", path: ct_path(:index, bc_model, view_type: params[:view_type])} unless skip_index
 
             bc_title = bc_id.to_s.titleize
             if bc_obj && bc_show_key.is_a?(Symbol)
@@ -235,7 +178,7 @@ module CmAdmin
                 bc_id.to_s
               end
             end
-            bc_show_path = cm_admin.send(:"cm_show_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            bc_show_path = ct_path(:show, bc_model, bc_id, view_type: params[:view_type])
             bc_show_path = append_cm_bc_to_url(bc_show_path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_title} /", path: bc_show_path}
 
@@ -246,14 +189,14 @@ module CmAdmin
             else
               bc_assoc
             end
-            path = cm_admin.send(:"cm_#{association_name}_#{bc_model}_path", bc_id, view_type: params[:view_type])
+            path = ct_path(association_name, bc_model, bc_id, view_type: params[:view_type])
             path = append_cm_bc_to_url(path, partial_chain) if partial_chain.present?
             links << {text: "#{bc_assoc.titleize} /", path: path}
           end
 
-          show_path = cm_admin.send(:"cm_show_#{model_name}_path", params[:id], cm_bc: bc_chain)
+          show_path = ct_path(:show, model_name, params[:id], cm_bc: bc_chain)
         else
-          links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path", view_type: params[:view_type])}
+          links << {text: "#{model_plural} /", path: ct_path(:index, model_name, view_type: params[:view_type])}
         end
 
         title_text = params[:id].to_s.titleize
@@ -268,7 +211,7 @@ module CmAdmin
       rescue => e
         Airbrake.notify(e)
         links = []
-        links << {text: "#{model_plural} /", path: cm_admin.send(:"cm_index_#{model_name}_path")}
+        links << {text: "#{model_plural} /", path: ct_path(:index, model_name)}
         links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?
       end
 
@@ -293,7 +236,7 @@ module CmAdmin
       return record.associated_model_id.to_s unless associated_record &&
         is_show_action_available(cm_model, associated_record)
 
-      content_tag :a, href: cm_admin.send(:"cm_show_#{record.associated_model_name.underscore}_path", record.associated_model_id) do
+      content_tag :a, href: ct_path(:show, record.associated_model_name, record.associated_model_id) do
         record.associated_model_id.to_s
       end
     end

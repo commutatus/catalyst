@@ -69,36 +69,7 @@ module CmAdmin
         record = model.ar_model.name.classify.constantize.new
         record.assign_attributes(progressive_form_attributes(form_params))
         progressive_draft&.restore_attachments(record)
-        assign_ivar(:@ar_object, record)
-      end
-
-      def progressive_form_responder(form_params)
-        resource_identifier
-        return if controller.performed?
-
-        if form_params[:target_step].present?
-          save_progressive_step_index([form_params[:target_step].to_i, 0].max)
-          return render_progressive_step
-        end
-
-        step_index = form_params[:step].to_i
-        if form_params[:wizard_action_back].present?
-          save_progressive_step_index([step_index - 1, 0].max)
-          return render_progressive_step
-        end
-
-        unless step_valid?(step_index)
-          flash.now[:alert] = "Please correct the errors before continuing"
-          return render_progressive_step(status: :unprocessable_entity)
-        end
-
-        return advance_to_next_step(step_index) unless last_progressive_step?(step_index)
-
-        resource_responder
-      end
-
-      def save_progressive_step_index(step_index)
-        with_progressive_draft { |draft| draft.step_index = step_index }
+        assign_instance_variable(:@ar_object, record)
       end
 
       def progressive_form_view
@@ -124,35 +95,38 @@ module CmAdmin
         )
       end
 
-      def last_progressive_step?(step_index)
-        step_index >= current_action.steps.length - 1
-      end
+      # Persists the accumulated draft state to the record and responds like a
+      # regular create/update, but keeps progressive semantics: the draft is
+      # cleared on success and failures re-render the current step.
+      def progressive_save_resource
+        return respond(**progressive_save_failure_formats) unless ar_object.save
 
-      def advance_to_next_step(step_index)
-        save_progressive_step_index(step_index + 1)
-        render_progressive_step
-      end
-
-      def render_progressive_step(status: :ok)
-        if controller.request.format.turbo_stream?
-          html = controller.render_to_string(progressive_form_view, formats: [:html])
-          controller.render turbo_stream: controller.helpers.turbo_stream.update_all("body", html), status:
-        else
-          controller.render(progressive_form_view, status:)
-        end
-      end
-
-      def step_valid?(step_index)
-        ar_object.valid?
-        step = current_action.steps[step_index]
-        return false unless step
-
-        attributes_to_delete = ar_object.errors.map(&:attribute).reject { |attr| step.field_for_error?(attr) }
-        attributes_to_delete.each { |attr| ar_object.errors.delete(attr) }
-        ar_object.errors.empty?
+        clear_progressive_state
+        redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
+        attachment_destroy_ids = (Array(params["attachment_destroy_ids"]) + progressive_attachment_destroy_ids).uniq
+        ActiveStorage::Attachment.where(id: attachment_destroy_ids).destroy_all if attachment_destroy_ids.any?
+        message = save_success_message
+        reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
+        respond(
+          html: {redirect_to: redirect_url, allow_other_host: true, flash: {success: message}},
+          json: {json: {message:, data: {id: ar_object&.id, name: record_name}, reload_url:}, status: :ok}
+        )
+      rescue => e
+        respond(
+          html: {redirect_to: request.referrer || ct_path(:index, model), alert: e.message},
+          json: {json: {message: e.message}, status: :unprocessable_entity}
+        )
       end
 
       private
+
+      def progressive_save_failure_formats
+        flash.now[:alert] = "Please correct the errors before continuing"
+        {
+          html: {render: progressive_form_view, status: :unprocessable_entity},
+          json: {json: {message: ar_object.errors.full_messages.join(",")}, status: :unprocessable_entity}
+        }
+      end
 
       def with_progressive_draft
         yield(progressive_draft)

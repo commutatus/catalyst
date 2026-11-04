@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -57,7 +57,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
     t.datetime "created_at", null: false
     t.datetime "expires_at"
     t.string "name"
-    t.integer "status", default: 0
     t.string "token"
     t.integer "token_type", default: 0, null: false
     t.datetime "updated_at", null: false
@@ -262,6 +261,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
     t.datetime "created_at", null: false
     t.bigint "created_by_id"
     t.string "default_redirect_path", default: "/cm_admin/users"
+    t.boolean "is_catalyst_ai_enabled", default: false, null: false
     t.string "name"
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
@@ -370,6 +370,75 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
     t.citext "short_code"
     t.datetime "updated_at", null: false
     t.index ["parent_id"], name: "index_constants_on_parent_id"
+  end
+
+  create_table "ct_bot_artifacts", force: :cascade do |t|
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_message_id", null: false
+    t.integer "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "response"
+    t.string "tool_call_id"
+    t.datetime "updated_at", null: false
+    t.index ["ct_bot_message_id"], name: "index_ct_bot_artifacts_on_ct_bot_message_id"
+  end
+
+  create_table "ct_bot_conversations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "title"
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["created_at"], name: "index_ct_bot_conversations_on_created_at", order: :desc
+    t.index ["updated_at"], name: "index_ct_bot_conversations_on_updated_at", order: :desc
+    t.index ["user_id"], name: "index_ct_bot_conversations_on_user_id"
+  end
+
+  create_table "ct_bot_messages", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_conversation_id", null: false
+    t.boolean "read", default: true, null: false
+    t.integer "role", null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_ct_bot_messages_on_created_at", order: :desc
+    t.index ["ct_bot_conversation_id"], name: "index_ct_bot_messages_on_ct_bot_conversation_id"
+  end
+
+  create_table "ct_bot_transcriptions", force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.bigint "ct_bot_conversation_id"
+    t.bigint "ct_bot_message_id"
+    t.string "error_message"
+    t.string "request_id"
+    t.integer "status", default: 0, null: false
+    t.text "text"
+    t.decimal "total_cost_cents", precision: 20, scale: 8, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["ct_bot_conversation_id"], name: "index_ct_bot_transcriptions_on_ct_bot_conversation_id"
+    t.index ["ct_bot_message_id"], name: "index_ct_bot_transcriptions_on_ct_bot_message_id"
+    t.index ["user_id"], name: "index_ct_bot_transcriptions_on_user_id"
+  end
+
+  create_table "ct_cost_trackings", force: :cascade do |t|
+    t.bigint "cache_read_tokens"
+    t.datetime "created_at", null: false
+    t.jsonb "details", default: {}
+    t.bigint "input_tokens"
+    t.string "model"
+    t.bigint "output_tokens"
+    t.string "provider"
+    t.bigint "thinking_tokens"
+    t.decimal "total_cost_cents", precision: 20, scale: 8
+    t.bigint "trackable_id", null: false
+    t.string "trackable_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trackable_type", "trackable_id"], name: "index_ct_cost_trackings_on_trackable"
   end
 
   create_table "ct_file_exports", force: :cascade do |t|
@@ -492,6 +561,60 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["date"], name: "index_holidays_on_date", unique: true
+  end
+
+  create_table "job_application_answers", force: :cascade do |t|
+    t.text "answer"
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.bigint "job_application_id", null: false
+    t.bigint "job_question_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_job_application_answers_on_created_by_id"
+    t.index ["job_application_id", "job_question_id"], name: "idx_on_job_application_id_job_question_id_333c956b56", unique: true
+    t.index ["job_application_id"], name: "index_job_application_answers_on_job_application_id"
+    t.index ["job_question_id"], name: "index_job_application_answers_on_job_question_id"
+    t.index ["updated_by_id"], name: "index_job_application_answers_on_updated_by_id"
+  end
+
+  create_table "job_applications", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.bigint "job_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.bigint "user_id", null: false
+    t.index ["created_by_id"], name: "index_job_applications_on_created_by_id"
+    t.index ["job_id", "user_id"], name: "index_job_applications_on_job_id_and_user_id", unique: true
+    t.index ["job_id"], name: "index_job_applications_on_job_id"
+    t.index ["updated_by_id"], name: "index_job_applications_on_updated_by_id"
+    t.index ["user_id"], name: "index_job_applications_on_user_id"
+  end
+
+  create_table "job_questions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.boolean "is_required", default: true, null: false
+    t.bigint "job_id", null: false
+    t.text "question", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_job_questions_on_created_by_id"
+    t.index ["job_id"], name: "index_job_questions_on_job_id"
+    t.index ["updated_by_id"], name: "index_job_questions_on_updated_by_id"
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["created_by_id"], name: "index_jobs_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_jobs_on_updated_by_id"
   end
 
   create_table "leave_requests", force: :cascade do |t|
@@ -719,11 +842,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_150000) do
   add_foreign_key "compensatory_leave_credits", "users"
   add_foreign_key "constant_maps", "constants"
   add_foreign_key "constants", "constants", column: "parent_id"
+  add_foreign_key "ct_bot_artifacts", "ct_bot_messages"
+  add_foreign_key "ct_bot_conversations", "users"
+  add_foreign_key "ct_bot_messages", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_conversations"
+  add_foreign_key "ct_bot_transcriptions", "ct_bot_messages"
+  add_foreign_key "ct_bot_transcriptions", "users"
   add_foreign_key "demo_forms", "constants", column: "currency_id"
   add_foreign_key "demo_forms", "users"
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
   add_foreign_key "employee_leave_balances", "leave_types"
   add_foreign_key "employee_leave_balances", "users"
+  add_foreign_key "job_application_answers", "job_applications"
+  add_foreign_key "job_application_answers", "job_questions"
+  add_foreign_key "job_application_answers", "users", column: "created_by_id"
+  add_foreign_key "job_application_answers", "users", column: "updated_by_id"
+  add_foreign_key "job_applications", "jobs"
+  add_foreign_key "job_applications", "users"
+  add_foreign_key "job_applications", "users", column: "created_by_id"
+  add_foreign_key "job_applications", "users", column: "updated_by_id"
+  add_foreign_key "job_questions", "jobs"
+  add_foreign_key "job_questions", "users", column: "created_by_id"
+  add_foreign_key "job_questions", "users", column: "updated_by_id"
+  add_foreign_key "jobs", "users", column: "created_by_id"
+  add_foreign_key "jobs", "users", column: "updated_by_id"
   add_foreign_key "leave_requests", "leave_types"
   add_foreign_key "leave_requests", "users"
   add_foreign_key "otp_requests", "users"

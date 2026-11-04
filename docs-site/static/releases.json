@@ -355,5 +355,68 @@
     "has_breaking_changes": false,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.3.12",
+    "date": "2026-10-29",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.4.0",
+    "date": "2026-10-30",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.4.1",
+    "date": "2026-10-30",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.4.2",
+    "date": "2026-10-30",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-10"
+  },
+  {
+    "version": "8.4.3",
+    "date": "2026-11-02",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
+  },
+  {
+    "version": "8.5.0",
+    "date": "2026-11-02",
+    "has_breaking_changes": true,
+    "has_migrations": true,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
+  },
+  {
+    "version": "8.5.1",
+    "date": "2026-11-02",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
+  },
+  {
+    "version": "8.5.2",
+    "date": "2026-11-04",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
+  },
+  {
+    "version": "8.5.3",
+    "date": "2026-11-04",
+    "has_breaking_changes": false,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
   }
 ]

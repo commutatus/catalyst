@@ -211,11 +211,11 @@ $(document).on("turbo:load", function () {
 });
 
 $(document).on("hide.bs.modal", ".modal", function () {
-  const errorContainer = $(this).find(
-    '[data-behaviour="modal-error-container"]',
+  const alertContainers = $(this).find(
+    '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
   );
-  if (errorContainer.length) {
-    errorContainer.addClass("hidden").html("");
+  if (alertContainers.length) {
+    alertContainers.addClass("hidden").html("");
   }
 });
 

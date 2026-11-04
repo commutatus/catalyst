@@ -136,7 +136,7 @@ module CmAdmin
           return display_text unless is_show_action_available(cm_model, associated_record)
 
           link_to(display_text,
-            cm_admin.send(:"cm_show_#{association_name}_path", associated_record),
+            ct_path(:show, association_name, associated_record),
             target: "_blank", data: {turbo_frame: "_top"})
         end
       rescue => e

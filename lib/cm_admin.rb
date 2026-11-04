@@ -1,19 +1,26 @@
 require "zeitwerk"
 require "slim"
+require "ar_lazy_preload"
 require "cm_admin/version"
 require "cm_admin/engine"
+require "cm_admin/scoped_record_lookup"
 require "cm_admin/model"
+require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
 require "cm_admin/configuration"
 require "cm_admin/migration_checker"
 require "cm_admin/config_deploy_sync"
 require "cm_admin/filter_conditions"
+require "cm_admin/record_relation"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
 require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
+  ActiveRecord::Relation.include CmAdmin::RecordRelation
+  ActiveRecord::Base.singleton_class.delegate :fast_count, to: :all
+
   ActiveRecord::Base.class_eval do
     extend CmAdmin::FilterConditions
 
@@ -56,6 +63,7 @@ ActiveSupport.on_load(:active_record) do
       return if db_task_running? || assets_task_running?
 
       include(CmActionTextAttachable)
+
       CmAdmin.defer_model_initialization(self, &block)
     end
 

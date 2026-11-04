@@ -3,26 +3,58 @@ import { Controller } from "@hotwired/stimulus";
 import {
   buildDestroyAttachmentInput,
   buildDestroyAttachmentWrapper,
-  buildPreviewImageElement,
+  buildFilePreviewElement,
   buildRemoveButtonElement,
+  buildUploadFileInfoElement,
+  buildUploadProgressElement,
+  markUploadProgressComplete,
+  markUploadProgressFailed,
+  updateUploadProgress,
+  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
   DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,
   handleUploadDrop,
-  truncateUploadFileName,
 } from "cm_admin/controllers/upload_preview_helpers";
 import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
+import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
+import { trackPendingUpload } from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
   static targets = ["input", "label", "preview"];
 
+  connect() {
+    this.abortOnDrawerHidden = this.abortOnDrawerHidden.bind(this);
+    const drawer = this.element.closest(".cm-drawer");
+    if (drawer) {
+      drawer.addEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+    }
+  }
+
+  get uploadUrl() {
+    return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
+  }
+
   inputChanged() {
     if (!this.hasInputTarget || !this.hasPreviewTarget) return;
 
-    const files = this.inputTarget.files;
-    this.previewTarget.innerHTML = "";
+    const files = Array.from(this.inputTarget.files || []);
 
-    if (!files || files.length === 0) {
+    // A new selection replaces the previous one: drop wrappers whose file is
+    // no longer selected. Uploads that already finished are kept — their
+    // hidden signed_id input still submits correctly.
+    Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
+      (wrapper) => {
+        const upload = wrapper._upload;
+        if (upload && !files.includes(upload.file) && !upload.uploader?.completed) {
+          upload.uploader?.abort();
+          upload.uploadEnded?.();
+          wrapper.remove();
+        }
+      },
+    );
+
+    if (files.length === 0) {
       this.showLabel();
       return;
     }
@@ -30,9 +62,18 @@ export default class extends Controller {
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
       const validation = FileSizeValidator.validateMultipleFiles(files, parseInt(maxSizeBytes));
-      
+
       if (!validation.isValid) {
         FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
+        Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
+          (wrapper) => {
+            if (wrapper._upload && !wrapper._upload.uploader?.completed) {
+              wrapper._upload.uploader?.abort();
+              wrapper._upload.uploadEnded?.();
+              wrapper.remove();
+            }
+          },
+        );
         this.clearInput();
         this.showLabel();
         return;
@@ -40,19 +81,38 @@ export default class extends Controller {
     }
 
     const elementId = this.inputTarget.getAttribute("id") || "";
+    const trackedFiles = new Set(
+      Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR))
+        .map((wrapper) => wrapper._upload?.file)
+        .filter(Boolean),
+    );
 
-    Array.from(files).forEach((file, index) => {
+    files.forEach((file) => {
+      if (trackedFiles.has(file)) return;
+
+      // Skip files that already finished uploading — otherwise their file data
+      // would also post with the form, attaching the same file twice.
+      const alreadyUploaded = Array.from(
+        this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR),
+      ).some(
+        (wrapper) =>
+          wrapper._upload?.uploader?.completed &&
+          wrapper._upload.file.name === file.name &&
+          wrapper._upload.file.size === file.size,
+      );
+      if (alreadyUploaded) {
+        this.removeFileFromInput(file);
+        return;
+      }
+
       const destroyWrapper = buildDestroyAttachmentWrapper({
-        index,
         attachmentName: `${elementId}_attachments`,
       });
+      destroyWrapper._upload = { file, uploader: null };
 
-      destroyWrapper.appendChild(buildPreviewImageElement(file));
+      destroyWrapper.appendChild(buildFilePreviewElement(file));
 
-      const fileNameSpan = document.createElement("span");
-      fileNameSpan.className = "btn-link";
-      fileNameSpan.textContent = truncateUploadFileName(file.name);
-      destroyWrapper.appendChild(fileNameSpan);
+      destroyWrapper.appendChild(buildUploadFileInfoElement(file));
 
       destroyWrapper.appendChild(
         buildRemoveButtonElement({
@@ -62,7 +122,94 @@ export default class extends Controller {
       );
 
       this.previewTarget.appendChild(destroyWrapper);
+
+      if (this.uploadUrl) this.startDirectUpload(file, destroyWrapper);
     });
+  }
+
+  startDirectUpload(file, destroyWrapper) {
+    const progressEl = buildUploadProgressElement();
+    destroyWrapper.appendChild(progressEl);
+
+    const uploader = new DirectFileUploader(file, this.uploadUrl, {
+      onProgress: (fraction) => updateUploadProgress(progressEl, fraction),
+    });
+    destroyWrapper._upload.uploader = uploader;
+    // Capture the tracker locally: retryUpload replaces the wrapper's tracker
+    // when it restarts, so the old uploader's promise must not settle against
+    // the new one.
+    const uploadEnded = trackPendingUpload(this.element.closest("form"));
+    destroyWrapper._upload.uploadEnded = uploadEnded;
+
+    uploader
+      .upload()
+      .then((signedId) => {
+        uploadEnded();
+        const hiddenInput = document.createElement("input");
+        hiddenInput.type = "hidden";
+        hiddenInput.name = this.inputTarget.name;
+        hiddenInput.value = signedId;
+        destroyWrapper.appendChild(hiddenInput);
+        markUploadProgressComplete(progressEl);
+        this.removeFileFromInput(file);
+      })
+      .catch((error) => {
+        uploadEnded();
+        if (error.name === "AbortError") return;
+        markUploadProgressFailed(progressEl, "click->multi-file-upload#retryUpload");
+        // The file stays in the input, so a normal form submit still uploads it.
+      });
+  }
+
+  retryUpload(event) {
+    event.preventDefault();
+
+    const destroyEl = event.currentTarget.closest(DESTROY_ATTACHMENT_SELECTOR);
+    if (!destroyEl) return;
+
+    const upload = destroyEl._upload;
+    if (!upload) return;
+
+    upload.uploader?.abort();
+    upload.uploadEnded?.();
+    destroyEl.classList.remove("upload-failed");
+    destroyEl.querySelector(".cm-upload-progress")?.remove();
+    this.startDirectUpload(upload.file, destroyEl);
+  }
+
+  removeFileFromInput(file) {
+    if (!this.hasInputTarget) return;
+    const dataTransfer = new DataTransfer();
+    for (const selectedFile of this.inputTarget.files) {
+      if (selectedFile !== file) dataTransfer.items.add(selectedFile);
+    }
+    this.inputTarget.files = dataTransfer.files;
+  }
+
+  abortAllUploads() {
+    this.previewTarget
+      ?.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
+      .forEach((wrapper) => {
+        const upload = wrapper._upload;
+        if (upload && !upload.uploader?.completed) {
+          upload.uploader?.abort();
+          upload.uploadEnded?.();
+        }
+      });
+    // A submit deferred until uploads finish is no longer wanted once the
+    // uploads are being cancelled (e.g. the drawer is closed).
+    const form = this.element.closest("form");
+    delete form?.dataset.waitingSubmit;
+  }
+
+  abortOnDrawerHidden() {
+    this.abortAllUploads();
+  }
+
+  disconnect() {
+    this.abortAllUploads();
+    const drawer = this.element.closest(".cm-drawer");
+    drawer?.removeEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
   }
 
   removeAttachment(event) {
@@ -78,20 +225,17 @@ export default class extends Controller {
       return;
     }
 
-    if (!this.hasInputTarget) return;
-    const removedFileIndex = destroyEl.dataset.index;
-    if (removedFileIndex === undefined || removedFileIndex === null) return;
+    const upload = destroyEl._upload;
+    if (!upload) return;
 
-    const selectedFiles = this.inputTarget.files;
-    const dataTransfer = new DataTransfer();
-    for (let fileIndex = 0; fileIndex < selectedFiles.length; fileIndex += 1) {
-      if (fileIndex !== Number(removedFileIndex)) {
-        dataTransfer.items.add(selectedFiles[fileIndex]);
-      }
+    upload.uploader?.abort();
+    upload.uploadEnded?.();
+    this.removeFileFromInput(upload.file);
+    destroyEl.remove();
+
+    if (!this.inputTarget.files || this.inputTarget.files.length === 0) {
+      this.showLabel();
     }
-    this.inputTarget.files = dataTransfer.files;
-
-    this.inputChanged();
   }
 
   dragover(event) {

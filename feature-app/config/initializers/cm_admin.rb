@@ -3,11 +3,12 @@ CmAdmin.configure do |config|
   config.layout = "admin"
   config.included_models = [Constant, User, CmRole, DemoForm, LeaveRequest, LeaveType, Holiday,
     EmployeeLeaveBalance, CompensatoryLeaveCredit, BlogPost, BlogCategory, CmPlatformSetting, CmSupportTicket, CmCronJob,
-    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport]
+    CmCronJobLog, ApiToken, CmPrompt, CtFileExport, CtFileImport, Job, JobApplication]
   config.project_name = Rails.configuration.x.project_settings.name
   config.auth_method = :otp
   config.use_catalyst_otp = true
   config.mcp_enabled = true
+  config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT
     You are reading records from the cm-admin feature test platform via MCP tools.
 
@@ -27,6 +28,8 @@ CmAdmin.configure do |config|
     - BlogPost / BlogCategory — blog records with draft/published/archived
       lifecycle actions used to exercise custom actions and filters.
     - Holiday — holiday dates excluded from leave duration calculations.
+    - Job / JobApplication — job listings with questions, and applications
+      submitted by users with an answer to each job question.
     - DemoForm / Constant — demo/test models, not production data.
 
     Best practices:

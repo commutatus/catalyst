@@ -4,7 +4,7 @@
 
 Advanced Filters let users build filter queries from **conditions** joined with **AND / OR**, nest them in **condition groups**, and pick an **operator** per condition (`is_not`, `greater_than`, `is_empty`, …). The standard filter bar only supports "equals / between".
 
-Advanced Filters are available automatically on every index page that defines `:single_select`, `:multi_select`, `:range` or `:date` filters. No extra DSL or generator is needed.
+Advanced Filters are available automatically on every index page that defines `:single_select`, `:multi_select`, `:range`, `:date` or `:string` filters. No extra DSL or generator is needed.
 
 ## Usage
 
@@ -14,6 +14,7 @@ Declare filters as usual:
 cm_admin do
   cm_index do
     filter %i[name email], :search, placeholder: 'Search'
+    filter :title, :string, placeholder: 'Search title'
     filter :status, :single_select, helper_method: :status_options
     filter :age, :range, placeholder: 'Age'
     filter :created_at, :date, placeholder: 'Created at'
@@ -39,10 +40,12 @@ While Advanced Filters are active, the standard filter bar is hidden. Standard f
 | `:single_select`, `:multi_select` | `is`, `is_not`, `is_empty`, `is_not_empty`                                                                                                             | `is`      |
 | `:date`                           | `between`, `not_between`, `is_empty`, `is_not_empty`                                                                                                   | `between` |
 | `:range`                          | `between`, `not_between`, `is`, `is_not`, `greater_than`, `less_than`, `greater_than_or_equal_to`, `less_than_or_equal_to`, `is_empty`, `is_not_empty` | `between` |
+| `:string`                         | `is`, `is_not`, `contains`, `does_not_contain`, `is_empty`, `is_not_empty`                                                                          | `contains` |
 
 - `between` / `not_between` take a range value (`"18 to 30"`, `"2026-01-01 to 2026-01-31"`).
-- `is_empty` / `is_not_empty` take no value and check for `NULL`.
+- `is_empty` / `is_not_empty` take no value and check for `NULL` (for `:string`, `is_empty` also matches empty strings).
 - All other operators take a single value.
+- `:string` matches are case-insensitive and the value is matched literally — `%`, `_` and `\` are escaped, not treated as wildcards. `is_not` and `does_not_contain` also match `NULL` rows.
 
 Conditions are evaluated **left to right**: `A OR B AND C` means `(A OR B) AND C`. Use a condition group when you need a different precedence.
 
@@ -60,9 +63,14 @@ scope :by_company_country, lambda { |value, condition = nil|
 scope :by_company_size, lambda { |value, condition = nil|
   left_joins(:company).ct_range_filter_condition(column: :employee_count, value:, condition:, table: 'companies')
 }
+
+# :string
+scope :by_company_name, lambda { |value, condition = nil|
+  left_joins(:company).ct_string_filter_condition(column: :name, value:, condition:, table: 'companies')
+}
 ```
 
-`ct_dropdown_filter_condition` and `ct_range_filter_condition` are available on every ActiveRecord model and implement all of the operators above. `table:` defaults to the model's own table. If you write the logic yourself, remember to handle `is_empty` / `is_not_empty`, which are called with a blank `value`. See [Custom Filter Method](./CustomFilterMethod.md).
+`ct_dropdown_filter_condition`, `ct_range_filter_condition` and `ct_string_filter_condition` are available on every ActiveRecord model and implement all of the operators above. `table:` defaults to the model's own table. If you write the logic yourself, remember to handle `is_empty` / `is_not_empty`, which are called with a blank `value`. See [Custom Filter Method](./CustomFilterMethod.md).
 
 ## URL Format
 

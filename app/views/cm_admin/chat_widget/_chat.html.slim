@@ -1,0 +1,75 @@
+- form_url = conversation ? cm_admin.ct_bot_conversation_ct_bot_messages_path(conversation) : cm_admin.ct_bot_conversations_path
+- history_path = cm_admin.ct_bot_conversations_path(conversation_id: conversation&.id)
+- stream = CmAdmin::CtBotChannel.signed_stream(conversation) if conversation
+- current_page = pagy&.page || 1
+- next_page_path = cm_admin.ct_bot_conversation_path(conversation, page: pagy.next) if pagy&.next
+- title = conversation&.title || 'New Chat'
+- read_url = cm_admin.mark_read_ct_bot_conversation_path(conversation) if conversation
+- composer_actions = 'submit->chat-widget#send dragover->multi-file-upload#dragover dragenter->multi-file-upload#dragenter ' \
+                     'dragleave->multi-file-upload#dragleave drop->multi-file-upload#drop submit->chat-voice-input#guardSubmit'
+- composer_data = { controller: 'multi-file-upload chat-voice-input', action: composer_actions, voice_state: 'idle',
+                    chat_voice_input_url_value: cm_admin.ct_bot_transcriptions_path(ct_bot_conversation_id: conversation&.id),
+                    chat_voice_input_stream_value: CmAdmin::CtBotTranscriptionChannel.signed_stream(Current.user) }
+
+= turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
+  .chat-widget__header
+    span.chat-widget__title[data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title=title] = title
+    .chat-widget__actions
+      a.chat-widget__action.chat-widget__action--secondary[href=history_path data-chat-widget-target="tooltip" aria-label="Chat history" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Chat history"]
+        i.fa-light.fa-messages
+      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path data-chat-widget-target="tooltip" aria-label="New chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="New chat"]
+        i.fa-regular.fa-plus
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" data-chat-widget-target="expand tooltip" aria-label="Toggle expand" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Expand"]
+        span.chat-widget__icon.chat-widget__icon--expand
+          i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
+        span.chat-widget__icon.chat-widget__icon--collapse
+          i.fa-solid.fa-arrow-down-left-and-arrow-up-right-to-center
+      button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="tooltip" aria-label="Close chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Close"]
+        i.fa-regular.fa-x
+  .chat-widget__body[data-chat-widget-target="messages" data-stream=stream data-read-url=read_url]
+    - unless conversation
+      = render 'cm_admin/chat_widget/message', role: 'assistant', text: CtBotConversation.greeting
+    = turbo_frame_tag "chat_widget_messages_page_#{current_page}", class: 'chat-widget__page' do
+      - if next_page_path.present?
+        = turbo_frame_tag "chat_widget_messages_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
+          span.chat-widget__load-more
+            i.fa-solid.fa-spinner.fa-spin
+      - messages.each do |message|
+        = render 'cm_admin/chat_widget/ct_bot_message', message:
+  = form_with url: form_url, scope: :ct_bot_message, multipart: true, class: 'chat-widget__composer', data: composer_data do |form|
+    .chat-widget__files[data-section="image-preview" data-multi-file-upload-target="preview"]
+    lexxy-editor.chat-widget__input[name="ct_bot_message[content]" rows="2" placeholder="Ask anything..." attachments="false" data-chat-widget-target="input" data-chat-voice-input-target="input" data-action="keydown->chat-widget#onInputKeydown:capture"]
+    = form.file_field :files, multiple: true, include_hidden: false, class: 'hidden',
+                      direct_upload: main_app.respond_to?(:rails_direct_uploads_url),
+                      data: { action: 'change->multi-file-upload#inputChanged', 'multi-file-upload-target': 'input', 'chat-widget-target': 'files', 'max-file-size': CtBotMessage::MAX_FILE_SIZE }
+    .chat-widget__composer-footer
+      .chat-widget__composer-actions
+        label.chat-widget__attach.me-2[for=form.field_id(:files) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file" data-multi-file-upload-target="label"]
+          i.fa-regular.fa-paperclip
+        button.chat-widget__mic[type="button" aria-label="Record voice message" data-chat-widget-target="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Record voice message" data-action="chat-voice-input#start"]
+          i.fa-regular.fa-microphone
+      .chat-widget__composer-actions
+        button.chat-widget__send[type="submit" aria-label="Send message" data-chat-widget-target="submit tooltip" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Send message (⏎)"]
+          i.fa-regular.fa-arrow-right
+    .chat-widget__voice.chat-widget__voice--recording
+      canvas.chat-widget__waveform[aria-hidden="true" data-chat-voice-input-target="waveform"]
+      span.chat-widget__voice-timer[data-chat-voice-input-target="timer"] 0:00
+      button.chat-widget__action.chat-widget__action--secondary[type="button" aria-label="Cancel recording" title="Cancel" data-action="chat-voice-input#cancel"]
+        i.fa-regular.fa-x
+      button.chat-widget__action.chat-widget__action--primary[type="button" aria-label="Stop and transcribe" title="Done" data-action="chat-voice-input#confirm"]
+        i.fa-regular.fa-check
+    .chat-widget__voice.chat-widget__voice--transcribing[role="status"]
+      i.fa-solid.fa-spinner.fa-spin
+      span Transcribing...
+    .chat-widget__voice.chat-widget__voice--failed[role="alert"]
+      .chat-widget__voice-error
+        i.fa-solid.fa-circle-info.chat-widget__voice-error-icon
+        span.chat-widget__voice-error-text[data-chat-voice-input-target="error"]
+      .chat-widget__voice-footer
+        label.chat-widget__attach[for=form.field_id(:files) data-chat-widget-target="tooltip" aria-label="Attach file" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Attach file"]
+          i.fa-regular.fa-paperclip
+        .chat-widget__composer-actions
+          button.chat-widget__action.chat-widget__action--secondary[type="button" aria-label="Cancel" title="Cancel" data-action="chat-voice-input#cancel"]
+            i.fa-regular.fa-x
+          button.chat-widget__action.chat-widget__action--primary[type="button" aria-label="Retry transcription" title="Retry" data-action="chat-voice-input#retry"]
+            i.fa-solid.fa-rotate-right

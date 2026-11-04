@@ -1,0 +1,294 @@
+require "rails_helper"
+
+RSpec.describe "Chat widget", type: :request do
+  include Warden::Test::Helpers
+
+  let(:cm_role) { FactoryBot.create(:cm_role, is_catalyst_ai_enabled: true) }
+  let(:user) { FactoryBot.create(:user, cm_role:) }
+  let!(:conversation) { FactoryBot.create(:ct_bot_conversation, user:, title: "Refund help") }
+
+  before do
+    allow(CtBotReplyJob).to receive(:perform_later)
+    login_as(user, scope: :user)
+  end
+
+  describe "GET /cm_admin/bot_conversations" do
+    it "renders the signed-in user's conversation history" do
+      FactoryBot.create(:ct_bot_conversation, title: "Other user chat")
+
+      get "/cm_admin/bot_conversations"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Chats")
+      expect(response.body).to include("Refund help")
+      expect(response.body).not_to include("Other user chat")
+    end
+
+    it "renders the empty state when there are no conversations" do
+      conversation.destroy!
+
+      get "/cm_admin/bot_conversations"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("No conversations yet")
+    end
+  end
+
+  describe "GET /cm_admin/bot_conversations/new" do
+    it "renders the composer with the greeting message" do
+      get "/cm_admin/bot_conversations/new"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("New Chat")
+      expect(response.body).to include(CtBotConversation.greeting)
+    end
+  end
+
+  describe "GET /cm_admin/bot_conversations/:id" do
+    before do
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation, content: "I need a refund")
+    end
+
+    it "renders the conversation with its messages" do
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Refund help")
+      expect(response.body).to include("I need a refund")
+    end
+
+    it "returns 404 for another user's conversation" do
+      other_conversation = FactoryBot.create(:ct_bot_conversation)
+
+      get "/cm_admin/bot_conversations/#{other_conversation.id}"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /cm_admin/bot_conversations" do
+    it "creates a conversation with the greeting and the first user message" do
+      expect do
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
+      end.to change(CtBotConversation, :count).by(1)
+
+      new_conversation = CtBotConversation.order(:id).last
+      expect(new_conversation.user).to eq(user)
+      expect(new_conversation.title).to eq("I need a refund")
+
+      messages = new_conversation.ct_bot_messages.order(:id)
+      expect(messages.first).to have_attributes(role: "assistant", status: "success")
+      expect(messages.first.content.to_plain_text).to include(CtBotConversation.greeting)
+      expect(messages.second).to have_attributes(role: "user", status: "success")
+      expect(messages.second.content.to_plain_text).to include("I need a refund")
+
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to end_with("/cm_admin/bot_conversations/#{new_conversation.id}")
+    end
+
+    it "queues a pending assistant reply for the first user message" do
+      post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
+
+      new_conversation = CtBotConversation.order(:id).last
+      pending_reply = new_conversation.ct_bot_messages.assistant.pending.last
+      expect(pending_reply).to be_present
+      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+    end
+
+    it "uses the attached file name as the title when there is no content" do
+      file = Rack::Test::UploadedFile.new(Rails.root.join("spec/support/fixtures/download.txt"), "text/plain")
+
+      expect do
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [file]}}
+      end.to change(CtBotConversation, :count).by(1)
+
+      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
+    end
+
+    it "uses the blob file name as the title when files arrive as signed ids" do
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Rails.root.join("spec/support/fixtures/download.txt")),
+        filename: "download.txt",
+        content_type: "text/plain"
+      )
+
+      expect do
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [blob.signed_id]}}
+      end.to change(CtBotConversation, :count).by(1)
+
+      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
+    end
+
+    it "redirects to the new form without creating anything when the first message is invalid" do
+      expect do
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: ""}}
+      end.not_to change(CtBotConversation, :count)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to end_with("/cm_admin/bot_conversations/new")
+    end
+  end
+
+  describe "PATCH /cm_admin/bot_conversations/:id/read" do
+    let!(:unread_message) do
+      FactoryBot.create(:ct_bot_message, :unread, ct_bot_conversation: conversation)
+    end
+
+    it "marks all unread messages in the conversation as read" do
+      expect(CmAdmin::CtBotUnreadChannel).to receive(:broadcast_count).with(user.id)
+
+      patch "/cm_admin/bot_conversations/#{conversation.id}/read"
+
+      expect(response).to have_http_status(:no_content)
+      expect(unread_message.reload.read).to be(true)
+    end
+
+    it "returns 404 for another user's conversation" do
+      other_conversation = FactoryBot.create(:ct_bot_conversation)
+
+      patch "/cm_admin/bot_conversations/#{other_conversation.id}/read"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /cm_admin/bot_conversations/:conversation_id/messages" do
+    it "creates a user message and queues the bot reply" do
+      expect do
+        post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+          params: {ct_bot_message: {content: "Hello"}}
+      end.to change { conversation.ct_bot_messages.count }.by(2)
+
+      user_message = conversation.ct_bot_messages.where(role: :user).last
+      expect(user_message).to have_attributes(role: "user", status: "success")
+      pending_reply = conversation.ct_bot_messages.assistant.pending.last
+      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+    end
+
+    it "returns 404 for another user's conversation" do
+      other_conversation = FactoryBot.create(:ct_bot_conversation)
+
+      post "/cm_admin/bot_conversations/#{other_conversation.id}/messages",
+        params: {ct_bot_message: {content: "Hello"}}
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /cm_admin/bot_conversations/:conversation_id/artifacts/:id/answer" do
+    let(:bot_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
+    let!(:artifact) { FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message) }
+    let(:answer_url) { "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/answer" }
+
+    it "records the selected option, closes the question and posts it as a user message" do
+      post answer_url, params: {selected: ["Option A"]}
+
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+      expect(artifact.reload).not_to be_open
+      expect(artifact.response["selected"]).to eq(["Option A"])
+      answer_message = conversation.ct_bot_messages.where(role: :user).last
+      expect(answer_message.content.to_plain_text).to include("Option A")
+    end
+
+    it "keeps the question open and posts no message for an unknown option" do
+      post answer_url, params: {selected: ["Not an option"]}
+
+      expect(response).to have_http_status(:see_other)
+      expect(artifact.reload).to be_open
+      expect(conversation.ct_bot_messages.where(role: :user)).to be_empty
+    end
+
+    it "returns 404 for an artifact in another user's conversation" do
+      other_conversation = FactoryBot.create(:ct_bot_conversation)
+
+      post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {selected: ["Option A"]}
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "transcription linking" do
+    before do
+      allow(CtBotTranscriptionJob).to receive(:perform_later)
+    end
+
+    let!(:transcription) { FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation) }
+
+    it "links an unlinked transcription to a message created in a conversation" do
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      message = conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(conversation.id)
+    end
+
+    it "links an unlinked transcription to the message when a conversation is created" do
+      transcription.update!(ct_bot_conversation: nil)
+
+      post "/cm_admin/bot_conversations",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      new_conversation = CtBotConversation.order(:id).last
+      message = new_conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(new_conversation.id)
+    end
+
+    it "does not link a transcription that is already linked to a message" do
+      message = FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      transcription.update!(ct_bot_message: message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+    end
+
+    it "does not link another user's transcription" do
+      other = FactoryBot.create(:ct_bot_transcription, ct_bot_conversation: conversation)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [other.id]}}
+
+      expect(other.reload.ct_bot_message_id).to be_nil
+    end
+  end
+
+  context "when Catalyst AI is disabled for the user's role" do
+    let(:user) { FactoryBot.create(:user) }
+
+    it "returns 404 for the chat widget endpoints" do
+      get "/cm_admin/bot_conversations"
+      expect(response).to have_http_status(:not_found)
+
+      get "/cm_admin/bot_conversations/new"
+      expect(response).to have_http_status(:not_found)
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+      expect(response).to have_http_status(:not_found)
+
+      patch "/cm_admin/bot_conversations/#{conversation.id}/read"
+      expect(response).to have_http_status(:not_found)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages", params: {ct_bot_message: {content: "Hello"}}
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  context "when the user is not signed in" do
+    before do
+      logout(:user)
+    end
+
+    it "redirects to the sign-in page" do
+      get "/cm_admin/bot_conversations"
+
+      expect(response).to have_http_status(:found)
+      expect(response.location).to end_with(new_user_session_path)
+    end
+  end
+end

@@ -450,6 +450,13 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         expect(file_field).to be_present
         expect(file_field[:multiple]).to eq("false")
       end
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        file_field = find("input[name='demo_form[image]'][type='file']", visible: false)
+        expect(file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
+      end
     end
 
     context "Multi file upload input type" do
@@ -461,6 +468,24 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
         expect(files_field).to be_present
         expect(files_field[:multiple]).to eq("true")
+      end
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
+        expect(files_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
+      end
+    end
+
+    context "Nested file upload input type" do
+      let!(:constant_map) { FactoryBot.create(:constant_map, mappable: demo_form, constant: tag2) }
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        nested_file_field = find("input[type='file'][name*='constant_maps_attributes']", visible: false)
+        expect(nested_file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
       end
     end
   end
