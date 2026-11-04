@@ -6,7 +6,7 @@
 //   while uploads run.
 
 export const UPLOAD_SUBMIT_BUTTON_SELECTOR =
-  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
+  '[data-behaviour="form_submit"], .menu-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
 
 const pendingUploads = new WeakMap(); // form -> Set of tokens
 
