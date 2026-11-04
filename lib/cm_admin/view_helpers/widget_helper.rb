@@ -181,7 +181,7 @@ module CmAdmin
         if table_records.is_a?(ActiveRecord::Relation) &&
             !table_records.group_values.present? &&
             table_widget.eager_load_associations.present?
-          table_records.includes(table_widget.eager_load_associations)
+          table_records.lazy_preload(*table_widget.eager_load_associations)
         else
           table_records
         end

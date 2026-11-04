@@ -110,7 +110,7 @@ module CmAdmin
 
       def prepare_records_with_scopes(records)
         records = apply_scopes(records)
-        records = records.lazy_preload(*model.eager_load_associations) if model.eager_load_associations.present?
+        records = records.lazy_preload(*current_action.eager_load_associations) if current_action.eager_load_associations.present?
         records
       end
 
