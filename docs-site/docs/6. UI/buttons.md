@@ -2,25 +2,25 @@
 
 ## Overview
 
-CmAdmin provides a set of custom button classes built on top of Bootstrap. These custom classes ensure consistent styling across the admin panel while leveraging Bootstrap's button foundation.
+CmAdmin provides a set of custom button classes built on top of Bootstrap 6. These custom classes ensure consistent styling across the admin panel while leveraging Bootstrap's button foundation.
 
 :::warning Important
-**Do not use Bootstrap button classes directly** (e.g., `btn-outline-primary`, `btn-outline-dark`). Always use CmAdmin's custom button classes listed below to maintain design consistency.
+**Do not use Bootstrap button classes directly** (e.g., `btn-outline theme-primary`, `btn-solid theme-primary`). Always use CmAdmin's custom button classes listed below to maintain design consistency.
 :::
 
 ## Available Button Classes
 
 | Class             | Description                                         | Based On                    |
 | ----------------- | --------------------------------------------------- | --------------------------- |
-| `btn-cta`         | Primary call-to-action button with solid background | Primary color filled        |
-| `btn-primary`     | Primary outlined button                             | `btn-outline-primary`       |
-| `btn-secondary`   | Secondary outlined button                           | `btn-outline-dark`          |
-| `btn-ghost`       | Light/subtle button                                 | `btn-light`                 |
+| `btn-cta`         | Primary call-to-action button with solid background | `btn-solid theme-primary`   |
+| `btn-primary`     | Primary outlined button                             | `btn-outline theme-primary` |
+| `btn-secondary`   | Secondary outlined button                           | `btn-outline theme-inverse` |
+| `btn-ghost`       | Light/subtle button                                 | `btn-subtle theme-secondary`|
 | `btn-transparent` | Fully transparent button                            | Transparent background      |
-| `btn-danger`      | Danger/destructive action button                    | `btn-outline-danger`        |
+| `btn-danger`      | Danger/destructive action button                    | `btn-outline theme-danger`  |
 | `btn-link`        | Link-styled button with underline                   | `btn-link`                  |
-| `btn-dark`        | Dark outlined button                                | `btn-outline-dark`          |
-| `btn-loading`     | Disabled state for loading actions                  | Primary with disabled state |
+| `btn-dark`        | Dark outlined button                                | `btn-outline theme-inverse` |
+| `btn-loading`     | Disabled state for loading actions                  | `btn-solid theme-primary`, disabled |
 
 ### Preview
 

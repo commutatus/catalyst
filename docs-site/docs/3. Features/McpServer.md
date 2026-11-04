@@ -123,8 +123,9 @@ end
 class ApiToken < ApplicationRecord
   belongs_to :user
 
-  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
+
+  scope :live, -> { where(expires_at: [nil, Time.current..]) }
 
   validates :token, presence: true
   validates :token_type, presence: true
@@ -204,7 +205,7 @@ Either through the cm-admin UI (**API Tokens → Add API Token**, set
 `token_type = pat`) or in a console:
 
 ```ruby
-user.api_tokens.create!(name: 'MCP Client', token_type: :pat, status: :live, expires_at: 30.days.from_now)
+user.api_tokens.create!(name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now)
 ```
 
 ### Calling tools manually (debugging)

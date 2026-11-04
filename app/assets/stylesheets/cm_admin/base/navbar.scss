@@ -1,21 +1,24 @@
 .entity-header {
-  @extend .d-flex, .justify-content-between, .align-items-start, .p-4;
-  background-color: var(--bs-white);
+  @extend .d-flex, .justify-content-between, .align-items-start, .p-7;
+  background-color: var(--white);
   &__info {
     .breadcrumb {
-      @include font($size: $t4-text, $color: var(--bs-tertiary-color));
+      @include font($size: $t4-text, $color: var(--fg-4));
       line-height: 22px;
       gap: 4px;
+
+      // Bootstrap 6's breadcrumb has no bottom margin; keep the title clear of it.
+      margin-bottom: 16px;
     }
   }
   &__description {
-    @include font($size: $t4-text, $color: var(--bs-secondary-color));
+    @include font($size: $t4-text, $color: var(--fg-3));
     margin-top: 4px;
     position: relative;
     a {
-      color: var(--bs-link-color);
+      color: var(--link-color);
       &:hover {
-        color: var(--bs-link-hover-color);
+        color: var(--link-hover-color);
       }
     }
     &-text.is-clamped {
@@ -48,10 +51,10 @@
   &__icon-btn {
     margin-left: 8px;
     font-size: $t3-text;
-    color: var(--bs-link-color);
+    color: var(--link-color);
     transition: color 0.2s linear;
     &:hover {
-      color: var(--bs-link-hover-color);
+      color: var(--link-hover-color);
     }
   }
   &__actions {
@@ -66,13 +69,13 @@
       display: block !important;
     }
     .custom-action-dropdown {
-      @extend .dropdown;
+      @extend .position-relative;
       display: none;
       @media screen and (max-width: 991px) {
         display: block;
       }
       // Hide dropdown if it doesn't have any li elements
-      &:not(:has(ul.dropdown-menu li)) {
+      &:not(:has(ul.menu li)) {
         display: none !important;
       }
       li {
@@ -102,7 +105,7 @@
       }
       li > [class^="btn"],
       li > form > [class^="btn"] {
-        @extend .dropdown-item;
+        @extend .menu-item;
         @include font($size: $t4-text);
         justify-content: flex-start !important;
         margin: 0 !important;
@@ -126,6 +129,12 @@
 }
 
 .export-modal-content {
-  @extend .modal-content;
   height: 80vh;
+}
+
+.export-modal-content,
+.cm-dialog-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

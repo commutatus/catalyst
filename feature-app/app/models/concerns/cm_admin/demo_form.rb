@@ -18,6 +18,7 @@ module CmAdmin
           filter %i[name], :search, placeholder: "Search"
           filter :status, :multi_select, helper_method: :select_options_for_demo_form_status
           filter :user_id, :single_select, helper_method: :select_options_for_user
+          filter :email, :string, placeholder: "Search email"
           filter :age, :range, placeholder: "Form Age"
           filter :created_at, :date, placeholder: "Created at"
           filter :updated_at, :date, placeholder: "Updated at"
@@ -133,6 +134,13 @@ module CmAdmin
               form_field :theme_color, input_type: :color_picker, placeholder: "#000000", helper_text: "Pick a theme color"
             end
           end
+
+          cm_section "Constant Maps" do
+            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
+              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+              form_field :file, input_type: :single_file_upload
+            end
+          end
         end
 
         cm_edit page_title: "Edit Demo Form", page_description: "Enter all details to edit Demo Form" do
@@ -208,6 +216,13 @@ module CmAdmin
                 header_html_attrs: {class: "btn btn-outline-primary btn-sm"}
               form_field :renewal_date, input_type: :date, label: "Renewal date (default year selector)",
                 html_attrs: {data: {default_year_selector: true}}
+            end
+          end
+
+          cm_section "Constant Maps" do
+            nested_form_field :constant_maps, submit_text: "+ Add Constant Map", display_type: :card do
+              form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag, label: "Constant"
+              form_field :file, input_type: :single_file_upload
             end
           end
         end

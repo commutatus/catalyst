@@ -739,7 +739,7 @@ Create a new filter for a model.
 | Name                      | Type      | Description                                                                                                                                                                                                  |
 | ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `db_column_name`          | `String`  | The name of the database column.                                                                                                                                                                             |
-| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, or `:single_select`.                                                                                                               |
+| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, `:single_select`, or `:string`.                                                                                                               |
 | `placeholder`             | `String`  | The placeholder text for the filter.                                                                                                                                                                         |
 | `helper_method`           | `String`  | The helper method for the filter. Should be defined in `custom_helper.rb`.                                                                                                                                   |
 | `filter_with`             | `Symbol`  | Filter using the scope name on the model.                                                                                                                                                                    |
@@ -759,6 +759,7 @@ filter('status', :single_select, collection: ['draft', 'published'])
 filter('status', :multi_select,  helper_method: 'status_collection')
 filter('age', :range)
 filter('status', :multi_select, collection: ['draft', 'published'], allow_select_all_option: true)
+filter('email', :string)
 ```
 
 2. Creating a filter with default value lambda
@@ -960,6 +961,17 @@ eager_load_associations [:constant]
 ```ruby
 eager_load_associations(associations = [])
 ```
+
+> **Note:** cm-admin resolves these associations through [`ar_lazy_preload`](https://github.com/DmitryTsepelev/ar_lazy_preload) rather than ActiveRecord `includes`. Instead of loading every association eagerly at query time, the associations are registered on the relation and loaded for all returned records in a single query on first access — same N+1 protection, deferred until actually used.
+>
+> Host apps can go further and remove the need to declare `eager_load_associations` at all by enabling global auto-preload in an initializer:
+>
+> ```ruby
+> # config/initializers/ar_lazy_preload.rb
+> ArLazyPreload.config.auto_preload = true
+> ```
+>
+> With `auto_preload`, every accessed association is preloaded for the whole relation on first access — at the cost of occasionally preloading associations only a single record needs.
 
 ---
 

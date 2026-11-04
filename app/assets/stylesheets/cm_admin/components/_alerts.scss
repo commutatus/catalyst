@@ -2,7 +2,7 @@
 
 // New alert styles
 .cm-admin .alert {
-  @extend .alert-dismissible, .d-flex, .align-items-center;
+  @extend .d-flex, .align-items-center;
 }
 
 .table-index-alert {
@@ -54,7 +54,7 @@
 }
 
 .cm-admin .custom-auth-alert {
-  @extend .alert, .alert-info;
+  @extend .alert, .theme-info;
   align-items: flex-start !important;
   font-size: 13px;
   p {
@@ -63,7 +63,7 @@
 }
 
 .cm-admin .password-error-alert {
-  @extend .alert, .alert-danger;
+  @extend .alert, .theme-danger;
   &.hidden {
     display: none !important;
   }

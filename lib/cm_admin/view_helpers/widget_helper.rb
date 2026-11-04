@@ -11,9 +11,9 @@ module CmAdmin
           concat(content_tag(:h5, title, class: "chart-heading"))
           concat(content_tag(:p, description, class: "card-description")) if description.present?
           if data_source.is_a?(String)
-            concat(content_tag(:div, data_source, class: "alert alert-warning"))
+            concat(content_tag(:div, data_source, class: "alert theme-warning"))
           elsif data_source.nil? || (data_source.respond_to?(:empty?) && data_source.empty?)
-            concat(content_tag(:div, "No data available", class: "alert alert-info"))
+            concat(content_tag(:div, "No data available", class: "alert theme-info"))
           else
             data_source = transform_chart_data(data_source, chart_type)
             chart_attrs = apply_universal_chart_defaults(chart_type, chart_attrs)
@@ -22,7 +22,7 @@ module CmAdmin
         end
       rescue => e
         content_tag(:div, class: "cm-chart") do
-          content_tag(:div, "Error rendering chart: #{e.message}", class: "alert alert-danger")
+          content_tag(:div, "Error rendering chart: #{e.message}", class: "alert theme-danger")
         end
       end
 
@@ -130,7 +130,7 @@ module CmAdmin
         when :stacked_bar, :stacked_bar_chart
           stacked_bar_chart(data_source, chart_attrs)
         else
-          content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert alert-warning")
+          content_tag(:div, "Unsupported chart type: #{chart_type}", class: "alert theme-warning")
         end
       end
 
@@ -151,7 +151,7 @@ module CmAdmin
         return {} unless dashboard_filters.present?
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-        scoped_filters = %i[multi_select single_select date range].each_with_object({}) do |filter_type, hash|
+        scoped_filters = %i[multi_select single_select date range string].each_with_object({}) do |filter_type, hash|
           next unless all_filters[filter_type].present?
 
           filter_data = all_filters[filter_type].respond_to?(:permit!) ? all_filters[filter_type].permit! : all_filters[filter_type]
@@ -181,7 +181,7 @@ module CmAdmin
         if table_records.is_a?(ActiveRecord::Relation) &&
             !table_records.group_values.present? &&
             table_widget.eager_load_associations.present?
-          table_records.includes(table_widget.eager_load_associations)
+          table_records.lazy_preload(*table_widget.eager_load_associations)
         else
           table_records
         end

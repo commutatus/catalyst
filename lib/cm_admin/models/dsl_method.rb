@@ -576,7 +576,7 @@ module CmAdmin
 
       # Create a new filter for model
       # @param db_column_name [String] the name of column
-      # @param filter_type [String] the type of filter, +:date+, +:multi_select+, +:range+, +:search+, +:single_select+
+      # @param filter_type [String] the type of filter, +:date+, +:multi_select+, +:range+, +:search+, +:single_select+, +:string+
       # @param placeholder [String] the placeholder of filter
       # @param helper_method [String] the helper method for filter, should be defined in custom_helper.rb file
       # @param filter_with [Symbol] filter with scope name on model
@@ -590,6 +590,7 @@ module CmAdmin
       #  filter('status', :single_select, collection: ['draft', 'published'])
       #  filter('status', :multi_select,  helper_method: 'status_collection')
       #  filter('age', :range)
+      #  filter('email', :string)
       # @example Creating a filter with default value lambda
       #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
       #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })

@@ -7,7 +7,7 @@
 }
 
 .form-page,
-.modal-body {
+.dialog-body {
   background-color: $white;
   &__header {
     @extend .top-0, .bg-white;
@@ -36,8 +36,8 @@
       font-weight: 600;
     }
     &__inner {
-      @extend .card, .p-4;
-      background-color: var(--bs-gray-100);
+      @extend .card, .p-7;
+      background-color: #{$gray-100};
       &.nested_section {
         padding: 1rem !important;
         background-color: $nested-section-color;
@@ -52,7 +52,7 @@
   }
 
   .form-section-container {
-    @extend .p-4;
+    @extend .p-7;
     margin-bottom: 64px;
     @media screen and (max-width: 991px) {
       .row > [class^="col"] {
@@ -68,7 +68,7 @@
   }
 
   .form-submit-button-container {
-    @extend .position-fixed, .bottom-0, .bg-white, .py-3, .px-4, .w-100;
+    @extend .position-fixed, .bottom-0, .bg-white, .py-5, .px-7, .w-100;
     left: 225px;
     right: 0;
     border-top: 1px solid $gray-300;
@@ -192,8 +192,8 @@
 
   &-item.active {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
+      background-color: var(--primary-base);
+      border-color: var(--primary-base);
       color: $white;
     }
 
@@ -207,8 +207,8 @@
 
   &-item.completed {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-success);
-      border-color: var(--bs-success);
+      background-color: var(--success-base);
+      border-color: var(--success-base);
       color: $white;
     }
 
@@ -219,13 +219,13 @@
 
   &-item.error {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-danger);
-      border-color: var(--bs-danger);
+      background-color: var(--danger-base);
+      border-color: var(--danger-base);
       color: $white;
     }
 
     .cm-form-stepper-label {
-      color: var(--bs-danger);
+      color: var(--danger-fg);
       font-weight: 600;
     }
   }
@@ -301,7 +301,7 @@
 
 //form field styles
 .form-field {
-  @extend .mb-4;
+  @extend .mb-7;
 }
 
 .field-label {
@@ -345,7 +345,7 @@
     border-style: solid;
   }
   .upload-icon {
-    @extend .text-secondary;
+    @extend .fg-3;
   }
   &.disabled {
     background-color: $input-disabled-bg;
@@ -354,43 +354,149 @@
     pointer-events: none;
   }
   &.is-invalid {
-    border: 1px solid var(--bs-form-invalid-border-color);
+    border: 1px solid var(--danger-border);
   }
 }
 
 //upload attachment style
-[data-section="image-preview"] {
-  [data-section="destroy-attachment"] {
-    background-color: $grey-lightest-clr;
-    mix-blend-mode: multiply;
-    padding: 8px;
-    margin-bottom: 5px;
+[data-section="destroy-attachment"] {
+  background-color: $grey-lightest-clr;
+  mix-blend-mode: multiply;
+  padding: 8px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: $radius-6;
+  img {
+    object-fit: contain;
+  }
+
+  .cm-upload-file-icon {
+    width: 50px;
+    text-align: center;
+    font-size: 28px;
+    color: $ink-secondary-clr;
+  }
+
+  .cm-upload-file-info {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: $radius-6;
-    img {
-      object-fit: contain;
-    }
+    flex-direction: column;
+    align-items: flex-start;
+
     .btn-link {
-      width: 125px;
-      justify-content: start !important;
+      width: auto;
+      padding: 0;
+      line-height: 1.4;
+      text-align: left;
     }
-    .btn-ghost {
-      color: $red-regular-clr;
+
+    .cm-upload-file-size {
+      font-size: $t6-text;
+      color: $ink-secondary-clr;
+    }
+  }
+
+  .btn-ghost {
+    color: $red-regular-clr;
+    border: none;
+  }
+
+  &.upload-failed {
+    border: 1px solid $error-clr;
+  }
+
+  .cm-upload-progress {
+    flex: 0 0 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+
+    .cm-upload-progress-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: $radius-6;
+      background-color: $grey-regular-clr;
+      overflow: hidden;
+
+      .cm-upload-progress-fill {
+        height: 100%;
+        width: 0;
+        background-color: $brand-color;
+        transition: width 0.2s ease;
+      }
+    }
+
+    .cm-upload-progress-status {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 80px;
+    }
+
+    .cm-upload-progress-icon {
+      display: none;
+      font-size: 12px;
+    }
+
+    .cm-upload-progress-label {
+      font-size: $t6-text;
+      color: $ink-secondary-clr;
+    }
+
+    .cm-upload-progress-retry {
+      background: none;
       border: none;
+      padding: 0;
+      font-size: $t6-text;
+      color: $brand-color;
+      cursor: pointer;
+    }
+
+    &.complete {
+      .cm-upload-progress-fill {
+        background-color: $positive-clr;
+      }
+
+      .cm-upload-progress-label {
+        color: $positive-clr;
+      }
+
+      .cm-upload-progress-icon {
+        display: inline;
+        color: $positive-clr;
+      }
+    }
+
+    &.failed {
+      .cm-upload-progress-fill {
+        background-color: $error-clr;
+      }
+
+      .cm-upload-progress-label {
+        color: $error-clr;
+      }
+
+      .cm-upload-progress-icon {
+        display: inline;
+        color: $error-clr;
+      }
     }
   }
 }
 
 //Form card UI
 .form-card {
-  @extend .card, .mt-3;
-  background-color: var(--bs-gray-100);
+  @extend .card, .mt-5;
+  background-color: #{$gray-100};
   background-blend-mode: multiply;
   mix-blend-mode: multiply;
   .card-title-wrapper {
-    @extend .d-flex, .align-items-center, .mb-3;
+    @extend .d-flex, .align-items-center, .mb-5;
     justify-content: space-between;
     &:hover {
       div:last-of-type {
@@ -400,21 +506,21 @@
   }
   .card-title {
     font-size: $t4-text;
-    color: var(--bs-tertiary-color);
+    color: var(--fg-4);
     margin: 0;
   }
 }
 
 .form-modal {
   .form-info-text {
-    @extend .text-body, .mb-3;
+    @extend .fg-body, .mb-5;
   }
 }
 
 // Simple form UI
 .simple_form {
   .input {
-    @extend .mb-3;
+    @extend .mb-5;
   }
   label {
     @extend .form-label;
@@ -425,7 +531,7 @@
   input[type="submit"] {
     width: auto;
     float: right;
-    @extend .mt-3;
+    @extend .mt-5;
   }
   .tom-select {
     appearance: auto;
@@ -439,34 +545,31 @@
   background-color: $gray-100;
 }
 
-.dropdown-toggle {
+[data-bs-toggle="menu"] {
   align-items: center;
 }
 
 // Bulk Actions Dropdown
 .bulk-action-dropdown {
-  @extend .dropdown;
+  @extend .position-relative;
 
   display: flex;
   align-items: center;
-  .dropdown-toggle {
+  [data-bs-toggle="menu"] {
     font-size: $t4-text;
-    &::after {
-      vertical-align: middle;
-    }
   }
 
   .bulk-action-toggle {
-    --bs-btn-color: var(--bs-primary);
-    --bs-btn-hover-color: var(--bs-primary);
-    --bs-btn-active-color: var(--bs-primary);
-    --bs-btn-disabled-color: var(--bs-secondary-color);
-    --bs-btn-bg: transparent;
-    --bs-btn-border-color: transparent;
-    --bs-btn-hover-border-color: transparent;
-    --bs-btn-active-border-color: transparent;
-    --bs-btn-disabled-bg: transparent;
-    --bs-btn-disabled-border-color: transparent;
+    --btn-color: var(--primary-base);
+    --btn-hover-color: var(--primary-base);
+    --btn-active-color: var(--primary-base);
+    --btn-disabled-color: var(--fg-3);
+    --btn-bg: transparent;
+    --btn-border-color: transparent;
+    --btn-hover-border-color: transparent;
+    --btn-active-border-color: transparent;
+    --btn-disabled-bg: transparent;
+    --btn-disabled-border-color: transparent;
 
     text-decoration: none;
   }
@@ -489,7 +592,7 @@
     }
 
     .bulk-action-button {
-      @extend .d-flex, .align-items-center, .gap-2;
+      @extend .d-flex, .align-items-center, .gap-3;
 
       &:hover {
         text-decoration: none;
@@ -505,6 +608,12 @@
   }
 }
 
+// Check, radio and switch inputs with their label (Bootstrap 6 dropped the .form-check wrapper)
+.cm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 .cm-switch-label {
   font-size: $t4-text;

@@ -118,7 +118,7 @@
     &__form-body {
       .success-alert {
         .notice {
-          @extend .alert-success;
+          @extend .theme-success;
         }
       }
       .alert {
@@ -151,23 +151,8 @@
             }
           }
         }
-        .otp-input-group {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          .otp-input-box {
-            flex: 1 1 0;
-            min-width: 0;
-            height: 56px;
-            padding: 0;
-            text-align: center;
-            border-color: $grey-light-clr;
-            border-radius: 6px;
-            @include font($size: 20px, $weight: 600);
-          }
-          .otp-separator {
-            color: $grey-regular-clr;
-          }
+        .otp {
+          justify-content: center;
         }
         .auth-toggle-btn {
           font-size: $t4-text;
@@ -216,8 +201,8 @@
 // Error messages styling for auth pages
 #error_explanation {
   margin-bottom: 24px;
-  .alert-danger,
-  .alert-warning {
+  .alert.theme-danger,
+  .alert.theme-warning {
     font-size: $t4-text !important;
     margin-bottom: 0;
   }

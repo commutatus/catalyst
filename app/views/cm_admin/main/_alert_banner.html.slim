@@ -1,7 +1,7 @@
 - content = capture do
   .alert-banner-body
     .alert-banner-icon
-      i class="#{icon_class} fs-5 ms-2"
+      i class="#{icon_class} fs-lg ms-3"
     .alert-banner-content
       .alert-banner-header
         p== alert.header
@@ -11,5 +11,5 @@
 - if local_assigns[:alert_wrapper]
   = content
 - else
-  .alert class="alert-#{alert.type}" *alert.html_attrs
+  .alert class="theme-#{alert.type}" *alert.html_attrs
     = content

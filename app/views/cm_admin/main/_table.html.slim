@@ -4,7 +4,7 @@
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
-    p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
+    p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
     - if show_checkboxes
       p.table-selected-count.hidden data-section="cm-selected-count"
         span.table-info-separator aria-hidden="true"
@@ -20,7 +20,7 @@
         tr
           - if show_checkboxes
             th.check-box-space
-              input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+              input.check.check-sm type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - table_columns.each do |column|
             - if column.display_if.call(Current.user) && column.viewable
               th class=('d-none' if @hidden_columns.include?(column)) data-field-type="#{column.field_type}" data-column-name=column.field_name = I18n.t(column.header, default: column.header)
@@ -30,7 +30,7 @@
           tr.body-row id="row-#{ar_object.id}"
             - if show_checkboxes
               td.check-box-space
-                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
+                input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name

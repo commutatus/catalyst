@@ -28,8 +28,20 @@ module CmAdmin
           column :created_at, field_type: :datetime
         end
 
-        cm_show page_title: :name do
+        cm_show page_title: :cm_display_name do
           tab :profile, "" do
+            custom_action name: "mark_expired", display_name: "Expire", route_type: "member", verb: "patch",
+              icon_name: "fa-solid fa-triangle-exclamation", path: ":id/mark_expired", display_type: :modal,
+              display_if: lambda(&:live?),
+              modal_configuration: {title: "Expire Token",
+                                    confirmation_text: "Expire Token"} do
+              api_token = ::ApiToken.find(params[:id])
+              api_token.update!(expires_at: Time.current)
+              api_token
+            end
+            @action.alert_box body: "Manually expiring this token will affect active connections. The token can be re-enabled by editing it and setting a future expiry date.",
+              type: :warning
+
             cm_section "Token Details" do
               field :id
               field :name
@@ -60,6 +72,8 @@ module CmAdmin
           cm_section "Token Details" do
             form_field :name, input_type: :string, is_required: true, html_attrs: {maxlength: 100},
               helper_text: CmAdmin::ApiToken::NAME_HELPER_TEXT
+            form_field :expires_at, input_type: :date_time,
+              helper_text: "Set a new expiry date to extend or rotate the token validity."
           end
         end
       end

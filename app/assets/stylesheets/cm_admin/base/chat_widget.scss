@@ -265,11 +265,11 @@
     cursor: pointer;
 
     &--secondary {
-      @extend .btn, .btn-outline-dark, .btn-sm;
+      @extend .btn, .btn-outline, .theme-inverse, .btn-sm;
     }
 
     &--primary {
-      @extend .btn, .btn-outline-primary, .btn-sm;
+      @extend .btn, .btn-outline, .theme-primary, .btn-sm;
     }
 
     &--plain-no-border {

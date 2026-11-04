@@ -15,6 +15,7 @@ class DemoForm < ApplicationRecord
 
   has_many :constant_maps, as: :mappable, dependent: :destroy
   has_many :constants, through: :constant_maps
+  accepts_nested_attributes_for :constant_maps, allow_destroy: true
 
   accepts_nested_attributes_for :constant_maps, allow_destroy: true
 

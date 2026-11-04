@@ -290,7 +290,7 @@ module CmAdmin
             concat(content_tag(:div, class: "form-field #{"disabled" if field.disabled.call(form_obj.object)}") do
               concat set_form_label(field, form_obj, is_required)
               concat input_field_for_column(form_obj, field, is_required:)
-              concat tag.small field.helper_text, class: "form-text text-muted" if field.helper_text.present?
+              concat tag.small field.helper_text, class: "form-text fg-3" if field.helper_text.present?
               error_message = field_error_messages(resource, field.field_name).first
               concat(tag.div("#{field.label} #{error_message}".html_safe, class: "invalid-feedback")) if error_message
             end)
