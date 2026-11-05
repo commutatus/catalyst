@@ -1,4 +1,12 @@
 class CtBotAgent < RubyLLM::Agent
+  WRITE_TOOLS_GUIDANCE = <<~TEXT.squish
+    Tools that change data (such as create tools) pause for the user to confirm before they run.
+    Collect every required field first, then call the tool directly; do not ask for confirmation yourself.
+    When a write tool's result includes record_url, start your reply with a labeled "Record URL" field
+    whose markdown link text is the record's formatted_id (returned as friendly_id), or its id if that is missing.
+    If the user cancels, ask what they would like to change.
+  TEXT
+
   model provider: :openrouter do
     CmAdmin::PlatformSettings.fetch("ct-bot-model", "openai/gpt-5.6-sol")
   end
@@ -13,12 +21,14 @@ class CtBotAgent < RubyLLM::Agent
 
         Use the available tools to look up records and answer concisely.
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
+        #{WRITE_TOOLS_GUIDANCE}
       TEXT
     else
       <<~TEXT.squish
         You are the #{Rails.application.config.x.project_settings.name} admin assistant.
         Use the available tools to look up records and answer concisely.
         If the request is ambiguous, ask the user with the ask_user_question tool instead of guessing.
+        #{WRITE_TOOLS_GUIDANCE}
       TEXT
     end
   end

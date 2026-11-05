@@ -5,7 +5,7 @@ module CmAdmin
         return unless call_display_if(cm_field.display_if, form_obj.object, params)
 
         value = field_value_generator(form_obj, cm_field)
-        is_required = is_field_presence_validated?(form_obj, cm_field) if is_required.nil?
+        is_required = cm_field.required_for?(form_obj.object.class) if is_required.nil?
         is_invalid = field_error_messages(form_obj.object, cm_field.field_name).present?
         additional_class = is_required ? "required" : ""
         additional_class += " is-invalid" if is_invalid

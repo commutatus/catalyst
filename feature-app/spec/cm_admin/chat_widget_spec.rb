@@ -57,6 +57,48 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include("I need a refund")
     end
 
+    it "renders message links with target blank" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
+        content: %(<a href="https://example.com/cm_admin/posts/1" target="_blank">View post</a>))
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include('target="_blank"')
+    end
+
+    it "renders an open confirmation card with the tool call fields" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message)
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include("Demo form create")
+      expect(response.body).to include("Bot Form")
+      expect(response.body).to include('value="confirm"', 'value="cancel"')
+    end
+
+    it "renders a single question card without steps" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, ct_bot_message: bot_message)
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include('name="answers[0][selected][]"', 'value="Option A"', "Continue")
+      expect(response.body).not_to include("chat-widget__question-progress", "Submit answers")
+    end
+
+    it "renders a stepped card with one step per question" do
+      bot_message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include("chat-widget__question-progress", "1 of 2", "Next", "Submit answers")
+      expect(response.body).to include("Which option do you prefer?", "What should the form be called?")
+      expect(response.body).to include('name="answers[0][selected][]"', 'name="answers[1][text]"')
+      expect(response.body).not_to include('name="answers[1][selected][]"')
+    end
+
     it "returns 404 for another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
@@ -183,18 +225,68 @@ RSpec.describe "Chat widget", type: :request do
     let(:answer_url) { "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/answer" }
 
     it "records the selected option, closes the question and posts it as a user message" do
-      post answer_url, params: {selected: ["Option A"]}
+      post answer_url, params: {answers: {"0" => {selected: ["Option A"]}}}
 
       expect(response).to have_http_status(:see_other)
       expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
       expect(artifact.reload).not_to be_open
-      expect(artifact.response["selected"]).to eq(["Option A"])
+      expect(artifact.response["answers"]).to eq([{"question_id" => artifact.questions[0]["id"], "selected" => ["Option A"]}])
       answer_message = conversation.ct_bot_messages.where(role: :user).last
-      expect(answer_message.content.to_plain_text).to include("Option A")
+      expect(answer_message.content.to_plain_text).to eq("Option A")
+    end
+
+    it "records a typed answer for a text question" do
+      text_artifact = FactoryBot.create(:ct_bot_artifact, :text, ct_bot_message: bot_message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{text_artifact.id}/answer",
+        params: {answers: {"0" => {text: "Leave form"}}}
+
+      expect(text_artifact.reload.response["answers"])
+        .to eq([{"question_id" => text_artifact.questions[0]["id"], "text" => "Leave form"}])
+      expect(conversation.ct_bot_messages.where(role: :user).last.content.to_plain_text).to eq("Leave form")
+    end
+
+    it "records every answer of a multi-question artifact in one user message" do
+      multi = FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
+        params: {answers: {"0" => {selected: ["Option B"], text: ""}, "1" => {text: "Leave form"}}}
+
+      first_id, second_id = multi.questions.pluck("id")
+      expect(multi.reload.response["answers"]).to eq([
+        {"question_id" => first_id, "selected" => ["Option B"]},
+        {"question_id" => second_id, "text" => "Leave form"}
+      ])
+      expect(conversation.ct_bot_messages.where(role: :user).sole.content.to_plain_text)
+        .to eq("Which option do you prefer? — Option B\nWhat should the form be called? — Leave form")
+    end
+
+    it "keeps a multi-question artifact open when a question is unanswered" do
+      multi = FactoryBot.create(:ct_bot_artifact, :multiple_questions, ct_bot_message: bot_message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{multi.id}/answer",
+        params: {answers: {"0" => {selected: ["Option B"]}}}
+
+      expect(response).to have_http_status(:see_other)
+      expect(multi.reload).to be_open
+      expect(conversation.ct_bot_messages.where(role: :user)).to be_empty
+    end
+
+    it "submits while an optional question is left unanswered" do
+      mixed = FactoryBot.create(:ct_bot_artifact, :mixed_requirement, ct_bot_message: bot_message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{mixed.id}/answer",
+        params: {answers: {"0" => {selected: ["Option B"]}, "1" => {text: ""}}}
+
+      expect(mixed.reload).not_to be_open
+      expect(mixed.response["answers"])
+        .to eq([{"question_id" => mixed.questions[0]["id"], "selected" => ["Option B"]}])
+      expect(conversation.ct_bot_messages.where(role: :user).sole.content.to_plain_text)
+        .to eq("Which option do you prefer? — Option B\nAny extra notes? — Skipped")
     end
 
     it "keeps the question open and posts no message for an unknown option" do
-      post answer_url, params: {selected: ["Not an option"]}
+      post answer_url, params: {answers: {"0" => {selected: ["Not an option"]}}}
 
       expect(response).to have_http_status(:see_other)
       expect(artifact.reload).to be_open
@@ -204,7 +296,45 @@ RSpec.describe "Chat widget", type: :request do
     it "returns 404 for an artifact in another user's conversation" do
       other_conversation = FactoryBot.create(:ct_bot_conversation)
 
-      post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {selected: ["Option A"]}
+      post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {answers: {"0" => {selected: ["Option A"]}}}
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /cm_admin/bot_conversations/:conversation_id/artifacts/:id/confirm" do
+    let(:bot_message) { FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation) }
+    let!(:artifact) { FactoryBot.create(:ct_bot_artifact, :confirmation, ct_bot_message: bot_message) }
+    let(:confirm_url) { "/cm_admin/bot_conversations/#{conversation.id}/artifacts/#{artifact.id}/confirm" }
+
+    it "records the confirmation and posts it as a user message" do
+      post confirm_url, params: {decision: "confirm"}
+
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
+      expect(artifact.reload).to be_approved
+      expect(conversation.ct_bot_messages.where(role: :user).last.content.to_plain_text).to eq("Confirmed")
+    end
+
+    it "records a cancellation" do
+      post confirm_url, params: {decision: "cancel"}
+
+      expect(artifact.reload).not_to be_open
+      expect(artifact.response["approved"]).to be(false)
+    end
+
+    it "ignores an unknown decision" do
+      post confirm_url, params: {decision: "maybe"}
+
+      expect(response).to have_http_status(:see_other)
+      expect(artifact.reload).to be_open
+      expect(conversation.ct_bot_messages.where(role: :user)).to be_empty
+    end
+
+    it "returns 404 for an artifact in another user's conversation" do
+      other_conversation = FactoryBot.create(:ct_bot_conversation)
+
+      post confirm_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {decision: "confirm"}
 
       expect(response).to have_http_status(:not_found)
     end

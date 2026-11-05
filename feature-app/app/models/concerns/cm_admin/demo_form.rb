@@ -7,7 +7,7 @@ module CmAdmin
     included do
       cm_admin do
         actions only: []
-        mcp_actions
+        mcp_actions only: %i[list get aggregate create]
         icon_name "fa fa-database"
         description "Demo forms for testing all cm-admin field types and features."
 

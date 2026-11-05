@@ -3,6 +3,7 @@ module CmAdmin
     ERROR_MESSAGE = "Sorry, something went wrong. Please try again. " \
                     "If the problem persists, contact the developer.".freeze
     BROADCAST_INTERVAL = 0.25
+    CONFIRMATION_PROMPT = "Please review the details below and confirm before I proceed.".freeze
 
     attr_reader :reply
 
@@ -18,7 +19,7 @@ module CmAdmin
       Current.user = conversation.user
 
       response = stream_reply
-      if pending_questions.empty? && (!response.stopped? || response.content.blank?)
+      if agent.pending_approvals.empty? && (!response.stopped? || response.content.blank?)
         raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
       end
 
@@ -65,10 +66,15 @@ module CmAdmin
       @agent ||= CtBotAgent.new.tap do |agent|
         agent.before_request { |payload| request_payloads << payload }
         history.each do |message|
+          tool_calls = confirmation.tool_calls.index_by { |call| call["id"] } if message == confirmation&.ct_bot_message
           agent.add_message(role: message.role.to_sym, content: message.content.to_plain_text.presence,
-            attachments: message.files.map(&:blob))
+            attachments: message.files.map(&:blob), tool_calls:)
         end
       end
+    end
+
+    def confirmation
+      @confirmation ||= history.last&.ct_bot_artifacts&.find { |artifact| artifact.confirmation? && artifact.response.present? }
     end
 
     def pending_questions
@@ -78,7 +84,7 @@ module CmAdmin
     def stream_reply
       broadcasted_at = 0
       content = ""
-      agent.ask(last_message.content.to_plain_text.presence, with: last_message.files.map(&:blob)) do |chunk|
+      on_chunk = proc do |chunk|
         next if chunk.content.blank?
 
         reply.content = markdown_to_html(content << chunk.content)
@@ -87,16 +93,26 @@ module CmAdmin
         reply.broadcast
         broadcasted_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end
+      return agent.ask(last_message.content.to_plain_text.presence, with: last_message.files.map(&:blob), &on_chunk) unless confirmation
+
+      confirmation.tool_calls.each { |call| confirmation.approved? ? agent.approve(call["id"]) : agent.deny(call["id"]) }
+      agent.complete(&on_chunk)
     end
 
     def save_reply(text)
       reply.transaction do
-        pending_questions.each do |call|
+        questions = pending_questions.flat_map do |call|
           reply.ct_bot_artifacts.create!(kind: :question, payload: call.arguments.deep_stringify_keys,
-            tool_call_id: call.id)
+            tool_call_id: call.id).questions
         end
-        content = [text, *reply.ct_bot_artifacts.map { |artifact| artifact.payload["question"] }]
-          .compact_blank.join("\n\n")
+        writes = agent.pending_approvals - pending_questions
+        if writes.any?
+          reply.ct_bot_artifacts.create!(kind: :confirmation,
+            payload: {"tool_calls" => writes.map { |call| call.to_h.deep_stringify_keys }})
+        end
+        content = [text, *questions.pluck("question")]
+        content << CONFIRMATION_PROMPT if writes.any?
+        content = content.compact_blank.join("\n\n")
         reply.update!(content: markdown_to_html(content), status: :success, read: false)
       end
     end
@@ -148,7 +164,12 @@ module CmAdmin
     end
 
     def markdown_to_html(markdown)
-      Commonmarker.to_html(markdown, plugins: {syntax_highlighter: nil})
+      html = Commonmarker.to_html(markdown, plugins: {syntax_highlighter: nil})
+      fragment = Nokogiri::HTML.fragment(html)
+      fragment.css("a[href]").each do |link|
+        link["target"] = "_blank"
+      end
+      fragment.to_html
     end
   end
 end

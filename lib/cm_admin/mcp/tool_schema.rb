@@ -2,6 +2,10 @@ module CmAdmin
   module Mcp
     class ToolSchema
       SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
+      MULTI_VALUE_FORM_INPUT_TYPES = %i[multi_select checkbox_group].freeze
+      FORM_INPUT_COLUMN_TYPES = {
+        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, date_time: :datetime
+      }.freeze
 
       class << self
         def index_properties(cm_model)
@@ -10,6 +14,13 @@ module CmAdmin
 
         def show_properties(cm_model)
           field_properties(cm_model, :show)
+        end
+
+        def show_output_schema(cm_model)
+          properties = show_properties(cm_model)
+          properties["record_url"] = {type: %w[string null], description: "URL of the record in the admin UI"}
+          properties["nested_fields"] = {type: "object", description: "Nested field data"}
+          {type: "object", properties:}
         end
 
         def filter_schema(cm_model)
@@ -37,6 +48,32 @@ module CmAdmin
           end
         end
 
+        def form_field_schema(field, ar_model)
+          input_type = field.input_type.to_sym
+          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type)
+          column = ar_model.columns_hash[field.field_name.to_s]
+          schema = if column
+            map_column_type_to_json_schema(column.type, enum_values: ar_model.defined_enums[column.name], array: column.array || multi_value)
+          elsif multi_value
+            {type: "array", items: {type: %w[string integer]}}
+          else
+            map_column_type_to_json_schema(FORM_INPUT_COLUMN_TYPES.fetch(input_type, :string))
+          end
+
+          description = [(field.label if field.label.is_a?(String)), field.helper_text].compact_blank
+          if field.helper_method.present?
+            schema["x-helper-method"] = field.helper_method.to_s
+            schema["x-model-name"] = ar_model.name
+            description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
+          elsif field.collection.is_a?(Array)
+            values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
+            key = multi_value ? "items" : "enum"
+            schema[key] = values
+          end
+          schema[:description] = description.join(". ") if description.any?
+          schema.with_indifferent_access
+        end
+
         def field_key(field)
           return nil unless field.respond_to?(:field_name)
 
@@ -61,7 +98,7 @@ module CmAdmin
           properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
 
           if action_name == :show && model.respond_to?(:friendly)
-            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
+            properties["friendly_id"] = {type: "string", description: "Friendly ID if available"}
           end
 
           properties.with_indifferent_access
