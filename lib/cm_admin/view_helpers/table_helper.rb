@@ -14,12 +14,6 @@ module CmAdmin
         end
       end
 
-      # Pagination bar for index-style tables, carrying the per-page size and the
-      # index-preference storage key from the current page view.
-      def table_pagination(pagy, turbo_frame: nil)
-        CmAdmin::UI::PaginationComponent.new(pagy:, turbo_frame:, per_page: @records_per_page, storage_key: index_view_state_key)
-      end
-
       def index_record_link_text
         ->(record, column) { safe_first_column_field_text(record, column) }
       end
@@ -36,6 +30,18 @@ module CmAdmin
           path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
           path
         end
+      end
+
+      # Pagination bar for index-style tables, carrying the per-page size and the
+      # index-preference storage key from the current page view.
+      def table_pagination(pagy, turbo_frame: nil)
+        CmAdmin::UI::PaginationComponent.new(pagy:, turbo_frame:, per_page: @records_per_page, storage_key: index_view_state_key)
+      end
+
+      # "23 users found" above index-style tables and cards; "60,000+ ..." when the
+      # total is the planner estimate (see CmAdmin::RecordRelation#fast_count).
+      def table_records_count(pagy, records_name)
+        humanized_ar_collection_count(pagy.count, records_name, estimated: pagy.vars[:estimated_count])
       end
     end
   end

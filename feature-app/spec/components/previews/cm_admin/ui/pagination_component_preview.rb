@@ -5,9 +5,11 @@ module CmAdmin
       # @param count number
       # @param page number
       # @param per_page select { choices: [10, 20, 50, 100] }
-      def playground(count: 235, page: 3, per_page: 20)
+      # @param estimated toggle "Total is a planner estimate (fast_count)"
+      def playground(count: 235, page: 3, per_page: 20, estimated: false)
         per_page = per_page.to_i
-        render PaginationComponent.new(pagy: Pagy.new(count: count.to_i, page: page.to_i, items: per_page), per_page:)
+        pagy = Pagy.new(count: count.to_i, page: page.to_i, items: per_page, estimated_count: estimated)
+        render PaginationComponent.new(pagy:, per_page:)
       end
 
       def single_page
