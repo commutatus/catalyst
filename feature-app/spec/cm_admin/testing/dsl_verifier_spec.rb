@@ -21,7 +21,7 @@ RSpec.describe CmAdmin::Testing::DslVerifier do
     issues = issues_for do
       actions only: %i[index show]
       cm_index do
-        filter :is_featured, :single_select, filter_with: :featured_filter, collection: [["Yes", true], ["No", false]]
+        filter :is_featured, :single_select, filter_with: :featured_filter, helper_method: :cm_boolean_filter_options
         column :title
         column :summary
         column :full_name, field_type: :association, association_name: :user, association_type: :belongs_to

@@ -10,8 +10,12 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     end
   end
 
-  def build_filter(collection: nil, allow_empty_option: nil, filter_type: :single_select, fetch_config: nil)
-    options = {collection: collection}
+  def build_filter(options_list = nil, allow_empty_option: nil, filter_type: :single_select, fetch_config: nil)
+    options = {}
+    if options_list
+      view.define_singleton_method(:school_options) { options_list }
+      options[:helper_method] = :school_options
+    end
     options[:allow_empty_option] = allow_empty_option unless allow_empty_option.nil?
     options[:fetch_config] = fetch_config if fetch_config
     CmAdmin::Models::Filter.new(
@@ -23,13 +27,13 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
 
   describe "#filter_empty_option_allowed?" do
     it "returns false when allow_empty_option is explicitly false" do
-      filter = build_filter(collection: [["Version A", 1]], allow_empty_option: false)
+      filter = build_filter([["Version A", 1]], allow_empty_option: false)
 
       expect(view.send(:filter_empty_option_allowed?, filter)).to be false
     end
 
     it "returns true when allow_empty_option is not set" do
-      filter = build_filter(collection: [["Version A", 1]])
+      filter = build_filter([["Version A", 1]])
 
       expect(view.send(:filter_empty_option_allowed?, filter)).to be true
     end
@@ -37,15 +41,25 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
 
   describe "#filter_options_for" do
     it "does not prepend the (Empty) option when allow_empty_option is false" do
-      filter = build_filter(collection: [["Version A", 1], ["Version B", 2]], allow_empty_option: false)
+      filter = build_filter([["Version A", 1], ["Version B", 2]], allow_empty_option: false)
 
       expect(view.filter_options_for(filter)).to eq([["Version A", 1], ["Version B", 2]])
     end
 
     it "prepends the (Empty) option by default" do
-      filter = build_filter(collection: [["Version A", 1]])
+      filter = build_filter([["Version A", 1]])
 
       expect(view.filter_options_for(filter)).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
+    end
+
+    it "uses the built-in boolean helper for Yes/No options" do
+      filter = CmAdmin::Models::Filter.new(
+        db_column_name: :is_featured,
+        filter_type: :single_select,
+        options: {helper_method: :cm_boolean_filter_options, allow_empty_option: false}
+      )
+
+      expect(view.filter_options_for(filter)).to eq([["Yes", true], ["No", false]])
     end
 
     context "with a fetch_config filter" do
@@ -66,8 +80,8 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
         )
       end
 
-      it "falls back to the collection when the fetch value_method is not a column" do
-        filter = build_filter(collection: [["Version A", 1]],
+      it "falls back to the helper options when the fetch value_method is not a column" do
+        filter = build_filter([["Version A", 1]],
           fetch_config: {model: "FetchUser", scope_name: "cm_admin_search", value_method: "full_name"})
 
         expect(view.filter_options_for(filter, value: "x")).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
@@ -123,7 +137,7 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     before { view.define_singleton_method(:params) { {} } }
 
     it "shows the selected option label" do
-      filter = build_filter(collection: [["Version A", "1"], ["Version B", "2"]])
+      filter = build_filter([["Version A", "1"], ["Version B", "2"]])
 
       expect(view.select_filter_chip_display_value(filter, "1")).to eq("Version A")
     end
@@ -135,14 +149,14 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     end
 
     it "summarizes multiple selected options" do
-      filter = build_filter(collection: [["Version A", "1"], ["Version B", "2"], ["Version C", "3"]],
+      filter = build_filter([["Version A", "1"], ["Version B", "2"], ["Version C", "3"]],
         filter_type: :multi_select)
 
       expect(view.select_filter_chip_display_value(filter, %w[1 2])).to eq("Version A + 1")
     end
 
     it "returns nil for blank values" do
-      filter = build_filter(collection: [["Version A", "1"]])
+      filter = build_filter([["Version A", "1"]])
 
       expect(view.select_filter_chip_display_value(filter, nil)).to be_nil
       expect(view.select_filter_chip_display_value(filter, "")).to be_nil
