@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { validateForm } from "cm_admin/controllers/form_validation_controller";
+import { hasPendingUploads } from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
   submit(event) {
@@ -7,7 +8,7 @@ export default class extends Controller {
 
     const modal = this.element.closest(".modal");
     const form = modal.querySelector("form");
-    if (!form) return;
+    if (!form || hasPendingUploads(form)) return;
 
     const submitButton = this.element;
     const spinnerButton = submitButton.parentElement.querySelector(

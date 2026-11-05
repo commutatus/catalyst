@@ -20,6 +20,9 @@
   --bs-btn-border-color: var(--bs-primary);
   --bs-btn-hover-color: var(--bs-white);
   --bs-btn-hover-bg: #{shade-color($primary, 10%)};
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
   @extend .btn, .btn-sm, .btn-icon-spacing;
   &:active {
     background-color: #{shade-color($primary, 10%)} !important;

@@ -23,11 +23,13 @@ export default class extends Controller {
   static targets = ["input", "label", "preview"];
 
   connect() {
-    this.abortOnDrawerHidden = this.abortOnDrawerHidden.bind(this);
-    const drawer = this.element.closest(".cm-drawer");
-    if (drawer) {
-      drawer.addEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
-    }
+    this.abortOnContainerHidden = this.abortOnContainerHidden.bind(this);
+    this.element
+      .closest(".cm-drawer")
+      ?.addEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+    this.element
+      .closest(".modal")
+      ?.addEventListener("hidden.bs.modal", this.abortOnContainerHidden);
   }
 
   get uploadUrl() {
@@ -201,14 +203,18 @@ export default class extends Controller {
     delete form?.dataset.waitingSubmit;
   }
 
-  abortOnDrawerHidden() {
+  abortOnContainerHidden() {
     this.abortAllUploads();
   }
 
   disconnect() {
     this.abortAllUploads();
-    const drawer = this.element.closest(".cm-drawer");
-    drawer?.removeEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+    this.element
+      .closest(".cm-drawer")
+      ?.removeEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+    this.element
+      .closest(".modal")
+      ?.removeEventListener("hidden.bs.modal", this.abortOnContainerHidden);
   }
 
   removeAttachment(event) {

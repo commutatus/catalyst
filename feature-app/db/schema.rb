@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -762,6 +762,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "sub_forms", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "demo_form_id", null: false
+    t.string "name"
+    t.integer "position"
+    t.datetime "updated_at", null: false
+    t.index ["demo_form_id"], name: "index_sub_forms_on_demo_form_id"
+  end
+
   create_table "translations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "interpolations"
@@ -858,5 +867,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "sub_forms", "demo_forms"
   add_foreign_key "users", "cm_roles"
 end
