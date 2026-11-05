@@ -32,7 +32,8 @@ module CmAdmin
       def dashboard_style_hash_columns
         hash_columns = [
           {field: :title, label: "Title", field_type: :string},
-          {field: :status, label: "Status", field_type: :badge},
+          {field: :status, label: "Status", field_type: :badge,
+           badge_class: {draft: "cm-badge-yellow", live: "cm-badge-green", archived: "cm-badge-gray"}},
           {field: :created_on, label: "Created", field_type: :date}
         ]
         render TableComponent.new(columns: hash_columns, records:, empty_message: "No records found")

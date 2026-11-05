@@ -18,12 +18,16 @@ module CmAdmin
     # empty_message:  colspan row rendered when records is empty; nil leaves tbody empty
     class TableComponent < CmAdmin::ApplicationComponent
       # Normalized view over CmAdmin::Models::Column, CmAdmin::Models::Field and the
-      # plain hashes dashboard table widgets can define.
-      ColumnView = Struct.new(:raw, :field_name, :header, :type, :no_wrap, :cm_css_class, :hidden) do
+      # plain hashes dashboard table widgets can define. `renderable` is the object
+      # handed to the field helpers — hashes are wrapped in a real Column since
+      # show_field_value expects column readers.
+      ColumnView = Struct.new(:raw, :renderable, :field_name, :header, :type, :no_wrap, :cm_css_class, :hidden) do
         def field_type
           (type || :string).to_s
         end
       end
+
+      HASH_COLUMN_ATTRIBUTES = %i[field_type badge_class badge_helper_texts format prefix suffix precision link_text].freeze
 
       def initialize(columns:, records:, selectable: false, bulk_actions: false, hidden_columns: [],
         actions_model: nil, record_link: nil, link_text: nil, empty_message: nil)
@@ -56,6 +60,7 @@ module CmAdmin
 
           ColumnView.new(
             raw: column,
+            renderable: renderable_column(column),
             field_name: column_attr(column, :field_name, :field),
             header: column_attr(column, :header, :label),
             type: column_attr(column, :field_type),
@@ -78,7 +83,7 @@ module CmAdmin
 
       def cell_value(record, column)
         if helpers.respond_to?(:show_field_value)
-          helpers.show_field_value(record, column.raw)
+          helpers.show_field_value(record, column.renderable)
         elsif column.field_name.present?
           record.send(column.field_name)
         end
@@ -99,8 +104,8 @@ module CmAdmin
 
       def copy_button?(record, column)
         helpers.respond_to?(:display_copy_button?) &&
-          column.raw.respond_to?(:copyable) &&
-          helpers.display_copy_button?(column.raw, record)
+          column.renderable.respond_to?(:copyable) &&
+          helpers.display_copy_button?(column.renderable, record)
       end
 
       def colspan
@@ -122,6 +127,15 @@ module CmAdmin
 
       def current_user
         ::Current.user if defined?(::Current)
+      end
+
+      # Dashboard widgets can declare plain hash columns; wrap them so field
+      # helpers (show_field_value, copy button) get a real Column.
+      def renderable_column(column)
+        return column unless column.is_a?(Hash)
+
+        attributes = column.slice(*HASH_COLUMN_ATTRIBUTES)
+        CmAdmin::Models::Column.new(column_attr(column, :field_name, :field), attributes)
       end
 
       def column_attr(column, *names)
