@@ -7,7 +7,7 @@ class EmailJobNotificationService
 
     send_failure_notification(email_log, recipients)
   rescue => e
-    Airbrake.notify(e, context: {message: "Failed to send email job failure notification"})
+    Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "Failed to send email job failure notification"})
   end
 
   private
@@ -44,7 +44,7 @@ class EmailJobNotificationService
       notify_on_failure: false
     )
   rescue => e
-    Airbrake.notify(e, context: {message: "Failed to send email job failure notification email"})
+    Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "Failed to send email job failure notification email"})
   end
 
   def build_email_log_url(email_log)

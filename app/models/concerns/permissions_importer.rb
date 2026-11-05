@@ -82,8 +82,10 @@ class PermissionsImporter
             }
           end
         rescue => e
-          Airbrake.notify(
-            error: e,
+          Rails.error.report(
+            e,
+            handled: true,
+            source: "cm_admin",
             context: {
               line_number: index + 2,
               identifier: row_data["role_name"] || ""

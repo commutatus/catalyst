@@ -36,7 +36,7 @@ module CmAdmin
       display_text = display_name(linkable)
       link_to display_text, ct_path(:show, linkable, linkable.id), data: {turbo_frame: "_top"}
     rescue NameError => e
-      Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_eventable failed"}) if defined?(Airbrake)
+      Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "CmWebhookEventHelper#format_eventable failed"})
       record.eventable_type&.presence || "-"
     end
 
@@ -53,7 +53,7 @@ module CmAdmin
       link_to(email, ct_path(:show, linkable, linkable.id),
         data: {turbo_frame: "_top"})
     rescue NameError => e
-      Airbrake.notify(e, context: {message: "CmWebhookEventHelper#format_event_recipient failed"}) if defined?(Airbrake)
+      Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "CmWebhookEventHelper#format_event_recipient failed"})
       email
     end
 

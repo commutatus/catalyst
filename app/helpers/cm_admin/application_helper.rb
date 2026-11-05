@@ -209,7 +209,7 @@ module CmAdmin
         end
         links << {text: title_text, path: show_path}
       rescue => e
-        Airbrake.notify(e)
+        Rails.error.report(e, handled: true, source: "cm_admin")
         links = []
         links << {text: "#{model_plural} /", path: ct_path(:index, model_name)}
         links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?

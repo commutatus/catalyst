@@ -10,7 +10,7 @@ module CmAdmin
       webhook_success_response
     rescue => e
       Rails.logger.error("Webhook processing failed: #{e.class} #{e.message}")
-      Airbrake.notify(e, context: {message: "Webhook processing failed"}) if defined?(Airbrake)
+      Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "Webhook processing failed"})
       webhook_error_response(e)
     end
 

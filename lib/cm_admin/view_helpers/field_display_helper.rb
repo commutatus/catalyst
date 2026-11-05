@@ -174,7 +174,7 @@ module CmAdmin
       end
 
       def capture_field_error(err, ar_object, field_name)
-        Airbrake.notify(err, context: {model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id)})
+        Rails.error.report(err, handled: true, source: "cm_admin", context: {model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id)})
 
         content_tag(:span, "ERR: Contact Support", class: "text-danger", title: err.message)
       end

@@ -63,7 +63,7 @@ module CmAdmin
       )
     rescue => e
       Rails.logger.error("CmAdmin::CtBotTranscriptionService cost tracking failed: #{e.class} - #{e.message}")
-      Airbrake.notify(e)
+      Rails.error.report(e, handled: true, source: "cm_admin")
     end
   end
 end
