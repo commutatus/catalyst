@@ -115,17 +115,12 @@ Four admin-managed settings under the **Catalyst AI** category configure
 runtime behavior (create them via
 `CmPlatformSetting.add_cm_default_settings` or the Platform Settings page):
 
-| Setting                    | Slug                         | Purpose                                                          | Default                         |
-| -------------------------- | ---------------------------- | ---------------------------------------------------------------- | ------------------------------- |
-| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                     | `Hi! How can I help you today?` |
-| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                      | `openai/gpt-5.6-sol`            |
-| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `CtBotReplyJob` and `CtBotTranscriptionJob` | `default`                     |
-| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input               | `openai/gpt-transcribe`         |
-
-:::note
-Platform settings are loaded into `PLATFORM_SETTINGS` at boot. Restart the
-app **and** Sidekiq after changing them.
-:::
+| Setting                    | Slug                         | Purpose                                                            | Default                         |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------ | ------------------------------- |
+| CT Bot Greeting            | `ct-bot-greeting`            | Message shown at the start of every new chat                       | `Hi! How can I help you today?` |
+| CT Bot Model               | `ct-bot-model`               | OpenRouter model ID (e.g. `openai/gpt-5.6`)                        | `openai/gpt-5.6-sol`            |
+| CT Bot Queue               | `ct-bot-queue`               | Sidekiq queue used for `CtBotReplyJob` and `CtBotTranscriptionJob` | `default`                       |
+| CT Bot Transcription Model | `ct-bot-transcription-model` | OpenRouter model ID used to transcribe voice input                 | `openai/gpt-transcribe`         |
 
 ---
 

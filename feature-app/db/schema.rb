@@ -546,35 +546,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
     t.index ["date"], name: "index_holidays_on_date", unique: true
   end
 
-  create_table "leave_requests", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.integer "day_session"
-    t.integer "duration_type", null: false
-    t.date "end_date", null: false
-    t.bigint "leave_type_id", null: false
-    t.text "reason", null: false
-    t.date "start_date", null: false
-    t.integer "status", default: 0, null: false
-    t.jsonb "status_change_log", default: {}, null: false
-    t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["leave_type_id"], name: "index_leave_requests_on_leave_type_id"
-    t.index ["user_id"], name: "index_leave_requests_on_user_id"
-  end
-
-  create_table "leave_types", force: :cascade do |t|
-    t.integer "annual_quota"
-    t.integer "apply_before_days"
-    t.datetime "created_at", null: false
-    t.integer "expiry_days"
-    t.boolean "is_carry_forward", default: false, null: false
-    t.boolean "is_compensatory", default: false, null: false
-    t.integer "maximum_carry_forward_quota"
-    t.string "name", null: false
-    t.integer "status", default: 0, null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "job_application_answers", force: :cascade do |t|
     t.text "answer"
     t.datetime "created_at", null: false
@@ -627,6 +598,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
     t.bigint "updated_by_id"
     t.index ["created_by_id"], name: "index_jobs_on_created_by_id"
     t.index ["updated_by_id"], name: "index_jobs_on_updated_by_id"
+  end
+
+  create_table "leave_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "day_session"
+    t.integer "duration_type", null: false
+    t.date "end_date", null: false
+    t.bigint "leave_type_id", null: false
+    t.text "reason", null: false
+    t.date "start_date", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "status_change_log", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["leave_type_id"], name: "index_leave_requests_on_leave_type_id"
+    t.index ["user_id"], name: "index_leave_requests_on_user_id"
+  end
+
+  create_table "leave_types", force: :cascade do |t|
+    t.integer "annual_quota"
+    t.integer "apply_before_days"
+    t.datetime "created_at", null: false
+    t.integer "expiry_days"
+    t.boolean "is_carry_forward", default: false, null: false
+    t.boolean "is_compensatory", default: false, null: false
+    t.integer "maximum_carry_forward_quota"
+    t.string "name", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "otp_requests", force: :cascade do |t|
@@ -836,8 +836,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
   add_foreign_key "employee_leave_balances", "constants", column: "calendar_year_id"
   add_foreign_key "employee_leave_balances", "leave_types"
   add_foreign_key "employee_leave_balances", "users"
-  add_foreign_key "leave_requests", "leave_types"
-  add_foreign_key "leave_requests", "users"
   add_foreign_key "job_application_answers", "job_applications"
   add_foreign_key "job_application_answers", "job_questions"
   add_foreign_key "job_application_answers", "users", column: "created_by_id"
@@ -851,6 +849,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
   add_foreign_key "job_questions", "users", column: "updated_by_id"
   add_foreign_key "jobs", "users", column: "created_by_id"
   add_foreign_key "jobs", "users", column: "updated_by_id"
+  add_foreign_key "leave_requests", "leave_types"
+  add_foreign_key "leave_requests", "users"
   add_foreign_key "otp_requests", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

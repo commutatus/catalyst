@@ -153,9 +153,9 @@ module CmAdmin
       end
     end
 
-    def humanized_ar_collection_count(count, model_name)
+    def humanized_ar_collection_count(count, model_name, estimated: false)
       table_name = (count == 1) ? model_name.singularize : model_name.pluralize
-      "#{number_with_delimiter(count.to_i)} #{table_name.humanize.downcase} found"
+      "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)
@@ -185,12 +185,8 @@ module CmAdmin
     }.freeze
 
     def cm_auth_layout_class
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
       classes = (auth_layout == "split_screen") ? "split-screen-layout" : "background-image-layout"
       classes += " no-image" if auth_layout == "background_image" && login_image_url.blank?
       classes
@@ -209,12 +205,8 @@ module CmAdmin
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?

@@ -46,7 +46,7 @@ module CmAdmin
     end
 
     def transcription_model
-      PLATFORM_SETTINGS["ct-bot-transcription-model"].presence || DEFAULT_MODEL
+      CmAdmin::PlatformSettings.fetch("ct-bot-transcription-model", DEFAULT_MODEL)
     end
 
     def track_cost(result)

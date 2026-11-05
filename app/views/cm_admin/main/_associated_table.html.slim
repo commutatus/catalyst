@@ -4,7 +4,7 @@
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
-    p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s)}"
+    p.table-total-count = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s, estimated: @associated_ar_object.pagy.vars[:estimated_count])}"
     - if show_checkboxes
       p.table-selected-count.hidden data-section="cm-selected-count"
         span.table-info-separator aria-hidden="true"
