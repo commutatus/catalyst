@@ -7,6 +7,9 @@
 lexxy-editor {
   container-type: inline-size;
   container-name: lexxy-editor;
+
+  // Same corners as the other fields (Bootstrap 6 form controls).
+  border-radius: var(--control-border-radius, var(--radius-5));
 }
 
 // When container is narrow (toolbar items would overflow)
@@ -201,7 +204,11 @@ lexxy-editor,
 
           &:hover {
             color: var(--primary-base);
-            background-color: color-mix(in oklch, var(--primary-base) 10%, transparent);
+            background-color: color-mix(
+              in oklch,
+              var(--primary-base) 10%,
+              transparent
+            );
           }
 
           i {

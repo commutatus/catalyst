@@ -122,9 +122,11 @@ i.btn-ghost {
   --bs-border-width: var(--border-width);
   --bs-border-color: var(--border-color);
   --bs-border-color-translucent: var(--border-color-translucent);
-  --bs-border-radius: var(--radius-4);
-  --bs-border-radius-sm: var(--radius-3);
-  --bs-border-radius-lg: var(--radius-5);
+
+  // Tom Select's controls should have the same corners as Bootstrap 6 fields (--radius-5).
+  --bs-border-radius: var(--radius-5);
+  --bs-border-radius-sm: var(--radius-4);
+  --bs-border-radius-lg: var(--radius-6);
   --bs-box-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 7.5%);
   --bs-form-valid-color: var(--success-fg);
   --bs-form-invalid-color: var(--danger-fg);
