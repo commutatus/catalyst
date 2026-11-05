@@ -107,13 +107,26 @@
     margin-right: 0.25rem;
   }
 
+  // Secondary information: "Label: value" pairs on one wrapping line. Values can be block
+  // markup (badge fields render a `div.d-flex` with the status tag), so the field and its value
+  // are flex containers to keep the value next to its label.
   &__result-meta {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
     margin-top: 0.25rem;
   }
 
   &__result-field {
-    margin-right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    > span:last-child {
+      display: inline-flex;
+      align-items: center;
+    }
   }
 
   &__result-field-name {
