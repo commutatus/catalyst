@@ -12,6 +12,14 @@
 }
 
 .dialog {
+  // `.dialog-body` has its own white background (form.scss) and Bootstrap 6 dialogs don't clip
+  // their children, so a dialog without a footer (custom modals) showed square bottom corners.
+  // (Not `:last-child`: date pickers inside a dialog append their calendar to it.)
+  > .dialog-body:not(:has(~ .dialog-footer)) {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+
   .dialog-header {
     .dialog-title {
       font-size: $t2-text;

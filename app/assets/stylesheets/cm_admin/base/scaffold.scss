@@ -99,7 +99,7 @@ a {
 .input-wrapper {
   margin-bottom: 24px;
   input,
-  select, 
+  select,
   textarea {
     width: 480px;
   }
@@ -135,6 +135,20 @@ a {
 
 .toast {
   background-color: $white;
+
+  // Toasts use CM Admin's (Catalyst) semantic colours rather than Bootstrap 6's palette.
+  &.toast-success,
+  &.toast-danger {
+    color: $white;
+  }
+
+  &.toast-success {
+    background-color: $positive-clr;
+  }
+
+  &.toast-danger {
+    background-color: $error-clr;
+  }
 }
 
 input[data-cm-id="cm_serial_no"] {

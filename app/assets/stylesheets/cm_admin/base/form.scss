@@ -170,7 +170,10 @@
     background-color: $gray-200;
     color: $gray-600;
     border: 2px solid $gray-300;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
   }
 
   &-label {
@@ -300,14 +303,20 @@
 }
 
 //form field styles
+// `.form-field` is also a Bootstrap 6 class: a grid with an 8px gap. Together with the label's
+// own bottom margin that doubled the label-to-field spacing, so split it: 4px gap (also the
+// space above helper text) + 4px label margin = 8px, as before the migration.
 .form-field {
   @extend .mb-7;
+
+  gap: 4px;
 }
 
 .field-label {
   @extend .form-label;
   font-size: $t4-text;
   font-weight: 600;
+  margin-bottom: 4px;
 }
 
 .required-label::after {
@@ -330,7 +339,7 @@
   padding: 6px 12px;
   gap: 4px;
   border: 1px dashed $input-border-color;
-  border-radius: $radius-6;
+  border-radius: var(--control-border-radius, var(--radius-5));
   cursor: pointer;
   transition: all 0.3s ease;
   background-color: $white;
@@ -622,6 +631,6 @@
 
 .form-floating {
   label {
-    color: $floating-label-color !important; 
+    color: $floating-label-color !important;
   }
 }

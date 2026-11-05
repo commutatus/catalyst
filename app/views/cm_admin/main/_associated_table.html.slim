@@ -37,7 +37,7 @@
             - table_columns.each_with_index do |column, index|
               - if column.display_if.call(Current.user) && column.viewable
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name
-                  span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.field_type.to_s} #{column.cm_css_class} "
+                  span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.cm_css_class}"
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
                       - is_self_associated = @model.ar_model.model_name.singular == @associated_model.name.underscore
                       - new_entry = { 'model' => @model.name.underscore, 'id' => params[:id], 'associated' => @action.name.to_s }

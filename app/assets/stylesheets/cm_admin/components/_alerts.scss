@@ -5,6 +5,57 @@
   @extend .d-flex, .align-items-center;
 }
 
+// Alerts use CM Admin's own (Catalyst) semantic colours instead of Bootstrap 6's palette:
+// a light tint for the background, a lighter shade for the border, the regular colour for the
+// icon and the normal text colour for the message. Bootstrap's .alert reads these --theme-*
+// tokens, so every `theme-*` alert (alert_box, flash banners, form errors) picks them up.
+// The `theme-*` classes live in Bootstrap's `helpers` layer, which comes after `custom`, so the
+// tokens need !important to win (important declarations in earlier layers take precedence).
+$cm-alert-colors: (
+  "info": (
+    $blue-lightest-clr,
+    $blue-light-clr,
+    $blue-regular-clr,
+  ),
+  "primary": (
+    $blue-lightest-clr,
+    $blue-light-clr,
+    $blue-regular-clr,
+  ),
+  "success": (
+    $green-lightest-clr,
+    $green-light-clr,
+    $green-regular-clr,
+  ),
+  "warning": (
+    $yellow-lightest-clr,
+    $yellow-light-clr,
+    $yellow-regular-clr,
+  ),
+  "danger": (
+    $red-lightest-clr,
+    $red-light-clr,
+    $red-regular-clr,
+  ),
+);
+
+@each $name, $colors in $cm-alert-colors {
+  .alert.theme-#{$name} {
+    --theme-bg-subtle: #{nth($colors, 1)} !important;
+    --theme-border: #{nth($colors, 2)} !important;
+    --theme-fg: #{$primary-text-clr} !important;
+
+    .alert-banner-icon {
+      color: #{nth($colors, 3)};
+    }
+  }
+}
+
+// alert_box renders inside `.cm-alert`; keep it off the section, label or field below it.
+.cm-alert:not(:last-child) {
+  margin-bottom: 16px;
+}
+
 .table-index-alert {
   margin-bottom: 0px;
 }
