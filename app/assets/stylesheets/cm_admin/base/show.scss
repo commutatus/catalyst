@@ -21,11 +21,25 @@
       }
       .nav-link {
         @include font($size: $t4-text, $color: $ink-lighter-clr);
-        border-radius: 0px;
+
+        // Tabs are underlined, not boxed: no rounded corners, no side borders (Bootstrap 6's
+        // transparent 1px borders slanted the ends of the active underline) and no hover fill
+        // (it covered the tab bar's bottom border).
+        border-width: 0 0 3px;
+        border-style: solid;
+        border-color: transparent;
+        border-radius: 0;
+
+        &:hover,
+        &:focus {
+          color: $ink-regular-clr;
+          background-color: transparent;
+        }
 
         .in-active-badge {
           @extend .badge !optional;
-          background: $gray-100;
+
+          background: $gray-200;
           color: $ink-lighter-clr;
         }
 
@@ -38,7 +52,7 @@
 
       .nav-link.active {
         color: $brand-color;
-        border-bottom: 3px $brand-color solid;
+        border-bottom-color: $brand-color;
         background-color: $white;
       }
     }
