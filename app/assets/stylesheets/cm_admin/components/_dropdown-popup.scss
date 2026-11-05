@@ -17,12 +17,17 @@
     background-color: $white;
     border: 1px solid $dropdown-border-clr;
     box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.16);
-    border-radius: $radius-4;
 
+    // Same corners as Bootstrap 6 menus (sort, more actions); clip the list hover and footer.
+    border-radius: var(--menu-border-radius, var(--radius-7));
+    overflow: hidden;
+
+    // The search box is a regular bordered field, so it gets the same focus ring as every
+    // other field (the borderless input's ring was clipped by the popup edges).
     .search-area {
+      padding: 8px;
       input {
         @extend .form-control;
-        border: none;
         &::placeholder {
           font-size: $t4-text;
         }
@@ -37,6 +42,11 @@
         max-width: 500px;
         max-height: 240px;
         overflow-y: auto;
+      }
+
+      // Nothing selected yet: no empty bordered strip above the search box.
+      &:not(:has(.chip)) {
+        display: none;
       }
       .chip {
         @extend .d-inline-flex, .align-items-center;
@@ -70,9 +80,6 @@
         }
         &:hover {
           background: $grey-lighter-clr;
-          &:nth-last-child(1) {
-            border-radius: 0 0 4px 4px;
-          }
         }
       }
       .selected {
@@ -118,12 +125,16 @@
       }
     }
 
+    // Same bottom panel as the sort menu: grey strip, equal-width buttons.
     .popup-footer {
-      display: grid;
-      grid-template-columns: 50px 1fr;
-      grid-gap: 8px;
+      display: flex;
+      gap: 8px;
       padding: 8px 16px;
-      background-color: $grey-lightest-clr;
+      background-color: var(--bg-1);
+
+      button {
+        flex: 1;
+      }
     }
   }
 }

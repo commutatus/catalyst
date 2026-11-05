@@ -111,6 +111,22 @@
         margin: 0 !important;
         padding: 8px 16px;
         gap: 8px !important;
+
+        // These are CM buttons (.btn-secondary, ...) rendered as menu items: drop their
+        // button colours so hover, focus and click look like every other menu item instead
+        // of the button's dark pressed state.
+        color: var(--menu-item-color);
+        background-color: transparent;
+        border-color: transparent;
+
+        &:hover,
+        &:focus-visible,
+        &:active,
+        &.active {
+          color: var(--menu-item-hover-color);
+          background-color: var(--menu-item-hover-bg);
+          border-color: transparent;
+        }
         span:nth-child(1) {
           width: 14px;
         }
