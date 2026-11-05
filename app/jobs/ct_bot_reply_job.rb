@@ -1,5 +1,5 @@
 class CtBotReplyJob < ApplicationJob
-  queue_as { PLATFORM_SETTINGS["ct-bot-queue"].presence || "default" }
+  queue_as { CmAdmin::PlatformSettings.fetch("ct-bot-queue", "default") }
 
   def perform(reply_id)
     reply = CtBotMessage.find_by(id: reply_id)

@@ -1,7 +1,7 @@
 class CtBotTranscriptionJob < ApplicationJob
   ERROR_MESSAGE = "Couldn't transcribe the recording. Please try again.".freeze
 
-  queue_as { PLATFORM_SETTINGS["ct-bot-queue"].presence || "default" }
+  queue_as { CmAdmin::PlatformSettings.fetch("ct-bot-queue", "default") }
 
   def perform(transcription_id)
     transcription = CtBotTranscription.find_by(id: transcription_id)
