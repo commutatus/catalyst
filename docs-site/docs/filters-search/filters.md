@@ -14,7 +14,7 @@ sidebar_position: 1
 ```ruby
 cm_index do
   filter %i[name email], :search, placeholder: "Search"
-  filter :status, :multi_select, collection: ["draft", "published"]
+  filter :status, :multi_select, helper_method: :select_options_for_status
   filter :user_id, :single_select, helper_method: :select_options_for_user
   filter :created_at, :date
   filter :age, :range
@@ -41,8 +41,7 @@ filter(db_column_name, filter_type = nil, options = {})
 | ------------------------- | -------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `placeholder`             | `String`       | depends on type                     | Placeholder text.                                                                                                                     |
 | `display_name`            | `String`       | Column name, titleized              | Label of the filter.                                                                                                                  |
-| `collection`              | `Array`        | `nil`                               | Options for select filters: `[[label, value], ...]` or `[value, ...]`.                                                                |
-| `helper_method`           | `Symbol`       | `nil`                               | Method in `CmAdmin::CustomHelper`, called with no arguments, returning the select options.                                            |
+| `helper_method`           | `Symbol`       | `nil`                               | Method in `CmAdmin::CustomHelper`, called with no arguments, returning the select options. Use the built-in `:cm_boolean_filter_options` for Yes/No filters; enum columns get their options automatically. |
 | `fetch_config`            | `Hash`, `Proc` | `nil`                               | Fetch select options remotely from a model scope as the user types. See [Remote options](../fields/select-options.md#remote-options). |
 | `filter_with`             | `Symbol`       | `nil`                               | Model scope that applies the filter. See [Custom filter method](./custom-filter-method.md).                                           |
 | `active_by_default`       | `Boolean`      | `nil`                               | Show the filter in the bar without the user adding it.                                                                                |
@@ -51,13 +50,17 @@ filter(db_column_name, filter_type = nil, options = {})
 | `allow_empty_option`      | `Boolean`      | `true` (`false` with `filter_with`) | Show an `(Empty)` option in select filters.                                                                                           |
 | `display_if`              | `Proc`         | `->(_arg) { true }`                 | Lambda returning whether to show the filter.                                                                                          |
 
+:::note
+The `collection` option was removed. Passing it raises an `ArgumentError`. Return the options from a helper method instead, so models are not loaded when filters are defined.
+:::
+
 ## Recipes
 
 ### Default filter values
 
 ```ruby
-filter :status, :single_select, collection: ["draft", "published"], default_value: -> { "draft" }
-filter :category, :multi_select, collection: ["A", "B", "C"], default_value: -> { ["A", "B"] }
+filter :status, :single_select, helper_method: :select_options_for_status, default_value: -> { "draft" }
+filter :category, :multi_select, helper_method: :select_options_for_category, default_value: -> { ["A", "B"] }
 filter :created_at, :date, default_value: -> { "#{30.days.ago.to_date} to #{Date.today}" }
 filter :user_id, :single_select, helper_method: :user_collection, default_value: -> { Current.user.id }
 ```
@@ -137,8 +140,8 @@ Date bounds cover whole days: the from date starts at `00:00` and the to date ru
 ### Custom filter logic
 
 ```ruby
-filter :status, :single_select, collection: %w[open closed], filter_with: :by_ticket_status
-filter :currently_on_leave, :single_select, collection: [["Yes", true], ["No", false]],
+filter :status, :single_select, helper_method: :select_options_for_status, filter_with: :by_ticket_status
+filter :currently_on_leave, :single_select, helper_method: :cm_boolean_filter_options,
   filter_with: :currently_on_leave
 ```
 

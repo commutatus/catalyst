@@ -13,11 +13,10 @@ module CmAdmin
         icon_name "fa-solid fa-clock"
         cm_index do
           filter %i[], :search, placeholder: "Search"
-          filter :status, :single_select, placeholder: "Status",
-            collection: [%w[Active active], %w[Disabled disabled]]
+          filter :status, :single_select, placeholder: "Status"
           filter :last_run_at, :date, placeholder: "Last Run At"
           filter :last_run_status, :single_select, placeholder: "Last Run Status",
-            collection: [%w[Scheduled scheduled], %w[Processing processing], %w[Success success], %w[Failed failed]], filter_with: :filter_last_run_status
+            helper_method: :cm_cron_job_log_status_options, filter_with: :filter_last_run_status
 
           sort column: "name", display_name: "Name"
           sort column: "updated_at", display_name: "Updated At"

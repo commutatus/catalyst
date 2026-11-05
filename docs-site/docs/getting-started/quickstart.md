@@ -106,7 +106,7 @@ module CmAdmin
           filter %i[title description], :search, placeholder: "Search"
           filter :status # enum columns get a multi-select with their values automatically
           filter :blog_category_id, :single_select, helper_method: :select_options_for_blog_category
-          filter :is_featured, :single_select, collection: [["Yes", true], ["No", false]], filter_with: :featured
+          filter :is_featured, :single_select, helper_method: :cm_boolean_filter_options, filter_with: :featured
 
           # a row-level action that opens a form modal
           custom_action name: "publish", path: ":id/publish", route_type: "member", verb: :patch,

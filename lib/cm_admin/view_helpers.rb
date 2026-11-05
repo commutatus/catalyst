@@ -5,6 +5,7 @@ module CmAdmin
     require_relative "../../app/helpers/cm_admin/cm_email_log_helper"
     require_relative "../../app/helpers/cm_admin/cm_webhook_event_helper"
     require_relative "../../app/helpers/cm_admin/user_group_helper"
+    require_relative "../../app/helpers/cm_admin/filter_options_helper"
 
     include CmAdmin::RouteHelper
     include ActionDropdownHelper
@@ -13,6 +14,7 @@ module CmAdmin
     include CmWebhookEventHelper
     include FieldDisplayHelper
     include FilterHelper
+    include FilterOptionsHelper
     include FormHelper
     include IndexToolbarHelper
     include NavigationHelper

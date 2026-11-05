@@ -36,8 +36,6 @@ module CmAdmin
           fetch_filter_selected_options(filter, value)
         elsif filter.helper_method
           send(filter.helper_method)
-        elsif filter.collection
-          filter.collection
         elsif is_field_enum
           model_to_use.ar_model.send(filter.db_column_name.to_s.pluralize).keys.map { |key| [key.titleize, key] }
         else
@@ -155,7 +153,7 @@ module CmAdmin
         pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
-        return filter.collection.presence || [] if filter.helper_method.blank?
+        return [] if filter.helper_method.blank?
 
         send(filter.helper_method)
       end

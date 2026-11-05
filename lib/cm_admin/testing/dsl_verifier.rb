@@ -172,9 +172,9 @@ module CmAdmin
           verify_search_columns(location, filter)
         elsif !@klass.columns_hash.key?(filter.db_column_name.to_s)
           add(location, "#{@klass.table_name}.#{filter.db_column_name} is not a column, and the filter has no filter_with scope")
-        elsif %i[single_select multi_select].include?(filter.filter_type) && !filter.helper_method && !filter.collection &&
+        elsif %i[single_select multi_select].include?(filter.filter_type) && !filter.helper_method && !fetch_configured?(filter) &&
             !@klass.defined_enums.key?(filter.db_column_name.to_s)
-          add(location, "#{filter.filter_type} filter has no helper_method, collection or enum to list options from")
+          add(location, "#{filter.filter_type} filter has no helper_method, fetch_config or enum to list options from")
         end
       end
 
