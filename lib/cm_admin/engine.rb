@@ -44,6 +44,7 @@ module CmAdmin
     # Must stay above the OTP to_prepare below, which reads the configured flags.
     config.to_prepare do
       CmAdmin.apply_deferred_configuration!
+      CmAdmin::Mcp::Server.build_tools! if CmAdmin.config.mcp_enabled
     end
 
     # Evaluate each model's cm_admin block once its file has finished loading,

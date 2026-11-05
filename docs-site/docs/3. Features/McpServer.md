@@ -238,6 +238,25 @@ curl -s -X POST "$HOST/cm_admin/mcp" \
        "params":{"name":"user_show","arguments":{"id":1}}}'
 ```
 
+### Calling tools from the Rails console
+
+Each per-model tool is assigned a constant under its tool class, named after
+the model with `::` removed (`User` → `User`, `BlogManagement::Post` →
+`BlogManagementPost`). Tools are built at boot (and again on each code reload)
+when `mcp_enabled` is true, so the constants are available as soon as the
+console starts:
+
+```ruby
+Current.user = User.first    # policy scopes resolve against Current.user
+
+CmAdmin::Mcp::Tools::Models::ListTool::User.call(per_page: 5)
+CmAdmin::Mcp::Tools::Models::GetTool::User.call(id: "1")
+CmAdmin::Mcp::Tools::Models::ListTool::BlogManagementPost.call(page: 1)
+```
+
+`.call` returns an `MCP::Tool::Response`; use `.structured_content` for the
+result hash.
+
 ---
 
 ## Tool reference
@@ -435,8 +454,9 @@ MCP::Server + StreamableHTTPTransport   ← built per request (stateless), per t
        ▼
 Tools: MCP::Tool subclasses
   ├── Global classes (list_models, fetch_options)
-  └── Per-model anonymous subclasses built by Tools::Base.build_for
-      (list / get / aggregate, dispatched by each tool's action_suffix)
+  └── Per-model subclasses built once at boot by Tools::Base.build_for
+      (list / get / aggregate, dispatched by each tool's action_suffix),
+      named <ToolClass>::<ModelName> (e.g. Tools::Models::ListTool::User)
 ```
 
 Source files:

@@ -38,6 +38,9 @@ module CmAdmin
               tool.tool_name name_for(model)
               tool.annotations READ_ONLY_ANNOTATIONS
               configure(tool)
+              const_name = model.name.gsub("::", "")
+              remove_const(const_name) if const_defined?(const_name, false)
+              const_set(const_name, tool)
             end
           end
 

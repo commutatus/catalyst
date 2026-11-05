@@ -12,7 +12,7 @@ module CmAdmin
             title: "#{env_prefix}#{project.name}",
             version: ::CmAdmin::VERSION,
             instructions: server_instructions(project),
-            tools: build_tools,
+            tools:,
             description: server_description,
             configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
           )
@@ -25,11 +25,15 @@ module CmAdmin
           "Use these tools to read #{project.name} records (list and show only)."
         end
 
-        private
-
-        def build_tools
-          Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } + GLOBAL_TOOLS
+        def tools
+          @tools ||= build_tools!
         end
+
+        def build_tools!
+          @tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } + GLOBAL_TOOLS
+        end
+
+        private
 
         def server_description
           project = Rails.application.config.x.project_settings
