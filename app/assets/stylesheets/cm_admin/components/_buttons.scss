@@ -7,7 +7,7 @@
 
 // Optical vertical alignment of Font Awesome svg icons sitting next to text
 .cm-admin .btn svg:not(:only-child),
-.cm-admin [class^='btn-']:not(.popup-option) svg:not(:only-child),
+.cm-admin [class^="btn-"]:not(.popup-option) svg:not(:only-child),
 .dialog .dialog-footer button svg:not(:only-child) {
   margin-top: -1px;
 }
@@ -44,6 +44,43 @@
 .cm-admin .btn-ghost,
 .custom-modal-body .btn-ghost {
   @extend .btn-subtle, .theme-secondary, .btn-sm, .btn-icon-spacing;
+}
+
+// Outline buttons draw their border in the same colour as their label (as in Bootstrap 5);
+// Bootstrap 6 uses a lighter `--theme-border` shade for it.
+.cm-admin .btn-primary,
+.custom-modal-body .btn-primary,
+.cm-admin .btn-danger,
+.custom-modal-body .btn-danger {
+  --btn-border-color: var(--theme-fg);
+}
+
+// Pressed and open states.
+// Bootstrap 6 computes --btn-active-* on `:active` but only paints them for `.active`/`.show`,
+// so a button being clicked showed its hover colours instead. Paint them on `:active` too, so
+// clicked, toggled and menu-open buttons all look the same.
+.btn:active:not(:disabled, .disabled),
+.btn-solid:active:not(:disabled, .disabled),
+.btn-outline:active:not(:disabled, .disabled),
+.btn-subtle:active:not(:disabled, .disabled),
+.btn-text:active:not(:disabled, .disabled) {
+  color: var(--btn-active-color);
+  background-color: var(--btn-active-bg, var(--bg-3));
+  border-color: var(--btn-active-border-color);
+}
+
+// Subtle (ghost) buttons have no border; Bootstrap 6 leaves their active border colour unset,
+// which fell back to the text colour and outlined open buttons (e.g. Filters) in black.
+// Their pressed/open state is a darker fill instead.
+.btn-subtle {
+  --btn-hover-border-color: transparent;
+  --btn-active-border-color: transparent;
+
+  &:active,
+  &.active,
+  &.show {
+    --btn-active-bg: var(--theme-bg-muted);
+  }
 }
 
 // Inside menus (filters, sort, filter chips) ghost buttons sit on the menu's own surface,
