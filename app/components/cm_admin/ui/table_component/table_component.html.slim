@@ -1,3 +1,16 @@
+- if info_section?
+  div class=info_section_class
+    - if @info_count.present?
+      p.table-total-count = @info_count
+    - if selectable?
+      p.table-selected-count.hidden data-section="cm-selected-count"
+        span.table-info-separator aria-hidden="true"
+        span.selected-count-label
+          span data-behaviour="selected-count-number" 0
+          |  selected
+    - if @bulk_action_bar
+      .bulk-action-bar.hidden data-section="cm-bulk-action"
+        == @bulk_action_bar.call
 .table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
   table.index-table data-bulk-actions=bulk_actions_attribute
     thead

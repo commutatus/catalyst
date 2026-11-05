@@ -1,18 +1,5 @@
 = turbo_frame_tag 'index_records'
   - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
   - has_export = has_valid_policy(@ar_object, :export)
-  - show_checkboxes = bulk_actions.present? || has_export
-  - table_columns = @selected_columns + @hidden_columns
-  div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"
-    p.table-total-count = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
-    - if show_checkboxes
-      p.table-selected-count.hidden data-section="cm-selected-count"
-        span.table-info-separator aria-hidden="true"
-        span.selected-count-label
-          span data-behaviour="selected-count-number" 0
-          |  selected
-    - if bulk_actions.present?
-      .bulk-action-bar.hidden data-section="cm-bulk-action"
-        = bulk_action_items(bulk_actions, 'index')
-  = render CmAdmin::UI::TableComponent.new(columns: table_columns, records: @ar_object.data, selectable: show_checkboxes, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text)
+  = render CmAdmin::UI::TableComponent.new(columns: @selected_columns + @hidden_columns, records: @ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text, info_count: humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?))
   == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: @ar_object.pagy, model_name: @model.name, route_name: @model.name.underscore.pluralize }

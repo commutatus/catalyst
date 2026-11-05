@@ -1,11 +1,4 @@
 .cm-index-page.cm-page-container
   .cm-index-page__table-container.index-page
-    div class="table-info-section with-bulk-actions"
-      p.table-total-count = humanized_ar_collection_count(pagy.count, "Manifest Item")
-      p.table-selected-count.hidden data-section="cm-selected-count"
-        span.table-info-separator aria-hidden="true"
-        span.selected-count-label
-          span data-behaviour="selected-count-number" 0
-          |  selected
-    = render CmAdmin::UI::TableComponent.new(columns:, records:, selectable: true, bulk_actions: true, record_link: ->(record, _column) { "#row-#{record.id}" })
+    = render CmAdmin::UI::TableComponent.new(columns:, records:, selectable: true, bulk_actions: true, record_link: ->(record, _column) { "#row-#{record.id}" }, info_count: humanized_ar_collection_count(pagy.count, "Manifest Item"), bulk_action_bar: -> { "2 actions" })
     == render partial: "cm_admin/main/pagination_bar", locals: {pagy:}

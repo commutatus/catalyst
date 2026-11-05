@@ -16,6 +16,8 @@ module CmAdmin
     # record_link:    lambda (record, raw_column) -> href or nil; wraps the first cell in a link
     # link_text:      lambda (record, raw_column) -> text; defaults to the formatted cell value
     # empty_message:  colspan row rendered when records is empty; nil leaves tbody empty
+    # info_count:     table-info-section count text ("23 Users found"); nil skips the section
+    # bulk_action_bar: lambda -> html for the hidden bulk-action bar (bulk_action_items)
     class TableComponent < CmAdmin::ApplicationComponent
       # Normalized view over CmAdmin::Models::Column, CmAdmin::Models::Field and the
       # plain hashes dashboard table widgets can define. `renderable` is the object
@@ -30,7 +32,8 @@ module CmAdmin
       HASH_COLUMN_ATTRIBUTES = %i[field_type badge_class badge_helper_texts format prefix suffix precision link_text].freeze
 
       def initialize(columns:, records:, selectable: false, bulk_actions: false, hidden_columns: [],
-        actions_model: nil, record_link: nil, link_text: nil, empty_message: nil)
+        actions_model: nil, record_link: nil, link_text: nil, empty_message: nil,
+        info_count: nil, bulk_action_bar: nil)
         @columns = columns || []
         @records = records || []
         @selectable = selectable
@@ -40,6 +43,16 @@ module CmAdmin
         @record_link = record_link
         @link_text = link_text
         @empty_message = empty_message
+        @info_count = info_count
+        @bulk_action_bar = bulk_action_bar
+      end
+
+      def info_section?
+        @info_count.present? || @bulk_action_bar.present?
+      end
+
+      def info_section_class
+        class_names("table-info-section", "with-bulk-actions": @bulk_action_bar.present?)
       end
 
       def selectable?
