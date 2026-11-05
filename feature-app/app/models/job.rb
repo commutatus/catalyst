@@ -4,6 +4,8 @@ class Job < ApplicationRecord
 
   enum :status, {draft: 0, open: 1, closed: 2}
 
+  has_one_attached :additional_file
+
   has_many :job_questions, -> { order(:id) }, dependent: :destroy, inverse_of: :job
   has_many :job_applications, dependent: :destroy
 

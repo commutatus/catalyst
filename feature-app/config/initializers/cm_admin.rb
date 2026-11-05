@@ -8,6 +8,7 @@ CmAdmin.configure do |config|
   config.auth_method = :otp
   config.use_catalyst_otp = true
   config.mcp_enabled = true
+  config.count_threshold = Rails.env.test? ? nil : 5
   config.mcp_system_prompt = <<~PROMPT
     You are reading records from the cm-admin feature test platform via MCP tools.
 

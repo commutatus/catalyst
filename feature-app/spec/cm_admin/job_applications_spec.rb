@@ -15,6 +15,7 @@ RSpec.describe "Job applications", type: :system do
     within "#new_job" do
       fill_in "job_title", with: "Backend Engineer"
       fill_in "job_description", with: "Build APIs"
+      attach_file "job_additional_file", Rails.root.join("spec/support/fixtures/sample.pdf"), make_visible: true
 
       click_button "+ Add Question"
       click_button "+ Add Question"
@@ -36,6 +37,21 @@ RSpec.describe "Job applications", type: :system do
       ["Share your portfolio link", false]
     ])
     expect(page).to have_content("Why do you want to join?")
+  end
+
+  it "blocks submission and flags the upload when the required file is missing" do
+    visit "/cm_admin/jobs/new"
+
+    within "#new_job" do
+      fill_in "job_title", with: "Backend Engineer"
+      fill_in "job_description", with: "Build APIs"
+    end
+
+    expect { click_button "Submit" }.not_to change(Job, :count)
+
+    within("[data-controller='single-file-upload']") do
+      expect(page).to have_css("label.cm-file-upload-label.is-invalid", visible: :all)
+    end
   end
 
   context "when applying for a job" do

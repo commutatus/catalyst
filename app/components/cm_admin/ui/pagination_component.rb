@@ -4,7 +4,8 @@ module CmAdmin
     # count and the pager links. Rendered by TableComponent when it is given one,
     # and by the cm_admin/main/pagination_bar partial for card views.
     #
-    # pagy:             Pagy object; nil renders only the per-page dropdown
+    # pagy:             Pagy object; nil renders only the per-page dropdown. A planner
+    #                   estimate (pagy.vars[:estimated_count]) shows the total as "N+"
     # turbo_frame:      frame the pager links target (index_records, associated_records, dashboard_records)
     # per_page:         currently selected page size
     # per_page_options: page sizes offered in the dropdown
@@ -24,7 +25,11 @@ module CmAdmin
 
       def count_text
         "Showing #{number_with_delimiter(@pagy.from.to_i)} to #{number_with_delimiter(@pagy.to.to_i)} " \
-          "out of #{number_with_delimiter(@pagy.count.to_i)}"
+          "out of #{number_with_delimiter(@pagy.count.to_i)}#{"+" if estimated_count?}"
+      end
+
+      def estimated_count?
+        @pagy.vars[:estimated_count].present?
       end
 
       def page_link

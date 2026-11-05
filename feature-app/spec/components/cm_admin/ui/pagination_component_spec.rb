@@ -12,6 +12,13 @@ RSpec.describe CmAdmin::UI::PaginationComponent do
     expect(page).to have_css("nav.pagination-actions a[aria-label='next']")
   end
 
+  it "suffixes the total with + when it is a planner estimate" do
+    estimated = Pagy.new(count: 60_000, page: 1, items: 20, estimated_count: true)
+    render_inline(described_class.new(pagy: estimated))
+
+    expect(page).to have_css(".count-text", text: "Showing 1 to 20 out of 60,000+")
+  end
+
   it "targets the given turbo frame from the pager links" do
     render_inline(described_class.new(pagy:, turbo_frame: "dashboard_records"))
 

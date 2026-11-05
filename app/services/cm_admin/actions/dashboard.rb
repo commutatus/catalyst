@@ -1,16 +1,25 @@
 module CmAdmin
   module Actions
     class Dashboard < Base
-      Result = Struct.new(:ar_object, :applied_filter_params, :redirect_url)
-
       def call
         authorize_with_policy
         applied_filter_params = model.filter_params(params, action:)
         records = model.ar_model
         records = apply_scopes(records) if action.scopes.present?
         records = CmAdmin::Models::Filter.filtered_data(model.filter_params(params, action:), records, action.filters) if action.filters.present?
+        assign_instance_variable(:@ar_object, records)
 
-        Result.new(ar_object: records, applied_filter_params:, redirect_url: filter_redirect(applied_filter_params))
+        redirect_url = filter_redirect(applied_filter_params)
+        return redirect(redirect_url) if redirect_url
+
+        assign_instance_variable(:@applied_filter_params, applied_filter_params)
+        render_page do
+          if turbo_frame_request? || request.xhr?
+            {html: {partial: "/cm_admin/main/dashboard_container"}}
+          else
+            {html: {render: "/cm_admin/main/dashboard"}}
+          end
+        end
       end
     end
   end

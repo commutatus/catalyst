@@ -154,9 +154,9 @@ module CmAdmin
       end
     end
 
-    def humanized_ar_collection_count(count, model_name)
+    def humanized_ar_collection_count(count, model_name, estimated: false)
       table_name = (count == 1) ? model_name.singularize : model_name.pluralize
-      "#{number_with_delimiter(count.to_i)} #{table_name.humanize.downcase} found"
+      "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
     def toast_message(message, toast_type)

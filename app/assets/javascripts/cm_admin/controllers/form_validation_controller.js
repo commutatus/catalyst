@@ -59,12 +59,13 @@ export function validateForm(form) {
     .forEach((field) => {
       if (inDestroyedNestedField(field)) return;
       // Flatpickr and file inputs are hidden inputs whose visible UI is a
-      // sibling, so they only need to be outside `.hidden` containers.
+      // sibling, so they only need to be outside `.hidden` containers. The
+      // input itself carries `.hidden`, so only hidden ancestors count here.
       if (
         field.classList.contains("flatpickr-input") ||
         field.type === "file"
       ) {
-        if (field.closest(".hidden")) return;
+        if (field.parentElement?.closest(".hidden")) return;
       } else if (field.getClientRects().length === 0) {
         return;
       }
@@ -75,17 +76,16 @@ export function validateForm(form) {
           ? field.nextElementSibling
           : null;
       flatpickrVisibleInput?.classList.remove("is-invalid");
-      const fileLabel =
+      const uploadWrapper =
         field.type === "file"
-          ? field
-              .closest('[data-field-type$="file_upload"]')
-              ?.querySelector(".cm-file-upload-label")
+          ? field.closest('[data-field-type$="file_upload"]')
           : null;
+      const fileLabel = uploadWrapper?.querySelector(".cm-file-upload-label");
       fileLabel?.classList.remove("is-invalid");
       let empty = !field.value.trim();
-      if (empty && field.type === "file") {
-        empty = !element.querySelector(
-          `[data-attachment-name="${field.id}_attachments"]:not(.hidden)`,
+      if (empty && uploadWrapper) {
+        empty = !uploadWrapper.querySelector(
+          '[data-section="destroy-attachment"]:not(.hidden)',
         );
       }
       if (!empty) return;

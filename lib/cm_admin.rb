@@ -1,6 +1,7 @@
 require "zeitwerk"
 require "slim"
 require "view_component"
+require "ar_lazy_preload"
 require "cm_admin/version"
 require "cm_admin/engine"
 require "cm_admin/scoped_record_lookup"
@@ -12,11 +13,15 @@ require "cm_admin/configuration"
 require "cm_admin/migration_checker"
 require "cm_admin/config_deploy_sync"
 require "cm_admin/filter_conditions"
+require "cm_admin/record_relation"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
 require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
+  ActiveRecord::Relation.include CmAdmin::RecordRelation
+  ActiveRecord::Base.singleton_class.delegate :fast_count, to: :all
+
   ActiveRecord::Base.class_eval do
     extend CmAdmin::FilterConditions
 

@@ -105,6 +105,20 @@ RSpec.describe "Chat widget", type: :request do
       expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
     end
 
+    it "uses the blob file name as the title when files arrive as signed ids" do
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Rails.root.join("spec/support/fixtures/download.txt")),
+        filename: "download.txt",
+        content_type: "text/plain"
+      )
+
+      expect do
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [blob.signed_id]}}
+      end.to change(CtBotConversation, :count).by(1)
+
+      expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
+    end
+
     it "redirects to the new form without creating anything when the first message is invalid" do
       expect do
         post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: ""}}
@@ -193,6 +207,54 @@ RSpec.describe "Chat widget", type: :request do
       post answer_url.gsub(conversation.id.to_s, other_conversation.id.to_s), params: {selected: ["Option A"]}
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "transcription linking" do
+    before do
+      allow(CtBotTranscriptionJob).to receive(:perform_later)
+    end
+
+    let!(:transcription) { FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation) }
+
+    it "links an unlinked transcription to a message created in a conversation" do
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      message = conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(conversation.id)
+    end
+
+    it "links an unlinked transcription to the message when a conversation is created" do
+      transcription.update!(ct_bot_conversation: nil)
+
+      post "/cm_admin/bot_conversations",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      new_conversation = CtBotConversation.order(:id).last
+      message = new_conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(new_conversation.id)
+    end
+
+    it "does not link a transcription that is already linked to a message" do
+      message = FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      transcription.update!(ct_bot_message: message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+    end
+
+    it "does not link another user's transcription" do
+      other = FactoryBot.create(:ct_bot_transcription, ct_bot_conversation: conversation)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [other.id]}}
+
+      expect(other.reload.ct_bot_message_id).to be_nil
     end
   end
 

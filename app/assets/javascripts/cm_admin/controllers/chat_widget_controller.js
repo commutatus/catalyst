@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import getConsumer from "cm_admin/modules/cable";
+import { hasPendingUploads } from "cm_admin/utils/upload_form_state";
 
 const TOOLTIP_CONFIG = { offset: [0, 6] };
 
@@ -96,7 +97,13 @@ export default class extends Controller {
   }
 
   updateSubmit() {
-    if (this.hasSubmitTarget) this.submitTarget.disabled = this.isPending;
+    if (!this.hasSubmitTarget) return;
+    this.submitTarget.disabled = this.isPending || this.uploadsPending;
+  }
+
+  get uploadsPending() {
+    const form = this.hasFilesTarget ? this.filesTarget.form : null;
+    return !!form && hasPendingUploads(form);
   }
 
   markRead() {
@@ -220,9 +227,23 @@ export default class extends Controller {
   }
 
   send(event) {
-    const hasFiles = this.hasFilesTarget && this.filesTarget.files.length > 0;
-    if (this.isPending || (this.inputTarget.isBlank && !hasFiles))
+    const hasFiles =
+      this.hasFilesTarget &&
+      (this.filesTarget.files.length > 0 || this.stagedFileCount > 0);
+    if (
+      this.isPending ||
+      this.uploadsPending ||
+      (this.inputTarget.isBlank && !hasFiles)
+    )
       event.preventDefault();
+  }
+
+  get stagedFileCount() {
+    const form = this.hasFilesTarget ? this.filesTarget.form : null;
+    if (!form) return 0;
+    return [...form.querySelectorAll('input[type="hidden"]')].filter(
+      (input) => input.name === this.filesTarget.name
+    ).length;
   }
 
   get isOpen() {

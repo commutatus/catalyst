@@ -54,6 +54,7 @@ module CmAdmin
             form_field :title, input_type: :string, is_required: true
             form_field :description, input_type: :text
             form_field :status, input_type: :single_select, helper_method: :select_options_for_job_status, default_value: "draft"
+            form_field :additional_file, input_type: :single_file_upload, is_required: true
           end
           cm_section "Questions" do
             nested_form_field :job_questions, submit_text: "+ Add Question" do
@@ -68,6 +69,7 @@ module CmAdmin
             form_field :title, input_type: :string, is_required: true
             form_field :description, input_type: :text
             form_field :status, input_type: :single_select, helper_method: :select_options_for_job_status
+            form_field :additional_file, input_type: :single_file_upload, is_required: true
           end
           cm_section "Questions" do
             nested_form_field :job_questions, submit_text: "+ Add Question" do
