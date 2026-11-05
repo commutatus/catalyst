@@ -1,0 +1,36 @@
+module CmAdmin
+  module ViewHelpers
+    module TableHelper
+      NON_LINKABLE_FIELD_TYPES = %i[link custom attachment drawer image].freeze
+
+      # The first column of the index table links to the record's show page, except
+      # for field types that render their own interactive content.
+      def index_record_link(cm_model)
+        lambda do |record, column|
+          next unless is_show_action_available(cm_model, record)
+          next if NON_LINKABLE_FIELD_TYPES.include?(column.field_type)
+
+          ct_path(:show, record, record)
+        end
+      end
+
+      def index_record_link_text
+        ->(record, column) { safe_first_column_field_text(record, column) }
+      end
+
+      # The first column of an associated index table links to the associated record's
+      # show page, carrying the cm breadcrumb chain (and card/kanban view type) forward.
+      def associated_record_link(model, associated_model, action)
+        lambda do |record, _column|
+          next unless is_show_action_available(associated_model, record)
+
+          new_entry = {"model" => model.name.underscore, "id" => params[:id], "associated" => action.name.to_s}
+          bc_query = cm_bc_query_string(build_cm_bc_chain(new_entry, params[:cm_bc]))
+          path = "#{CmAdmin::Engine.mount_path}/#{associated_model.name.tableize}/#{record.id}?#{bc_query}"
+          path += "&view_type=#{params[:view_type]}" if params[:view_type].present?
+          path
+        end
+      end
+    end
+  end
+end

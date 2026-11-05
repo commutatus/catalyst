@@ -1,0 +1,36 @@
+.table-wrapper data-controller="index-table" data-action="scroll->index-table#onScroll"
+  table.index-table data-bulk-actions=bulk_actions_attribute
+    thead
+      tr
+        - if selectable?
+          th.check-box-space
+            input.form-check-input type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
+        - if visible_columns.any?
+          - visible_columns.each do |column|
+            th class=("d-none" if column.hidden) data-field-type=column.field_type data-column-name=column.field_name = header_text(column)
+        - else
+          th No columns defined
+        - if actions?
+          th data-field-type="action-cell-th"
+    tbody
+      - if @records.any?
+        - @records.each do |record|
+          tr.body-row id=row_id(record)
+            - if selectable?
+              td.check-box-space
+                input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id=record.try(:id) title="Select"
+            - visible_columns.each_with_index do |column, index|
+              td class=("d-none" if column.hidden) data-column-name=column.field_name
+                span.cell-content-wrapper data-field-type=column.field_type class=cell_classes(column)
+                  - if index.zero? && (url = record_link_url(record, column)).present?
+                    = link_to(record_link_text(record, column, url), url, data: {turbo_frame: "_top"})
+                  - else
+                    = cell_value(record, column)
+                    - if drawer_partial(column).present?
+                      = render partial: drawer_partial(column), locals: {ar_object: record}
+                  = helpers.copy_to_clipboard_button if copy_button?(record, column)
+            - if actions?
+              = render CmAdmin::UI::RowActionsComponent.new(cm_model: @actions_model, ar_object: record)
+      - elsif @empty_message.present?
+        tr
+          td.text-center colspan=colspan = @empty_message

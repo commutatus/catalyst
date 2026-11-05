@@ -1,0 +1,137 @@
+module CmAdmin
+  module UI
+    # Shared `index-table` markup used by the index page, the associated index and
+    # dashboard table widgets. The surrounding chrome (table-info section,
+    # bulk-action bar, pagination) stays in the calling partials; page-specific
+    # behaviour (first-column link, per-row actions) is injected as lambdas or the
+    # cm model.
+    #
+    # columns:        CmAdmin::Models::Column/Field objects or dashboard-style hashes
+    # records:        rows to render
+    # selectable:     render the bulk-action checkbox column
+    # bulk_actions:   emits data-bulk-actions="present" so the sticky-column styles
+    #                 shift for the checkbox column (actual bulk actions, not export)
+    # hidden_columns: columns kept in the DOM but hidden for the manage-columns feature
+    # actions_model:  CmAdmin::Model powering the per-row actions dropdown; nil hides it
+    # record_link:    lambda (record, raw_column) -> href or nil; wraps the first cell in a link
+    # link_text:      lambda (record, raw_column) -> text; defaults to the formatted cell value
+    # empty_message:  colspan row rendered when records is empty; nil leaves tbody empty
+    class TableComponent < CmAdmin::ApplicationComponent
+      # Normalized view over CmAdmin::Models::Column, CmAdmin::Models::Field and the
+      # plain hashes dashboard table widgets can define.
+      ColumnView = Struct.new(:raw, :field_name, :header, :type, :no_wrap, :cm_css_class, :hidden) do
+        def field_type
+          (type || :string).to_s
+        end
+      end
+
+      def initialize(columns:, records:, selectable: false, bulk_actions: false, hidden_columns: [],
+        actions_model: nil, record_link: nil, link_text: nil, empty_message: nil)
+        @columns = columns || []
+        @records = records || []
+        @selectable = selectable
+        @bulk_actions = bulk_actions
+        @hidden_columns = hidden_columns || []
+        @actions_model = actions_model
+        @record_link = record_link
+        @link_text = link_text
+        @empty_message = empty_message
+      end
+
+      def selectable?
+        @selectable
+      end
+
+      def actions?
+        @actions_model.present?
+      end
+
+      def bulk_actions_attribute
+        @bulk_actions ? "present" : "false"
+      end
+
+      def visible_columns
+        @visible_columns ||= @columns.filter_map do |column|
+          next unless column_visible?(column)
+
+          ColumnView.new(
+            raw: column,
+            field_name: column_attr(column, :field_name, :field),
+            header: column_attr(column, :header, :label),
+            type: column_attr(column, :field_type),
+            no_wrap: column_attr(column, :no_wrap),
+            cm_css_class: column_attr(column, :cm_css_class),
+            hidden: @hidden_columns.include?(column)
+          )
+        end
+      end
+
+      def header_text(column)
+        return column.field_name.to_s.humanize if column.header.blank?
+
+        I18n.t(column.header, default: column.header)
+      end
+
+      def cell_classes(column)
+        class_names(column.field_type, column.cm_css_class, ("text-ellipsis" unless column.no_wrap))
+      end
+
+      def cell_value(record, column)
+        if helpers.respond_to?(:show_field_value)
+          helpers.show_field_value(record, column.raw)
+        elsif column.field_name.present?
+          record.send(column.field_name)
+        end
+      end
+
+      def record_link_url(record, column)
+        @record_link&.call(record, column.raw)
+      end
+
+      def record_link_text(record, column, url)
+        text = @link_text ? @link_text.call(record, column.raw) : cell_value(record, column)
+        text.presence || url
+      end
+
+      def drawer_partial(column)
+        column.raw.try(:drawer_partial) if column.type == :drawer
+      end
+
+      def copy_button?(record, column)
+        helpers.respond_to?(:display_copy_button?) &&
+          column.raw.respond_to?(:copyable) &&
+          helpers.display_copy_button?(column.raw, record)
+      end
+
+      def colspan
+        [visible_columns.size + (selectable? ? 1 : 0) + (actions? ? 1 : 0), 1].max
+      end
+
+      # Dashboard widgets can render non-AR rows (arrays, hashes), so the id is optional.
+      def row_id(record)
+        "row-#{record.id}" if record.respond_to?(:id) && record.id
+      end
+
+      private
+
+      def column_visible?(column)
+        display_if = column_attr(column, :display_if)
+        viewable = column.is_a?(Hash) ? column.fetch(:viewable, true) : column.try(:viewable)
+        (display_if.nil? || display_if.call(current_user)) && viewable != false
+      end
+
+      def current_user
+        ::Current.user if defined?(::Current)
+      end
+
+      def column_attr(column, *names)
+        if column.is_a?(Hash)
+          names.each { |name| return column[name] if column.key?(name) }
+        else
+          names.each { |name| return column.public_send(name) if column.respond_to?(name) }
+        end
+        nil
+      end
+    end
+  end
+end
