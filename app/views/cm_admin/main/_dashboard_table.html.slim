@@ -13,10 +13,8 @@
   - if table.description.present?
     p.table-description = table.description
 
-= render CmAdmin::UI::TableComponent.new(columns: table.columns || [], records: records, empty_message: "No records found")
-
-- if defined?(pagy) && pagy&.pages && pagy.pages > 1
-  == render partial: 'cm_admin/main/pagination_bar', locals: { pagy: pagy, turbo_frame: 'dashboard_records' }
+- pagy = local_assigns[:pagy]
+= render CmAdmin::UI::TableComponent.new(columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: 'dashboard_records') if pagy&.pages.to_i > 1))
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence

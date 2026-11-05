@@ -47,3 +47,5 @@
       - elsif @empty_message.present?
         tr
           td.text-center colspan=colspan = @empty_message
+- if @pagination
+  = render @pagination

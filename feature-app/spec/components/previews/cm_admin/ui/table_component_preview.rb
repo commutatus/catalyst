@@ -1,24 +1,33 @@
 module CmAdmin
   module UI
+    # Rendered inside the index-page chrome by default (see the component_preview
+    # layout) since the table styles are scoped to the page wrappers.
+    #
+    # @display page index
     class TableComponentPreview < ViewComponent::Preview
       Row = Struct.new(:id, :title, :status, :email, :created_on)
 
       # @param selectable toggle
+      # @param paginated toggle
       # @param empty toggle
-      def playground(selectable: true, empty: false)
-        render TableComponent.new(columns:, records: empty ? [] : records, selectable:,
+      def playground(selectable: true, paginated: true, empty: false)
+        rows = empty ? [] : records
+        render TableComponent.new(columns:, records: rows, selectable:,
           bulk_actions: selectable, empty_message: "No records found",
-          record_link: ->(record, _column) { "#row-#{record.id}" })
+          record_link: ->(record, _column) { "#row-#{record.id}" },
+          info_count: "#{rows.size} Manifest Items found",
+          pagination: (PaginationComponent.new(pagy:) if paginated))
       end
 
-      # Table composed with the surrounding index-page chrome: info section and
-      # pagination bar, as rendered by cm_admin/main/_table.
-      def index_page
-        render_with_template(locals: {
-          columns:,
-          records:,
-          pagy: Pagy.new(count: 23, page: 1, items: 20)
-        })
+      # The associated index (has_many tab) wraps the same table in
+      # `.cm-index-page.associated-index`.
+      #
+      # @display page associated
+      def associated_index
+        render TableComponent.new(columns:, records:, selectable: true, bulk_actions: true,
+          record_link: ->(record, _column) { "#row-#{record.id}" },
+          info_count: "#{records.size} Manifest Items found",
+          pagination: PaginationComponent.new(pagy:, turbo_frame: "associated_records"))
       end
 
       def hidden_column
@@ -29,6 +38,10 @@ module CmAdmin
         render TableComponent.new(columns:, records: [], empty_message: "No records found")
       end
 
+      # Dashboard table widgets render inside a card on `.cm-dashboard-page`, and
+      # only pass a pagination bar when there is more than one page.
+      #
+      # @display page dashboard
       def dashboard_style_hash_columns
         hash_columns = [
           {field: :title, label: "Title", field_type: :string},
@@ -36,10 +49,15 @@ module CmAdmin
            badge_class: {draft: "cm-badge-yellow", live: "cm-badge-green", archived: "cm-badge-gray"}},
           {field: :created_on, label: "Created", field_type: :date}
         ]
-        render TableComponent.new(columns: hash_columns, records:, empty_message: "No records found")
+        render TableComponent.new(columns: hash_columns, records:, empty_message: "No records found",
+          pagination: PaginationComponent.new(pagy:, turbo_frame: "dashboard_records"))
       end
 
       private
+
+      def pagy
+        Pagy.new(count: 23, page: 1, items: 20)
+      end
 
       def columns
         [

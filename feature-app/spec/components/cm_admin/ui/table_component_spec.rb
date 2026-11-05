@@ -94,4 +94,18 @@ RSpec.describe CmAdmin::UI::TableComponent do
 
     expect(page).to have_css("thead th", text: "No columns defined")
   end
+
+  it "renders the pagination bar under the table when given one" do
+    pagination = CmAdmin::UI::PaginationComponent.new(pagy: Pagy.new(count: 45, page: 1, items: 20))
+    render_inline(described_class.new(columns:, records:, pagination:))
+
+    expect(page).to have_css(".table-wrapper + .pagination-bar")
+    expect(page).to have_css(".pagination-bar .count-text", text: "Showing 1 to 20 out of 45")
+  end
+
+  it "renders no pagination bar when pagination is nil" do
+    render_inline(described_class.new(columns:, records:))
+
+    expect(page).to have_no_css(".pagination-bar")
+  end
 end

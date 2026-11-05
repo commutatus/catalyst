@@ -14,6 +14,12 @@ module CmAdmin
         end
       end
 
+      # Pagination bar for index-style tables, carrying the per-page size and the
+      # index-preference storage key from the current page view.
+      def table_pagination(pagy, turbo_frame: nil)
+        CmAdmin::UI::PaginationComponent.new(pagy:, turbo_frame:, per_page: @records_per_page, storage_key: index_view_state_key)
+      end
+
       def index_record_link_text
         ->(record, column) { safe_first_column_field_text(record, column) }
       end

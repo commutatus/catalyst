@@ -1,10 +1,9 @@
 module CmAdmin
   module UI
     # Shared `index-table` markup used by the index page, the associated index and
-    # dashboard table widgets. The surrounding chrome (table-info section,
-    # bulk-action bar, pagination) stays in the calling partials; page-specific
-    # behaviour (first-column link, per-row actions) is injected as lambdas or the
-    # cm model.
+    # dashboard table widgets, with the table-info section above it and the
+    # pagination bar below it. Page-specific behaviour (first-column link, per-row
+    # actions) is injected as lambdas or the cm model.
     #
     # columns:        CmAdmin::Models::Column/Field objects or dashboard-style hashes
     # records:        rows to render
@@ -18,6 +17,7 @@ module CmAdmin
     # empty_message:  colspan row rendered when records is empty; nil leaves tbody empty
     # info_count:     table-info-section count text ("23 Users found"); nil skips the section
     # bulk_action_bar: lambda -> html for the hidden bulk-action bar (bulk_action_items)
+    # pagination:     CmAdmin::UI::PaginationComponent rendered under the table; nil renders none
     class TableComponent < CmAdmin::ApplicationComponent
       # Normalized view over CmAdmin::Models::Column, CmAdmin::Models::Field and the
       # plain hashes dashboard table widgets can define. `renderable` is the object
@@ -33,7 +33,7 @@ module CmAdmin
 
       def initialize(columns:, records:, selectable: false, bulk_actions: false, hidden_columns: [],
         actions_model: nil, record_link: nil, link_text: nil, empty_message: nil,
-        info_count: nil, bulk_action_bar: nil)
+        info_count: nil, bulk_action_bar: nil, pagination: nil)
         @columns = columns || []
         @records = records || []
         @selectable = selectable
@@ -45,6 +45,7 @@ module CmAdmin
         @empty_message = empty_message
         @info_count = info_count
         @bulk_action_bar = bulk_action_bar
+        @pagination = pagination
       end
 
       def info_section?

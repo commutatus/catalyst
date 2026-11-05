@@ -1,3 +1,7 @@
+/ Previews pick their page chrome with the Lookbook `@display page <name>` tag:
+/ cm_admin styles (tables, info section) are scoped to the page wrappers, so a
+/ component rendered without them looks nothing like production.
+- page = params.dig(:lookbook, :display, :page).to_s
 doctype html
 html
   head
@@ -8,6 +12,7 @@ html
     = javascript_import_module_tag "cm_admin/application"
     = stylesheet_link_tag "cm_admin/cm_admin", media: "all"
     = stylesheet_link_tag "cm_admin/custom", media: "all"
+    = stylesheet_link_tag "lexxy"
     script src="https://kit.fontawesome.com/9c93dde7a7.js" data-mutate-approach="sync"
     script
       | window.cmAdminConfig = {
@@ -16,5 +21,25 @@ html
       |   mountPath: "#{j CmAdmin::Engine.mount_path}"
       | };
   body
-    .cm-admin.p-4
-      = yield
+    .cm-admin
+      - case page
+      - when "index", "associated"
+        / Mirrors cm_admin/main/index and associated_index; the empty table-top
+        / holds the space the table-info-section is pulled up into.
+        .cm-index-page class=("associated-index" if page == "associated")
+          .table-top.index-page-table-top
+          .cm-index-page__table-container class=("index-page" if page == "index")
+            = yield
+      - when "dashboard"
+        / Mirrors cm_admin/main/dashboard and _dashboard_container.
+        .cm-dashboard-page
+          .cm-dashboard-page__content-container
+            .row
+              .col
+                .section
+                  .card
+                    .card-body
+                      = yield
+      - else
+        .p-4
+          = yield
