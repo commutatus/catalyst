@@ -157,7 +157,7 @@ module CmAdmin
     end
 
     def toast_message(message, toast_type)
-      toast_color = {"success" => "bg-success fg-contrast-success", "alert" => "bg-danger fg-contrast-danger"}.fetch(toast_type, "")
+      toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
       tag.div class: "cm-toast-container" do
         tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast"} do
           tag.div class: "d-flex" do

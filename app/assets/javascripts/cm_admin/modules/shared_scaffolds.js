@@ -320,10 +320,7 @@ function handleDrawerFormSubmission(drawerForm) {
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass =
-    type === "error"
-      ? "bg-danger fg-contrast-danger"
-      : "bg-success fg-contrast-success";
+  const toastClass = type === "error" ? "toast-danger" : "toast-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
@@ -386,7 +383,9 @@ function update_options_input_value(field_obj) {
 }
 
 function update_options_in_select(field_obj) {
-  const select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  const select_tag = $(
+    "#" + field_obj["table"] + "_" + field_obj["field_name"],
+  );
   if (select_tag.length === 0) return;
 
   const options = field_obj["field_value"].map(function (value) {
