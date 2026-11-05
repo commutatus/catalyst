@@ -29,7 +29,7 @@ ul.tabs
                     - tab_custom_action.scopes.each do |scope|
                       - associated_records = associated_records.send(scope)
                     - record_count = number_with_delimiter(associated_records&.count.to_i)
-                  span class="ms-3 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
+                  span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
   - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
