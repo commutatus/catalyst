@@ -6,13 +6,8 @@ module CmAdmin
         # (:index for list rows, :show for the full record).
         def fields(record, cm_model, action_name)
           declared = ToolSchema.action_fields(cm_model, action_name)
-          if declared.blank?
-            return record.serializable_hash.to_h do |key, value|
-              [key, cast_value(value, record.class.columns_hash[key]&.type)]
-            end
-          end
 
-          result = declared.each_with_object({}) do |field, acc|
+          result = Array(declared).each_with_object({}) do |field, acc|
             key = ToolSchema.field_key(field)
             next if key.blank?
 
@@ -138,25 +133,7 @@ module CmAdmin
           section.display_if.respond_to?(:call) ? section.display_if.call(ar_object) : true
         end
 
-        def serialize_record_with_rich_text(record)
-          return record.as_json unless record.is_a?(::ActiveRecord::Base)
-
-          base_data = record.as_json
-          if record.class.respond_to?(:rich_text_association_names)
-            record.class.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, "")
-              if record.respond_to?(field_name)
-                rich_text = record.send(field_name)
-                base_data[field_name] = rich_text&.body&.to_s
-              end
-            end
-          end
-          base_data
-        end
-
         def record_subset(record, attrs)
-          return serialize_record_with_rich_text(record) if attrs.empty?
-
           base_data = attrs.each_with_object({"id" => record.try(:id)}) do |attr, acc|
             next unless record.respond_to?(attr)
 
@@ -166,10 +143,9 @@ module CmAdmin
           if record.is_a?(::ActiveRecord::Base) && record.class.respond_to?(:rich_text_association_names)
             record.class.rich_text_association_names.each do |association_name|
               field_name = association_name.to_s.sub(/^rich_text_/, "")
-              if record.respond_to?(field_name)
-                rich_text = record.send(field_name)
-                base_data[field_name] = rich_text&.body&.to_s
-              end
+              next unless attrs.include?(field_name) && record.respond_to?(field_name)
+
+              base_data[field_name] = record.send(field_name)&.body&.to_s
             end
           end
 

@@ -302,7 +302,8 @@ scope used by the cm-admin index page and exports.
 }
 ```
 
-- `data` — Array of records for the current page
+- `data` — Array of records for the current page. Each record contains only the
+  fields declared on `cm_index` (plus `id`); records are empty when no fields are declared.
 - `pagination` — Metadata for pagination:
   - `current_page` — Current page number
   - `per_page` — Records per page
@@ -325,7 +326,7 @@ always fresh.
 | `id`      | string  | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
 | `per_tab` | integer | 50      | Max records returned per tab association (max 200)              |
 
-Returns the record's `as_json`, plus:
+Returns the fields declared on `cm_show` (empty when none are declared), plus:
 
 ```json
 {
