@@ -27,5 +27,5 @@
                   = render 'cm_admin/main/manage_columns_item', column: column, index: index, visible: false
         .modal-footer
           .me-auto.hidden
-            = render CmAdmin::UI::ButtonComponent.new(label: "Reset to default", variant: :secondary, data: { behaviour: "reset-index-preference" })
-          = render CmAdmin::UI::ButtonComponent.new(label: "Apply", variant: :cta, data: { behaviour: "apply-index-preference" })
+            = render CmAdmin::UI::Button::Component.new(label: "Reset to default", variant: :secondary, data: { behaviour: "reset-index-preference" })
+          = render CmAdmin::UI::Button::Component.new(label: "Apply", variant: :cta, data: { behaviour: "apply-index-preference" })

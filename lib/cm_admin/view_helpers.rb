@@ -201,7 +201,7 @@ module CmAdmin
         </ul>
         <p><strong>Note:</strong> If both filters and record selections are used, only the selected records from the current page will be exported.</p>
       HTML
-      render CmAdmin::UI::AlertComponent.new(header: "Export Scope", body: body_content, type: :info, class: "mb-3")
+      render CmAdmin::UI::Alert::Component.new(header: "Export Scope", body: body_content, type: :info, class: "mb-3")
     end
 
     def cm_auth_style_for(required_layout)

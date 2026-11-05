@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CmAdmin::UI::BadgeComponent do
+RSpec.describe CmAdmin::UI::Badge::Component do
   it "defaults to the gray badge" do
     render_inline(described_class.new(label: "DRAFT"))
 

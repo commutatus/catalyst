@@ -152,17 +152,24 @@ bin/ci   # lints files changed since origin/main, then runs `gh signoff " lintin
 
 ## View components
 
-New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`, each a Ruby
-class with its Slim template in a folder of the same name (ViewComponent's sidecar directory layout):
+New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`. Each component
+gets its own folder holding `component.rb` and its Slim template, `component.html.slim`, so the class is
+`CmAdmin::UI::<Name>::Component`:
 
 ```
 app/components/cm_admin/ui/
-├── button_component.rb
-└── button_component/
-    └── button_component.html.slim
+├── button/
+│   ├── component.rb             # CmAdmin::UI::Button::Component
+│   └── component.html.slim
+└── modal/
+    ├── component.rb             # CmAdmin::UI::Modal::Component
+    └── component.html.slim
 ```
 
-Put a component's other files (a Stimulus controller or styles) in that folder too.
+This is a layout ViewComponent supports natively; don't add custom template lookup to support other ones.
+Put a component's other files (a Stimulus controller or styles) in its folder too, and share markup by making
+it a component rather than a partial. Specs and previews mirror the same paths
+(`spec/components/cm_admin/ui/button/component_spec.rb`, `spec/components/previews/cm_admin/ui/button/component_preview.rb`).
 
 - `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
   raises instead of rendering the wrong markup.
