@@ -18,10 +18,10 @@ Setup and test guide for AI coding agents working on cm-admin.
 Ruby and Node versions come from `.tool-versions` — root and `feature-app/` files agree, and
 CI reads the same files. Just run `mise install` from the repo root; don't hardcode versions here.
 
-| Tool       | Version    | Notes                                                                              |
-| ---------- | ---------- | ---------------------------------------------------------------------------------- |
-| PostgreSQL | 17         | User `postgres` / password `postgres` on `localhost:5432`.                         |
-| Chrome     | any recent | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`).         |
+| Tool       | Version    | Notes                                                                      |
+| ---------- | ---------- | -------------------------------------------------------------------------- |
+| PostgreSQL | 17         | User `postgres` / password `postgres` on `localhost:5432`.                 |
+| Chrome     | any recent | Headless Chrome for system specs (`feature-app/spec/support/capybara.rb`). |
 
 ## Fresh environment setup (Ubuntu / Debian)
 
@@ -126,29 +126,62 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
   They are written to `feature-app/artifacts/screenshots/`.
 - To test the other Rails version, set `RAILS_TEST_VERSION=8.0` and repeat steps 3, 5 and 6.
 
+## Contribution workflow
+
+1. Make the change; add or update specs under `feature-app/spec/`.
+2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
+3. Lint changed files (see [Lint](#lint)).
+4. Commit (Conventional Commits, see `.devin/rules/commit-message.md`) and push the branch.
+5. Run `bin/ci` from the repo root to lint and sign off the pushed commit
+   (see [Local lint and GitHub signoff](#local-lint-and-github-signoff)). Rerun it after every push.
+
 ## Lint
 
 ```bash
-cd feature-app && bundle exec standardrb <changed .rb files>   # CI: StandardRB (config in root .standard.yml)
+(cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
 npx prettier --write <changed .js/.css/.scss/.json files>
+npx stylelint <changed .scss files>                             # needs Stylelint installed, see below
 ```
 
-CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`)
-runs `standardrb --fix` on staged Ruby files. In Claude Code, `.claude/hooks/format.sh` runs StandardRB
+`bin/ci` runs StandardRB and Stylelint for the required signoff (see below). CI also runs Brakeman
+(`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`) runs
+`standardrb --fix` on staged Ruby files. In Claude Code, `.claude/hooks/format.sh` runs StandardRB
 or Prettier on each file as it is edited.
 
-### Signoff
+## Local lint and GitHub signoff
 
-PRs need the `signoff/ linting` commit status before merge; it is the only required signoff (plain
-`gh signoff` is not needed). It uses the `basecamp/gh-signoff` gh extension
-(`gh extension install basecamp/gh-signoff`) and signs the current branch's HEAD commit, which must be pushed.
+Linting runs **locally only** — there is no hosted linters workflow in GitHub Actions (only the
+`Tests` and `security`/Brakeman workflows run there). Instead, every PR needs the `signoff/ linting`
+commit status, a required merge check: a branch cannot merge without it. It is the only required
+signoff (plain `gh signoff` is not needed).
+
+After committing **and pushing** your changes, run from the repo root:
 
 ```bash
-bin/ci   # lints files changed since origin/main, then runs `gh signoff " linting"`
+bin/ci
 ```
 
-`gh signoff` refuses to run with uncommitted or untracked files; run it from a clean checkout (e.g. a
-`git worktree` of the PR branch). If the PR branch predates `bin/ci`, run `origin/main`'s copy against it.
+`bin/ci` lints the files changed since `origin/main` (override with `BASE_BRANCH`) and stops on the
+first failure:
+
+- **StandardRB** on changed Ruby files (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`).
+- **Stylelint** on changed `.scss` files (config in `.stylelintrc.json`).
+- If both pass, `gh signoff " linting"` sets the `signoff/ linting` status on the branch's HEAD commit.
+
+Requirements:
+
+- `gh` authenticated with push access, plus the [gh-signoff](https://github.com/basecamp/gh-signoff)
+  extension: `gh extension install basecamp/gh-signoff`.
+- Root gems installed: `bin/ci` runs `bundle exec standardrb` against the root `Gemfile`, so run
+  `bundle install` in the repo root too (step 3 only installs `feature-app/`'s gems).
+- Stylelint, for SCSS changes. It is not in `package.json`, so `npm ci` does not install it and
+  `bin/ci` (which uses `npx --no-install`) fails without it. Install it first:
+  `npm install --no-save stylelint stylelint-config-standard-scss`.
+- HEAD pushed, and a clean working tree: `gh signoff` refuses to run with uncommitted or untracked files.
+  Run it from a clean checkout (e.g. a `git worktree` of the PR branch) if needed.
+
+The signoff is tied to one commit: **rerun `bin/ci` after every push.** If the PR branch predates
+`bin/ci`, run `origin/main`'s copy against it.
 
 ## Docs site
 

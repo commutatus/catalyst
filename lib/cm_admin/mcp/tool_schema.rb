@@ -1,9 +1,9 @@
 module CmAdmin
   module Mcp
-    module Serializers
-      module FieldSchema
-        module_function
+    class ToolSchema
+      SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
 
+      class << self
         def index_properties(cm_model)
           field_properties(cm_model, :index)
         end
@@ -12,25 +12,21 @@ module CmAdmin
           field_properties(cm_model, :show)
         end
 
-        def field_properties(cm_model, action_name)
-          model = cm_model.ar_model || cm_model.name.constantize
-          fields = action_fields(cm_model, action_name)
-          return column_properties(model) if fields.blank?
+        def filter_schema(cm_model)
+          index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
+          return {properties: {}, required: []} unless index_action
 
-          properties = fields.each_with_object({}) do |field, acc|
-            key = field_key(field)
-            next if key.blank?
+          properties = index_action.filters.each_with_object({}) do |filter, acc|
+            next if filter.filter_type == :search
 
-            acc[key.to_s] = field_schema(field, model)
+            name = Array(filter.db_column_name).first.to_s
+            acc[name] = build_filter_schema(filter, name, cm_model.name)
           end
 
-          properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
-
-          if action_name == :show && model.respond_to?(:friendly)
-            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
-          end
-
-          properties.with_indifferent_access
+          {properties: properties, required: []}.with_indifferent_access
+        rescue => e
+          Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
+          {properties: {}, required: []}.with_indifferent_access
         end
 
         def action_fields(cm_model, action_name)
@@ -49,6 +45,28 @@ module CmAdmin
           field.field_name.to_s
         end
 
+        private
+
+        def field_properties(cm_model, action_name)
+          model = cm_model.ar_model || cm_model.name.constantize
+          fields = action_fields(cm_model, action_name)
+
+          properties = Array(fields).each_with_object({}) do |field, acc|
+            key = field_key(field)
+            next if key.blank?
+
+            acc[key.to_s] = field_schema(field, model)
+          end
+
+          properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
+
+          if action_name == :show && model.respond_to?(:friendly)
+            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
+          end
+
+          properties.with_indifferent_access
+        end
+
         def field_schema(field, model)
           return {type: "string"} unless model
 
@@ -59,28 +77,6 @@ module CmAdmin
           end
 
           map_column_type_to_json_schema(field.field_type)
-        end
-
-        def column_properties(model)
-          properties = {}
-          enums = model.respond_to?(:defined_enums) ? model.defined_enums : {}
-
-          model.column_names.each do |column|
-            column_type = model.columns_hash[column]&.type
-            properties[column] = map_column_type_to_json_schema(column_type, enum_values: enums[column],
-              array: model.columns_hash[column]&.array)
-          end
-
-          properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"} if model.respond_to?(:friendly)
-
-          if model.respond_to?(:rich_text_association_names)
-            model.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, "")
-              properties[field_name] = {"type" => "string", "description" => "Rich text content"}
-            end
-          end
-
-          properties.with_indifferent_access
         end
 
         def map_column_type_to_json_schema(column_type, enum_values: nil, array: false)
@@ -119,11 +115,22 @@ module CmAdmin
           end
         end
 
-        def association_field_with_array_name?(field)
-          return false unless field.respond_to?(:field_type) && field.respond_to?(:field_name) &&
-            field.respond_to?(:association_name)
+        def build_filter_schema(filter, filter_name, model_name)
+          schema = {
+            :type => (filter.filter_type == :multi_select) ? "array" : "string",
+            :description => filter.placeholder || filter.display_name || filter_name.humanize,
+            "x-filter-type" => filter.filter_type.to_s
+          }.with_indifferent_access
+          schema[:items] = {type: "string"} if filter.filter_type == :multi_select
+          return schema unless SELECT_INPUT_TYPES.include?(filter.filter_type)
 
-          field.field_type.to_s == "association" && field.field_name.is_a?(Array) && field.association_name.present?
+          if filter.helper_method
+            schema["x-helper-method"] = filter.helper_method.to_s
+            schema["x-model-name"] = model_name
+          elsif filter.collection.present?
+            schema["x-collection"] = filter.collection.to_s
+          end
+          schema
         end
       end
     end
