@@ -1,12 +1,13 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-@use "sass:map";
 
 @function size($size) {
-  @return map.get($font-size, $size);
+  // stylelint-disable-next-line scss/no-global-function-names -- sassc (LibSass) does not support the sass:map module
+  @return map-get($font-size, $size);
 }
 
 @function weight($weight) {
-  @return map.get($font-weight, $weight);
+  // stylelint-disable-next-line scss/no-global-function-names -- sassc (LibSass) does not support the sass:map module
+  @return map-get($font-weight, $weight);
 }
 
 .form-page,
