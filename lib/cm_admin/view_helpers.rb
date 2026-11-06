@@ -4,6 +4,7 @@ module CmAdmin
     require_relative "../../app/helpers/environment_helper"
     require_relative "../../app/helpers/cm_admin/cm_email_log_helper"
     require_relative "../../app/helpers/cm_admin/cm_webhook_event_helper"
+    require_relative "../../app/helpers/cm_admin/user_group_helper"
 
     include CmAdmin::RouteHelper
     include ActionDropdownHelper
@@ -19,6 +20,7 @@ module CmAdmin
     include WidgetHelper
     include EnvironmentHelper
     include AuthorizationHelper
+    include UserGroupHelper
     include NestedFormHelper
     include SharedHelper
     include SortHelper
@@ -183,12 +185,8 @@ module CmAdmin
     }.freeze
 
     def cm_auth_layout_class
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
       classes = (auth_layout == "split_screen") ? "split-screen-layout" : "background-image-layout"
       classes += " no-image" if auth_layout == "background_image" && login_image_url.blank?
       classes
@@ -214,12 +212,8 @@ module CmAdmin
     end
 
     def cm_auth_style_for(required_layout)
-      auth_layout = PLATFORM_SETTINGS["login-layout"] || "background_image"
-      login_image_url = if PLATFORM_SETTINGS["login-image"].respond_to?(:call)
-        PLATFORM_SETTINGS["login-image"].call
-      else
-        PLATFORM_SETTINGS["login-image"]
-      end
+      auth_layout = CmAdmin::PlatformSettings.fetch("login-layout", "background_image")
+      login_image_url = CmAdmin::PlatformSettings.fetch("login-image", nil)
 
       return unless auth_layout == required_layout
       return unless login_image_url.present?

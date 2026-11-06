@@ -17,7 +17,7 @@ class CtBotConversation < ApplicationRecord
   monetize :total_cost_cents, allow_nil: true
 
   def self.greeting
-    PLATFORM_SETTINGS[GREETING_SETTING_SLUG].presence || DEFAULT_GREETING
+    CmAdmin::PlatformSettings.fetch(GREETING_SETTING_SLUG, DEFAULT_GREETING)
   end
 
   def refresh_total_cost!

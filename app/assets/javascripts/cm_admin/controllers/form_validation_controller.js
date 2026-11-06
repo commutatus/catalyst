@@ -15,11 +15,9 @@ export function buildE164Number(iti, nationalNumber) {
   return `+${dialCode}${nationalNumber.replace(/\D/g, "").replace(/^0+/, "")}`;
 }
 
-export function validateForm(form) {
+export function syncTelInputsToE164(form) {
   const element = form?.jquery ? form[0] : form;
-  if (!element) return [];
-  const errors = [];
-
+  if (!element) return;
   element.querySelectorAll('input[type="tel"]').forEach((input) => {
     const iti = input.itiInstance;
     if (!iti) return;
@@ -49,6 +47,14 @@ export function validateForm(form) {
     }
     hidden.value = formatted;
   });
+}
+
+export function validateForm(form) {
+  const element = form?.jquery ? form[0] : form;
+  if (!element) return [];
+  const errors = [];
+
+  syncTelInputsToE164(element);
 
   const inDestroyedNestedField = (field) => {
     const nestedField = field.closest(".nested-fields");
@@ -151,15 +157,12 @@ export default class extends Controller {
     this.onPageShow = this.resetButtons.bind(this);
     window.addEventListener("pageshow", this.onPageShow);
 
-    // Generic form behaviors preserved from the legacy form_validation module:
-    // unsaved-changes tracking, discard buttons and the leave-page guard. The
-    // progressive-form/save-draft controllers replace these later.
     this.onFormInput = this.onFormInput.bind(this);
-    this.onDiscardClick = this.onDiscardClick.bind(this);
     this.onBeforeVisit = this.onBeforeVisit.bind(this);
     this.refreshLeaveGuard = this.refreshLeaveGuard.bind(this);
+    this.onSubmit = this.onSubmit.bind(this);
     document.addEventListener("input", this.onFormInput);
-    document.addEventListener("click", this.onDiscardClick);
+    document.addEventListener("submit", this.onSubmit, true);
     document.addEventListener("turbo:before-visit", this.onBeforeVisit);
     document.addEventListener("turbo:render", this.refreshLeaveGuard);
     this.refreshLeaveGuard();
@@ -173,7 +176,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:render", this.onTurboRender);
     window.removeEventListener("pageshow", this.onPageShow);
     document.removeEventListener("input", this.onFormInput);
-    document.removeEventListener("click", this.onDiscardClick);
+    document.removeEventListener("submit", this.onSubmit, true);
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit);
     document.removeEventListener("turbo:render", this.refreshLeaveGuard);
     if (this.leaveGuardSet) {
@@ -188,25 +191,17 @@ export default class extends Controller {
     }
   }
 
-  onDiscardClick(event) {
-    const button = event.target.closest?.('[data-behaviour="discard_form"]');
-    if (!button) return;
-    event.preventDefault();
-    const form = button.closest("form");
-    if (!form) return;
-    if (window.hasUnsavedChanges) {
-      const confirmed = confirm(
-        "You have unsaved changes. Are you sure you want to discard them?",
-      );
-      if (!confirmed) return;
+  onSubmit(event) {
+    if (event.target.matches?.("[data-ct-progressive-form]")) {
+      syncTelInputsToE164(event.target);
+      this.setConvertedTimes(event.target);
+      window.hasUnsavedChanges = false;
     }
-    form.reset();
-    window.hasUnsavedChanges = false;
-    window.history.back();
   }
 
   onBeforeVisit(event) {
     if (!document.querySelector(".form-page")) return;
+    if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
       "You have unsaved changes. Are you sure you want to leave this page?",
@@ -216,7 +211,9 @@ export default class extends Controller {
   }
 
   refreshLeaveGuard() {
-    const shouldGuard = document.querySelector(".form-page") !== null;
+    const shouldGuard =
+      document.querySelector(".form-page") !== null &&
+      !document.querySelector("[data-ct-progressive-form]");
     if (shouldGuard && !this.leaveGuardSet) {
       window.onbeforeunload = (e) => {
         if (!window.hasUnsavedChanges) return;

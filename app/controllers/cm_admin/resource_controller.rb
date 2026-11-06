@@ -1,10 +1,10 @@
 module CmAdmin
   class ResourceController < ApplicationController
     include Pundit::Authorization
-    include Pagy::Backend
+    include CmAdmin::ActionRunner
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
-    include CmAdmin::CtPageViews
+    include CmAdmin::ProgressiveFormHelper
 
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper
@@ -13,295 +13,56 @@ module CmAdmin
     before_action :set_current_request_context
     after_action :reset_audit_context
 
-    def cm_index(params)
-      run_page_action(CmAdmin::Actions::Index, "index") do |result|
-        @filters = result.filters
-        @applied_filter_params = result.applied_filter_params
-        respond_to do |format|
-          format.turbo_stream { render index_template } if params[:view_type] == "kanban" && !turbo_frame_request?
-          format.html { render index_template }
-        end
-      end
-    end
+    def cm_index(params) = run_action(CmAdmin::Actions::Index, params, name: "index")
 
-    def cm_dashboard(params)
-      run_page_action(CmAdmin::Actions::Dashboard, action_name) do |result|
-        @applied_filter_params = result.applied_filter_params
-        respond_to do |format|
-          if turbo_frame_request? || request.xhr?
-            format.html { render partial: "/cm_admin/main/dashboard_container" }
-          else
-            format.html { render "/cm_admin/main/dashboard" }
-          end
-        end
-      end
-    end
+    def cm_dashboard(params) = run_action(CmAdmin::Actions::Dashboard, params, name: action_name)
 
-    def cm_dashboard_widget
-      @model = current_model
-      return head :not_found if @model.blank?
+    def cm_dashboard_widget = run_action(CmAdmin::Actions::DashboardWidget, params)
 
-      dashboard_action_name = params[:dashboard_action_name].presence || action_name
-      @current_action = CmAdmin::Models::Action.find_by(@model, name: dashboard_action_name)
-      return head :not_found if @current_action.blank?
+    def cm_show(params) = run_action(CmAdmin::Actions::Show, params, name: "show")
 
-      actions_service.authorize_with_policy
+    def cm_new(params) = run_action(CmAdmin::Actions::New, params, name: "new")
 
-      @ar_object = actions_service.load_dashboard_records
-      @widget = dashboard_widgets.find { |widget| dashboard_widget_id(widget) == params[:widget_id] }
+    def cm_edit(params) = run_action(CmAdmin::Actions::Edit, params, name: "edit")
 
-      return head :not_found unless @widget
+    def cm_update(params) = run_action(CmAdmin::Actions::Update, params, name: "edit")
 
-      render partial: "/cm_admin/main/dashboard_widget"
-    end
+    def cm_create(params) = run_action(CmAdmin::Actions::Create, params, name: "new")
 
-    def cm_show(params)
-      run_page_action(CmAdmin::Actions::Record, "show") do
-        respond_to do |format|
-          if request.xhr?
-            format.html { render partial: "/cm_admin/main/show_content", locals: {via_xhr: true} }
-          else
-            format.html { render "/cm_admin/main/" + action_name }
-          end
-          format.json { render json: @ar_object.to_builder.target! }
-        end
-      end
-    end
+    def cm_destroy(params) = run_action(CmAdmin::Actions::Destroy, params, name: "destroy")
 
-    def cm_new(_params)
-      run_page_action(CmAdmin::Actions::New, "new") do
-        respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
-      end
-    end
+    def cm_import(params) = run_action(CmAdmin::Actions::Import, params)
 
-    def cm_edit(params)
-      run_page_action(CmAdmin::Actions::Edit, "edit") do
-        respond_to { |format| format.html { render "/cm_admin/main/" + action_name } }
-      end
-    end
+    def import_form = run_action(CmAdmin::Actions::ImportForm, params)
 
-    def cm_update(params)
-      run_action(CmAdmin::Actions::Update, "edit", audit: "update")
-      actions_service.resource_responder
-    end
+    def cm_bulk_action(params) = run_action(CmAdmin::Actions::Bulk, params)
 
-    def cm_create(params)
-      run_action(CmAdmin::Actions::Create, "new", audit: "create")
-      actions_service.resource_responder
-    end
+    def cm_history(params) = run_action(CmAdmin::Actions::History, params, name: "history")
 
-    def cm_destroy(params)
-      result = run_action(CmAdmin::Actions::Destroy, "destroy", audit: "destroy")
-      respond_to do |format|
-        if result.success
-          format.html { redirect_to result.redirect_url, flash: {success: "#{@model.formatted_name} was deleted"} }
-        elsif params[:from_action] == "show"
-          show_url = ct_path(:show, @model, @ar_object.id)
-          format.html do
-            redirect_to show_url,
-              flash: {custom_action_error: render_alert_flash(
-                header: "#{@model.formatted_name} Deletion Failed",
-                body: result.error_message,
-                icon: "fa fa-exclamation-triangle"
-              )}
-          end
-        else
-          format.html { redirect_to result.redirect_url, alert: result.error_message }
-        end
-      end
-    end
+    def cm_custom_action(params) = run_action(CmAdmin::Actions::CustomAction, params)
 
-    def cm_import(params)
-      @model = current_model
-      result = CmAdmin::Actions::Import.new(action: @model.current_action, ar_model: @model.ar_model, params:, controller: self).call
-      respond_to do |format|
-        if result.success
-          format.html do
-            redirect_to cm_admin.cm_show_ct_file_import_path(result.ar_object.id),
-              flash: {success: "Your import is queued, it will be processed soon!"}
-          end
-        else
-          format.html do
-            redirect_back fallback_location: ct_path(:index, @model),
-              flash: {success: "Your import is successfully queued."}
-          end
-        end
-      end
-    end
+    def cm_mentions(params) = run_action(CmAdmin::Actions::Mentions, params, name: "mentions")
 
-    def import_form
-      @model = current_model
-      result = CmAdmin::Actions::Import.new(action: nil, ar_model: @model.ar_model, params:, controller: self).form
-      @current_action = @action = result.action
-      @importer = result.importer
-      @submit_button_text = result.submit_button_text
-      @ar_object = result.ar_object
-      respond_to do |format|
-        format.html { render "/cm_admin/main/import" }
-      end
-    end
+    def custom_action_modal = run_action(CmAdmin::Actions::CustomActionModal, params)
 
-    def cm_bulk_action(params)
-      @model = current_model
-      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
-      service = CmAdmin::Actions::Bulk.new(action: @action, ar_model: @model.ar_model, params:, controller: self)
-      service.respond(service.call)
-    end
+    def fetch_drawer = run_action(CmAdmin::Actions::Drawer, params)
 
-    def cm_history(_params)
-      run_action(CmAdmin::Actions::Record, "history")
-      respond_to do |format|
-        format.html { render "/cm_admin/main/history" }
-      end
-    end
+    def row_actions = run_action(CmAdmin::Actions::RowActions, params)
 
-    def cm_custom_method(params)
-      @current_action = @action
-      set_audit_context(action_type: @action.action_type.to_s, action_name: @action.name)
-      result = CmAdmin::Actions::CustomMethod.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      return if result.performed
+    def list_ct_page_view = run_action(CmAdmin::Actions::PageViews::List, params)
 
-      @ar_object = result.ar_object
-      @alerts = @current_action.alerts
-      respond_to { |format| respond_for_custom_method(format, params) }
-    end
+    def create_ct_page_view = run_action(CmAdmin::Actions::PageViews::Create, params)
 
-    def cm_mentions(params)
-      result = run_action(CmAdmin::Actions::Mentions, "mentions")
-      @applied_filter_params = result.applied_filter_params
+    def update_ct_page_view = run_action(CmAdmin::Actions::PageViews::Update, params)
 
-      respond_to do |format|
-        format.html { render partial: "cm_admin/main/mentions_list", collection: @ar_object.data, as: :mention_model_record }
-      end
-    end
+    def destroy_ct_page_view = run_action(CmAdmin::Actions::PageViews::Destroy, params)
 
-    def custom_action_modal
-      @model = current_model
-      result = CmAdmin::Actions::CustomActionModal.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
-      @current_action = result.action
-      modal_partial = if result.destroy
-        {partial: "/layouts/destroy_action_modal",
-         locals: {ar_object: @ar_object,
-                  from_action: "custom_action_modal",
-                  current_action: @current_action}}
-      else
-        {partial: "/layouts/custom_action_modal",
-         locals: {custom_action: @current_action,
-                  ar_object: @ar_object}}
-      end
-
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.update("custom-action-modal-container", **modal_partial)
-        end
-      end
-    end
-
-    def fetch_drawer
-      @model = current_model
-      return if @model.blank?
-
-      result = CmAdmin::Actions::Drawer.new(action: nil, ar_model: @model.ar_model, params:, controller: self).call
-      @action = result.action
-      @ar_object = result.ar_object
-      @drawer_parent_id = result.drawer_parent_id
-      if result.new_record
-        render partial: "layouts/drawer_form", locals: {drawer_title: result.drawer_title, from_field_id: params[:from_field_id],
-                                                        field_name: params[:field_name]}
-      elsif params[:action_name] == "show"
-        @alerts = @action.alerts
-        render partial: "layouts/drawer_show"
-      else
-        @alerts = @action.alerts
-        render partial: "layouts/drawer_form", locals: {drawer_title: result.drawer_title}
-      end
-    end
-
-    def row_actions
-      @model = current_model
-      return render json: {error: "Model not found"}, status: :not_found if @model.blank?
-
-      @ar_object = actions_service.fetch_ar_object(
-        actions_service.scoped_records_source(action_name: "index"), params[:id]
-      )
-      referrer = params[:referrer]
-      cm_bc = begin
-        referrer_query = referrer.present? ? URI.parse(referrer).query : nil
-        referrer_query.present? ? Rack::Utils.parse_nested_query(referrer_query)["cm_bc"] : nil
-      rescue URI::InvalidURIError
-        nil
-      end
-      locals = {cm_model: @model, ar_object: @ar_object, is_kanban_view: params[:is_kanban_view] == "true",
-                referrer: referrer, cm_bc: cm_bc}
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.update(
-            "row-actions-#{@ar_object.id}",
-            partial: "cm_admin/main/row_action_items",
-            locals: locals
-          )
-        end
-      end
-    rescue ActiveRecord::RecordNotFound
-      render json: {error: "Record not found"}, status: :not_found
-    end
-
-    def set_alert(type:, header:, message:, icon:)
-      raise ArgumentError, "Invalid alert type" unless %i[success error].include?(type)
-
-      status = (type == :success) ? "successful" : "unsuccessful"
-      alert_header = header.presence || "#{@action&.formatted_name || "Action"} was #{status}"
-      if @action.alert_type&.to_sym == :banner
-        flash[:"custom_action_#{type}"] = render_alert_flash(header: alert_header, body: message, icon:)
-      else
-        flash_type = (type == :success) ? :success : :alert
-        flash[flash_type] = set_flash_alert_content(header: alert_header, message:, icon:)
-      end
-    end
-
-    def set_flash_alert_content(header:, message: nil, icon: nil)
-      content = "<div>"
-      content += "<span class='mr-2 me-3'><i class='#{icon}'></i></span>"
-      content += "<span>#{header}</span>"
-      content += "<div>#{message}</div>" if message.present?
-      content += "</div>"
-      content.html_safe
-    end
+    def duplicate_ct_page_view = run_action(CmAdmin::Actions::PageViews::Duplicate, params)
 
     private
 
-    private :set_alert, :set_flash_alert_content
-
-    def actions_service
-      @actions_service ||= CmAdmin::Actions::Base.new(action: @current_action || @action, ar_model: @model&.ar_model,
-        params:, controller: self)
-    end
-
-    # Looks up the default action, runs its service and assigns @ar_object.
-    def run_action(service_class, name, audit: nil)
-      @current_action = CmAdmin::Models::Action.find_by(@model, name:)
-      set_audit_context(action_type: "default", action_name: audit) if audit
-      result = service_class.new(action: @current_action, ar_model: @model.ar_model, params:, controller: self).call
-      @ar_object = result.ar_object
-      result
-    end
-
-    # Like run_action, for actions that render a page: redirects when the service
-    # returns a redirect_url, otherwise sets @alerts and yields the result to render.
-    def run_page_action(service_class, name)
-      result = run_action(service_class, name)
-      return redirect_to(result.redirect_url) if result.redirect_url
-
-      @alerts = @current_action.alerts
-      yield result
-    end
-
-    def index_template
-      view_type = params[:view_type].presence_in(%w[kanban card]) || "table"
-      return {partial: "/cm_admin/main/#{view_type}"} if turbo_frame_request?
-
-      "/cm_admin/main/#{action_name}"
+    def current_model
+      @current_model ||= Model.find_by(name: controller_name.classify)
     end
 
     def set_current_request_context
@@ -310,11 +71,6 @@ module CmAdmin
       CmCurrent.request_id = request.request_id
       CmCurrent.referrer = request.referer
       CmCurrent.request_params = request.params
-    end
-
-    def set_audit_context(action_type:, action_name:)
-      CmCurrent.action_type = action_type
-      CmCurrent.action_name = action_name
     end
 
     def reset_audit_context
@@ -330,140 +86,6 @@ module CmAdmin
         cm_role.cm_permissions
       end
       CmCurrent.user_permissions = cm_permissions || []
-    end
-
-    def respond_for_custom_method(format, params)
-      return unless %i[custom tab].include?(@action.action_type)
-
-      if @action.child_records
-        respond_with_child_records(format)
-      elsif @action.display_type == :page
-        respond_with_page(format)
-      elsif @action.display_type == :form_page
-        respond_with_form_page(format)
-      else
-        respond_with_code_block(format, params)
-      end
-    end
-
-    def respond_with_child_records(format)
-      if turbo_frame_request? || request.xhr?
-        format.html { render partial: "/cm_admin/main/associated_table" }
-      else
-        format.html { render @action.layout }
-      end
-    end
-
-    def respond_with_page(format)
-      format.html { render @action.partial, layout: @action.layout || "cm_admin" }
-    end
-
-    def respond_with_form_page(format)
-      @action.parent_path = if @action.parent == "index"
-        ct_path(:index, @action.model_name, nil)
-      else
-        ct_path(@action.parent, @action.model_name,
-          @ar_object.id)
-      end
-      format.html { render "/cm_admin/main/new" }
-    end
-
-    def respond_with_code_block(format, params)
-      response_object = @action.code_block.call(@response_object)
-
-      return format.json { render json: response_object } if response_object.is_a?(Hash) || response_object.is_a?(Array)
-
-      return respond_for_success_custom_method_block(format, params, response_object) if response_object.errors.empty?
-
-      parent_action = ::CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent)
-      if parent_action&.display_type == :form_page
-        respond_for_failure_custom_method_form_page(format, response_object)
-      else
-        respond_for_failure_custom_method(format, params, response_object)
-      end
-    rescue => e
-      handle_and_respond_for_custom_method_errors(format, params, e)
-    end
-
-    def respond_for_success_custom_method_block(format, params, response_object)
-      redirection_url = if @action.redirect_to.present?
-        build_custom_method_redirection_url(response_object)
-      elsif @action.parent.present?
-        CmAdmin::Models::CustomAction.find_by(@model, name: @action.parent).parent_path
-      end
-      show_path = if cm_admin.respond_to?(:"cm_show_#{@model.name.underscore}_path")
-        ct_path(:show, @model, response_object.id)
-      end
-      redirect_url = @current_action.redirection_url.presence ||
-        @action.redirection_url.presence ||
-        redirection_url.presence ||
-        request.referrer ||
-        show_path
-      success_alert = @action.success_message.call(@ar_object).presence
-      set_alert(
-        type: :success,
-        header: success_alert&.dig(:header),
-        message: success_alert&.dig(:body),
-        icon: success_alert&.dig(:icon) || "fa fa-check-circle"
-      )
-      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
-      format.html { redirect_to "#{redirect_url}#{row_anchor}", allow_other_host: true }
-      format.json { render json: {status: "success", redirect_url: "#{redirect_url}#{row_anchor}"} }
-    end
-
-    def respond_for_failure_custom_method_form_page(format, response_object)
-      @ar_object.errors.add(:base, response_object.errors.full_messages.join(", "))
-      format.html { render "/cm_admin/main/new" }
-      format.json do
-        render json: {status: "error", message: response_object.errors.full_messages.join(", ")},
-          status: :unprocessable_entity
-      end
-    end
-
-    def respond_for_failure_custom_method(format, params, response_object)
-      error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
-      error_alert = @action.error_message.call(@ar_object, response_object.errors).presence
-      row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
-      set_alert(
-        type: :error,
-        header: error_alert&.dig(:header),
-        message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
-        icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
-      )
-      format.html { redirect_to "#{request.referrer}#{row_anchor}" }
-      format.json do
-        render json: {status: "error",
-                      error_header: error_alert&.dig(:header),
-                      message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
-                      error_icon: error_alert&.dig(:icon)},
-          status: :unprocessable_entity
-      end
-    end
-
-    def build_custom_method_redirection_url(response_object)
-      redirect_to = @action.redirect_to.call(@ar_object)
-      CmAdmin::Engine.mount_path +
-        "/#{@model.ar_model.model_name.route_key}/" +
-        redirect_to&.gsub(":id", response_object&.id.to_s)
-          &.gsub(":parent_id", @ar_object&.id.to_s)
-    end
-
-    def handle_and_respond_for_custom_method_errors(format, params, err)
-      error_alert = @action.error_message.call(@ar_object, err).presence
-      error_msg = error_alert&.dig(:body) || err.message
-      format.html do
-        set_alert(
-          type: :error,
-          header: error_alert&.dig(:header),
-          message: "<ul><li>#{error_msg}</li></ul>",
-          icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
-        )
-        row_anchor = params[:id].present? ? "#row-#{params[:id]}" : ""
-        redirect_to "#{request.referrer}#{row_anchor}"
-      end
-      format.json do
-        render json: {status: "error", message: error_msg}, status: :unprocessable_entity
-      end
     end
   end
 end
