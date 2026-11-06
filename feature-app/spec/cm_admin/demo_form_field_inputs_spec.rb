@@ -454,6 +454,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "enables Active Storage direct upload" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("image")
+
         file_field = find("input[name='demo_form[image]'][type='file']", visible: false)
         expect(file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
       end
@@ -473,6 +475,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "enables Active Storage direct upload" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
+        navigate_to_progressive_field("documents")
+
         files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
         expect(files_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
       end
@@ -483,6 +487,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       it "enables Active Storage direct upload" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        navigate_to_progressive_field("constant_maps_attributes")
 
         nested_file_field = find("input[type='file'][name*='constant_maps_attributes']", visible: false)
         expect(nested_file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")

@@ -186,10 +186,7 @@ export default class extends Controller {
   }
 
   onFormInput(event) {
-    if (
-      event.target.matches?.("input, textarea, select") &&
-      !event.target.closest?.("[data-ct-progressive-form]")
-    ) {
+    if (event.target.matches?.("input, textarea, select")) {
       window.hasUnsavedChanges = true;
     }
   }

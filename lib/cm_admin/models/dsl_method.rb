@@ -323,7 +323,7 @@ module CmAdmin
       end
 
       def step(name, &)
-        raise "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
+        raise ArgumentError, "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
 
         current_step = CmAdmin::Models::Step.new(name, current_action: @current_action, cm_model: self)
         @current_action.steps << current_step

@@ -104,7 +104,7 @@ module CmAdmin
         clear_progressive_state
         redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
         attachment_destroy_ids = (Array(params["attachment_destroy_ids"]) + progressive_attachment_destroy_ids).uniq
-        ActiveStorage::Attachment.where(id: attachment_destroy_ids).destroy_all if attachment_destroy_ids.any?
+        ActiveStorage::Attachment.where(id: attachment_destroy_ids, record: attachment_destruction_records).destroy_all if attachment_destroy_ids.any?
         message = save_success_message
         reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
         respond(
