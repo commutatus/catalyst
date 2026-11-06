@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -269,6 +269,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
     t.index ["updated_by_id"], name: "index_cm_roles_on_updated_by_id"
   end
 
+  create_table "cm_roles_ct_user_groups", id: false, force: :cascade do |t|
+    t.bigint "cm_role_id", null: false
+    t.bigint "ct_user_group_id", null: false
+    t.index ["cm_role_id", "ct_user_group_id"], name: "idx_on_cm_role_id_ct_user_group_id_56ab3af0b3", unique: true
+    t.index ["ct_user_group_id", "cm_role_id"], name: "idx_on_ct_user_group_id_cm_role_id_79c8596ba4"
+  end
+
   create_table "cm_support_ticket_employees", force: :cascade do |t|
     t.bigint "cm_support_ticket_id", null: false
     t.datetime "created_at", null: false
@@ -494,6 +501,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_160000) do
     t.index ["associated_ar_model_name"], name: "index_ct_page_views_on_associated_ar_model_name"
     t.index ["owner_type", "owner_id", "ar_model_name", "associated_ar_model_name"], name: "index_ct_page_views_on_unique_default", unique: true, where: "(is_default = true)"
     t.index ["owner_type", "owner_id"], name: "index_ct_page_views_on_owner"
+  end
+
+  create_table "ct_user_groups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_ct_user_groups_on_name", unique: true
   end
 
   create_table "demo_forms", force: :cascade do |t|
