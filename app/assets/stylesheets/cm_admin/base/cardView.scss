@@ -1,7 +1,10 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .card-list-container {
   overflow: scroll;
+
   .card-grid {
     @extend .row, .row-cols-4, .g-5;
+
     .col {
       width: 240px;
     }
@@ -10,15 +13,13 @@
 
 .item-card {
   @extend .card, .position-relative;
+
   border-radius: 4px;
   cursor: pointer;
   
   .card-link-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 1;
     text-decoration: none;
   }
@@ -31,37 +32,47 @@
   
   .card-menu {
     @extend .position-absolute;
+
     top: 8px;
     right: 8px;
     z-index: 10;
     pointer-events: auto;
   }
+
   .card-img-top {
     height: 185px;
     object-fit: cover;
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
   }
+
   .card-subtitle {
     @extend .d-flex, .justify-content-between, .fg-3, .fw-medium;
+
     font-size: $t4-text;
     margin-top: 8px;
+
     .item-id {
       margin: 0;
+
       span {
         border-left: 1px solid;
         padding-left: 4px;
       }
     }
   }
+
   .card-footer {
     @extend .d-flex, .justify-content-between, .bg-white;
+
     .item-price {
       font-size: $t4-text;
       margin: 0;
     }
+
     .card-footer-text {
       @extend .card-subtitle;
+
       margin-top: 0;
     }
   }

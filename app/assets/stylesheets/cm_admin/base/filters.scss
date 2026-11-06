@@ -1,40 +1,53 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .cm-filters-v2 {
   padding: 16px 24px;
   background-color: transparent;
   z-index: 1;
+
   &__inner {
     @include flex(row, flex-start, center, wrap);
+
     gap: 8px;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       flex-wrap: nowrap;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: auto hidden;
     }
+
     .filter-chips-wrapper {
       .filter-chip {
         margin-left: 16px;
       }
     }
+
     .add-filter-btn {
       @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
+
       line-height: 22px;
       cursor: pointer;
+
       span {
         margin-right: 4px;
       }
+
       &:hover {
         color: $brand-color;
       }
     }
+
     .clear-btn {
       position: relative;
+
       @include font($size: $t4-text, $color: $ink-lighter-clr, $weight: 600);
+
       line-height: 22px;
       margin-left: 16px;
       cursor: pointer;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         margin-right: 24px;
       }
+
       &::before {
         content: "";
         position: absolute;
@@ -43,13 +56,15 @@
         height: 32px;
         border-left: 1px solid $grey-regular-clr;
       }
+
       &:hover {
         color: $primary-text-clr;
       }
     }
   }
+
   &__inner > div {
-    @media screen and (max-width: 991px) {
+    @media screen and (width <= 991px) {
       flex-shrink: 0;
     }
   }
@@ -57,42 +72,49 @@
 
 .cm-filters {
   @include flex(row, space-between, flex-start, nowrap);
+
   position: fixed;
   top: 140px;
   width: 100%;
   min-height: 60px;
   padding: 10px 20px;
   background-color: $white;
-  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 0 0 rgb(0 0 0 / 6%);
   z-index: 1;
-  @media screen and (max-width: 1280px) {
+
+  @media screen and (width <= 1280px) {
     flex-wrap: wrap;
   }
+
   &__lhs {
     @include flex(row, flex-start, center, wrap);
+
     width: 75%;
+
     .filter-field {
       position: relative;
       width: 250px;
       margin: 4px 10px 4px 0;
       align-self: center;
-      @media screen and (max-width: 1280px) {
+
+      @media screen and (width <= 1280px) {
         margin-bottom: 10px;
       }
 
-      //input-styles
+      // input-styles
       input {
         width: 100%;
         height: 39px;
         border: 1px solid $grey-regular-clr;
         border-radius: $radius-4;
-        box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+        box-shadow: inset 0 1px 1px rgb(0 0 0 / 7.5%);
+
         &:focus {
           border-color: $brand-color !important;
           outline: 0 !important;
           box-shadow:
-            inset 0 1px 1px rgba(0, 0, 0, 0.075),
-            0 0 8px rgba(102, 175, 233, 0.6) !important;
+            inset 0 1px 1px rgb(0 0 0 / 7.5%),
+            0 0 8px rgb(102 175 233 / 60%) !important;
         }
       }
 
@@ -106,14 +128,16 @@
         display: block;
         padding: 6px 12px;
         font-size: $t3-text;
-        color: #555555;
+        color: #555;
       }
+
       .search-icon {
         position: absolute;
         top: 10px;
         right: 15px;
         color: $brand-color;
       }
+
       .down-arrow-icon {
         position: absolute;
         top: 10px;
@@ -123,19 +147,25 @@
       }
     }
   }
+
   &__rhs {
     width: 25%;
     text-align: right;
+
     .filter-btn {
       padding: 5px 10px;
+
       @include font($size: $t3-text, $color: $white);
+
       background-color: $brand-color;
       border: none;
       border-radius: $radius-4;
       transition: all 0.2s linear;
+
       &:hover {
         transform: scale(1.2);
       }
+
       span {
         margin-right: 5px;
       }
@@ -143,7 +173,7 @@
   }
 }
 
-//TODO: Fixing the filter search height by overriding. But this needs to be fixed on auth. The auth .form-control class styles causing this issue
+// TODO: Fixing the filter search height by overriding. But this needs to be fixed on auth. The auth .form-control class styles causing this issue
 .filter-search {
   input {
     height: 31px;
@@ -152,11 +182,13 @@
 
 .sort-button {
   @extend .btn, .btn-outline, .theme-inverse, .btn-sm, .d-flex;
+
   gap: 4px;
   align-items: center;
 
   .active-badge {
     @extend .badge;
+
     background-color: #c6c7c8;
     color: $primary-text-clr;
     margin-top: 2px;
@@ -165,6 +197,7 @@
 
 .ct-page-view-button {
   @extend .btn, .btn-outline, .theme-inverse, .btn-sm, .d-flex;
+
   gap: 4px;
   align-items: center;
   min-height: 31px;
@@ -174,6 +207,7 @@
     background-color: $blue-light-clr;
     border-color: $blue-regular-clr;
     box-shadow: 0 0 0 1px $blue-regular-clr;
+
     &:hover,
     &:focus,
     &:active,
@@ -197,10 +231,11 @@
     display: none;
   }
 
-  @media screen and (max-width: 991px) {
+  @media screen and (width <= 991px) {
     & &__view-type {
       display: inline-block;
     }
+
     &__name,
     &__label {
       display: none;
@@ -209,9 +244,11 @@
 
   &__clear {
     @extend .d-flex, .justify-content-center, .align-items-center;
+
     color: $ink-lighter-clr;
     margin-right: 4px;
     cursor: pointer;
+
     &:hover {
       color: $primary-text-clr;
     }
@@ -221,6 +258,7 @@
     @extend .btn, .btn-outline, .theme-primary, .btn-sm, .d-flex;
 
     --btn-border-color: var(--theme-fg);
+
     gap: 4px;
     align-items: center;
     min-height: 31px;
@@ -230,23 +268,30 @@
 .ct-page-view-menu {
   width: 250px;
   padding: 0;
+
   &__top {
     @extend .d-flex, .flex-column;
+
     padding: 8px;
   }
+
   &__bottom {
     @extend .d-flex, .px-5, .py-3, .bg-1;
     @include cm-menu-footer-radius;
+
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 8px;
+
     button {
       width: 100%;
     }
   }
+
   &__save {
     @extend .btn, .btn-sm, .btn-outline, .theme-primary;
+
     width: 100%;
   }
 }
@@ -257,21 +302,26 @@
   list-style: none;
   max-height: 240px;
   overflow-y: auto;
+
   &__empty {
     padding: 8px;
     text-align: center;
+
     @include font($size: $t5-text, $color: $ink-lighter-clr);
   }
 }
 
 .ct-page-view-item {
   position: relative;
+
   @extend .d-flex, .justify-content-between, .align-items-center;
+
   padding: 8px;
   border: 0;
   border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.2s linear;
+
   &:has(.menu.show),
   &.dropdown-open {
     z-index: 10;
@@ -280,15 +330,14 @@
   &:hover {
     background-color: $grey-lighter-clr;
   }
+
   &__active {
     background-color: $grey-lighter-clr;
   }
+
   &__link {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     z-index: 0;
     display: flex;
     align-items: center;
@@ -297,19 +346,23 @@
     color: inherit;
     text-decoration: none;
   }
+
   &__view-type {
     flex-shrink: 0;
     width: 16px;
     text-align: center;
   }
+
   &__name {
     @include font($size: $t4-text, $color: $primary-text-clr);
+
     display: block;
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
   &__actions {
     position: relative;
     z-index: 1;
@@ -318,8 +371,10 @@
     margin-left: auto;
     pointer-events: none;
   }
+
   &__action {
     @extend .d-flex, .justify-content-center, .align-items-center;
+
     width: 28px;
     height: 28px;
     border: none;
@@ -329,26 +384,32 @@
     background: transparent;
     cursor: pointer;
     pointer-events: auto;
+
     &:hover {
       color: $primary-text-clr;
       background-color: $grey-regular-clr;
     }
   }
+
   &__menu {
     width: max-content;
     min-width: 160px;
     pointer-events: auto;
   }
+
   &__default {
     color: $informative-clr;
   }
+
   &__menu-option {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
     padding: 8px 16px;
+
     @include font($size: $t4-text, $color: $primary-text-clr);
+
     text-align: left;
     line-height: 22px;
     text-decoration: none;
@@ -356,9 +417,11 @@
     border: 0;
     transition: all 0.2s linear;
     cursor: pointer;
+
     &:hover {
       background-color: $grey-lighter-clr;
     }
+
     i {
       width: 14px;
       text-align: center;
@@ -369,26 +432,34 @@
 .sort-menu {
   padding: 0;
   width: 300px;
+
   &__top {
     @extend .p-5, .d-flex, .flex-column, .gap-5;
   }
+
   &__rows {
     @extend .d-flex, .flex-column, .gap-3;
   }
+
   &__row {
     @extend .d-flex, .gap-3, .justify-content-center, .align-items-center;
   }
+
   &__bottom {
     @extend .d-flex, .px-5, .py-3, .bg-1;
     @include cm-menu-footer-radius;
+
     justify-content: center;
     align-items: center;
+
     button {
       width: 100%;
     }
   }
+
   &__add-row {
     @extend .btn, .btn-sm, .btn-ghost;
+
     width: fit-content !important;
   }
 }
@@ -397,10 +468,13 @@
   &__footer {
     @extend .d-flex, .px-5, .py-3, .bg-1;
     @include cm-menu-footer-radius;
+
     justify-content: center;
     align-items: center;
+
     button {
       @extend .btn, .btn-sm, .btn-ghost;
+
       width: 100%;
     }
   }
@@ -430,6 +504,7 @@
     &:hover {
       background-color: $grey-lighter-clr;
 
+      // stylelint-disable-next-line selector-class-pattern -- BEM-style class
       .advanced-filters__toggle-remove {
         display: block;
       }
@@ -437,6 +512,7 @@
 
     .active-badge {
       @extend .badge;
+
       color: $white;
       background-color: #0d6efd;
     }
@@ -474,6 +550,7 @@
 
   &__body {
     @extend .d-flex, .flex-column, .gap-3;
+
     max-height: 480px;
     padding: 12px 16px;
     overflow-y: auto;
@@ -510,18 +587,21 @@
 
   &__connector {
     @extend .d-flex, .align-items-center, .flex-shrink-0;
+
     width: 76px;
     min-height: 31px;
   }
 
   &__connector-label {
     @include font($size: $t4-text, $color: $ink-lighter-clr);
+
     line-height: 22px;
     margin-left: 0.5rem;
   }
 
   &__connector-select {
     @extend .form-control, .form-control-sm;
+
     width: 100%;
   }
 
@@ -533,6 +613,7 @@
 
   &__value-btn {
     @extend .d-flex, .align-items-center, .gap-1;
+
     overflow: hidden;
 
     span[data-behaviour="value-label"] {
@@ -544,6 +625,7 @@
 
     .active-badge {
       @extend .badge, .flex-shrink-0;
+
       background-color: #c6c7c8;
       color: $primary-text-clr;
     }
@@ -561,11 +643,13 @@
 
   &__remove {
     @extend .btn, .btn-ghost, .flex-shrink-0;
+
     color: $ink-lighter-clr;
   }
 
   &__group {
     @extend .d-flex, .flex-column, .gap-3, .rounded-4;
+
     grid-column: 2 / -2;
     min-width: 0;
     padding: 8px 12px;
@@ -578,12 +662,14 @@
 
   &__add {
     @extend .btn, .btn-sm, .btn-ghost;
+
     width: fit-content;
     background-color: $white;
   }
 
   &__footer {
     @extend .d-flex, .align-items-center, .gap-3;
+
     padding: 12px 16px;
     border-top: 1px solid $dropdown-border-clr;
   }

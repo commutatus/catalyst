@@ -1,32 +1,40 @@
-//nested table grid view
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+// nested table grid view
 .grid-table {
   width: 100% !important;
+
   thead {
     display: none !important;
   }
+
   tbody {
     display: grid;
     border: 1px solid var(--border-color);
     padding: 8px;
     gap: 8px;
+
     .nested-fields {
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       margin-bottom: 0 !important;
+
       @extend .card;
+
       &:hover {
         td {
           background-color: transparent !important;
         }
       }
+
       td {
         border: none;
         background: transparent;
         max-width: none;
         min-width: 0;
         width: 100%;
+
         input,
         textarea,
         select,
@@ -38,50 +46,61 @@
           min-width: auto;
         }
       }
+
       .drag-handle {
         position: absolute;
         left: 0;
         top: 0;
         cursor: grab;
       }
+
       .item-delete-cell {
         position: absolute;
         right: 0;
         top: 0;
       }
+
       .grid-hidden {
         display: none;
       }
+
       .order-1 {
         order: 1;
         margin-top: 40px;
       }
+
       .order-2 {
         order: 2;
       }
+
       .order-2,
       .order-3 {
-        padding-top: 0px !important;
+        padding-top: 0 !important;
       }
+
       .cm-file-upload-label {
         flex-direction: column;
         height: 200px;
         text-align: center;
       }
+
       [data-section="image-preview"] {
         [data-section="destroy-attachment"] {
           flex-direction: column;
           gap: 8px;
           padding: 0 0 8px;
+
           a {
             pointer-events: none;
           }
+
           img {
             width: 100%;
             height: 160px;
             object-fit: contain;
             border-radius: 0 !important;
           }
+
           .btn-link {
             display: none !important;
           }
@@ -89,13 +108,16 @@
       }
     }
   }
+
   @for $i from 1 through 12 {
     .grid-template-column-#{$i} {
       grid-template-columns: repeat($i, 1fr);
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         grid-template-columns: repeat(3, 1fr) !important;
       }
-      @media screen and (max-width: 575px) {
+
+      @media screen and (width <= 575px) {
         grid-template-columns: repeat(1, 1fr) !important;
       }
     }
@@ -110,6 +132,7 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: 16px;
+
   .toggle-btn-group {
     border: 1px solid $btn-group-border-clr;
   }
@@ -133,7 +156,7 @@
   background: white;
   display: table-row !important;
   table-layout: fixed;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
   pointer-events: none;
   z-index: 9999;
   transition: none !important;
@@ -180,6 +203,7 @@ tbody tr.sortable-fallback {
 }
 
 // Suppress ALL transitions on every row while a drag is in progress
+// stylelint-disable-next-line selector-class-pattern -- class comes from SortableJS
 tbody.sortable--dragging tr {
   transition: none !important;
 }

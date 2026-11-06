@@ -1,3 +1,4 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 @import "../helpers/index";
 
 // New alert styles
@@ -41,11 +42,14 @@ $cm-alert-colors: (
 
 @each $name, $colors in $cm-alert-colors {
   .alert.theme-#{$name} {
+    // stylelint-disable-next-line scss/no-global-function-names -- global functions kept for sassc compatibility
     --theme-bg-subtle: #{nth($colors, 1)} !important;
+    // stylelint-disable-next-line scss/no-global-function-names -- global functions kept for sassc compatibility
     --theme-border: #{nth($colors, 2)} !important;
     --theme-fg: #{$primary-text-clr} !important;
 
     .alert-banner-icon {
+      // stylelint-disable-next-line scss/no-global-function-names -- global functions kept for sassc compatibility
       color: #{nth($colors, 3)};
     }
   }
@@ -57,45 +61,57 @@ $cm-alert-colors: (
 }
 
 .table-index-alert {
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
 
-//Old alert styles
+// Old alert styles
 .flag-alert {
   max-width: 752px;
   padding: 24px;
   background: $red-lightest-clr;
   border-radius: $radius-4;
   margin-left: 24px;
+
   .alert-header {
     @include font($size: $t6-text, $color: $red-regular-clr, $weight: bold);
+
     line-height: 16px;
     text-transform: uppercase;
     margin: 0;
+
     span {
       margin-right: 4px;
     }
   }
+
   .alert-body {
     margin-top: 16px;
     font-size: $t4-text;
+
     .body-title {
       @include font($size: $t4-text, $color: $primary-text-clr, $weight: bold);
+
       line-height: 24px;
       margin: 0 0 8px;
     }
+
     .body-info {
       @include font($size: $t4-text, $color: $primary-text-clr);
+
       line-height: 22px;
       margin: 0;
     }
+
     .body-list-info {
       padding-inline-start: 20px;
       margin: 0;
+
       li {
         @include font($size: $t4-text, $color: $primary-text-clr);
+
         line-height: 22px;
         margin-bottom: 8px;
+
         &:nth-last-child(1) {
           margin-bottom: 0;
         }
@@ -106,8 +122,10 @@ $cm-alert-colors: (
 
 .cm-admin .custom-auth-alert {
   @extend .alert, .theme-info;
+
   align-items: flex-start !important;
   font-size: 13px;
+
   p {
     margin-bottom: 8px;
   }
@@ -115,6 +133,7 @@ $cm-alert-colors: (
 
 .cm-admin .password-error-alert {
   @extend .alert, .theme-danger;
+
   &.hidden {
     display: none !important;
   }
