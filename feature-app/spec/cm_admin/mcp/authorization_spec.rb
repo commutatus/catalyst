@@ -1,0 +1,65 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::Mcp::Authorization do
+  describe ".authorize!" do
+    let(:record) { FactoryBot.create(:demo_form) }
+
+    it "raises when the policy denies access" do
+      stub_const("CmAdmin::DemoFormPolicy", Class.new {
+        def initialize(*)
+        end
+
+        def show?
+          false
+        end
+      })
+
+      expect { described_class.authorize!(DemoForm, record, :show) }.to raise_error(Pundit::NotAuthorizedError)
+    end
+
+    it "does not allow access when the policy raises an error" do
+      stub_const("CmAdmin::DemoFormPolicy", Class.new {
+        def initialize(*)
+        end
+
+        def show?
+          nil.upcase
+        end
+      })
+
+      expect { described_class.authorize!(DemoForm, record, :show) }.to raise_error(NoMethodError)
+    end
+  end
+
+  describe ".policy_scope" do
+    before do
+      FactoryBot.create(:demo_form)
+      allow(::Current).to receive(:user).and_return(FactoryBot.build(:user))
+    end
+
+    it "returns no records when the model has no policy scope" do
+      hide_const("CmAdmin::DemoFormPolicyIndexScope")
+
+      expect(described_class.policy_scope(DemoForm)).to be_empty
+    end
+
+    it "returns no records when the user has no role" do
+      allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: nil))
+
+      expect(described_class.policy_scope(DemoForm)).to be_empty
+    end
+
+    it "raises when the policy scope itself fails" do
+      stub_const("CmAdmin::DemoFormPolicyIndexScope", Class.new {
+        def initialize(*)
+        end
+
+        def resolve
+          nil.upcase
+        end
+      })
+
+      expect { described_class.policy_scope(DemoForm) }.to raise_error(NoMethodError)
+    end
+  end
+end

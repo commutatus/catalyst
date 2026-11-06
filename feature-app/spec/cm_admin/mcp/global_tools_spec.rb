@@ -1,0 +1,50 @@
+require "rails_helper"
+
+RSpec.describe "MCP global tools" do
+  def call_global_tool(tool_class, **args)
+    JSON.parse(tool_class.call(**args).content.first[:text])
+  end
+
+  describe CmAdmin::Mcp::Tools::Global::ListModelsTool do
+    it "lists every MCP-enabled model with its slug and actions" do
+      models = call_global_tool(described_class)["models"]
+
+      expect(models.pluck("name")).to match_array(CmAdmin::Mcp::Registry.mcp_models.map(&:name))
+      expect(models).to include(a_hash_including("name" => "DemoForm", "slug" => "demo_form", "actions" => %w[list get aggregate]))
+    end
+  end
+
+  describe CmAdmin::Mcp::Tools::Global::FetchOptionsTool do
+    it "returns label and value pairs for a select helper" do
+      result = call_global_tool(described_class, helper_method: "select_options_for_demo_form_status", model_name: "DemoForm")
+
+      expect(result["helper_method"]).to eq("select_options_for_demo_form_status")
+      expect(result["options"]).to include({"label" => "Draft", "value" => "draft"}, {"label" => "Published", "value" => "published"})
+    end
+
+    it "returns every value as a string, so it can be passed straight back into a filter" do
+      user = FactoryBot.create(:user)
+      result = call_global_tool(described_class, helper_method: "select_options_for_user")
+
+      expect(result["options"]).to include({"label" => user.full_name, "value" => user.id.to_s})
+    end
+
+    it "returns no options for an unknown helper" do
+      expect(call_global_tool(described_class, helper_method: "no_such_helper")["options"]).to eq([])
+    end
+
+    context "with a helper that takes no arguments" do
+      before do
+        CmAdmin::CustomHelper.define_method(:select_options_for_zero_arity) { [["Only", "only"]] }
+      end
+
+      after { CmAdmin::CustomHelper.remove_method(:select_options_for_zero_arity) }
+
+      it "returns its options when no context is given" do
+        result = call_global_tool(described_class, helper_method: "select_options_for_zero_arity")
+
+        expect(result["options"]).to eq([{"label" => "Only", "value" => "only"}])
+      end
+    end
+  end
+end

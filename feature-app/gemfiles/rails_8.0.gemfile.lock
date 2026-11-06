@@ -645,6 +645,7 @@ DEPENDENCIES
   image_processing
   importmap-rails
   jbuilder
+  json_schemer
   jwt
   lograge
   money-rails

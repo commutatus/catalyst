@@ -9,7 +9,7 @@ module CmAdmin
         end
 
         def show_properties(cm_model)
-          field_properties(cm_model, :show)
+          field_properties(cm_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
         def filter_schema(cm_model)
@@ -50,6 +50,7 @@ module CmAdmin
         def field_properties(cm_model, action_name)
           model = cm_model.ar_model || cm_model.name.constantize
           fields = action_fields(cm_model, action_name)
+          return column_properties(model) if fields.blank?
 
           properties = Array(fields).each_with_object({}) do |field, acc|
             key = field_key(field)
@@ -60,23 +61,53 @@ module CmAdmin
 
           properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
 
-          if action_name == :show && model.respond_to?(:friendly)
-            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
-          end
-
           properties.with_indifferent_access
         end
 
         def field_schema(field, model)
-          return {type: "string"} unless model
+          return {type: %w[string null]} unless model
 
-          if field.field_name.is_a?(String) || field.field_name.is_a?(Symbol)
-            column = model.columns_hash[field.field_name.to_s]
-            enum_values = model.defined_enums[field.field_name.to_s]
+          owner = field_owner(field, model)
+          if owner && !field.field_name.is_a?(Array)
+            return map_column_type_to_json_schema(:money) if owner.try(:monetized_attributes)&.key?(field.field_name.to_s)
+
+            column = owner.columns_hash[field.field_name.to_s]
+            enum_values = owner.defined_enums[field.field_name.to_s]
             return map_column_type_to_json_schema(column.type, enum_values:, array: column.array) if column
           end
 
+          return {type: %w[string null]} if field.field_type.to_s.in?(%w[date datetime])
+
           map_column_type_to_json_schema(field.field_type)
+        end
+
+        def field_owner(field, model)
+          return model unless field.field_type.to_s == "association"
+
+          reflection = model.reflect_on_association(field.association_name)
+          reflection.klass if reflection && !reflection.polymorphic?
+        rescue NameError
+          nil
+        end
+
+        def column_properties(model)
+          properties = {}
+          enums = model.respond_to?(:defined_enums) ? model.defined_enums : {}
+
+          model.column_names.each do |column|
+            column_type = model.columns_hash[column]&.type
+            properties[column] = map_column_type_to_json_schema(column_type, enum_values: enums[column],
+              array: model.columns_hash[column]&.array)
+          end
+
+          if model.respond_to?(:rich_text_association_names)
+            model.rich_text_association_names.each do |association_name|
+              field_name = association_name.to_s.sub(/^rich_text_/, "")
+              properties[field_name] = {"type" => %w[string null], "description" => "Rich text content"}
+            end
+          end
+
+          properties.with_indifferent_access
         end
 
         def map_column_type_to_json_schema(column_type, enum_values: nil, array: false)
@@ -87,6 +118,7 @@ module CmAdmin
           when :date, :datetime, :timestamp, :time
             {type: "string", format: (column_type == :date) ? "date" : "date-time"}
           when :json, :jsonb then {type: "object"}
+          when :money, :money_with_symbol then {type: "object", properties: {cents: {type: "integer"}, currency_iso: {type: "string"}}}
           else {type: "string"}
           end
 
@@ -95,7 +127,7 @@ module CmAdmin
           else
             schema[:type] = [schema[:type], "null"].flatten.uniq
           end
-          return {type: "array", items: schema} if array
+          return {type: %w[array null], items: schema} if array
 
           schema
         end

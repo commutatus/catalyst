@@ -6,6 +6,11 @@ module CmAdmin
         # (:index for list rows, :show for the full record).
         def fields(record, cm_model, action_name)
           declared = ToolSchema.action_fields(cm_model, action_name)
+          if declared.blank?
+            return record.serializable_hash.to_h do |key, value|
+              [key, cast_value(value, record.class.columns_hash[key]&.type)]
+            end
+          end
 
           result = Array(declared).each_with_object({}) do |field, acc|
             key = ToolSchema.field_key(field)
@@ -52,7 +57,9 @@ module CmAdmin
         end
 
         def cast_value(value, type)
-          return value if value.nil?
+          return value if value.nil? || value.is_a?(Array)
+          return value.to_hash.transform_values { |v| v.is_a?(BigDecimal) ? v.to_f : v } if value.respond_to?(:to_hash)
+          return value.to_f if value.is_a?(BigDecimal)
 
           case type.to_s
           when "decimal" then value.is_a?(Numeric) ? value.to_f : value

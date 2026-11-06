@@ -13,21 +13,19 @@ module CmAdmin
         end
 
         def policy_scope(ar_model)
-          scope_class_name = "CmAdmin::#{ar_model.name}PolicyIndexScope"
-          scope_class = scope_class_name.constantize
+          scope_class = "CmAdmin::#{ar_model.name}PolicyIndexScope".safe_constantize
+          return ar_model.none unless scope_class && ::Current.user&.cm_role
+
           scope_class.new(::Current.user, ar_model).resolve
-        rescue NameError
-          ar_model.none
         end
 
         def authorize!(ar_model, record_or_class, action)
           return unless defined?(::Pundit)
 
-          policy_class_name = "CmAdmin::#{ar_model.name}Policy"
-          policy_class = policy_class_name.constantize
+          policy_class = "CmAdmin::#{ar_model.name}Policy".safe_constantize
+          return unless policy_class
+
           ::Pundit.authorize(::Current.user, record_or_class, :"#{action}?", policy_class: policy_class)
-        rescue NameError
-          nil
         end
       end
     end

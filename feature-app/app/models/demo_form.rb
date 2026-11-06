@@ -22,6 +22,8 @@ class DemoForm < ApplicationRecord
   validates :email, format: {with: URI::MailTo::EMAIL_REGEXP}, allow_blank: true
   validate :publish_only_from_draft, if: :will_save_change_to_status?
 
+  monetize :budget_cents, allow_nil: true
+
   delegate :name, to: :currency, prefix: true, allow_nil: true
   delegate :full_name, to: :user, prefix: true, allow_nil: true
 

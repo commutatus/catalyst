@@ -21,7 +21,7 @@ module CmAdmin
               options = lookup_options(args["helper_method"], args["model_name"], args["context"])
               {
                 helper_method: args["helper_method"],
-                options: options.map { |k, v| {"label" => k, "value" => v} }
+                options: options.map { |k, v| {"label" => k, "value" => v.to_s} }
               }
             end
 
@@ -33,7 +33,7 @@ module CmAdmin
 
               if ::CmAdmin::CustomHelper.method_defined?(sym)
                 helper = build_helper_context
-                return helper.send(sym, record)
+                return record ? helper.send(sym, record) : helper.send(sym)
               end
 
               if model_name.present?

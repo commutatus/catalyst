@@ -86,14 +86,21 @@ module CmAdmin
               when "sum"
                 query.sum(column.to_sym)
               when "avg"
-                query.average(column.to_sym)&.to_f
+                query.average(column.to_sym)
               when "min"
                 query.minimum(column.to_sym)
               when "max"
                 query.maximum(column.to_sym)
               end
 
-              {function: function, column: column, result: result}.with_indifferent_access
+              {function: function, column: column, result: json_number(result)}.with_indifferent_access
+            end
+
+            # Decimal sums are BigDecimal, which JSON writes as a string; grouped results are hashes of them
+            def json_number(result)
+              return result.transform_values { |value| json_number(value) } if result.is_a?(Hash)
+
+              result.is_a?(BigDecimal) ? result.to_f : result
             end
 
             def perform_grouped_aggregate(records, function, column, group_by)
