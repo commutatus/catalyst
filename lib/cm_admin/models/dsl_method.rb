@@ -377,9 +377,7 @@ module CmAdmin
 
         if duplicate_columns.size.positive?
           duplicate_columns.each do |column|
-            if options[:field_type].to_s != "association"
-              terminate = true
-            elsif options[:field_type].to_s == "association" && column.association_name.to_s == options[:association_name].to_s
+            if options[:field_type].to_s != "association" || column.association_name.to_s == options[:association_name].to_s
               terminate = true
             end
           end
@@ -493,6 +491,8 @@ module CmAdmin
           show_on_index:,
           success_message:, error_message:, &
         )
+
+        @action.group_name = group_name if group_name.present?
 
         if @current_group
           @action.group_name = @current_group[:name]
