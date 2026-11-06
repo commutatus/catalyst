@@ -59,7 +59,7 @@ module CmAdmin
           additional_attributes = {
             id: switch_id,
             role: "switch",
-            checked: value.presence
+            checked: value == true || %w[1 t true on].include?(value.to_s.downcase.strip)
           }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
