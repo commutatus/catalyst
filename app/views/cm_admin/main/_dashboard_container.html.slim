@@ -3,7 +3,7 @@
   - @model.available_fields[@current_action.name.to_sym]&.each do |field|
     - if field.is_a?(CmAdmin::Models::Row)
       - if field.display_if.call(@ar_object)
-        .row.mb-3
+        .row.mb-5
           - field.sections.each do |section|
             = render partial: '/cm_admin/main/show_section', locals: { section: section, widget_path_base: widget_path_base }
           - if field.widgets.present?
@@ -21,5 +21,5 @@
                             .cm-dashboard-skeleton__line
     - elsif field.is_a?(CmAdmin::Models::Section)
       - if field.display_if.call(@ar_object)
-        .row.mb-3
+        .row.mb-5
           = render partial: '/cm_admin/main/show_section', locals: { section: field, widget_path_base: widget_path_base }

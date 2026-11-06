@@ -190,6 +190,7 @@ module CmAdmin
             cm_section "Constants" do
               nested_form_field :constant_maps, submit_text: "+ Add constant" do
                 form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_constant
+                form_field :file, input_type: :single_file_upload
               end
             end
           end

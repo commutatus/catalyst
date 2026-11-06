@@ -105,7 +105,7 @@ RSpec.describe "Blog Management", type: :system do
 
       draft_row = all("tbody tr").find { |row| row.text.include?("Draft Post") }
       draft_row.hover
-      draft_row.find(".btn-ghost.dropdown-toggle").click
+      draft_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Publish").click
 
       expect(page).to have_content("Publish Post")
@@ -121,7 +121,7 @@ RSpec.describe "Blog Management", type: :system do
 
       published_row = all("tbody tr").find { |row| row.text.include?("Published Post") }
       published_row.hover
-      published_row.find(".btn-ghost.dropdown-toggle").click
+      published_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).not_to have_selector(".popup-option", text: "Publish")
     end
@@ -131,7 +131,7 @@ RSpec.describe "Blog Management", type: :system do
 
       published_row = all("tbody tr").find { |row| row.text.include?("Published Post") }
       published_row.hover
-      published_row.find(".btn-ghost.dropdown-toggle").click
+      published_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Archive").click
 
       expect(page).to have_content("Archiving this blog post will remove it from public view")
@@ -145,7 +145,7 @@ RSpec.describe "Blog Management", type: :system do
 
       archived_row = all("tbody tr").find { |row| row.text.include?("Archived Post") }
       archived_row.hover
-      archived_row.find(".btn-ghost.dropdown-toggle").click
+      archived_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Move to Draft").click
 
       expect(page).to have_content("Moving it to Draft will allow it to go through")

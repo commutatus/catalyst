@@ -27,7 +27,7 @@ export default class extends Controller {
     this.abortOnDrawerHidden = this.abortOnDrawerHidden.bind(this);
     const drawer = this.element.closest(".cm-drawer");
     if (drawer) {
-      drawer.addEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+      drawer.addEventListener("hidden.bs.drawer", this.abortOnDrawerHidden);
     }
   }
 
@@ -160,7 +160,7 @@ export default class extends Controller {
       ?.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
       .forEach((wrapper) => wrapper._upload?.uploadEnded?.());
     const drawer = this.element.closest(".cm-drawer");
-    drawer?.removeEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+    drawer?.removeEventListener("hidden.bs.drawer", this.abortOnDrawerHidden);
   }
 
   removeAttachment(event) {

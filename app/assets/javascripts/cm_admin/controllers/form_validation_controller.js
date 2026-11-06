@@ -246,11 +246,11 @@ export default class extends Controller {
       form.appendChild(input);
     }
     document
-      .querySelectorAll(".dropdown-toggle-split")
+      .querySelectorAll(".menu-toggle-split")
       .forEach((el) => el.classList.add("visually-hidden"));
     if (validateForm(form).length) {
       document
-        .querySelectorAll(".dropdown-toggle-split")
+        .querySelectorAll(".menu-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
       return;
     }
@@ -402,7 +402,7 @@ export default class extends Controller {
       .querySelectorAll('[data-behaviour="form_submit"]')
       .forEach((el) => el.classList.remove("visually-hidden"));
     document
-      .querySelectorAll(".dropdown-toggle-split, input[type='submit']")
+      .querySelectorAll(".menu-toggle-split, input[type='submit']")
       .forEach((el) => {
         el.classList.remove("visually-hidden");
         el.disabled = false;
@@ -412,7 +412,7 @@ export default class extends Controller {
   hideDropdown() {
     document
       .querySelectorAll(
-        ".dropdown-toggle.dropdown-toggle-split.show, .dropdown-menu.table-action-dropdown.show",
+        ".menu-toggle-split.show, .menu.table-action-dropdown.show",
       )
       .forEach((el) => el.classList.remove("show"));
   }

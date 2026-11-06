@@ -57,7 +57,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
           visit "/cm_admin/cm_roles"
 
           first('input[data-behaviour="bulk-action-checkbox"]').check
-          find(".bulk-action-bar .dropdown-toggle").click
+          find(".bulk-action-bar [data-bs-toggle='menu']").click
           find(".bulk-action-item", text: "Export Permissions").click
 
           expect(page).to have_content("Export Permissions")
@@ -190,9 +190,9 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
 
           admin_row.hover
 
-          admin_row.find('[data-bs-toggle="dropdown"]').click
+          admin_row.find('[data-bs-toggle="menu"]').click
 
-          find(".popup-option.text-danger", text: "Delete").click
+          find(".popup-option.fg-danger", text: "Delete").click
 
           click_button "Delete"
           expect(page).to have_content("was deleted")

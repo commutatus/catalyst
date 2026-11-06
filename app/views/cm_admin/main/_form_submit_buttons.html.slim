@@ -13,15 +13,16 @@
         = button_label
         i class=(is_last_progressive_step ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right')
   - else
-    .btn-group.dropup
+    .btn-group
       = button_tag type: 'submit', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit' } do
         span.btn-content.icon-leading
           i.fa-solid.fa-check
           | #{submit_button_text}
       - if show_dropdown
-        button.btn.btn-cta.dropdown-toggle.dropdown-toggle-split type='button' data-bs-toggle='dropdown' aria-expanded='false'
+        button.btn.btn-cta.menu-toggle-split type='button' data-bs-toggle='menu' data-bs-placement='top-start' aria-expanded='false'
+          i.fa-solid.fa-caret-up aria-hidden='true'
           span.visually-hidden Toggle Dropdown
-        ul.dropdown-menu.table-action-dropdown
+        ul.menu.table-action-dropdown
           - if form_obj.object.persisted?
             li
               = button_tag type: 'button', class: 'btn-transparent popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'save_and_continue' } do
@@ -34,7 +35,7 @@
                 | Submit and add another
 
   button.btn-loading.visually-hidden type='button' data-behaviour='form_submit_spinner' disabled='disabled'
-    span.spinner-border.spinner-border-sm role='status'
+    span.spinner-border.spinner-sm role='status'
     - unless is_drawer_form
       |  Submitting...
 

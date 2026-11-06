@@ -1,9 +1,9 @@
-.offcanvas.cm-drawer tabindex="-1" id="cm-drawer" aria-labelledby="offcanvasExampleLabel" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}"
+dialog.drawer.drawer-end.cm-drawer id="cm-drawer" aria-labelledby="cm-drawer-title" data-behavior="cm-drawer" data-from-field-id="#{params[:from_field_id]}"
   .drawer-btn-group
-    button.drawer-nav-btn type="button" data-bs-dismiss="offcanvas" aria-label="Close"
+    button.drawer-nav-btn type="button" data-bs-dismiss="drawer" aria-label="Close"
       i.fa-solid.fa-x
-  .offcanvas-header
-    h4 =  @action.page_title.present? ? @ar_object.send(@action.page_title) : ''
-  .offcanvas-body
+  .drawer-header
+    h4#cm-drawer-title =  @action.page_title.present? ? @ar_object.send(@action.page_title) : ''
+  .drawer-body
     .show-page
       = render partial: 'cm_admin/main/show_content', via_xhr: true

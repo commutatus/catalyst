@@ -43,7 +43,7 @@ export default class extends Controller {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const modalElement = modalContainer.children[0];
         if (!modalElement) return;
-        const actionModal = new window.bootstrap.Modal(modalElement);
+        const actionModal = new window.bootstrap.Dialog(modalElement);
         actionModal.show();
         initializeComponents();
       })

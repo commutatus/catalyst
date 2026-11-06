@@ -88,10 +88,20 @@ function manageTableScroll() {
   }
 }
 
+// Bootstrap 6 dispatches its events (show.bs.menu, hidden.bs.dialog, ...) as native
+// DOM events only. jQuery would read "show.bs.menu" as a "show" event in the
+// "bs.menu" namespace, so delegate them with addEventListener instead.
+const onBootstrapEvent = (eventName, selector, handler) => {
+  document.addEventListener(eventName, (event) => {
+    const element = event.target.closest?.(selector);
+    if (element) handler.call(element, event);
+  });
+};
+
 // Show actions when dropdown is opened
-$(document).on(
-  "show.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+onBootstrapEvent(
+  "show.bs.menu",
+  '.row-action-cell [data-bs-toggle="menu"]',
   function () {
     const $row = $(this).closest(".body-row");
     $row.find(".row-action-tool").show();
@@ -100,9 +110,9 @@ $(document).on(
 );
 
 // Handle after dropdown is fully shown
-$(document).on(
-  "shown.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+onBootstrapEvent(
+  "shown.bs.menu",
+  '.row-action-cell [data-bs-toggle="menu"]',
   function () {
     // Prevent scrolling when dropdown is open - this fires after show class is added
     manageTableScroll();
@@ -110,9 +120,9 @@ $(document).on(
 );
 
 // Hide actions when dropdown is closed (unless hovering)
-$(document).on(
-  "hide.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+onBootstrapEvent(
+  "hide.bs.menu",
+  '.row-action-cell [data-bs-toggle="menu"]',
   function () {
     const $cell = $(this).closest(".row-action-cell");
     // Remove dropdown-open class immediately
@@ -121,9 +131,9 @@ $(document).on(
 );
 
 // Handle after dropdown is fully hidden
-$(document).on(
-  "hidden.bs.dropdown",
-  ".row-action-cell .dropdown-toggle",
+onBootstrapEvent(
+  "hidden.bs.menu",
+  '.row-action-cell [data-bs-toggle="menu"]',
   function () {
     const $row = $(this).closest(".body-row");
 
@@ -156,8 +166,8 @@ $(document).on("click", function (e) {
       const $row = $rowActionCell.closest(".body-row");
 
       // Close the dropdown
-      const dropdownInstance = bootstrap.Dropdown.getInstance(
-        $dropdown.siblings(".dropdown-toggle")[0],
+      const dropdownInstance = bootstrap.Menu.getInstance(
+        $dropdown.siblings('[data-bs-toggle="menu"]')[0],
       );
       if (dropdownInstance) {
         dropdownInstance.hide();
@@ -186,8 +196,8 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     method: "GET",
     success: function (response) {
       drawerContainer.html(response);
-      const drawerForm = new bootstrap.Offcanvas(
-        drawerContainer.children().first(),
+      const drawerForm = new bootstrap.Drawer(
+        drawerContainer.children().first()[0],
       );
       drawerForm.show();
       initializeComponents();
@@ -210,7 +220,7 @@ $(document).on("turbo:load", function () {
   }
 });
 
-$(document).on("hide.bs.modal", ".modal", function () {
+onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
   const alertContainers = $(this).find(
     '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
   );
@@ -220,7 +230,7 @@ $(document).on("hide.bs.modal", ".modal", function () {
 });
 
 // Fix for Select2 in dynamically loaded modals
-$(document).on("shown.bs.modal", ".modal", function (e) {
+onBootstrapEvent("shown.bs.dialog", ".dialog", function (e) {
   const modalElement = $(this);
 
   modalElement.find(".select-2, select").each(function () {
@@ -238,7 +248,7 @@ $(document).on("shown.bs.modal", ".modal", function (e) {
   });
 });
 
-$(document).on("click", '[data-bs-dismiss="offcanvas"]', function (e) {
+$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -310,14 +320,13 @@ function handleDrawerFormSubmission(drawerForm) {
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass =
-    type === "error" ? "text-white bg-danger" : "text-white bg-success";
+  const toastClass = type === "error" ? "toast-danger" : "toast-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
         <div class="d-flex">
           <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
       </div>
     </div>
@@ -376,7 +385,9 @@ function update_options_input_value(field_obj) {
 }
 
 function update_options_in_select(field_obj) {
-  const select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  const select_tag = $(
+    "#" + field_obj["table"] + "_" + field_obj["field_name"],
+  );
   if (select_tag.length === 0) return;
 
   const options = field_obj["field_value"].map(function (value) {
@@ -494,7 +505,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
       password_confirmation,
     },
     success: function (response) {
-      const modal = bootstrap.Modal.getInstance(form.closest(".modal"));
+      const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
       modal.hide();
       toastMessage(response?.message, "success");
       setTimeout(() => {

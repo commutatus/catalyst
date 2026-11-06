@@ -53,17 +53,18 @@ module CmAdmin
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        content_tag :div, class: "form-check form-switch" do
+        content_tag :div, class: "cm-check" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-          classes = "form-check-input #{additional_class}"
+          classes = additional_class.to_s
           additional_attributes = {
             id: switch_id,
             role: "switch",
+            switch: true,
             checked: value == true || %w[1 t true on].include?(value.to_s.downcase.strip)
           }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
-          concat form_obj.check_box(cm_field.field_name, options)
+          concat content_tag(:div, form_obj.check_box(cm_field.field_name, options), class: "switch")
           concat content_tag(:label, cm_field.label, class: "cm-switch-label", for: switch_id)
         end
       end
@@ -251,7 +252,7 @@ module CmAdmin
               data: {"single-file-upload-target": "label"}
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
-              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text fg-3")
             end
           )
           options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
@@ -290,7 +291,7 @@ module CmAdmin
               data: {"multi-file-upload-target": "label"}
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
-              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text fg-3")
             end
           )
           options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
@@ -304,10 +305,10 @@ module CmAdmin
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           checkbox_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           linked_class = target_action.present? ? "linked-field-request" : ""
-          classes = "form-check-input #{additional_class} #{linked_class}"
+          classes = "check #{additional_class} #{linked_class}"
 
           additional_attributes = {
             id: checkbox_id,
@@ -508,12 +509,12 @@ module CmAdmin
       end
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           checkbox_id = "#{@model.name.underscore}_#{cm_field.field_name}_#{val}"
           concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
             merge_wrapper_options(
               {
-                class: "form-check-input #{additional_class}",
+                class: "check #{additional_class}",
                 id: checkbox_id,
                 disabled: cm_field.disabled.call(form_obj.object),
                 data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required}
@@ -524,35 +525,38 @@ module CmAdmin
       end
 
       def format_radio_option(option_value, key, cm_field, form_obj, current_value)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           radio_id = "#{form_obj.object_name}_#{cm_field.field_name}_#{option_value}"
           concat form_obj.radio_button cm_field.field_name, option_value,
             merge_wrapper_options(
               {
                 id: radio_id,
-                class: "form-check-input",
+                class: "radio",
                 data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required},
                 checked: current_value == option_value
               }, cm_field.html_attrs
             )
-          concat content_tag(:label, key, class: "form-check-label", for: radio_id)
+          concat content_tag(:label, key, for: radio_id)
         end
       end
 
       def format_radio_button_group_option(option_value, key, cm_field, form_obj, current_value)
         id = "#{cm_field.field_name}_#{option_value}"
-        concat form_obj.radio_button cm_field.field_name, option_value,
+        radio = form_obj.radio_button cm_field.field_name, option_value,
           merge_wrapper_options(
             {
               id:,
-              class: "btn-check",
               data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required},
               checked: current_value == option_value
             }, cm_field.html_attrs
           )
-        label_attrs = merge_wrapper_options({class: cm_field.header_html_attrs[:class].presence || "btn btn-outline-dark btn-sm", for: id},
-          cm_field.header_html_attrs)
-        concat content_tag(:label, key, label_attrs)
+        # Bootstrap 6 toggle buttons put `.btn-check` on the label, with the input nested inside it.
+        label_class = cm_field.header_html_attrs[:class].presence || "btn-outline theme-inverse btn-sm"
+        label_attrs = merge_wrapper_options({class: "btn-check #{label_class}"}, cm_field.header_html_attrs.except(:class))
+        concat(content_tag(:label, label_attrs) do
+          concat radio
+          concat key
+        end)
       end
 
       def merge_wrapper_options(options, html_attrs)
