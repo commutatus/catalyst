@@ -23,7 +23,7 @@ module CmAdmin
           return unless defined?(::Pundit)
 
           policy_class = "CmAdmin::#{ar_model.name}Policy".safe_constantize
-          return unless policy_class
+          raise ::Pundit::NotAuthorizedError unless policy_class
 
           ::Pundit.authorize(::Current.user, record_or_class, :"#{action}?", policy_class: policy_class)
         end

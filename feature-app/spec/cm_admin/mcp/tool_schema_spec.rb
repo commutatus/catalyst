@@ -70,7 +70,11 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
     end
 
     it "declares every column" do
-      expect(properties.keys).to include(*DemoForm.column_names)
+      expect(properties.keys).to include(*(DemoForm.column_names - ["api_token"]))
+    end
+
+    it "leaves out credential columns" do
+      expect(properties).not_to have_key("api_token")
     end
 
     it "declares rich text as a nullable string" do

@@ -7,7 +7,7 @@ module CmAdmin
         def fields(record, cm_model, action_name)
           declared = ToolSchema.action_fields(cm_model, action_name)
           if declared.blank?
-            return record.serializable_hash.to_h do |key, value|
+            return record.serializable_hash.reject { |key, _| ToolSchema.sensitive_column?(key) }.to_h do |key, value|
               [key, cast_value(value, record.class.columns_hash[key]&.type)]
             end
           end

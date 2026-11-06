@@ -45,6 +45,10 @@ module CmAdmin
           field.field_name.to_s
         end
 
+        def sensitive_column?(name)
+          name.to_s.match?(/password|secret|token|digest|salt/)
+        end
+
         private
 
         def field_properties(cm_model, action_name)
@@ -95,6 +99,8 @@ module CmAdmin
           enums = model.respond_to?(:defined_enums) ? model.defined_enums : {}
 
           model.column_names.each do |column|
+            next if sensitive_column?(column)
+
             column_type = model.columns_hash[column]&.type
             properties[column] = map_column_type_to_json_schema(column_type, enum_values: enums[column],
               array: model.columns_hash[column]&.array)

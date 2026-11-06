@@ -17,6 +17,12 @@ RSpec.describe CmAdmin::Mcp::Authorization do
       expect { described_class.authorize!(DemoForm, record, :show) }.to raise_error(Pundit::NotAuthorizedError)
     end
 
+    it "raises when the model has no policy" do
+      hide_const("CmAdmin::DemoFormPolicy")
+
+      expect { described_class.authorize!(DemoForm, record, :show) }.to raise_error(Pundit::NotAuthorizedError)
+    end
+
     it "does not allow access when the policy raises an error" do
       stub_const("CmAdmin::DemoFormPolicy", Class.new {
         def initialize(*)

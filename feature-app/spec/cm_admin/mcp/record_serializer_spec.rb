@@ -24,6 +24,12 @@ RSpec.describe CmAdmin::Mcp::RecordSerializer do
 
       expect(row).to include("id" => demo_form.id, "name" => demo_form.name, "price" => 12.5)
     end
+
+    it "leaves out credential columns when no fields are declared" do
+      allow(CmAdmin::Mcp::ToolSchema).to receive(:action_fields).and_return([])
+
+      expect(json(described_class.fields(demo_form, cm_model, :index))).not_to have_key("api_token")
+    end
   end
 
   describe ".show" do
