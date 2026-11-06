@@ -10,7 +10,7 @@
 @layer custom {
   // stylelint-disable no-invalid-position-at-import-rule
   @import "./bootstrap_overrides";
-  @import "./helpers/index.scss";
+  @import "./helpers/index";
   @import "./pages/import_page";
   @import "./pages/history_page";
   @import "./pages/permission_page";
@@ -22,12 +22,12 @@
   @import "./base/show";
   @import "./base/form";
   @import "./base/global_search";
+  @import "./base/chat_widget";
   @import "./base/scaffold";
   @import "./base/auth";
   @import "./base/filters";
   @import "./base/comments";
   @import "./base/common";
-  @import "./base/lexxy";
   @import "./base/cardView";
   @import "./base/kanban";
   @import "./base/alertbanner";
@@ -37,3 +37,7 @@
   @import "./base/flatpickr";
   @import "./scaffold";
 }
+
+// Lexxy's stylesheet is not in a cascade layer, so it would beat anything in the `custom`
+// layer. CM Admin's Lexxy overrides stay unlayered to keep applying.
+@import "./base/lexxy";

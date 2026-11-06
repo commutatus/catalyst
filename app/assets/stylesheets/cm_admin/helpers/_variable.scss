@@ -69,8 +69,8 @@ $gray-200: #e9ecef;
 $gray-300: #dee2e6;
 $gray-500: #adb5bd;
 $gray-700: #495057;
-$text-muted: rgba(33, 37, 41, 0.75);
-$input-placeholder-color: rgba(33, 37, 41, 0.75);
+$text-muted: rgb(33 37 41 / 75%);
+$input-placeholder-color: rgb(33 37 41 / 75%);
 $input-border-color: #dee2e6;
 $input-disabled-bg: #e9ecef;
 $input-disabled-border-color: null;
@@ -78,6 +78,7 @@ $form-file-button-hover-bg: #e9ecef;
 $red: #dc3545;
 $blue: #0d6efd;
 $nested-form-section-color: #21252980;
+$zindex-fixed: 1030;
 
 /* scrollbar color */
 $scrollbar-track-clr: #f1f1f1;

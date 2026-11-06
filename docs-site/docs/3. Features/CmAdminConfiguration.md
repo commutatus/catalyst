@@ -1,9 +1,9 @@
 # CmAdmin Configuration
 
-All cm-admin global settings live in the initializer file (`config/initializers/zcm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The leading `z` in the filename ensures the initializer is loaded last in the Rails boot sequence, so any models it references are already defined.
+All cm-admin global settings live in the initializer file (`config/initializers/cm_admin.rb` by default) and are exposed through the `CmAdmin.configure` block. The block is applied once every app initializer has run, so the file can have any name and the models it references can rely on your other initializers (Devise, constants, etc.). Changes to the block need a server restart, but model references in it are refreshed on every code reload in development.
 
 ```ruby
-# config/initializers/zcm_admin.rb
+# config/initializers/cm_admin.rb
 CmAdmin.configure do |config|
   config.layout = 'admin'
   config.included_models = [User, Post]
@@ -40,6 +40,7 @@ end
 | `mcp_system_prompt`       | `String\|nil`           | `nil`                                           | Custom system prompt sent to MCP AI clients during the `initialize` handshake.                                                                           |
 | `layout_css_files`        | `Array<String>`         | `[]`                                            | Extra host-app SCSS files compiled into the cm-admin CSS bundle.                                                                                         |
 | `stylesheet_import_paths` | `Array<String>`         | `[]`                                            | Extra directories the Sass compiler searches when resolving `@import`/`@use` in bundled SCSS. Useful for exposing stylesheet directories from Ruby gems. |
+| `count_threshold`         | `Integer\|nil`          | `50_000`                                        | Minimum planner row estimate before index pages skip the exact `COUNT` and show an estimated total with a `+` suffix. `nil` disables estimation.       |
 
 ---
 
@@ -316,6 +317,29 @@ config.stylesheet_import_paths = [
 ```
 
 These paths are passed to the Sass compiler as `--load-path=<path>` flags and are combined with the default `layout_css_files` build.
+
+---
+
+## Pagination
+
+### `count_threshold`
+
+Minimum row estimate required before index pages substitute an `EXPLAIN`-based planner estimate for the exact `COUNT(*)` query. On large tables this avoids a full count scan on every page load; estimated totals render with a `+` suffix (e.g. "50,000+ records found"). Estimates come from `fast_count`, which works on PostgreSQL; on other databases index pages always use the exact count. Defaults to `50_000`; set to `nil` to always use exact counts.
+
+```ruby
+config.count_threshold = 100_000
+# or disable estimation entirely
+config.count_threshold = nil
+```
+
+### `fast_count`
+
+cm-admin adds `fast_count` to every ActiveRecord relation and model. It returns the PostgreSQL planner's row estimate from `EXPLAIN` without running the query, or `nil` when there is no estimate (for example on other databases). It ignores `count_threshold`, so apps can use it anywhere an approximate total is enough.
+
+```ruby
+Trip.fast_count                          # => 306_655 (estimate for the whole table)
+Trip.where(status: "active").fast_count  # => 41_200 (estimate for the filtered rows)
+```
 
 ---
 

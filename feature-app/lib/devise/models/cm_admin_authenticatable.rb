@@ -1,4 +1,4 @@
-require Rails.root.join('lib/devise/strategies/cm_admin_authenticatable')
+require Rails.root.join("lib/devise/strategies/cm_admin_authenticatable")
 
 module Devise
   module Models

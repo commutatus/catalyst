@@ -6,29 +6,29 @@ class EmailJobNotificationService
     return if recipients.blank?
 
     send_failure_notification(email_log, recipients)
-  rescue StandardError => e
-    Airbrake.notify(e, context: { message: 'Failed to send email job failure notification' })
+  rescue => e
+    Airbrake.notify(e, context: {message: "Failed to send email job failure notification"})
   end
 
   private
 
   def notification_recipients
     CmPermission
-      .where(ar_model_name: 'CmEmailLog', action_name: 'receive_email_notifications')
+      .where(ar_model_name: "CmEmailLog", action_name: "receive_email_notifications")
       .joins(cm_role: :users)
-      .pluck('users.email')
+      .pluck("users.email")
       .uniq
       .compact
   end
 
   def send_failure_notification(email_log, recipients)
     email_log_url = build_email_log_url(email_log)
-    module_name = email_log.module_name.presence || 'Unknown Module'
+    module_name = email_log.module_name.presence || "Unknown Module"
 
     CmAdmin.send_email(
       to: recipients,
       subject: "#{EnvironmentHelper.env_prefix}⚠️ Email Delivery Failure Detected for #{module_name}",
-      partial_file_path: 'layouts/email_templates/email_job_alerts/failure_alert',
+      partial_file_path: "layouts/email_templates/email_job_alerts/failure_alert",
       partial_locals: {
         email_log_id: email_log.id,
         message_id: email_log.message_id_display,
@@ -39,12 +39,12 @@ class EmailJobNotificationService
         failure_reason: email_log.failure_reason,
         email_log_url: email_log_url
       },
-      button_text: 'View Email Job',
+      button_text: "View Email Job",
       button_link: email_log_url,
       notify_on_failure: false
     )
-  rescue StandardError => e
-    Airbrake.notify(e, context: { message: 'Failed to send email job failure notification email' })
+  rescue => e
+    Airbrake.notify(e, context: {message: "Failed to send email job failure notification email"})
   end
 
   def build_email_log_url(email_log)

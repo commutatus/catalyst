@@ -2,7 +2,7 @@
 - if custom_action.display_type == :link && custom_action.redirect_to.present?
   - base_path = custom_action.redirect_to.call(ar_object)
 - else
-  - base_path = cm_admin.send("cm_index_#{cm_model.name.underscore}_path") + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
+  - base_path = ct_path(:index, cm_model) + '/' + custom_action.path.gsub(':id', ar_object.id.to_s)
 - case variant
 - when :dropdown_item
   li
@@ -12,7 +12,7 @@
         i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :modal, :form_modal
-      .menu-item data={ action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id}" }
+      .menu-item data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="#{custom_action.name}" data-fetch-modal-record-id-value="#{ar_object.id}"
         i class="#{custom_action.icon_name} me-3" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
     - when :link
@@ -28,7 +28,7 @@
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"
         = custom_action_title(custom_action)
   - when :modal, :form_modal
-    div data={ action: 'fetch-modal', model_name: "#{cm_model.name.underscore.pluralize}", action_name: "#{custom_action.name}", record_id: "#{ar_object.id}" }
+    div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{cm_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="#{custom_action.name}" data-fetch-modal-record-id-value="#{ar_object.id}"
       .popup-option
         span
           i class="#{custom_action.icon_name}" style="#{custom_action.icon_style};"

@@ -20,7 +20,7 @@ module CmAdmin
             concat(render_chart_by_type(chart_type, data_source, chart_attrs))
           end
         end
-      rescue StandardError => e
+      rescue => e
         content_tag(:div, class: "cm-chart") do
           content_tag(:div, "Error rendering chart: #{e.message}", class: "alert theme-danger")
         end
@@ -55,7 +55,7 @@ module CmAdmin
         policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
-        scoped_sort = params[:sort]&.permit!.to_h || {}
+        scoped_sort = scoped_sort_params(table_widget)
         ar_object.send(method_name, policy_scoped_records, scoped_filters, scoped_sort)
       end
 
@@ -78,11 +78,11 @@ module CmAdmin
 
       def widget_name(widget)
         name = case widget
-               when CmAdmin::Models::Table then widget.source_method
-               when CmAdmin::Models::Alert then widget.header
-               else widget.field_name
-               end
-        name&.to_s&.parameterize&.underscore || 'widget'
+        when CmAdmin::Models::Table then widget.source_method
+        when CmAdmin::Models::Alert then widget.header
+        else widget.field_name
+        end
+        name&.to_s&.parameterize&.underscore || "widget"
       end
 
       def dashboard_widget_path_base
@@ -108,10 +108,10 @@ module CmAdmin
           {
             name:,
             value:,
-            label: { show: value != 0 },
-            labelLine: { show: value != 0 },
+            label: {show: value != 0},
+            labelLine: {show: value != 0},
             emphasis: {
-              label: { show: value != 0 }
+              label: {show: value != 0}
             }
           }
         end
@@ -134,6 +134,14 @@ module CmAdmin
         end
       end
 
+      def scoped_sort_params(table_widget)
+        sort_params = params[:sort]
+        return {} unless sort_params.respond_to?(:permit)
+
+        permitted_sort_keys = Array(table_widget.sort_columns).to_h { |sort| [sort.column, %i[dir type]] }
+        sort_params.permit(permitted_sort_keys).to_h
+      end
+
       def scope_filters_to_dashboard(all_filters, current_action = @current_action)
         return {} unless all_filters.present? && current_action.present?
 
@@ -143,7 +151,7 @@ module CmAdmin
         return {} unless dashboard_filters.present?
 
         valid_filter_columns = dashboard_filters.map(&:db_column_name).compact.map(&:to_s)
-        scoped_filters = %i[multi_select single_select date range].each_with_object({}) do |filter_type, hash|
+        scoped_filters = %i[multi_select single_select date range string].each_with_object({}) do |filter_type, hash|
           next unless all_filters[filter_type].present?
 
           filter_data = all_filters[filter_type].respond_to?(:permit!) ? all_filters[filter_type].permit! : all_filters[filter_type]
@@ -171,9 +179,9 @@ module CmAdmin
 
       def apply_eager_loading(table_records, table_widget)
         if table_records.is_a?(ActiveRecord::Relation) &&
-           !table_records.group_values.present? &&
-           table_widget.eager_load_associations.present?
-          table_records.includes(table_widget.eager_load_associations)
+            !table_records.group_values.present? &&
+            table_widget.eager_load_associations.present?
+          table_records.lazy_preload(*table_widget.eager_load_associations)
         else
           table_records
         end
@@ -217,36 +225,36 @@ module CmAdmin
         legend = chart_attrs[:options]&.dig(:legend)
         label = chart_attrs[:options]&.dig(:label) || chart_attrs[:label]
         default_options = case chart_type
-                          when :stacked_bar, :stacked_bar_chart
-                            build_chart_defaults(
-                              stacked: true,
-                              legend: legend || { bottom: '0' },
-                              formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
-                              vertical:
-                            )
-                          when :bar, :bar_chart
-                            build_chart_defaults(
-                              legend: legend || { bottom: '0' },
-                              label: label || { show: true },
-                              vertical:
-                            )
-                          when :pie, :pie_chart
-                            build_chart_defaults(
-                              legend: legend || { orient: 'vertical', right: true },
-                              label: label || { show: true },
-                              formatter: RailsCharts.js(
-                                "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
-                              ),
-                              vertical:
-                            )
-                          else
-                            {}
-                          end
+        when :stacked_bar, :stacked_bar_chart
+          build_chart_defaults(
+            stacked: true,
+            legend: legend || {bottom: "0"},
+            formatter: RailsCharts.js("function (params) { if (params.value != 0) { return params.value; } else { return ''; }}"),
+            vertical:
+          )
+        when :bar, :bar_chart
+          build_chart_defaults(
+            legend: legend || {bottom: "0"},
+            label: label || {show: true},
+            vertical:
+          )
+        when :pie, :pie_chart
+          build_chart_defaults(
+            legend: legend || {orient: "vertical", right: true},
+            label: label || {show: true},
+            formatter: RailsCharts.js(
+              "function (params) { return params.name + ': ' + params.value + ' (' + params.percent + '%)'; }"
+            ),
+            vertical:
+          )
+        else
+          {}
+        end
         default_options.deep_merge(chart_attrs)
       end
 
       def build_chart_defaults(stacked: false, legend: nil, label: nil, formatter: nil, vertical: false)
-        config = { options: { series: { label: { show: true } } } }
+        config = {options: {series: {label: {show: true}}}}
         config[:stacked] = true if stacked
         config[:options][:legend] = legend if legend
         config[:options][:series][:label] = label if label

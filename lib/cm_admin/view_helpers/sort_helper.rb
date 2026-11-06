@@ -13,8 +13,8 @@ module CmAdmin
             sort = available_sorts.find { |candidate| candidate.column == column_name }
             next unless sort && sort_params_for_column.respond_to?(:key?)
 
-            { column: column_name, direction: sort_params_for_column[:dir], datatype: sort_params_for_column[:type],
-              display_name: sort.display_name }
+            {column: column_name, direction: sort_params_for_column[:dir], datatype: sort_params_for_column[:type],
+             display_name: sort.display_name}
           end
           return applied_sorts if applied_sorts.present?
         end
@@ -38,10 +38,10 @@ module CmAdmin
 
       def sort_column_options(available_sorts:)
         options = available_sorts.map do |sort|
-          [sort.display_name, sort.column, { data: { sort_datatype: sort.datatype,
-                                                     display_name: sort.display_name } }]
+          [sort.display_name, sort.column, {data: {sort_datatype: sort.datatype,
+                                                   display_name: sort.display_name}}]
         end
-        [['Select Column', '']] + options
+        [["Select Column", ""]] + options
       end
 
       def sort_column_options_for_row(available_sorts:, active_sorts:, selected_column:)

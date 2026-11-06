@@ -1,0 +1,17 @@
+class CreateCtFileImports < ActiveRecord::Migration[<%= ActiveRecord.version.to_s[/\d+\.\d+/] %>]
+  def change
+    create_table :ct_file_imports do |t|
+      t.string :associated_model_name
+      t.bigint :associated_model_id
+      t.references :added_by, polymorphic: true, null: false
+      t.jsonb :error_report
+      t.datetime :completed_at
+      t.integer :status, default: 3, null: false
+      t.string :action_name
+      t.string :importer_class_name
+      t.integer :import_type
+
+      t.timestamps
+    end
+  end
+end

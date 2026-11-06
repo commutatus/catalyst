@@ -1,5 +1,6 @@
 module Paginator
   extend ActiveSupport::Concern
+
   module ClassMethods
     def list(per_page = DEFAULT_PER_PAGE, page = nil, _filter_params = nil, total_count = nil)
       paginated_list = {}

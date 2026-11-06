@@ -1,13 +1,13 @@
-require 'rails/generators'
+require "rails/generators"
 
 module CmAdmin
   module Generators
     class AddOtpRequestsGenerator < Rails::Generators::Base
-      source_root File.expand_path('templates', __dir__)
+      source_root File.expand_path("templates", __dir__)
 
       def add_otp_requests
-        timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-        template 'migrations/create_otp_requests.tt', "db/migrate/#{timestamp}_create_otp_requests.rb"
+        timestamp = Time.now.strftime("%Y%m%d%H%M%S")
+        template "migrations/create_otp_requests.tt", "db/migrate/#{timestamp}_create_otp_requests.rb"
 
         say "\n✅ OtpRequests setup complete!"
         say "⚙️  Run `rails db:migrate` to create the otp_requests table."

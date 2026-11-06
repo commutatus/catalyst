@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+# Image for PR review apps of feature-app/ (see fly.review.toml).
+# The build context is the repo root so feature-app's `gem 'cm-admin', path: '../'` uses this checkout:
+#   docker build -f feature-app/Dockerfile.review .
+
+ARG RUBY_VERSION=3.4.2
+FROM ruby:${RUBY_VERSION}-slim AS base
+
+WORKDIR /app/feature-app
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 libvips42 redis-server && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
+
+ENV RAILS_ENV=review \
+    BUNDLE_PATH=/usr/local/bundle \
+    BUNDLE_WITHOUT=development:test \
+    LD_PRELOAD=libjemalloc.so.2 \
+    RAILS_LOG_TO_STDOUT=1 \
+    RAILS_SERVE_STATIC_FILES=1 \
+    REDIS_URL=redis://localhost:6379/0 \
+    EMBEDDED_SIDEKIQ=true
+
+FROM base AS build
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential libpq-dev libyaml-dev nodejs npm && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
+
+COPY . /app
+RUN cp config/database.review.yml config/database.yml
+
+# Not frozen: Gemfile.lock can lag behind the gem version in this checkout, so Bundler updates it inside the image.
+RUN bundle install && \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
+
+# Also runs cm_admin:scss:build, which needs npm in the repo root.
+RUN SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && \
+    rm -rf /app/node_modules tmp/cache
+
+FROM base
+
+COPY --from=build /usr/local/bundle /usr/local/bundle
+COPY --from=build /app /app
+
+RUN mkdir -p log tmp/pids storage
+
+EXPOSE 3000
+ENTRYPOINT ["bin/review-app-start"]
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]

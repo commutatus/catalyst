@@ -42,19 +42,44 @@ module CmAdmin
     end
 
     def webhook_eventable
-      ::CmEmailLog.find_by(message_id: params[:MessageID])
+      @webhook_eventable ||= ::CmEmailLog.find_by(message_id: params[:MessageID])
+    end
+
+    def webhook_recipient
+      log = webhook_eventable
+      return if log.blank?
+
+      ::CmWebhookEvent.resolve_recipient(log, params)
     end
 
     def webhook_payload
       params.permit(:MessageID, :RecordType, :Recipient, :Email, :DeliveredAt, :ReceivedAt, :OpenedAt,
-                    :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen, Metadata: {}).to_h
+        :BouncedAt, :Type, :ServerID, :MessageStream, :Tag, :Details, :FirstOpen,
+        :OriginalLink, :ClickLocation, :UserAgent, :Platform,
+        Metadata: {}, Client: {}, OS: {}, Geo: {}).to_h
     end
 
-    # Postmark sends separate webhooks per recipient for the same MessageID.
-    # No unique constraint — each webhook is logged as a separate event.
-    # Processing idempotency is handled by update_recipient_delivery_status.
+    # Postmark sends separate webhooks per recipient for the same MessageID,
+    # so events are not deduped by MessageID alone. Identical redeliveries
+    # (same message, type, recipient and event timestamp) resolve to the
+    # original event so replayed webhooks don't double-count opens and clicks.
     def find_existing_webhook_event
-      nil
+      log = webhook_eventable
+      return if log.blank?
+
+      email = ::CmWebhookEvent.recipient_email_from(params)
+      timestamp = webhook_event_timestamp
+      return if email.blank? || timestamp.blank?
+
+      events = log.cm_webhook_events.where(event_type: webhook_event_type)
+      events = events.where(event_id: webhook_event_id) if webhook_event_id.present?
+      events.find do |event|
+        event.recipient_email == email && webhook_event_timestamp(event.payload) == timestamp
+      end
+    end
+
+    def webhook_event_timestamp(payload = params)
+      payload["ReceivedAt"] || payload["DeliveredAt"] || payload["BouncedAt"] || payload["OpenedAt"]
     end
 
     def create_webhook_event
@@ -63,6 +88,8 @@ module CmAdmin
         event_type: webhook_event_type,
         event_id: webhook_event_id,
         eventable: webhook_eventable,
+        recipient: webhook_recipient,
+        original_link: params[:OriginalLink].presence,
         status: :created
       )
     end

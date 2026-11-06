@@ -10,8 +10,11 @@
       .popup-inner
         .range-container
           = tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: from_value, placeholder: 'From',
-                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput change->filter#filterChanged',
+                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput keydown.enter->filter#applyInputFilter',
                               filter_type: filter.filter_type, db_column: filter.db_column_name }
           = tag.input type: 'number', min: '0', step: '1', class: 'range-item', value: to_value, placeholder: 'To',
-                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput change->filter#filterChanged',
+                      data: { 'filter-target' => 'filter', action: 'keypress->filter#restrictRangeInput keydown.enter->filter#applyInputFilter',
                               filter_type: filter.filter_type, db_column: filter.db_column_name }
+        .popup-footer
+          button.btn-ghost data={ behaviour: 'input-filter-clear', action: 'click->filter#clearInputFilter' } Clear
+          button.btn-primary data={ behaviour: 'input-filter-apply', action: 'click->filter#applyInputFilter' } Apply

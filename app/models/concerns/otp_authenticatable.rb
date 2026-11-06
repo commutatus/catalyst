@@ -7,9 +7,9 @@ module OtpAuthenticatable
       otp_request = OtpRequest.new(email: email, otp:, status: :created)
       if otp_request.save
         OtpRequest.where.not(id: otp_request.id).where(email: email).timed_out
-                  .update_all(status: :time_out, expired_at: DateTime.now)
+          .update_all(status: :time_out, expired_at: DateTime.now)
         OtpRequest.where.not(id: otp_request.id).where(email: email).active
-                  .update_all(status: :cancelled, expired_at: DateTime.now)
+          .update_all(status: :cancelled, expired_at: DateTime.now)
       end
       otp_request
     end

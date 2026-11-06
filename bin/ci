@@ -1,0 +1,55 @@
+#!/usr/bin/env ruby
+
+require "open3"
+
+BASE_BRANCH = ENV.fetch("BASE_BRANCH", "main")
+BASE_REF = "origin/#{BASE_BRANCH}"
+
+def capture!(*command)
+  output, status = Open3.capture2(*command)
+  abort "Command failed: #{command.join(" ")}" unless status.success?
+
+  output
+end
+
+def run!(*command)
+  system(*command) || abort("Command failed: #{command.join(" ")}")
+end
+
+# Update remote branch reference.
+run!("git", "fetch", "origin", BASE_BRANCH)
+
+# Find the common ancestor between current branch and base branch.
+merge_base = capture!("git", "merge-base", BASE_REF, "HEAD").strip
+
+# Get files changed in the current branch.
+files = capture!(
+  "git", "diff",
+  "--name-only",
+  "--diff-filter=ACMR",
+  "-z",
+  merge_base,
+  "HEAD"
+).split("\0")
+
+ruby_files = files.grep(%r{\.(rb|rake|gemspec)\z|/(Gemfile|Rakefile|config\.ru)\z|\A(Gemfile|Rakefile|config\.ru)\z})
+scss_files = files.grep(/\.scss\z/)
+
+puts "Changed files: #{files.size}"
+
+if ruby_files.any?
+  puts "\nRunning StandardRB..."
+  run!("bundle", "exec", "standardrb", "--format", "progress", "--", *ruby_files)
+end
+
+if scss_files.any?
+  puts "\nRunning Stylelint..."
+  run!("npx", "--no-install", "stylelint", "--", *scss_files)
+end
+
+puts "\nAll lint checks passed."
+
+puts "\nRunning GH signoff..."
+run!("gh", "signoff", " linting")
+
+puts "GH signoff completed successfully."

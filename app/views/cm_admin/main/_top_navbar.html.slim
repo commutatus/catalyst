@@ -4,20 +4,27 @@
       .breadcrumb
         - cm_breadcrumb(@model, params, @ar_object).each do |link|
           = link_to link[:text], link[:path], class: 'fg-reset'
-    h4 = action_title
-    - if @current_action.name == 'index' && @current_action.page_description.present?
-      .entity-header__description
-        == @current_action.page_description
+    h4
+      = action_title
+      = title_icon
+    - if @current_action.page_description.present?
+      .entity-header__description data-controller="page-description"
+        .entity-header__description-text.is-clamped.lexxy-content data-page-description-target="text"
+          == page_description_content
+        span.entity-header__description-toggle.d-none data-page-description-target="toggle"
+          span.entity-header__description-ellipsis data-page-description-target="ellipsis"
+            | …
+          = link_to 'View more', '#', data: { page_description_target: 'label', action: 'click->page-description#toggle' }
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'btn-primary ms-3'
+          = link_to 'Import', ct_path(:import, @model), class: 'btn-primary ms-3'
 
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
         - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
-          = link_to cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'btn-primary ms-3' do
+          = link_to ct_path(:new, @model), class: 'btn-primary ms-3' do
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
@@ -52,11 +59,11 @@
           - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
           - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
             li
-              = link_to 'Import', cm_admin.send(:"cm_import_#{@model.name.underscore}_path"), class: 'menu-item'
+              = link_to 'Import', ct_path(:import, @model), class: 'menu-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
           - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
             li
-              = link_to  cm_admin.send(:"cm_new_#{@model.name.underscore}_path"), class: 'menu-item' do
+              = link_to  ct_path(:new, @model), class: 'menu-item' do
                 i.fa-regular.fa-plus
                 | #{I18n.t(new_action.display_name, default: new_action.display_name)}
           - mobile_index_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :collection && !act.import? }
@@ -68,7 +75,7 @@
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
         - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
-          = link_to 'Import', cm_admin.send("cm_import_form_#{@model.name.underscore}_path".to_sym, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
+          = link_to 'Import', ct_path(:import_form, @model, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
         - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
@@ -91,7 +98,7 @@
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
         - if edit_action && display_action?(action: edit_action)
-          = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'btn-primary ms-3' do
+          = link_to ct_path(:edit, @model, @ar_object), class: 'btn-primary ms-3' do
             span
               i.fa.fa-edit
             | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
@@ -110,7 +117,7 @@
           - edit_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
           - if edit_action.present? && display_action?(action: edit_action)
             li
-              = link_to cm_admin.send(:"cm_edit_#{@model.name.underscore}_path", @ar_object), class: 'menu-item fg-primary' do
+              = link_to ct_path(:edit, @model, @ar_object), class: 'menu-item fg-primary' do
                 i.fa.fa-edit.me-3
                 | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
           - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first

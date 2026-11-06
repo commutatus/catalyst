@@ -4,7 +4,7 @@
 
 .position-relative class=(filter_active?(filter) ? '' : 'hidden')
   = render 'cm_admin/main/filters/filter_chip', filter: filter, value: mapped_texts
-  .menu.dropdown-popup data={ behaviour: 'multi-select-filter-dropdown' }
+  .menu.dropdown-popup data={ behaviour: 'multi-select-filter-dropdown', action: 'keydown.enter->filter#applyInputFilter' }
     .popup-base
       .popup-inner
         .chips-area data={ 'filter-target' => 'chipsArea' }
@@ -27,4 +27,4 @@
               = tag.label filter_text, class: 'pointer'
         .popup-footer
           button.btn-ghost data={ behaviour: 'multi-select-filter-clear', action: 'click->filter#clearMultiSelect' } Clear
-          button.btn-primary data={ behaviour: 'multi-select-filter-apply', action: 'click->filter#closeMultiSelect' } Apply
+          button.btn-primary data={ behaviour: 'multi-select-filter-apply', action: 'click->filter#applyInputFilter' } Apply

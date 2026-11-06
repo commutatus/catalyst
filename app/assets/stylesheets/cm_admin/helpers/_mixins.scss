@@ -54,3 +54,52 @@
     }
   }
 }
+
+// Footer panel at the bottom of a Bootstrap 6 menu (sort, filters, saved views): follow the
+// menu's own bottom corners instead of rounding all four of its corners.
+@mixin cm-menu-footer-radius {
+  $radius: calc(
+    var(--menu-border-radius, var(--radius-7)) - var(
+        --menu-border-width,
+        var(--border-width)
+      )
+  );
+
+  border-radius: 0 0 $radius $radius;
+}
+
+// Light grey table, as Bootstrap 5's `.table-light` (used for nested and history tables).
+@mixin cm-light-table {
+  --table-bg: #{$grey-lightest-clr};
+  --table-border-color: #{$grey-regular-clr};
+}
+
+// Bordered table with rounded outer corners, matching fields (`--radius-5`) inside sections.
+// Collapsed borders can't be rounded, so the table draws the outer border and each cell only
+// its right and bottom edges.
+@mixin cm-rounded-table($radius: var(--radius-5)) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--table-border-width, 1px) solid var(--table-border-color);
+  border-radius: $radius;
+  overflow: hidden;
+
+  > :not(caption) > tr {
+    border-width: 0;
+  }
+
+  > :not(caption) > tr > * {
+    border-style: solid;
+    border-color: var(--table-border-color);
+    border-width: 0 var(--table-border-width, 1px)
+      var(--table-border-width, 1px) 0;
+
+    &:last-child {
+      border-right-width: 0;
+    }
+  }
+
+  > :not(caption):last-child > tr:last-child > * {
+    border-bottom-width: 0;
+  }
+}

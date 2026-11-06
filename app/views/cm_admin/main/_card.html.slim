@@ -1,5 +1,5 @@
 = turbo_frame_tag 'index_records'
-  p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name)}"
+  p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
 
   - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
   - if bulk_actions.present?
@@ -13,7 +13,7 @@
         - chunk.each do |ar_object|
           .col
             .item-card.kanban-item
-              a.card-link-overlay href="#{cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)}" data-turbo-frame="_top"
+              a.card-link-overlay href="#{ct_path(:show, ar_object, ar_object)}" data-turbo-frame="_top"
               .card-menu
                 .row-action-cell
                   == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @model, ar_object: ar_object, is_kanban_view: false }
@@ -30,17 +30,23 @@
                   - else
                     - body_columns << column
 
+              - title_column = body_columns.find(&:card_title) || body_columns.first
+              - subtitle_columns = body_columns - [title_column]
+
               - if image_column
                 = show_field_value(ar_object, image_column, for_card_index: true)
               .card-body.kanban-card
-                - body_columns.each_with_index do |column, index|
-                  - if index.zero? && is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(column.field_type)
+                - if title_column
+                  - if is_show_action_available(@model, ar_object) && [:link, :custom, :attachment, :drawer, :image].exclude?(title_column.field_type)
                     h6.card-title
-                      - link_field_text = safe_first_column_field_text(ar_object, column) || cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object)
-                      = link_to link_field_text, cm_admin.send("cm_show_#{ar_object.model_name.singular}_path", ar_object), data: { turbo_frame: "_top" }
+                      - link_field_text = safe_first_column_field_text(ar_object, title_column) || ct_path(:show, ar_object, ar_object)
+                      = link_to link_field_text, ct_path(:show, ar_object, ar_object), data: { turbo_frame: "_top" }
                   - else
-                    .card-subtitle
-                      = show_field_value(ar_object, column)
+                    h6.card-title
+                      = show_field_value(ar_object, title_column)
+                - subtitle_columns.each do |column|
+                  .card-subtitle
+                    = show_field_value(ar_object, column)
               - if footer_columns.present?
                 .card-footer
                   - footer_columns.each do |column|

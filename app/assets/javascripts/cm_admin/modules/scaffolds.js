@@ -3,15 +3,6 @@ import { markViewChanged } from "cm_admin/utils/view_state";
 window.jQuery = jQuery;
 window.$ = jQuery;
 
-// This is a hack to fix 'process is not defined'
-// Ref article: https://adambien.blog/roller/abien/entry/uncaught_referenceerror_process_is_not
-// Based on this filter dropdown works.
-window.process = {
-  env: {
-    NODE_ENV: "development"
-  }
-};
-
 import "moment";
 import "bootstrap";
 import "flatpickr";
@@ -542,7 +533,7 @@ document.addEventListener("turbo:load", function () {
   if (!bs?.Tooltip) return;
 
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-    new bs.Tooltip(el);
+    bs.Tooltip.getOrCreateInstance(el, el.dataset.bsOffset ? {} : { offset: [0, 6] });
   });
 
   document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
@@ -556,7 +547,8 @@ document.addEventListener("turbo:load", function () {
 
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
-        placement: el.getAttribute("data-bs-placement") || "top"
+        placement: el.getAttribute("data-bs-placement") || "top",
+        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] })
       });
       instance.show();
     });

@@ -75,7 +75,7 @@ select[readonly] + .select2-container {
   padding: var(--card-cap-padding-y);
 }
 
-@media screen and (max-width: 991px) {
+@media screen and (width <= 991px) {
   .card-body .row > [class^="col"] {
     width: 100% !important;
     flex: none !important;
@@ -96,7 +96,21 @@ select[readonly] + .select2-container {
 
 .dialog-body .export-select-container {
   display: flex;
+  align-items: center;
   gap: 5px;
+}
+
+// Icons styled as ghost buttons (drag handles, sort row actions) would take Bootstrap 6's
+// button min-height, which stretches the icon's SVG.
+.svg-inline--fa.btn-ghost,
+i.btn-ghost {
+  --btn-min-height: 0;
+}
+
+// Export column checkboxes sit next to bare text; centre Bootstrap 6's larger check on it.
+.export-form-container [data-behaviour="export-checkbox"] {
+  margin-block: 0;
+  vertical-align: middle;
 }
 
 // Bootstrap 6 compiled from Sass emits unprefixed custom properties. Third-party styles
@@ -108,10 +122,12 @@ select[readonly] + .select2-container {
   --bs-border-width: var(--border-width);
   --bs-border-color: var(--border-color);
   --bs-border-color-translucent: var(--border-color-translucent);
-  --bs-border-radius: var(--radius-4);
-  --bs-border-radius-sm: var(--radius-3);
-  --bs-border-radius-lg: var(--radius-5);
-  --bs-box-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.075);
+
+  // Tom Select's controls should have the same corners as Bootstrap 6 fields (--radius-5).
+  --bs-border-radius: var(--radius-5);
+  --bs-border-radius-sm: var(--radius-4);
+  --bs-border-radius-lg: var(--radius-6);
+  --bs-box-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 7.5%);
   --bs-form-valid-color: var(--success-fg);
   --bs-form-invalid-color: var(--danger-fg);
   --bs-secondary-bg: var(--bg-2);

@@ -14,21 +14,21 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
   let!(:demo_form) do
     FactoryBot.create(:demo_form,
-                      name: "Test Form",
-                      age: 25,
-                      price: 99.99,
-                      user: other_user,
-                      currency: currency,
-                      tag_ids: [tag1.id],
-                      category_ids: [category1.id],
-                      status: :draft,
-                      description: "Test description",
-                      is_active: true,
-                      is_featured: false,
-                      birth_date: Date.new(2000, 1, 15),
-                      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
-                      preference: "option_1",
-                      form_url: "https://example.com")
+      name: "Test Form",
+      age: 25,
+      price: 99.99,
+      user: other_user,
+      currency: currency,
+      tag_ids: [tag1.id],
+      category_ids: [category1.id],
+      status: :draft,
+      description: "Test description",
+      is_active: true,
+      is_featured: false,
+      birth_date: Date.new(2000, 1, 15),
+      last_login_at: DateTime.new(2024, 3, 10, 14, 30, 0),
+      preference: "option_1",
+      form_url: "https://example.com")
   end
 
   before do
@@ -69,12 +69,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves URL input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: { clear: :backspace }
+        fill_in "demo_form[form_url]", with: "https://newexample.com", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.form_url).to eq("https://newexample.com")
+        eventually { expect(demo_form.reload.form_url).to eq("https://newexample.com") }
       end
     end
   end
@@ -94,12 +92,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves integer input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[age]", with: "30", fill_options: { clear: :backspace }
+        fill_in "demo_form[age]", with: "30", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.age).to eq(30)
+        eventually { expect(demo_form.reload.age).to eq(30) }
       end
     end
 
@@ -116,12 +112,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves decimal input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[price]", with: "149.50", fill_options: { clear: :backspace }
+        fill_in "demo_form[price]", with: "149.50", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.price).to eq(149.50)
+        eventually { expect(demo_form.reload.price).to eq(149.50) }
       end
     end
   end
@@ -143,9 +137,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         select "EUR", from: "demo_form[currency_id]"
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.currency_id).to eq(new_currency.id)
+        eventually { expect(demo_form.reload.currency_id).to eq(new_currency.id) }
       end
     end
 
@@ -167,9 +159,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         select "Urgent", from: "demo_form[tag_ids][]"
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id)
+        eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
       end
     end
   end
@@ -193,9 +183,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.category_ids).to include(category1.id, category2.id)
+        eventually { expect(demo_form.reload.category_ids).to include(category1.id, category2.id) }
       end
     end
 
@@ -218,9 +206,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         choose other_user.full_name, allow_label_click: true, exact: true
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.user_id).to eq(other_user.id)
+        eventually { expect(demo_form.reload.user_id).to eq(other_user.id) }
       end
     end
 
@@ -241,9 +227,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         choose "Option 2", allow_label_click: true, exact: true
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.preference).to eq("option_2")
+        eventually { expect(demo_form.reload.preference).to eq("option_2") }
       end
     end
   end
@@ -265,9 +249,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         find("label", text: "Is Active").click
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.is_active).to eq(false)
+        eventually { expect(demo_form.reload.is_active).to eq(false) }
       end
     end
 
@@ -286,9 +268,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         check "Is Featured"
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.is_featured).to eq(true)
+        eventually { expect(demo_form.reload.is_featured).to eq(true) }
       end
     end
   end
@@ -380,12 +360,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves textarea input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[description]", with: "Updated long description text", fill_options: { clear: :backspace }
+        fill_in "demo_form[description]", with: "Updated long description text", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.description).to eq("Updated long description text")
+        eventually { expect(demo_form.reload.description).to eq("Updated long description text") }
       end
     end
   end
@@ -408,9 +386,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         editor.set("Rich formatted content")
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>"))
+        eventually { expect(demo_form.reload.content.body).to eq(ActionText::Content.new("<p>Rich formatted content</p>")) }
       end
     end
   end
@@ -424,6 +400,13 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         expect(file_field).to be_present
         expect(file_field[:multiple]).to eq("false")
       end
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        file_field = find("input[name='demo_form[image]'][type='file']", visible: false)
+        expect(file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
+      end
     end
 
     context "Multi file upload input type" do
@@ -433,6 +416,24 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
         expect(files_field).to be_present
         expect(files_field[:multiple]).to eq("true")
+      end
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        files_field = find("input[name='demo_form[documents][]'][type='file']", visible: false)
+        expect(files_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
+      end
+    end
+
+    context "Nested file upload input type" do
+      let!(:constant_map) { FactoryBot.create(:constant_map, mappable: demo_form, constant: tag2) }
+
+      it "enables Active Storage direct upload" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+
+        nested_file_field = find("input[type='file'][name*='constant_maps_attributes']", visible: false)
+        expect(nested_file_field[:"data-direct-upload-url"]).to end_with("/rails/active_storage/direct_uploads")
       end
     end
   end
@@ -449,12 +450,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves phone input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: { clear: :backspace }
+        fill_in "demo_form[phone]", with: "+1 800 555 1234", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.phone).to eq("+118005551234")
+        eventually { expect(demo_form.reload.phone).to eq("+118005551234") }
       end
     end
 
@@ -470,12 +469,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "accepts and saves email input" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        fill_in "demo_form[email]", with: "updated@example.com", fill_options: { clear: :backspace }
+        fill_in "demo_form[email]", with: "updated@example.com", fill_options: {clear: :backspace}
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.email).to eq("updated@example.com")
+        eventually { expect(demo_form.reload.email).to eq("updated@example.com") }
       end
     end
 
@@ -494,9 +491,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         page.execute_script("document.querySelector('input[name=\"demo_form[theme_color]\"]').value = '#ff5733'")
         find('input[value="Submit"]', visible: false).click
 
-        sleep(1)
-
-        expect(demo_form.reload.theme_color).to eq("#ff5733")
+        eventually { expect(demo_form.reload.theme_color).to eq("#ff5733") }
       end
     end
   end
@@ -564,19 +559,19 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "marks name field as required via data-cm-required attribute" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(first("input[name='demo_form[name]']")[:'data-cm-required']).to eq("true")
+      expect(first("input[name='demo_form[name]']")[:"data-cm-required"]).to eq("true")
     end
 
     it "marks age field as required via data-cm-required attribute" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(find("input[name='demo_form[age]']")[:'data-cm-required']).to eq("true")
+      expect(find("input[name='demo_form[age]']")[:"data-cm-required"]).to eq("true")
     end
 
     it "does not mark price field as required" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      expect(find("input[name='demo_form[price]']")[:'data-cm-required']).not_to eq("true")
+      expect(find("input[name='demo_form[price]']")[:"data-cm-required"]).not_to eq("true")
     end
   end
 
@@ -656,7 +651,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         expect(demo_form.is_featured).to be false
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
-        expect(name_inputs.find { |i| i[:disabled] != 'true' }).to be_present
+        expect(name_inputs.find { |i| i[:disabled] != "true" }).to be_present
       end
     end
 
@@ -666,7 +661,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
         name_inputs = page.all("input[data-custom-attr='test-value']", visible: false)
-        expect(name_inputs.find { |i| i[:disabled] == 'true' }).to be_present
+        expect(name_inputs.find { |i| i[:disabled] == "true" }).to be_present
       end
     end
   end
@@ -701,10 +696,10 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     context "when an image is already attached" do
       let!(:demo_form_with_image) do
         FactoryBot.create(:demo_form, :with_image,
-                          name: "Image Form",
-                          age: 25,
-                          user: other_user,
-                          currency: currency)
+          name: "Image Form",
+          age: 25,
+          user: other_user,
+          currency: currency)
       end
 
       it "renders an img thumbnail inside the upload wrapper" do

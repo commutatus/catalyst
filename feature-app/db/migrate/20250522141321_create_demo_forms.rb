@@ -12,7 +12,7 @@ class CreateDemoForms < ActiveRecord::Migration[7.0]
       t.boolean :is_featured
       t.date :birth_date
       t.datetime :last_login_at
-      t.references :currency, foreign_key: { to_table: :constants }
+      t.references :currency, foreign_key: {to_table: :constants}
       t.bigint :category_ids, array: true, default: []
       t.string :preference
       t.string :form_url

@@ -42,7 +42,7 @@ end
 
 When `mcp_enabled` is `true`:
 
-- A Rack endpoint is mounted at `<cm_admin_engine_mount_path>/mcp` (e.g.
+- The endpoint is served by `CmAdmin::McpController` at `<cm_admin_engine_mount_path>/mcp` (e.g.
   `/cm_admin/mcp` if you mount cm-admin at `/cm_admin`).
 - Models with `mcp_actions` explicitly called in their cm_admin block are MCP-enabled with `list` + `show`.
 
@@ -123,8 +123,9 @@ end
 class ApiToken < ApplicationRecord
   belongs_to :user
 
-  enum :status, %i[live expired]
   enum :token_type, %i[access refresh pat]
+
+  scope :live, -> { where(expires_at: [nil, Time.current..]) }
 
   validates :token, presence: true
   validates :token_type, presence: true
@@ -204,7 +205,7 @@ Either through the cm-admin UI (**API Tokens → Add API Token**, set
 `token_type = pat`) or in a console:
 
 ```ruby
-user.api_tokens.create!(token_type: :pat, status: :live, expires_at: 30.days.from_now)
+user.api_tokens.create!(name: 'MCP Client', token_type: :pat, expires_at: 30.days.from_now)
 ```
 
 ### Calling tools manually (debugging)
@@ -401,10 +402,31 @@ Errors are returned as MCP tool errors with a JSON-encoded body:
 
 ---
 
+## Observability
+
+The endpoint is a controller, so Scout APM records each MCP request as a web
+transaction. When `ScoutApm` is loaded, cm-admin renames the transaction after
+its [OpenTelemetry MCP span name](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/),
+prefixed with `MCP/`, so each tool gets its own endpoint in Scout:
+
+| Request                           | Scout transaction            |
+| --------------------------------- | ---------------------------- |
+| `tools/call` for `user_list`      | `MCP/tools/call user_list`   |
+| `tools/list`                      | `MCP/tools/list`             |
+| `initialize`                      | `MCP/initialize`             |
+
+No configuration is needed. Requests rejected by the PAT check are not renamed
+and appear as `CmAdmin::McpController#handle`.
+
+---
+
 ## Architecture (for the curious)
 
 ```
 HTTP POST /cm_admin/mcp
+       │
+       ▼
+CmAdmin::McpController                  ← thin ActionController::API wrapper, so APM agents record requests
        │
        ▼
 CmAdmin::Mcp::Middleware::Auth          ← validates Bearer PAT, sets Current/CmCurrent

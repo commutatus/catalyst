@@ -219,6 +219,8 @@
 
   &__primary {
     @extend .btn, .btn-outline, .theme-primary, .btn-sm, .d-flex;
+
+    --btn-border-color: var(--theme-fg);
     gap: 4px;
     align-items: center;
     min-height: 31px;
@@ -233,7 +235,8 @@
     padding: 8px;
   }
   &__bottom {
-    @extend .d-flex, .px-5, .py-3, .bg-1, .rounded-4;
+    @extend .d-flex, .px-5, .py-3, .bg-1;
+    @include cm-menu-footer-radius;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -376,7 +379,8 @@
     @extend .d-flex, .gap-3, .justify-content-center, .align-items-center;
   }
   &__bottom {
-    @extend .d-flex, .px-5, .py-3, .bg-1, .rounded-4;
+    @extend .d-flex, .px-5, .py-3, .bg-1;
+    @include cm-menu-footer-radius;
     justify-content: center;
     align-items: center;
     button {
@@ -391,7 +395,8 @@
 
 .filters-dropdown {
   &__footer {
-    @extend .d-flex, .px-5, .py-3, .bg-1, .rounded-4;
+    @extend .d-flex, .px-5, .py-3, .bg-1;
+    @include cm-menu-footer-radius;
     justify-content: center;
     align-items: center;
     button {
@@ -589,5 +594,7 @@
 
   &__apply {
     @extend .btn, .btn-sm, .btn-outline, .theme-primary, .flex-grow-1;
+
+    --btn-border-color: var(--theme-fg);
   }
 }

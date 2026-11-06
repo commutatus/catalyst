@@ -10,7 +10,7 @@ dialog.dialog id="#{@model.name.classify}DestroyModal-#{ar_object.id}" aria-labe
         .modal-info data-section="cm-bulk-action"
           | #{current_action.page_description}
   .dialog-footer
-    = button_to cm_admin.send("cm_destroy_#{@model.name.underscore}_path", ar_object, from_action:), method: :delete, class: "btn btn-primary" do
+    = button_to ct_path(:destroy, @model, ar_object, from_action:), method: :delete, class: "btn btn-primary" do
       - if current_action.icon_name.present?
         i class="fa #{current_action.icon_name}"
       | #{current_action.confirmation_text}

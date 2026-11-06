@@ -3,12 +3,12 @@ module EnvironmentHelper
 
   def env_prefix
     case Rails.env
-    when 'development'
-      '[DEV] '
-    when 'staging'
-      '[STG] '
-    when 'production'
-      ''
+    when "development"
+      "[DEV] "
+    when "staging"
+      "[STG] "
+    when "production"
+      ""
     else
       "[#{Rails.env&.upcase}] "
     end

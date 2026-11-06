@@ -1,4 +1,4 @@
-require_relative 'utils/helpers'
+require_relative "utils/helpers"
 
 module CmAdmin
   module Models
@@ -6,26 +6,28 @@ module CmAdmin
       include Utils::Helpers
 
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
-                    :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
-                    :allow_select_all_option
+        :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
+        :allow_select_all_option
 
-      SELECT_ALL_VALUE = 'cm_select_all'.freeze
-      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select].freeze
+      SELECT_ALL_VALUE = "cm_select_all".freeze
+      VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
       DEFAULT_SEARCH_FILTER_COLUMNS = %i[formatted_id id email name].freeze
       FILTER_METHOD_TYPES = {
-        date: 'date_and_range',
-        range: 'date_and_range',
-        single_select: 'dropdown',
-        multi_select: 'dropdown',
-        advanced: 'advanced',
-        search: 'search'
+        date: "date_and_range",
+        range: "date_and_range",
+        single_select: "dropdown",
+        multi_select: "dropdown",
+        advanced: "advanced",
+        search: "search",
+        string: "string"
       }.with_indifferent_access.freeze
       OPERATORS_BY_FILTER_TYPE = {
         range: %i[between not_between is is_not greater_than less_than greater_than_or_equal_to less_than_or_equal_to
-                  is_empty is_not_empty],
+          is_empty is_not_empty],
         single_select: %i[is is_not is_empty is_not_empty],
         multi_select: %i[is is_not is_empty is_not_empty],
-        date: %i[between not_between is_empty is_not_empty]
+        date: %i[between not_between is_empty is_not_empty],
+        string: %i[is is_not contains does_not_contain is_empty is_not_empty]
       }.with_indifferent_access.freeze
       OPERATOR_VALUE_MODES = {
         between: :range,
@@ -37,25 +39,26 @@ module CmAdmin
         range: :between,
         single_select: :is,
         multi_select: :is,
-        date: :between
+        date: :between,
+        string: :contains
       }.with_indifferent_access.freeze
       DEFAULT_OPERATORS = %i[is is_not].freeze
 
       def initialize(db_column_name:, filter_type:, options: {})
         if db_column_name.is_a?(Array) && db_column_name.size > 1 && !filter_type.to_sym.eql?(:search)
           raise TypeError,
-                "Can't have array of multiple columns for #{filter_type} filter"
+            "Can't have array of multiple columns for #{filter_type} filter"
         end
         unless VALID_FILTER_TYPES.include?(filter_type.to_sym)
           raise ArgumentError,
-                "Kindly select a valid filter type like #{VALID_FILTER_TYPES.sort.to_sentence(last_word_connector: ', or ')} instead of #{filter_type} for column #{db_column_name}"
+            "Kindly select a valid filter type like #{VALID_FILTER_TYPES.sort.to_sentence(last_word_connector: ", or ")} instead of #{filter_type} for column #{db_column_name}"
         end
 
         @db_column_name, @filter_type = structure_data(db_column_name, filter_type)
         @filter_with = nil
         set_default_values
         options.each do |key, value|
-          send("#{key}=", value)
+          send(:"#{key}=", value)
         end
       end
 
@@ -63,11 +66,11 @@ module CmAdmin
         filter_type = filter_type.is_a?(Array) ? filter_type[0].to_sym : filter_type.to_sym
 
         db_column_name = case filter_type
-                         when :search
-                           ([] << db_column_name).flatten.map { |x| x.instance_of?(Hash) ? x : x.to_sym }
-                         else
-                           db_column_name.is_a?(Array) ? db_column_name[0].to_sym : db_column_name.to_sym
-                         end
+        when :search
+          ([] << db_column_name).flatten.map { |x| x.instance_of?(Hash) ? x : x.to_sym }
+        else
+          db_column_name.is_a?(Array) ? db_column_name[0].to_sym : db_column_name.to_sym
+        end
         [db_column_name, filter_type]
       end
 
@@ -76,13 +79,15 @@ module CmAdmin
       # Else condition is added for fallback.
       def set_default_values
         placeholder = case filter_type
-                      when :search
-                        'Search'
-                      when :single_select, :multi_select
-                        "Select/search #{humanized_field_value(db_column_name)}"
-                      else
-                        "Enter #{humanized_field_value(db_column_name)}"
-                      end
+        when :search
+          "Search"
+        when :string
+          "Search #{humanized_field_value(db_column_name)}"
+        when :single_select, :multi_select
+          "Select/search #{humanized_field_value(db_column_name)}"
+        else
+          "Enter #{humanized_field_value(db_column_name)}"
+        end
         self.placeholder = placeholder
         self.display_name = humanized_field_value(db_column_name).titleize
         self.allow_select_all_option = true
@@ -115,7 +120,7 @@ module CmAdmin
         def filtered_data(filter_params, records, filters)
           filter_params&.each do |scope_type, scope_value|
             filter_method = FILTER_METHOD_TYPES[scope_type]
-            records = send("cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
+            records = send(:"cm_#{filter_method}_filter", scope_value, records, filters) if scope_value.present?
           end
           records
         end
@@ -140,21 +145,21 @@ module CmAdmin
           end
           terms = scope_value.downcase.split(/\s+/)
           terms = terms.map do |e|
-            "#{e.gsub('*', '%').prepend('%')}%".gsub(/%+/, '%')
+            "#{e.tr("*", "%").prepend("%")}%".squeeze("%")
           end
-          sql = ''
+          sql = ""
           query_variables.each.with_index do |column, i|
             sql.concat("#{column}::TEXT ILIKE ?")
-            sql.concat(' OR ') unless query_variables.size.eql?(i + 1)
+            sql.concat(" OR ") unless query_variables.size.eql?(i + 1)
           end
 
           if filter.db_column_name.map { |x| x.is_a?(Hash) }.include?(true)
-            associations_hash = filter.db_column_name.select { |x| x if x.is_a?(Hash) }.last
+            associations_hash = filter.db_column_name.reverse.find { |x| x if x.is_a?(Hash) }
             records = records.left_joins(associations_hash.keys).distinct
           end
 
           records.where(
-            terms.map { |_term| "(#{sql})" }.join(' AND '),
+            terms.map { |_term| "(#{sql})" }.join(" AND "),
             *terms.map { |e| [e] * query_variables.size }.flatten
           )
         end
@@ -189,6 +194,21 @@ module CmAdmin
           records
         end
 
+        def cm_string_filter(scope_value, records, filters, condition = nil)
+          return records unless scope_value.present? && filters.present?
+
+          filters = filters.select { |filter| filter.filter_type.eql?(:string) }
+
+          scope_value.each do |key, value|
+            string_filters = filters.select { |filter| filter.db_column_name.to_s == key.to_s }
+
+            string_filters.each do |filter|
+              records = apply_string_condition(records, filter, key, value, condition)
+            end
+          end
+          records
+        end
+
         def cm_advanced_filter(params, records, filters)
           return records if params.blank? || filters.blank?
 
@@ -203,24 +223,24 @@ module CmAdmin
           result = nil
 
           params.each do |param|
-            base = result.nil? || param[:operator].to_s == 'or' ? records : result
+            base = (result.nil? || param[:operator].to_s == "or") ? records : result
             filtered = apply_advanced_condition(param, base, filters)
             next if filtered.nil?
 
-            result = result.nil? || param[:operator].to_s != 'or' ? filtered : result.or(filtered)
+            result = (result.nil? || param[:operator].to_s != "or") ? filtered : result.or(filtered)
           end
 
           result
         end
 
         def apply_advanced_condition(param, records, filters)
-          return apply_advanced_conditions(param[:value], records, filters) if param[:filter_type].to_s == 'group'
+          return apply_advanced_conditions(param[:value], records, filters) if param[:filter_type].to_s == "group"
 
           method_name = FILTER_METHOD_TYPES[param[:filter_type]]
           return if method_name.blank?
 
-          scope_value = { param[:filter_name] => param[:value] }
-          send("cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
+          scope_value = {param[:filter_name] => param[:value]}
+          send(:"cm_#{method_name}_filter", scope_value, records, filters, param[:condition])
         end
 
         def apply_dropdown_condition(records, filter, key, value, condition)
@@ -235,11 +255,22 @@ module CmAdmin
           records.ct_range_filter_condition(column: key, value:, condition:)
         end
 
+        def apply_string_condition(records, filter, key, value, condition)
+          return apply_filter_with(records, filter, value, condition) if filter.filter_with.present?
+
+          records.ct_string_filter_condition(column: key, value:, condition:)
+        end
+
         def apply_filter_with(records, filter, value, condition)
-          if value.present? || valueless_condition?(condition)
+          return records unless value.present? || valueless_condition?(condition)
+
+          if condition.present?
+            # Advanced-filter scopes accept the applied operator condition.
             records.send(filter.filter_with, value, condition)
           else
-            records
+            # filter_with scopes take (value) — date/range values arrive as
+            # "from to to" strings the scope splits itself (v8.2.0 contract).
+            records.send(filter.filter_with, value)
           end
         end
 
@@ -248,7 +279,7 @@ module CmAdmin
         end
 
         def operator_option(key, default_key)
-          { key: key, label: key.to_s.humanize, value_mode: operator_value_mode(key), default: key == default_key }
+          {key: key, label: key.to_s.humanize, value_mode: operator_value_mode(key), default: key == default_key}
         end
       end
     end

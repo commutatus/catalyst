@@ -88,8 +88,18 @@ function manageTableScroll() {
   }
 }
 
+// Bootstrap 6 dispatches its events (show.bs.menu, hidden.bs.dialog, ...) as native
+// DOM events only. jQuery would read "show.bs.menu" as a "show" event in the
+// "bs.menu" namespace, so delegate them with addEventListener instead.
+const onBootstrapEvent = (eventName, selector, handler) => {
+  document.addEventListener(eventName, (event) => {
+    const element = event.target.closest?.(selector);
+    if (element) handler.call(element, event);
+  });
+};
+
 // Show actions when dropdown is opened
-$(document).on(
+onBootstrapEvent(
   "show.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -100,7 +110,7 @@ $(document).on(
 );
 
 // Handle after dropdown is fully shown
-$(document).on(
+onBootstrapEvent(
   "shown.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -110,7 +120,7 @@ $(document).on(
 );
 
 // Hide actions when dropdown is closed (unless hovering)
-$(document).on(
+onBootstrapEvent(
   "hide.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -121,7 +131,7 @@ $(document).on(
 );
 
 // Handle after dropdown is fully hidden
-$(document).on(
+onBootstrapEvent(
   "hidden.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
   function () {
@@ -210,17 +220,17 @@ $(document).on("turbo:load", function () {
   }
 });
 
-$(document).on("hide.bs.dialog", ".dialog", function () {
-  const errorContainer = $(this).find(
-    '[data-behaviour="modal-error-container"]',
+onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
+  const alertContainers = $(this).find(
+    '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
   );
-  if (errorContainer.length) {
-    errorContainer.addClass("hidden").html("");
+  if (alertContainers.length) {
+    alertContainers.addClass("hidden").html("");
   }
 });
 
 // Fix for Select2 in dynamically loaded modals
-$(document).on("shown.bs.dialog", ".dialog", function (e) {
+onBootstrapEvent("shown.bs.dialog", ".dialog", function (e) {
   const modalElement = $(this);
 
   modalElement.find(".select-2, select").each(function () {
@@ -310,10 +320,7 @@ function handleDrawerFormSubmission(drawerForm) {
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass =
-    type === "error"
-      ? "bg-danger fg-contrast-danger"
-      : "bg-success fg-contrast-success";
+  const toastClass = type === "error" ? "toast-danger" : "toast-success";
   const toastHtml = ` 
     <div class="cm-toast-container">
       <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
@@ -376,7 +383,9 @@ function update_options_input_value(field_obj) {
 }
 
 function update_options_in_select(field_obj) {
-  const select_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  const select_tag = $(
+    "#" + field_obj["table"] + "_" + field_obj["field_name"],
+  );
   if (select_tag.length === 0) return;
 
   const options = field_obj["field_value"].map(function (value) {
