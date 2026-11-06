@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 import {
+  buildDestroyAttachmentInput,
   buildDestroyAttachmentWrapper,
   buildFilePreviewElement,
   buildRemoveButtonElement,
@@ -173,13 +174,7 @@ export default class extends Controller {
     // Existing attachment: mark for deletion
     if (arId) {
       destroyEl.classList.add("hidden");
-
-      const hiddenInput = document.createElement("input");
-      hiddenInput.type = "text";
-      hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
-      hiddenInput.value = arId;
-      destroyEl.appendChild(hiddenInput);
-
+      this.element.appendChild(buildDestroyAttachmentInput(arId));
       this.clearInput();
       this.showLabel();
       return;

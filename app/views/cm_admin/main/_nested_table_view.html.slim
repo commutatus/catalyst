@@ -28,7 +28,7 @@
               span class=("required-label" if is_required)
                 = header_label
               - if field.can_create_new_entity.present?
-                - model_name = find_model_name(form, field)
+                - model_name = find_model_name(form, field, reflection&.klass&.new)
                 - drawer_fetch_url = build_drawer_fetch_url(form, field, model_name)
                 div.drawer-btn.p-0 data-behaviour='offcanvas' data-drawer-fetch-url="#{drawer_fetch_url}"
                   i.fa-solid.fa-plus

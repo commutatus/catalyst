@@ -337,9 +337,11 @@ window.toastMessage = function (message, type = "success") {
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   e.stopPropagation();
-  var params = {};
+  const target_url = $(this).data("target-url");
+  if (!target_url) return;
+  const params = {};
   params[$(this).data("field-name")] = $(this).val();
-  var request_url = $(this).data("target-url") + "?" + $.param(params);
+  const request_url = target_url + "?" + $.param(params);
   $.ajax(request_url, {
     type: "GET",
     success: function (data) {
@@ -595,3 +597,6 @@ const intlTelInputInitialization = () => {
     });
   });
 };
+
+const itiObserver = new MutationObserver(() => intlTelInputInitialization());
+itiObserver.observe(document.body, { childList: true, subtree: true });
