@@ -59,7 +59,8 @@
         background-color: $nested-section-color;
       }
 
-      @media screen and (width <= 991px) {
+      // stylelint-disable-next-line media-feature-range-notation -- sassc (LibSass) does not support range notation
+      @media screen and (max-width: 991px) {
         .row > [class^="col"] {
           width: 100% !important;
           flex: none !important;
@@ -73,7 +74,8 @@
 
     margin-bottom: 64px;
 
-    @media screen and (width <= 991px) {
+    // stylelint-disable-next-line media-feature-range-notation -- sassc (LibSass) does not support range notation
+    @media screen and (max-width: 991px) {
       .row > [class^="col"] {
         width: 100% !important;
       }
@@ -98,12 +100,14 @@
     align-items: center;
     gap: 12px;
 
-    @media screen and (width <= 991px) {
+    // stylelint-disable-next-line media-feature-range-notation -- sassc (LibSass) does not support range notation
+    @media screen and (max-width: 991px) {
       left: 0;
     }
 
     .sidebar-collapsed & {
-      @media screen and (width >= 992px) {
+      // stylelint-disable-next-line media-feature-range-notation -- sassc (LibSass) does not support range notation
+      @media screen and (min-width: 992px) {
         left: 60px;
       }
     }
