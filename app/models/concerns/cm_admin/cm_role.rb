@@ -7,6 +7,7 @@ module CmAdmin::CmRole
       mcp_actions
       icon_name "fa-solid fa-id-badge"
       display_name "Role"
+      additional_permitted_fields [:ct_user_group_ids, {ct_user_group_ids: []}]
 
       cm_index do
         page_title "Roles & Permissions"
@@ -86,6 +87,10 @@ module CmAdmin::CmRole
             helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
+          form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,
+            label: "Applicable User Groups", placeholder: "Select User Groups",
+            display_if: ->(_) { ::CmPlatformSetting.user_groups_enabled? },
+            helper_text: "Roles with no user group selected stay hidden from group-filtered role dropdowns"
         end
       end
 
@@ -96,6 +101,10 @@ module CmAdmin::CmRole
             helper_text: "Enter a correct path to have default redirect path for this role. Usually it will be /cm_admin/<model name in plural>. Example: /cm_admin/users"
           form_field :is_catalyst_ai_enabled, input_type: :switch, label: "Catalyst AI",
             helper_text: "Enable the Catalyst AI chat widget for users with this role"
+          form_field :ct_user_group_ids, input_type: :multi_select, helper_method: :select_options_for_ct_user_groups,
+            label: "Applicable User Groups", placeholder: "Select User Groups",
+            display_if: ->(_) { ::CmPlatformSetting.user_groups_enabled? },
+            helper_text: "Roles with no group selected stay hidden from group-filtered role dropdowns"
         end
       end
     end
