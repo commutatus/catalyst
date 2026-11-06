@@ -143,7 +143,13 @@ module CmAdminHelpers
     radios = page.all("input[name*='demo_form[user_id]']", visible: :all)
     return if radios.empty? || radios.any?(&:checked?)
 
-    page.find("label[for='#{radios.first[:id]}']").click
+    radio = radios.first
+    if page.has_selector?("label[for='#{radio[:id]}']", wait: 0)
+      page.find("label[for='#{radio[:id]}']").click
+    else
+      # Bootstrap 6 toggle buttons nest the input inside the label (no `for`).
+      radio.find(:xpath, "ancestor::label[1]").click
+    end
   end
 
   def complete_progressive_form
