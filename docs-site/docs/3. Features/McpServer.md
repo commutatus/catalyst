@@ -278,8 +278,11 @@ Returns:
 | Argument        | Type   | Default | Description                                                            |
 | --------------- | ------ | ------- | ---------------------------------------------------------------------- |
 | `helper_method` | string | —       | Required. The helper method name (e.g., `select_options_for_currency`) |
-| `model_name`    | string | —       | Optional. Model name (e.g., `User`, `DemoForm`)                        |
+| `model_name`    | string | —       | Deprecated and ignored. Kept so clients echoing `x-model-name` work    |
 | `context`       | object | —       | Optional. Record-like context for parent-dependent helpers             |
+
+Only methods defined in `CmAdmin::CustomHelper` are resolved, matching how the admin UI
+resolves `helper_method`. Any other name returns an empty `options` list.
 
 Returns:
 
@@ -412,13 +415,14 @@ error to the client (not a 500).
 
 Errors are returned as MCP tool errors with a JSON-encoded body:
 
-| Scenario                       | HTTP status      | Body                                                                        |
-| ------------------------------ | ---------------- | --------------------------------------------------------------------------- |
-| Missing `Authorization` header | 401              | `{ "error": "Authorization token required" }`                               |
-| Unknown / expired PAT          | 401              | `{ "error": "Invalid or expired token" }`                                   |
-| `ActiveRecord::RecordNotFound` | 200 (tool error) | `{ "error": "Record not found", "message": "..." }`                         |
-| `Pundit::NotAuthorizedError`   | 200 (tool error) | `{ "error": "Forbidden", "message": "..." }`                                |
-| Other `StandardError`          | 200 (tool error) | `{ "error": "<class>", "message": "..." }` and a `Rails.logger.error` entry |
+| Scenario                            | HTTP status      | Body                                                                                                                      |
+| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Missing `Authorization` header      | 401              | `{ "error": "Authorization token required" }`                                                                             |
+| Unknown / expired PAT               | 401              | `{ "error": "Invalid or expired token" }`                                                                                 |
+| `ActiveRecord::RecordNotFound`      | 200 (tool error) | `{ "error": "Record not found", "message": "Record not found" }`                                                          |
+| `Pundit::NotAuthorizedError`        | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
+| Invalid arguments (`ArgumentError`) | 200 (tool error) | `{ "error": "ArgumentError", "message": "<validation message>" }`                                                         |
+| Other `StandardError`               | 200 (tool error) | `{ "error": "InternalError", "message": "Something went wrong" }`; the exception detail goes to `Rails.logger.error` only |
 
 ---
 
@@ -429,11 +433,11 @@ transaction. When `ScoutApm` is loaded, cm-admin renames the transaction after
 its [OpenTelemetry MCP span name](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/),
 prefixed with `MCP/`, so each tool gets its own endpoint in Scout:
 
-| Request                           | Scout transaction            |
-| --------------------------------- | ---------------------------- |
-| `tools/call` for `user_list`      | `MCP/tools/call user_list`   |
-| `tools/list`                      | `MCP/tools/list`             |
-| `initialize`                      | `MCP/initialize`             |
+| Request                      | Scout transaction          |
+| ---------------------------- | -------------------------- |
+| `tools/call` for `user_list` | `MCP/tools/call user_list` |
+| `tools/list`                 | `MCP/tools/list`           |
+| `initialize`                 | `MCP/initialize`           |
 
 No configuration is needed. Requests rejected by the PAT check are not renamed
 and appear as `CmAdmin::McpController#handle`.

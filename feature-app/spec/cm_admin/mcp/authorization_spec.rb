@@ -55,6 +55,12 @@ RSpec.describe CmAdmin::Mcp::Authorization do
       expect(described_class.policy_scope(DemoForm)).to be_empty
     end
 
+    it "returns no records when the user class has no cm_role" do
+      allow(::Current).to receive(:user).and_return(Object.new)
+
+      expect(described_class.policy_scope(DemoForm)).to be_empty
+    end
+
     it "raises when the policy scope itself fails" do
       stub_const("CmAdmin::DemoFormPolicyIndexScope", Class.new {
         def initialize(*)

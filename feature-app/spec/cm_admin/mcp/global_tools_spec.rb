@@ -33,6 +33,30 @@ RSpec.describe "MCP global tools" do
       expect(call_global_tool(described_class, helper_method: "no_such_helper")["options"]).to eq([])
     end
 
+    it "never calls class methods on a model or any other constant" do
+      expect(DemoForm).not_to receive(:delete_all)
+      expect(Kernel).not_to receive(:exit)
+
+      [{helper_method: "delete_all", model_name: "DemoForm"}, {helper_method: "delete_all"},
+        {helper_method: "exit", model_name: "Kernel"}].each do |args|
+        expect(call_global_tool(described_class, **args)["options"]).to eq([])
+      end
+    end
+
+    context "with a helper returning a flat list" do
+      before do
+        CmAdmin::CustomHelper.define_method(:select_options_for_flat_list) { %w[draft published] }
+      end
+
+      after { CmAdmin::CustomHelper.remove_method(:select_options_for_flat_list) }
+
+      it "uses each entry as both label and value" do
+        result = call_global_tool(described_class, helper_method: "select_options_for_flat_list")
+
+        expect(result["options"]).to eq([{"label" => "draft", "value" => "draft"}, {"label" => "published", "value" => "published"}])
+      end
+    end
+
     context "with a helper that takes no arguments" do
       before do
         CmAdmin::CustomHelper.define_method(:select_options_for_zero_arity) { [["Only", "only"]] }

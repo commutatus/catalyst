@@ -45,16 +45,11 @@ module CmAdmin
           field.field_name.to_s
         end
 
-        def sensitive_column?(name)
-          name.to_s.match?(/password|secret|token|digest|salt/)
-        end
-
         private
 
         def field_properties(cm_model, action_name)
           model = cm_model.ar_model || cm_model.name.constantize
           fields = action_fields(cm_model, action_name)
-          return column_properties(model) if fields.blank?
 
           properties = Array(fields).each_with_object({}) do |field, acc|
             key = field_key(field)
@@ -92,28 +87,6 @@ module CmAdmin
           reflection.klass if reflection && !reflection.polymorphic?
         rescue NameError
           nil
-        end
-
-        def column_properties(model)
-          properties = {}
-          enums = model.respond_to?(:defined_enums) ? model.defined_enums : {}
-
-          model.column_names.each do |column|
-            next if sensitive_column?(column)
-
-            column_type = model.columns_hash[column]&.type
-            properties[column] = map_column_type_to_json_schema(column_type, enum_values: enums[column],
-              array: model.columns_hash[column]&.array)
-          end
-
-          if model.respond_to?(:rich_text_association_names)
-            model.rich_text_association_names.each do |association_name|
-              field_name = association_name.to_s.sub(/^rich_text_/, "")
-              properties[field_name] = {"type" => %w[string null], "description" => "Rich text content"}
-            end
-          end
-
-          properties.with_indifferent_access
         end
 
         def map_column_type_to_json_schema(column_type, enum_values: nil, array: false)

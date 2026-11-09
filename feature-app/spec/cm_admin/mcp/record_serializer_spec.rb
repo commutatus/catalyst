@@ -18,17 +18,10 @@ RSpec.describe CmAdmin::Mcp::RecordSerializer do
       expect(described_class.fields(demo_form, cm_model, :index)).to eq("name" => demo_form.name, "id" => demo_form.id)
     end
 
-    it "returns the record's columns, with decimals as numbers, when no fields are declared" do
-      allow(CmAdmin::Mcp::ToolSchema).to receive(:action_fields).and_return([])
-      row = json(described_class.fields(demo_form, cm_model, :index))
-
-      expect(row).to include("id" => demo_form.id, "name" => demo_form.name, "price" => 12.5)
-    end
-
-    it "leaves out credential columns when no fields are declared" do
+    it "returns only the id when no fields are declared" do
       allow(CmAdmin::Mcp::ToolSchema).to receive(:action_fields).and_return([])
 
-      expect(json(described_class.fields(demo_form, cm_model, :index))).not_to have_key("api_token")
+      expect(described_class.fields(demo_form, cm_model, :index)).to eq("id" => demo_form.id)
     end
   end
 

@@ -9,7 +9,7 @@ module CmAdmin
             "type" => "object",
             "properties" => {
               "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
-              "model_name" => {"type" => "string", "description" => "Optional: model name (e.g., User, DemoForm)"},
+              "model_name" => {"type" => "string", "description" => "Deprecated and ignored. Helpers are resolved from CmAdmin::CustomHelper."},
               "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
             },
             "required" => ["helper_method"]
@@ -18,36 +18,27 @@ module CmAdmin
 
           class << self
             def perform(args, _server_context)
-              options = lookup_options(args["helper_method"], args["model_name"], args["context"])
+              options = lookup_options(args["helper_method"], args["context"])
               {
                 helper_method: args["helper_method"],
-                options: options.map { |k, v| {"label" => k, "value" => v.to_s} }
+                options: options.map { |option| option_pair(option) }
               }
             end
 
             private
 
-            def lookup_options(helper_method, model_name = nil, context = nil)
+            def option_pair(option)
+              label, value = option.is_a?(Array) ? option : [option, option]
+              {"label" => label, "value" => value.to_s}
+            end
+
+            def lookup_options(helper_method, context = nil)
               sym = helper_method.to_sym
+              return [] unless ::CmAdmin::CustomHelper.method_defined?(sym)
+
               record = build_context_record(context)
-
-              if ::CmAdmin::CustomHelper.method_defined?(sym)
-                helper = build_helper_context
-                return record ? helper.send(sym, record) : helper.send(sym)
-              end
-
-              if model_name.present?
-                model_class = model_name.constantize
-                return record ? model_class.send(sym, record) : model_class.send(sym) if model_class.respond_to?(sym)
-              end
-
-              ::CmAdmin.config.cm_admin_models.each do |model|
-                klass = model.name.constantize
-                next unless klass.respond_to?(sym)
-
-                return record ? klass.send(sym, record) : klass.send(sym)
-              end
-              []
+              helper = build_helper_context
+              record ? helper.send(sym, record) : helper.send(sym)
             rescue => e
               Rails.logger.error "[mcp] lookup_options error for #{helper_method}: #{e.message}"
               []

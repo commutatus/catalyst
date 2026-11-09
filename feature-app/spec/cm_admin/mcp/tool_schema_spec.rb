@@ -64,25 +64,10 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
   end
 
   describe ".show_properties for a model without declared fields" do
-    let(:properties) do
+    it "declares only the id and friendly_id" do
       allow(described_class).to receive(:action_fields).and_return([])
-      json(described_class.show_properties(cm_model))
-    end
 
-    it "declares every column" do
-      expect(properties.keys).to include(*(DemoForm.column_names - ["api_token"]))
-    end
-
-    it "leaves out credential columns" do
-      expect(properties).not_to have_key("api_token")
-    end
-
-    it "declares rich text as a nullable string" do
-      expect(properties["content"]).to include("type" => %w[string null])
-    end
-
-    it "declares array columns as nullable arrays" do
-      expect(properties["tag_ids"]).to eq("type" => %w[array null], "items" => {"type" => %w[integer null]})
+      expect(json(described_class.show_properties(cm_model)).keys).to contain_exactly("id", "friendly_id")
     end
   end
 

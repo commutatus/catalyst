@@ -14,7 +14,7 @@ module CmAdmin
 
         def policy_scope(ar_model)
           scope_class = "CmAdmin::#{ar_model.name}PolicyIndexScope".safe_constantize
-          return ar_model.none unless scope_class && ::Current.user&.cm_role
+          return ar_model.none unless scope_class && ::Current.user.try(:cm_role)
 
           scope_class.new(::Current.user, ar_model).resolve
         end

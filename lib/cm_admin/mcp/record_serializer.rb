@@ -6,11 +6,6 @@ module CmAdmin
         # (:index for list rows, :show for the full record).
         def fields(record, cm_model, action_name)
           declared = ToolSchema.action_fields(cm_model, action_name)
-          if declared.blank?
-            return record.serializable_hash.reject { |key, _| ToolSchema.sensitive_column?(key) }.to_h do |key, value|
-              [key, cast_value(value, record.class.columns_hash[key]&.type)]
-            end
-          end
 
           result = Array(declared).each_with_object({}) do |field, acc|
             key = ToolSchema.field_key(field)
