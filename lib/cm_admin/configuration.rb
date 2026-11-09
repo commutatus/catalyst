@@ -78,7 +78,6 @@ module CmAdmin
       @user_class = klass.to_s
     end
 
-    # Resolved on every call, as a class cached here goes stale when development reloads code.
     def user_class
       @user_class.constantize
     end
