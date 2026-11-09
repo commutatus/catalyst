@@ -83,7 +83,9 @@ module CmAdmin
 
           return {type: %w[string null]} if field.field_type.to_s.in?(%w[date datetime])
 
-          map_column_type_to_json_schema(field.field_type)
+          schema = map_column_type_to_json_schema(field.field_type)
+          # A computed field with no declared type can return anything, such as a Money object.
+          (schema[:type] == %w[string null]) ? {} : schema
         end
 
         def field_owner(field, model)

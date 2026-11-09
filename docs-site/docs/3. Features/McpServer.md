@@ -408,14 +408,14 @@ end
 
 The MCP server respects the same policy classes used by the web UI:
 
-| Action              | Policy hook                                                                 |
-| ------------------- | --------------------------------------------------------------------------- |
-| `<model>_list`      | `CmAdmin::<Model>PolicyIndexScope#resolve`                                  |
-| `<model>_get`       | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
-| `<model>_aggregate` | `CmAdmin::<Model>PolicyIndexScope#resolve`                                  |
+| Action              | Policy hook                                                                  |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `<model>_list`      | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve` |
+| `<model>_get`       | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?`  |
+| `<model>_aggregate` | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve` |
 
 MCP fails closed: if a model has no `PolicyIndexScope`, or the user has no
-`cm_role`, `list` and `aggregate` return no records, and `get` raises
+`cm_role`, `list`, `get` and `aggregate` read no records, and they raise
 `Pundit::NotAuthorizedError` when the model has no `Policy` class. When
 `Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
 error to the client (not a 500).

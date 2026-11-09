@@ -56,6 +56,12 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
       expect(properties_for(field)["submitted_at"]).to eq("type" => %w[string null])
     end
 
+    it "does not declare a type for a computed field without one" do
+      field = CmAdmin::Models::Field.new(:hourly_rate)
+
+      expect(properties_for(field)["hourly_rate"]).to eq({})
+    end
+
     it "declares a money field as a nullable money object" do
       field = CmAdmin::Models::Field.new(:total, field_type: :money)
 

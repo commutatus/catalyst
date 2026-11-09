@@ -16,6 +16,7 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
+              Authorization.authorize!(model, model, :index)
               records = Filters.apply(Authorization.policy_scope(model), cm_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
