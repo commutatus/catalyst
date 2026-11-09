@@ -87,19 +87,19 @@ class SendCmAdminEmailJob < ApplicationJob
     begin
       send_failure_notification(email_job)
     rescue => e
-      Rails.error.report(e, handled: true, source: "cm_admin")
+      CmAdmin.report_error(e)
     end
   rescue Postmark::Error => e
     if email_job
       handle_postmark_error(email_job, e, to_recipients, cc_recipients, bcc_recipients)
     else
-      Rails.error.report(e, handled: true, source: "cm_admin")
+      CmAdmin.report_error(e)
     end
   rescue => e
     if email_job
       handle_email_failure(email_job, e.message, e.class.name, e, to_recipients, cc_recipients, bcc_recipients)
     else
-      Rails.error.report(e, handled: true, source: "cm_admin")
+      CmAdmin.report_error(e)
     end
   end
 
@@ -159,7 +159,7 @@ class SendCmAdminEmailJob < ApplicationJob
     begin
       send_failure_notification(email_job)
     rescue => e
-      Rails.error.report(e, handled: true, source: "cm_admin")
+      CmAdmin.report_error(e)
     end
   end
 

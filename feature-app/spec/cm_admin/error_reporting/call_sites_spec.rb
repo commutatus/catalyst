@@ -22,6 +22,27 @@ RSpec.describe "cm-admin error reporting" do
     end
   end
 
+  describe "CmAdmin.report_error" do
+    it "reports a handled error with the cm_admin source and the given context" do
+      error = StandardError.new("boom")
+
+      reports = capture_error_reports { CmAdmin.report_error(error, model: "User", record_id: 1) }
+
+      report = single_cm_admin_report(reports)
+      expect(report.error).to be(error)
+      expect(report.context).to include(model: "User", record_id: 1)
+    end
+  end
+
+  it "reports errors only through CmAdmin.report_error" do
+    engine_root = CmAdmin::Engine.root
+    offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,erb,slim}")]
+      .reject { |path| path == engine_root.join("lib/cm_admin.rb").to_s }
+      .select { |path| File.read(path).include?("Rails.error.report") }
+
+    expect(offenders).to be_empty
+  end
+
   it "has no direct Airbrake.notify calls left outside the Airbrake subscriber" do
     engine_root = CmAdmin::Engine.root
     offenders = Dir[engine_root.join("{app,lib}/**/*.{rb,erb,slim}")]

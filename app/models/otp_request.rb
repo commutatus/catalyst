@@ -16,7 +16,7 @@ class OtpRequest < ApplicationRecord
     send_otp
   rescue => e
     Rails.logger.error("CmAdmin: OTP delivery failed: #{e.message}")
-    Rails.error.report(e, handled: true, source: "cm_admin")
+    CmAdmin.report_error(e)
     update_column(:status, :cancelled)
   end
 

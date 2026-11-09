@@ -87,6 +87,12 @@ module CmAdmin
 
   class Error < StandardError; end
 
+  ERROR_SOURCE = "cm_admin"
+
+  def self.report_error(error, **context)
+    Rails.error.report(error, source: ERROR_SOURCE, context:)
+  end
+
   def self.deprecator
     @deprecator ||= ActiveSupport::Deprecation.new("9.0", "cm-admin")
   end

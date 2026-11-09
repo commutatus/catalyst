@@ -15,7 +15,7 @@ module CmAdmin
 
           respond(json: {json: {id: transcription.id, request_id: transcription.request_id}, status: :accepted})
         rescue => e
-          Rails.error.report(e, handled: true, source: "cm_admin")
+          CmAdmin.report_error(e)
           Rails.logger.error("CtBotTranscriptions::Create failed: #{e.class} - #{e.message}")
           error_response(ERROR_MESSAGE, :bad_gateway)
         end

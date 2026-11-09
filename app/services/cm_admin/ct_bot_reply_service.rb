@@ -24,7 +24,7 @@ module CmAdmin
 
       save_reply(response.content)
     rescue => e
-      Rails.error.report(e, handled: true, source: "cm_admin")
+      CmAdmin.report_error(e)
       Rails.logger.error("CmAdmin::CtBotReplyService failed: #{e.class} - #{e.message}")
       reply.update!(content: ERROR_MESSAGE, status: :failed, read: false)
     ensure

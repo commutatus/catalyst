@@ -5,6 +5,9 @@ could not be sent, and so on) through the Rails error reporter, `Rails.error`. E
 `handled: true` and `source: "cm_admin"`, plus whatever context the call site has, such as the model,
 field and record ID for a column helper or the request params for an export.
 
+cm-admin's own code reports through `CmAdmin.report_error(error, **context)`, which adds that source. Use
+`Rails.error` or your tracker directly in your app's code, so your errors aren't tagged as cm-admin's.
+
 cm-admin does not depend on any particular error tracker. Your app decides where these reports go by
 subscribing a tracker to `Rails.error`.
 

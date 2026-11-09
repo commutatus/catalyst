@@ -82,15 +82,7 @@ class PermissionsImporter
             }
           end
         rescue => e
-          Rails.error.report(
-            e,
-            handled: true,
-            source: "cm_admin",
-            context: {
-              line_number: index + 2,
-              identifier: row_data["role_name"] || ""
-            }
-          )
+          CmAdmin.report_error(e, line_number: index + 2, identifier: row_data["role_name"] || "")
           @invalid_rows << InvalidRow.new(
             line_number: index + 2,
             identifier: row_data["role_name"] || "",

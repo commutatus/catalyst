@@ -4,8 +4,6 @@ module CmAdmin
   # are forwarded: Rails also reports unhandled request and job errors through
   # Rails.error, and Airbrake already captures those itself.
   class AirbrakeErrorSubscriber
-    SOURCE = "cm_admin"
-
     def self.register!
       Rails.error.unsubscribe(self)
       Rails.error.subscribe(new)
@@ -16,7 +14,7 @@ module CmAdmin
     end
 
     def report(error, handled:, severity:, context:, source: nil, **)
-      return unless source == SOURCE
+      return unless source == CmAdmin::ERROR_SOURCE
 
       ::Airbrake.notify(error, context)
     end

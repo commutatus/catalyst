@@ -51,7 +51,7 @@ class CmWebhookEvent < ApplicationRecord
 
     CmAdmin.config.user_class.to_s.constantize.find_by(email: email)
   rescue => e
-    Rails.error.report(e, handled: true, source: "cm_admin", context: {message: "CmWebhookEvent.resolve_recipient failed"})
+    CmAdmin.report_error(e, message: "CmWebhookEvent.resolve_recipient failed")
     nil
   end
 
