@@ -53,17 +53,18 @@ module CmAdmin
 
       #  For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_switch_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        content_tag :div, class: "form-check form-switch" do
+        content_tag :div, class: "cm-check" do
           switch_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-          classes = "field-control form-check-input #{additional_class}"
+          classes = additional_class.to_s
           additional_attributes = {
             id: switch_id,
             role: "switch",
-            checked: value.presence
+            switch: true,
+            checked: value == true || %w[1 t true on].include?(value.to_s.downcase.strip)
           }
           options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, {}, add_placeholder: false)
 
-          concat form_obj.check_box(cm_field.field_name, options)
+          concat content_tag(:div, form_obj.check_box(cm_field.field_name, options), class: "switch")
           concat content_tag(:label, cm_field.label, class: "cm-switch-label", for: switch_id)
         end
       end
@@ -137,7 +138,7 @@ module CmAdmin
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        formatted_value = value.instance_of?(String) ? DateTime.parse(value).strftime("%d-%m-%Y") : value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
 
         classes = "field-control #{additional_class}"
         data_attributes = {behaviour: "date-only"}
@@ -161,7 +162,7 @@ module CmAdmin
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        formatted_value = value&.strftime("%d-%m-%Y")
+        formatted_value = format_date_value(value, "%d-%m-%Y")
         classes = "field-control #{additional_class}"
 
         data_attributes = {behaviour: "date-only"}
@@ -177,20 +178,9 @@ module CmAdmin
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
         datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        parsed_value = if value.present? && value.instance_of?(String)
-          DateTime.parse(value)
-        else
-          value
-        end
-
         timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
         user_timezone = timezone_value.to_s == "user_timezone"
-        display_value = if parsed_value.present? && timezone_value.present? && !user_timezone
-          parsed_value.in_time_zone(timezone_value)
-        else
-          parsed_value
-        end
-        formatted_value = display_value&.strftime("%d-%m-%Y %H:%M")
+        formatted_value = format_date_value(value, "%d-%m-%Y %H:%M", timezone: (timezone_value unless user_timezone))
 
         classes = "field-control #{additional_class}"
         additional_attributes = {
@@ -251,7 +241,8 @@ module CmAdmin
 
           concat attachment_list(form_obj, cm_field, value, additional_class, target_action,
             data_attributes: {"single-file-upload-target": "preview"})
-          is_attached = form_obj.object.send(cm_field.field_name)&.attached?
+          attached_obj = form_obj.object.send(cm_field.field_name)
+          is_attached = attached_obj&.attached? && !progressive_attachment_destroy_ids.include?(attached_obj.id.to_s)
           is_disabled = cm_field.disabled.call(form_obj.object)
           concat(
             label_tag(
@@ -261,7 +252,7 @@ module CmAdmin
               data: {"single-file-upload-target": "label"}
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
-              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text fg-3")
             end
           )
           options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
@@ -300,7 +291,7 @@ module CmAdmin
               data: {"multi-file-upload-target": "label"}
             ) do
               concat content_tag(:i, "", class: "fa fa-upload upload-icon")
-              concat content_tag(:span, "Click or drag to upload", class: "upload-text text-muted")
+              concat content_tag(:span, "Click or drag to upload", class: "upload-text fg-3")
             end
           )
           options[:direct_upload] = true if respond_to?(:rails_direct_uploads_url)
@@ -314,10 +305,10 @@ module CmAdmin
 
       # For understanding difference between switch and check_box, refer to https://blog.uxtweak.com/checkbox-vs-toggle-switch/
       def cm_check_box_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           checkbox_id = "#{form_obj.object_name}_#{cm_field.field_name}"
           linked_class = target_action.present? ? "linked-field-request" : ""
-          classes = "form-check-input #{additional_class} #{linked_class}"
+          classes = "check #{additional_class} #{linked_class}"
 
           additional_attributes = {
             id: checkbox_id,
@@ -435,7 +426,8 @@ module CmAdmin
       end
 
       # Extracts symbols from the input string.
-      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to [:draft_order_product_attributes] removes th draft_order by dropping it
+      # Converts the draft_order[draft_order_product_attributes][property_ids][] string to
+      # [:draft_order_product_attributes] removes th draft_order by dropping it
       # At line 324 it is prepended with :cm_pf, [:cm_pf, :draft_order_product_attributes]
       # and appended with the field name, e.g., [:cm_pf, :draft_order_product_attributes, :property_ids].
       def extract_symbols(input)
@@ -451,12 +443,15 @@ module CmAdmin
         attachment_name = "#{form_obj.object_name}_#{cm_field.field_name}_attachments"
         return if defined?(::Paperclip) && attached.instance_of?(::Paperclip::Attachment)
 
+        destroy_ids = progressive_attachment_destroy_ids
         content_tag(:div, data: {section: "image-preview"}.merge(data_attributes)) do
           if attached.instance_of?(ActiveStorage::Attached::Many)
             attached.each do |attachment|
+              next if destroy_ids.include?(attachment.id.to_s)
+
               concat attachment_with_icon(cm_field, attachment, attachment_name:)
             end
-          elsif attached&.attached?
+          elsif attached&.attached? && !destroy_ids.include?(attached.id.to_s)
             concat attachment_with_icon(cm_field, attached, attachment_name:)
           end
         end
@@ -514,12 +509,12 @@ module CmAdmin
       end
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           checkbox_id = "#{@model.name.underscore}_#{cm_field.field_name}_#{val}"
           concat check_box_tag "#{@model.name.underscore}[#{cm_field.field_name}][]", val, is_checked,
             merge_wrapper_options(
               {
-                class: "form-check-input #{additional_class}",
+                class: "check #{additional_class}",
                 id: checkbox_id,
                 disabled: cm_field.disabled.call(form_obj.object),
                 data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required}
@@ -530,35 +525,38 @@ module CmAdmin
       end
 
       def format_radio_option(option_value, key, cm_field, form_obj, current_value)
-        content_tag :div, class: "form-check" do
+        content_tag :div, class: "cm-check" do
           radio_id = "#{form_obj.object_name}_#{cm_field.field_name}_#{option_value}"
           concat form_obj.radio_button cm_field.field_name, option_value,
             merge_wrapper_options(
               {
                 id: radio_id,
-                class: "form-check-input",
+                class: "radio",
                 data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required},
                 checked: current_value == option_value
               }, cm_field.html_attrs
             )
-          concat content_tag(:label, key, class: "form-check-label", for: radio_id)
+          concat content_tag(:label, key, for: radio_id)
         end
       end
 
       def format_radio_button_group_option(option_value, key, cm_field, form_obj, current_value)
         id = "#{cm_field.field_name}_#{option_value}"
-        concat form_obj.radio_button cm_field.field_name, option_value,
+        radio = form_obj.radio_button cm_field.field_name, option_value,
           merge_wrapper_options(
             {
               id:,
-              class: "btn-check",
               data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required},
               checked: current_value == option_value
             }, cm_field.html_attrs
           )
-        label_attrs = merge_wrapper_options({class: cm_field.header_html_attrs[:class].presence || "btn btn-outline-dark btn-sm", for: id},
-          cm_field.header_html_attrs)
-        concat content_tag(:label, key, label_attrs)
+        # Bootstrap 6 toggle buttons put `.btn-check` on the label, with the input nested inside it.
+        label_class = cm_field.header_html_attrs[:class].presence || "btn-outline theme-inverse btn-sm"
+        label_attrs = merge_wrapper_options({class: "btn-check #{label_class}"}, cm_field.header_html_attrs.except(:class))
+        concat(content_tag(:label, label_attrs) do
+          concat radio
+          concat key
+        end)
       end
 
       def merge_wrapper_options(options, html_attrs)
@@ -566,7 +564,7 @@ module CmAdmin
           options.merge(html_attrs) do |key, oldval, newval|
             case key.to_s
             when "class"
-              oldval + " " + newval
+              "#{oldval} #{newval}"
             when "data", "aria"
               oldval.merge(newval)
             else
@@ -580,8 +578,20 @@ module CmAdmin
 
       private
 
+      def safe_parse_datetime(value)
+        DateTime.parse(value)
+      rescue ArgumentError
+        nil
+      end
+
+      def format_date_value(value, format, timezone: nil)
+        parsed = value.instance_of?(String) ? safe_parse_datetime(value) : value
+        parsed = parsed.in_time_zone(timezone) if parsed.present? && timezone.present?
+        parsed&.strftime(format) || (value if value.instance_of?(String))
+      end
+
       def call_display_if(display_if_proc, record, params)
-        if display_if_proc.parameters.length >= 2
+        if display_if_proc.parameters.length >= 2 && display_if_proc.parameters[1][0] != :rest
           display_if_proc.call(record, params)
         else
           display_if_proc.call(record)

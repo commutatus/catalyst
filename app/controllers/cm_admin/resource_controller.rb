@@ -4,6 +4,7 @@ module CmAdmin
     include CmAdmin::ActionRunner
     include CmAdmin::ApplicationHelper
     include CmAdmin::ViewHelpers
+    include CmAdmin::ProgressiveFormHelper
 
     helper CmAdmin::ViewHelpers
     helper ::LocalTimeHelper

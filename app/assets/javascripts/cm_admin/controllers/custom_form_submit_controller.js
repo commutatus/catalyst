@@ -5,7 +5,7 @@ export default class extends Controller {
   submit(event) {
     event.preventDefault();
 
-    const modal = this.element.closest(".modal");
+    const modal = this.element.closest(".dialog");
     const form = modal.querySelector("form");
     if (!form) return;
 
@@ -91,7 +91,7 @@ export default class extends Controller {
             successContainer.innerHTML = `
             <div class="alert-banner-body">
               <div class="alert-banner-icon">
-                <i class="${error.success_icon || "fa fa-check-circle"} fs-5 ms-2"></i>
+                <i class="${error.success_icon || "fa fa-check-circle"} fs-lg ms-3"></i>
               </div>
               <div class="alert-banner-content">
                 ${
@@ -109,7 +109,7 @@ export default class extends Controller {
             errorContainer.innerHTML = `
             <div class="alert-banner-body">
               <div class="alert-banner-icon">
-                <i class="${error.error_icon || "fa fa-circle-xmark"} fs-5 ms-2"></i>
+                <i class="${error.error_icon || "fa fa-circle-xmark"} fs-lg ms-3"></i>
               </div>
               <div class="alert-banner-content">
                 ${
@@ -125,7 +125,7 @@ export default class extends Controller {
         });
     } else {
       document
-        .querySelectorAll(".dropdown-toggle-split")
+        .querySelectorAll(".menu-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
     }
   }

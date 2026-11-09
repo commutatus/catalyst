@@ -160,7 +160,7 @@ module CmAdmin
           item_id = generate_item_id(sub_item[:path], sub_item[:query])
           current_tab_by_id?(item_id, sub_item) || current_tab_by_url?(sub_item) || current_path_belongs_to_item?(sub_item)
         end
-        sub_menu_state_class = is_visible ? "show cm-sidebar-submenu" : "collapse cm-sidebar-submenu"
+        sub_menu_state_class = is_visible ? "collapse show cm-sidebar-submenu" : "collapse cm-sidebar-submenu"
         sub_menu_div_id = (sidebar_item[:display_name].presence || @policy_model&.formatted_name&.pluralize.to_s).parameterize
         content_tag(:div, id: "#{sub_menu_div_id}Collapse", "data-cm-nav-id": "#{sub_menu_div_id}Collapse", class: sub_menu_state_class) do
           sub_menu

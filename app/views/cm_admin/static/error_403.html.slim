@@ -1,6 +1,6 @@
 main.flex-shrink-0
   .container
-    h1.mt-5 403
-    p.lead You do not have permission to access this page.
-    = button_to Rails.application.routes.url_helpers.destroy_user_session_path, method: :delete, class: 'btn btn-outline-danger', data: { turbo: :false }
+    h1.mt-12 403
+    p.fs-lg.fw-light You do not have permission to access this page.
+    = button_to Rails.application.routes.url_helpers.destroy_user_session_path, method: :delete, class: 'btn-outline theme-danger', data: { turbo: :false }
       | Logout

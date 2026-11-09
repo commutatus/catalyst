@@ -44,6 +44,7 @@ module CmAdmin
           permittable_fields += attachment_fields(model.ar_model.name.constantize)
           nested_table_fields = get_nested_table_fields(model.available_fields[:new])
           nested_table_fields += get_nested_table_fields(model.available_fields[:edit])
+          nested_table_fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
           nested_fields = nested_table_fields.uniq.map do |nested_table_field|
             generate_nested_params(nested_table_field)
           end
@@ -245,7 +246,7 @@ module CmAdmin
           return respond(**save_failure_formats) unless ar_object.save
 
           redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
-          ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"]).destroy_all if params["attachment_destroy_ids"].present?
+          ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"], record: attachment_destruction_records).destroy_all if params["attachment_destroy_ids"].present?
           message = save_success_message
           reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
@@ -298,6 +299,15 @@ module CmAdmin
             ar_object.name
           else
             ar_object&.id
+          end
+        end
+
+        def attachment_destruction_records
+          fields = get_nested_table_fields(model.available_fields[:new])
+          fields += get_nested_table_fields(model.available_fields[:edit])
+          fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
+          fields.map(&:field_name).uniq.each_with_object([ar_object]) do |assoc_name, records|
+            records.concat(Array(ar_object.public_send(assoc_name))) if ar_object.persisted? && ar_object.respond_to?(assoc_name)
           end
         end
 

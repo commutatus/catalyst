@@ -1,6 +1,14 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .cm-drawer {
-  @extend .offcanvas-end;
+  // Flush with the viewport edge, like the Bootstrap 5 offcanvas it replaces. Bootstrap 6
+  // declares component tokens outside its cascade layers, hence !important.
+  --drawer-inset: 0 !important;
+  --drawer-border-radius: 0 !important;
+
   width: 640px !important;
+
+  // The close button group sits outside the panel's left edge.
+  overflow: visible;
 
   .form-submit-button-container {
     left: inherit;
@@ -8,12 +16,15 @@
   }
 }
 
-.offcanvas-body {
+.cm-drawer .drawer-body {
+  display: block;
   padding: 0;
+  overflow-y: auto;
 }
 
 .drawer-btn {
   @extend .btn-link;
+
   margin-left: auto;
   margin-bottom: 0;
   font-size: $t3-text !important;
@@ -21,6 +32,7 @@
 
 .label-link {
   @extend .btn-link;
+
   margin-left: 8px;
   margin-bottom: 0;
   position: relative;
@@ -39,19 +51,22 @@
 .nested-drawer-btn-container {
   display: flex;
   align-items: center;
+
   .drawer-btn {
     font-size: $t4-text !important;
   }
 }
 
 .drawer-btn-group {
-  @extend .d-flex, .flex-column, .gap-2;
+  @extend .d-flex, .flex-column, .gap-3;
+
   position: absolute;
   margin: 16px 0 0 -47px;
 }
 
 .drawer-nav-btn {
   @extend .btn-ghost;
+
   width: 31px;
   height: 31px;
 }

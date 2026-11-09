@@ -10,6 +10,7 @@ module CmAdmin
       include Helpers::Drawer
       include Helpers::PageView
       include Helpers::CtBot
+      include ProgressiveFormHelpers
 
       Result = Struct.new(:ar_object, :redirect_url, :head, :formats)
 

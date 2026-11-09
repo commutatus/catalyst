@@ -21,12 +21,14 @@ window.cmSelect = function (element, options = {}) {
     plugins: ["dropdown_input"]
   };
 
-  const modal = el.closest(".modal");
-  const offcanvas = el.closest(".offcanvas");
+  // Dialogs and drawers render in the browser's top layer, so the dropdown
+  // has to live inside them to stay visible.
+  const modal = el.closest(".dialog");
+  const offcanvas = el.closest(".drawer");
   if (modal) {
     settings.dropdownParent = modal;
   } else if (offcanvas) {
-    settings.dropdownParent = offcanvas.querySelector(".offcanvas-body");
+    settings.dropdownParent = offcanvas.querySelector(".drawer-body");
   } else {
     settings.dropdownParent = document.body;
   }

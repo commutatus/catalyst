@@ -1,22 +1,28 @@
-@import "helpers/index.scss";
+@import "helpers/index";
 
 .nested-field-wrapper {
   max-width: 100%;
-  @media screen and (max-width: 1024px) {
+
+  @media screen and (width <= 1024px) {
     width: 100%;
     overflow-y: auto;
   }
+
   label {
     font-size: $t4-text;
     margin-bottom: 16px;
   }
+
   .nested-fields {
     margin-bottom: 16px;
+
     td {
       vertical-align: middle;
     }
+
     .cursor-grab {
       cursor: grab !important;
+
       &:active {
         cursor: grabbing !important;
       }
@@ -29,7 +35,7 @@
 }
 
 // Responsive adjustments
-@media screen and (max-width: 1024px) {
+@media screen and (width <= 1024px) {
   .table-view-wrapper {
     overflow-x: auto;
 
@@ -41,26 +47,28 @@
 
 // manage-columns-modal
 .manage-column-modal {
-  .modal-dialog {
-    max-width: 400px;
-    .modal-content {
-      .modal-body {
-        max-height: 458px;
-        overflow-y: auto;
-      }
-    }
+  --dialog-width: 400px !important;
+
+  .dialog-body {
+    max-height: 458px;
+    overflow-y: auto;
   }
+
   .manage-columns-content {
     .columns-list-wrapper {
       padding: 16px 4px;
+
       .list-heading {
         @include font($size: $t4-text, $color: $ink-secondary-clr);
+
         line-height: 22px;
       }
     }
+
     .hidden-columns-wrapper {
-      box-shadow: inset 0px 1px 0px rgba(148, 151, 155, 0.15);
+      box-shadow: inset 0 1px 0 rgb(148 151 155 / 15%);
     }
+
     .column-item {
       position: relative;
       display: flex;
@@ -68,22 +76,29 @@
       justify-content: space-between;
       height: 37px;
       padding: 8px 0;
+
       &.disabled-item {
         opacity: 0.5;
         pointer-events: none;
       }
+
       &__drag-and-name {
         display: inline-flex;
         align-items: center;
+        min-width: 0;
         gap: 12px;
         color: $black;
+
         .dragger-bar {
           cursor: grab;
           font-size: $t4-text;
+
           @include flex($justify: center, $align: center);
+
           width: 18px;
           height: 24px;
           border-radius: 4px;
+
           &:hover {
             background: $grey-light-clr;
           }
@@ -93,21 +108,28 @@
           font-size: $t4-text;
           line-height: 22px;
           width: 297px;
+          min-width: 0;
+          flex-shrink: 1;
+
           p {
             margin: 0;
           }
         }
       }
+
       &__action {
-        padding: 5px 8px;
+        margin: 5px 8px;
+
         @include font($size: $t4-text, $color: $ink-lightest-clr);
       }
     }
+
     .hidden-columns-list {
       .dragger-bar {
         display: none;
       }
     }
+
     .no-hover .dragger-bar {
       background: none !important;
       pointer-events: none !important;
@@ -118,6 +140,7 @@
 .toast-link {
   color: $white !important;
   text-decoration: underline !important;
+
   &:hover {
     text-decoration: underline !important;
   }
@@ -135,17 +158,22 @@
   height: 600px;
   margin: 0 auto;
   gap: 24px;
+
   .empty-state-icon {
     font-size: 48px;
     color: $grey-regular-clr;
   }
+
   .empty-state-content {
     .empty-state-title {
       @include font($size: $t1-text, $color: $ink-regular-clr);
+
       line-height: 22px;
     }
+
     .empty-state-description {
       @include font($size: $t4-text, $color: $ink-regular-clr);
+
       line-height: 22px;
       margin: 0;
     }

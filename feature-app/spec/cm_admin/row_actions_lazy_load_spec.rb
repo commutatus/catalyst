@@ -83,7 +83,7 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
 
       row = all("tbody tr").first
       row.hover
-      row.find(".btn-ghost.dropdown-toggle").click
+      row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       using_wait_time(10) do
         expect(page).to have_selector(".popup-option", minimum: 1)
@@ -103,7 +103,7 @@ RSpec.describe "Row Actions - Lazy Load", type: :system do
 
       row = all("tbody tr").first
       row.hover
-      row.find(".btn-ghost.dropdown-toggle").click
+      row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       using_wait_time(10) do
         expect(page).to have_selector(".table-action-dropdown", text: "No actions available")
