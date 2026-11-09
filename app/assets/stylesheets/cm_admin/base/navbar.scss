@@ -1,98 +1,132 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .entity-header {
-  @extend .d-flex, .justify-content-between, .align-items-start, .p-4;
-  background-color: var(--bs-white);
+  @extend .d-flex, .justify-content-between, .align-items-start, .p-7;
+
+  background-color: var(--white);
+
   &__info {
     .breadcrumb {
-      @include font($size: $t4-text, $color: var(--bs-tertiary-color));
+      @include font($size: $t4-text, $color: var(--fg-4));
+
       line-height: 22px;
       gap: 4px;
+
+      // Bootstrap 6's breadcrumb has no bottom margin; keep the title clear of it.
+      margin-bottom: 16px;
     }
   }
+
   &__description {
-    @include font($size: $t4-text, $color: var(--bs-secondary-color));
+    @include font($size: $t4-text, $color: var(--fg-3));
+
     margin-top: 4px;
     position: relative;
+
     a {
-      color: var(--bs-link-color);
+      color: var(--link-color);
+
       &:hover {
-        color: var(--bs-link-hover-color);
+        color: var(--link-hover-color);
       }
     }
+
     &-text.is-clamped {
       max-height: 44px;
       line-height: 22px;
       overflow: hidden;
+
       > * {
         margin: 0;
       }
     }
+
     &-toggle {
       position: absolute;
       right: 0;
       bottom: 0;
       white-space: nowrap;
       line-height: 22px;
+
       a {
         text-decoration: underline;
       }
     }
+
     &-ellipsis {
       margin-right: 4px;
       position: relative;
       top: 1px;
     }
+
+    // stylelint-disable-next-line selector-class-pattern -- BEM-style class
     &.is-expanded .entity-header__description-toggle {
       position: static;
     }
   }
+
   &__icon-btn {
     margin-left: 8px;
     font-size: $t3-text;
-    color: var(--bs-link-color);
+    color: var(--link-color);
     transition: color 0.2s linear;
+
     &:hover {
-      color: var(--bs-link-hover-color);
+      color: var(--link-hover-color);
     }
   }
+
   &__actions {
     .custom-action-list {
       @include flex($wrap: wrap, $justify: end);
+
       row-gap: 8px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         display: none !important;
       }
     }
+
     .show-custom-action-dropdown {
       display: block !important;
     }
+
     .custom-action-dropdown {
-      @extend .dropdown;
+      @extend .position-relative;
+
       display: none;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         display: block;
       }
+
       // Hide dropdown if it doesn't have any li elements
-      &:not(:has(ul.dropdown-menu li)) {
+      &:not(:has(ul.menu li)) {
         display: none !important;
       }
+
       li {
         font-size: $t4-text;
+
         a {
           display: grid;
           align-items: center;
           grid-template-columns: 14px 1fr;
-          grid-gap: 8px;
+          gap: 8px;
           width: 100%;
           padding: 8px 16px;
+
           @include font($size: $t4-text, $color: $primary-text-clr);
+
           background-color: transparent !important;
           text-align: left;
           line-height: 22px;
           transition: all 0.2s linear;
           cursor: pointer;
+
           &:hover {
             background-color: $grey-lighter-clr !important;
           }
+
           span {
             svg {
               width: 14px;
@@ -100,14 +134,33 @@
           }
         }
       }
+
       li > [class^="btn"],
       li > form > [class^="btn"] {
-        @extend .dropdown-item;
+        @extend .menu-item;
         @include font($size: $t4-text);
+
         justify-content: flex-start !important;
         margin: 0 !important;
         padding: 8px 16px;
         gap: 8px !important;
+
+        // These are CM buttons (.btn-secondary, ...) rendered as menu items: drop their
+        // button colours so hover, focus and click look like every other menu item instead
+        // of the button's dark pressed state.
+        color: var(--menu-item-color);
+        background-color: transparent;
+        border-color: transparent;
+
+        &:hover,
+        &:focus-visible,
+        &:active,
+        &.active {
+          color: var(--menu-item-hover-color);
+          background-color: var(--menu-item-hover-bg);
+          border-color: transparent;
+        }
+
         span:nth-child(1) {
           width: 14px;
         }
@@ -126,6 +179,12 @@
 }
 
 .export-modal-content {
-  @extend .modal-content;
   height: 80vh;
+}
+
+.export-modal-content,
+.cm-dialog-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

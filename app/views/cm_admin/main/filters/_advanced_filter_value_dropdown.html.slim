@@ -7,11 +7,11 @@
 
 .advanced-filters__value.position-relative data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
   input type="hidden" name="advanced_filter_value" value=dropdown[:input_value] data={ behaviour: 'value-input' }
-  button.advanced-filters__value-btn.form-control.form-control-sm.text-start type="button" aria-label="Filter value" disabled=disabled data={ 'bs-toggle' => 'dropdown', 'bs-auto-close' => 'outside', 'bs-boundary' => 'viewport' }
+  button.advanced-filters__value-btn.form-control.form-control-sm.text-start type="button" aria-label="Filter value" disabled=disabled data={ 'bs-toggle' => 'menu', 'bs-auto-close' => 'outside', 'bs-boundary' => 'viewport', 'bs-placement' => 'bottom-end' }
     span data={ behaviour: 'value-label', placeholder: filter.placeholder } = selected_texts.first || filter.placeholder
     - if multi
       span.active-badge class=badge_class data={ behaviour: 'value-badge' } = "+ #{selected_texts.size - 1}"
-  .dropdown-menu.dropdown-popup.dropdown-menu-end data={ behaviour: 'value-dropdown' }
+  .menu.dropdown-popup data={ behaviour: 'value-dropdown' }
     .popup-base
       .popup-inner
         - if multi
@@ -27,8 +27,8 @@
           - dropdown[:options].each do |option|
             .pointer.list-item class=('selected' if !multi && option[:selected]) data={ behaviour: 'value-option', action: 'click->advanced-filters#selectValueOption', value: option[:value] }
               - if multi
-                = tag.input class: 'form-check-input m-0 pointer', type: 'checkbox', value: option[:value], checked: option[:selected], data: { behaviour: 'value-checkbox' }
-                = tag.label option[:text], class: 'form-check-label pointer'
+                = tag.input class: 'check check-sm m-0 pointer', type: 'checkbox', value: option[:value], checked: option[:selected], data: { behaviour: 'value-checkbox' }
+                = tag.label option[:text], class: 'pointer'
               - else
                 span = option[:text]
         - if multi

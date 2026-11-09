@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 import {
+  buildDestroyAttachmentInput,
   buildDestroyAttachmentWrapper,
   buildFilePreviewElement,
   buildRemoveButtonElement,
@@ -26,7 +27,7 @@ export default class extends Controller {
     this.abortOnDrawerHidden = this.abortOnDrawerHidden.bind(this);
     const drawer = this.element.closest(".cm-drawer");
     if (drawer) {
-      drawer.addEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+      drawer.addEventListener("hidden.bs.drawer", this.abortOnDrawerHidden);
     }
   }
 
@@ -159,7 +160,7 @@ export default class extends Controller {
       ?.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
       .forEach((wrapper) => wrapper._upload?.uploadEnded?.());
     const drawer = this.element.closest(".cm-drawer");
-    drawer?.removeEventListener("hidden.bs.offcanvas", this.abortOnDrawerHidden);
+    drawer?.removeEventListener("hidden.bs.drawer", this.abortOnDrawerHidden);
   }
 
   removeAttachment(event) {
@@ -173,13 +174,7 @@ export default class extends Controller {
     // Existing attachment: mark for deletion
     if (arId) {
       destroyEl.classList.add("hidden");
-
-      const hiddenInput = document.createElement("input");
-      hiddenInput.type = "text";
-      hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
-      hiddenInput.value = arId;
-      destroyEl.appendChild(hiddenInput);
-
+      this.element.appendChild(buildDestroyAttachmentInput(arId));
       this.clearInput();
       this.showLabel();
       return;

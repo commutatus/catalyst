@@ -40,8 +40,8 @@ RSpec.describe CmAdmin::Mcp::RecordSerializer do
       expect(show["status"]).to eq("draft")
     end
 
-    it "returns an empty nested_fields when the model declares none" do
-      expect(show["nested_fields"]).to eq({})
+    it "returns declared nested fields as empty lists when the record has none" do
+      expect(show["nested_fields"]).to eq("constant_maps" => [])
     end
 
     it "returns the formatted_id as friendly_id" do

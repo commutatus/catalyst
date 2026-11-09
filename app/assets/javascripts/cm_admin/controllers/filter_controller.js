@@ -341,6 +341,10 @@ export default class extends Controller {
     if (!filterInput) return;
 
     filterInput.parentElement.classList.remove("hidden");
+    // Bootstrap 6 doesn't close one menu when another is opened, so close the filters list
+    // before showing the chosen filter's options.
+    if (this.hasFiltersToggleTarget)
+      bootstrap.Menu.getInstance(this.filtersToggleTarget)?.hide();
     // Defer until the current click finishes propagating, otherwise Bootstrap
     // and flatpickr treat it as an outside click and close the dropdown we just opened.
     setTimeout(() => filterInput.click());
@@ -358,7 +362,7 @@ export default class extends Controller {
     this.hideAndClearFilterInputs();
     this.prefillAdvancedConditions();
     setTimeout(() =>
-      bootstrap.Dropdown.getOrCreateInstance(
+      bootstrap.Menu.getOrCreateInstance(
         this.advancedFiltersToggleTarget
       ).toggle()
     );
@@ -368,11 +372,11 @@ export default class extends Controller {
     const toggle = this.hasFiltersToggleTarget
       ? this.filtersToggleTarget
       : this.element.querySelector(
-          ":scope > .cm-filters-v2__inner > button.dropdown"
+          ':scope > .cm-filters-v2__inner > button[data-bs-toggle="menu"]'
         );
     if (!toggle) return;
 
-    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    bootstrap.Menu.getOrCreateInstance(toggle).hide();
     toggle.style.setProperty("display", "none", "important");
   }
 
@@ -498,8 +502,9 @@ export default class extends Controller {
 
   closeFilterPopup(event) {
     const wrapper = event.currentTarget.closest(".position-relative");
-    wrapper.querySelector(".dropdown-menu").classList.remove("show");
-    wrapper.querySelector(FILTER_INPUT_SELECTOR).classList.remove("show");
+    bootstrap.Menu.getOrCreateInstance(
+      wrapper.querySelector(FILTER_INPUT_SELECTOR)
+    ).hide();
   }
 
   clearInputFilter(event) {

@@ -30,7 +30,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         draft_row = rows.find { |row| row.text.include?("Draft Form") }
 
         draft_row.hover
-        draft_row.find(".btn-ghost.dropdown-toggle").click
+        draft_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).to have_selector(".popup-option", text: "Approve")
       end
@@ -42,7 +42,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         draft_row = rows.find { |row| row.text.include?("Draft Form") }
 
         draft_row.hover
-        draft_row.find(".btn-ghost.dropdown-toggle").click
+        draft_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         find(".popup-option", text: "Approve").click
 
@@ -57,7 +57,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         draft_row = rows.find { |row| row.text.include?("Draft Form") }
 
         draft_row.hover
-        draft_row.find(".btn-ghost.dropdown-toggle").click
+        draft_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Approve").click
         click_button "Approve"
 
@@ -78,7 +78,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         inactive_row = rows.find { |row| row.text.include?("Inactive Form") }
 
         inactive_row.hover
-        inactive_row.find(".btn-ghost.dropdown-toggle").click
+        inactive_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).to have_selector(".popup-option", text: "Activate")
       end
@@ -90,7 +90,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         inactive_row = rows.find { |row| row.text.include?("Inactive Form") }
 
         inactive_row.hover
-        inactive_row.find(".btn-ghost.dropdown-toggle").click
+        inactive_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Activate").click
 
         eventually { expect(inactive_form.reload.is_active).to be true }
@@ -106,7 +106,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         active_row = rows.find { |row| row.text.include?("Active Form") }
 
         active_row.hover
-        active_row.find(".btn-ghost.dropdown-toggle").click
+        active_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).not_to have_selector(".popup-option", text: "Activate")
       end
@@ -125,7 +125,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).to have_selector(".popup-option", text: "Assign User")
       end
@@ -137,7 +137,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Assign User").click
 
         expect(page).to have_content("Select User")
@@ -151,7 +151,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Assign User").click
 
         expect(page).to have_css('input[name="demo_form[user_id]"][type="radio"]')
@@ -165,7 +165,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Assign User").click
 
         choose new_user.full_name, allow_label_click: true
@@ -204,7 +204,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         draft_row = rows.find { |row| row.text.include?("Draft Form") }
 
         draft_row.hover
-        draft_row.find(".btn-ghost.dropdown-toggle").click
+        draft_row.find(".btn-ghost[data-bs-toggle='menu']").click
         expect(page).to have_selector(".popup-option", text: "Approve")
 
         visit "/cm_admin/demo_forms"
@@ -213,7 +213,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         published_row = rows.find { |row| row.text.include?("Published Form") }
 
         published_row.hover
-        published_row.find(".btn-ghost.dropdown-toggle").click
+        published_row.find(".btn-ghost[data-bs-toggle='menu']").click
         expect(page).not_to have_selector(".popup-option", text: "Approve")
       end
     end
@@ -232,7 +232,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Inactive Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).to have_selector(".popup-option .fa-circle-check")
       expect(page).to have_selector(".popup-option .fa-power-off")
@@ -252,7 +252,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Assign User").click
 
       expect(page).to have_content("This will assign a new user to the demo form.")
@@ -265,7 +265,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       first('input[data-behaviour="bulk-action-checkbox"]').check
       expect(page).to have_selector(".bulk-action-bar:not(.hidden)")
 
-      find(".bulk-action-bar .dropdown-toggle").click
+      find(".bulk-action-bar [data-bs-toggle='menu']").click
       find(".bulk-action-item", text: "Update Status").click
 
       expect(page).to have_content("You are updating the status for multiple demo forms.")
@@ -285,7 +285,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Detailed View").click
 
       expect(page).to have_content("Demo Form Details")
@@ -305,7 +305,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit", match: :first).click
 
       expect(page).to have_content("Quick Edit Form")
@@ -318,7 +318,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit", match: :first).click
 
       expect(page).to have_content("Quickly edit form details")
@@ -331,7 +331,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit Page").click
 
       expect(page).to have_content("Quick Edit Form")
@@ -344,7 +344,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit Page").click
 
       expect(page).to have_content("Quickly edit form details")
@@ -357,7 +357,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit Page").click
 
       expect(page).to have_field("demo_form[name]")
@@ -371,7 +371,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Quick Edit Page").click
 
       fill_in "demo_form[name]", with: "Updated Form Name"
@@ -398,7 +398,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).to have_selector(".popup-option", text: "Toggle Favorite")
     end
@@ -410,7 +410,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
       find(".popup-option", text: "Toggle Favorite").click
 
       eventually { expect(form.reload.is_featured).to be true }
@@ -425,7 +425,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       featured_row = rows.find { |row| row.text.include?("Featured Form") }
 
       featured_row.hover
-      featured_row.find(".btn-ghost.dropdown-toggle").click
+      featured_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).not_to have_selector(".popup-option", text: "Toggle Favorite")
     end
@@ -470,7 +470,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).to have_selector(".popup-option", text: "Styled Action")
     end
@@ -490,7 +490,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         published_row = rows.find { |row| row.text.include?("Published Form") }
 
         published_row.hover
-        published_row.find(".btn-ghost.dropdown-toggle").click
+        published_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).to have_selector(".popup-option", text: "Archive")
       end
@@ -502,7 +502,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         published_row = rows.find { |row| row.text.include?("Published Form") }
 
         published_row.hover
-        published_row.find(".btn-ghost.dropdown-toggle").click
+        published_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Archive").click
 
         expect(page).to have_content("Archive Demo Form")
@@ -516,7 +516,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         published_row = rows.find { |row| row.text.include?("Published Form") }
 
         published_row.hover
-        published_row.find(".btn-ghost.dropdown-toggle").click
+        published_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Archive").click
         click_button "Archive"
 
@@ -537,7 +537,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
         expect(page).to have_selector(".popup-option", text: "Soft Delete")
       end
@@ -549,7 +549,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Soft Delete").click
 
         expect(page).to have_content("Soft Delete Demo Form")
@@ -563,7 +563,7 @@ RSpec.describe "DemoForm Actions", type: :system do
         form_row = rows.find { |row| row.text.include?("Test Form") }
 
         form_row.hover
-        form_row.find(".btn-ghost.dropdown-toggle").click
+        form_row.find(".btn-ghost[data-bs-toggle='menu']").click
         find(".popup-option", text: "Soft Delete").click
         click_button "Delete"
 
@@ -585,7 +585,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       using_wait_time(10) do
         styled_icon = find(".popup-option .fa-palette")
@@ -600,7 +600,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       form_row = rows.find { |row| row.text.include?("Test Form") }
 
       form_row.hover
-      form_row.find(".btn-ghost.dropdown-toggle").click
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
 
       expect(page).to have_selector(".popup-option", text: "Styled Action")
     end

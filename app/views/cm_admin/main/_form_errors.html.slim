@@ -1,0 +1,12 @@
+.flag-alert class=alert_class
+  p.alert-header
+    span
+      i.fa.fa-exclamation-triangle
+    | Attention
+  .alert-body
+    p.body-title
+      | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
+    p.body-info
+      ul
+        - @ar_object.errors.each do |error|
+          li = error.full_message

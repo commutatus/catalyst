@@ -2,22 +2,11 @@
   == create_alerts(@alerts, @ar_object, alert_class: alert_class).html_safe    
 
 - if flash[:custom_action_error].present?
-  .alert.alert-danger class=alert_class role="alert"
+  .alert.theme-danger class=alert_class role="alert"
     = flash[:custom_action_error].html_safe
 - if flash[:custom_action_success].present?
-  .alert.alert-success class=alert_class role="alert"
+  .alert.theme-success class=alert_class role="alert"
     = flash[:custom_action_success].html_safe
 
-- if @ar_object.respond_to?(:errors) && @ar_object.errors.present?
-  .flag-alert class=alert_class
-    p.alert-header
-      span
-        i.fa.fa-exclamation-triangle
-      | Attention
-    .alert-body
-      p.body-title 
-        | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
-      p.body-info
-        ul
-          - @ar_object.errors.full_messages.each do |error_message|
-            li = error_message
+- if @ar_object.respond_to?(:errors) && @ar_object.errors.present? && !@current_action&.progressive?
+  == render partial: 'cm_admin/main/form_errors', locals: { alert_class: alert_class }
