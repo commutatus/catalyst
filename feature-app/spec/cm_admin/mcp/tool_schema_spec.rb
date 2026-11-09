@@ -93,7 +93,7 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
   end
 
   describe ".filter_schema" do
-    let(:properties) { json(described_class.filter_schema(cm_model)[:properties]) }
+    let(:properties) { json(described_class.filter_schema(cm_model)) }
 
     it "leaves out the search filter" do
       expect(properties).not_to have_key("name")
@@ -102,8 +102,9 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
     it "declares a multi select filter as an array of strings" do
       expect(properties["status"]).to include(
         "type" => "array", "items" => {"type" => "string"}, "x-filter-type" => "multi_select",
-        "x-helper-method" => "select_options_for_demo_form_status", "x-model-name" => "DemoForm"
+        "x-helper-method" => "select_options_for_demo_form_status"
       )
+      expect(properties["status"]).not_to have_key("x-model-name")
     end
 
     it "declares a single select filter as a string" do

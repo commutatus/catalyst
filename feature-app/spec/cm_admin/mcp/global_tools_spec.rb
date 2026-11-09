@@ -16,7 +16,7 @@ RSpec.describe "MCP global tools" do
 
   describe CmAdmin::Mcp::Tools::Global::FetchOptionsTool do
     it "returns label and value pairs for a select helper" do
-      result = call_global_tool(described_class, helper_method: "select_options_for_demo_form_status", model_name: "DemoForm")
+      result = call_global_tool(described_class, helper_method: "select_options_for_demo_form_status")
 
       expect(result["helper_method"]).to eq("select_options_for_demo_form_status")
       expect(result["options"]).to include({"label" => "Draft", "value" => "draft"}, {"label" => "Published", "value" => "published"})

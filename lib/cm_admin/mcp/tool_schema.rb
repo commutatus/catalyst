@@ -12,21 +12,27 @@ module CmAdmin
           field_properties(cm_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
+        # The `filters` input property shared by the list and aggregate tools; nil when the model has no filters.
+        def filters_property(cm_model)
+          properties = filter_schema(cm_model)
+          return if properties.empty?
+
+          {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
+        end
+
         def filter_schema(cm_model)
           index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
-          return {properties: {}, required: []} unless index_action
+          return {} unless index_action
 
-          properties = index_action.filters.each_with_object({}) do |filter, acc|
+          index_action.filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
-            acc[name] = build_filter_schema(filter, name, cm_model.name)
+            acc[name] = build_filter_schema(filter, name)
           end
-
-          {properties: properties, required: []}.with_indifferent_access
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
-          {properties: {}, required: []}.with_indifferent_access
+          {}
         end
 
         def action_fields(cm_model, action_name)
@@ -126,7 +132,7 @@ module CmAdmin
           end
         end
 
-        def build_filter_schema(filter, filter_name, model_name)
+        def build_filter_schema(filter, filter_name)
           schema = {
             :type => (filter.filter_type == :multi_select) ? "array" : "string",
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
@@ -137,7 +143,6 @@ module CmAdmin
 
           if filter.helper_method
             schema["x-helper-method"] = filter.helper_method.to_s
-            schema["x-model-name"] = model_name
           elsif filter.collection.present?
             schema["x-collection"] = filter.collection.to_s
           end

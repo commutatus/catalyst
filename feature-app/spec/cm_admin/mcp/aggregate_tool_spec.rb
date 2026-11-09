@@ -61,6 +61,23 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::AggregateTool do
       expect(aggregate(function: "sum", column: "name")["message"]).to eq("Column 'name' must be numeric for sum function")
     end
 
+    it "rejects a count over a column that is not a numeric column of the model" do
+      expect(aggregate(function: "count", column: "(select 1)")["message"]).to eq("Column '(select 1)' must be numeric for count function")
+    end
+
+    it "rejects grouping by something that is not a column of the model" do
+      expect(aggregate(function: "count", group_by: "name) FROM demo_forms --")["message"])
+        .to eq("Invalid group_by column: name) FROM demo_forms --")
+    end
+
+    it "rejects grouping by a column the index does not declare" do
+      expect(aggregate(function: "count", group_by: "api_token")["message"]).to eq("Invalid group_by column: api_token")
+    end
+
+    it "counts a numeric column" do
+      expect(aggregate(function: "count", column: "age")["result"]).to eq(3)
+    end
+
     it "rejects an unknown function" do
       expect(aggregate(function: "median", column: "age")["message"]).to eq("Invalid aggregate function: median")
     end
@@ -74,8 +91,9 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::AggregateTool do
       expect(properties[:column][:enum]).not_to include("id", "name", "user_id")
     end
 
-    it "offers every column to group by" do
-      expect(properties[:group_by][:enum]).to include("id", "name", "status", "user_id")
+    it "offers only the columns declared in the index to group by" do
+      expect(properties[:group_by][:enum]).to include("id", "name", "status")
+      expect(properties[:group_by][:enum]).not_to include("api_token")
     end
   end
 end

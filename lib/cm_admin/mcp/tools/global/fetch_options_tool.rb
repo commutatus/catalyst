@@ -9,10 +9,24 @@ module CmAdmin
             "type" => "object",
             "properties" => {
               "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
-              "model_name" => {"type" => "string", "description" => "Deprecated and ignored. Helpers are resolved from CmAdmin::CustomHelper."},
               "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
             },
             "required" => ["helper_method"]
+          })
+          output_schema({
+            "type" => "object",
+            "properties" => {
+              "helper_method" => {"type" => "string"},
+              "options" => {
+                "type" => "array",
+                "items" => {
+                  "type" => "object",
+                  "properties" => {"label" => {"type" => "string"}, "value" => {"type" => "string"}},
+                  "required" => %w[label value]
+                }
+              }
+            },
+            "required" => %w[helper_method options]
           })
           annotations read_only_hint: true, idempotent_hint: true
 
@@ -29,7 +43,7 @@ module CmAdmin
 
             def option_pair(option)
               label, value = option.is_a?(Array) ? option : [option, option]
-              {"label" => label, "value" => value.to_s}
+              {"label" => label.to_s, "value" => value.to_s}
             end
 
             def lookup_options(helper_method, context = nil)

@@ -57,7 +57,6 @@ module CmAdmin
           return value.to_f if value.is_a?(BigDecimal)
 
           case type.to_s
-          when "decimal" then value.is_a?(Numeric) ? value.to_f : value
           when "string" then value.to_s
           else value
           end

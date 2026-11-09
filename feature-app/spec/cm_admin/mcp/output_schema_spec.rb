@@ -60,6 +60,44 @@ RSpec.describe "MCP output schemas" do
     end
   end
 
+  describe "aggregate tool" do
+    include_context "with open MCP access"
+
+    let(:schema) { json(mcp_tool("demo_form", "aggregate").output_schema.to_h) }
+
+    before do
+      FactoryBot.create(:demo_form, age: 20, price: 10.5)
+      FactoryBot.create(:demo_form, :published, age: 40, price: 0.75)
+    end
+
+    it "matches the output schema for simple, grouped and empty results" do
+      [{function: "count"}, {function: "sum", column: "price"}, {function: "avg", column: "age"},
+        {function: "count", group_by: "status"}, {function: "sum", column: "price", group_by: "status"},
+        {function: "max", column: "age", filters: {status: ["archived"]}}].each do |args|
+        expect(schema_errors(schema, call_mcp_tool("demo_form", "aggregate", **args))).to be_empty, args.inspect
+      end
+    end
+  end
+
+  describe "global tools" do
+    def global_output(tool_class, **args)
+      [json(tool_class.output_schema.to_h), JSON.parse(tool_class.call(**args).content.first[:text])]
+    end
+
+    it "matches the list_models output schema" do
+      schema, response = global_output(CmAdmin::Mcp::Tools::Global::ListModelsTool)
+
+      expect(schema_errors(schema, response)).to be_empty
+    end
+
+    it "matches the fetch_options output schema" do
+      schema, response = global_output(CmAdmin::Mcp::Tools::Global::FetchOptionsTool, helper_method: "select_options_for_demo_form_status")
+
+      expect(response["options"]).not_to be_empty
+      expect(schema_errors(schema, response)).to be_empty
+    end
+  end
+
   describe "DemoForm populated record" do
     let(:cm_model) { CmAdmin::Mcp::Registry.find_model!("demo_form") }
     let(:record) { FactoryBot.create(:demo_form, *populated_traits(DemoForm)) }

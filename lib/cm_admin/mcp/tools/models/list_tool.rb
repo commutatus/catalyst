@@ -14,7 +14,7 @@ module CmAdmin
 
             def perform(args, _server_context)
               records = Authorization.policy_scope(model)
-              records = Filters.apply(records, model, args["filters"] || {})
+              records = Filters.apply(records, cm_model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
               end
@@ -31,7 +31,7 @@ module CmAdmin
             end
 
             def paginate(records, args)
-              per_page = [(args["per_page"] || 20).to_i, 1].max.clamp(1, 100)
+              per_page = (args["per_page"] || 20).to_i.clamp(1, 100)
               page = [(args["page"] || 1).to_i, 1].max
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
@@ -85,14 +85,8 @@ module CmAdmin
                 },
                 sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}
               }
-              filter_schema = ToolSchema.filter_schema(model)
-              if filter_schema[:properties].any?
-                properties[:filters] = {
-                  type: "object",
-                  description: "Filter parameters. Use fetch_options for select filters.",
-                  properties: filter_schema[:properties]
-                }
-              end
+              filters = ToolSchema.filters_property(model)
+              properties[:filters] = filters if filters
               properties
             end
 
