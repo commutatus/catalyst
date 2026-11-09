@@ -46,6 +46,18 @@ RSpec.describe Users::SessionsController, type: :controller do
         expect(user.otp_requests.last).to be_verified
       end
 
+      it "signs in after a code reload replaces the User class" do
+        user.otp_requests.create!(otp: "123456", status: :created)
+        CmAdmin.config.user_class
+        reloaded_user_class = Class.new(User) { def self.name = "User" }
+        stub_const("User", reloaded_user_class)
+
+        post :validate_credentials, params: {identifier: user.email, otp: "123456"}
+
+        expect(controller.current_user).to be_a(reloaded_user_class)
+        expect(controller.current_user.id).to eq(user.id)
+      end
+
       it "rejects an invalid OTP" do
         user.otp_requests.create!(otp: "123456", status: :created)
 
