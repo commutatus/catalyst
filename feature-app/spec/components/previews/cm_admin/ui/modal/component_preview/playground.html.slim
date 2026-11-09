@@ -1,4 +1,4 @@
-= render CmAdmin::UI::Modal::Component.new(id: "previewModal", title:, size:, scrollable:, class: "show d-block position-static") do |modal|
+= render CmAdmin::UI::Modal::Component.new(id: "previewModal", title:, size:, scrollable:, open: true, class: "position-static") do |modal|
   - modal.with_body do
     p.mb-0 Are you sure you want to delete this record? This cannot be undone.
   - modal.with_footer do

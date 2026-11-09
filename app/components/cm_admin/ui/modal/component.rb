@@ -1,18 +1,18 @@
 module CmAdmin
   module UI
     module Modal
+      # Bootstrap 6 replaced Modal with Dialog, built on the native <dialog> element.
       class Component < CmAdmin::ApplicationComponent
-        SIZES = %i[sm md lg xl].freeze
+        SIZES = %i[sm md lg xl fullscreen].freeze
 
         renders_one :body
         renders_one :footer
 
-        def initialize(id:, title:, size: :md, scrollable: false, dialog_attrs: {}, **html_attrs)
+        def initialize(id:, title:, size: :md, scrollable: false, **html_attrs)
           @id = id
           @title = title
           @size = validate_inclusion!(:size, size, SIZES)
           @scrollable = scrollable
-          @dialog_attrs = dialog_attrs.to_h.symbolize_keys
           @html_attrs = html_attrs
         end
 
@@ -20,20 +20,12 @@ module CmAdmin
           "#{@id}-label"
         end
 
-        def modal_attributes
+        def dialog_attributes
+          size_class = "dialog-#{@size}" unless @size == :md
           @html_attrs.merge(
             id: @id,
-            class: class_names("modal", "fade", @html_attrs[:class]),
-            tabindex: "-1",
-            "aria-hidden": "true",
+            class: class_names("dialog", size_class, @html_attrs[:class], "dialog-scrollable": @scrollable),
             "aria-labelledby": title_id
-          )
-        end
-
-        def dialog_attributes
-          size_class = "modal-#{@size}" unless @size == :md
-          @dialog_attrs.merge(
-            class: class_names("modal-dialog", size_class, @dialog_attrs[:class], "modal-dialog-scrollable": @scrollable)
           )
         end
       end

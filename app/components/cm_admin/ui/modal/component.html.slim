@@ -1,11 +1,9 @@
-= content_tag :div, **modal_attributes do
-  = content_tag :div, **dialog_attributes do
-    .modal-content
-      .modal-header
-        h5.modal-title id=title_id = @title
-        button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
-      - if body?
-        .modal-body = body
-      = content
-      - if footer?
-        .modal-footer = footer
+= content_tag :dialog, **dialog_attributes do
+  .dialog-header
+    h5.dialog-title id=title_id = @title
+    button.btn-close type="button" data-bs-dismiss="dialog" aria-label="Close"
+  - if body?
+    .dialog-body = body
+  = content
+  - if footer?
+    .dialog-footer = footer

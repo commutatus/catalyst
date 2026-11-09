@@ -4,7 +4,7 @@ RSpec.describe CmAdmin::UI::Alert::Component do
   it "renders the banner inside a Bootstrap alert of the given type" do
     render_inline(described_class.new(header: "Saved", body: "All good", type: :success))
 
-    expect(page).to have_css(".alert.alert-success .alert-banner-header", text: "Saved")
+    expect(page).to have_css(".alert.theme-success .alert-banner-header", text: "Saved")
     expect(page).to have_css(".alert-banner-text p", text: "All good")
     expect(page).to have_css(".alert-banner-icon i.fa-circle-check")
   end
@@ -12,7 +12,7 @@ RSpec.describe CmAdmin::UI::Alert::Component do
   it "falls back to the info icon for types without their own icon" do
     render_inline(described_class.new(header: "Note", type: :primary))
 
-    expect(page).to have_css(".alert.alert-primary .alert-banner-icon i.fa-circle-info")
+    expect(page).to have_css(".alert.theme-primary .alert-banner-icon i.fa-circle-info")
   end
 
   it "renders header and body as HTML, as the alert DSL allows" do
@@ -31,7 +31,7 @@ RSpec.describe CmAdmin::UI::Alert::Component do
   it "merges html attributes onto the wrapper" do
     render_inline(described_class.new(header: "Export", class: "mb-3", id: "export-alert"))
 
-    expect(page).to have_css("div#export-alert.alert.alert-info.mb-3")
+    expect(page).to have_css("div#export-alert.alert.theme-info.mb-3")
   end
 
   it "renders only the banner body without the wrapper" do
@@ -41,10 +41,20 @@ RSpec.describe CmAdmin::UI::Alert::Component do
     expect(page).to have_css(".alert-banner-body")
   end
 
+  it "maps Bootstrap 5 light and dark alerts to Bootstrap 6 themes" do
+    render_inline(described_class.new(header: "Old", type: :dark))
+
+    expect(page).to have_css(".alert.theme-inverse")
+  end
+
+  it "rejects unknown types" do
+    expect { described_class.new(header: "X", type: :purple) }.to raise_error(ArgumentError, /type must be one of/)
+  end
+
   it "builds from an alert DSL model" do
     alert = CmAdmin::Models::Alert.new(header: "Heads up", body: "Body", type: :warning, html_attrs: {class: "mt-2"})
     render_inline(described_class.from_model(alert))
 
-    expect(page).to have_css(".alert.alert-warning.mt-2 i.fa-triangle-exclamation")
+    expect(page).to have_css(".alert.theme-warning.mt-2 i.fa-triangle-exclamation")
   end
 end

@@ -4,7 +4,7 @@ module CmAdmin
       class ComponentPreview < ViewComponent::Preview
         # @param header text
         # @param body textarea
-        # @param type select { choices: [info, success, warning, danger] }
+        # @param type select { choices: [info, primary, secondary, accent, success, warning, danger, inverse] }
         def playground(header: "Heads up", body: "This record is <strong>locked</strong> for editing.", type: :info)
           render Component.new(header:, body:, type: type.to_sym)
         end
