@@ -111,6 +111,7 @@ RSpec.describe "cm-admin error reporting" do
   describe SendCmAdminEmailJob do
     before do
       allow(CmAdmin.config).to receive(:enable_email_logging).and_return(false)
+      allow(Resolv::DNS).to receive(:open).and_return(true)
       allow(CmAdminMailer).to receive(:cm_admin_mail).and_raise(StandardError, "smtp down")
     end
 
