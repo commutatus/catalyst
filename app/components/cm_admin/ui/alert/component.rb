@@ -11,7 +11,7 @@ module CmAdmin
         }.freeze
         FALLBACK_ICON = "fa fa-circle-info"
 
-        def initialize(header:, body: nil, type: :info, icon: nil, wrapper: true, **html_attrs)
+        def initialize(header: nil, body: nil, type: :info, icon: nil, wrapper: true, **html_attrs)
           @header = header
           @body = body
           @type = validate_inclusion!(:type, LEGACY_TYPES.fetch(type.to_sym, type.to_sym), TYPES)

@@ -1,12 +1,10 @@
-.flag-alert class=alert_class
-  p.alert-header
-    span
-      i.fa.fa-exclamation-triangle
-    | Attention
-  .alert-body
-    p.body-title
+/ flag-alert is kept as a hook for host apps and scripts; Bootstrap's alert provides the styling.
+.alert.theme-danger.flag-alert class=alert_class role="alert"
+  .alert-banner-icon.flex-shrink-0 aria-hidden="true"
+    i.fa.fa-exclamation-triangle
+  .alert-banner-content
+    p.alert-heading.alert-banner-header.fw-semibold.mb-1
       | Error: unable to save #{@action.action_type == :custom && @action.display_type == :form_page ? @ar_object.class.name.downcase : @current_action.name.titleize}
-    p.body-info
-      ul
-        - @ar_object.errors.each do |error|
-          li = error.full_message
+    ul.alert-banner-text
+      - @ar_object.errors.each do |error|
+        li = error.full_message

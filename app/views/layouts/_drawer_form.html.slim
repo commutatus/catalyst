@@ -7,17 +7,14 @@ dialog.drawer.drawer-end.cm-drawer id="cm-drawer" aria-labelledby="cm-drawer-tit
   .drawer-body
     .form-page
       .form-page__body
-        .flag-alert.mb-7.hidden data-behavior="flag-alert"
-          p.alert-header
-            span
-              i.fa.fa-exclamation-triangle
-            | Attention
-          .alert-body
-            p.body-title
+        .alert.theme-danger.flag-alert.mb-7.hidden role="alert" data-behavior="flag-alert"
+          .alert-banner-icon.flex-shrink-0 aria-hidden="true"
+            i.fa.fa-exclamation-triangle
+          .alert-banner-content
+            p.alert-heading.alert-banner-header.fw-semibold.mb-1
               | Error: unable to save #{@ar_object.class.name.downcase}
-            p.body-info
-              ul data-behavior="error-list"
-                - @ar_object.errors.full_messages.each do |error_message|
-                  li = error_message
+            ul.alert-banner-text data-behavior="error-list"
+              - @ar_object.errors.full_messages.each do |error_message|
+                li = error_message
         - if @model.present?
           = generate_form(@ar_object, @model, is_drawer_form: true)
