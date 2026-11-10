@@ -29,6 +29,10 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # The OpenRouter service uses HTTParty; .github scripts run outside Bundler
+      - name: Install httparty
+        run: gem install httparty -v '~> 0.24' --no-document
+
       - name: Collect context
         env:
           GH_TOKEN: ${{ secrets.MARVIN_GH_PAT }}

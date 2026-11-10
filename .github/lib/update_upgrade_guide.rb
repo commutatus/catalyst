@@ -24,6 +24,10 @@ unless guide["required"]
   exit 0
 end
 
+if guide["guide_markdown"].to_s.strip.empty?
+  abort "required=true but guide_markdown is empty for #{version}"
+end
+
 guide_path = File.join(GUIDE_DIR, "#{version}.md")
 # Never overwrite a guide that already exists: it may have been written or corrected by hand
 if File.exist?(guide_path)
@@ -54,7 +58,8 @@ end
 index = File.read(INDEX_PATH)
 lines = index.lines
 existing = lines.grep(INDEX_LINK) { |line| line[INDEX_LINK, 1] }
-versions = (existing + [version.delete_prefix("v")]).uniq.sort_by { |v| Gem::Version.new(v) }.reverse
+versions = (existing + [version.delete_prefix("v")]).uniq.select { |v| Gem::Version.correct?(v) }
+versions = versions.sort_by { |v| Gem::Version.new(v) }.reverse
 links = versions.map { |v| "- [v#{v}](./v#{v}.md)\n" }
 
 if existing.empty?

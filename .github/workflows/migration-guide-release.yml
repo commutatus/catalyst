@@ -35,6 +35,10 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # The OpenRouter service uses HTTParty; .github scripts run outside Bundler
+      - name: Install httparty
+        run: gem install httparty -v '~> 0.24' --no-document
+
       - name: Resolve version
         env:
           INPUT_VERSION: ${{ inputs.version }}

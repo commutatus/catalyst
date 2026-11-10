@@ -10,14 +10,10 @@
 # Exits non-zero when no guide could be generated, so the release is never documented
 # with a fabricated "no action needed" answer.
 
-require "net/http"
-require "uri"
 require "json"
 require "date"
 
-API_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = ENV.fetch("OPENROUTER_MODEL", nil).to_s.strip.then { |m| m.empty? ? "openai/gpt-6-luna" : m }
-MAX_OUTPUT_TOKENS = 80_000
+require_relative "open_router_service"
 
 # Per-section character budgets keep the prompt bounded so the model always
 # has room to return the complete JSON payload instead of being truncated.
@@ -54,61 +50,20 @@ def build_prompt(version, context_dir)
     .gsub("{SECTIONS}", sections.join("\n\n"))
 end
 
-def response_format
-  {
-    type: "json_schema",
-    json_schema: {
-      name: "migration_guide",
-      strict: true,
-      schema: {
-        type: "object",
-        properties: {
-          required: {type: "boolean"},
-          manual_intervention: {type: "boolean"},
-          manual_intervention_reason: {type: %w[string null]},
-          summary: {type: "string"},
-          guide_markdown: {type: %w[string null]}
-        },
-        required: %w[required manual_intervention manual_intervention_reason summary guide_markdown],
-        additionalProperties: false
-      }
-    }
-  }
-end
-
+# Any failure fails the job: the release is never documented with a fabricated
+# "no action needed" answer.
 def call_openrouter(prompt)
-  api_key = ENV.fetch("OPENROUTER_API_KEY") { abort "OPENROUTER_API_KEY not set" }
-
-  uri = URI(API_ENDPOINT)
-  http = Net::HTTP.new(uri.host, uri.port)
-  http.use_ssl = true
-  http.read_timeout = 300
-
-  request = Net::HTTP::Post.new(uri)
-  request["Content-Type"] = "application/json"
-  request["Authorization"] = "Bearer #{api_key}"
-  request["HTTP-Referer"] = "https://github.com/commutatus/cm-admin"
-  request["X-Title"] = "catalyst-migration-guide"
-  request.body = JSON.generate({
-    model: MODEL,
+  OpenRouterService.new(title: "catalyst-migration-guide").structured_chat(
+    schema_name: :migration_guide,
+    temperature: 0.2,
     messages: [
       {role: "system", content: "You are a senior Rails engineer and technical writer who writes precise, " \
                                 "step-by-step upgrade guides."},
       {role: "user", content: prompt}
-    ],
-    temperature: 0.2,
-    max_tokens: MAX_OUTPUT_TOKENS,
-    response_format:
-  })
-
-  response = http.request(request)
-  abort "OpenRouter API error: #{response.code} #{response.message}" unless response.is_a?(Net::HTTPSuccess)
-
-  data = JSON.parse(response.body)
-  abort "OpenRouter response truncated (max_tokens hit)" if data.dig("choices", 0, "finish_reason") == "length"
-  content = data.dig("choices", 0, "message", "content") or abort "OpenRouter returned no content"
-
-  JSON.parse(content.gsub(/^```json\s*\n?/, "").gsub(/\n?```\s*$/, ""))
+    ]
+  )
+rescue OpenRouterService::Error => e
+  abort e.message
 end
 
 version = ARGV[0] or abort "Usage: ruby generate_migration_guide.rb <version> <context_dir>"
