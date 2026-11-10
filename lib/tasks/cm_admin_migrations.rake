@@ -4,8 +4,8 @@ namespace :cm_admin do
     generated =
       begin
         CmAdmin::MigrationInstaller.install_pending!
-      rescue ActiveRecord::ConnectionNotEstablished => e
-        abort "cm_admin: could not connect to the database to check pending migrations (#{e.message})"
+      rescue ActiveRecord::ActiveRecordError => e
+        abort "cm_admin: could not read the database schema to check pending migrations (#{e.class}: #{e.message})"
       end
 
     if generated.empty?
