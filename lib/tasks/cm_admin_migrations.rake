@@ -1,7 +1,7 @@
 namespace :cm_admin do
   desc "Copy pending cm-admin migrations into the app's db/migrate"
   task install_migrations: :environment do
-    generated = CmAdmin::MigrationInstaller.install_pending!
+    generated = CmAdmin::Migrations.install_pending!
 
     if generated.empty?
       puts "✅ No pending cm-admin migrations."
