@@ -44,15 +44,21 @@ module CmAdmin
         end
       end
 
+      # Templates that read generator-only locals (e.g. `missing`) and must be
+      # installed through their own generator.
+      GENERATOR_ONLY_TEMPLATES = %w[add_audit_metadata_to_versions].freeze
+
       def render(template_name)
+        if GENERATOR_ONLY_TEMPLATES.include?(template_name)
+          warn "cm_admin: skipping #{template_name} - it needs generator context. " \
+               "Run `rails generate cm_admin:#{template_name}` instead."
+          return
+        end
+
         template_path = MigrationChecker.template_path(template_name)
         return unless File.exist?(template_path)
 
         ERB.new(File.read(template_path), trim_mode: "-").result(TemplateContext.new.binding_for_template)
-      rescue NameError => e
-        warn "cm_admin: skipping #{template_name} - it requires generator context " \
-             "(#{e.message}). Run its cm_admin generator instead."
-        nil
       end
 
       # Starts after the newest existing version so generated files never
