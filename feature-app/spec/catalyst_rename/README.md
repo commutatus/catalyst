@@ -104,9 +104,8 @@ Measured on `feature-app`, which uses the engine the way a client app does.
 **Run once per app:** the stored class name backfill (before the aliases are removed) and, if wanted,
 the table rename migration.
 
-**Engine side, so clients don't notice:** MCP tool names are also built from `model.name`
-(`cm_role_list` would become `catalyst/role_list`, which is invalid), so they need the same legacy
-name treatment as URLs.
+**MCP tool names change** (`cm_role_list` becomes `role_list`, see decision 7). Existing connectors
+and any prompts that name tools need updating.
 
 ## Decisions
 
@@ -129,12 +128,19 @@ name treatment as URLs.
 6. **`users.cm_role_id`:** never renamed physically; `ct_role_id` (or `catalyst_role_id`) is a Ruby
    alias.
 
+7. **MCP tool names:** drop the `Catalyst::` prefix (`Catalyst::Role` → `role_list`), and flatten any
+   other namespace with underscores (`Billing::Invoice` → `billing_invoice_list`). Breaking existing
+   connectors is accepted. Nothing checks tool names for duplicates today, and a host model `Role`
+   would also produce `role_list`, so the engine must check at boot: the host model keeps the plain
+   name, and the engine's tool falls back to `catalyst_role_list` with a logged warning. The same check
+   covers names truncated to the 64-character limit.
+
 ### Open
 
-7. **Model naming:** `CtRole` (drop-in, no prerequisites) or `Catalyst::Role` (needs namespaced-model
+8. **Model naming:** `CtRole` (drop-in, no prerequisites) or `Catalyst::Role` (needs namespaced-model
    support in the engine, and the host concern convention moved to its own namespace, such as
    `Catalyst::Admin::BlogPost`). With `Catalyst::Role`, tables can still be `ct_roles` through
    `self.table_name`; `isolate_namespace` would otherwise prefix them `catalyst_`.
-8. **Bridge release:** deferred until 1–7 are settled.
-9. **Front-end names, host override paths and the deprecation window:** as proposed above, to be
+9. **Bridge release:** deferred until the decisions above are settled.
+10. **Front-end names, host override paths and the deprecation window:** as proposed above, to be
    confirmed in Phase 1.
