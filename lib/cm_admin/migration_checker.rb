@@ -33,7 +33,9 @@ module CmAdmin
       end
 
       def migration_file_exists?(migrate_dir, migration_name)
-        Dir.glob(File.join(migrate_dir.to_s, "*_#{migration_name}.rb")).any?
+        Dir.glob(File.join(migrate_dir.to_s, "*_#{migration_name}.rb")).any? do |file|
+          File.basename(file).match?(/\A\d+_#{migration_name}\.rb\z/)
+        end
       end
 
       def default_migrate_dir
