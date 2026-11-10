@@ -13,14 +13,14 @@ module CmAdmin
 
       # A template is pending when the app has no migration file for its class
       # in db/migrate AND its operations are not already applied in the schema.
-      def pending_migrations(migrate_dir: default_migrate_dir)
+      def pending_migrations(migrate_dir: default_migrate_dir, strict: false)
         return [] unless migrate_dir
 
         template_paths.reject do |path|
           content = File.read(path)
           migration_name = migration_name_for(content)
           (migration_name && migration_file_exists?(migrate_dir, migration_name)) ||
-            !has_pending_operations?(content)
+            !has_pending_operations?(content, strict: strict)
         end.map { |path| File.basename(path, ".tt") }
       end
 
@@ -46,13 +46,21 @@ module CmAdmin
         Dir.glob(File.join(MIGRATIONS_PATH, "*.tt")).sort
       end
 
-      def has_pending_operations?(content)
-        parse_migration_operations(content).any? { |op| check_operation(op) }
+      def has_pending_operations?(content, strict:)
+        parse_migration_operations(forward_source(content)).any? { |op| check_operation(op, strict: strict) }
+      end
+
+      # `down` undoes the migration, so its operations always look pending
+      # against an already-migrated schema. Templates define it after up/change.
+      def forward_source(content)
+        content.split(/^\s*def\s+down\b/, 2).first
       end
 
       # operations used so far.
       OPERATION_PATTERNS = {
         create_table: {regex: /create_table\s+:(\w+)/, keys: [:table]},
+        create_join_table: {regex: /create_join_table\s+:(\w+),\s+:(\w+)/, keys: %i[table_1 table_2]},
+        rename_table: {regex: /rename_table\s+:(\w+),\s+:(\w+)/, keys: %i[old_table new_table]},
         add_column: {regex: /add_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
         add_index_with_name: {regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name]},
         rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
@@ -76,6 +84,8 @@ module CmAdmin
 
       CHECK_RULES = {
         create_table: ->(op) { !table_exists?(op[:table]) },
+        create_join_table: ->(op) { !table_exists?(join_table_name(op[:table_1], op[:table_2])) },
+        rename_table: ->(op) { table_exists?(op[:old_table]) && !table_exists?(op[:new_table]) },
         add_column: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], op[:column]) },
         add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
         rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
@@ -83,17 +93,27 @@ module CmAdmin
         add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") }
       }.freeze
 
-      def check_operation(operation)
+      # strict is true for `rails cm_admin:install_migrations` and false for the
+      # development boot warning.
+      def check_operation(operation, strict: false)
         rule = CHECK_RULES[operation[:type]]
         return if rule.nil?
 
         instance_exec(operation, &rule)
       rescue => e
+        raise if strict
+
         Rails.logger.debug("CmAdmin: Error checking operation #{operation.inspect}: #{e.message}")
+        false
       end
 
       def table_exists?(table_name)
         ActiveRecord::Base.connection.table_exists?(table_name)
+      end
+
+      # Same naming as Rails' create_join_table: sorted names, shared prefix kept once.
+      def join_table_name(table_1, table_2)
+        [table_1, table_2].sort.join("\0").gsub(/^(.*_)(.+)\0\1(.+)/, '\1\2_\3').tr("\0", "_")
       end
 
       def column_exists?(table_name, column_name)

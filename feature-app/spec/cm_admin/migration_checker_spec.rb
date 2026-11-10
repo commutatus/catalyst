@@ -31,6 +31,52 @@ RSpec.describe CmAdmin::MigrationChecker do
 
       expect(described_class.pending_migrations(migrate_dir: migrate_dir)).to be_empty
     end
+
+    context "against the test database schema" do
+      it "skips templates whose tables and columns already exist" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("create_otp_requests", "create_ct_user_groups", "create_join_table_cm_role_ct_user_group")
+      end
+
+      it "ignores operations in down so applied migrations are not reported" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("add_name_to_api_token", "remove_status_from_api_token", "ct_page_view")
+      end
+
+      it "reports a template whose columns are missing" do
+        allow(ActiveRecord::Base.connection).to receive(:column_exists?).and_call_original
+        allow(ActiveRecord::Base.connection).to receive(:column_exists?)
+          .with("cm_webhook_events", "recipient_type").and_return(false)
+
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .to include("add_recipient_to_cm_webhook_events")
+      end
+
+      it "reports a rename_table template while the old table still exists" do
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).and_call_original
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).with("file_imports").and_return(true)
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).with("ct_file_imports").and_return(false)
+
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .to include("rename_file_import_and_export_tables")
+      end
+    end
+
+    context "when the schema cannot be read" do
+      before do
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?)
+          .and_raise(ActiveRecord::ConnectionNotEstablished)
+      end
+
+      it "treats operations as applied for the boot warning" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir)).to be_empty
+      end
+
+      it "raises when strict" do
+        expect { described_class.pending_migrations(migrate_dir: migrate_dir, strict: true) }
+          .to raise_error(ActiveRecord::ConnectionNotEstablished)
+      end
+    end
   end
 
   describe ".check_pending_migrations!" do

@@ -6,7 +6,7 @@ module CmAdmin
   class MigrationInstaller
     class << self
       def install_pending!(migrate_dir = MigrationChecker.default_migrate_dir)
-        install(MigrationChecker.pending_migrations(migrate_dir: migrate_dir), migrate_dir)
+        install(MigrationChecker.pending_migrations(migrate_dir: migrate_dir, strict: true), migrate_dir)
       end
 
       # Returns the paths of the generated files. Templates that are unknown,
