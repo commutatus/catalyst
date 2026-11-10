@@ -5,6 +5,7 @@ require_relative "support/flatpickr_helpers"
 require_relative "support/capybara"
 require_relative "support/cm_admin_helpers"
 require_relative "support/screenshot_helper"
+require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
@@ -51,6 +52,7 @@ RSpec.configure do |config|
   config.include CmAdminHelpers
   config.include ViewComponent::TestHelpers, type: :component
   config.include Capybara::RSpecMatchers, type: :component
+  config.include ErrorReportingHelpers
   config.define_derived_metadata(file_path: %r{/spec/components/}) { |metadata| metadata[:type] ||= :component }
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your

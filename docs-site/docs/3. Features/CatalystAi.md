@@ -148,7 +148,8 @@ runtime behavior (create them via
    conversation's `total_cost` — visible per message and in the Cost
    Trackings index (filterable by provider and model).
 7. On failure the reply is marked `failed` with a friendly error message and
-   the exception is reported via Airbrake.
+   the exception is reported through `Rails.error`
+   (see [Error reporting](./ErrorReporting.md)).
 8. Voice input uploads the recording as a `CtBotTranscription` (audio
    attached, linked to the open conversation if any) and enqueues
    `CtBotTranscriptionJob`. The job stores the transcribed text, status and
