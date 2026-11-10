@@ -292,8 +292,13 @@ module CmAdmin
       #    end
       #  end
       def row(display_if: nil, html_attrs: nil, &)
-        @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        row = CmAdmin::Models::Row.new(@current_action, self, display_if, html_attrs, &)
+        if @current_step
+          @current_step.entities << row
+        else
+          @available_fields[@current_action.name.to_sym] ||= []
+          @available_fields[@current_action.name.to_sym] << row
+        end
       end
 
       # Create a new section on page or form.
@@ -307,9 +312,28 @@ module CmAdmin
       #    field :title, input_type: :string
       #  end
       def cm_section(section_name, display_if: nil, col_size: nil, html_attrs: nil, partial: nil, dynamic_fields: nil, &)
-        @available_fields[@current_action.name.to_sym] ||= []
-        @available_fields[@current_action.name.to_sym] << CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
+        section = CmAdmin::Models::Section.new(section_name, @current_action, self, display_if, html_attrs,
           col_size, partial, dynamic_fields, &)
+        if @current_step
+          @current_step.entities << section
+        else
+          @available_fields[@current_action.name.to_sym] ||= []
+          @available_fields[@current_action.name.to_sym] << section
+        end
+      end
+
+      def step(name, &)
+        raise ArgumentError, "Step blocks can be used only with new or edit actions" unless %w[new edit].include?(@current_action&.name)
+
+        current_step = CmAdmin::Models::Step.new(name, current_action: @current_action, cm_model: self)
+        @current_action.steps << current_step
+        previous_step = @current_step
+        @current_step = current_step
+        begin
+          instance_eval(&)
+        ensure
+          @current_step = previous_step
+        end
       end
 
       # @deprecated Use {#cm_section} instead of this method
@@ -353,9 +377,7 @@ module CmAdmin
 
         if duplicate_columns.size.positive?
           duplicate_columns.each do |column|
-            if options[:field_type].to_s != "association"
-              terminate = true
-            elsif options[:field_type].to_s == "association" && column.association_name.to_s == options[:association_name].to_s
+            if options[:field_type].to_s != "association" || column.association_name.to_s == options[:association_name].to_s
               terminate = true
             end
           end
@@ -469,6 +491,8 @@ module CmAdmin
           show_on_index:,
           success_message:, error_message:, &
         )
+
+        @action.group_name = group_name if group_name.present?
 
         if @current_group
           @action.group_name = @current_group[:name]

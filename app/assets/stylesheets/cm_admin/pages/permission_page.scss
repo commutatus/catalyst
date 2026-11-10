@@ -5,7 +5,8 @@
   .permission-search-wrapper {
     max-width: 400px;
     padding: 24px 24px 0;
-    @media screen and (max-width: 767px) {
+
+    @media screen and (width <= 767px) {
       max-width: 100%;
     }
   }
@@ -15,10 +16,12 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     align-items: start;
-    @media screen and (max-width: 991px) {
+
+    @media screen and (width <= 991px) {
       grid-template-columns: repeat(2, 1fr);
     }
-    @media screen and (max-width: 767px) {
+
+    @media screen and (width <= 767px) {
       grid-template-columns: 1fr;
     }
   }
@@ -27,11 +30,12 @@
     margin-bottom: 0 !important;
     padding: 16px;
     background-color: $grey-lightest-clr;
-    border: 1px solid var(--bs-gray-300);
+    border: 1px solid #{$gray-300};
     mix-blend-mode: multiply;
     border-radius: 4px;
   }
 
+  // stylelint-disable-next-line selector-class-pattern -- BEM-style class
   .form-container__inner {
     margin-top: 16px;
     padding: 16px !important;
@@ -41,20 +45,28 @@
   .form-title-wrapper {
     display: flex;
     align-items: center;
-    .title-switch {
-      @extend .form-check, .form-switch;
-    }
+    gap: 8px;
+
     .form-title {
       margin-bottom: 0;
     }
   }
 
   .permission-check {
-    @extend .form-check;
     display: flex;
     align-items: center;
+
+    // Bootstrap 6 dropped the floated .form-check input, so lay out the checkbox and label here.
+    // stylelint-disable-next-line selector-class-pattern -- BEM-style class
+    .permission-form__checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     min-height: 35px;
     margin-bottom: 8px !important;
+
     input[type="checkbox"] {
       cursor: pointer;
     }
@@ -72,6 +84,7 @@
 
   .cm-checkbox-label {
     min-width: 70px;
+
     .action-name {
       font-size: $t4-text;
       margin-right: 8px;

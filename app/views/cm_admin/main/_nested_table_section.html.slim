@@ -24,7 +24,7 @@
                       = index
                   - nested_field.fields.each do |field|
                     td data-field-type="#{field.field_type}" *field.header_html_attrs
-                      span.cell-content-wrapper class="#{field.field_type.to_s} "
+                      span.cell-content-wrapper data-field-type="#{field.field_type}"
                         = show_field_value(record, field)
                         = copy_to_clipboard_button if display_copy_button?(field, record)
             - elsif associated_records.present?
@@ -32,7 +32,7 @@
               tr
                 - nested_field.fields.each do |field|
                   td data-field-type="#{field.field_type}" *field.header_html_attrs
-                    span.cell-content-wrapper class="#{field.field_type.to_s} "
+                    span.cell-content-wrapper data-field-type="#{field.field_type}"
                       = show_field_value(record, field)
                       = copy_to_clipboard_button if display_copy_button?(field, record)
 

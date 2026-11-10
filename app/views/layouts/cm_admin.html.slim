@@ -1,5 +1,5 @@
 doctype html
-html
+html data-bs-theme="light"
   head
     = render 'layouts/shared/gtm_head'
     title
@@ -20,7 +20,8 @@ html
       | window.cmAdminConfig = {
       |   displayDateFormat: "#{j CmAdmin.config.display_date_format}",
       |   displayDateTimeFormat: "#{j CmAdmin.config.display_datetime_format}",
-      |   mountPath: "#{j CmAdmin::Engine.mount_path}"
+      |   mountPath: "#{j CmAdmin::Engine.mount_path}",
+      |   defaultRedirectPath: "#{j Current.user&.cm_role&.default_redirect_path || ''}"
       | };
     script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"
     script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"

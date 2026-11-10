@@ -92,7 +92,7 @@ module CmAdmin
           color = ar_object.send(field.field_name)
           return unless color.present?
 
-          content_tag :div, class: "d-flex flex-wrap gap-2 align-items-center" do
+          content_tag :div, class: "d-flex flex-wrap gap-3 align-items-center" do
             concat content_tag(:div, "", class: "color-shade-box", style: "background-color: #{color}")
             concat content_tag(:span, " #{color}")
           end
@@ -174,9 +174,9 @@ module CmAdmin
       end
 
       def capture_field_error(err, ar_object, field_name)
-        Airbrake.notify(err, context: {model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id)})
+        CmAdmin.report_error(err, model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id))
 
-        content_tag(:span, "ERR: Contact Support", class: "text-danger", title: err.message)
+        content_tag(:span, "ERR: Contact Support", class: "fg-danger", title: err.message)
       end
 
       def copyable_enabled?(field, ar_object)
@@ -262,7 +262,7 @@ module CmAdmin
       end
 
       def show_row_fields(ar_object, row, col_size: nil)
-        content_tag(:div, class: "row mb-2 gap-2") do
+        content_tag(:div, class: "row mb-3 gap-3") do
           row.row_fields.map do |field|
             next unless field.display_if.call(ar_object)
 
@@ -277,7 +277,7 @@ module CmAdmin
       end
 
       def show_row_widgets(ar_object, row)
-        content_tag(:div, class: "row mb-2") do
+        content_tag(:div, class: "row mb-3") do
           row.widgets.map do |widget|
             next unless widget.display_if.call(ar_object)
 

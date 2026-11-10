@@ -8,15 +8,10 @@
   - if flash['success'].present?
     = toast_message(flash['success'].to_s, 'success')
   .form-field-wrapper
-    = hidden_field_tag :otp, nil, data: { otp_input_target: 'value' }
-    .otp-input-group
-      - 6.times do |index|
-        - if index == 3
-          span.otp-separator aria-hidden='true' –
-        = tag.input type: 'text', class: 'form-control otp-input-box', maxlength: 6, required: true,
-          inputmode: 'numeric', pattern: '[0-9]', autocomplete: index.zero? ? 'one-time-code' : 'off',
-          aria: { label: "OTP digit #{index + 1}" },
-          data: { otp_input_target: 'digit', action: 'input->otp-input#input keydown->otp-input#keydown paste->otp-input#paste focus->otp-input#select' }
+    / Bootstrap 6 OTP input: one real field drawn as six slots, split 3-3 by a separator.
+    .otp.otp-lg data-bs-otp='' data-bs-groups='[3,3]' data-otp-input-target='otp'
+      = text_field_tag :otp, nil, class: 'otp-input', maxlength: 6, required: true,
+        autocomplete: 'one-time-code', aria: { label: 'One-time password' }
   .form-actions
     = submit_tag used_for == 'sign_in' ? 'Login' : 'Submit', class: 'btn-cta auth-btn-cta'
   .resend-otp-container

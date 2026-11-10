@@ -12,7 +12,7 @@
           strong
             | #{@email}
     .custom-auth-alert role="alert"
-      div.me-2
+      div.me-3
         i class="fa fa-circle-info"
       div
         p.alert-heading 
@@ -34,7 +34,7 @@
         .field
           .form-field-wrapper
             label Password
-            = password_field_tag :password, nil, class: 'form-control mb-3', placeholder: 'Enter the Password'
+            = password_field_tag :password, nil, class: 'form-control mb-5', placeholder: 'Enter the Password'
             label Confirm Password
             = password_field_tag :password_confirmation, nil, class: 'form-control', placeholder: 'Confirm the Password'
         .form-actions

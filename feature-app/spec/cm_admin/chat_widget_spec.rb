@@ -210,6 +210,54 @@ RSpec.describe "Chat widget", type: :request do
     end
   end
 
+  describe "transcription linking" do
+    before do
+      allow(CtBotTranscriptionJob).to receive(:perform_later)
+    end
+
+    let!(:transcription) { FactoryBot.create(:ct_bot_transcription, user:, ct_bot_conversation: conversation) }
+
+    it "links an unlinked transcription to a message created in a conversation" do
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      message = conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(conversation.id)
+    end
+
+    it "links an unlinked transcription to the message when a conversation is created" do
+      transcription.update!(ct_bot_conversation: nil)
+
+      post "/cm_admin/bot_conversations",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      new_conversation = CtBotConversation.order(:id).last
+      message = new_conversation.ct_bot_messages.user.last
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+      expect(transcription.ct_bot_conversation_id).to eq(new_conversation.id)
+    end
+
+    it "does not link a transcription that is already linked to a message" do
+      message = FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      transcription.update!(ct_bot_message: message)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [transcription.id]}}
+
+      expect(transcription.reload.ct_bot_message_id).to eq(message.id)
+    end
+
+    it "does not link another user's transcription" do
+      other = FactoryBot.create(:ct_bot_transcription, ct_bot_conversation: conversation)
+
+      post "/cm_admin/bot_conversations/#{conversation.id}/messages",
+        params: {ct_bot_message: {content: "hello", ct_bot_transcription_ids: [other.id]}}
+
+      expect(other.reload.ct_bot_message_id).to be_nil
+    end
+  end
+
   context "when Catalyst AI is disabled for the user's role" do
     let(:user) { FactoryBot.create(:user) }
 

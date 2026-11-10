@@ -53,7 +53,7 @@ export default class extends Controller {
     this.resetButton?.addEventListener("click", this.resetHandler);
 
     this.hiddenModalHandler = () => this.resetModal();
-    this.element.addEventListener("hidden.bs.modal", this.hiddenModalHandler);
+    this.element.addEventListener("hidden.bs.dialog", this.hiddenModalHandler);
 
     this.frameLoadHandler = () => this.renderTable(this.appliedColumns());
     document.addEventListener("turbo:frame-load", this.frameLoadHandler);
@@ -89,7 +89,7 @@ export default class extends Controller {
     this.resetButton?.removeEventListener("click", this.resetHandler);
     this.hiddenModalHandler &&
       this.element.removeEventListener(
-        "hidden.bs.modal",
+        "hidden.bs.dialog",
         this.hiddenModalHandler
       );
     this.frameLoadHandler &&
@@ -123,7 +123,7 @@ export default class extends Controller {
     document.dispatchEvent(new CustomEvent(VIEW_CHANGED_EVENT));
     this.renderTable(columns);
     this.toggleResetButton();
-    bootstrap.Modal.getInstance(this.element)?.hide();
+    bootstrap.Dialog.getInstance(this.element)?.hide();
   }
 
   resetView() {
