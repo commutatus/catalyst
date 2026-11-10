@@ -3,7 +3,6 @@ module CmAdmin
     module Alert
       class Component < CmAdmin::ApplicationComponent
         TYPES = %i[primary secondary accent success danger warning info inverse].freeze
-        # Bootstrap 6 has no light or dark theme; map them so alerts defined for Bootstrap 5 keep rendering.
         LEGACY_TYPES = {light: :secondary, dark: :inverse}.freeze
         DEFAULT_ICONS = {
           success: "fa fa-circle-check",
@@ -12,8 +11,6 @@ module CmAdmin
         }.freeze
         FALLBACK_ICON = "fa fa-circle-info"
 
-        # header and body are rendered as raw HTML because the `alert` DSL accepts HTML strings.
-        # wrapper: false renders only the banner body, for callers (such as flash toasts) that supply their own container.
         def initialize(header:, body: nil, type: :info, icon: nil, wrapper: true, **html_attrs)
           @header = header
           @body = body

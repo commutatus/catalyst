@@ -1,7 +1,6 @@
 module CmAdmin
   module UI
     module Modal
-      # Bootstrap 6 replaced Modal with Dialog, built on the native <dialog> element.
       class Component < CmAdmin::ApplicationComponent
         SIZES = %i[sm md lg xl fullscreen].freeze
 

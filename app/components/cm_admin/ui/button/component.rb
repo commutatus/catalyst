@@ -34,7 +34,6 @@ module CmAdmin
           @href.present? && @disabled
         end
 
-        # Links can't be disabled natively, so a disabled link drops its href and is hidden from keyboard focus.
         def link_attributes
           @disabled ? {"aria-disabled": "true", tabindex: "-1"} : {href: @href}
         end
