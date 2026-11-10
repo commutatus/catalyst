@@ -75,6 +75,39 @@ indexes are renamed with the table. Conditions:
   `Prompt` or `Setting` gets a concern with the same constant as the engine model, and the host file
   silently replaces the engine model (see `zeitwerk_namespace_alias_spec.rb`).
 
+### Client app work if engine models become `Catalyst::Role`
+
+Measured on `feature-app`, which uses the engine the way a client app does.
+
+**Required when upgrading (only in apps that do these things; the engine can detect each at boot):**
+
+- **Overriding an engine model with a file of the same name** (`feature-app/app/models/api_token.rb`).
+  A host file only shadows the engine's while both are at the same path, so the override has to move
+  to `app/models/catalyst/`, or be done by reopening the class instead.
+- **Including an engine concern whose name becomes a model** (`include CmAdmin::ApiToken`).
+  `CmAdmin::ApiToken` would be the model class itself. Avoided entirely if the engine models that are
+  unprefixed today (`ApiToken`, `OtpRequest`, `Translation`) stay top-level.
+- **A host model whose name matches an engine model's new short name** (`Role`, `Permission`,
+  `Comment`, `Prompt`, `CronJob`, `EmailLog`, `SupportTicket`, `UserGroup`, `PageView`, …) and has an
+  admin concern. The concern must move to the new namespace. `feature-app` has none.
+
+**Mechanical, done by a codemod before 11.0** (old names keep working through aliases until then):
+
+- Admin concerns moved to their own namespace (such as `Catalyst::Admin::BlogPost`): 15 files and
+  15 `include` lines. Required by 11.0, because every new engine model could otherwise collide with a
+  host model of the same name.
+- `cm_admin do` and the 8 prefixed DSL methods: about 150 lines in 15 files.
+- References to engine models (`CmRole` → `Catalyst::Role`): 9 in `app/`, 19 in `config/`, 3 in
+  seeds, 152 in specs.
+- `CmAdmin.configure`, the `CmAdmin` policy, controller and helper modules, and the Gemfile entry.
+
+**Run once per app:** the stored class name backfill (before the aliases are removed) and, if wanted,
+the table rename migration.
+
+**Engine side, so clients don't notice:** MCP tool names are also built from `model.name`
+(`cm_role_list` would become `catalyst/role_list`, which is invalid), so they need the same legacy
+name treatment as URLs.
+
 ## Decisions
 
 ### Agreed
