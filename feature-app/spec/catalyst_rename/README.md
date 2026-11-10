@@ -63,36 +63,45 @@ indexes are renamed with the table. Conditions:
 - **Two `belongs_to` on one foreign key** (`cm_role` and `ct_role`) work interchangeably for reads,
   `where`, `joins` and `includes`.
 
-## Decisions for Phase 1
+### Namespaced engine models (`Catalyst::Role`) need two prerequisites
 
-Recommendations are in brackets.
+- **The engine has no namespaced-model support.** About 90 string interpolations across 29 files build
+  controller and policy constants, routes and route helper names from `model.name`.
+  `"Catalyst::Role".tableize` is `catalyst/roles`, the route helper would be
+  `cm_index_catalyst/role`, and defining the generated controller raises
+  `NameError: wrong constant name Catalyst::RoleController` at boot.
+- **Host concerns share the namespace.** Each host model's admin concern is `CmAdmin::<Model>`, which
+  becomes `Catalyst::<Model>`. A host model named `Role`, `Comment`, `Permission`, `Notification`,
+  `Prompt` or `Setting` gets a concern with the same constant as the engine model, and the host file
+  silently replaces the engine model (see `zeitwerk_namespace_alias_spec.rb`).
 
-1. **Gem name** [`catalyst-admin`, with `require "catalyst"`]. `catalyst` is taken on rubygems.org
-   by an unrelated 2011 gem. That only matters if a host Gemfile lists the private source globally
-   instead of in a `source … do` block, but a free name removes the risk.
-2. **Top-level module** [`Catalyst`]. Check client apps for an existing `Catalyst` constant.
-3. **Model and table prefix** [`Ct`/`ct_`, already used by 10 tables]. Namespacing models as
-   `Catalyst::Role` would share the namespace with host concerns (`CmAdmin::BlogCategory` becomes
-   `Catalyst::BlogCategory`), so a host model could collide with an engine model.
-4. **DSL names** (`cm_admin do` plus about 40 `cm_` methods: `cm_index`, `cm_section`,
-   `cm_string_field`, `cm_dropdown_filter`, …) [`catalyst do`, and drop the prefix inside the block,
-   since the DSL already uses unprefixed `tab`, `column`, `filter` and `field`; the old names stay as
-   aliases]. A bare `new` is legal but reads oddly; `new_form` or keeping `cm_new` as the one
-   exception is a judgement call.
-5. **URLs and route helper names** [keep `/cm_admin/cm_roles` style paths through a per-model route
-   name, and redirect later if ever]. Changing them breaks bookmarks, links in sent emails, stored
-   `default_redirect_path` values and host code that calls the helpers.
-6. **Polymorphic and stored class names** [keep writing the old names until a backfill task has run,
-   then switch]. Also covers `cm_permissions.ar_model_name` and `ct_page_views.ar_model_name`.
-7. **`users.cm_role_id`** [never rename physically; expose `ct_role_id` with `alias_attribute`].
-8. **Compatibility views** [created by default; `structure.sql` only for apps with external readers].
-9. **Bridge release** [ship 9.3 first, with `Catalyst = CmAdmin`, the new DSL names as aliases and
-   explicit primary keys on engine models]. Apps can then start writing new names before upgrading,
-   and rolling deploys of the rename are safe.
-10. **Front-end names** (CSS classes, Stimulus identifiers, importmap pins, `cm_sidebar_scroll`, i18n
-    keys `cm_admin.*`) [keep CSS classes; register Stimulus identifiers and importmap pins under both
-    names; add i18n fallbacks].
-11. **Host overrides found by path** (`app/views/cm_admin/<model>/`, `app/assets/*/cm_admin/custom.*`)
-    [keep looking in the old paths as a fallback].
-12. **Deprecation window** [warn from 10.0, remove the compatibility layer in 11.0, and keep model
-    constant aliases until every app has run the backfill].
+## Decisions
+
+### Agreed
+
+1. **Gem name:** `catalyst`. `catalyst` is also an unrelated 2011 gem on rubygems.org, so host
+   Gemfiles must take it from the private server in a `source "…" do` block, and the gemspec should
+   set `allowed_push_host` so it cannot be pushed to rubygems.org by mistake.
+2. **Top-level module:** `Catalyst`, with `CmAdmin = Catalyst` kept as an alias.
+3. **DSL:** `catalyst do`, with the prefix dropped from the 8 host-facing methods: `cm_index`,
+   `cm_show`, `cm_new`, `cm_edit`, `cm_destroy`, `cm_dashboard`, `cm_section` and `cm_show_section`
+   become `index`, `show`, `new`, `edit`, `destroy`, `dashboard`, `section` and `show_section`. None of
+   them clashes with an existing method on `CmAdmin::Model`, and the DSL already uses unprefixed
+   `tab`, `row`, `column`, `filter` and `form`. The old names stay as aliases. The `cm_*_field` and
+   `cm_*_filter` methods are internal view helpers, not DSL, and can be renamed freely.
+4. **URLs and route helper names:** keep the current paths (`/cm_admin/cm_roles`) through a per-model
+   route name.
+5. **Stored class names** (polymorphic `*_type`, `ar_model_name`): keep writing the old names until a
+   backfill task has run, then switch.
+6. **`users.cm_role_id`:** never renamed physically; `ct_role_id` (or `catalyst_role_id`) is a Ruby
+   alias.
+
+### Open
+
+7. **Model naming:** `CtRole` (drop-in, no prerequisites) or `Catalyst::Role` (needs namespaced-model
+   support in the engine, and the host concern convention moved to its own namespace, such as
+   `Catalyst::Admin::BlogPost`). With `Catalyst::Role`, tables can still be `ct_roles` through
+   `self.table_name`; `isolate_namespace` would otherwise prefix them `catalyst_`.
+8. **Bridge release:** deferred until 1–7 are settled.
+9. **Front-end names, host override paths and the deprecation window:** as proposed above, to be
+   confirmed in Phase 1.

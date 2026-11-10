@@ -100,6 +100,30 @@ RSpec.describe "Catalyst rename: Zeitwerk with an aliased namespace" do
     expect(@loader.all_expected_cpaths.values.count("CatalystSpike::ApplicationController")).to eq(1)
   end
 
+  # Why namespaced engine models (Catalyst::Role) clash with the host concern convention: a host
+  # model `Role` gets its admin concern at app/models/concerns/cm_admin/role.rb, which is the same
+  # constant as an engine model at catalyst/role.rb. The host file wins and the engine model is gone.
+  it "lets a host concern replace a namespaced engine model of the same name" do
+    write("engine/catalyst_spike/role.rb", <<~RUBY)
+      module CatalystSpike
+        class Role
+          def self.origin = :engine_model
+        end
+      end
+    RUBY
+    write("host/cm_admin_spike/role.rb", <<~RUBY)
+      module CmAdminSpike
+        module Role
+          def self.origin = :host_concern
+        end
+      end
+    RUBY
+    build_loader
+
+    expect(CatalystSpike::Role).to be_instance_of(Module)
+    expect(CatalystSpike::Role.origin).to eq(:host_concern)
+  end
+
   it "reports constant paths under the real name, which the on_load hooks receive" do
     seen = []
     build_loader
