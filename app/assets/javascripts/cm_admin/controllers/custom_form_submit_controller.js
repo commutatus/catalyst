@@ -89,38 +89,37 @@ export default class extends Controller {
           if (successContainer && error?.success_message) {
             successContainer.classList.remove("hidden");
             successContainer.innerHTML = `
-            <div class="alert-banner-body">
-              <div class="alert-banner-icon">
-                <i class="${error.success_icon || "fa fa-check-circle"} fs-lg ms-3"></i>
-              </div>
-              <div class="alert-banner-content">
-                ${
-                  error.success_header
-                    ? `<div class="alert-banner-header"><p>${error.success_header}</p></div>`
-                    : ""
-                }
-                <div class="alert-banner-text">${error.success_message}</div>
-              </div>
+            <div class="alert-banner-icon flex-shrink-0" aria-hidden="true">
+              <i class="${error.success_icon || "fa fa-check-circle"}"></i>
+            </div>
+            <div class="alert-banner-content">
+              ${
+                error.success_header
+                  ? `<p class="alert-heading alert-banner-header fw-semibold mb-1">${error.success_header}</p>`
+                  : ""
+              }
+              <div class="alert-banner-text">${error.success_message}</div>
             </div>`;
           }
 
           if (errorContainer) {
             errorContainer.classList.remove("hidden");
             errorContainer.innerHTML = `
-            <div class="alert-banner-body">
-              <div class="alert-banner-icon">
-                <i class="${error.error_icon || "fa fa-circle-xmark"} fs-lg ms-3"></i>
-              </div>
-              <div class="alert-banner-content">
-                ${
-                  error.error_header
-                    ? `<div class="alert-banner-header"><p>${error.error_header}</p></div>`
-                    : ""
-                }
-                <div class="alert-banner-text">${errorMessage}</div>
-              </div>
+            <div class="alert-banner-icon flex-shrink-0" aria-hidden="true">
+              <i class="${error.error_icon || "fa fa-circle-xmark"}"></i>
+            </div>
+            <div class="alert-banner-content">
+              ${
+                error.error_header
+                  ? `<p class="alert-heading alert-banner-header fw-semibold mb-1">${error.error_header}</p>`
+                  : ""
+              }
+              <div class="alert-banner-text">${errorMessage}</div>
             </div>`;
-            errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+            errorContainer.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
           }
         });
     } else {

@@ -196,7 +196,10 @@
     background-color: $gray-200;
     color: $gray-600;
     border: 2px solid $gray-300;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
   }
 
   &-label {
@@ -265,9 +268,9 @@
   }
 }
 
-.flag-alert.cm-form-stepper-errors {
+// Places the progressive form's error alert inside the stepper's padding.
+.alert.cm-form-stepper-errors {
   margin: 16px 15px 0;
-  max-width: none;
 }
 
 .cm-progressive-form {
@@ -682,6 +685,6 @@
 
 .form-floating {
   label {
-    color: $floating-label-color !important; 
+    color: $floating-label-color !important;
   }
 }

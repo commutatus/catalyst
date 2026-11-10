@@ -50,23 +50,18 @@ dialog.dialog#changePassword aria-labelledby="changePasswordLabel"
       | Change Password
     button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
   div.p-5
-    .custom-auth-alert role="alert"
-      div.me-3
-        i class="fa fa-circle-info"
-      div
-        p.alert-heading
-          strong
-            | Password Requirements
-        p To keep your account secure, your password must meet the following minimum requirements:
+    = render CmAdmin::UI::Alert::Component.new(header: "Password Requirements", type: :info, icon: "fa fa-circle-info", class: "custom-auth-alert", role: "note") do
+      p To keep your account secure, your password must meet the following minimum requirements:
+      ul
+        li At least 8 characters long
+        li Must include at least three of the following:
         ul
-          li At least 8 characters long
-          li Must include at least three of the following:
-          ul
-            li An uppercase letter (A–Z)
-            li A lowercase letter (a–z)
-            li A number (0–9)
-            li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
-    .password-error-alert.hidden role="alert" data-behaviour="change-password-error"
+          li An uppercase letter (A–Z)
+          li A lowercase letter (a–z)
+          li A number (0–9)
+          li A special character (e.g., !@#$%^&*()-_=+[]{}|;:'",.<>?/)
+    / password-error-alert is kept as a hook; the script fills this alert with the error message.
+    .alert.theme-danger.password-error-alert.mt-5.hidden role="alert" data-behaviour="change-password-error"
 
   = form_tag('/update_password', data: { turbo: false, behaviour: 'change-password' }) do
     = csrf_meta_tags
