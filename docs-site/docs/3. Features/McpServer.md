@@ -469,6 +469,6 @@ Source files:
 - `lib/cm_admin/mcp/tools/global/list_models_tool.rb` — discovery tool
 - `lib/cm_admin/mcp/tools/global/fetch_options_tool.rb` — select filter options fetcher
 - `lib/cm_admin/mcp/tools/models/` — per-model `list`, `get`, `aggregate` tool classes
-- `lib/cm_admin/mcp/authorization.rb` — Pundit `policy_scope` / `authorize!`
+- `lib/cm_admin/authorization.rb` — shared `CmAdmin::Authorization` (permission loading, `policy_scope`, `authorize!`)
 - `lib/cm_admin/mcp/tool_schema.rb` — cm_admin fields/filters → tool input/output schemas
 - `lib/cm_admin/mcp/record_serializer.rb` — record → field-values hash (`fields`) and full show response (`show`)

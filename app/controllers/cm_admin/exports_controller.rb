@@ -32,8 +32,6 @@ module CmAdmin
 
     private
 
-    def set_current_user_permission
-      CmCurrent.user_permissions = Current.user.cm_role.cm_permissions if Current.user.cm_role.present?
-    end
+    def set_current_user_permission = CmAdmin::Authorization.load_permissions
   end
 end

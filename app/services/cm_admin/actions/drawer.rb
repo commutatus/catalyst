@@ -11,8 +11,7 @@ module CmAdmin
 
       def existing_record_drawer
         drawer_action = CmAdmin::Models::Action.find_by(model, name: params[:action_name])
-        scoped_model = "CmAdmin::#{model.name}Policy::#{params[:action_name].capitalize}Scope".constantize.new(Current.user,
-          model.name.constantize).resolve
+        scoped_model = CmAdmin::Authorization.policy_scope(model.name, params[:action_name])
         assign_instance_variable(:@action, drawer_action)
         assign_instance_variable(:@ar_object, fetch_ar_object(scoped_model, params[:ar_object_id]))
         assign_instance_variable(:@alerts, drawer_action.alerts)

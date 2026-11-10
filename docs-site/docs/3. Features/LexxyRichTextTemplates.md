@@ -164,8 +164,7 @@ The Lexxy prompt system is integrated into rich text fields via the `build_lexxy
 
 ```ruby
 def build_lexxy_prompt
-  policy_scope_name = "CmAdmin::#{@model.ar_model.name}PolicyRichTextTemplateScope"
-  templates = policy_scope_name.constantize.new(Current.user, ::CmPrompt).resolve
+  templates = CmAdmin::Authorization.policy_scope(@model.ar_model.name, :rich_text_templates, ::CmPrompt)
   template_items = templates.map { |t| build_lexxy_item(t) }.join
   <<~HTML.html_safe
     <lexxy-prompt trigger="/" name="template" insert-editable-text>#{template_items}</lexxy-prompt>

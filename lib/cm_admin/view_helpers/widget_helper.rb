@@ -51,8 +51,7 @@ module CmAdmin
 
       def fetch_table_records(table_widget, ar_object)
         table_model = table_widget.associated_model_name&.constantize || ar_object.name.constantize
-        policy_class_name = "CmAdmin::#{table_model.name}PolicyIndexScope"
-        policy_scoped_records = policy_class_name.constantize.new(Current.user, table_model).resolve
+        policy_scoped_records = CmAdmin::Authorization.policy_scope(table_model.name, :index, table_model)
         method_name = table_widget.source_method
         scoped_filters = scope_filters_to_dashboard(CmAdmin::Utils.decode_filter_params(params[:filters]) || {})
         scoped_sort = scoped_sort_params(table_widget)

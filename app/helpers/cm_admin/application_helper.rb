@@ -27,7 +27,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)

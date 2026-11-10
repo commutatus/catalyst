@@ -71,7 +71,7 @@ module CmAdmin
       instance_eval(&) if block_given?
       actions unless @actions_set
       define_controller
-      define_pundit_policy(@ar_model) unless @override_policy
+      CmAdmin::Authorization.define_policies(@ar_model, @available_actions) unless @override_policy
     end
 
     class << self
@@ -228,8 +228,8 @@ module CmAdmin
       return unless current_action
 
       @current_action = current_action
-      records_source = ScopedRecordLookup.records_source(@ar_model, @name, current_action.name)
-      @ar_object = ScopedRecordLookup.fetch_ar_object(records_source, params[:id])
+      records_source = CmAdmin::Authorization.policy_scope(@name, current_action.name, @ar_model)
+      @ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
       if @current_action.child_records
         child_records = @ar_object.send(@current_action.child_records)
         @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
@@ -389,53 +389,6 @@ module CmAdmin
         end
       end
       replace_constant(CmAdmin, "#{@name}Controller", klass)
-    end
-
-    def define_pundit_policy(ar_model)
-      available_actions = @available_actions
-      if available_actions.present?
-        klass = Class.new(ApplicationPolicy) do
-          include CmAdmin::PermissionHelper
-
-          available_actions.each do |action|
-            define_method :"#{action.name}?" do
-              return false unless Current.user.respond_to?(:cm_role_id)
-              return false if Current.user.cm_role.nil?
-              return false if CmCurrent.user_permissions.empty?
-
-              has_access_to?(ar_model, action)
-            end
-          end
-        end
-      end
-      policy = replace_constant(CmAdmin, "#{ar_model.name}Policy", klass)
-
-      available_actions.each do |action|
-        next if %w[custom_action_modal custom_action].include?(action.name)
-
-        klass = Class.new(policy) do
-          def initialize(user, scope)
-            @user = user
-            @scope = scope
-          end
-
-          define_method :resolve do
-            # action_name = Current.request_params.dig("action")
-            permission = find_permission_by(ar_model, action)
-            if permission.present? && permission.scope_name.present?
-              scope.send(permission.scope_name)
-            else
-              scope.all
-            end
-          end
-
-          private
-
-          attr_reader :user, :scope
-        end
-        replace_constant(CmAdmin, "#{ar_model.name}Policy#{action.name.classify}Scope", klass)
-        replace_constant(policy, "#{action.name.classify}Scope", klass)
-      end
     end
 
     private

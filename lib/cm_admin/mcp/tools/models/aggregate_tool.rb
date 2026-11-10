@@ -18,7 +18,7 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              records = Authorization.policy_scope(model)
+              records = CmAdmin::Authorization.policy_scope(model.name, :index, model, missing: :none)
               records = Filters.apply(records, model, args["filters"] || {})
 
               function = args["function"]

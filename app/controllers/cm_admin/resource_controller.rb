@@ -78,14 +78,6 @@ module CmAdmin
       CmCurrent.action_name = nil
     end
 
-    def set_current_user_permission
-      cm_role = Current.user.cm_role
-      return unless cm_role.present?
-
-      cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: 1.day) do
-        cm_role.cm_permissions
-      end
-      CmCurrent.user_permissions = cm_permissions || []
-    end
+    def set_current_user_permission = CmAdmin::Authorization.load_permissions
   end
 end
