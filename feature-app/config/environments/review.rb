@@ -11,4 +11,7 @@ Rails.application.configure do
 
   # Uploads go to the app's Tigris bucket (see the workflow) so they survive redeploys.
   config.active_storage.service = :tigris
+
+  # Lookbook is served at /lookbook (see routes.rb); ViewComponent only enables previews in development and test by default.
+  config.view_component.previews.enabled = true
 end

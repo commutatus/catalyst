@@ -10,6 +10,7 @@ require "rswag/ui"
 require "ruby_llm"
 require_relative "cm_mcp"
 require_relative "webhook_router"
+require_relative "components_inflector"
 
 module Contracts
 end
@@ -96,6 +97,11 @@ module CmAdmin
       Rswag::Ui.configure do |c|
         c.openapi_endpoint "/api-docs/v1/swagger.yaml", "API V1 Docs"
       end
+    end
+
+    initializer "cm_admin.components_inflector", before: :set_autoload_paths do
+      loader = Rails.autoloaders.main
+      loader.inflector = CmAdmin::ComponentsInflector.new(loader.inflector) unless loader.inflector.is_a?(CmAdmin::ComponentsInflector)
     end
 
     initializer "cm_admin.zeitwerk_cm_api", before: :set_autoload_paths do |app|

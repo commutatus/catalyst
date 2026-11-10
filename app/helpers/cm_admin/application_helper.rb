@@ -219,11 +219,10 @@ module CmAdmin
     end
 
     def render_alert_flash(header:, body:, icon:)
-      alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
-        partial: "cm_admin/main/alert_banner",
+        CmAdmin::UI::Alert::Component.new(header:, body:, icon:, wrapper: false),
         formats: [:html],
-        locals: {alert:, icon_class: icon, alert_wrapper: true}
+        layout: false
       )
     end
 
