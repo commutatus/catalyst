@@ -25,10 +25,10 @@ module CmAdmin
               ::CmCurrent.action_name = "create"
 
               record = model.new(form_input.attributes_for(args))
-              ScopedRecordLookup.ensure_within_permission_scope!(
-                ScopedRecordLookup.records_source(model, cm_model.name, "create"), model, record
+              CmAdmin::Authorization.ensure_within_scope!(
+                record, CmAdmin::Authorization.policy_scope(model.name, :create, model, missing: :none)
               )
-              Authorization.authorize!(model, record, :create)
+              CmAdmin::Authorization.authorize!(model.name, record, :create)
               record.save!
               RecordSerializer.show(record, cm_model)
             end

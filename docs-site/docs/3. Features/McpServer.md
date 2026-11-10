@@ -313,9 +313,8 @@ its `cm_show`, plus `id`, `friendly_id` (if supported), `record_url` and `nested
 }
 ```
 
-The cm-admin model is resolved per call from `Current.user`'s class hierarchy,
-so an STI record serializes with whichever registered model matches its nearest
-ancestor — no output schema is declared since it can't be known before the
+The cm-admin model is resolved per call by exact match on `Current.user`'s
+class name — no output schema is declared since it can't be known before the
 record exists. The tool is self-scoped — it can only ever return the
 caller's own record, so no policy scope or `authorize!` check is applied.
 

@@ -67,8 +67,11 @@ module CmAdmin
             description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
           elsif field.collection.is_a?(Array)
             values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
-            key = multi_value ? "items" : "enum"
-            schema[key] = values
+            if multi_value
+              schema[:items] = (schema[:items] || {}).merge(enum: values)
+            else
+              schema["enum"] = values
+            end
           end
           schema[:description] = description.join(". ") if description.any?
           schema.with_indifferent_access

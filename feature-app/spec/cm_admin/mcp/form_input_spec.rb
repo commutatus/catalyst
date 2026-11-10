@@ -65,6 +65,11 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       expect(properties.keys).not_to include("renewal_date", "position", "birth_date", "image")
     end
 
+    it "lists collection values inside the items schema for multi-value fields" do
+      expect(properties["tag_ids"]).to include("type" => "array")
+      expect(properties["tag_ids"]["items"]).to include("enum" => [1, 2])
+    end
+
     it "exposes nested form fields as <association>_attributes" do
       nested = properties["constant_maps_attributes"]
       expect(nested["type"]).to eq("array")
