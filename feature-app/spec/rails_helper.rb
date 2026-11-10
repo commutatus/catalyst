@@ -5,6 +5,7 @@ require_relative "support/flatpickr_helpers"
 require_relative "support/capybara"
 require_relative "support/cm_admin_helpers"
 require_relative "support/screenshot_helper"
+require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
@@ -49,6 +50,7 @@ RSpec.configure do |config|
   config.include FlatpickrHelpers, type: :feature
   config.include FlatpickrHelpers, type: :system
   config.include CmAdminHelpers
+  config.include ErrorReportingHelpers
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

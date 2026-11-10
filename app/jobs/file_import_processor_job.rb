@@ -13,7 +13,7 @@ class FileImportProcessorJob < ApplicationJob
     run_importer(importer, file_import)
     send_import_completion_email(file_import)
   rescue => e
-    Airbrake.notify(e)
+    CmAdmin.report_error(e)
     file_import.update(status: :failed, completed_at: DateTime.now,
       invalid_row_items: [[1, "Unknown", [e.message]]])
   end

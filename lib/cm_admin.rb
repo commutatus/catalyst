@@ -9,6 +9,7 @@ require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
 require "cm_admin/configuration"
+require "cm_admin/airbrake_error_subscriber"
 require "cm_admin/migration_checker"
 require "cm_admin/config_deploy_sync"
 require "cm_admin/platform_settings"
@@ -85,6 +86,12 @@ module CmAdmin
   # autoload :ViewHelpers, 'cm_admin/view_helpers'
 
   class Error < StandardError; end
+
+  ERROR_SOURCE = "cm_admin"
+
+  def self.report_error(error, **context)
+    Rails.error.report(error, source: ERROR_SOURCE, context:)
+  end
 
   def self.deprecator
     @deprecator ||= ActiveSupport::Deprecation.new("9.0", "cm-admin")

@@ -199,6 +199,7 @@ module CmAdmin
       CmAdmin::MigrationChecker.check_pending_migrations!
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
       CmAdmin.disallow_deprecations_in_development
+      CmAdmin::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
     end
   end
 end

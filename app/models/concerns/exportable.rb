@@ -190,7 +190,7 @@ module Exportable
     end
     format_value(value:, column:, record:)
   rescue => e
-    Airbrake.notify(e, context: {model: record.class.name, field: column.field_name, record_id: record.try(:id)})
+    CmAdmin.report_error(e, model: record.class.name, field: column.field_name, record_id: record.try(:id))
     self.processing_errors = Array(processing_errors) + [{model: record.class.name, field: column.field_name,
                                                           record_id: record.try(:id), error: e.message}]
     "ERR: Contact Support"
