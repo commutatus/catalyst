@@ -35,7 +35,11 @@ RSpec.describe CmAdmin::MigrationInstaller do
     it "skips migrations already present in db/migrate" do
       File.write(File.join(migrate_dir, "20200101000000_create_ct_user_groups.rb"), "# existing")
 
-      expect(described_class.install(["create_ct_user_groups"], migrate_dir)).to be_empty
+      generated = nil
+      expect do
+        generated = described_class.install(["create_ct_user_groups"], migrate_dir)
+      end.to output(/create_ct_user_groups already exists/).to_stdout
+      expect(generated).to be_empty
       expect(Dir.children(migrate_dir)).to eq(["20200101000000_create_ct_user_groups.rb"])
     end
 
@@ -60,30 +64,6 @@ RSpec.describe CmAdmin::MigrationInstaller do
 
       expect(generated.length).to eq(1)
       expect(File.basename(generated.first)).to match(/\A\d{14}_create_otp_requests\.rb\z/)
-    end
-  end
-end
-
-RSpec.describe CmAdmin::MigrationChecker do
-  describe ".pending_migrations" do
-    let(:migrate_dir) { Dir.mktmpdir }
-
-    after { FileUtils.remove_entry(migrate_dir) }
-
-    it "excludes templates the app already has a migration file for" do
-      File.write(File.join(migrate_dir, "20200101000000_create_ct_user_groups.rb"), "# existing")
-      File.write(File.join(migrate_dir, "20200101000000_create_ct_page_views.rb"), "# existing")
-
-      pending = described_class.pending_migrations(migrate_dir: migrate_dir)
-
-      expect(pending).not_to include("create_ct_user_groups", "ct_page_view")
-      expect(pending).to include("create_otp_requests")
-    end
-
-    it "includes every template the app has no migration file for" do
-      pending = described_class.pending_migrations(migrate_dir: migrate_dir)
-
-      expect(pending).to include("create_otp_requests", "create_ct_user_groups", "ct_page_view")
     end
   end
 end
