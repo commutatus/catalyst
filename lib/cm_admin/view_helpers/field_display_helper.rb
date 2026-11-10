@@ -3,12 +3,6 @@ module CmAdmin
     module FieldDisplayHelper
       include CmAdmin::Models::Utils::CopyableHelper
 
-      ALERT_ICON_CLASSES = {
-        warning: "fa fa-triangle-exclamation",
-        danger: "fa fa-exclamation-circle",
-        success: "fa fa-circle-check"
-      }.freeze
-
       def display_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
@@ -82,12 +76,9 @@ module CmAdmin
           status_value = ar_object.send(field.field_name.to_s).to_s.to_sym
           badge_class = field.badge_class[status_value].to_s
           badge_helper_text = field.badge_helper_texts[status_value].to_s
-          badge_class = "cm-badge-gray" if badge_class.blank?
 
-          content_tag :div, class: "d-flex align-items-center gap-1" do
-            concat content_tag(:span, status_value.to_s.titleize.upcase, class: "status-tag #{badge_class}")
-            concat cm_info_tooltip(badge_helper_text)
-          end
+          render CmAdmin::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
+            badge_class:, helper_text: badge_helper_text)
         when :color_picker
           color = ar_object.send(field.field_name)
           return unless color.present?
@@ -167,10 +158,7 @@ module CmAdmin
       def cm_info_tooltip(helper_text)
         return unless helper_text.present?
 
-        content_tag(:span, content_tag(:i, "", class: "fa-regular fa-circle-info"),
-          class: "status-helper-icon",
-          data: {bs_toggle: "tooltip", bs_placement: "top", bs_title: helper_text,
-                 bs_trigger: "hover focus", bs_container: "body"})
+        render CmAdmin::UI::InfoTooltip::Component.new(text: helper_text)
       end
 
       def capture_field_error(err, ar_object, field_name)
@@ -301,8 +289,7 @@ module CmAdmin
 
         return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
-        icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, "fa fa-circle-info")
-        render partial: "cm_admin/main/alert_banner", locals: {alert: alert, icon_class: icon_class}
+        render CmAdmin::UI::Alert::Component.from_model(alert)
       end
 
       def show_field_label(ar_object, field)

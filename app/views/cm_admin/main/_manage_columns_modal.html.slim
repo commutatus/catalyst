@@ -25,5 +25,5 @@ dialog.dialog.dialog-scrollable.form-modal.manage-column-modal#columnActionModal
               = render 'cm_admin/main/manage_columns_item', column: column, index: index, visible: false
     .dialog-footer
       .me-auto.hidden
-        button.btn-secondary type="button" data-behaviour="reset-index-preference" Reset to default
-      button.btn-cta type="button" data-behaviour="apply-index-preference" Apply
+        = render CmAdmin::UI::Button::Component.new(label: "Reset to default", variant: :secondary, data: { behaviour: "reset-index-preference" })
+      = render CmAdmin::UI::Button::Component.new(label: "Apply", variant: :cta, data: { behaviour: "apply-index-preference" })

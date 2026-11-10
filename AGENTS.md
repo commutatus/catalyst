@@ -183,6 +183,40 @@ Requirements:
 The signoff is tied to one commit: **rerun `bin/ci` after every push.** If the PR branch predates
 `bin/ci`, run `origin/main`'s copy against it.
 
+## View components
+
+New UI is built with [ViewComponent](https://viewcomponent.org) under `app/components/cm_admin/`. Each component
+gets its own folder holding `component.rb` and its Slim template, `component.html.slim`, so the class is
+`CmAdmin::UI::<Name>::Component`:
+
+```
+app/components/cm_admin/ui/
+├── button/
+│   ├── component.rb             # CmAdmin::UI::Button::Component
+│   └── component.html.slim
+└── modal/
+    ├── component.rb             # CmAdmin::UI::Modal::Component
+    └── component.html.slim
+```
+
+This is a layout ViewComponent supports natively; don't add custom template lookup to support other ones.
+Put a component's other files (a Stimulus controller or styles) in its folder too, and share markup by making
+it a component rather than a partial. Specs and previews mirror the same paths
+(`spec/components/cm_admin/ui/button/component_spec.rb`, `spec/components/previews/cm_admin/ui/button/component_preview.rb`).
+
+- `CmAdmin::ApplicationComponent` is the base class. Use `validate_inclusion!` for enum-like options so a typo
+  raises instead of rendering the wrong markup.
+- `CmAdmin::UI::*` holds Bootstrap-backed primitives (button, modal, alert, badge, info tooltip).
+- Components only get data through their constructor: don't read `@model`, `params` or `Current` inside them.
+- When moving a helper or partial to a component, keep the old helper method or partial as a thin wrapper that
+  renders the component, as host apps may call or override it.
+- Each component needs a preview in `feature-app/spec/components/previews/` and a spec in
+  `feature-app/spec/components/` (`render_inline`, or `render_preview` to reuse a preview).
+
+Browse previews with [Lookbook](https://lookbook.build) at `/lookbook` when running the feature app in development
+(`cd feature-app && bin/rails s`). PR review apps serve it too, at `https://pr-<number>.catalyst.platforms.commutatus.com/lookbook`,
+for signed-in reviewers only.
+
 ## Docs site
 
 ```bash

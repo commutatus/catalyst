@@ -134,6 +134,7 @@ jobs:
             const body = [
               marker,
               `**Review app:** ${url}`,
+              `**Component previews (Lookbook):** ${url}/lookbook`,
               '',
               `Deployed \`${context.payload.pull_request.head.sha.slice(0, 7)}\`. Sign in with your email (it must be listed in \`feature-app/db/seeds/review.rb\`); a one-time code is emailed to you.`,
               'The app sleeps when idle, so the first request after a while can take a few seconds. Emails from this app are really sent.',
