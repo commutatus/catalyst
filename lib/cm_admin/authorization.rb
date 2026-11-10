@@ -32,9 +32,25 @@ module CmAdmin
         policy_class(model_name)&.new(::Current.user, record)
       end
 
-      def allowed?(model_name, record, action_name)
+      def allowed?(model_name, record, action_name, missing: :deny)
         instance = policy(model_name, record)
-        instance.respond_to?(:"#{action_name}?") ? instance.send(:"#{action_name}?") : false
+        return instance.send(:"#{action_name}?") if instance.respond_to?(:"#{action_name}?")
+
+        missing == :allow
+      end
+
+      def display_action?(model_name, action, record = nil)
+        return false if action.blank? || action.name.blank? || action.action_type.to_s == "tab_scoped"
+        return false unless allowed?(model_name, model_name.constantize, action.name)
+
+        scoped_model = policy_scope(model_name, action.name).select(:id)
+        record_in_scope = if action.route_type.to_s == "collection"
+          scoped_model.exists?
+        else
+          scoped_model.where(id: record.id).exists?
+        end
+
+        record_in_scope && action.display_if.call(record)
       end
 
       def policy_scope(model_name, action_name, relation = nil, missing: :raise)

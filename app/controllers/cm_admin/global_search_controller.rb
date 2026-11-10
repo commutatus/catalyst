@@ -69,7 +69,7 @@ module CmAdmin
       return false if model.blank?
 
       action = CmAdmin::Models::Action.find_by(model, name: "index")
-      has_valid_policy(model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
+      CmAdmin::Authorization.allowed?(model.name, model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
     rescue
       false
     end
@@ -129,7 +129,7 @@ module CmAdmin
 
         model_name = translate_name(model.formatted_name.pluralize)
         next unless model_name.downcase.include?(query.downcase)
-        next unless has_valid_policy(model.ar_model.new, :index)
+        next unless CmAdmin::Authorization.allowed?(model.name, model.ar_model.new, :index)
 
         url = "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}"
         sidebar_links_by_url[url] || {model_name: model_name, url: url, icon: model.icon_name}

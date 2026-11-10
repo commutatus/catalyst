@@ -65,7 +65,8 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        return unless display_action?(action: custom_action)
+        model_name = @associated_model&.name.presence || @model.name
+        return unless CmAdmin::Authorization.display_action?(model_name, custom_action, @ar_object)
 
         case custom_action.display_type
         when :icon_only
