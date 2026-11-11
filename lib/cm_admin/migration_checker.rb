@@ -1,5 +1,7 @@
 module CmAdmin
   class MigrationChecker
+    DEFAULT_MIGRATIONS_PATH = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
+
     class << self
       def check_pending_migrations!
         return unless Rails.env.development?
@@ -12,14 +14,13 @@ module CmAdmin
 
       private
 
-      def find_pending_changes
-        migrations_path = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
+      def find_pending_changes(migrations_path = DEFAULT_MIGRATIONS_PATH)
         return [] unless Dir.exist?(migrations_path)
 
         pending_migrations = []
         Dir.glob(File.join(migrations_path, "*.tt")).each do |file|
           migration_name = File.basename(file, ".tt")
-          content = File.read(file)
+          content = forward_migration_body(File.read(file))
           operations = parse_migration_operations(content)
 
           has_pending = operations.any? { |op| check_operation(op) }
@@ -27,6 +28,16 @@ module CmAdmin
         end
 
         pending_migrations
+      end
+
+      # Only the forward migration (`def up` / `def change`) describes schema changes
+      # that may be pending. Parsing the whole template also matched the rollback
+      # (`def down`) operations, flagging already-applied migrations whose `down`
+      # would undo them.
+      def forward_migration_body(content)
+        content[/^  def up\s*\n(.*?)^  end$/m, 1] ||
+          content[/^  def change\s*\n(.*?)^  end$/m, 1] ||
+          content
       end
 
       # operations used so far.
