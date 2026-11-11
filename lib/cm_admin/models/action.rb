@@ -125,6 +125,12 @@ module CmAdmin
         display_name.presence || name.titleize
       end
 
+      # DOM id of this action's modal body. A failed submit re-renders the body into it with a Turbo Stream.
+      def modal_body_dom_id(record_id = nil)
+        record_key = (route_type.to_s == "member") ? record_id.presence : nil
+        "cm-custom-action-body-#{name.to_s.parameterize}-#{record_key || "collection"}"
+      end
+
       def tab_action?
         %w[tab tab_scoped].include?(action_type.to_s)
       end

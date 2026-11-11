@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
+import { Turbo } from "@hotwired/turbo-rails";
 import { validateForm } from "cm_admin/controllers/form_validation_controller";
+import { initializeComponents } from "cm_admin/modules/initialize_components";
+
+const TURBO_STREAM = "text/vnd.turbo-stream.html";
 
 export default class extends Controller {
   submit(event) {
@@ -34,11 +38,15 @@ export default class extends Controller {
         successContainer.innerHTML = "";
       }
 
+      // A modal whose body the server can re-render (custom actions) accepts a Turbo Stream: on a
+      // failed submit the server sends the whole body back, with the error alert and field errors.
+      // Successes, and modals without such a body (bulk actions), still get JSON.
+      const acceptsTurboStream = modal.querySelector("[data-cm-modal-body]");
       let url = form.getAttribute("action");
       if (url.charAt(url.length - 1) === "/") {
         url = url.slice(0, -1);
       }
-      url = `${url}.json`;
+      if (!acceptsTurboStream) url = `${url}.json`;
 
       const isMultipart =
         form.getAttribute("enctype") === "multipart/form-data";
@@ -50,6 +58,9 @@ export default class extends Controller {
 
       const headers = {
         "X-CSRF-Token": csrfToken,
+        Accept: acceptsTurboStream
+          ? `${TURBO_STREAM}, application/json`
+          : "application/json",
       };
 
       form.querySelectorAll('[data-converted-time="true"]').forEach((el) => {
@@ -68,7 +79,18 @@ export default class extends Controller {
       }
 
       fetch(url, { method, headers, body })
-        .then((response) => {
+        .then(async (response) => {
+          const contentType = response.headers.get("Content-Type") || "";
+          if (contentType.includes(TURBO_STREAM)) {
+            Turbo.renderStreamMessage(await response.text());
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            this.showSubmitButton(submitButton, spinnerButton);
+            initializeComponents();
+            modal
+              .querySelector('[data-behaviour="modal-error-container"]')
+              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            return null;
+          }
           if (!response.ok) {
             return response.json().then((data) => {
               throw data;
@@ -77,12 +99,12 @@ export default class extends Controller {
           return response.json();
         })
         .then((data) => {
+          if (!data) return;
           const redirectUrl = data.redirect_url || window.location.href;
           window.location.href = redirectUrl;
         })
         .catch((error) => {
-          submitButton.classList.remove("visually-hidden");
-          spinnerButton.classList.add("visually-hidden");
+          this.showSubmitButton(submitButton, spinnerButton);
           const errorMessage =
             error?.message || "An error occurred. Please try again.";
 
@@ -127,5 +149,10 @@ export default class extends Controller {
         .querySelectorAll(".menu-toggle-split")
         .forEach((el) => el.classList.remove("visually-hidden"));
     }
+  }
+
+  showSubmitButton(submitButton, spinnerButton) {
+    submitButton.classList.remove("visually-hidden");
+    spinnerButton.classList.add("visually-hidden");
   }
 }

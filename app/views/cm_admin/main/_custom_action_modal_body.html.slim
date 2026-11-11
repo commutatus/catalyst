@@ -1,0 +1,51 @@
+/ Re-rendered on its own by CmAdmin::Actions::CustomAction when a submit fails: `error_alert` is the
+/ failure message and `form_object` the record that failed, so the form keeps its values and field errors.
+- error_alert = local_assigns[:error_alert]
+- form_object = local_assigns[:form_object]
+/ Bulk actions report partial successes as JSON, so only custom actions get the replaceable-body marker.
+- replaceable = custom_action.action_type.to_sym != :bulk_action
+.dialog-body id=custom_action.modal_body_dom_id(ar_object.try(:id)) data-section="cm-custom-action" data-cm-modal-body=(replaceable ? "" : nil)
+  .alert.theme-success.hidden data-behaviour="modal-success-container"
+  - if error_alert
+    = render CmAdmin::UI::Alert::Component.new(header: error_alert[:header], body: error_alert[:message], icon: error_alert[:icon], type: :danger, role: "alert", data: { behaviour: "modal-error-container" })
+  - else
+    .alert.theme-danger.hidden data-behaviour="modal-error-container"
+  .custom-modal-body
+    .modal-info
+      - current_model = @associated_model.presence || @model
+      = create_alerts(custom_action.alerts, @ar_object)&.html_safe    
+      - if custom_action.action_type.to_sym == :bulk_action
+        - if custom_action.display_type == :form_modal
+          - url = ct_path(custom_action.name, current_model)
+
+          .div data-section="cm-bulk-action"
+            = form_for(current_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form', data: { controller: 'fields' } }) do |f|
+              = split_form_into_section(current_model.ar_model.new, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
+        - elsif custom_action.display_type == :modal
+          - current_model = @associated_model || @model
+          - url = ct_path(custom_action.name, current_model)
+
+          .div data-section="cm-bulk-action"
+            = custom_action.modal_configuration[:description]
+            = simple_form_for(current_model.ar_model.new, url: url, method: custom_action.verb) do |f|
+      - else
+        - if custom_action.display_type == :form_modal
+          - current_model.current_action = CmAdmin::Models::CustomAction.find_by(current_model, { name: custom_action.name })
+
+          - if custom_action.route_type.to_sym == :collection
+            - url = ct_path(custom_action.name, current_model)
+            - ar_object = form_object || current_model.ar_model.new
+            - @ar_object = ar_object
+          - else
+            - url = ct_path(custom_action.name, ar_object, ar_object.id)
+            - ar_object = form_object || ar_object
+
+          = form_for(ar_object, url: url, method: custom_action.verb, html: { data: { controller: 'fields' } }) do |f|
+            = split_form_into_section(ar_object, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
+        - else
+          = custom_action.modal_configuration[:description] if custom_action.modal_configuration[:description]
+          - if custom_action.route_type.to_sym == :collection
+            - url = ct_path(custom_action.name, current_model)
+            = form_tag(url, method: custom_action.verb) do
+          - else
+            = form_for(ar_object, url: ct_path(custom_action.name, ar_object, ar_object.id), method: custom_action.verb) do |f|

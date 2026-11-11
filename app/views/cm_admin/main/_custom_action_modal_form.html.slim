@@ -1,44 +1,4 @@
-.dialog-body data-section="cm-custom-action"
-  .alert.theme-success.hidden data-behaviour="modal-success-container"
-  .alert.theme-danger.hidden data-behaviour="modal-error-container"
-  .custom-modal-body
-    .modal-info
-      - current_model = @associated_model.presence || @model
-      = create_alerts(custom_action.alerts, @ar_object)&.html_safe    
-      - if custom_action.action_type.to_sym == :bulk_action
-        - if custom_action.display_type == :form_modal
-          - url = ct_path(custom_action.name, current_model)
-
-          .div data-section="cm-bulk-action"
-            = form_for(current_model.ar_model.new, url: url, method: :post, html: { class: 'bulk-action-form', data: { controller: 'fields' } }) do |f|
-              = split_form_into_section(current_model.ar_model.new, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
-        - elsif custom_action.display_type == :modal
-          - current_model = @associated_model || @model
-          - url = ct_path(custom_action.name, current_model)
-
-          .div data-section="cm-bulk-action"
-            = custom_action.modal_configuration[:description]
-            = simple_form_for(current_model.ar_model.new, url: url, method: custom_action.verb) do |f|
-      - else
-        - if custom_action.display_type == :form_modal
-          - current_model.current_action = CmAdmin::Models::CustomAction.find_by(current_model, { name: custom_action.name })
-
-          - if custom_action.route_type.to_sym == :collection
-            - url = ct_path(custom_action.name, current_model)
-            - ar_object = current_model.ar_model.new
-            - @ar_object = current_model.ar_model.new
-          - else
-            - url = ct_path(custom_action.name, ar_object, ar_object.id)
-
-          = form_for(ar_object, url: url, method: custom_action.verb, html: { data: { controller: 'fields' } }) do |f|
-            = split_form_into_section(ar_object, f, current_model.available_fields[custom_action.name.to_sym], is_modal_form: true).html_safe
-        - else
-          = custom_action.modal_configuration[:description] if custom_action.modal_configuration[:description]
-          - if custom_action.route_type.to_sym == :collection
-            - url = ct_path(custom_action.name, current_model)
-            = form_tag(url, method: custom_action.verb) do
-          - else
-            = form_for(ar_object, url: ct_path(custom_action.name, ar_object, ar_object.id), method: custom_action.verb) do |f|
+= render partial: 'cm_admin/main/custom_action_modal_body', locals: { custom_action: custom_action, ar_object: ar_object }
 .dialog-footer
   = button_tag "#{custom_action.modal_configuration[:confirmation_text] || 'Update'}", class: (custom_action.modal_configuration[:button_class] || "btn-cta"), data: { controller: "custom-form-submit", action: "custom-form-submit#submit" }
   = button_tag(type: 'button', class: 'btn-loading visually-hidden', data: { behaviour: 'custom_form_submit_spinner' }, disabled: true) do

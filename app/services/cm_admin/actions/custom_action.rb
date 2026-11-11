@@ -83,7 +83,7 @@ module CmAdmin
       end
 
       def code_block_failure_formats(response_object)
-        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{ERB::Util.html_escape(error_message)}</li>" }.join
         error_alert = action.error_message.call(ar_object, response_object.errors).presence
         message = error_alert&.dig(:body) || "<ul>#{error_messages}</ul>"
         flash_alerts = [{
@@ -93,28 +93,64 @@ module CmAdmin
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }]
         {
+          turbo_stream: modal_body_stream(header: error_alert&.dig(:header), message:, icon: flash_alerts.first[:icon],
+            form_object: response_object),
           html: {flash_alerts:, redirect_to: "#{request.referrer}#{row_anchor}"},
           json: {
             flash_alerts:,
             json: {status: "error", error_header: error_alert&.dig(:header), message:, error_icon: error_alert&.dig(:icon)},
             status: :unprocessable_entity
           }
-        }
+        }.compact
       end
 
       def code_block_error_formats(err)
         error_alert = action.error_message.call(ar_object, err).presence
         error_msg = error_alert&.dig(:body) || err.message
+        # error_message bodies are HTML from the DSL; exception messages are text and can echo user input.
+        error_html = error_alert&.dig(:body) || ERB::Util.html_escape(err.message)
         flash_alerts = [{
           type: :error,
           header: error_alert&.dig(:header),
-          message: "<ul><li>#{error_msg}</li></ul>",
+          message: "<ul><li>#{error_html}</li></ul>",
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
         }]
         {
+          turbo_stream: modal_body_stream(header: error_alert&.dig(:header), message: flash_alerts.first[:message],
+            icon: flash_alerts.first[:icon], form_object: (err.record if err.is_a?(ActiveRecord::RecordInvalid))),
           html: {flash_alerts:, redirect_to: "#{request.referrer}#{row_anchor}"},
           json: {json: {status: "error", message: error_msg}, status: :unprocessable_entity}
+        }.compact
+      end
+
+      # For a modal custom action submitted with Turbo Stream accepted (custom_form_submit_controller.js), a failure
+      # re-renders the open modal's body: the error alert at the top, and the form with the submitted values and
+      # field errors. Successes and other requests keep the html/json formats.
+      def modal_body_stream(header:, message:, icon:, form_object: nil)
+        return unless action.display_type.in?(%i[modal form_modal]) && action.partial.blank?
+
+        {
+          stream: {
+            action: :replace_all,
+            target: "dialog[open] [id='#{action.modal_body_dom_id(params[:id])}']",
+            partial: "cm_admin/main/custom_action_modal_body",
+            locals: {
+              custom_action: action,
+              ar_object: (action.route_type.to_s == "member") ? ar_object : nil,
+              form_object: (form_object if modal_form_object?(form_object)),
+              error_alert: {header: header.presence || "#{action.formatted_name} was unsuccessful", message:, icon:}
+            }
+          },
+          status: :unprocessable_entity
         }
+      end
+
+      # The failed record is re-rendered in the form only when it is the form's own record, so the form keeps the
+      # submitted values and field errors. Any other object falls back to the form's usual record.
+      def modal_form_object?(form_object)
+        return false unless form_object.is_a?(model.ar_model)
+
+        action.route_type.to_s != "member" || form_object.id == ar_object.id
       end
 
       def custom_action_redirection_url(response_object)

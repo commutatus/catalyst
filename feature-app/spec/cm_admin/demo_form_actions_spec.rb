@@ -350,6 +350,34 @@ RSpec.describe "DemoForm Actions", type: :system do
       expect(page).to have_content("Quickly edit form details")
     end
 
+    it "re-renders the quick_edit modal body with the server's errors when the submit fails" do
+      visit "/cm_admin/demo_forms"
+
+      rows = all("tbody tr")
+      form_row = rows.find { |row| row.text.include?("Test Form") }
+
+      form_row.hover
+      form_row.find(".btn-ghost[data-bs-toggle='menu']").click
+      find(".popup-option", text: "Quick Edit", match: :first).click
+
+      within("dialog[open]") do
+        # Drop the client-side check so the blank name reaches the model validation.
+        page.execute_script("document.querySelectorAll('dialog[open] .required').forEach((el) => el.classList.remove('required'))")
+        fill_in "demo_form[name]", with: ""
+        click_button "Update"
+
+        expect(page).to have_css(".alert.theme-danger[data-behaviour='modal-error-container']", text: "Quick Edit was unsuccessful")
+        expect(page).to have_content("Form Name can't be blank")
+        expect(page).to have_button("Update")
+
+        fill_in "demo_form[name]", with: "Fixed Form Name"
+        click_button "Update"
+      end
+
+      expect(page).to have_no_css("dialog[open]")
+      expect(form.reload.name).to eq("Fixed Form Name")
+    end
+
     it "displays form fields in quick_edit_page custom action modal" do
       visit "/cm_admin/demo_forms"
 
