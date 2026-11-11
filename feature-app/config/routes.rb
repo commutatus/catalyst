@@ -18,6 +18,14 @@ Rails.application.routes.draw do
   end
 
   mount CmAdmin::Engine => "/cm_admin"
+  if defined?(Lookbook::Engine)
+    if Rails.env.review?
+      # Review apps are public, so only signed-in reviewers can browse the previews.
+      authenticate(:user) { mount Lookbook::Engine, at: "/lookbook" }
+    else
+      mount Lookbook::Engine, at: "/lookbook"
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Defines the root path route ("/")

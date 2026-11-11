@@ -29,7 +29,7 @@ gem "slim"
 gem "sprockets-rails"
 gem "stimulus-rails"
 gem "turbo-rails"
-gem "tzinfo-data", platforms: %i[mingw mswin x64_mingw jruby]
+gem "tzinfo-data", platforms: %i[windows jruby]
 
 group :development, :test do
   gem "byebug"
@@ -53,3 +53,5 @@ group :test do
 end
 
 gem "fabrication", "~> 3.0", groups: [:development, :test]
+# Review apps serve Lookbook too, so component changes can be checked on the PR.
+gem "lookbook", groups: [:development, :review]

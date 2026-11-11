@@ -25,8 +25,7 @@ module CmAdmin
           context_object = ar_object || cm_model.ar_model.new
           sort_params = params[:sort]&.permit!&.to_h
           if records.nil?
-            records = "CmAdmin::#{model.name}Policy#{current_action.name.classify}Scope".constantize.new(Current.user,
-              model.name.constantize).resolve
+            records = CmAdmin::Authorization.policy_scope(model.name, current_action.name)
           end
           records = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
           filter_definition_list ||= filter_definitions
@@ -57,7 +56,7 @@ module CmAdmin
           context_object = ar_object || cm_model.ar_model.new
           sort_params = params[:sort]&.permit!&.to_h
 
-          records = "CmAdmin::#{model.name}Policy::Scope".constantize.new(Current.user, model.name.constantize).resolve if records.nil?
+          records = CmAdmin::Authorization.policy_scope(model.name, :index) if records.nil?
           records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
           final_data_without_sort = records
           final_data = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
@@ -162,20 +161,15 @@ module CmAdmin
         end
 
         def fetch_records_for_show_or_associated_action
-          if current_action.tab_action?
-            "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, model.name.constantize).resolve
-          else
-            "CmAdmin::#{model.name}Policy#{controller.action_name.classify}Scope".constantize
-              .new(Current.user, model.name.constantize)
-              .resolve
-          end
+          scope_action = current_action.tab_action? ? :show : controller.action_name
+          CmAdmin::Authorization.policy_scope(model.name, scope_action)
         end
 
         def validate_selected_ids(selected_ids, redirect_url)
           referrer_params = Rack::Utils.parse_nested_query(redirect_url.query)
 
           index_action = CmAdmin::Models::Action.find_by(model, name: "index")
-          records = "CmAdmin::#{model.name}PolicyIndexScope".constantize.new(Current.user, model.name.constantize).resolve
+          records = CmAdmin::Authorization.policy_scope(model.name, :index)
           records = records.lazy_preload(*index_action.eager_load_associations) if index_action.eager_load_associations.present?
           records = apply_scopes(records, index_action)
 

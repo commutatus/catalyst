@@ -27,7 +27,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)
@@ -125,16 +125,17 @@ module CmAdmin
     end
 
     def is_show_action_available(model, ar_object)
-      return has_valid_policy(ar_object, "show") if ar_object.is_a?(OpenStruct)
-
       cm_action = model && CmAdmin::Models::Action.find_by(model, name: "show")
-      display_action?(action: cm_action, record: ar_object, model: model)
+      model_name = model&.name.presence || @associated_model&.name.presence || @model.name
+      CmAdmin::Authorization.display_action?(model_name, cm_action, ar_object)
     rescue
       false
     end
 
-    def actions_filter(model, ar_object, action_type)
-      model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
+    def actions_filter(model, record, action_type, missing: :deny)
+      model.available_actions.select do |action|
+        action.action_type == action_type && CmAdmin::Authorization.allowed?(model.name, record, action.name, missing:)
+      end
     end
 
     def cm_breadcrumb(model, params, ar_object)
@@ -209,7 +210,7 @@ module CmAdmin
         end
         links << {text: title_text, path: show_path}
       rescue => e
-        Airbrake.notify(e)
+        CmAdmin.report_error(e)
         links = []
         links << {text: "#{model_plural} /", path: ct_path(:index, model_name)}
         links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?
@@ -219,11 +220,10 @@ module CmAdmin
     end
 
     def render_alert_flash(header:, body:, icon:)
-      alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
-        partial: "cm_admin/main/alert_banner",
+        CmAdmin::UI::Alert::Component.new(header:, body:, icon:, wrapper: false),
         formats: [:html],
-        locals: {alert:, icon_class: icon, alert_wrapper: true}
+        layout: false
       )
     end
 

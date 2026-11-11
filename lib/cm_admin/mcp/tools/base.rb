@@ -8,6 +8,13 @@ module CmAdmin
         open_world_hint: false
       }.freeze
 
+      WRITE_ONLY_ANNOTATIONS = {
+        read_only_hint: false,
+        idempotent_hint: false,
+        destructive_hint: false,
+        open_world_hint: false
+      }.freeze
+
       class Base < ::MCP::Tool
         MAX_TOOL_NAME_LENGTH = 64
 
@@ -23,14 +30,15 @@ module CmAdmin
           def build_for(cm_model)
             model = cm_model.name.constantize
             model_tools.filter_map do |tool_class|
-              tool_class.build(cm_model, model) if cm_model.available_mcp_actions.include?(tool_class.action_suffix.to_sym)
+              next unless cm_model.available_mcp_actions.include?(tool_class.action_suffix.to_sym)
+
+              tool_class.build(cm_model, model) if tool_class.available_for?(cm_model)
             end
           rescue => e
             Rails.logger.error "[mcp] failed to build tools for #{cm_model.name}: #{e.class}: #{e.message}"
             []
           end
 
-          # Builds an anonymous subclass configured for one cm-admin model.
           def build(cm_model, model)
             Class.new(self).tap do |tool|
               tool.cm_model = cm_model
@@ -44,9 +52,9 @@ module CmAdmin
             end
           end
 
-          def configure(_tool)
-            raise NotImplementedError
-          end
+          def available_for?(_cm_model) = true
+
+          def configure(_tool) = nil
 
           def name_for(model)
             base = model.name.underscore
@@ -58,7 +66,7 @@ module CmAdmin
           end
 
           def call(server_context: nil, **args)
-            Authorization.set_current_user_permission
+            CmAdmin::Authorization.load_permissions
             data = perform(args.transform_keys(&:to_s), server_context)
             ::MCP::Tool::Response.new(
               [{type: "text", text: data.to_json}],
@@ -70,6 +78,8 @@ module CmAdmin
             error_response("Forbidden")
           rescue ArgumentError => e
             error_response("ArgumentError", e.message)
+          rescue ActiveRecord::RecordInvalid => e
+            error_response("Validation failed", e.message)
           rescue => e
             Rails.logger.error "[mcp] tool #{tool_name} error: #{e.class}: #{e.message}"
             error_response("InternalError", "Something went wrong")
@@ -82,7 +92,7 @@ module CmAdmin
           private
 
           def model_tools
-            [Models::ListTool, Models::GetTool, Models::AggregateTool]
+            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]
           end
 
           def error_response(error, message = error)

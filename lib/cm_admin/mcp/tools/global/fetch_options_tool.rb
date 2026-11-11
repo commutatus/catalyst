@@ -6,12 +6,12 @@ module CmAdmin
           tool_name "fetch_options"
           description "Fetch options for a select field or filter given its helper method name."
           input_schema({
-            "type" => "object",
-            "properties" => {
-              "helper_method" => {"type" => "string", "description" => "The helper method name (e.g., select_options_for_currency)"},
-              "context" => {"type" => "object", "description" => "Optional: record-like context for parent-dependent helpers"}
+            type: "object",
+            properties: {
+              helper_method: {type: "string", description: "The helper method name (e.g., select_options_for_currency)"},
+              context: {type: "object", description: "Optional: record-like context for parent-dependent helpers"}
             },
-            "required" => ["helper_method"]
+            required: ["helper_method"]
           })
           output_schema({
             "type" => "object",

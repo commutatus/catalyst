@@ -1,10 +1,6 @@
-- html_attrs = dialog_html_attrs(custom_action.modal_configuration[:html_attrs])
-dialog.dialog.dialog-scrollable*html_attrs id="#{custom_action.name.classify}Modal-#{ar_object&.id}" aria-labelledby="#{custom_action.name.classify}ModalLabel"
-  .dialog-header
-    h5.dialog-title id="#{custom_action.name.classify}ModalLabel" = custom_action.modal_configuration[:title] || custom_action.name.classify
-    button.btn-close aria-label="Close" data-bs-dismiss="dialog" type="button"
+= render CmAdmin::UI::Modal::Component.new(id: "#{custom_action.name.classify}Modal-#{ar_object&.id}", title: custom_action.modal_configuration[:title] || custom_action.name.classify, scrollable: true, **dialog_html_attrs(custom_action.modal_configuration[:html_attrs])) do |modal|
   - if custom_action.partial
-    .dialog-body
+    - modal.with_body do
       = render partial: custom_action.partial, locals: { custom_action: custom_action, ar_object: ar_object }
   - else
     = render partial: 'cm_admin/main/custom_action_modal_form', locals: { custom_action: custom_action, ar_object: ar_object }

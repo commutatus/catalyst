@@ -56,6 +56,13 @@ module CmAdmin
         self.label_link = nil
       end
 
+      def required_for?(ar_model)
+        required_association = ar_model.reflect_on_all_associations(:belongs_to).any? do |association|
+          !association.options[:optional] && "#{association.name}_id" == field_name.to_s
+        end
+        is_required || required_association || ar_model._validators[field_name.to_sym].map(&:kind).include?(:presence)
+      end
+
       def set_default_placeholder
         return unless placeholder.nil?
 

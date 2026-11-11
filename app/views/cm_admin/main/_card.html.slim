@@ -1,7 +1,7 @@
 = turbo_frame_tag 'index_records'
   p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
 
-  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+  - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - if bulk_actions.present?
     .bulk-action-bar.hidden data-section="cm-bulk-action"
       - bulk_actions.each do |action|

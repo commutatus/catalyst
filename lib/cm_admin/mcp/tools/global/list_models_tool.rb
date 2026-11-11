@@ -5,7 +5,7 @@ module CmAdmin
         class ListModelsTool < Base
           tool_name "list_models"
           description "List all MCP-enabled CmAdmin models and their available actions."
-          input_schema({"type" => "object", "properties" => {}})
+          input_schema({type: "object", properties: {}})
           output_schema({
             "type" => "object",
             "properties" => {

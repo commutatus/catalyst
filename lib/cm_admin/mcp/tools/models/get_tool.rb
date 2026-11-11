@@ -9,12 +9,12 @@ module CmAdmin
             def configure(tool)
               tool.description tool_description(tool.cm_model)
               tool.input_schema input_schema_hash
-              tool.output_schema output_schema_hash(tool.cm_model)
+              tool.output_schema ToolSchema.show_output_schema(tool.cm_model)
             end
 
             def perform(args, _server_context)
               policy_scope = Authorization.policy_scope(model)
-              record = ScopedRecordLookup.fetch_ar_object(policy_scope, args["id"])
+              record = CmAdmin::Authorization.find_record(policy_scope, args["id"])
               Authorization.authorize!(model, record, :show)
               RecordSerializer.show(record, cm_model)
             end
@@ -29,12 +29,6 @@ module CmAdmin
                 },
                 required: ["id"]
               }
-            end
-
-            def output_schema_hash(cm_model)
-              properties = ToolSchema.show_properties(cm_model)
-              properties["nested_fields"] = {type: "object", description: "Nested field data"}
-              {type: "object", properties: properties}
             end
 
             def tool_description(cm_model)

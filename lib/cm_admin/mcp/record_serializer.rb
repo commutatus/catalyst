@@ -19,7 +19,6 @@ module CmAdmin
           result
         end
 
-        # Full get response: declared fields + friendly_id + nested_fields.
         def show(record, cm_model)
           base_data = fields(record, cm_model, :show)
           if record.respond_to?(:friendly_id) || record.respond_to?(:formatted_id)
@@ -28,6 +27,7 @@ module CmAdmin
           end
 
           base_data.merge(
+            record_url: ::CmAdmin.record_url_for(record),
             nested_fields: nested_fields_for(cm_model, record)
           )
         end

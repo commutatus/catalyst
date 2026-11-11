@@ -1,6 +1,6 @@
 = turbo_frame_tag 'index_records'
-  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
-  - has_export = has_valid_policy(@ar_object, :export)
+  - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
+  - has_export = CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, :export)
   - show_checkboxes = bulk_actions.present? || has_export
   - table_columns = @selected_columns + @hidden_columns
   div class="table-info-section #{bulk_actions.present? ? 'with-bulk-actions' : ''}"

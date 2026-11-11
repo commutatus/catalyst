@@ -65,7 +65,8 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        return unless display_action?(action: custom_action)
+        model_name = @associated_model&.name.presence || @model.name
+        return unless CmAdmin::Authorization.display_action?(model_name, custom_action, @ar_object)
 
         case custom_action.display_type
         when :icon_only
@@ -88,7 +89,7 @@ module CmAdmin
       end
 
       def custom_action_icon(custom_action, _current_action_name)
-        button_to ct_path(custom_action.name, @model), method: :post, params: {selected_ids: ""} do
+        button_to ct_path(custom_action.name, @model), method: :post, params: {selected_ids: ""}, data: {turbo_frame: "_top"} do
           content_tag(:span) do
             if custom_action.icon_style.present?
               content_tag(:i, "", class: custom_action.icon_name, style: custom_action.icon_style)
@@ -102,9 +103,9 @@ module CmAdmin
       def custom_action_button(custom_action, current_action_name)
         if current_action_name == "index"
           button_to custom_action_title(custom_action),
-            "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: "btn-secondary ms-3", method: custom_action.verb
+            "#{@model.name.underscore.pluralize}/#{custom_action.path || custom_action.name}", class: "btn-secondary ms-3", method: custom_action.verb, data: {turbo_frame: "_top"}
         elsif current_action_name == "show"
-          button_to custom_action.path.gsub(":id", params[:id]), class: "btn-secondary ms-3", method: custom_action.verb do
+          button_to custom_action.path.gsub(":id", params[:id]), class: "btn-secondary ms-3", method: custom_action.verb, data: {turbo_frame: "_top"} do
             concat(content_tag(:span) do
               if custom_action.icon_style.present?
                 tag.i class: custom_action.icon_name, style: custom_action.icon_style
@@ -170,17 +171,8 @@ module CmAdmin
         bulk_items.each do |bulk_action|
           next unless bulk_action.name.present?
 
-          scoped_model = policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
-
-          next unless scoped_model
-
-          has_scoped_record = if current_action_name == "index"
-            scoped_model.present?
-          else
-            scoped_model.find_by(id: ar_object.id).present?
-          end
-
-          next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
+          next unless CmAdmin::Authorization.allowed?(model_name, model_name.constantize, bulk_action.name)
+          next unless bulk_action.display_if.call(@ar_object)
 
           case bulk_action.display_type
           when :button
@@ -197,7 +189,8 @@ module CmAdmin
         model_name = @associated_model.present? ? @associated_model.name : @model.name
         concat(content_tag(:li, class: "bulk-action-item", data: {action: bulk_action.name}) do
           button_to ct_path(bulk_action.name, model_name), method: :post,
-            params: {selected_ids: "", associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id}, class: "bulk-action-button menu-item" do
+            params: {selected_ids: "", associated_model_name: @associated_model&.name, aar_object_id: @ar_object&.id}, class: "bulk-action-button menu-item",
+            data: {turbo_frame: "_top"} do
             concat(content_tag(:div, class: "bulk-action-icon") do
               if bulk_action.icon_style.present?
                 concat(content_tag(:i, "", class: bulk_action.icon_name, style: bulk_action.icon_style))
