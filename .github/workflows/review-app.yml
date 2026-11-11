@@ -6,7 +6,7 @@ name: Review app
 # The Fly app is cm-admin-pr-<number> (also on its fly.dev URL); the custom domain reaches it through the
 # cm-admin-review-router app over Flycast (see feature-app/review-router), which must already be set up.
 #
-# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, and variables FLY_ORG and NEON_PROJECT_ID.
+# Needs secrets FLY_API_TOKEN, NEON_API_KEY and POSTMARK_API_TOKEN, CATALYST_AI_OPENROUTER_API_KEY and variables FLY_ORG and NEON_PROJECT_ID.
 # Reviewers are the users in feature-app/db/seeds/review.rb; they sign in with an emailed OTP.
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
@@ -75,10 +75,12 @@ jobs:
           # Direct (unpooled) URL: PgBouncer's transaction mode breaks prepared statements and migration locks.
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+          CATALYST_AI_OPENROUTER_API_KEY: ${{ secrets.CATALYST_AI_OPENROUTER_API_KEY }}
         run: |
           {
             echo "DATABASE_URL=$DATABASE_URL"
             echo "POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN"
+            echo "CATALYST_AI_OPENROUTER_API_KEY=$CATALYST_AI_OPENROUTER_API_KEY"
             echo "APP_HOST=$APP_DOMAIN"
             # Generated once per app so sessions survive redeploys.
             if ! flyctl secrets list --app "$FLY_APP" --json | jq -e 'any(.[]; .name == "SECRET_KEY_BASE")' > /dev/null; then
