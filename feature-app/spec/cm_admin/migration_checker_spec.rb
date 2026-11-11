@@ -62,6 +62,27 @@ RSpec.describe CmAdmin::MigrationChecker do
       end
     end
 
+    context "with superseded templates" do
+      it "lets the rename handle apps that still have file_imports/file_exports" do
+        connection = ActiveRecord::Base.connection
+        allow(connection).to receive(:table_exists?).and_call_original
+        allow(connection).to receive(:table_exists?).with("file_imports").and_return(true)
+        allow(connection).to receive(:table_exists?).with("file_exports").and_return(true)
+        allow(connection).to receive(:table_exists?).with("ct_file_imports").and_return(false)
+        allow(connection).to receive(:table_exists?).with("ct_file_exports").and_return(false)
+
+        pending = described_class.pending_migrations(migrate_dir: migrate_dir)
+
+        expect(pending).to include("rename_file_import_and_export_tables")
+        expect(pending).not_to include("create_ct_file_imports", "migrate_file_exports")
+      end
+
+      it "excludes create_cm_index_preferences once ct_page_view has replaced the table" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("create_cm_index_preferences")
+      end
+    end
+
     context "when the schema cannot be read" do
       before do
         allow(ActiveRecord::Base.connection).to receive(:table_exists?)

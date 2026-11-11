@@ -3,6 +3,21 @@ module CmAdmin
     MIGRATIONS_PATH = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
     MIGRATION_CLASS_PATTERN = /class\s+(\w+)\s*<\s*ActiveRecord::Migration/
 
+    # Installing a superseded template alongside the migration that replaces
+    # it either conflicts with it (the creates below would make the rename's
+    # guards skip, stranding data) or recreates a table the superseder drops.
+    SUPERSEDED_BY = {
+      "create_cm_index_preferences" => "ct_page_view",
+      "create_ct_file_imports" => "rename_file_import_and_export_tables",
+      "migrate_file_exports" => "rename_file_import_and_export_tables"
+    }.freeze
+
+    # Output tables of each superseder — their presence means it already ran,
+    # so the superseded template stays excluded even without a migration file.
+    SUPERSEDER_TABLES = {
+      "ct_page_view" => %w[ct_page_views]
+    }.freeze
+
     class << self
       def check_pending_migrations!
         return unless Rails.env.development?
@@ -16,12 +31,14 @@ module CmAdmin
       def pending_migrations(migrate_dir: default_migrate_dir, strict: false)
         return [] unless migrate_dir
 
-        template_paths.reject do |path|
+        pending = template_paths.reject do |path|
           content = File.read(path)
           migration_name = migration_name_for(content)
           (migration_name && migration_file_exists?(migrate_dir, migration_name)) ||
             !has_pending_operations?(content, strict: strict)
         end.map { |path| File.basename(path, ".tt") }
+
+        pending.reject { |name| superseded?(name, pending, migrate_dir, strict: strict) }
       end
 
       def template_path(template_name)
@@ -50,6 +67,24 @@ module CmAdmin
 
       def has_pending_operations?(content, strict:)
         parse_migration_operations(forward_source(content)).any? { |op| check_operation(op, strict: strict) }
+      end
+
+      # A superseded template is dropped when its superseder is itself pending,
+      # has a migration file, or already produced its tables.
+      def superseded?(template_name, pending, migrate_dir, strict:)
+        superseder = SUPERSEDED_BY[template_name]
+        return false unless superseder
+        return true if pending.include?(superseder)
+
+        superseder_name = migration_name_for(File.read(template_path(superseder)))
+        return true if superseder_name && migration_file_exists?(migrate_dir, superseder_name)
+
+        SUPERSEDER_TABLES.fetch(superseder, []).any? { |table| table_exists?(table) }
+      rescue => e
+        raise if strict
+
+        Rails.logger.debug("CmAdmin: Error checking superseded migration #{template_name}: #{e.message}")
+        false
       end
 
       # `down` undoes the migration, so its operations always look pending
