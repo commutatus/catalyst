@@ -47,6 +47,8 @@ module CmAdmin
             end
 
             def lookup_options(helper_method, context = nil)
+              return [] unless ::Current.user.try(:cm_role)
+
               sym = helper_method.to_sym
               return [] unless ::CmAdmin::CustomHelper.method_defined?(sym)
 

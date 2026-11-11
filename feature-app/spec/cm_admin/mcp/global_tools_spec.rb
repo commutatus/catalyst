@@ -15,6 +15,8 @@ RSpec.describe "MCP global tools" do
   end
 
   describe CmAdmin::Mcp::Tools::Global::FetchOptionsTool do
+    before { allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role))) }
+
     it "returns label and value pairs for a select helper" do
       result = call_global_tool(described_class, helper_method: "select_options_for_demo_form_status")
 
@@ -40,6 +42,14 @@ RSpec.describe "MCP global tools" do
       [{helper_method: "delete_all", model_name: "DemoForm"}, {helper_method: "delete_all"},
         {helper_method: "exit", model_name: "Kernel"}].each do |args|
         expect(call_global_tool(described_class, **args)["options"]).to eq([])
+      end
+    end
+
+    context "when the user has no cm_role" do
+      before { allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: nil)) }
+
+      it "returns no options, like policy_scope fails closed" do
+        expect(call_global_tool(described_class, helper_method: "select_options_for_demo_form_status")["options"]).to eq([])
       end
     end
 

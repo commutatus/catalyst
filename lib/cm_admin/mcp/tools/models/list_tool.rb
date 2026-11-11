@@ -25,7 +25,7 @@ module CmAdmin
             private
 
             def safe_order(records, sort_column, sort_direction)
-              return records unless model.column_names.include?(sort_column.to_s)
+              return records unless cm_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
               return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
 
               records.order(sort_column => sort_direction.to_sym)

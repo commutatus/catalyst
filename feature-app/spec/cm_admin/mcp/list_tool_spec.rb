@@ -51,6 +51,13 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::ListTool do
     it "ignores a column that does not exist" do
       expect(list(sort_column: "nope")["data"].size).to eq(2)
     end
+
+    it "ignores a real column that is not declared for sorting" do
+      FactoryBot.create(:demo_form, api_token: "zzz")
+      FactoryBot.create(:demo_form, api_token: "aaa")
+
+      expect(list(sort_column: "api_token", sort_direction: "asc")["data"].pluck("id")).to eq(list["data"].pluck("id"))
+    end
   end
 
   describe "filters" do
