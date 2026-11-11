@@ -91,6 +91,7 @@ RSpec.describe "MCP output schemas" do
     end
 
     it "matches the fetch_options output schema" do
+      allow(::Current).to receive(:user).and_return(FactoryBot.build(:user, cm_role: FactoryBot.build(:cm_role)))
       schema, response = global_output(CmAdmin::Mcp::Tools::Global::FetchOptionsTool, helper_method: "select_options_for_demo_form_status")
 
       expect(response["options"]).not_to be_empty
