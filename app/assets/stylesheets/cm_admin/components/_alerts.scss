@@ -23,8 +23,15 @@
   }
 }
 
-// The success/error containers at the top of a custom action dialog sit above its alert_box.
+// The alerts region at the top of a custom action dialog sits above its alert_box.
+// Turbo Stream fills it on submission errors; when empty it takes no space.
 [data-behaviour="modal-success-container"],
 [data-behaviour="modal-error-container"] {
-  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &:not(:empty) {
+    margin-bottom: 16px;
+  }
 }
