@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    cm-admin (9.2.0)
+    cm-admin (9.2.3)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -27,7 +27,7 @@ PATH
       rails_charts (~> 1.0)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
-      ruby_llm (>= 2.1.1)
+      ruby_llm (>= 2.2.0)
       sidekiq (>= 7.0.0)
       sidekiq-cron (>= 1.8.0)
       slim (>= 4.1.0)
@@ -564,13 +564,14 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    ruby_llm (2.1.1)
+    ruby_llm (2.2.0)
       base64
       faraday (>= 1.10.0, != 2.0.0)
       faraday-multipart (>= 1)
       faraday-net_http (>= 1)
       faraday-retry (>= 1)
       json (< 4)
+      logger
       marcel (>= 1.0, < 3)
       schematist (~> 1.1)
       zeitwerk (~> 2)

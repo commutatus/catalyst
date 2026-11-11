@@ -36,7 +36,8 @@ module CmAdmin
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate].freeze
+    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
+    MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
     attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
@@ -177,14 +178,13 @@ module CmAdmin
 
     def mcp_actions(only: [], except: [])
       @mcp_enabled = true
-      acts = MCP_ALL_ACTIONS.dup
-      acts &= Array(only).map(&:to_sym) if only.present?
+      acts = only.present? ? MCP_ALL_ACTIONS & Array(only).map(&:to_sym) : MCP_DEFAULT_ACTIONS.dup
       acts -= Array(except).map(&:to_sym) if except.present?
       @available_mcp_actions = acts
     end
 
     def available_mcp_actions
-      @available_mcp_actions ||= MCP_ALL_ACTIONS
+      @available_mcp_actions ||= MCP_DEFAULT_ACTIONS
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},

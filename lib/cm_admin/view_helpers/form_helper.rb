@@ -281,7 +281,7 @@ module CmAdmin
         return unless call_display_if(field.display_if, form_obj.object, params)
         return create_alerts([field], form_obj.object) if field.is_a?(CmAdmin::Models::Alert)
 
-        is_required = is_field_presence_validated?(form_obj, field)
+        is_required = field.required_for?(form_obj.object.class)
 
         content_tag(:div, class: field.col_size ? "col-#{field.col_size}" : "col") do
           if field.input_type.eql?(:hidden)
@@ -429,13 +429,6 @@ module CmAdmin
         query_params[:cm_bc] = normalize_cm_bc(params[:cm_bc]) if params[:cm_bc].present?
 
         "#{url}?#{query_params.to_query}" unless query_params.empty?
-      end
-
-      def is_field_presence_validated?(form_obj, field)
-        associated_field = form_obj.object.class.reflect_on_all_associations(:belongs_to).reject do |association|
-          association.options[:optional] || "#{association.name}_id" != field.field_name.to_s
-        end
-        form_obj.object._validators[field.field_name].map(&:kind).include?(:presence) || associated_field.present? || field.is_required
       end
 
       def nested_field_presence_validated?(assoc_name, field)

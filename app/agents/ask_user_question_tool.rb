@@ -1,19 +1,28 @@
 class AskUserQuestionTool < RubyLLM::Tool
   description <<~TEXT.squish
-    Ask the user a clarifying question when the request is ambiguous or a choice is needed before you can continue.
-    Provide 2-4 short options when there are clear choices; the user can always reply with their own answer instead.
-    Ask one question at a time and do not repeat the question in your text response.
+    Ask the user clarifying questions when the request is ambiguous or choices are needed before you can continue.
+    Put every question you need answered right now into one call (1-4 questions); the user answers them together.
+    Use single_select or multi_select with 2-4 short options when there are clear choices; the user can always type their own answer instead.
+    Use text for open-ended answers such as names, dates or descriptions.
+    Do not repeat the questions in your text response.
   TEXT
 
   parameters do
-    string :question, description: "The question to ask the user"
-    array :options, description: "Suggested answers the user can pick from", required: false do
+    array :questions, description: "The questions to ask, in the order the user should answer them" do
       object do
-        string :label, description: "Short answer text (1-5 words)"
-        string :description, description: "What choosing this option means", required: false
+        string :question, description: "The question to ask the user"
+        string :type, enum: CtBotArtifact::QUESTION_TYPES.keys,
+          description: "How the user answers: #{CtBotArtifact::QUESTION_TYPES.map { |type, help| "#{type} (#{help})" }.join(", ")}"
+        boolean :is_required,
+          description: "Whether the user must answer this question before submitting (true) or may skip it (false)"
+        array :options, description: "Suggested answers for single_select and multi_select; omit for text", required: false do
+          object do
+            string :label, description: "Short answer text (1-5 words)"
+            string :description, description: "What choosing this option means", required: false
+          end
+        end
       end
     end
-    boolean :multi_select, description: "Allow the user to pick more than one option", required: false
   end
 
   requires_approval { nil }
