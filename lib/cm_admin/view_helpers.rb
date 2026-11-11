@@ -19,7 +19,6 @@ module CmAdmin
     include PageInfoHelper
     include WidgetHelper
     include EnvironmentHelper
-    include AuthorizationHelper
     include UserGroupHelper
     include NestedFormHelper
     include SharedHelper

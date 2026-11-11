@@ -27,7 +27,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)
@@ -125,16 +125,17 @@ module CmAdmin
     end
 
     def is_show_action_available(model, ar_object)
-      return has_valid_policy(ar_object, "show") if ar_object.is_a?(OpenStruct)
-
       cm_action = model && CmAdmin::Models::Action.find_by(model, name: "show")
-      display_action?(action: cm_action, record: ar_object, model: model)
+      model_name = model&.name.presence || @associated_model&.name.presence || @model.name
+      CmAdmin::Authorization.display_action?(model_name, cm_action, ar_object)
     rescue
       false
     end
 
-    def actions_filter(model, ar_object, action_type)
-      model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
+    def actions_filter(model, record, action_type, missing: :deny)
+      model.available_actions.select do |action|
+        action.action_type == action_type && CmAdmin::Authorization.allowed?(model.name, record, action.name, missing:)
+      end
     end
 
     def cm_breadcrumb(model, params, ar_object)

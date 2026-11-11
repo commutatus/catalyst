@@ -58,7 +58,7 @@ module CmAdmin
           end
 
           def call(server_context: nil, **args)
-            Authorization.set_current_user_permission
+            CmAdmin::Authorization.load_permissions
             data = perform(args.transform_keys(&:to_s), server_context)
             ::MCP::Tool::Response.new(
               [{type: "text", text: data.to_json}],

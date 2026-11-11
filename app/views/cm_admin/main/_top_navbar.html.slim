@@ -19,18 +19,18 @@
     - if @current_action.name == 'index'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
-        - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
+        - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', ct_path(:import, @model), class: 'btn-primary ms-3'
 
         - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-        - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
+        - if new_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'new') && new_action.allow_create_action.call
           = link_to ct_path(:new, @model), class: 'btn-primary ms-3' do
             i.fa-regular.fa-plus
             | #{I18n.t(new_action.display_name, default: new_action.display_name)}
 
         - available_index_actions = @model.available_actions.select{|act| act if act.route_type&.to_sym == :collection}
         - non_group_index_actions = available_index_actions.select{ |act| act.group_name.blank? && !act.import? }
-        - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
+        - grouped_index_actions = available_index_actions.select{ |act| act.group_name.present? && CmAdmin::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
 
         - non_group_index_actions.each do |action|
           - next if action.name == 'import'
@@ -57,11 +57,11 @@
           i.fa-solid.fa-caret-down aria-hidden="true"
         ul.menu(aria-labelledby="mobileActionsDropdown")
           - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
-          - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
+          - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
             li
               = link_to 'Import', ct_path(:import, @model), class: 'menu-item'
           - new_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('new')}
-          - if new_action && has_valid_policy(@ar_object, 'new') && new_action.allow_create_action.call
+          - if new_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'new') && new_action.allow_create_action.call
             li
               = link_to  ct_path(:new, @model), class: 'menu-item' do
                 i.fa-regular.fa-plus
@@ -74,11 +74,11 @@
     - elsif @current_action.name == 'show'
       .custom-action-list
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :member}
-        - if import_action && has_valid_policy(@ar_object, 'import') && import_action.display_if.call(@ar_object)
+        - if import_action && CmAdmin::Authorization.allowed?(@model.name, @ar_object, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', ct_path(:import_form, @model, associated_model_id: @ar_object.id), class: 'btn-primary ms-3'
         - available_member_actions = @model.available_actions.select{ |act| act.route_type&.to_sym == :member }
         - non_group_member_actions = available_member_actions.select{ |act| act.group_name.blank? && !act.import? }
-        - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && display_action?(action: act) }.group_by(&:group_name)
+        - grouped_member_actions = available_member_actions.select{ |act| act.group_name.present? && CmAdmin::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
         - non_group_member_actions.each do |action|
           = custom_action_items(action, 'show')
         - grouped_member_actions.each do |group_name, actions|
@@ -97,12 +97,12 @@
 
         - edit_action = @model.available_actions.find{|act| act.action_type.eql?(:default) && act.name.eql?('edit')}
         - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
-        - if edit_action && display_action?(action: edit_action)
+        - if edit_action && CmAdmin::Authorization.display_action?(@model.name, edit_action, @ar_object)
           = link_to ct_path(:edit, @model, @ar_object), class: 'btn-primary ms-3' do
             span
               i.fa.fa-edit
             | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
-        - if destroy_action && display_action?(action: destroy_action)
+        - if destroy_action && CmAdmin::Authorization.display_action?(@model.name, destroy_action, @ar_object)
           = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'btn-danger ms-3' do
             span
               i.fa-regular.fa-trash-can
@@ -115,18 +115,18 @@
           i.fa-solid.fa-caret-down aria-hidden="true"
         ul.menu(aria-labelledby="mobileActionsDropdown")
           - edit_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.name.eql?('edit')}
-          - if edit_action.present? && display_action?(action: edit_action)
+          - if edit_action.present? && CmAdmin::Authorization.display_action?(@model.name, edit_action, @ar_object)
             li
               = link_to ct_path(:edit, @model, @ar_object), class: 'menu-item fg-primary' do
                 i.fa.fa-edit.me-3
                 | #{I18n.t(edit_action.display_name, default: edit_action.display_name)}
           - destroy_action = available_actions(@model, @ar_object, 'destroy')&.first
-          - if destroy_action.present? && display_action?(action: destroy_action)
+          - if destroy_action.present? && CmAdmin::Authorization.display_action?(@model.name, destroy_action, @ar_object)
             li
               = link_to '', data: { bs_toggle: 'dialog', bs_target: "##{@model.name.classify}DestroyModal-#{@ar_object.id.to_s}" }, class: 'menu-item fg-danger' do
                 i.fa-regular.fa-trash-can.me-3
                 | #{I18n.t(destroy_action&.formatted_name, default: destroy_action&.formatted_name)}
-          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && display_action?(action: act) }.group_by(&:group_name)
+          - available_member_actions = @model.available_actions.filter{ |act| act.route_type&.to_sym == :member && CmAdmin::Authorization.display_action?(@model.name, act, @ar_object) }.group_by(&:group_name)
           - available_member_actions.each do |group_name, actions|
             - if group_name.present?
               li.menu-header 

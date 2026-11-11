@@ -13,7 +13,7 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              records = Authorization.policy_scope(model)
+              records = CmAdmin::Authorization.policy_scope(model.name, :index, model, missing: :none)
               records = Filters.apply(records, model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")

@@ -154,22 +154,22 @@ module Exportable
 
   def fetch_export_records(klass, params, model, action_name, current_action)
     if params[:table_source_method].present?
-      policy_scoped = "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
+      policy_scoped = CmAdmin::Authorization.policy_scope(params[:class_name], :index, klass)
       filter_params = CmAdmin::Utils.decode_filter_params(params[:filters]) || {}
       scoped_filters = scope_filters_to_dashboard(filter_params, current_action)
       klass.send(params[:table_source_method], policy_scoped, scoped_filters)
     elsif params[:associated_class_name].present? && params[:parent_id].present?
       fetch_child_records(klass, params, model, action_name)
     else
-      "CmAdmin::#{params[:class_name]}PolicyIndexScope".constantize.new(Current.user, klass).resolve
+      CmAdmin::Authorization.policy_scope(params[:class_name], :index, klass)
     end
   end
 
   def fetch_child_records(klass, params, model, action_name)
-    parent_scoped = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, klass).resolve
-    parent_record = parent_scoped.respond_to?(:friendly) ? parent_scoped.friendly.find(params[:parent_id]) : parent_scoped.find(params[:parent_id])
+    parent_scoped = CmAdmin::Authorization.policy_scope(model.name, :show, klass)
+    parent_record = CmAdmin::Authorization.find_record(parent_scoped, params[:parent_id])
     child_records = parent_record.send(params[:child_records])
-    "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize.new(Current.user, child_records).resolve
+    CmAdmin::Authorization.policy_scope(model.name, action_name, child_records)
   end
 
   def format_record(record, columns, model)

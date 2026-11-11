@@ -15,7 +15,7 @@
         .comment-actions
           - model = ::CmAdmin::Model.find_by(name: 'CmComment')
           - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
-          - if display_action?(action: delete_action, record: comment, model: model)
+          - if CmAdmin::Authorization.display_action?(model.name, delete_action, comment)
             = button_to cm_admin.cm_destroy_cm_comment_path(comment, from_action: nil), method: :delete, class: "btn btn-danger" do
               i.fa-regular.fa-trash-can
 

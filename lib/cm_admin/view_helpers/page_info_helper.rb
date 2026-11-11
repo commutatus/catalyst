@@ -65,7 +65,8 @@ module CmAdmin
       end
 
       def custom_action_items(custom_action, current_action_name)
-        return unless display_action?(action: custom_action)
+        model_name = @associated_model&.name.presence || @model.name
+        return unless CmAdmin::Authorization.display_action?(model_name, custom_action, @ar_object)
 
         case custom_action.display_type
         when :icon_only
@@ -170,17 +171,8 @@ module CmAdmin
         bulk_items.each do |bulk_action|
           next unless bulk_action.name.present?
 
-          scoped_model = policy([:cm_admin, model_name.classify.constantize]).send(:"#{bulk_action.name}?")
-
-          next unless scoped_model
-
-          has_scoped_record = if current_action_name == "index"
-            scoped_model.present?
-          else
-            scoped_model.find_by(id: ar_object.id).present?
-          end
-
-          next unless bulk_action.display_if.call(@ar_object) && has_scoped_record
+          next unless CmAdmin::Authorization.allowed?(model_name, model_name.constantize, bulk_action.name)
+          next unless bulk_action.display_if.call(@ar_object)
 
           case bulk_action.display_type
           when :button
