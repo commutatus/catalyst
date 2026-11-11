@@ -88,10 +88,17 @@ jobs:
             fi
           } | flyctl secrets import --stage --app "$FLY_APP"
 
+      # Retried: the remote builder's push to Fly's internal registry occasionally flakes
+      # ("dial tcp [fdaa::3]:5000: connect: connection refused") and a rerun lands on a healthy path.
       - name: Deploy
         run: |
-          flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
-            --remote-only --ha=false --wait-timeout 10m
+          for attempt in 1 2 3; do
+            flyctl deploy . --config feature-app/fly.review.toml --app "$FLY_APP" \
+              --remote-only --ha=false --wait-timeout 10m && break
+            [ "$attempt" -lt 3 ] || exit 1
+            echo "Deploy attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
 
       - name: Set up CORS for direct uploads to the Tigris bucket
         shell: bash
