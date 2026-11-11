@@ -45,10 +45,10 @@ module CmAdmin
           <<~TEXT
             This MCP server provides access to the #{project.name} Platform.
             General guidance:
-            - Most tools are grouped into 3 categories - List, Get and Aggregate (plus Create on models that opt in)
+            - Most tools are grouped into 3 categories - List, Get and Aggregate (plus Create and Update on models that opt in)
             - Use List Tools with caution, request for only the fields that you need.
             - Use aggregate tools when the user asks for counts, sums, averages, or trends instead of retrieving all records.
-            - Create tools, when enabled, accept the fields of the model's form. For fields with x-helper-method, call fetch_options to get valid values.
+            - Create and Update tools, when enabled, accept the fields of the model's form. For fields with x-helper-method, call fetch_options to get valid values.
             - Use current_user to identify the authenticated user behind the token.
           TEXT
         end

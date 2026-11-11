@@ -90,7 +90,7 @@ module CmAdmin
           private
 
           def model_tools
-            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool]
+            [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]
           end
 
           def error_response(error, exception)

@@ -415,7 +415,7 @@ class Article < ApplicationRecord
     mcp_actions                    # enables list + show
     # mcp_actions only: %i[list]  # list only, no show
     # mcp_actions except: %i[show]  # everything except show
-    # mcp_actions only: %i[list get aggregate create]  # also enables <model>_create
+    # mcp_actions only: %i[list get aggregate create update]  # also enables <model>_create and <model>_update
   end
 end
 ```
@@ -444,6 +444,19 @@ a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `options_url` can't be
 checked locally and are exempt.
 
+`update` is also opt-in only. The `<model>_update` tool is built when the model
+has an `update` action and a `cm_edit` form. Its input schema is a required `id`
+plus the `cm_edit` form fields — all optional, so clients send only what needs
+to change. Unsent fields keep their current values: form `default_value`s are
+*not* applied on update, and `hidden` fields resolve to the record's existing
+value. The same `display_if`, `disabled` and option-scope filtering described
+above applies, evaluated against the existing record merged with the submitted
+fields.
+
+In `<association>_attributes` rows, `id` selects an existing child to update
+(omitting it creates a new child, still gated by `is_creatable`), and
+`"_destroy": true` removes the child (gated by `is_deletable`).
+
 ---
 
 ## Permissions
@@ -456,6 +469,7 @@ The MCP server respects the same policy classes used by the web UI:
 | `<model>_show`          | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
 | Tab association records | `CmAdmin::<AssocModel>PolicyIndexScope#resolve`                             |
 | `<model>_create`        | `CmAdmin::<Model>PolicyCreateScope` permission scope + `CmAdmin::<Model>Policy#create?` |
+| `<model>_update`        | `CmAdmin::<Model>PolicyUpdateScope` permission scope + `CmAdmin::<Model>Policy#update?` |
 
 If a policy class is missing, the call falls back to `Model.all` (matches
 cm-admin's existing `authorize_with_policy` behavior). If

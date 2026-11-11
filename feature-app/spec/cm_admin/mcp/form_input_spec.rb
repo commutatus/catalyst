@@ -47,6 +47,13 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     ]
   end
   let(:form_input) { described_class.new(DemoForm, entities) }
+  let(:all_args) do
+    {
+      "name" => "Form", "is_active" => false, "is_featured" => false, "age" => 10,
+      "description" => "Desc", "price" => 10, "preference" => "x", "email" => "a@b.co",
+      "phone" => "123", "theme_color" => "#fff", "form_url" => "https://x.co", "image" => "nope"
+    }
+  end
 
   describe "#schema" do
     let(:schema) { form_input.schema.deep_stringify_keys }
@@ -84,14 +91,6 @@ RSpec.describe CmAdmin::Mcp::FormInput do
   end
 
   describe "#attributes_for" do
-    let(:all_args) do
-      {
-        "name" => "Form", "is_active" => false, "is_featured" => false, "age" => 10,
-        "description" => "Desc", "price" => 10, "preference" => "x", "email" => "a@b.co",
-        "phone" => "123", "theme_color" => "#fff", "form_url" => "https://x.co", "image" => "nope"
-      }
-    end
-
     it "drops fields whose own, section or nested section display_if is false" do
       attributes = form_input.attributes_for(all_args)
 
@@ -200,6 +199,50 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       expect {
         form_input.attributes_for(all_args.merge("constant_maps_attributes" => [{"constant_id" => currency.id}]))
       }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
+  describe "editing mode" do
+    let(:form_input) { described_class.new(DemoForm, entities, editing: true) }
+    let(:record) do
+      FactoryBot.create(:demo_form, name: "Existing", is_active: false, position: 5, renewal_date: Date.new(2026, 5, 5))
+    end
+
+    it "does not apply form defaults to unsubmitted fields" do
+      attributes = form_input.attributes_for(all_args.except("is_active", "api_token"), record:)
+
+      expect(attributes.keys).not_to include("is_active", "api_token")
+    end
+
+    it "resolves hidden fields to the record's current value instead of their default" do
+      attributes = form_input.attributes_for(all_args, record:)
+
+      expect(attributes).to include("position" => 5, "renewal_date" => record.renewal_date)
+      expect(attributes.keys).not_to include("birth_date")
+    end
+
+    it "updates existing nested rows matched by id and passes _destroy through" do
+      child = record.constant_maps.create!(constant: FactoryBot.create(:constant, :tag))
+      new_tag = FactoryBot.create(:constant, :tag)
+      attributes = form_input.attributes_for(
+        all_args.merge("constant_maps_attributes" => [
+          {"id" => child.id, "constant_id" => new_tag.id},
+          {"id" => child.id, "_destroy" => "1"}
+        ]), record:
+      )
+
+      expect(attributes["constant_maps_attributes"]).to eq([
+        {"constant_id" => new_tag.id, "id" => child.id},
+        {"id" => child.id, "_destroy" => "1"}
+      ])
+    end
+
+    it "still gates brand new nested rows on is_creatable" do
+      attributes = form_input.attributes_for(
+        all_args.merge("name" => "locked", "constant_maps_attributes" => [{"constant_id" => 1}]), record:
+      )
+
+      expect(attributes.keys).not_to include("constant_maps_attributes")
     end
   end
 end

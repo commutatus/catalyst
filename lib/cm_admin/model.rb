@@ -36,7 +36,7 @@ module CmAdmin
     include Models::DslMethod
     include CmAdmin::Engine.routes.url_helpers
 
-    MCP_ALL_ACTIONS = %i[list get aggregate create].freeze
+    MCP_ALL_ACTIONS = %i[list get aggregate create update].freeze
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 

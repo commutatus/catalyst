@@ -22,20 +22,31 @@ module CmAdmin
       attr_reader :ar_model, :entries, :nested_entries
 
       def self.for_new_action(cm_model)
-        entities = Array(cm_model.available_fields[:new])
-        new_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "new")
-        entities += new_action.steps.flat_map(&:entities) if new_action&.progressive?
-        new(cm_model.ar_model, entities)
+        for_form_action(cm_model, :new)
       end
 
-      def initialize(ar_model, entities)
+      def self.for_edit_action(cm_model)
+        for_form_action(cm_model, :edit, editing: true)
+      end
+
+      def self.for_form_action(cm_model, action_name, editing: false)
+        entities = Array(cm_model.available_fields[action_name])
+        action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
+        entities += action.steps.flat_map(&:entities) if action&.progressive?
+        new(cm_model.ar_model, entities, editing:)
+      end
+
+      def initialize(ar_model, entities, editing: false)
         @ar_model = ar_model
+        @editing = editing
         @entries = []
         @nested_entries = []
         Array(entities).each { |entity| collect(entity, []) }
         @entries.uniq!(&:name)
         @nested_entries.uniq!(&:key)
       end
+
+      def editing? = @editing
 
       def any_input?
         entries.any? { |entry| entry.input? || entry.hidden? } || nested_entries.any?
@@ -78,11 +89,11 @@ module CmAdmin
         nested_entries.each do |nested|
           rows = nested_rows(nested, args[nested.key])
           next if rows.empty? || !visible?(nested.conditions, record, params)
-          next if nested.collection? && !nested.nested_field.is_creatable.call(record)
+          next if !editing? && nested.collection? && !nested.nested_field.is_creatable.call(record)
 
-          built = rows.map do |row|
-            nested.form.attributes_for(row, record: record.association(nested.reflection.name).build, params:)
-          end
+          built = rows.filter_map { |row| nested_row_attributes(nested, record, row, params) }
+          next if built.empty?
+
           attributes[nested.key] = nested.collection? ? built : built.first
         end
         attributes
@@ -114,7 +125,7 @@ module CmAdmin
         return if reflection.nil? || reflection.polymorphic?
         return unless ar_model.method_defined?(:"#{nested_field.field_name}_attributes=")
 
-        form = self.class.new(reflection.klass, nested_field.fields + nested_field.associated_fields)
+        form = self.class.new(reflection.klass, nested_field.fields + nested_field.associated_fields, editing: @editing)
         return unless form.any_input?
 
         @nested_entries << NestedEntry.new(nested_field, conditions + [nested_field.display_if], reflection, form)
@@ -122,10 +133,18 @@ module CmAdmin
 
       def nested_schema(nested)
         item = nested.form.schema
+        if editing?
+          item[:properties] = {
+            id: {type: %w[string integer], description: "ID of the existing record to update or destroy; omit to create a new one"},
+            _destroy: {type: "boolean", description: "Set true to remove this record"}
+          }.merge(item[:properties])
+          item[:required] = []
+        end
         label = nested.nested_field.label.presence || nested.nested_field.field_name.to_s.titleize
         return item.merge(description: label) unless nested.collection?
 
-        {type: "array", items: item, description: "#{label}. Each item creates one record"}
+        description = "#{label}. #{editing? ? "Items with an id update that record, items without create one, and _destroy removes it" : "Each item creates one record"}"
+        {type: "array", items: item, description:}
       end
 
       def nested_rows(nested, value)
@@ -133,6 +152,44 @@ module CmAdmin
         return [value] unless nested.collection?
 
         value.is_a?(Hash) ? value.values : Array(value)
+      end
+
+      # For edits, a row with an `id` targets an existing child and `_destroy` marks it
+      # for removal (mirroring accepts_nested_attributes_for); rows without an `id`
+      # create new children, so they stay gated by is_creatable.
+      def nested_row_attributes(nested, record, row, params)
+        association = record.association(nested.reflection.name)
+        existing = editing? ? existing_nested_child(nested, association, row) : nil
+
+        if editing? && destroy_row?(row)
+          return if row["id"].blank? || (existing.present? && !nested.nested_field.is_deletable.call(existing))
+
+          return {"id" => row["id"], "_destroy" => "1"}
+        end
+
+        if existing.nil?
+          return if nested.collection? && !nested.nested_field.is_creatable.call(record)
+
+          existing = association.build
+        end
+
+        attributes = nested.form.attributes_for(row, record: existing, params:)
+        attributes["id"] = row["id"] if editing? && row["id"].present?
+        attributes
+      end
+
+      def existing_nested_child(nested, association, row)
+        if nested.collection?
+          return if row["id"].blank?
+
+          association.load_target.detect { |child| child.id.to_s == row["id"].to_s }
+        else
+          association.load_target
+        end
+      end
+
+      def destroy_row?(row)
+        ActiveModel::Type::Boolean.new.cast(row["_destroy"])
       end
 
       def hidden_values(record)
@@ -146,7 +203,7 @@ module CmAdmin
 
       def resolve_hidden_value(entry, record)
         default = entry.field.default_value
-        return resolve_default(default, record, entry.field) unless default.nil?
+        return resolve_default(default, record, entry.field) if !editing? && !default.nil?
 
         record.send(entry.field.field_name) if record.respond_to?(entry.field.field_name)
       end
@@ -210,6 +267,8 @@ module CmAdmin
       end
 
       def default_values(record, args)
+        return {} if editing?
+
         entries.each_with_object({}) do |entry, acc|
           next if entry.hidden?
 
@@ -230,7 +289,10 @@ module CmAdmin
 
       def visible?(conditions, record, params)
         conditions.all? do |condition|
-          (condition.parameters.length >= 2) ? condition.call(record, params) : condition.call(record)
+          # Symbol-derived procs (e.g. display_if: lambda(&:active?)) report two parameters
+          # but forward extra args to the method, so they must be called with the record only.
+          takes_params = condition.parameters.length >= 2 && condition.parameters.none? { |type, _| type == :rest }
+          takes_params ? condition.call(record, params) : condition.call(record)
         end
       end
 
