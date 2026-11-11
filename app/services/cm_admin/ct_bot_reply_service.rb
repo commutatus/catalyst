@@ -19,7 +19,7 @@ module CmAdmin
       Current.user = conversation.user
 
       response = stream_reply
-      if agent.pending_approvals.empty? && (!response.stopped? || response.content.blank?)
+      if agent.pending_questions.empty? && (!response.stopped? || response.content.blank?)
         raise "Unexpected finish_reason: #{response.finish_reason.inspect}"
       end
 
@@ -77,8 +77,12 @@ module CmAdmin
       @confirmation ||= history.last&.ct_bot_artifacts&.find { |artifact| artifact.confirmation? && artifact.response.present? }
     end
 
-    def pending_questions
-      @pending_questions ||= agent.pending_approvals.select { |call| call.name == AskUserQuestionTool.tool_name }
+    def pending_question_calls
+      @pending_question_calls ||= pending_approval_calls.select { |call| call.name == AskUserQuestionTool.tool_name }
+    end
+
+    def pending_approval_calls
+      agent.pending_questions.select(&:approval?).map(&:tool_call)
     end
 
     def stream_reply
@@ -95,17 +99,17 @@ module CmAdmin
       end
       return agent.ask(last_message.content.to_plain_text.presence, with: last_message.files.map(&:blob), &on_chunk) unless confirmation
 
-      confirmation.tool_calls.each { |call| confirmation.approved? ? agent.approve(call["id"]) : agent.deny(call["id"]) }
+      confirmation.tool_calls.each { |call| confirmation.approved? ? agent.approve(call["id"]) : agent.decline(call["id"]) }
       agent.complete(&on_chunk)
     end
 
     def save_reply(text)
       reply.transaction do
-        questions = pending_questions.flat_map do |call|
+        questions = pending_question_calls.flat_map do |call|
           reply.ct_bot_artifacts.create!(kind: :question, payload: call.arguments.deep_stringify_keys,
             tool_call_id: call.id).questions
         end
-        writes = agent.pending_approvals - pending_questions
+        writes = pending_approval_calls - pending_question_calls
         if writes.any?
           reply.ct_bot_artifacts.create!(kind: :confirmation,
             payload: {"tool_calls" => writes.map { |call| call.to_h.deep_stringify_keys }})
@@ -152,13 +156,11 @@ module CmAdmin
 
     def entry_details(entry)
       response = entry.message
-      tool_calls = response&.tool_calls
-      tool_calls = tool_calls.values if tool_calls.is_a?(Hash)
 
       {
         operation: entry.operation,
         finish_reason: response&.finish_reason,
-        tool_calls: Array(tool_calls).map { |call| {name: call.name, arguments: call.arguments} },
+        tool_calls: response&.tool_calls&.map { |call| {name: call.name, arguments: call.arguments} }&.presence,
         server_tool_use: entry.tokens.server_tool_use
       }.compact
     end

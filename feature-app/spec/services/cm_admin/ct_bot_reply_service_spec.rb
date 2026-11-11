@@ -17,7 +17,7 @@ RSpec.describe CmAdmin::CtBotReplyService do
     @openrouter_api_key = RubyLLM.config.openrouter_api_key
     RubyLLM.config.openrouter_api_key = "test"
     allow(CtBotReplyJob).to receive(:perform_later)
-    allow_any_instance_of(RubyLLM::Chat).to receive(:generate) do |chat|
+    allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
       sent_messages.replace(chat.messages.dup)
       chat.add_message(llm_responses.shift)
     end
