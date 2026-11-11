@@ -11,9 +11,10 @@ name: Review app
 # PRs from forks and from Dependabot get no Actions secrets, so they are skipped.
 
 on:
+  workflow_call:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, closed]
+    types: [closed]
 
 concurrency:
   group: review-app-${{ github.event.pull_request.number }}
