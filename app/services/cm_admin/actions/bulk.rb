@@ -29,7 +29,7 @@ module CmAdmin
           processor.perform_individual_action
         end
 
-        redirect_url = URI.parse(controller.request.referrer)
+        redirect_url = URI.parse(controller.request.referrer.presence || "/")
         query_params = URI.decode_www_form(redirect_url.query || "").to_h
         selected_ids = params[:selected_ids]&.split(",") || []
         valid_ids = validate_selected_ids(selected_ids, redirect_url)

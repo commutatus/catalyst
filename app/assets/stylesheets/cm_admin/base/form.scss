@@ -221,8 +221,8 @@
 
   &-item.active {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
+      background-color: var(--primary-base);
+      border-color: var(--primary-base);
       color: $white;
     }
 
@@ -236,8 +236,8 @@
 
   &-item.completed {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-success);
-      border-color: var(--bs-success);
+      background-color: var(--success-base);
+      border-color: var(--success-base);
       color: $white;
     }
 
@@ -248,13 +248,13 @@
 
   &-item.error {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-danger);
-      border-color: var(--bs-danger);
+      background-color: var(--danger-base);
+      border-color: var(--danger-base);
       color: $white;
     }
 
     .cm-form-stepper-label {
-      color: var(--bs-danger);
+      color: var(--danger-base);
       font-weight: 600;
     }
   }
