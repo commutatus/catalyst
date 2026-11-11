@@ -1,18 +1,11 @@
 - template_path = @model&.importer&.sample_file_path || local_assigns[:sample_file_path]
 
-.alert.theme-info
-  .alert-banner-body
-    .alert-banner-icon
-      i class="fa fa-info-circle fs-lg"
-    .alert-banner-content
-      .alert-banner-header
-        strong NOTE
-      .alert-banner-text
-        strong.mb-3 Follow these steps to import data:
-        ol
-          li
-            | Download this 
-            a href="#{template_path}" template file
-          li Add your data on the file without changing the format
-          li Save the file as a csv
-          li Upload the file in the field above
+= render CmAdmin::UI::Alert::Component.new(header: "NOTE", type: :info, icon: "fa fa-info-circle") do
+  p.fw-semibold.mb-1 Follow these steps to import data:
+  ol
+    li
+      | Download this 
+      a href="#{template_path}" template file
+    li Add your data on the file without changing the format
+    li Save the file as a csv
+    li Upload the file in the field above

@@ -16,7 +16,7 @@ module CmAdmin
 
         respond(
           html: {flash_alerts: [success_attributes, error_attributes].compact, redirect_to: redirect_url},
-          json: json_response(success_attributes, error_attributes, redirect_url)
+          turbo_stream: turbo_stream_response(success_attributes, error_attributes, redirect_url)
         )
       end
 
@@ -50,24 +50,10 @@ module CmAdmin
 
       private
 
-      def json_response(success_attributes, error_attributes, redirect_url)
-        return {flash_alerts: [success_attributes].compact, json: {status: "success", redirect_url:}} unless error_attributes
+      def turbo_stream_response(success_attributes, error_attributes, redirect_url)
+        return modal_alerts_format([success_attributes, error_attributes].compact) if error_attributes
 
-        payload = {
-          status: "error",
-          error_header: error_attributes[:header].presence || "#{action.formatted_name} was unsuccessful",
-          message: error_attributes[:message],
-          error_icon: error_attributes[:icon]
-        }
-        if success_attributes
-          payload.merge!(
-            status: "partial_success",
-            success_header: success_attributes[:header].presence || "#{action.formatted_name} was successful",
-            success_message: success_attributes[:message],
-            success_icon: success_attributes[:icon]
-          )
-        end
-        {json: payload, status: :unprocessable_entity}
+        {flash_alerts: [success_attributes].compact, redirect_to: redirect_url, status: :see_other}
       end
 
       def alert_attributes(records:, type:, action_name: nil, execution_mode: nil)

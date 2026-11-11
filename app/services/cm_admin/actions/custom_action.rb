@@ -69,51 +69,43 @@ module CmAdmin
         }]
         {
           html: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true},
-          json: {flash_alerts:, json: {status: "success", redirect_url: "#{redirect_url}#{row_anchor}"}}
+          turbo_stream: {flash_alerts:, redirect_to: "#{redirect_url}#{row_anchor}", allow_other_host: true, status: :see_other}
         }
       end
 
       def code_block_form_page_failure_formats(response_object)
         message = response_object.errors.full_messages.join(", ")
         ar_object.errors.add(:base, message)
-        {
-          html: {render: "/cm_admin/main/new"},
-          json: {json: {status: "error", message:}, status: :unprocessable_entity}
-        }
+        {html: {render: "/cm_admin/main/new"}}
       end
 
       def code_block_failure_formats(response_object)
-        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{error_message}</li>" }.join
+        error_messages = response_object.errors.full_messages.map { |error_message| "<li>#{ERB::Util.html_escape(error_message)}</li>" }.join
         error_alert = action.error_message.call(ar_object, response_object.errors).presence
-        message = error_alert&.dig(:body) || "<ul>#{error_messages}</ul>"
-        flash_alerts = [{
+        alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message:,
+          message: error_alert&.dig(:body) || "<ul>#{error_messages}</ul>",
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
-        }]
-        {
-          html: {flash_alerts:, redirect_to: "#{request.referrer}#{row_anchor}"},
-          json: {
-            flash_alerts:,
-            json: {status: "error", error_header: error_alert&.dig(:header), message:, error_icon: error_alert&.dig(:icon)},
-            status: :unprocessable_entity
-          }
         }
+        code_block_error_response(alert)
       end
 
       def code_block_error_formats(err)
         error_alert = action.error_message.call(ar_object, err).presence
-        error_msg = error_alert&.dig(:body) || err.message
-        flash_alerts = [{
+        alert = {
           type: :error,
           header: error_alert&.dig(:header),
-          message: "<ul><li>#{error_msg}</li></ul>",
+          message: "<ul><li>#{error_alert&.dig(:body) || ERB::Util.html_escape(err.message)}</li></ul>",
           icon: error_alert&.dig(:icon) || "fa-solid fa-circle-xmark"
-        }]
+        }
+        code_block_error_response(alert)
+      end
+
+      def code_block_error_response(alert)
         {
-          html: {flash_alerts:, redirect_to: "#{request.referrer}#{row_anchor}"},
-          json: {json: {status: "error", message: error_msg}, status: :unprocessable_entity}
+          html: {flash_alerts: [alert], redirect_to: "#{request.referrer}#{row_anchor}"},
+          turbo_stream: modal_alerts_format([alert])
         }
       end
 
