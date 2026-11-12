@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cm-admin (9.2.5)
+    cm-admin (9.2.6)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
