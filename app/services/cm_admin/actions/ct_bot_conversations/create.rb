@@ -5,22 +5,27 @@ module CmAdmin
         TITLE_LENGTH = 200
 
         def call
-          ct_bot_conversation.ct_bot_messages.build(role: :assistant, status: :success,
-            content: ::CtBotConversation.greeting)
-          message = ct_bot_conversation.ct_bot_messages
-            .build(ct_bot_message_attributes.merge(role: :user, status: :success))
-          link_ct_bot_transcriptions(message) if ct_bot_conversation.save
-          respond(html: {redirect_to: redirect_path, status: :see_other})
+          saved = ::CtBotConversation.transaction do
+            ct_bot_conversation.ct_bot_messages.build(role: :assistant, status: :success,
+              content: ::CtBotConversation.greeting)
+            message = ct_bot_conversation.ct_bot_messages
+              .build(ct_bot_message_attributes.merge(role: :user, status: :success))
+            raise ActiveRecord::Rollback unless ct_bot_conversation.save
+
+            link_ct_bot_transcriptions(message)
+            true
+          end
+          respond(html: {redirect_to: redirect_path(saved), status: :see_other})
         end
 
         private
 
         def ct_bot_conversation
-          @ct_bot_conversation ||= ct_bot_conversations.new(title:)
+          @ct_bot_conversation ||= CtBotAgent.create(title:, user: Current.user)
         end
 
-        def redirect_path
-          if ct_bot_conversation.persisted?
+        def redirect_path(saved)
+          if saved
             cm_admin.ct_bot_conversation_path(ct_bot_conversation)
           else
             cm_admin.new_ct_bot_conversation_path
@@ -29,7 +34,7 @@ module CmAdmin
 
         def title
           title = ActionController::Base.helpers.strip_tags(ct_bot_message_attributes[:content]).to_s.squish.presence ||
-            Array(ct_bot_message_attributes[:files]).map { |file| file_name_for(file) }.join(", ")
+            Array(ct_bot_message_attributes[:attachments]).map { |file| file_name_for(file) }.join(", ")
           title.truncate(TITLE_LENGTH)
         end
 

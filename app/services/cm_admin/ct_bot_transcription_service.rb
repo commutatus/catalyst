@@ -41,6 +41,7 @@ module CmAdmin
         model: transcription_model,
         provider: PROVIDER,
         assume_model_exists: true,
+        owner: transcription,
         provider_options: {input_audio: {format: self.class.audio_format(transcription.audio.content_type)}}
       )
     end
@@ -50,20 +51,31 @@ module CmAdmin
     end
 
     def track_cost(result)
-      tokens = result.tokens
-      transcription.cost_trackings.create!(
-        provider: PROVIDER.to_s,
-        model: result.model,
-        input_tokens: tokens&.input || 0,
-        output_tokens: tokens&.output || 0,
-        cache_read_tokens: 0,
-        thinking_tokens: 0,
-        total_cost_cents: (result.cost&.total || 0) * 100,
-        details: {language: result.language, duration: result.duration}.compact
-      )
+      result.ruby_llm_usage_entries.each do |entry|
+        transcription.cost_trackings.create!(
+          provider: entry.provider,
+          model: entry.model,
+          input_tokens: entry.tokens.input || 0,
+          output_tokens: entry.tokens.output || 0,
+          cache_read_tokens: entry.tokens.cache_read || 0,
+          thinking_tokens: entry.tokens.thinking || 0,
+          total_cost_cents: (entry.cost.total || 0) * 100,
+          details: entry_details(entry, result)
+        )
+      end
     rescue => e
       Rails.logger.error("CmAdmin::CtBotTranscriptionService cost tracking failed: #{e.class} - #{e.message}")
       CmAdmin.report_error(e)
+    end
+
+    def entry_details(entry, result)
+      {
+        operation: entry.operation,
+        status: entry.status,
+        audio_seconds: entry.tokens.audio_seconds,
+        language: result.language,
+        duration: result.duration
+      }.compact
     end
   end
 end

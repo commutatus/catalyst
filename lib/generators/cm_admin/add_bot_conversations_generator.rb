@@ -7,8 +7,9 @@ module CmAdmin
 
       def add_migrations
         timestamp = Time.now
-        %w[create_ct_bot_conversations create_ct_bot_messages create_ct_bot_artifacts
-          create_ct_cost_trackings add_is_catalyst_ai_enabled_to_cm_roles].each do |migration|
+        %w[create_ruby_llm_records create_ct_bot_conversations create_ct_bot_messages
+          create_ct_bot_artifacts create_ct_cost_trackings add_is_catalyst_ai_enabled_to_cm_roles]
+          .each do |migration|
           template "migrations/#{migration}.tt", "db/migrate/#{timestamp.strftime("%Y%m%d%H%M%S")}_#{migration}.rb"
           timestamp += 2.seconds
         end

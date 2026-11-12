@@ -2,7 +2,8 @@ module CmAdmin
   module CtBotMessage
     extend ActiveSupport::Concern
 
-    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple"}.freeze
+    ROLE_TAG_COLOR = {user: "cm-badge-blue", assistant: "cm-badge-purple", system: "cm-badge-gray",
+                      tool: "cm-badge-cyan"}.freeze
     STATUS_TAG_COLOR = {pending: "cm-badge-yellow", success: "cm-badge-green", failed: "cm-badge-red"}.freeze
 
     included do
@@ -16,7 +17,7 @@ module CmAdmin
         cm_index do
           page_title "Catalyst AI Messages"
 
-          eager_load_associations [:rich_text_content, {files_attachments: :blob}]
+          eager_load_associations [:rich_text_content, {attachments_attachments: :blob}]
 
           column :id
           column :title, field_type: :association, association_name: "ct_bot_conversation",
@@ -39,7 +40,7 @@ module CmAdmin
               field :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
               field :read, field_type: :boolean
               field :content, field_type: :rich_text
-              field :files, field_type: :attachment
+              field :attachments, field_type: :attachment
               field :total_cost, label: "Total Cost (USD)"
             end
             cm_section "Log Details" do

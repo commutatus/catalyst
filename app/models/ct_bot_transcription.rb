@@ -15,6 +15,8 @@ class CtBotTranscription < ApplicationRecord
   belongs_to :ct_bot_message, optional: true
   has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
     dependent: :destroy, inverse_of: :trackable
+  has_many :ruby_llm_usages, -> { chronological }, as: :owner, class_name: "RubyLLM::ActiveRecord::Usage",
+    inverse_of: :owner, dependent: :nullify
 
   monetize :total_cost_cents, allow_nil: true
 
