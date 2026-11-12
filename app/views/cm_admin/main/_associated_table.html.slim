@@ -23,7 +23,7 @@
               span
                 input.check.check-sm type="checkbox" data-behaviour="bulk-action-select-all" title="Select"
           - table_columns.each do |column|
-            - if column.display_if.call(Current.user) && column.viewable
+            - if column.display_if.call(Current.user)
               th class=('d-none' if @hidden_columns.include?(column)) data-column-name=column.field_name = I18n.t(column.header, default: column.header)
           - if row_action_available?(@associated_model, @associated_ar_object)
             th data-field-type='action-cell-th'
@@ -35,7 +35,7 @@
                 span
                   input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}" title="Select"
             - table_columns.each_with_index do |column, index|
-              - if column.display_if.call(Current.user) && column.viewable
+              - if column.display_if.call(Current.user)
                 td class="#{column.no_wrap ? '' : 'text-ellipsis'} #{'d-none' if @hidden_columns.include?(column)}" data-column-name=column.field_name
                   span.cell-content-wrapper data-field-type="#{column.field_type || 'string'}" class="#{column.cm_css_class}"
                     - if index == 0 && is_show_action_available(@associated_model, ar_object)
