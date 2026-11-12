@@ -15,8 +15,9 @@ module CmAdmin
           hidden_columns = current_ct_page_view&.hidden_columns
 
           if (visible_columns.blank? && hidden_columns.blank?) || ctrl_action.blank?
-            assign_instance_variable(:@selected_columns, available_fields.select { |field| !field.is_a?(CmAdmin::Models::Column) || field.viewable })
-            assign_instance_variable(:@hidden_columns, available_fields.select { |field| field.is_a?(CmAdmin::Models::Column) && !field.viewable })
+            selected_columns, hidden_column_fields = partition_by_viewability(available_fields)
+            assign_instance_variable(:@selected_columns, selected_columns)
+            assign_instance_variable(:@hidden_columns, hidden_column_fields)
             return
           end
 
@@ -57,6 +58,10 @@ module CmAdmin
         end
 
         private
+
+        def partition_by_viewability(fields)
+          fields.partition { |field| !field.is_a?(CmAdmin::Models::Column) || field.viewable }
+        end
 
         def owned_page_view = ::CtPageView.find_by!(id: params[:id], owner: Current.user)
 
