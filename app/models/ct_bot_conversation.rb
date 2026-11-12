@@ -10,7 +10,6 @@ class CtBotConversation < ApplicationRecord
   GREETING_SETTING_SLUG = "ct-bot-greeting".freeze
 
   belongs_to :user, class_name: CmAdmin.config.user_class.to_s
-  belongs_to :ruby_llm_model, class_name: "RubyLLM::ActiveRecord::Model", optional: true
 
   has_many :ct_bot_artifacts, through: :ct_bot_messages
   has_many :ct_bot_transcriptions, dependent: :nullify
