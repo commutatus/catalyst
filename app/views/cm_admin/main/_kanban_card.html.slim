@@ -8,7 +8,7 @@
     - body_columns = []
     - footer_columns = []
     - @selected_columns.each do |column|
-      - if column.display_if.call(Current.user) && column.viewable
+      - if column.display_if.call(Current.user)
         - if column.card_image
           - image_column = column
         - elsif column.card_footer
