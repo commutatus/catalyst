@@ -5,6 +5,7 @@ require_relative "support/flatpickr_helpers"
 require_relative "support/capybara"
 require_relative "support/cm_admin_helpers"
 require_relative "support/screenshot_helper"
+require_relative "support/mcp_helpers"
 require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"

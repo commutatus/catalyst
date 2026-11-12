@@ -73,7 +73,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     end
 
     it "lists collection values inside the items schema for multi-value fields" do
-      expect(properties["tag_ids"]).to include("type" => "array")
+      expect(properties["tag_ids"]).to include("type" => %w[array null])
       expect(properties["tag_ids"]["items"]).to include("enum" => [1, 2])
     end
 

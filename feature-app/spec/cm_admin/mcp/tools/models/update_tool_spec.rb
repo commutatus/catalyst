@@ -59,7 +59,7 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
 
     it "points select fields at their helper method" do
       expect(properties["currency_id"]).to include("x-helper-method" => "select_options_for_currency", "x-model-name" => "DemoForm")
-      expect(properties["tag_ids"]["type"]).to eq("array")
+      expect(properties["tag_ids"]["type"]).to eq(%w[array null])
     end
   end
 

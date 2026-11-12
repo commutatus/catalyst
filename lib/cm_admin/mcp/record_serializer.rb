@@ -52,10 +52,11 @@ module CmAdmin
         end
 
         def cast_value(value, type)
-          return value if value.nil?
+          return value if value.nil? || value.is_a?(Array)
+          return value.to_hash.transform_values { |v| v.is_a?(BigDecimal) ? v.to_f : v } if value.respond_to?(:to_hash)
+          return value.to_f if value.is_a?(BigDecimal)
 
           case type.to_s
-          when "decimal" then value.is_a?(Numeric) ? value.to_f : value
           when "string" then value.to_s
           else value
           end

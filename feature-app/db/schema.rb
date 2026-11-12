@@ -531,6 +531,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.integer "age"
     t.string "api_token"
     t.date "birth_date"
+    t.bigint "budget_cents"
+    t.string "formatted_id"
     t.bigint "category_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.bigint "currency_id"

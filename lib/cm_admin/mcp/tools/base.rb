@@ -72,15 +72,17 @@ module CmAdmin
               [{type: "text", text: data.to_json}],
               structured_content: data
             )
-          rescue ActiveRecord::RecordNotFound => e
-            error_response("Record not found", e)
-          rescue ::Pundit::NotAuthorizedError => e
-            error_response("Forbidden", e)
+          rescue ActiveRecord::RecordNotFound
+            error_response("Record not found")
+          rescue ::Pundit::NotAuthorizedError
+            error_response("Forbidden")
+          rescue ArgumentError => e
+            error_response("ArgumentError", e.message)
           rescue ActiveRecord::RecordInvalid => e
-            error_response("Validation failed", e)
+            error_response("Validation failed", e.message)
           rescue => e
             Rails.logger.error "[mcp] tool #{tool_name} error: #{e.class}: #{e.message}"
-            error_response(e.class.to_s, e)
+            error_response("InternalError", "Something went wrong")
           end
 
           def perform(_args, _server_context)
@@ -93,8 +95,8 @@ module CmAdmin
             [Models::ListTool, Models::GetTool, Models::AggregateTool, Models::CreateTool, Models::UpdateTool]
           end
 
-          def error_response(error, exception)
-            payload = {error:, message: exception.message}
+          def error_response(error, message = error)
+            payload = {error:, message:}
             ::MCP::Tool::Response.new([{type: "text", text: payload.to_json}], error: true)
           end
         end

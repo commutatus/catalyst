@@ -9,34 +9,30 @@ module CmAdmin
           action_suffix "aggregate"
 
           class << self
-            attr_accessor :numeric_columns
-
             def configure(tool)
-              tool.numeric_columns = fetch_numeric_columns(tool.model)
               tool.description tool_description(tool.cm_model)
-              tool.input_schema input_schema_hash(tool.cm_model, tool.model.column_names, tool.numeric_columns)
+              tool.input_schema input_schema_hash(tool.cm_model, tool.model)
+              tool.output_schema output_schema_hash
             end
 
             def perform(args, _server_context)
-              records = CmAdmin::Authorization.policy_scope(model.name, :index, model, missing: :none)
-              records = Filters.apply(records, model, args["filters"] || {})
-
-              function = args["function"]
-              column = args["column"]
-              group_by = args["group_by"]
-
-              validate_aggregate_params(function, column, numeric_columns)
+              CmAdmin::Authorization.authorize!(model.name, model, :index, missing: :deny)
+              records = CmAdmin::Authorization.policy_scope(model.name, :index, missing: :none)
+              records = Filters.apply(records, cm_model, args["filters"] || {})
+              function, column, group_by = args.values_at("function", "column", "group_by")
+              validate_params(function, column, group_by)
 
               if group_by.present?
-                perform_grouped_aggregate(records, function, column, group_by)
+                {function:, column:, group_by:, results: aggregate(records.group(group_by), function, column)}
               else
-                perform_simple_aggregate(records, function, column)
+                {function:, column:, result: aggregate(records, function, column)}
               end
             end
 
             private
 
-            def input_schema_hash(cm_model, columns, numeric_columns)
+            def input_schema_hash(cm_model, model)
+              numeric_columns = numeric_columns(model)
               properties = {
                 function: {
                   type: "string",
@@ -45,8 +41,8 @@ module CmAdmin
                 },
                 group_by: {
                   type: "string",
-                  enum: columns,
-                  description: "Optional column to group results by"
+                  enum: group_columns(cm_model, model),
+                  description: "Optional column declared in the index to group results by"
                 }
               }
               if numeric_columns.any?
@@ -56,63 +52,61 @@ module CmAdmin
                   description: "Column to aggregate (required for #{AGGREGATE_FUNCTIONS.join(", ")}; optional for count)"
                 }
               end
-
-              filter_schema = ToolSchema.filter_schema(cm_model)
-              if filter_schema[:properties].any?
-                properties[:filters] = {
-                  type: "object",
-                  description: "Filter parameters. Use fetch_options for select filters.",
-                  properties: filter_schema[:properties]
-                }
-              end
+              filters = ToolSchema.filters_property(cm_model)
+              properties[:filters] = filters if filters
 
               {type: "object", properties: properties, required: ["function"]}
             end
 
-            def validate_aggregate_params(function, column, numeric_columns)
-              return if function == "count"
+            def output_schema_hash
+              number = {type: %w[number null]}
+              {
+                type: "object",
+                properties: {
+                  function: {type: "string"},
+                  column: {type: %w[string null]},
+                  group_by: {type: "string"},
+                  result: number,
+                  results: {type: "object", additionalProperties: number}
+                },
+                required: ["function"]
+              }
+            end
 
+            def group_columns(cm_model, model)
+              ToolSchema.index_properties(cm_model).keys & model.column_names
+            end
+
+            def validate_params(function, column, group_by)
               raise ArgumentError, "Invalid aggregate function: #{function}" unless AGGREGATE_FUNCTIONS.include?(function)
-              raise ArgumentError, "Column '#{column}' is required for #{function} function" if column.blank?
-              unless numeric_columns.include?(column)
+              raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(cm_model, model).include?(group_by)
+              raise ArgumentError, "Column '#{column}' is required for #{function} function" if column.blank? && function != "count"
+              if column.present? && !numeric_columns(model).include?(column)
                 raise ArgumentError, "Column '#{column}' must be numeric for #{function} function"
               end
             end
 
-            def perform_simple_aggregate(query, function, column)
+            def aggregate(query, function, column)
               result = case function
-              when "count"
-                column ? query.count(column) : query.count
-              when "sum"
-                query.sum(column.to_sym)
-              when "avg"
-                query.average(column.to_sym)&.to_f
-              when "min"
-                query.minimum(column.to_sym)
-              when "max"
-                query.maximum(column.to_sym)
+              when "count" then column.present? ? query.count(column) : query.count
+              when "sum" then query.sum(column)
+              when "avg" then query.average(column)
+              when "min" then query.minimum(column)
+              when "max" then query.maximum(column)
               end
-
-              {function: function, column: column, result: result}.with_indifferent_access
+              json_number(result)
             end
 
-            def perform_grouped_aggregate(records, function, column, group_by)
-              query = records.group(group_by)
-              results = perform_simple_aggregate(query, function, column)
+            def json_number(result)
+              return result.transform_values { |value| json_number(value) } if result.is_a?(Hash)
 
-              {function: function, column: column, group_by: group_by, results: results[:result]}
+              result.is_a?(BigDecimal) ? result.to_f : result
             end
 
-            def fetch_numeric_columns(model)
-              model.column_names.select do |col|
-                column = model.columns_hash[col]
-                next false unless column
-
-                numeric_type = NUMERIC_TYPES.include?(column.type.to_s)
-                not_array = !column.array
-                not_foreign_key = !col.end_with?("_id")
-
-                col != "id" && numeric_type && not_array && not_foreign_key
+            def numeric_columns(model)
+              model.column_names.select do |name|
+                column = model.columns_hash[name]
+                name != "id" && !name.end_with?("_id") && NUMERIC_TYPES.include?(column.type.to_s) && !column.array
               end
             end
 

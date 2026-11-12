@@ -26,7 +26,7 @@ module CmAdmin
           custom_prompt = ::CmAdmin.config.mcp_system_prompt
           return custom_prompt if custom_prompt.present?
 
-          "Use these tools to read #{project.name} records (list and show only)."
+          "Use these tools to read #{project.name} records (list, get and aggregate only)."
         end
 
         def tools
