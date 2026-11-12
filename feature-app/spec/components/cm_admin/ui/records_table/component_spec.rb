@@ -26,12 +26,21 @@ RSpec.describe CmAdmin::UI::RecordsTable::Component do
     expect(page).to have_css("td .cell-content-wrapper[data-field-type='badge']")
   end
 
-  it "skips columns hidden by display_if or viewable" do
+  it "skips columns hidden by display_if" do
     hidden = CmAdmin::Models::Column.new("status", field_type: :badge, display_if: ->(_user) { false })
     render_inline(described_class.new(columns: [columns.first, hidden], records:))
 
     expect(page).to have_css("th", count: 1)
     expect(page).to have_no_css("[data-column-name='status']")
+  end
+
+  it "keeps non-viewable columns in the DOM hidden with d-none, like user-hidden columns" do
+    not_viewable = CmAdmin::Models::Column.new("status", field_type: :badge, viewable: false)
+    render_inline(described_class.new(columns: [columns.first, not_viewable], records:, hidden_columns: [not_viewable]))
+
+    expect(page).to have_css("thead th.d-none[data-column-name='status']")
+    expect(page).to have_css("tbody td.d-none[data-column-name='status']")
+    expect(page).to have_css("th", count: 2)
   end
 
   it "evaluates display_if for the viewer it is given" do
@@ -59,6 +68,21 @@ RSpec.describe CmAdmin::UI::RecordsTable::Component do
     expect(page).to have_css("table[data-bulk-actions='present']")
     expect(page).to have_css("th.check-box-space [data-behaviour='bulk-action-select-all']")
     expect(page).to have_css("td.check-box-space [data-behaviour='bulk-action-checkbox'][data-ar-object-id='2']")
+  end
+
+  it "marks the table selectable for export-only checkboxes, without bulk actions" do
+    render_inline(described_class.new(columns:, records:, selectable: true))
+
+    expect(page).to have_css("table[data-selectable='true']")
+    expect(page).to have_css("table[data-bulk-actions='false']")
+    expect(page).to have_css("td.check-box-space [data-behaviour='bulk-action-checkbox']")
+  end
+
+  it "marks the table not selectable when there is no checkbox column" do
+    render_inline(described_class.new(columns:, records:))
+
+    expect(page).to have_css("table[data-selectable='false']")
+    expect(page).to have_no_css("td.check-box-space")
   end
 
   it "hides hidden_columns with d-none instead of dropping them" do

@@ -102,8 +102,11 @@ module CmAdmin
     end
 
     # `viewer` is whoever the page is rendered for (Current.user on cm_admin pages).
+    # A `viewable: false` column is still rendered — hidden with d-none through the
+    # `hidden` flag, so the manage-columns feature can toggle it; `display_if`
+    # controls true visibility.
     def visible_to?(viewer)
-      @viewable && (@display_if.nil? || @display_if.call(viewer))
+      @display_if.nil? || @display_if.call(viewer)
     end
 
     def header_text

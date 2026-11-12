@@ -201,7 +201,10 @@
       }
     }
 
-    [data-bulk-actions="present"] {
+    // A leading checkbox column shifts the frozen columns: the checkbox stays at
+    // the left edge and the first data column freezes next to it. Keyed on
+    // data-selectable (export adds checkboxes too), not on the bulk actions.
+    [data-selectable="true"] {
       thead {
         th:nth-child(1) {
           position: sticky;
@@ -247,7 +250,7 @@
 
     &.is-scrolled-x {
       .index-table {
-        &[data-bulk-actions="present"] {
+        &[data-selectable="true"] {
           thead {
             th:nth-child(1)::after {
               content: none !important;
@@ -425,6 +428,20 @@
 
   // Table UI v2
   @include cm-records-table-wrapper;
+
+  // The index table hugs its rows: with only a few records the pagination bar
+  // sits directly under the last row instead of being pushed to the bottom of
+  // the page. A long table still shrinks and scrolls inside the page, so the
+  // sticky header and pagination bar keep working.
+  .records-table {
+    flex: 0 1 auto;
+    max-height: 100%;
+  }
+
+  .table-wrapper {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
 
   .pagination-bar {
     @extend .position-sticky,

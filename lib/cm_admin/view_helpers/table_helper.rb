@@ -1,7 +1,9 @@
 module CmAdmin
   module ViewHelpers
     module TableHelper
-      NON_LINKABLE_FIELD_TYPES = %i[link custom attachment drawer image].freeze
+      # TableColumn stringifies field_type, so compare strings (the raw Column's
+      # field_type was a symbol).
+      NON_LINKABLE_FIELD_TYPES = %w[link custom attachment drawer image].freeze
 
       # The first column of the index table links to the record's show page, except
       # for field types that render their own interactive content.

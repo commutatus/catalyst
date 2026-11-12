@@ -13,7 +13,7 @@
         == @bulk_action_bar.call
 / Keeps the pagination bar as wide as the table.
 .records-table
-  = render CmAdmin::UI::Table::Component.new(columns: visible_columns, variant: :index, empty: @records.empty?, empty_message: @empty_message, placeholder: "No columns defined", table_html: {"data-bulk-actions" => bulk_actions_attribute}) do |table|
+  = render CmAdmin::UI::Table::Component.new(columns: visible_columns, variant: :index, empty: @records.empty?, empty_message: @empty_message, placeholder: "No columns defined", table_html: {"data-bulk-actions" => bulk_actions_attribute, "data-selectable" => selectable_attribute}) do |table|
     - if selectable?
       - table.with_leading_header do
         th.check-box-space

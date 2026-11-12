@@ -10,8 +10,7 @@ module CmAdmin
     # records:        rows to render
     # viewer:         user the columns' display_if is evaluated for (Current.user)
     # selectable:     render the bulk-action checkbox column
-    # bulk_actions:   emits data-bulk-actions="present" so the sticky-column styles
-    #                 shift for the checkbox column (actual bulk actions, not export)
+    # bulk_actions:   emits data-bulk-actions="present" (actual bulk actions, not export)
     # hidden_columns: columns kept in the DOM but hidden for the manage-columns feature
     # actions_model:  CmAdmin::Model powering the per-row actions dropdown; nil hides it
     # record_link:    lambda (record, raw_column) -> href or nil; wraps the first cell in a link
@@ -58,6 +57,12 @@ module CmAdmin
 
         def bulk_actions_attribute
           @bulk_actions ? "present" : "false"
+        end
+
+        # The checkbox column is there for export too, so the frozen-column styles
+        # key off this rather than the bulk actions.
+        def selectable_attribute
+          @selectable ? "true" : "false"
         end
 
         def visible_columns
