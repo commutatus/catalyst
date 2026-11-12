@@ -32,6 +32,17 @@ RSpec.describe CmAdmin::MigrationInstaller do
       expect(versions.uniq.length).to eq(2)
     end
 
+    it "versions migrations after the ones creating their foreign key targets" do
+      generated = described_class.install(
+        %w[create_ct_bot_artifacts create_ct_bot_messages migrate_cm_cron_job_logs migrate_cm_cron_jobs],
+        migrate_dir
+      )
+
+      names = generated.sort.map { |path| File.basename(path, ".rb").sub(/\A\d+_/, "") }
+      expect(names.index("create_ct_bot_messages")).to be < names.index("create_ct_bot_artifacts")
+      expect(names.index("create_cm_cron_jobs")).to be < names.index("create_cm_cron_job_logs")
+    end
+
     it "skips migrations already present in db/migrate" do
       File.write(File.join(migrate_dir, "20200101000000_create_ct_user_groups.rb"), "# existing")
 

@@ -47,6 +47,8 @@ rails cm_admin:install_migrations
 
 This detects the same pending migrations the development boot warning lists ("The following cm-admin migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_cm_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
+The generated files are versioned so that a migration always runs after the migrations creating the tables its foreign keys point at (for example `create_cm_cron_jobs` before `create_cm_cron_job_logs`). Migrations that add columns to a cm-admin table are only reported once that table exists, so on a fresh app run the task again after `rails db:migrate`.
+
 ---
 
 ## Core Generators
