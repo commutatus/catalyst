@@ -481,5 +481,12 @@
     "has_breaking_changes": true,
     "has_migrations": false,
     "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
+  },
+  {
+    "version": "9.2.5",
+    "date": "2026-11-12",
+    "has_breaking_changes": true,
+    "has_migrations": false,
+    "docs_url": "https://docs.cm-admin.commutatus.com/docs/Changelog/2026-11"
   }
 ]
