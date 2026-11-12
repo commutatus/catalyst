@@ -61,5 +61,17 @@ RSpec.describe CmAdmin::Models::Sort do
       expect(sorted_records.to_sql).to include("ORDER BY")
       expect(sorted_records.to_sql).to eq(default_sorted_records.to_sql)
     end
+
+    it "ignores configured sorts with a blank column" do
+      cm_model = CmAdmin::Model.find_by(name: "UserForm")
+      allow(cm_model).to receive(:sort_columns)
+        .and_return(cm_model.sort_columns + [described_class.new(column: "", default: true)])
+
+      sorted_records = described_class.apply_sorts(cm_model:, records: UserForm.all, sort_params: nil)
+
+      expect(sorted_records.to_sql).to include("ORDER BY")
+      expect(sorted_records.to_sql).not_to include(". asc NULLS LAST")
+      expect(sorted_records.to_sql).not_to include(". desc NULLS LAST")
+    end
   end
 end

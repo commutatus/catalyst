@@ -42,7 +42,7 @@ module CmAdmin
         end
 
         def apply_sorts(cm_model:, records:, sort_params:, ar_object: nil)
-          visible_sorts = cm_model.sort_columns.select { |sort| sort.visible?(ar_object) }
+          visible_sorts = cm_model.sort_columns.select { |sort| sort.column.present? && sort.visible?(ar_object) }
           sorts = applicable_sorts(visible_sorts, sort_params)
           sorts = applicable_sorts(visible_sorts, default_sort_params(sort_entity: cm_model)) if sorts.empty?
 
