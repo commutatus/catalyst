@@ -1,111 +1,78 @@
 require "rails_helper"
 
 RSpec.describe CmAdmin::UI::Table::Component do
-  let(:row_class) { Struct.new(:id, :title, :status) }
-  let(:records) { [row_class.new(1, "First post", "draft"), row_class.new(2, "Second post", "live")] }
   let(:columns) do
     [
-      CmAdmin::Models::Column.new("title", field_type: :string),
-      CmAdmin::Models::Column.new("status", field_type: :badge)
+      CmAdmin::TableColumn.new(name: "title", label: "Title"),
+      CmAdmin::TableColumn.new(name: "status", label: "Status", field_type: :badge)
     ]
   end
 
-  it "renders a header cell and a body cell per visible column" do
-    render_inline(described_class.new(columns:, records:))
-
-    expect(page).to have_css("table.index-table thead th[data-column-name='title']", text: "Title")
-    expect(page).to have_css("table.index-table thead th[data-column-name='status']", text: "Status")
-    expect(page).to have_css("tbody tr.body-row#row-1 td[data-column-name='title']", text: "First post")
-    expect(page).to have_css("tbody tr.body-row#row-2 td[data-column-name='status']", text: "live")
+  def render_table(**options, &block)
+    block ||= ->(_table) { "<tr><td>First post</td><td>draft</td></tr>".html_safe }
+    render_inline(described_class.new(columns:, **options), &block)
   end
 
-  it "marks the cells with the column field type" do
-    render_inline(described_class.new(columns:, records:))
+  it "renders a header per column and the block as the body" do
+    render_table
 
-    expect(page).to have_css("th[data-field-type='string']")
-    expect(page).to have_css("td .cell-content-wrapper[data-field-type='badge']")
+    expect(page).to have_css("thead th[scope='col'][data-field-type='string']", text: "Title")
+    expect(page).to have_css("thead th[data-field-type='badge']", text: "Status")
+    expect(page).to have_css("tbody tr td", text: "First post")
   end
 
-  it "skips columns hidden by display_if or viewable" do
-    hidden = CmAdmin::Models::Column.new("status", field_type: :badge, display_if: ->(_user) { false })
-    render_inline(described_class.new(columns: [columns.first, hidden], records:))
+  it "picks the wrapper and table classes from the variant" do
+    render_table
+    expect(page).to have_css(".table-wrapper[data-controller='index-table'] > table.index-table")
 
-    expect(page).to have_css("th", count: 1)
-    expect(page).to have_no_css("[data-column-name='status']")
+    render_table(variant: :nested)
+    expect(page).to have_css(".nested-table-wrapper > table.nested-table")
+
+    render_table(variant: :form)
+    expect(page).to have_css(".nested-form-table-wrapper > table.nested-form-table")
   end
 
-  it "supports dashboard-style hash columns" do
-    hash_columns = [{field: :title, label: "Headline", field_type: :string}]
-    render_inline(described_class.new(columns: hash_columns, records:))
-
-    expect(page).to have_css("th", text: "Headline")
-    expect(page).to have_css("td", text: "First post")
+  it "rejects an unknown variant" do
+    expect { described_class.new(columns:, variant: :fancy) }.to raise_error(ArgumentError, /variant must be one of/)
   end
 
-  it "renders select-all and per-row checkboxes when selectable" do
-    render_inline(described_class.new(columns:, records:, selectable: true, bulk_actions: true))
+  it "appends extra wrapper, table and body attributes" do
+    render_table(variant: :form, wrapper_html: {"data-table-name" => "items"},
+      table_html: {class: "grid-table"}, body_html: {:class => "rows", "data-section" => "body"})
 
-    expect(page).to have_css("table[data-bulk-actions='present']")
-    expect(page).to have_css("th.check-box-space [data-behaviour='bulk-action-select-all']")
-    expect(page).to have_css("td.check-box-space [data-behaviour='bulk-action-checkbox'][data-ar-object-id='2']")
+    expect(page).to have_css(".nested-form-table-wrapper[data-table-name='items'] table.nested-form-table.grid-table")
+    expect(page).to have_css("tbody.rows[data-section='body']")
   end
 
-  it "hides hidden_columns with d-none instead of dropping them" do
-    render_inline(described_class.new(columns:, records:, hidden_columns: [columns.last]))
+  it "renders leading and trailing header slots around the columns" do
+    render_table do |table|
+      table.with_leading_header { "<th class='lead'>#</th>".html_safe }
+      table.with_trailing_header { "<th class='trail'></th>".html_safe }
+      ""
+    end
 
-    expect(page).to have_css("th.d-none[data-column-name='status']")
-    expect(page).to have_css("td.d-none[data-column-name='status']")
+    expect(page.all("thead th").map { |th| th[:class].to_s }).to eq(["lead", "", "", "trail"])
   end
 
-  it "wraps the first column cell in the record_link when given one" do
-    link = ->(record, _column) { "/posts/#{record.id}" }
-    render_inline(described_class.new(columns:, records:, record_link: link))
+  it "renders custom header content through the header lambda" do
+    render_table(header: ->(column) { "#{column.header_text}!" })
 
-    expect(page).to have_css("tr#row-1 td[data-column-name='title'] a[href='/posts/1'][data-turbo-frame='_top']", text: "First post")
-    expect(page).to have_no_css("td[data-column-name='status'] a")
+    expect(page).to have_css("thead th", text: "Title!")
   end
 
-  it "falls back to the formatted value or the href for link text" do
-    link = ->(record, _column) { "/posts/#{record.id}" }
-    text = ->(_record, _column) {}
-    render_inline(described_class.new(columns:, records:, record_link: link, link_text: text))
-
-    expect(page).to have_css("tr#row-1 td a[href='/posts/1']", text: "/posts/1")
-  end
-
-  it "renders the row actions column when a cm model is given" do
-    # Referencing the class forces autoload so the model registers with CmAdmin.
-    cm_model = CmAdmin::Model.find_by(name: BlogPost.name)
-    render_inline(described_class.new(columns:, records:, actions_model: cm_model))
-    render_inline(described_class.new(columns:, records:, actions_model: cm_model))
-
-    expect(page).to have_css("th[data-field-type='action-cell-th']")
-    expect(page).to have_css("td.row-action-cell .row-action-tool")
-  end
-
-  it "renders the empty message across all columns" do
-    render_inline(described_class.new(columns:, records: [], selectable: true, empty_message: "No records found"))
+  it "renders the empty message across every header when empty" do
+    render_table(empty: true, empty_message: "No records found") do |table|
+      table.with_leading_header { "<th></th>".html_safe }
+      "<tr class='row'></tr>".html_safe
+    end
 
     expect(page).to have_css("tbody td.text-center[colspan='3']", text: "No records found")
+    expect(page).to have_no_css("tbody tr.row")
   end
 
-  it "shows a placeholder header when there are no visible columns" do
-    render_inline(described_class.new(columns: [], records: []))
+  it "shows the placeholder header when there are no columns" do
+    render_inline(described_class.new(columns: [], placeholder: "No columns defined"))
 
     expect(page).to have_css("thead th", text: "No columns defined")
-  end
-
-  it "renders the pagination bar under the table when given one" do
-    pagination = CmAdmin::UI::Pagination::Component.new(pagy: Pagy.new(count: 45, page: 1, items: 20))
-    render_inline(described_class.new(columns:, records:, pagination:))
-
-    expect(page).to have_css(".table-wrapper + .pagination-bar")
-    expect(page).to have_css(".pagination-bar .count-text", text: "Showing 1 to 20 out of 45")
-  end
-
-  it "renders no pagination bar when pagination is nil" do
-    render_inline(described_class.new(columns:, records:))
-
-    expect(page).to have_no_css(".pagination-bar")
   end
 end

@@ -32,6 +32,17 @@ module CmAdmin
         end
       end
 
+      # Read-only table of associated records in a show-page section.
+      def nested_records_table(nested_field, ar_object)
+        CmAdmin::UI::NestedTable::Component.new(
+          fields: nested_field.fields,
+          records: ar_object.send(nested_field.field_name),
+          name: nested_field.field_name,
+          label: nested_field.label,
+          serial_numbers: nested_field.show_serial_numbers.call(ar_object)
+        )
+      end
+
       # Pagination bar for index-style tables, carrying the per-page size and the
       # index-preference storage key from the current page view.
       def table_pagination(pagy, turbo_frame: nil)

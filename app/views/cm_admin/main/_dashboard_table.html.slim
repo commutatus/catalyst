@@ -15,7 +15,7 @@
 
 - pagy = local_assigns[:pagy]
 - pagination_frame = params[:widget_id].present? ? "dashboard_widget_#{params[:widget_id]}" : 'dashboard_records'
-= render CmAdmin::UI::Table::Component.new(columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: pagination_frame) if pagy&.pages.to_i > 1))
+= render CmAdmin::UI::RecordsTable::Component.new(viewer: Current.user, columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: pagination_frame) if pagy&.pages.to_i > 1))
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence

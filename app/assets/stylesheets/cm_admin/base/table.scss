@@ -1,148 +1,18 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-.cm-index-page {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-
-  &.associated-index {
+// The records table (index and associated index): scrollable
+// wrapper, sticky header and first column, checkbox and row-action cells.
+@mixin cm-records-table-wrapper {
+  // Table and pagination bar share one box, so the bar is as wide as the table.
+  .records-table {
     display: flex;
     flex-direction: column;
     flex: 1;
-    background-color: transparent;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
   }
 
-  .sticky-container {
-    flex-shrink: 0;
-
-    .cm-filters-v2 {
-      padding: 16px 24px;
-
-      @media screen and (width <= 991px) {
-        padding-right: 0;
-      }
-    }
-  }
-
-  &__filters {
-    background-color: $grey-lightest-clr;
-
-    @include flex(row, space-between, center);
-
-    @media screen and (width <= 991px) {
-      flex-wrap: wrap;
-    }
-  }
-
-  &__table-container {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding-left: 24px;
-    overflow: auto;
-
-    turbo-frame {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      overflow: auto;
-    }
-  }
-
-  .table-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 64px;
-    padding: 21px 24px 21px 0;
-    background-color: $grey-lightest-clr;
-
-    &.index-page-table-top {
-      justify-content: flex-end;
-      flex-shrink: 0;
-    }
-
-    &__column-action {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-
-      .view-modes-group {
-        .btn-ghost {
-          height: 31px;
-        }
-      }
-    }
-
-    .actions-section {
-      display: flex;
-      gap: 8px;
-
-      @media screen and (width <= 991px) {
-        button {
-          min-height: 31px;
-        }
-      }
-    }
-
-    // Remove sort-column-label and action-label on mobile
-    .sort-column-label,
-    .action-label {
-      @media screen and (width <= 991px) {
-        display: none;
-      }
-    }
-  }
-
-  .table-info-section {
-    position: absolute;
-    margin-top: -40px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 5;
-    min-height: 31px;
-
-    &.with-bulk-actions {
-      @media screen and (width <= 991px) {
-        margin-top: -50px;
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0;
-      }
-    }
-  }
-
-  .table-info-separator {
-    color: $ink-lightest-clr;
-    flex-shrink: 0;
-
-    &::before {
-      content: "\2022";
-    }
-  }
-
-  .table-selected-count {
-    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
-
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    line-height: 22px;
-    margin: 0;
-  }
-
-  .bulk-action-bar {
-    font-size: $t4-text;
-  }
-
-  .table-total-count {
-    @include font($size: $t4-text, $color: $ink-lighter-clr);
-
-    line-height: 22px;
-    margin: 0;
-  }
-
-  // Table UI v2
   .table-wrapper {
     min-width: 720px;
     max-width: fit-content;
@@ -408,6 +278,153 @@
       }
     }
   }
+}
+
+.cm-index-page {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &.associated-index {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background-color: transparent;
+  }
+
+  .sticky-container {
+    flex-shrink: 0;
+
+    .cm-filters-v2 {
+      padding: 16px 24px;
+
+      @media screen and (width <= 991px) {
+        padding-right: 0;
+      }
+    }
+  }
+
+  &__filters {
+    background-color: $grey-lightest-clr;
+
+    @include flex(row, space-between, center);
+
+    @media screen and (width <= 991px) {
+      flex-wrap: wrap;
+    }
+  }
+
+  &__table-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-left: 24px;
+    overflow: auto;
+
+    turbo-frame {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: auto;
+    }
+  }
+
+  .table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 64px;
+    padding: 21px 24px 21px 0;
+    background-color: $grey-lightest-clr;
+
+    &.index-page-table-top {
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    &__column-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      .view-modes-group {
+        .btn-ghost {
+          height: 31px;
+        }
+      }
+    }
+
+    .actions-section {
+      display: flex;
+      gap: 8px;
+
+      @media screen and (width <= 991px) {
+        button {
+          min-height: 31px;
+        }
+      }
+    }
+
+    // Remove sort-column-label and action-label on mobile
+    .sort-column-label,
+    .action-label {
+      @media screen and (width <= 991px) {
+        display: none;
+      }
+    }
+  }
+
+  .table-info-section {
+    position: absolute;
+    margin-top: -40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 5;
+    min-height: 31px;
+
+    &.with-bulk-actions {
+      @media screen and (width <= 991px) {
+        margin-top: -50px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  }
+
+  .table-info-separator {
+    color: $ink-lightest-clr;
+    flex-shrink: 0;
+
+    &::before {
+      content: "\2022";
+    }
+  }
+
+  .table-selected-count {
+    @include font($size: $t4-text, $color: $ink-light-clr, $weight: 500);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 22px;
+    margin: 0;
+  }
+
+  .bulk-action-bar {
+    font-size: $t4-text;
+  }
+
+  .table-total-count {
+    @include font($size: $t4-text, $color: $ink-lighter-clr);
+
+    line-height: 22px;
+    margin: 0;
+  }
+
+  // Table UI v2
+  @include cm-records-table-wrapper;
 
   .pagination-bar {
     @extend .position-sticky,
@@ -637,6 +654,16 @@
 
   [data-action-title-pad="3"] {
     padding-left: 101px !important;
+  }
+
+  // The grid layout's first header spans the action cells (48px each), so indent
+  // its label past them. One and three action cells; two is the rule above.
+  th[colspan][data-action-title-pad="2"] {
+    padding-left: 53px !important;
+  }
+
+  th[colspan][data-action-title-pad="4"] {
+    padding-left: 149px !important;
   }
 
   th,

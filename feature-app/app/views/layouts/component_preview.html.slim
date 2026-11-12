@@ -31,15 +31,11 @@ html
           .cm-index-page__table-container class=("index-page" if page == "index")
             = yield
       - when "dashboard"
-        / Mirrors cm_admin/main/dashboard and _dashboard_container.
+        / Only the page class the dashboard table styles are scoped to; the section
+        / card a widget sits in on the real page is left out so the table shows bare.
         .cm-dashboard-page
-          .cm-dashboard-page__content-container
-            .row
-              .col
-                .section
-                  .card
-                    .card-body
-                      = yield
+          .p-4
+            = yield
       - else
         .p-4
           = yield

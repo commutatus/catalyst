@@ -168,8 +168,15 @@ input[data-cm-id="cm_serial_no"] {
   width: 48px !important;
 }
 
+// Serial number ("Sl No.") column of nested show and form tables: the header and
+// the cells share one fixed width.
+th[data-cm-header="cm_serial_no"],
 td[data-cm-header="cm_serial_no"] {
-  min-width: 30px !important;
+  width: 72px;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  text-align: center;
+  white-space: nowrap;
 }
 
 input,

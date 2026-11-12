@@ -1,4 +1,5 @@
 require_relative "utils/helpers"
+require_relative "utils/assign_options"
 require_relative "utils/column_type_mapper"
 
 module CmAdmin
@@ -6,6 +7,7 @@ module CmAdmin
     class FormField
       include Utils::Helpers
       include Utils::ColumnTypeMapper
+      include Utils::AssignOptions
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
         :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
@@ -24,9 +26,7 @@ module CmAdmin
         input_type_provided = input_type.present?
         set_default_values
         self.input_type = input_type if input_type_provided
-        attributes.each do |key, value|
-          send(:"#{key}=", value) unless value.nil?
-        end
+        assign_options(attributes)
 
         # Infer input_type from column type if not explicitly provided
         if !input_type_provided && ar_model.present?
