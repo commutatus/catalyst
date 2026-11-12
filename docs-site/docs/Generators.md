@@ -12,6 +12,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `rails generate cm_admin:install`                              | Initial setup - creates migrations, initializer, and mounts the engine      |
 | `rails generate cm_admin:install_role`                         | Sets up role-based access control with permissions                          |
+| `rails generate cm_admin:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting         |
 | `rails generate cm_admin:add_authentication`                   | Adds Devise authentication if no auth system exists                         |
 | `rails generate cm_admin:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                     |
 | `rails generate cm_admin:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                     |
@@ -34,8 +35,8 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
-| `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature               |
-| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input        |
+| `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                |
+| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input         |
 
 ---
 
@@ -673,6 +674,27 @@ end
 **Why you need it:**
 
 Whether an API token is live is now derived only from `expires_at`. `ApiToken#status`, `#live?`, `#expired?` and the `live` / `expired` scopes are computed from it.
+
+---
+
+### 26. Install User Groups Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:install_user_groups
+```
+
+**What it does:**
+
+- Creates migration for `ct_user_groups` (role groups with a unique `name`)
+- Creates join table migration linking `cm_roles` and `ct_user_groups`
+- Runs the migrations automatically
+- Seeds the `Enable User Groups` platform setting (default: off)
+
+**Why you need it:**
+
+Opt in to the optional **User Groups** feature: admins can group roles, and role dropdowns on user forms filter by the selected user group. After running the generator, enable the setting under Platform Settings, then create the user groups and map roles to them — dropdowns are empty for a user group that has no roles or doesn't exist.
 
 ---
 
