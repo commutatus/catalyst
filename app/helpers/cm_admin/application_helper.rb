@@ -7,8 +7,6 @@ module CmAdmin
     include CmEmailLogHelper
     include CmWebhookEventHelper
 
-    VIDEO_PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2].freeze
-
     # Allow if policy is not defined.
     DISPLAY_NAME_KEYS = %i[cm_display_name name].freeze
 
@@ -293,11 +291,7 @@ module CmAdmin
     end
 
     def render_video_player(blob)
-      render partial: "cm_admin/shared/video_player", formats: [:html], locals: {blob:}
-    end
-
-    def video_playback_rates
-      VIDEO_PLAYBACK_RATES
+      render CmAdmin::UI::VideoPlayer::Component.new(blob:)
     end
 
     private

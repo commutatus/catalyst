@@ -1,16 +1,13 @@
-- filename = blob.filename.to_s
-- download_label = "Download #{filename} (#{number_to_human_size(blob.byte_size)})"
-- download_url = blob.url(disposition: :attachment)
 figure.attachment.cm-video-attachment
   .cm-video-player data-controller="video-player"
-    video.cm-video-player-media src=main_app.rails_blob_path(blob, disposition: :inline) controls=true preload="metadata" playsinline=true controlslist="noplaybackrate" title=filename data-video-player-target="video" data-action="ratechange->video-player#syncSpeed loadedmetadata->video-player#changeSpeed"
+    video.cm-video-player-media src=stream_path controls=true preload="metadata" playsinline=true controlslist="noplaybackrate" title=filename data-video-player-target="video" data-action="ratechange->video-player#syncSpeed loadedmetadata->video-player#changeSpeed"
       = link_to download_label, download_url
     .cm-video-player-toolbar
       label.cm-video-player-speed
         span Speed
         select.form-select.form-select-sm.cm-video-player-speed-select aria-label="Playback speed" data-video-player-target="speed" data-action="change->video-player#changeSpeed"
-          - video_playback_rates.each do |rate|
-            option value=rate.to_s selected=(rate == 1) = "#{rate}x"
+          - playback_rates.each do |rate|
+            option value=rate.to_s selected=default_rate?(rate) = "#{rate}x"
       = link_to download_url, class: "attachment__download cm-video-player-download", title: download_label, "aria-label": download_label, data: {turbo: false}
         i.fa-solid.fa-download
         span Download
