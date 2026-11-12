@@ -1,4 +1,4 @@
 = turbo_frame_tag 'index_records'
-  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
-  - has_export = has_valid_policy(@ar_object, :export)
-  = render CmAdmin::UI::TableComponent.new(columns: @selected_columns + @hidden_columns, records: @ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text, info_count: table_records_count(@ar_object.pagy, @model.formatted_name), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?), pagination: table_pagination(@ar_object.pagy))
+  - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
+  - has_export = CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, :export)
+  = render CmAdmin::UI::Table::Component.new(columns: @selected_columns + @hidden_columns, records: @ar_object.data, selectable: bulk_actions.present? || has_export, bulk_actions: bulk_actions.present?, hidden_columns: @hidden_columns, actions_model: @model, record_link: index_record_link(@model), link_text: index_record_link_text, info_count: table_records_count(@ar_object.pagy, @model.formatted_name), bulk_action_bar: (-> { bulk_action_items(bulk_actions, 'index') } if bulk_actions.present?), pagination: table_pagination(@ar_object.pagy))

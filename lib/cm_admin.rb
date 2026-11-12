@@ -1,17 +1,19 @@
 require "zeitwerk"
 require "slim"
-require "view_component"
 require "ar_lazy_preload"
+require "view_component"
 require "cm_admin/version"
 require "cm_admin/engine"
-require "cm_admin/scoped_record_lookup"
+require "cm_admin/authorization"
 require "cm_admin/model"
 require "cm_admin/route_helper"
 require "cm_admin/view_helpers"
 require "cm_admin/utils"
 require "cm_admin/configuration"
+require "cm_admin/airbrake_error_subscriber"
 require "cm_admin/migration_checker"
 require "cm_admin/config_deploy_sync"
+require "cm_admin/platform_settings"
 require "cm_admin/filter_conditions"
 require "cm_admin/record_relation"
 require "cm_admin/delivery_providers/email"
@@ -85,6 +87,23 @@ module CmAdmin
   # autoload :ViewHelpers, 'cm_admin/view_helpers'
 
   class Error < StandardError; end
+
+  ERROR_SOURCE = "cm_admin"
+
+  def self.report_error(error, **context)
+    Rails.error.report(error, source: ERROR_SOURCE, context:)
+  end
+
+  def self.deprecator
+    @deprecator ||= ActiveSupport::Deprecation.new("9.0", "cm-admin")
+  end
+
+  def self.disallow_deprecations_in_development(env = Rails.env)
+    return unless env.development?
+
+    deprecator.disallowed_behavior = :raise
+    deprecator.disallowed_warnings = :all
+  end
 
   class << self
     # Configuration blocks called while the app is still booting are deferred

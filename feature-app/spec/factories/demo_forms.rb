@@ -15,9 +15,14 @@ FactoryBot.define do
     preference { Faker::Lorem.word }
     association :user
     currency_id { Constant.currency.all.sample&.id }
+    budget_cents { Faker::Number.between(from: 100, to: 100_000) }
 
     trait :published do
       status { :published }
+    end
+
+    trait :with_currency do
+      currency_id { FactoryBot.create(:constant, short_code: "INR").id }
     end
 
     trait :rejected do

@@ -46,7 +46,7 @@ module CmAdmin
     end
 
     def transcription_model
-      PLATFORM_SETTINGS["ct-bot-transcription-model"].presence || DEFAULT_MODEL
+      CmAdmin::PlatformSettings.fetch("ct-bot-transcription-model", DEFAULT_MODEL)
     end
 
     def track_cost(result)
@@ -63,7 +63,7 @@ module CmAdmin
       )
     rescue => e
       Rails.logger.error("CmAdmin::CtBotTranscriptionService cost tracking failed: #{e.class} - #{e.message}")
-      Airbrake.notify(e)
+      CmAdmin.report_error(e)
     end
   end
 end

@@ -6,6 +6,7 @@
     "watch:css": "sass ${BUILD_COMMAND} --watch"
   },
   "dependencies": {
+    "bootstrap": "6.0.0-alpha.1",
     "sass": "^1.77.0"
   }
 }

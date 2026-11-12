@@ -1,4 +1,4 @@
-= render CmAdmin::UI::ModalComponent.new(id: "#{custom_action.name.classify}Modal-#{ar_object&.id}", title: custom_action.modal_configuration[:title] || custom_action.name.classify, scrollable: true, dialog_attrs: custom_action.modal_configuration[:html_attrs] || {}) do |modal|
+= render CmAdmin::UI::Modal::Component.new(id: "#{custom_action.name.classify}Modal-#{ar_object&.id}", title: custom_action.modal_configuration[:title] || custom_action.name.classify, scrollable: true, **dialog_html_attrs(custom_action.modal_configuration[:html_attrs])) do |modal|
   - if custom_action.partial
     - modal.with_body do
       = render partial: custom_action.partial, locals: { custom_action: custom_action, ar_object: ar_object }

@@ -3,6 +3,6 @@
   .form-page__header
     == render 'cm_admin/main/top_navbar'
   .form-page__body
-    == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-4' }
+    == render partial: 'cm_admin/main/alerts', locals: { alert_class: 'mb-7 mx-7' }
     .form-container
       = generate_form(@ar_object, @model)

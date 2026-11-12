@@ -1,3 +1,4 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .global-search {
   display: none;
   position: fixed;
@@ -7,11 +8,12 @@
   &__backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgb(0 0 0 / 40%);
   }
 
   &__dialog {
     @extend .card;
+
     position: fixed;
     top: 25%;
     left: 50%;
@@ -21,12 +23,12 @@
     background-color: $white;
     border: 0;
     border-radius: $radius-8;
-    box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
 
-    @media (max-width: 768px) {
+    @media (width <= 768px) {
       top: 15%;
       max-width: 90%;
     }
@@ -34,17 +36,19 @@
 
   &__header {
     @include flex($align: center);
+
     gap: 1rem;
     padding: 12px 16px;
     border-bottom: 1px solid $grey-lighter-clr;
   }
 
   &__icon {
-    @extend .text-secondary;
+    @extend .fg-3;
   }
 
   &__input {
     @extend .form-control;
+
     flex: 1;
     background-color: transparent;
     border: none;
@@ -58,17 +62,19 @@
   }
 
   &__shortcut {
-    @extend .badge, .rounded-pill, .bg-light, .text-secondary, .border;
+    @extend .badge, .rounded-pill, .bg-1, .fg-3, .border;
   }
 
   &__results {
     @extend .list-group, .list-group-flush;
+
     overflow-y: auto;
     max-height: 60vh;
   }
 
   &__status {
     @include font($size: $t5-text, $color: $ink-lightest-clr);
+
     margin: 0;
     padding: 16px;
     text-align: center;
@@ -76,6 +82,7 @@
 
   &__result-container {
     @extend .list-group-item, .list-group-item-action;
+
     padding: 12px 16px;
     cursor: pointer;
 
@@ -100,24 +107,38 @@
   }
 
   &__result-badge {
-    @extend .badge, .rounded-pill, .bg-light, .text-secondary, .border;
+    @extend .badge, .rounded-pill, .bg-1, .fg-3, .border;
   }
 
   &__result-badge-icon {
     margin-right: 0.25rem;
   }
 
+  // Secondary information: "Label: value" pairs on one wrapping line. Values can be block
+  // markup (badge fields render a `div.d-flex` with the status tag), so the field and its value
+  // are flex containers to keep the value next to its label.
   &__result-meta {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
     margin-top: 0.25rem;
   }
 
   &__result-field {
-    margin-right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    > span:last-child {
+      display: inline-flex;
+      align-items: center;
+    }
   }
 
   &__result-field-name {
     font-weight: 600;
-    @extend .text-muted;
+
+    @extend .fg-3;
   }
 }

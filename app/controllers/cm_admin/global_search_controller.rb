@@ -69,14 +69,13 @@ module CmAdmin
       return false if model.blank?
 
       action = CmAdmin::Models::Action.find_by(model, name: "index")
-      has_valid_policy(model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
+      CmAdmin::Authorization.allowed?(model.name, model.ar_model.new, :index) && action&.filters&.any? { |f| f.filter_type == :search }
     rescue
       false
     end
 
     def scoped_records(model)
-      scope_class = "CmAdmin::#{model.name}PolicyIndexScope".constantize
-      records = scope_class.new(Current.user, model.name.constantize).resolve
+      records = CmAdmin::Authorization.policy_scope(model.name, :index)
       action = CmAdmin::Models::Action.find_by(model, name: "index")
       (Array(model.default_scopes) + Array(action.scopes)).compact.uniq.each { |s| records = records.send(s) }
       records
@@ -113,15 +112,7 @@ module CmAdmin
       "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}/#{record.id}"
     end
 
-    def set_current_user_permission
-      cm_role = Current.user.cm_role
-      return unless cm_role.present?
-
-      cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: 1.day) do
-        cm_role.cm_permissions
-      end
-      CmCurrent.user_permissions = cm_permissions || []
-    end
+    def set_current_user_permission = CmAdmin::Authorization.load_permissions
 
     def display_column?(column, available_fields)
       field_identifier = column&.field_identifier.to_s
@@ -138,7 +129,7 @@ module CmAdmin
 
         model_name = translate_name(model.formatted_name.pluralize)
         next unless model_name.downcase.include?(query.downcase)
-        next unless has_valid_policy(model.ar_model.new, :index)
+        next unless CmAdmin::Authorization.allowed?(model.name, model.ar_model.new, :index)
 
         url = "#{CmAdmin::Engine.mount_path}/#{model.name.tableize}"
         sidebar_links_by_url[url] || {model_name: model_name, url: url, icon: model.icon_name}

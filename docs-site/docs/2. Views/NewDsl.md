@@ -17,12 +17,21 @@ Create a form for the new action.
 
 ```ruby
 cm_new(display_name: 'Add Post', page_title: "Add Post", page_description: 'Enter all details to add Post', redirect_to: ->(current_object) { "/pages/#{current_object.id}" }) do
-  cm_section 'Details' do
-    form_field :title, input_type: :string
-    form_field :body, input_type: :rich_text
+  step 'Basic details' do
+    cm_section 'Details' do
+      form_field :title, input_type: :string
+    end
+  end
+
+  step 'Content' do
+    cm_section 'Content' do
+      form_field :body, input_type: :rich_text
+    end
   end
 end
 ```
+
+When `step` blocks are present, they are displayed in declaration order. The form shows only the active step, validates that step, and provides Back/Next navigation. A new record is created after the final step; values from previous steps are kept in session state until then.
 
 ### Method Signature
 

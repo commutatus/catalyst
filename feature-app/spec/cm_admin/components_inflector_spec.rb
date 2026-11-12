@@ -13,12 +13,12 @@ RSpec.describe CmAdmin::ComponentsInflector do
   end
 
   it "delegates everything else to the wrapped inflector" do
-    expect(inflector.camelize("button_component", "/gem/app/components/cm_admin/ui/button_component.rb"))
-      .to eq("ButtonComponent")
+    expect(inflector.camelize("info_tooltip", "/gem/app/components/cm_admin/ui/info_tooltip")).to eq("InfoTooltip")
+    expect(inflector.camelize("component", "/gem/app/components/cm_admin/ui/button/component.rb")).to eq("Component")
   end
 
   it "is installed on the main autoloader, so the components resolve" do
     expect(Rails.autoloaders.main.inflector).to be_a(described_class)
-    expect(CmAdmin::UI::ButtonComponent).to be < CmAdmin::ApplicationComponent
+    expect(CmAdmin::UI::Button::Component).to be < CmAdmin::ApplicationComponent
   end
 end

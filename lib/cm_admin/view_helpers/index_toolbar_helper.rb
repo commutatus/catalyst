@@ -11,16 +11,16 @@ module CmAdmin
 
       def index_toolbar_export_info
         if @associated_model.present?
-          {can_export: has_valid_policy(@ar_object, "export_#{@action.name}"), modal_id: "exportModalAssociated"}
+          {can_export: CmAdmin::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}"), modal_id: "exportModalAssociated"}
         else
-          {can_export: has_valid_policy(@ar_object, :export), modal_id: "exportModalIndex"}
+          {can_export: CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, :export), modal_id: "exportModalIndex"}
         end
       end
 
       def can_display_new_associated_action?
         return false unless @associated_model.present?
         return false unless @associated_model.available_actions&.map(&:name)&.include?("new")
-        return false unless has_valid_policy(@ar_object, "new_#{@action.name}")
+        return false unless CmAdmin::Authorization.allowed?(@model.name, @ar_object, "new_#{@action.name}")
         return false unless @current_action&.allow_create_action&.call
 
         true

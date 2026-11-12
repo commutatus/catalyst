@@ -11,7 +11,7 @@ ul.tabs
     - tab_custom_action = CmAdmin::Models::Action.find_by(@model, name: nav_item.action_name)
     - is_comment_tab = nav_item.action_name == 'comments'
     - if nav_item.display_if.call(@ar_object)
-      - if nav_item.action_name.empty? || (nav_item.action_name.present? && policy([:cm_admin, @model.name.classify.constantize]).send("#{nav_item.action_name}?".to_sym))
+      - if nav_item.action_name.empty? || (nav_item.action_name.present? && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, nav_item.action_name))
         li.nav-item
           - nav_item_action_name = nav_item.action_name.present? ? nav_item.action_name : 'show'
           - unless via_xhr
@@ -25,12 +25,12 @@ ul.tabs
                   - if nav_item.has_one?
                     - record_count = associated_records.present? ? 1 : 0
                   - else
-                    - associated_records = "CmAdmin::#{@model.name}Policy#{nav_item_action_name.classify}Scope".constantize.new(Current.user, associated_records).resolve
+                    - associated_records = CmAdmin::Authorization.policy_scope(@model.name, nav_item_action_name, associated_records)
                     - tab_custom_action.scopes.each do |scope|
                       - associated_records = associated_records.send(scope)
                     - record_count = number_with_delimiter(associated_records&.count.to_i)
-                  span class="ms-2 #{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
+                  span class="#{ nav_item_action_name == action_name ? 'active-badge' : 'in-active-badge' }" = record_count
 
-  - if policy([:cm_admin, @model.name.classify.constantize]).send(:history?) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
+  - if CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, :history) && cm_admin.respond_to?("cm_history_#{@ar_object.model_name.singular}_path".to_sym)
     li.nav-item
       = link_to I18n.t('History', default: 'History'), append_query_to_url(ct_path(:history, @ar_object, @ar_object), navigation_query), class: "nav-link #{ action_name == 'history' ? 'active' : ''}"

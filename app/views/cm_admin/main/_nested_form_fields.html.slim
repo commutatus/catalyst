@@ -14,7 +14,7 @@
       td data-behaviour='action-icons' data-section='clone-row-item' data-display-type='table' data-table-name="#{table_name}"
         = nested_form_clone_link(display_type: 'table', table_name: table_name)
     - nested_table_field.fields.each do |field|
-      - serial_class = field.field_name == 'cm_serial_no' ? 'col-sm-1' : ''
+      - serial_class = field.field_name == 'cm_serial_no' ? 'sm:col-1' : ''
       - grid_class = nested_table_field.allowed_grid_fields.include?(field.field_name) ? "order-#{nested_table_field.allowed_grid_fields.index(field.field_name) + 1}" : 'grid-hidden'
       - floating_label_types = %i[string integer decimal date date_time color_picker text_area]
       - tom_select_types = %i[single_select multi_select]
@@ -25,9 +25,10 @@
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
-            = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
+            = input_field_for_column(f, field)
         - elsif use_tom_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           .nested-tom-floating
@@ -67,9 +68,10 @@
         - if use_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           - field_input_id = "#{f.object_name}_#{field.field_name}".gsub(/[\[\]]/, '_').gsub(/__+/, '_').chomp('_')
+          / Bootstrap 6 floats the label with `label:has(~ .form-control)`, so it comes first.
           .form-floating
-            = input_field_for_column(f, field)
             label for=field_input_id = field_label_text
+            = input_field_for_column(f, field)
         - elsif use_tom_floating
           - field_label_text = I18n.t(field.label.presence, default: field.label.to_s.presence || field.field_name.to_s.titleize)
           .nested-tom-floating
@@ -113,7 +115,7 @@
                   label.field-label = I18n.t(field_label, default: field_label)
               .field-input-wrapper
                 = input_field_for_column(f, field)
-                = tag.small field.helper_text, class: 'form-text text-muted' if field.helper_text.present?
+                = tag.small field.helper_text, class: 'form-text fg-3' if field.helper_text.present?
         - if nested_table_field.associated_fields.present?
           - nested_table_field.associated_fields.each do |associated_nested_field|
             - assoc_name = associated_nested_field.field_name

@@ -188,6 +188,10 @@ module CmAdmin
       load CmAdmin::Engine.root.join("lib/tasks/cm_admin_deploy_config.rake")
     end
 
+    initializer "cm_admin.deprecator" do |app|
+      app.deprecators[:cm_admin] = CmAdmin.deprecator
+    end
+
     initializer "cm_admin.action_text" do
       ActiveSupport.on_load(:action_text_content) do
         default_allowed_attributes = Class.new.include(ActionText::ContentHelper).new.sanitizer_allowed_attributes
@@ -200,11 +204,8 @@ module CmAdmin
     config.after_initialize do
       CmAdmin::MigrationChecker.check_pending_migrations!
       CmAdmin::ConfigDeploySync.check_config_deploy_sync!
-
-      if !CmAdmin::Engine.excluded_process_running? &&
-          ActiveRecord::Base.connection.data_sources.include?("cm_platform_settings") && defined?(::CmPlatformSetting)
-        ::CmPlatformSetting.sync_project_settings_to_config
-      end
+      CmAdmin.disallow_deprecations_in_development
+      CmAdmin::AirbrakeErrorSubscriber.register_if_airbrake_loaded!
     end
   end
 end

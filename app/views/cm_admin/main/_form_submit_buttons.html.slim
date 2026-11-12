@@ -1,0 +1,45 @@
+.form-submit-button-container
+  = form_obj.hidden_field :commit_action, value: 'submit', id: 'commit_action_field', name: 'commit_action'
+
+  - if progressive
+    = form_obj.hidden_field :step, value: current_step_index, name: 'step'
+    - if current_step_index.positive?
+      = button_tag type: 'submit', name: 'wizard_action_back', value: 'Back', class: 'btn-secondary' do
+        span.btn-content.icon-leading
+          i.fa-solid.fa-chevron-left
+          | Back
+    = button_tag type: 'submit', name: 'wizard_action_next', value: button_label, class: 'btn-cta' do
+      span.btn-content.icon-trailing
+        = button_label
+        i class=(is_last_progressive_step ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right')
+  - else
+    .btn-group
+      = button_tag type: 'submit', class: 'btn-cta', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit' } do
+        span.btn-content.icon-leading
+          i.fa-solid.fa-check
+          | #{submit_button_text}
+      - if show_dropdown
+        button.btn.btn-cta.menu-toggle-split type='button' data-bs-toggle='menu' data-bs-placement='top-start' aria-expanded='false'
+          i.fa-solid.fa-caret-up aria-hidden='true'
+          span.visually-hidden Toggle Dropdown
+        ul.menu.table-action-dropdown
+          - if form_obj.object.persisted?
+            li
+              = button_tag type: 'button', class: 'btn-transparent popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'save_and_continue' } do
+                i.fa-solid.fa-arrow-right
+                | Submit and continue
+          - if form_obj.object.new_record?
+            li
+              = button_tag type: 'button', class: 'btn-transparent popup-option', data: { behaviour: 'form_submit', form_class: form_class, commit_action: 'submit_and_add_another' } do
+                i.fa-solid.fa-plus
+                | Submit and add another
+
+  button.btn-loading.visually-hidden type='button' data-behaviour='form_submit_spinner' disabled='disabled'
+    span.spinner-border.spinner-sm role='status'
+    - unless is_drawer_form
+      |  Submitting...
+
+  - unless is_drawer_form
+    - discard_data = { behaviour: 'discard_form', controller: 'discard-form', action: 'click->discard-form#discard' }
+    - discard_data['discard-form-form-id-value'] = form_id if form_id
+    = button_tag 'Discard', type: 'button', class: 'btn-secondary discard-form', data: discard_data

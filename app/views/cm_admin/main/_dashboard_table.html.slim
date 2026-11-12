@@ -6,15 +6,16 @@
     .table-top__column-action
       - if table&.sort_columns&.present?
         = render 'cm_admin/main/sort', sort_entity: table, ar_object: records
-      - if defined?(has_valid_policy) && has_valid_policy(table_model, :export)
-        button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="modal"
+      - if CmAdmin::Authorization.allowed?(table_model.name, table_model, :export)
+        button.btn.btn-dark.column-btn data-bs-target="#exportModalDashboard#{table.table_id}" data-bs-toggle="dialog"
           i.fa-solid.fa-file-export.me-1
           | Export
   - if table.description.present?
     p.table-description = table.description
 
 - pagy = local_assigns[:pagy]
-= render CmAdmin::UI::TableComponent.new(columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: 'dashboard_records') if pagy&.pages.to_i > 1))
+- pagination_frame = params[:widget_id].present? ? "dashboard_widget_#{params[:widget_id]}" : 'dashboard_records'
+= render CmAdmin::UI::Table::Component.new(columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: pagination_frame) if pagy&.pages.to_i > 1))
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence

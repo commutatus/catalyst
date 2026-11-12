@@ -1,0 +1,248 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::Mcp::FormInput do
+  let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
+  let(:new_action) { CmAdmin::Models::Action.find_by(cm_model, name: "new") }
+  let(:entities) do
+    action = new_action
+    [
+      CmAdmin::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
+        form_field :name, input_type: :string, is_required: true
+        form_field :age, input_type: :integer
+        form_field :is_active, input_type: :switch, default_value: true
+        form_field :is_featured, input_type: :check_box
+        form_field :description, input_type: :text, display_if: ->(record) { record.is_active? }
+        form_field :price, input_type: :decimal, disabled: ->(record) { record.is_featured? }
+        form_field :preference, input_type: :string, display_if: ->(_record, params) { params.dig(:demo_form, :age).to_i > 30 }
+        form_field :api_token, input_type: :string, default_value: :select_options_for_is_active
+        form_field :renewal_date, input_type: :hidden, default_value: proc { Date.new(2030, 1, 1) }
+        form_field :position, input_type: :hidden
+        form_field :birth_date, input_type: :hidden, default_value: proc { Date.new(2000, 1, 1) },
+          display_if: ->(record) { record.is_active? }
+        form_field :image, input_type: :single_file_upload
+        form_field :status, input_type: :single_select, helper_method: :select_options_for_demo_form_status
+        form_field :currency_id, input_type: :single_select, helper_method: :select_options_for_currency
+        form_field :tag_ids, input_type: :multi_select, collection: [["Tag A", 1], ["Tag B", 2]]
+        form_field :category_ids, input_type: :checkbox_group, helper_method: :select_options_for_category
+
+        nested_form_section "Contact", display_if: ->(record) { record.age.to_i >= 18 } do
+          form_field :email, input_type: :email
+        end
+
+        row do
+          form_field :phone, input_type: :phone
+          cm_section "Row section", display_if: ->(record) { record.is_featured? } do
+            form_field :theme_color, input_type: :color_picker
+          end
+        end
+
+        nested_form_field :constant_maps, is_creatable: ->(record) { record.name != "locked" } do
+          form_field :constant_id, input_type: :single_select, helper_method: :select_options_for_tag
+          form_field :file, input_type: :single_file_upload
+        end
+      end,
+      CmAdmin::Models::Section.new("Hidden", action, cm_model, ->(record) { record.is_featured? }, nil, nil) do
+        form_field :form_url, input_type: :string
+      end
+    ]
+  end
+  let(:form_input) { described_class.new(DemoForm, entities) }
+  let(:all_args) do
+    {
+      "name" => "Form", "is_active" => false, "is_featured" => false, "age" => 10,
+      "description" => "Desc", "price" => 10, "preference" => "x", "email" => "a@b.co",
+      "phone" => "123", "theme_color" => "#fff", "form_url" => "https://x.co", "image" => "nope"
+    }
+  end
+
+  describe "#schema" do
+    let(:schema) { form_input.schema.deep_stringify_keys }
+    let(:properties) { schema["properties"] }
+
+    it "collects fields from sections, nested sections, rows and sections inside rows" do
+      expect(properties.keys).to include("name", "description", "email", "phone", "theme_color", "form_url")
+    end
+
+    it "marks fields required by is_required, presence validators or non-optional belongs_to" do
+      expect(schema["required"]).to eq(["name", "age"])
+      expect(properties["constant_maps_attributes"]["items"]["required"]).to eq(["constant_id"])
+    end
+
+    it "skips hidden and file upload fields" do
+      expect(properties.keys).not_to include("renewal_date", "position", "birth_date", "image")
+    end
+
+    it "lists collection values inside the items schema for multi-value fields" do
+      expect(properties["tag_ids"]).to include("type" => %w[array null])
+      expect(properties["tag_ids"]["items"]).to include("enum" => [1, 2])
+    end
+
+    it "exposes nested form fields as <association>_attributes" do
+      nested = properties["constant_maps_attributes"]
+      expect(nested["type"]).to eq("array")
+      expect(nested["items"]["properties"].keys).to eq(["constant_id"])
+      expect(nested["items"]["properties"]["constant_id"]).to include("x-helper-method" => "select_options_for_tag", "x-model-name" => "ConstantMap")
+    end
+
+    it "builds the DemoForm cm_new schema including its nested constant maps" do
+      real = described_class.for_new_action(cm_model).schema.deep_stringify_keys
+      expect(real["properties"]).to include("constant_maps_attributes")
+    end
+  end
+
+  describe "#attributes_for" do
+    it "drops fields whose own, section or nested section display_if is false" do
+      attributes = form_input.attributes_for(all_args)
+
+      expect(attributes.keys).not_to include("description", "email", "theme_color", "form_url")
+      expect(attributes).to include("name" => "Form", "phone" => "123", "price" => 10)
+    end
+
+    it "keeps conditional fields once the input satisfies their conditions" do
+      attributes = form_input.attributes_for(all_args.merge("is_active" => true, "is_featured" => true, "age" => 40))
+
+      expect(attributes).to include("description" => "Desc", "email" => "a@b.co", "theme_color" => "#fff",
+        "form_url" => "https://x.co", "preference" => "x")
+    end
+
+    it "evaluates display_if against form default values" do
+      attributes = form_input.attributes_for(all_args.except("is_active"))
+
+      expect(attributes).to include("is_active" => true, "description" => "Desc")
+    end
+
+    it "drops disabled fields" do
+      expect(form_input.attributes_for(all_args.merge("is_featured" => true)).keys).not_to include("price")
+    end
+
+    it "resolves symbol defaults on input fields through the custom helper" do
+      attributes = form_input.attributes_for(all_args)
+
+      expect(attributes["api_token"]).to eq([["Active", "true"], ["Inactive", "false"]])
+    end
+
+    it "applies defaults for visible hidden fields and ignores file uploads" do
+      attributes = form_input.attributes_for(all_args)
+
+      expect(attributes).to include("renewal_date" => Date.new(2030, 1, 1))
+      expect(attributes.keys).not_to include("image")
+    end
+
+    it "ignores supplied values for hidden fields and always sends the resolved value" do
+      attributes = form_input.attributes_for(all_args.merge("renewal_date" => "1999-01-01", "position" => 99))
+
+      expect(attributes).to include("renewal_date" => Date.new(2030, 1, 1), "position" => 0)
+    end
+
+    it "sends hidden fields only when their display_if passes" do
+      expect(form_input.attributes_for(all_args).keys).not_to include("birth_date")
+      expect(form_input.attributes_for(all_args.merge("is_active" => true))).to include("birth_date" => Date.new(2000, 1, 1))
+    end
+
+    it "permits only declared nested fields" do
+      tag = FactoryBot.create(:constant, :tag)
+      attributes = form_input.attributes_for(all_args.merge("constant_maps_attributes" => [{"constant_id" => tag.id, "mappable_id" => 99}]))
+
+      expect(attributes["constant_maps_attributes"]).to eq([{"constant_id" => tag.id}])
+    end
+
+    it "drops nested rows when is_creatable is false" do
+      attributes = form_input.attributes_for(all_args.merge("name" => "locked", "constant_maps_attributes" => [{"constant_id" => 1}]))
+
+      expect(attributes.keys).not_to include("constant_maps_attributes")
+    end
+
+    it "accepts select values within the helper method or collection options" do
+      currency = FactoryBot.create(:constant, :currency)
+      category = FactoryBot.create(:constant, :category)
+      attributes = form_input.attributes_for(all_args.merge(
+        "status" => "published", "currency_id" => currency.id, "tag_ids" => [1, 2], "category_ids" => [category.id]
+      ))
+
+      expect(attributes).to include("status" => "published", "currency_id" => currency.id,
+        "tag_ids" => [1, 2], "category_ids" => [category.id])
+    end
+
+    it "rejects single select values outside the helper method options" do
+      tag = FactoryBot.create(:constant, :tag)
+
+      expect { form_input.attributes_for(all_args.merge("currency_id" => tag.id)) }
+        .to raise_error(ActiveRecord::RecordInvalid, /invalid option/)
+    end
+
+    it "rejects multi select values outside the collection" do
+      expect { form_input.attributes_for(all_args.merge("tag_ids" => [1, 99])) }
+        .to raise_error(ActiveRecord::RecordInvalid, /99/)
+    end
+
+    it "rejects checkbox group values outside the helper method options" do
+      tag = FactoryBot.create(:constant, :tag)
+
+      expect { form_input.attributes_for(all_args.merge("category_ids" => [tag.id])) }
+        .to raise_error(ActiveRecord::RecordInvalid, /Category ids/)
+    end
+
+    it "rejects enum values that assignment cannot cast" do
+      expect { form_input.attributes_for(all_args.merge("status" => "bogus")) }
+        .to raise_error(ActiveRecord::RecordInvalid, /bogus/)
+    end
+
+    it "treats blank select values as no selection" do
+      attributes = form_input.attributes_for(all_args.merge("currency_id" => "", "tag_ids" => []))
+
+      expect(attributes).to include("currency_id" => "", "tag_ids" => [])
+    end
+
+    it "rejects nested select values outside the helper method options" do
+      currency = FactoryBot.create(:constant, :currency)
+
+      expect {
+        form_input.attributes_for(all_args.merge("constant_maps_attributes" => [{"constant_id" => currency.id}]))
+      }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
+  describe "editing mode" do
+    let(:form_input) { described_class.new(DemoForm, entities, editing: true) }
+    let(:record) do
+      FactoryBot.create(:demo_form, name: "Existing", is_active: false, position: 5, renewal_date: Date.new(2026, 5, 5))
+    end
+
+    it "does not apply form defaults to unsubmitted fields" do
+      attributes = form_input.attributes_for(all_args.except("is_active", "api_token"), record:)
+
+      expect(attributes.keys).not_to include("is_active", "api_token")
+    end
+
+    it "resolves hidden fields to the record's current value instead of their default" do
+      attributes = form_input.attributes_for(all_args, record:)
+
+      expect(attributes).to include("position" => 5, "renewal_date" => record.renewal_date)
+      expect(attributes.keys).not_to include("birth_date")
+    end
+
+    it "updates existing nested rows matched by id and passes _destroy through" do
+      child = record.constant_maps.create!(constant: FactoryBot.create(:constant, :tag))
+      new_tag = FactoryBot.create(:constant, :tag)
+      attributes = form_input.attributes_for(
+        all_args.merge("constant_maps_attributes" => [
+          {"id" => child.id, "constant_id" => new_tag.id},
+          {"id" => child.id, "_destroy" => "1"}
+        ]), record:
+      )
+
+      expect(attributes["constant_maps_attributes"]).to eq([
+        {"constant_id" => new_tag.id, "id" => child.id},
+        {"id" => child.id, "_destroy" => "1"}
+      ])
+    end
+
+    it "still gates brand new nested rows on is_creatable" do
+      attributes = form_input.attributes_for(
+        all_args.merge("name" => "locked", "constant_maps_attributes" => [{"constant_id" => 1}]), record:
+      )
+
+      expect(attributes.keys).not_to include("constant_maps_attributes")
+    end
+  end
+end

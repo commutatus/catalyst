@@ -35,7 +35,7 @@ module CmAdmin
       # Pagination bar for index-style tables, carrying the per-page size and the
       # index-preference storage key from the current page view.
       def table_pagination(pagy, turbo_frame: nil)
-        CmAdmin::UI::PaginationComponent.new(pagy:, turbo_frame:, per_page: @records_per_page, storage_key: index_view_state_key)
+        CmAdmin::UI::Pagination::Component.new(pagy:, turbo_frame:, per_page: @records_per_page, storage_key: index_view_state_key)
       end
 
       # "23 users found" above index-style tables and cards; "60,000+ ..." when the

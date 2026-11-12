@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+### fix: set @current_action in fetch_drawer so new/edit drawers no longer 500 in FormHelper#generate_form
+
 
 ## v6.1.24 (2026-03-25)
 

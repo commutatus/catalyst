@@ -86,14 +86,14 @@ module CmAdmin
                 "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
         return data unless %i[single_select multi_select range string].include?(filter.filter_type)
 
-        data["bs-toggle"] = "dropdown"
+        data["bs-toggle"] = "menu"
         data["bs-auto-close"] = "outside"
-        data[:action] += " hide.bs.dropdown->filter#applyOnPopupClose" unless filter.filter_type == :single_select
+        data[:action] += " hide.bs.menu->filter#applyOnPopupClose" unless filter.filter_type == :single_select
         data
       end
 
-      def filter_chip_classes(filter)
-        "filter-chip #{"dropdown" if filter.filter_type == :single_select}"
+      def filter_chip_classes(_filter)
+        "filter-chip"
       end
 
       def filter_chip_display_value(filter, value)

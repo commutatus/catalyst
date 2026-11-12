@@ -77,13 +77,13 @@ module CmAdmin
           badge_class = field.badge_class[status_value].to_s
           badge_helper_text = field.badge_helper_texts[status_value].to_s
 
-          render CmAdmin::UI::BadgeComponent.new(label: status_value.to_s.titleize.upcase,
+          render CmAdmin::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
             badge_class:, helper_text: badge_helper_text)
         when :color_picker
           color = ar_object.send(field.field_name)
           return unless color.present?
 
-          content_tag :div, class: "d-flex flex-wrap gap-2 align-items-center" do
+          content_tag :div, class: "d-flex flex-wrap gap-3 align-items-center" do
             concat content_tag(:div, "", class: "color-shade-box", style: "background-color: #{color}")
             concat content_tag(:span, " #{color}")
           end
@@ -158,13 +158,13 @@ module CmAdmin
       def cm_info_tooltip(helper_text)
         return unless helper_text.present?
 
-        render CmAdmin::UI::InfoTooltipComponent.new(text: helper_text)
+        render CmAdmin::UI::InfoTooltip::Component.new(text: helper_text)
       end
 
       def capture_field_error(err, ar_object, field_name)
-        Airbrake.notify(err, context: {model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id)})
+        CmAdmin.report_error(err, model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id))
 
-        content_tag(:span, "ERR: Contact Support", class: "text-danger", title: err.message)
+        content_tag(:span, "ERR: Contact Support", class: "fg-danger", title: err.message)
       end
 
       def copyable_enabled?(field, ar_object)
@@ -250,7 +250,7 @@ module CmAdmin
       end
 
       def show_row_fields(ar_object, row, col_size: nil)
-        content_tag(:div, class: "row mb-2 gap-2") do
+        content_tag(:div, class: "row mb-3 gap-3") do
           row.row_fields.map do |field|
             next unless field.display_if.call(ar_object)
 
@@ -265,7 +265,7 @@ module CmAdmin
       end
 
       def show_row_widgets(ar_object, row)
-        content_tag(:div, class: "row mb-2") do
+        content_tag(:div, class: "row mb-3") do
           row.widgets.map do |widget|
             next unless widget.display_if.call(ar_object)
 
@@ -289,7 +289,7 @@ module CmAdmin
 
         return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
-        render CmAdmin::UI::AlertComponent.from_model(alert)
+        render CmAdmin::UI::Alert::Component.from_model(alert)
       end
 
       def show_field_label(ar_object, field)

@@ -9,8 +9,13 @@ module CmAdmin
     def run_action(service_class, params, name: nil)
       @model ||= current_model if respond_to?(:current_model, true)
       @current_action = CmAdmin::Models::Action.find_by(@model, name:) if name
+      service_class = CmAdmin::Actions::Progressive if progressive_form_action?
       service = service_class.new(action: @current_action || @action, ar_model: @model&.ar_model, params:, controller: self)
       render_result(service.call)
+    end
+
+    def progressive_form_action?
+      @current_action&.progressive? && @current_action.name.in?(%w[new edit])
     end
 
     def render_result(result)
@@ -29,7 +34,7 @@ module CmAdmin
       options.delete(:banners)&.each { |key, banner| flash[key] = render_alert_flash(**banner) }
       stream = options.delete(:stream)
       if stream
-        render turbo_stream: turbo_stream.public_send(stream[:action], stream[:target], **stream.except(:action, :target))
+        render turbo_stream: turbo_stream.public_send(stream[:action], stream[:target], **stream.except(:action, :target)), **options
       elsif options.key?(:redirect_to)
         redirect_to options.delete(:redirect_to), **options
       elsif options.key?(:redirect_back_or_to)

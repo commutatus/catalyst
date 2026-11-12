@@ -1,32 +1,40 @@
-@import "../helpers/index.scss";
+@import "../helpers/index";
 
 .form-field {
   .field-label-wrapper {
     .field-label {
       @include font($size: $t4-text, $color: $primary-text-clr);
+
       line-height: 22px;
       margin: 0 0 4px;
+
       span {
         color: $ink-lightest-clr;
         margin-left: 4px;
       }
     }
+
     .field-helper-text {
       @include font($size: $t4-text, $color: $ink-lighter-clr);
+
       line-height: 22px;
       margin: 0 0 4px;
     }
   }
+
   .field-input-wrapper {
     position: relative;
+
     .error-msg {
       @include font($size: $t4-text, $color: $error-clr);
+
       line-height: 22px;
       margin: 4px 0 0;
       animation: shakeError 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
       perspective: 1000px;
+
       span {
         margin-right: 4px;
       }
@@ -34,25 +42,31 @@
   }
 }
 
-//Normal input styles
+// Normal input styles
 .normal-input {
   width: 100%;
   padding: 8px 16px;
+
   @include font($size: $t4-text, $color: $primary-text-clr);
+
   line-height: 22px;
   background-color: $white;
   border: 1px solid $grey-light-clr;
   border-radius: $radius-4;
+
   &::placeholder {
     color: $ink-lightest-clr;
   }
+
   &:focus {
-    outline: 3px auto rgba(47, 128, 237, 0.3);
+    outline: 3px auto rgb(47 128 237 / 30%);
   }
+
   &.error {
     border: 1px solid $error-clr;
+
     &:focus {
-      outline: 3px auto rgba(248, 54, 54, 0.3);
+      outline: 3px auto rgb(248 54 54 / 30%);
     }
   }
 }
@@ -60,6 +74,7 @@
 .file-upload-wrapper {
   display: inline-flex;
   align-items: center;
+
   .file-upload-input {
     position: relative;
     display: flex;
@@ -69,16 +84,15 @@
     border: 1px solid $primary-text-clr;
     border-radius: $radius-4;
     cursor: pointer;
+
     input[type="file"] {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       opacity: 0;
       cursor: pointer;
+
       &::-webkit-file-upload-button {
         cursor: pointer;
       }
@@ -87,43 +101,54 @@
     .upload-placeholder-1 {
       @include font($size: $t4-text, $color: $ink-lighter-clr, $weight: 600);
     }
+
     .upload-placeholder-2 {
       @include font($size: $t4-text, $color: $primary-text-clr, $weight: 600);
+
       margin-left: 4px;
     }
   }
+
   .file-name {
     @include font($size: $t4-text, $color: $primary-text-clr);
+
     margin: 0 0 0 8px;
   }
 }
 
-//checkbox-style
+// checkbox-style
 
 .cm-checkbox-section {
   width: 100%;
   float: left;
+
   .cm-checkbox-label {
     float: left;
     padding-left: 10px;
   }
+
   .cm-checkbox-tag {
     float: left;
   }
 }
+
 input.cm-checkbox[type="checkbox"] {
   position: relative;
+
   // display: block;
   display: inline-block;
   width: 16px;
   height: 16px;
+
   // float: left;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeSpeed;
+  text-rendering: optimizespeed;
+
   &:hover::after {
     background: $grey-lighter-clr;
   }
-  &:after {
+
+  &::after {
     content: "";
     vertical-align: middle;
     text-align: center;
@@ -137,37 +162,42 @@ input.cm-checkbox[type="checkbox"] {
     border-radius: $radius-2;
     cursor: pointer;
   }
-  &:checked:after {
+
+  &:checked::after {
     background: $brand-color;
     content: "\f00c";
-    font-family: FontAwesome !important;
+    font-family: FontAwesome, sans-serif !important;
     color: $white;
     border: none;
   }
+
   &.disabled,
   &.readonly {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
     }
-    &:checked:after {
+
+    &:checked::after {
       background: $grey-light-clr;
       content: "\f00c";
-      font-family: FontAwesome !important;
+      font-family: FontAwesome, sans-serif !important;
       color: $white;
       border: none;
     }
   }
 }
 
-//Radio button styles
+// Radio button styles
 .cm-radio-section {
   width: 100%;
   float: left;
+
   .cm-radio-label {
     float: left;
     padding-left: 10px;
   }
+
   .cm-radio-tag {
     float: left;
   }
@@ -179,14 +209,17 @@ input.cm-radio[type="radio"] {
   width: 16px;
   height: 14px;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeSpeed;
+  text-rendering: optimizespeed;
+
   &:focus {
     outline: none;
   }
+
   &:hover::after {
     background: $grey-lighter-clr;
   }
-  &:after {
+
+  &::after {
     content: "";
     vertical-align: middle;
     text-align: center;
@@ -198,7 +231,8 @@ input.cm-radio[type="radio"] {
     border-radius: $circle;
     cursor: pointer;
   }
-  &:checked:after {
+
+  &:checked::after {
     background: $brand-color;
     content: "\25CF";
     color: $white;
@@ -206,13 +240,15 @@ input.cm-radio[type="radio"] {
     line-height: 16px;
     border: none;
   }
+
   &.disabled,
   &.readonly {
     &:hover::after {
       background: transparent;
       cursor: not-allowed;
     }
-    &:checked:after {
+
+    &:checked::after {
       background: $grey-light-clr;
       content: "\25CF";
       color: $white;
@@ -258,6 +294,11 @@ input.cm-radio[type="radio"] {
 }
 
 .form-floating {
+  // Same height and text inset as the floating selects, date and phone fields next to it
+  // (Bootstrap 6's default is 62px tall with a 15px inset).
+  --form-floating-height: 56px;
+  --form-floating-padding-x: 10px;
+
   .flatpickr-wrapper {
     input.field-control {
       height: 56px;
@@ -274,13 +315,13 @@ input.cm-radio[type="radio"] {
 
   &.active {
     > label {
-      color: rgba(var(--bs-body-color-rgb), 0.65);
+      color: color-mix(in oklch, var(--fg-body) 65%, transparent);
       transform: scale(0.85) translateY(-8px) translateX(2.4px);
     }
   }
 }
 
-//Switch styles
+// Switch styles
 .cm-switch {
   position: relative;
   display: inline-block;
@@ -294,15 +335,12 @@ input.cm-radio[type="radio"] {
   .slider {
     position: absolute;
     cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background: $grey-light-clr;
     transition: all 0.2s linear;
   }
 
-  .slider:before {
+  .slider::before {
     position: absolute;
     content: "";
     width: 18px;
@@ -317,9 +355,7 @@ input.cm-radio[type="radio"] {
     background: $brand-color;
   }
 
-  input:checked + .slider:before {
-    -webkit-transform: translateX(14px);
-    -ms-transform: translateX(14px);
+  input:checked + .slider::before {
     transform: translateX(14px);
   }
 
@@ -327,7 +363,7 @@ input.cm-radio[type="radio"] {
     border-radius: 12px;
   }
 
-  .slider.round:before {
+  .slider.round::before {
     border-radius: $circle;
   }
 }

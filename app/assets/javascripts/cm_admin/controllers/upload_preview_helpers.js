@@ -118,6 +118,14 @@ export const buildDestroyAttachmentWrapper = ({
   return destroyWrapper;
 };
 
+export const buildDestroyAttachmentInput = (arId) => {
+  const hiddenInput = document.createElement("input");
+  hiddenInput.type = "hidden";
+  hiddenInput.name = ATTACHMENT_DESTROY_IDS_INPUT_NAME;
+  hiddenInput.value = arId;
+  return hiddenInput;
+};
+
 export const buildUploadProgressElement = () => {
   const progress = document.createElement("div");
   progress.className = "cm-upload-progress";
