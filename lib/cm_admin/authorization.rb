@@ -56,15 +56,18 @@ module CmAdmin
       def policy_scope(model_name, action_name, relation = nil, missing: :raise)
         relation ||= model_name.to_s.constantize
         klass = scope_class(model_name, action_name)
+        return relation.none if missing == :none && klass.nil?
+        return relation.none if missing == :none && ::Current.user.try(:cm_role).nil?
         return klass.new(::Current.user, relation).resolve if klass
-        return relation.none if missing == :none
 
         raise NameError, "uninitialized constant CmAdmin::#{model_name}Policy#{action_name.to_s.classify}Scope"
       end
 
-      def authorize!(model_name, record, action_name)
+      def authorize!(model_name, record, action_name, missing: :allow)
         klass = policy_class(model_name)
-        ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
+        return ::Pundit.authorize(::Current.user, record, :"#{action_name}?", policy_class: klass) if klass
+
+        raise ::Pundit::NotAuthorizedError if missing == :deny
       end
 
       def find_record(scope, id)

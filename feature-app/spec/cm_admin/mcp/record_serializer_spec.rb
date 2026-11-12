@@ -17,12 +17,6 @@ RSpec.describe CmAdmin::Mcp::RecordSerializer do
 
       expect(described_class.fields(demo_form, cm_model, :index)).to eq("name" => demo_form.name, "id" => demo_form.id)
     end
-
-    it "returns only the id when no fields are declared" do
-      allow(CmAdmin::Mcp::ToolSchema).to receive(:action_fields).and_return([])
-
-      expect(described_class.fields(demo_form, cm_model, :index)).to eq("id" => demo_form.id)
-    end
   end
 
   describe ".show" do

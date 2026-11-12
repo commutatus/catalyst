@@ -16,7 +16,6 @@ module CmAdmin
           field_properties(cm_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
         end
 
-        # The `filters` input property shared by the list and aggregate tools; nil when the model has no filters.
         def filters_property(cm_model)
           properties = filter_schema(cm_model)
           return if properties.empty?
@@ -124,7 +123,6 @@ module CmAdmin
           return {type: %w[string null]} if field.field_type.to_s.in?(%w[date datetime])
 
           schema = map_column_type_to_json_schema(field.field_type)
-          # A computed field with no declared type can return anything, such as a Money object.
           (schema[:type] == %w[string null]) ? {} : schema
         end
 

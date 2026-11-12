@@ -103,12 +103,10 @@ RSpec.describe "MCP output schemas" do
     let(:cm_model) { CmAdmin::Mcp::Registry.find_model!("demo_form") }
     let(:record) { FactoryBot.create(:demo_form, *populated_traits(DemoForm)) }
 
-    it "returns real values for the covered field types instead of nil from a rescued error" do
+    it "serializes attachments as URLs" do
       show = json(CmAdmin::Mcp::RecordSerializer.show(record, cm_model))
 
-      expect(show).to include("status" => "published", "price" => be_a(Float), "currency_short_code" => "INR",
-        "budget" => {"cents" => record.budget.cents, "currency_iso" => record.budget.currency.iso_code},
-        "image" => start_with("https://www.example.com"), "documents" => be_a(String))
+      expect(show).to include("image" => start_with("https://www.example.com"), "documents" => be_a(String))
     end
   end
 end

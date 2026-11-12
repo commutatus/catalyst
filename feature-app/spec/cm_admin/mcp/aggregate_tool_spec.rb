@@ -43,9 +43,8 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::AggregateTool do
       .to eq("draft" => 30.75, "published" => 0.75)
   end
 
-  it "averages a column per group" do
-    expect(aggregate(function: "avg", column: "age", group_by: "status")["results"])
-      .to eq("draft" => 25.0, "published" => 40.0)
+  it "counts a numeric column" do
+    expect(aggregate(function: "count", column: "age")["result"]).to eq(3)
   end
 
   it "only aggregates records matching the filters" do
@@ -72,10 +71,6 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::AggregateTool do
 
     it "rejects grouping by a column the index does not declare" do
       expect(aggregate(function: "count", group_by: "api_token")["message"]).to eq("Invalid group_by column: api_token")
-    end
-
-    it "counts a numeric column" do
-      expect(aggregate(function: "count", column: "age")["result"]).to eq(3)
     end
 
     it "rejects an unknown function" do

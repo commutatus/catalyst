@@ -13,9 +13,9 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              policy_scope = Authorization.policy_scope(model)
+              policy_scope = CmAdmin::Authorization.policy_scope(model.name, :index, missing: :none)
               record = CmAdmin::Authorization.find_record(policy_scope, args["id"])
-              Authorization.authorize!(model, record, :show)
+              CmAdmin::Authorization.authorize!(model.name, record, :show, missing: :deny)
               RecordSerializer.show(record, cm_model)
             end
 

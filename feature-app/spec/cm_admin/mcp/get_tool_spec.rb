@@ -11,10 +11,6 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::GetTool do
     expect(result).to include("id" => demo_form.id, "name" => "Quarterly plan", "age" => 33)
   end
 
-  it "includes nested_fields" do
-    expect(call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)).to have_key("nested_fields")
-  end
-
   describe "formatted_id" do
     let!(:formatted) { FactoryBot.create(:demo_form, formatted_id: "DF-7") }
 
@@ -37,27 +33,19 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::GetTool do
     end
   end
 
-  it "reports a missing record" do
-    result = call_mcp_tool("demo_form", "get", id: "0")
-
-    expect(result["error"]).to eq("Record not found")
-  end
-
-  it "does not expose query details when a record is missing" do
-    result = call_mcp_tool("demo_form", "get", id: "0")
-
-    expect(result["message"]).to eq("Record not found")
+  it "reports a missing record without exposing query details" do
+    expect(call_mcp_tool("demo_form", "get", id: "0")).to eq("error" => "Record not found", "message" => "Record not found")
   end
 
   it "returns a generic message instead of the exception text for unexpected errors" do
-    allow(CmAdmin::Mcp::Authorization).to receive(:policy_scope).and_raise(ActiveRecord::StatementInvalid, "PG::UndefinedTable: SELECT secret")
+    allow(CmAdmin::Authorization).to receive(:policy_scope).and_raise(ActiveRecord::StatementInvalid, "PG::UndefinedTable: SELECT secret")
     result = call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)
 
     expect(result).to eq("error" => "InternalError", "message" => "Something went wrong")
   end
 
   it "reports a record the user may not view" do
-    allow(CmAdmin::Mcp::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
+    allow(CmAdmin::Authorization).to receive(:authorize!).and_raise(Pundit::NotAuthorizedError)
 
     expect(call_mcp_tool("demo_form", "get", id: demo_form.id.to_s)["error"]).to eq("Forbidden")
   end

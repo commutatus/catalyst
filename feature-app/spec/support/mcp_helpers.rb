@@ -13,15 +13,12 @@ module McpHelpers
   end
 end
 
-# Tools read through the signed-in user's policy; these specs test the tools, not the permissions
 RSpec.shared_context "with open MCP access" do
   include McpHelpers
 
   before do
-    # The suite database is seeded with demo forms; counts and sums assume a clean table.
-    # TRUNCATE is transactional in Postgres, so the transactional fixture rolls it back.
     truncate_tables!("demo_forms")
-    allow(CmAdmin::Mcp::Authorization).to receive(:policy_scope) { |model| model.all }
-    allow(CmAdmin::Mcp::Authorization).to receive(:authorize!)
+    allow(CmAdmin::Authorization).to receive(:policy_scope) { |name, _action, relation = nil, **| (relation || name.constantize).all }
+    allow(CmAdmin::Authorization).to receive(:authorize!)
   end
 end

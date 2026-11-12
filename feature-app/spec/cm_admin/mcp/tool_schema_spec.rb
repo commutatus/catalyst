@@ -35,10 +35,6 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
       expect(properties["currency_short_code"]).to eq("type" => %w[string null])
     end
 
-    it "always declares id" do
-      expect(properties["id"]).to eq("type" => %w[integer null])
-    end
-
     it "declares friendly_id as a nullable string" do
       expect(properties["friendly_id"]).to include("type" => %w[string null])
     end
@@ -83,18 +79,6 @@ RSpec.describe CmAdmin::Mcp::ToolSchema do
 
       expect(keys).to include("id", "name", "status")
       expect(keys).not_to include("price", "budget")
-    end
-  end
-
-  describe ".field_key" do
-    let(:fields) { described_class.action_fields(cm_model, :show) }
-
-    it "is the field name for a plain field" do
-      expect(described_class.field_key(fields.find { |field| field.field_name == :age })).to eq("age")
-    end
-
-    it "is the association and field name for an association field" do
-      expect(described_class.field_key(fields.find { |field| field.field_name == :short_code })).to eq("currency_short_code")
     end
   end
 

@@ -36,7 +36,6 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::ListTool do
   end
 
   describe "sorting" do
-    # Created newest first, so the default id order is the opposite of ascending created_at
     let!(:newer) { FactoryBot.create(:demo_form, created_at: 1.day.ago) }
     let!(:older) { FactoryBot.create(:demo_form, created_at: 2.days.ago) }
 

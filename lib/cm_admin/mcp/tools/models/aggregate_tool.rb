@@ -16,8 +16,9 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              Authorization.authorize!(model, model, :index)
-              records = Filters.apply(Authorization.policy_scope(model), cm_model, args["filters"] || {})
+              CmAdmin::Authorization.authorize!(model.name, model, :index, missing: :deny)
+              records = CmAdmin::Authorization.policy_scope(model.name, :index, missing: :none)
+              records = Filters.apply(records, cm_model, args["filters"] || {})
               function, column, group_by = args.values_at("function", "column", "group_by")
               validate_params(function, column, group_by)
 
@@ -72,13 +73,10 @@ module CmAdmin
               }
             end
 
-            # Grouping returns the distinct values of a column, so only columns the index already shows are allowed.
             def group_columns(cm_model, model)
               ToolSchema.index_properties(cm_model).keys & model.column_names
             end
 
-            # The schema enums are the first line of defence; these checks keep column and group_by
-            # from reaching the query unchecked when the tool is called without schema validation.
             def validate_params(function, column, group_by)
               raise ArgumentError, "Invalid aggregate function: #{function}" unless AGGREGATE_FUNCTIONS.include?(function)
               raise ArgumentError, "Invalid group_by column: #{group_by}" if group_by.present? && !group_columns(cm_model, model).include?(group_by)
@@ -99,7 +97,6 @@ module CmAdmin
               json_number(result)
             end
 
-            # Decimal sums are BigDecimal, which JSON writes as a string; grouped results are hashes of them
             def json_number(result)
               return result.transform_values { |value| json_number(value) } if result.is_a?(Hash)
 
