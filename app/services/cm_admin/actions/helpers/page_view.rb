@@ -15,8 +15,8 @@ module CmAdmin
           hidden_columns = current_ct_page_view&.hidden_columns
 
           if (visible_columns.blank? && hidden_columns.blank?) || ctrl_action.blank?
-            assign_instance_variable(:@selected_columns, available_fields)
-            assign_instance_variable(:@hidden_columns, [])
+            assign_instance_variable(:@selected_columns, available_fields.select { |field| !field.is_a?(CmAdmin::Models::Column) || field.viewable })
+            assign_instance_variable(:@hidden_columns, available_fields.select { |field| field.is_a?(CmAdmin::Models::Column) && !field.viewable })
             return
           end
 
@@ -30,12 +30,14 @@ module CmAdmin
           selected_columns = visible_columns.map do |column_name|
             available_fields.select { |field| field.field_name.to_s == column_name }
           end.flatten
-          selected_columns += available_fields.select { |field| new_fields.include?(field.field_name.to_s) }
+          selected_columns += available_fields.select { |field| new_fields.include?(field.field_name.to_s) && field.viewable }
           assign_instance_variable(:@selected_columns, selected_columns)
 
-          assign_instance_variable(:@hidden_columns, hidden_columns.map do |column_name|
+          hidden_column_fields = hidden_columns.map do |column_name|
             available_fields.select { |field| field.field_name.to_s == column_name }
-          end.flatten)
+          end.flatten
+          hidden_column_fields += available_fields.select { |field| new_fields.include?(field.field_name.to_s) && !field.viewable }
+          assign_instance_variable(:@hidden_columns, hidden_column_fields)
         end
 
         def default_ct_page_view_url

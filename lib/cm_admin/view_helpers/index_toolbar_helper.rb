@@ -76,7 +76,8 @@ module CmAdmin
         defaults = CtPageView::VIEW_STATE_DEFAULTS.merge(
           filter_params: @model.default_filters(filter_list: index_toolbar_filters),
           sort_params: CmAdmin::Models::Sort.default_sort_params(sort_entity: index_toolbar_sort_entity).transform_values(&:compact),
-          visible_columns: default_visible_columns
+          visible_columns: default_visible_columns,
+          hidden_columns: default_hidden_columns
         )
         defaults.to_h do |attribute, default|
           value = default.is_a?(Enumerable) ? default.to_json : default.to_s
@@ -88,6 +89,10 @@ module CmAdmin
 
       def default_visible_columns
         Array(@available_fields).select { |field| field.display_if.call(Current.user) && field.viewable }.map(&:field_name)
+      end
+
+      def default_hidden_columns
+        Array(@available_fields).select { |field| field.display_if.call(Current.user) && !field.viewable }.map(&:field_name)
       end
 
       def polymorphic_association?(association)
