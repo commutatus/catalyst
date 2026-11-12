@@ -19,7 +19,7 @@ module CmAdmin
         end
       end
 
-      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
+      def show_field_value(ar_object, field, for_export: false, for_card_index: false, for_show_page: false)
         field_type = field.field_type || :string
         case field_type
         when :boolean
@@ -45,7 +45,9 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :rich_text
-          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: "lexxy-content")
+          rich_text = ar_object.send(field.field_name)
+          rich_text = rich_text_content_with_video_player(rich_text) if for_show_page
+          content_tag(:div, rich_text.to_s.html_safe, class: "lexxy-content")
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
@@ -308,7 +310,7 @@ module CmAdmin
       end
 
       def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field)
+        value = show_field_value(ar_object, field, for_show_page: true)
         content_tag(:div, class: "card-info__description cell-content-wrapper",
           data: {field_type: field.field_type || "string", copy_format: field.copy_format}.compact) do
           concat field.prefix
