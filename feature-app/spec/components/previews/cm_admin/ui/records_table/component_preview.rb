@@ -54,6 +54,22 @@ module CmAdmin
             pagination: Pagination::Component.new(pagy:, turbo_frame: "dashboard_records"))
         end
 
+        # The table as a form input (`form_field ..., input_type: :table_select`): click
+        # a row to select it, and the checked inputs submit with the form.
+        #
+        # @display page form
+        # @param multiple toggle
+        # @param disabled toggle
+        def form_input(multiple: true, disabled: false)
+          render Component.new(columns:, records:, input_name: "order[item_ids]", multiple:, disabled:,
+            selected: 2, empty_message: "No records found")
+        end
+
+        # @display page form
+        def form_input_single_selection
+          render Component.new(columns:, records:, input_name: "order[item_id]", multiple: false)
+        end
+
         private
 
         def pagy

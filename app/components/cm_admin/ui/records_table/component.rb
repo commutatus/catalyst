@@ -1,10 +1,10 @@
 module CmAdmin
   module UI
-    # The records table used by the index page, the associated index and dashboard
-    # table widgets: UI::Table with the table-info section above it, the bulk-select
-    # and row-action columns, and the pagination bar below it. Page-specific
-    # behaviour (first-column link, per-row actions) is injected as lambdas or the
-    # cm model.
+    # The records table used by the index page, the associated index, dashboard
+    # table widgets and the table_select form input: UI::Table with the table-info
+    # section above it, the selection and row-action columns, and the pagination bar
+    # below it. Page-specific behaviour (first-column link, per-row actions) is
+    # injected as lambdas or the cm model.
     #
     # columns:        CmAdmin::Models::Column/Field objects or dashboard-style hashes
     # records:        rows to render
@@ -20,11 +20,23 @@ module CmAdmin
     # info_count:     table-info-section count text ("23 Users found"); nil skips the section
     # bulk_action_bar: lambda -> html for the hidden bulk-action bar (bulk_action_items)
     # pagination:     CmAdmin::UI::Pagination::Component rendered under the table; nil renders none
+    #
+    # As a form input the selection column submits with the form instead of driving
+    # bulk actions, and clicking a row selects it (table-select Stimulus controller):
+    #
+    # input_name:     input name without the trailing [] ("order[product_ids]");
+    #                 giving one turns the table into a form input
+    # selected:       values that start selected
+    # multiple:       checkboxes and a select-all header, or radio buttons
+    # value_method:   read from each record for the submitted value
+    # disabled:       renders the inputs disabled
+    # input_html:     extra attributes for every row input, classes are appended
     module RecordsTable
       class Component < CmAdmin::ApplicationComponent
         def initialize(columns:, records:, viewer: nil, selectable: false, bulk_actions: false, hidden_columns: [],
           actions_model: nil, record_link: nil, link_text: nil, empty_message: nil,
-          info_count: nil, bulk_action_bar: nil, pagination: nil)
+          info_count: nil, bulk_action_bar: nil, pagination: nil,
+          input_name: nil, selected: [], multiple: true, value_method: :id, disabled: false, input_html: {})
           @columns = columns || []
           @records = records || []
           @viewer = viewer
@@ -38,6 +50,62 @@ module CmAdmin
           @info_count = info_count
           @bulk_action_bar = bulk_action_bar
           @pagination = pagination
+          @input_name = input_name
+          @selected = Array(selected).map(&:to_s)
+          @multiple = multiple
+          @value_method = value_method
+          @disabled = disabled
+          @input_html = (input_html || {}).to_h
+        end
+
+        def form_input?
+          @input_name.present?
+        end
+
+        # The selection column drives bulk actions and export on index pages.
+        def bulk_select?
+          @selectable && !form_input?
+        end
+
+        def multiple?
+          @multiple
+        end
+
+        def input_name
+          multiple? ? "#{@input_name}[]" : @input_name
+        end
+
+        def select_all?
+          bulk_select? || multiple?
+        end
+
+        def select_all_attrs
+          return {"data-behaviour" => "bulk-action-select-all", :title => "Select"} if bulk_select?
+
+          {"data-table-select-target" => "all", "data-action" => "change->table-select#toggleAll",
+           :title => "Select all", :disabled => @disabled}
+        end
+
+        def row_attrs(record)
+          return {id: row_id(record)} unless form_input?
+
+          {:id => row_id(record), "data-action" => "click->table-select#toggle"}
+        end
+
+        def row_input_attrs(record)
+          unless form_input?
+            return {:type => "checkbox", :class => "check check-sm", :title => "Select",
+                    "data-behaviour" => "bulk-action-checkbox", "data-ar-object-id" => record.try(:id)}
+          end
+
+          extra = @input_html.except(:class, "class", :data, "data")
+          (@input_html[:data] || @input_html["data"] || {}).each { |key, data| extra["data-#{key.to_s.dasherize}"] = data }
+          extra.merge(
+            :type => multiple? ? "checkbox" : "radio", :name => input_name, :value => record_value(record),
+            :checked => selected?(record), :disabled => @disabled, :title => "Select",
+            :class => class_names(multiple? ? "check check-sm" : "radio", @input_html[:class] || @input_html["class"]),
+            "data-table-select-target" => "input", "data-action" => "change->table-select#sync"
+          )
         end
 
         def info_section?
@@ -49,7 +117,7 @@ module CmAdmin
         end
 
         def selectable?
-          @selectable
+          @selectable || form_input?
         end
 
         def actions?
@@ -57,7 +125,7 @@ module CmAdmin
         end
 
         def bulk_actions_attribute
-          @bulk_actions ? "present" : "false"
+          (@bulk_actions || form_input?) ? "present" : "false"
         end
 
         def visible_columns
@@ -84,6 +152,14 @@ module CmAdmin
         end
 
         private
+
+        def record_value(record)
+          record.public_send(@value_method)
+        end
+
+        def selected?(record)
+          @selected.include?(record_value(record).to_s)
+        end
 
         def column_name(column)
           column.is_a?(Hash) ? (column[:field_name] || column[:field]) : column.field_name

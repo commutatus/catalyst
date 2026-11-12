@@ -1,5 +1,5 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
-// The records table (index and associated index): scrollable
+// The records table (index, associated index, table_select form input): scrollable
 // wrapper, sticky header and first column, checkbox and row-action cells.
 @mixin cm-records-table-wrapper {
   // Table and pagination bar share one box, so the bar is as wide as the table.
@@ -593,6 +593,32 @@
   .view-toggle-btns {
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+// The records table as a form input (table_select): rows are clickable and the
+// table fits the field instead of the page.
+.records-table-field {
+  @include cm-records-table-wrapper;
+
+  .records-table {
+    width: 100%;
+  }
+
+  .table-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 420px;
+    border-radius: var(--radius-5);
+
+    .index-table {
+      width: 100%;
+      min-width: 0;
+
+      .body-row {
+        cursor: pointer;
+      }
+    }
   }
 }
 

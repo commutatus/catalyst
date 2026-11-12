@@ -33,6 +33,7 @@ module CmAdmin
           class << self
             def perform(args, _server_context)
               options = lookup_options(args["helper_method"], args["context"])
+              options = table_select_field(args["helper_method"])&.option_pairs(options) || options
               {
                 helper_method: args["helper_method"],
                 options: options.map { |option| option_pair(option) }
@@ -40,6 +41,20 @@ module CmAdmin
             end
 
             private
+
+            # A table_select's helper returns records, not [label, value] pairs; its
+            # field knows how to read them.
+            def table_select_field(helper_method)
+              ::CmAdmin.config.cm_admin_models.each do |cm_model|
+                %i[new edit].each do |action|
+                  entry = ::CmAdmin::Mcp::FormInput.for_form_action(cm_model, action).entries.find do |candidate|
+                    candidate.field.table_select? && candidate.field.helper_method.to_s == helper_method.to_s
+                  end
+                  return entry.field if entry
+                end
+              end
+              nil
+            end
 
             def option_pair(option)
               label, value = option.is_a?(Array) ? option : [option, option]

@@ -357,6 +357,27 @@ module CmAdmin
         end
       end
 
+      # The records table as an input. The collection (or helper_method) returns the
+      # records themselves; the columns come from the field's block, or default to the
+      # index columns of the records' cm_admin model.
+      def cm_table_select_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
+        records = select_collection_value(form_obj.object, cm_field)
+        render CmAdmin::UI::RecordsTable::Component.new(
+          columns: cm_field.columns_for(records),
+          records:,
+          viewer: Current.user,
+          empty_message: "No records found",
+          input_name: form_obj.field_name(cm_field.field_name),
+          selected: value,
+          multiple: cm_field.multiple_for?(form_obj.object.class),
+          value_method: cm_field.resolved_value_method(records),
+          disabled: cm_field.disabled.call(form_obj.object),
+          input_html: merge_wrapper_options(
+            {class: additional_class, data: {cm_id: cm_field.field_name, cm_required: cm_field.is_required}}, cm_field.html_attrs
+          )
+        )
+      end
+
       def cm_hidden_field(form_obj, cm_field, value, _additional_class, _target_action, _options_url)
         additional_attributes = {
           name: cm_field.html_attrs[:name] || "#{form_obj.object_name}[#{cm_field.field_name}]"

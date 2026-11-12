@@ -12,15 +12,15 @@ module CmAdmin
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
         :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
-        :timezone, :label_link
+        :timezone, :label_link, :table_columns, :value_method, :multiple
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select
         checkbox_group single_file_upload multi_file_upload hidden rich_text check_box radio_button custom_string
-        custom_date radio_button_group color_picker email
+        custom_date radio_button_group color_picker email table_select
       ].freeze
 
-      def initialize(field_name, input_type, attributes = {})
+      def initialize(field_name, input_type, attributes = {}, &block)
         @field_name = field_name
         ar_model = attributes.delete(:ar_model)
         input_type_provided = input_type.present?
@@ -33,6 +33,8 @@ module CmAdmin
           inferred_type = infer_input_type_from_model(ar_model, field_name)
           self.input_type = inferred_type if inferred_type.present?
         end
+
+        instance_exec(&block) if block
 
         set_default_placeholder
         self.display_if = ->(_arg) { true } if display_if.nil?
@@ -54,6 +56,58 @@ module CmAdmin
         self.can_create_new_entity = false
         self.is_required = false
         self.label_link = nil
+        self.table_columns = []
+        self.value_method = nil
+      end
+
+      def table_select?
+        input_type.to_sym == :table_select
+      end
+
+      # Whether a table_select picks many rows (checkboxes) or one (radio buttons):
+      # the `multiple` option when given, otherwise what the attribute can hold.
+      def multiple_for?(ar_model)
+        return multiple unless multiple.nil?
+        return false unless ar_model.respond_to?(:columns_hash)
+
+        column = ar_model.columns_hash[field_name.to_s]
+        return column.array.present? if column
+
+        ar_model.reflect_on_all_associations.any? do |reflection|
+          reflection.collection? && "#{reflection.name.to_s.singularize}_ids" == field_name.to_s
+        end
+      end
+
+      # Options as [label, value] pairs. A table_select's collection or helper_method
+      # returns records, so they are read with value_method and labelled by the first
+      # column; every other input already returns pairs. MCP relies on this shape.
+      def option_pairs(options)
+        return options unless table_select?
+
+        label = columns_for(options).first&.then { |column| CmAdmin::TableColumn.wrap(column).name }
+        method = resolved_value_method(options)
+        Array(options).map { |record| [(label ? record.public_send(label) : record).to_s, record.public_send(method)] }
+      end
+
+      # The attribute submitted for each selected row. An explicit value_method wins.
+      # Otherwise an association (`_id`/`_ids`) submits the primary key, so the first
+      # column can stay a label; any other field submits its first column.
+      def resolved_value_method(options = [])
+        return value_method if value_method.present?
+        return :id if field_name.to_s.end_with?("_id", "_ids")
+
+        first = columns_for(options).first
+        first ? CmAdmin::TableColumn.wrap(first).name.to_sym : :id
+      end
+
+      # Columns of a table_select: the ones from its block, otherwise the index
+      # columns of the records' own cm_admin model.
+      def columns_for(records)
+        return table_columns if table_columns.present?
+
+        record = records.respond_to?(:first) ? records.first : records
+        cm_model = record && CmAdmin::Model.find_by(name: record.class.name)
+        Array(cm_model&.available_fields&.dig(:index))
       end
 
       def required_for?(ar_model)
@@ -74,6 +128,13 @@ module CmAdmin
         end
 
         self.placeholder = default_field_name_transformations(default_placeholder)
+      end
+
+      private
+
+      # Used by the table_select block: `column :name, header: "Tag"` adds one column.
+      def column(field_name, options = {})
+        self.table_columns = (table_columns || []) + [CmAdmin::Models::Column.new(field_name, options)]
       end
     end
   end
