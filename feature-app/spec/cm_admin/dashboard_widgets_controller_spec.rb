@@ -5,6 +5,8 @@ RSpec.describe CmAdmin::UserController, type: :controller do
 
   render_views
 
+  before { truncate_tables!(:users) }
+
   let(:default_params) { {use_route: "cm_admin/users"} }
   let!(:users) { FactoryBot.create_list(:admin_user, 3) }
   let(:user) { users.first }

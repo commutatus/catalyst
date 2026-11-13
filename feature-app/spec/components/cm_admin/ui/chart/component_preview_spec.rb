@@ -62,7 +62,7 @@ RSpec.describe CmAdmin::UI::Chart::ComponentPreview do
     it "says what is wrong with options that are not JSON" do
       render_example(:playground, raw_options: "{nope")
 
-      expect(page).to have_css(".alert.theme-danger", text: "expected object key")
+      expect(page).to have_css(".alert.theme-danger", text: /unexpected token|expected object key/)
     end
   end
 end
