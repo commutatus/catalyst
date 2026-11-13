@@ -596,7 +596,7 @@ module CmAdmin
       # @param allow_select_all_option [Boolean] show a "(Select All)" option in multi_select that checks every option, default true
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
       # @param fetch_config [Hash] lazily fetch options for single_select or multi_select via a model scope,
-      #   same as form fields: { model:, scope_name:, dependent_fields:, title:, value: }. The scope receives
+      #   same as form fields: { model:, scope_name:, dependent_fields:, title_method:, value_method: }. The scope receives
       #   search: and the dependent filters' current selections; dependent_fields name other filters' db_column_name.
       # @example Creating a filter
       #  filter('name', :search)

@@ -80,20 +80,6 @@ module CmAdmin
         filter_param_value(filter.filter_type, filter.db_column_name).present? || filter.active_by_default
       end
 
-      def filter_selected_display_text(value, options)
-        return value unless value.present? && options.first.is_a?(Array)
-
-        options.filter_map { |collection| collection[0] if collection[1].to_s.eql?(value) }.join(", ")
-      end
-
-      def filter_selected_display_texts(value, options)
-        return value unless value.present? && options[0].is_a?(Array)
-
-        options.each_with_object([]) do |array, result|
-          result << array[0] if value.include?(array[1].to_s)
-        end
-      end
-
       def filter_input_data(filter)
         data = {"filter-target" => "filterInput", :action => "click->filter#openFilter",
                 "filter-type" => filter.filter_type, "db-column" => filter.db_column_name}
