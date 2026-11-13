@@ -595,9 +595,10 @@ module CmAdmin
       # @param collection [Array] the collection of filter, use with single_select or multi_select
       # @param allow_select_all_option [Boolean] show a "(Select All)" option in multi_select that checks every option, default true
       # @param default_value [Proc] the default value lambda for the filter when no filter params are provided
-      # @param fetch_config [Hash] lazily fetch options for single_select or multi_select via a model scope,
+      # @param fetch_config [Hash, Proc] lazily fetch options for single_select or multi_select via a model scope,
       #   same as form fields: { model:, scope_name:, dependent_fields:, title_method:, value_method: }. The scope receives
       #   search: and the dependent filters' current selections; dependent_fields name other filters' db_column_name.
+      #   A lambda returning the hash is also supported and is called with Current.user.
       # @example Creating a filter
       #  filter('name', :search)
       #  filter('created_at', :date)
@@ -606,6 +607,7 @@ module CmAdmin
       #  filter('age', :range)
       #  filter('email', :string)
       #  filter('user_id', :single_select, fetch_config: { model: 'User', scope_name: 'cm_admin_search' })
+      #  filter('user_id', :single_select, fetch_config: ->(user) { { model: 'User', scope_name: user.admin? ? 'cm_admin_search' : 'cm_admin_search_team' } })
       # @example Creating a filter with default value lambda
       #  filter('status', :single_select, collection: ['draft', 'published'], default_value: -> { 'draft' })
       #  filter('category', :multi_select, collection: ['A', 'B', 'C'], default_value: -> { ['A', 'B'] })

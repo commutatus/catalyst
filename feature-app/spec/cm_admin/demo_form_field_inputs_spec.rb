@@ -578,7 +578,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
       box = combobox_for("input[name='demo_form[currency_id]']")
-      expect(box).to have_css(".menu-item", text: "Select currency", visible: :all)
+      expect(box).to have_css(".combobox-toggle[data-bs-placeholder='Select currency']", visible: :all)
     end
 
     it "renders configured placeholder on email field" do

@@ -22,6 +22,13 @@ module CmAdmin
         new(payload.symbolize_keys) if payload.is_a?(Hash)
       end
 
+      def self.resolve(config, context = nil)
+        config = config.call(context) if config.respond_to?(:call)
+        return if config.nil?
+
+        config.is_a?(self) ? config : new(config)
+      end
+
       def signed_payload
         Rails.application.message_verifier(PURPOSE).generate(to_h)
       end

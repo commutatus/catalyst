@@ -488,8 +488,9 @@ module CmAdmin
       # Refactor: Collection argument can be removed.
       # helper_method argument will accept a method where value can be passed.
       def select_collection_value(object, cm_field, value = nil)
-        if cm_field.fetch_config
-          fetch_selected_options(object, cm_field, value)
+        fetch_config = fetch_config_for_field(cm_field, object)
+        if fetch_config
+          fetch_selected_options(object, cm_field, value, fetch_config)
         elsif cm_field.helper_method
           send(cm_field.helper_method, object, cm_field.field_name)
         elsif cm_field.collection
@@ -501,8 +502,8 @@ module CmAdmin
         end
       end
 
-      def fetch_selected_options(object, cm_field, value)
-        pairs = cm_field.fetch_config.selected_option_pairs(value)
+      def fetch_selected_options(object, cm_field, value, fetch_config)
+        pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
         return cm_field.collection.presence || [] if cm_field.helper_method.blank?
@@ -511,7 +512,8 @@ module CmAdmin
       end
 
       def select_fetch_data_attributes(form_obj, cm_field)
-        config = cm_field.fetch_config&.with_object(form_obj.object)
+        fetch_config = fetch_config_for_field(cm_field, form_obj.object)
+        config = fetch_config&.with_object(form_obj.object)
         return {} unless config
 
         {
@@ -589,6 +591,10 @@ module CmAdmin
       end
 
       private
+
+      def fetch_config_for_field(cm_field, object)
+        cm_field.fetch_config(object)
+      end
 
       def safe_parse_datetime(value)
         DateTime.parse(value)

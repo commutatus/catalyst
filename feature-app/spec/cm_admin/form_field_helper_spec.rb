@@ -21,7 +21,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
       user = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
       field = build_field(fetch_config: {model: "FetchUser", scope_name: "cm_admin_search"})
 
-      expect(view.send(:fetch_selected_options, nil, field, [user.id])).to eq(
+      expect(view.send(:fetch_selected_options, nil, field, [user.id], field.fetch_config(nil))).to eq(
         [[user.cm_display_name, user.id]]
       )
     end
@@ -30,7 +30,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
       field = build_field(collection: [["Version A", 1]],
         fetch_config: {model: "FetchUser", scope_name: "cm_admin_search", value_method: "full_name"})
 
-      expect(view.send(:fetch_selected_options, nil, field, ["x"])).to eq([["Version A", 1]])
+      expect(view.send(:fetch_selected_options, nil, field, ["x"], field.fetch_config(nil))).to eq([["Version A", 1]])
     end
 
     it "falls back to the helper method when no collection is configured" do
@@ -40,7 +40,7 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
 
       view.define_singleton_method(:user_options) { |record, field_name| [["Helper", "#{record.class}-#{field_name}"]] }
 
-      expect(view.send(:fetch_selected_options, object, field, ["x"])).to eq([["Helper", "DemoForm-user_id"]])
+      expect(view.send(:fetch_selected_options, object, field, ["x"], field.fetch_config(object))).to eq([["Helper", "DemoForm-user_id"]])
     end
   end
 
@@ -64,6 +64,18 @@ RSpec.describe CmAdmin::ViewHelpers::FormFieldHelper do
       expect(config.model).to eq("FetchUser")
       expect(config.to_h[:object_class]).to eq("DemoForm")
       expect(data[:select_dependent_fields_value]).to eq("currency_id" => "demo_form[currency_id]")
+    end
+
+    it "resolves a lambda fetch config with the form record" do
+      received = nil
+      field = build_field(fetch_config: lambda { |record|
+        received = record
+        {model: "FetchUser", scope_name: "cm_admin_search"}
+      })
+
+      view.send(:select_fetch_data_attributes, form_obj, field)
+
+      expect(received).to eq(form_obj.object)
     end
   end
 end

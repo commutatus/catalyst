@@ -12,7 +12,7 @@ module CmAdmin
         :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
         :timezone, :label_link
-      attr_reader :fetch_config
+      attr_writer :fetch_config
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select
@@ -58,8 +58,8 @@ module CmAdmin
         self.label_link = nil
       end
 
-      def fetch_config=(config)
-        @fetch_config = config.is_a?(FetchConfig) ? config : FetchConfig.new(config)
+      def fetch_config(record = nil)
+        FetchConfig.resolve(@fetch_config, record)
       end
 
       def required_for?(ar_model)

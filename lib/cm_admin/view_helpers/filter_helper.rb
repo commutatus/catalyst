@@ -32,7 +32,7 @@ module CmAdmin
         model_to_use = @associated_model.presence || @model
         is_field_enum = model_to_use&.ar_model&.defined_enums&.key?(filter.db_column_name.to_s)
 
-        select_options = if filter.fetch_config
+        select_options = if filter.fetch_config(Current.user)
           fetch_filter_selected_options(filter, value)
         elsif filter.helper_method
           send(filter.helper_method)
@@ -97,9 +97,9 @@ module CmAdmin
       end
 
       def select_filter_fetch_data(filter)
-        return {} unless filter.fetch_config
-
         fetch_data = filter_fetch_data(filter)
+        return {} if fetch_data.blank?
+
         {:controller => "select", "select-fetch-url-value" => fetch_data[:fetch_url],
          "select-dependent-fields-value" => fetch_data[:dependent_fields]}
       end
@@ -142,7 +142,7 @@ module CmAdmin
       end
 
       def filter_fetch_data(filter)
-        config = filter.fetch_config
+        config = filter.fetch_config(Current.user)
         return {} unless config
 
         {
@@ -154,7 +154,8 @@ module CmAdmin
       private
 
       def fetch_filter_selected_options(filter, value)
-        pairs = filter.fetch_config.selected_option_pairs(value)
+        fetch_config = filter.fetch_config(Current.user)
+        pairs = fetch_config.selected_option_pairs(value)
         return pairs if pairs
 
         return filter.collection.presence || [] if filter.helper_method.blank?

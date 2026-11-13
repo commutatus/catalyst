@@ -9,7 +9,7 @@ module CmAdmin
       attr_accessor :db_column_name, :filter_type, :placeholder, :collection, :filter_with, :helper_method,
         :display_name, :active_by_default, :allow_empty_option, :display_if, :default_value,
         :allow_select_all_option
-      attr_reader :fetch_config
+      attr_writer :fetch_config
 
       SELECT_ALL_VALUE = "cm_select_all".freeze
       VALID_FILTER_TYPES = Set[:date, :multi_select, :range, :search, :single_select, :string].freeze
@@ -96,8 +96,8 @@ module CmAdmin
         self.display_if = ->(_arg) { true }
       end
 
-      def fetch_config=(config)
-        @fetch_config = config.is_a?(FetchConfig) ? config : FetchConfig.new(config)
+      def fetch_config(user = nil)
+        FetchConfig.resolve(@fetch_config, user)
       end
 
       # Methods to filter the records based on the filter type.
