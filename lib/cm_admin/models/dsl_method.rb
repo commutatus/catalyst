@@ -31,10 +31,9 @@ module CmAdmin
       # @param page_title [String] the title of page
       # @param page_description [String] the description of page
       # @param partial [String] the partial path of page
-      # @param show_on_index [Boolean, Symbol] adds a button linking to this dashboard to the index page's top bar,
-      #   labelled with +display_name+ and drawn with +icon_name+. Shown only to users allowed to open the dashboard.
-      #   +true+ or +:right+ puts it with the other actions at the right, +:left+ puts it under the title and
-      #   +:center+ in the middle of the bar.
+      # @param show_on_index [Boolean] adds a button linking to this dashboard to the index page's top bar,
+      #   labelled with +display_name+ and drawn with +icon_name+, with the other index actions.
+      #   Shown only to users allowed to open the dashboard.
       #
       # @example Single dashboard page
       #  cm_dashboard do
@@ -74,7 +73,7 @@ module CmAdmin
       #  end
       #
       # @example A dashboard button on the index page
-      #  cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: :center do
+      #  cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
       #    # ... dashboard configuration
       #  end
       def cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil,
@@ -714,11 +713,9 @@ module CmAdmin
       private
 
       def valid_show_on_index(value)
-        value = value.to_sym if value.is_a?(String)
-        return value if [nil, true, false, *CmAdmin::Models::Action::INDEX_ALIGNMENTS].include?(value)
+        return value if [nil, true, false].include?(value)
 
-        raise ArgumentError, "show_on_index must be true, false or one of " \
-          "#{CmAdmin::Models::Action::INDEX_ALIGNMENTS.map(&:inspect).join(", ")}, got #{value.inspect}"
+        raise ArgumentError, "show_on_index must be true or false, got #{value.inspect}"
       end
 
       def generate_update_action(name, path, verb, redirect_to, route_type, success_message, error_message, &)

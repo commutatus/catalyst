@@ -595,11 +595,10 @@ end
 #### Themes
 
 A chart theme is an [ECharts theme](https://echarts.apache.org/en/theme-builder.html) saved as a JSON file.
-CmAdmin ships with two:
+CmAdmin ships with one:
 
 - `cm_admin`, used by every chart that names no theme: the admin's brand purple with its positive, warning,
   informative and error colours, Bootstrap's greys for axes and grid lines, and the admin font.
-- `vintage`: ECharts' muted palette on a cream background.
 
 To add your own:
 

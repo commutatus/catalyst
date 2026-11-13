@@ -67,14 +67,13 @@ module CmAdmin
       end
 
       # Dashboards that asked for a button on the index bar (`cm_dashboard ..., show_on_index: true`)
-      # and that the current user may open, optionally only those aligned :left, :center or :right.
-      def index_dashboard_actions(alignment = nil)
+      # and that the current user may open.
+      def index_dashboard_actions
         @index_dashboard_actions ||= @model.available_actions.select do |action|
-          action.action_type == :dashboard && action.index_alignment &&
+          action.action_type == :dashboard && action.show_on_index &&
             CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, action.name) &&
             action.display_if.call(@ar_object)
         end
-        alignment ? @index_dashboard_actions.select { |action| action.index_alignment == alignment } : @index_dashboard_actions
       end
 
       def index_dashboard_link(dashboard_action, css_class)

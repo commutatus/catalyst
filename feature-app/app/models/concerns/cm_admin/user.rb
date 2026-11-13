@@ -172,11 +172,11 @@ module CmAdmin
               field :updated_at, field_type: :date, label: "Last Updated At"
             end
             cm_show_section "Insights" do
-              chart "Profile completeness (%)", chart_type: :grade_gauge, chart_attrs: {theme: :vintage, height: "280px"} do |user|
+              chart "Profile completeness (%)", chart_type: :grade_gauge, chart_attrs: {height: "280px"} do |user|
                 user.profile_completeness
               end
               chart :leave_usage, chart_type: :stacked_horizontal_bar, title: "Leave usage",
-                description: "Days used and still available, per leave type", chart_attrs: {theme: :vintage, height: "280px"}
+                description: "Days used and still available, per leave type", chart_attrs: {height: "280px"}
             end
           end
 

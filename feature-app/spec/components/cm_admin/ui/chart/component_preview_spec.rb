@@ -20,14 +20,14 @@ RSpec.describe CmAdmin::UI::Chart::ComponentPreview do
 
     it "turns each parameter into the matching chart option" do
       render_example(:playground, type: "stacked_bar", data: "grouped_hash", unit: "h", decimals: "1", x_label: "Month",
-        y_label: "Hours", legend: "top", colors: "Paid=#111111", highlight: "none", theme: "vintage")
+        y_label: "Hours", legend: "top", colors: "Paid=#111111", highlight: "none")
 
       expect(option["series"].pluck("name")).to eq(%w[Paid Free])
       expect(option["series"].first["itemStyle"]).to include("color" => "#111111")
       expect(option["xAxis"]).to include("name" => "Month")
       expect(option["yAxis"]).to include("name" => "Hours")
       expect(option["legend"]).to eq("top" => 0)
-      expect(page).to have_css("[data-chart-unit-value='h'][data-chart-theme-value='vintage']")
+      expect(page).to have_css("[data-chart-unit-value='h'][data-chart-theme-value='cm_admin']")
     end
 
     it "reads grades and gauge values" do

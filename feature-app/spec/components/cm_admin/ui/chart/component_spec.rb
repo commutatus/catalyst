@@ -22,10 +22,6 @@ RSpec.describe CmAdmin::UI::Chart::Component do
     render_inline(described_class.new(option:))
     chart = page.find(".cm-chart__canvas[data-chart-theme-value='cm_admin']")
     expect(JSON.parse(chart["data-chart-theme-definition-value"])["color"].first).to eq("#6554e0")
-
-    render_inline(described_class.new(option:, theme: :vintage))
-    chart = page.find(".cm-chart__canvas[data-chart-theme-value='vintage']")
-    expect(JSON.parse(chart["data-chart-theme-definition-value"])).to include("backgroundColor" => "#fef8ef")
   end
 
   it "sends no theme when the theme is false" do

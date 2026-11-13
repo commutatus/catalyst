@@ -441,15 +441,15 @@ Create a dashboard page with widgets, filters, and sortable columns.
 
 ### Parameters
 
-| Name               | Type                | Description                                                                                                                                  |
-| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`             | `Symbol`            | The unique name of the dashboard action.                                                                                                     |
-| `display_name`     | `String`            | The display name of the page.                                                                                                                |
-| `icon_name`        | `String`            | The icon name for the dashboard link.                                                                                                        |
-| `page_title`       | `String`            | The title of the page.                                                                                                                       |
-| `page_description` | `String`            | The description of the page.                                                                                                                 |
-| `partial`          | `String`            | The partial path to render for the page.                                                                                                     |
-| `show_on_index`    | `Boolean`, `Symbol` | Adds a button for this dashboard to the index page's top bar: `true` or `:right`, `:left` or `:center` to choose where. Defaults to `false`. |
+| Name               | Type      | Description                                                                                                                       |
+| ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | `Symbol`  | The unique name of the dashboard action.                                                                                          |
+| `display_name`     | `String`  | The display name of the page.                                                                                                     |
+| `icon_name`        | `String`  | The icon name for the dashboard link.                                                                                             |
+| `page_title`       | `String`  | The title of the page.                                                                                                            |
+| `page_description` | `String`  | The description of the page.                                                                                                      |
+| `partial`          | `String`  | The partial path to render for the page.                                                                                          |
+| `show_on_index`    | `Boolean` | Adds a button for this dashboard to the index page's top bar, with the other actions such as Import and Add. Defaults to `false`. |
 
 ### Example — Single dashboard page
 
@@ -472,22 +472,16 @@ end
 ### Example — A dashboard button on the index page
 
 ```ruby
-cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: :center do
+cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: true do
   # ... dashboard configuration
 end
 ```
 
-Where the button sits depends on the value:
-
-| Value              | Position                                                       |
-| ------------------ | -------------------------------------------------------------- |
-| `true` or `:right` | At the right, before the other actions such as Import and Add. |
-| `:left`            | At the left, under the page title.                             |
-| `:center`          | In the middle of the bar, between the title and the actions.   |
+The button sits at the right of the bar, before the other actions such as Import and Add.
 
 Any other value raises an `ArgumentError`. The button is labelled with `display_name` (the dashboard's
 name, titleized, when none is given) and uses `icon_name` (a chart icon when none is given). On small screens
-all three positions move into the actions menu. Users who are not allowed to open the dashboard do not see it, and dashboards
+it moves into the actions menu. Users who are not allowed to open the dashboard do not see it, and dashboards
 declared without `show_on_index:` are reachable only from the sidebar, as before. (`show_on_index` is the same
 option custom actions use to appear on the index page; for a dashboard it means the top bar.)
 

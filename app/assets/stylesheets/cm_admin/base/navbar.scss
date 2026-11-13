@@ -64,32 +64,6 @@
     }
   }
 
-  // Buttons that link to dashboards, under the title (left) or between the title and the actions (center).
-  // Below the breakpoint they move into the actions menu.
-  &__shortcuts {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    @media screen and (width <= 991px) {
-      display: none;
-    }
-  }
-
-  &__info &__shortcuts {
-    margin-top: 12px;
-  }
-
-  // With a centred button, the title and the actions take equal space so it sits in the middle of the bar.
-  @media screen and (width >= 992px) {
-    &--has-center > &__info,
-    &--has-center > &__actions {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-  }
-
   &__icon-btn {
     margin-left: 8px;
     font-size: $t3-text;

@@ -40,7 +40,7 @@ module CmAdmin
         # @param colors text "Name=colour pairs, e.g. Jan=#fd7e14, Paid=#30c39e"
         # @param legend select { choices: [default, hidden, top, bottom, right] }
         # @param raw_options textarea "ECharts options as JSON, merged over the result"
-        # @param theme select { choices: [cm_admin, vintage, none] }
+        # @param theme select { choices: [cm_admin, none] }
         # @param animation select { choices: [on, off] }
         # @param animation_duration number "Milliseconds; ECharts' default when empty"
         # @param animation_easing select { choices: [default, linear, cubicOut, elasticOut, bounceOut] }
@@ -65,13 +65,6 @@ module CmAdmin
           render Component.new(option:, theme:, unit: unit.presence, height:, width:)
         rescue ArgumentError, JSON::ParserError => e
           render CmAdmin::UI::Alert::Component.new(header: ERB::Util.html_escape(e.message), type: :danger)
-        end
-
-        # @param theme select { choices: [cm_admin, vintage] }
-        # @param type select { choices: [stacked_bar, stacked_area, pie, donut, line] }
-        def themed(theme: :cm_admin, type: :stacked_bar)
-          data = %w[stacked_bar stacked_area].include?(type.to_s) ? BY_PLAN : MONTHLY
-          render Component.new(option: option_for(type, data), theme:)
         end
 
         # Axis names, a unit on every value and a colour per category, with no JavaScript.
