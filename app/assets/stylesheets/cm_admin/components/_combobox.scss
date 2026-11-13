@@ -1,0 +1,37 @@
+.cm-combobox {
+  position: relative;
+
+  .cm-combobox-pills {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    &:empty {
+      display: none;
+    }
+
+    &:not(:empty) + .combobox-value {
+      display: none;
+    }
+  }
+
+  .cm-combobox-pill {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: $t6-text;
+    background-color: $grey-lighter-clr;
+    border-radius: $radius-4;
+  }
+
+  .cm-combobox-pill-remove {
+    color: $ink-lighter-clr;
+    cursor: pointer;
+
+    &:hover {
+      color: $ink-regular-clr;
+    }
+  }
+}

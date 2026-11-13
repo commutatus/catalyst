@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { setComboboxOptions } from "cm_admin/controllers/select_controller";
 
 export default class extends Controller {
   static targets = ["cmHidden", "cmVisible", "cmFilter"];
@@ -245,11 +246,7 @@ export default class extends Controller {
       })
       .catch((error) => {
         console.error(`Error updating ${field.id}:`, error);
-        field.innerHTML = "";
-        const placeholderOption = document.createElement("option");
-        placeholderOption.value = "";
-        placeholderOption.textContent = "Error loading options";
-        field.appendChild(placeholderOption);
+        setComboboxOptions(field, []);
       });
   }
 }
