@@ -1,5 +1,4 @@
-# An in-app notification shown to admin users, created through CmAdmin.notify.
-# Not related to CmNotifiable, which stores email and Slack destinations for cron job alerts.
+# In-app notifications via CmAdmin.notify — distinct from CmNotifiable, the email/Slack destinations for cron job alerts.
 class CmNotification < ApplicationRecord
   belongs_to :recipient, polymorphic: true, optional: true
   has_many :receipts, class_name: "CmNotificationReceipt", dependent: :destroy
