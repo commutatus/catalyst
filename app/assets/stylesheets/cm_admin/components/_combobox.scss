@@ -34,4 +34,30 @@
       color: $ink-regular-clr;
     }
   }
+
+  .menu > .cm-combobox-pills {
+    flex: none;
+    align-content: flex-start;
+    width: 0;
+    min-width: 100%;
+    max-height: 120px;
+    padding: 8px 12px;
+    overflow-y: auto;
+    border-bottom: 1px solid $dropdown-border-clr;
+  }
+
+  .filter-chip.combobox-toggle {
+    display: inline-block;
+    width: max-content;
+    padding-inline-end: 16px;
+    font-family: inherit;
+    color: inherit;
+    text-align: start;
+  }
+}
+
+// The "(Select All)" item is never .selected itself; .all-selected mirrors the
+// checked state when every real option is selected.
+.menu-item.all-selected .menu-item-check {
+  visibility: visible;
 }
