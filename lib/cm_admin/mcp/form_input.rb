@@ -419,7 +419,7 @@ module CmAdmin
       def validate_option_values!(record, attributes, params)
         entries.each do |entry|
           next unless attributes.key?(entry.name)
-          next if field.options_url.present? || field.fetch_config.present?
+          next if field.options_url.present? || field.fetch_config(record).present?
 
           validate_entry_option!(entry, attributes[entry.name], record, params)
         end

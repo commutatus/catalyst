@@ -72,6 +72,21 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
 
         expect(view.filter_options_for(filter, value: "x")).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
       end
+
+      it "resolves a lambda fetch config with Current.user" do
+        Current.user = FactoryBot.create(:admin_user)
+        received = nil
+        filter = build_filter(fetch_config: lambda { |user|
+          received = user
+          {model: "FetchUser", scope_name: "cm_admin_search"}
+        })
+
+        view.filter_options_for(filter, value: 1)
+
+        expect(received).to eq(Current.user)
+      ensure
+        Current.user = nil
+      end
     end
   end
 

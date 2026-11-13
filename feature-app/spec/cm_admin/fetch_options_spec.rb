@@ -16,6 +16,8 @@ RSpec.describe "Fetch options", type: :request do
 
   let(:config) { CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search) }
 
+  before { truncate_tables!(:users) }
+
   before do
     stub_const("FetchUser", searchable_class)
     login_as(user, scope: :user)
