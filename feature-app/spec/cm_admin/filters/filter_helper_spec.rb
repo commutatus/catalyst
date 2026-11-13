@@ -10,12 +10,13 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
     end
   end
 
-  def build_filter(collection:, allow_empty_option: nil)
+  def build_filter(collection: nil, allow_empty_option: nil, filter_type: :single_select, fetch_config: nil)
     options = {collection: collection}
     options[:allow_empty_option] = allow_empty_option unless allow_empty_option.nil?
+    options[:fetch_config] = fetch_config if fetch_config
     CmAdmin::Models::Filter.new(
       db_column_name: :school_id,
-      filter_type: :single_select,
+      filter_type: filter_type,
       options: options
     )
   end
@@ -45,6 +46,109 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
       filter = build_filter(collection: [["Version A", 1]])
 
       expect(view.filter_options_for(filter)).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
+    end
+
+    context "with a fetch_config filter" do
+      let(:searchable_class) do
+        Class.new(User) do
+          scope :cm_admin_search, ->(search:) { where("first_name ILIKE ?", "%#{search}%") }
+        end
+      end
+
+      before { stub_const("FetchUser", searchable_class) }
+
+      it "returns only the selected options" do
+        user = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
+        filter = build_filter(fetch_config: {model: "FetchUser", scope_name: "cm_admin_search"})
+
+        expect(view.filter_options_for(filter, value: user.id)).to eq(
+          [["(Empty)", "cm_empty"], [user.cm_display_name, user.id]]
+        )
+      end
+
+      it "falls back to the collection when the fetch value_method is not a column" do
+        filter = build_filter(collection: [["Version A", 1]],
+          fetch_config: {model: "FetchUser", scope_name: "cm_admin_search", value_method: "full_name"})
+
+        expect(view.filter_options_for(filter, value: "x")).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
+      end
+    end
+  end
+
+  describe "#filter_input_data" do
+    it "commits single select filters on change" do
+      data = view.filter_input_data(build_filter)
+
+      expect(data["bs-min-width"]).to eq("240")
+      expect(data[:action]).to include("click->filter#openFilter", "change->filter#commitSelectFilter")
+      expect(data).not_to have_key("bs-toggle")
+    end
+
+    it "does not commit multi select filters on change" do
+      data = view.filter_input_data(build_filter(filter_type: :multi_select))
+
+      expect(data["bs-min-width"]).to eq("240")
+      expect(data[:action]).not_to include("commitSelectFilter")
+    end
+
+    it "exposes the fetch url and dependent fields for fetch_config filters" do
+      view.define_singleton_method(:cm_admin) { CmAdmin::Engine.routes.url_helpers }
+      filter = build_filter(fetch_config: {model: "User", scope_name: "cm_admin_search",
+                                           dependent_fields: [:school_id]})
+
+      data = view.filter_input_data(filter)
+
+      expect(data[:controller]).to eq("select")
+      expect(data["select-fetch-url-value"]).to include("/fetch_options?config=")
+      expect(data["select-dependent-fields-value"]).to eq("school_id" => "school_id")
+    end
+  end
+
+  describe "#select_filter_chip_display_value" do
+    before { view.define_singleton_method(:params) { {} } }
+
+    it "shows the selected option label" do
+      filter = build_filter(collection: [["Version A", "1"], ["Version B", "2"]])
+
+      expect(view.select_filter_chip_display_value(filter, "1")).to eq("Version A")
+    end
+
+    it "falls back to the raw value when the selection cannot be resolved" do
+      filter = build_filter(fetch_config: {model: "User", scope_name: "cm_admin_search"})
+
+      expect(view.select_filter_chip_display_value(filter, "999")).to eq("999")
+    end
+
+    it "summarizes multiple selected options" do
+      filter = build_filter(collection: [["Version A", "1"], ["Version B", "2"], ["Version C", "3"]],
+        filter_type: :multi_select)
+
+      expect(view.select_filter_chip_display_value(filter, %w[1 2])).to eq("Version A + 1")
+    end
+
+    it "returns nil for blank values" do
+      filter = build_filter(collection: [["Version A", "1"]])
+
+      expect(view.select_filter_chip_display_value(filter, nil)).to be_nil
+      expect(view.select_filter_chip_display_value(filter, "")).to be_nil
+    end
+  end
+
+  describe "#filter_fetch_data" do
+    it "returns empty data without a fetch_config" do
+      expect(view.filter_fetch_data(build_filter)).to eq({})
+    end
+
+    it "builds a signed fetch url and dependent fields map" do
+      view.define_singleton_method(:cm_admin) { CmAdmin::Engine.routes.url_helpers }
+      filter = build_filter(fetch_config: {model: "User", scope_name: "cm_admin_search",
+                                           dependent_fields: [:school_id]})
+
+      data = view.filter_fetch_data(filter)
+      token = URI.decode_www_form(URI.parse(data[:fetch_url]).query).to_h["config"]
+
+      expect(CmAdmin::Models::FetchConfig.from_signed(token).model).to eq("User")
+      expect(data[:dependent_fields]).to eq("school_id" => "school_id")
     end
   end
 end

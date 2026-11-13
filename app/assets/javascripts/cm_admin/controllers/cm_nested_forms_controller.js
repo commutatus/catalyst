@@ -56,28 +56,21 @@ export default class extends Controller {
       return;
     }
 
-    if (this.animateValue) {
-      wrapper.style.opacity = "0";
-      wrapper.style.transform = "translateY(-10px)";
-
-      if (this.insertionMethodValue === "append") {
-        insertionNode.appendChild(wrapper);
-      } else {
-        insertionNode.insertBefore(wrapper, insertionNode.firstChild);
-      }
-
-      requestAnimationFrame(() => {
-        wrapper.style.transition = "all 0.1s ease-out";
-        wrapper.style.opacity = "1";
-        wrapper.style.transform = "translateY(0)";
-      });
-    } else if (this.insertionMethodValue === "append") {
+    if (this.insertionMethodValue === "append") {
       insertionNode.appendChild(wrapper);
     } else {
       insertionNode.insertBefore(wrapper, insertionNode.firstChild);
     }
 
-    this.initializeWidgets(wrapper);
+    if (this.animateValue) {
+      wrapper.animate(
+        [
+          { opacity: 0, transform: "translateY(-10px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 100, easing: "ease-out" },
+      );
+    }
 
     const firstInput = wrapper.querySelector("input, select, textarea");
     if (firstInput) {
@@ -85,17 +78,6 @@ export default class extends Controller {
     }
 
     this.dispatch("added", { detail: { wrapper } });
-  }
-
-  initializeWidgets(wrapper) {
-    if (window.cmSelect) {
-      wrapper.querySelectorAll(".tom-select").forEach((el) => {
-        if (!el.tomselect) {
-          const fetchUrl = el.dataset.fetchUrl;
-          window.cmSelect(el, fetchUrl ? { url: fetchUrl } : {});
-        }
-      });
-    }
   }
 
   remove(event) {

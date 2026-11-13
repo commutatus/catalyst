@@ -5,9 +5,10 @@ figure.attachment.cm-video-attachment
     .cm-video-player-toolbar
       label.cm-video-player-speed
         span Speed
-        select.form-select.form-select-sm.cm-video-player-speed-select aria-label="Playback speed" data-video-player-target="speed" data-action="change->video-player#changeSpeed"
-          - playback_rates.each do |rate|
-            option value=rate.to_s selected=default_rate?(rate) = "#{rate}x"
+        = render CmAdmin::UI::Select::Component.new(options: speed_options, value: default_rate, placeholder: "Select speed",
+          aria: { label: "Playback speed" },
+          data: { "video-player-target": "speed", action: "change->video-player#changeSpeed" },
+          toggle_class: "form-control form-control-sm cm-video-player-speed-select")
       = link_to download_url, class: "attachment__download cm-video-player-download", title: download_label, "aria-label": download_label, data: {turbo: false}
         i.fa-solid.fa-download
         span Download

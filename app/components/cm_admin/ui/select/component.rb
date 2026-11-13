@@ -5,18 +5,32 @@ module CmAdmin
         PILLS_PLACEMENTS = %i[toggle menu].freeze
 
         def initialize(name: nil, options: [], value: nil, placeholder: "Select…", multiple: false,
-          pills_placement: :toggle, toggle_class: "field-control", **attrs)
+          pills_placement: :toggle, toggle_class: "field-control", include_blank: false, clearable: true, **attrs)
           @name = name
           @options = options.map { |option| option.is_a?(Array) ? option : [option, option] }
           @values = Array(value).map(&:to_s)
           @placeholder = placeholder
           @multiple = multiple
+          @include_blank = include_blank
+          @clearable = clearable
           @pills_placement = validate_inclusion!(:pills_placement, pills_placement, PILLS_PLACEMENTS)
           @toggle_class = toggle_class
           @attrs = attrs
         end
 
         private
+
+        def option_html_attrs(option_attrs, value)
+          attrs = (option_attrs || {}).deep_dup
+          data = {bs_value: value}
+          nested = attrs.delete(:data)
+          data.merge!(nested) if nested.is_a?(Hash)
+          attrs.keys.grep(/\Adata-/).each do |key|
+            data[key.delete_prefix("data-").dasherize.to_sym] = attrs.delete(key)
+          end
+          data.each { |key, val| attrs["data-#{key.to_s.dasherize}"] = val }
+          attrs
+        end
 
         def selected?(value) = @values.include?(value.to_s)
 

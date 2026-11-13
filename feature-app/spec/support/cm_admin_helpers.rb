@@ -40,6 +40,34 @@ module CmAdminHelpers
   # delete_all fails on seeded rows (e.g. users <- blog_posts, leave_requests,
   # cm_roles) because plain deletes respect FK constraints; TRUNCATE ... CASCADE
   # does not.
+  # Picks an option in a CmAdmin::UI::Select combobox. `selector` can match the
+  # hidden input (e.g. "input[name='demo_form[status]']") or the toggle button;
+  # the first match's `.cm-combobox` ancestor is used.
+  def select_combobox_option(label, selector)
+    toggle = all(selector, visible: :all).first
+    raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
+
+    box = toggle.ancestor(".cm-combobox")
+    box.find(".combobox-toggle").click
+    box.find(".menu-item", text: label, match: :prefer_exact).click
+  end
+
+  def select_combobox_options(labels, selector)
+    toggle = all(selector, visible: :all).first
+    raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
+
+    box = toggle.ancestor(".cm-combobox")
+    box.find(".combobox-toggle").click
+    labels.each { |label| box.find(".menu-item", text: label, match: :prefer_exact).click }
+  end
+
+  def combobox_for(selector)
+    toggle = all(selector, visible: :all).first
+    raise Capybara::ElementNotFound, "no combobox for #{selector}" if toggle.nil?
+
+    toggle.ancestor(".cm-combobox")
+  end
+
   def truncate_tables!(*table_names)
     connection = ActiveRecord::Base.connection
     quoted = table_names.map { |name| connection.quote_table_name(name) }.join(", ")

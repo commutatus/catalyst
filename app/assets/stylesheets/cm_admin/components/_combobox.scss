@@ -46,6 +46,27 @@
     border-bottom: 1px solid $dropdown-border-clr;
   }
 
+  .combobox-clear {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: $ink-lighter-clr;
+    cursor: pointer;
+    color: red;
+  }
+
+  &:has(.menu-item.selected:not([data-bs-value=""])) .combobox-clear {
+    display: inline-flex;
+  }
+
+  .combobox-toggle:disabled .combobox-clear,
+  .combobox-toggle.disabled .combobox-clear {
+    display: none;
+  }
+
   .filter-chip.combobox-toggle {
     display: inline-block;
     width: max-content;

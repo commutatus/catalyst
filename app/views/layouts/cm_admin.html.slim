@@ -24,9 +24,6 @@ html data-bs-theme="light"
       |   defaultRedirectPath: "#{j Current.user&.cm_role&.default_redirect_path || ''}"
       | };
     script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"
-    script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"
-
-    link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.bootstrap5.css" rel="stylesheet"
 
     - if Rails.configuration.x.project_settings.favicon_url.present?
       link rel="icon" sizes="32x32" href=Rails.configuration.x.project_settings.favicon_url

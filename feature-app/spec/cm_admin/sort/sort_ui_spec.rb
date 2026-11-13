@@ -37,9 +37,9 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        within('select[data-sort-target="direction"]') do
-          expect(page).to have_css('option[value="asc"]', text: "Ascending")
-          expect(page).to have_css('option[value="desc"]', text: "Descending")
+        within(first(".sort-menu__row")) do
+          expect(page).to have_css(".menu-item[data-bs-value='asc']", text: "Ascending")
+          expect(page).to have_css(".menu-item[data-bs-value='desc']", text: "Descending")
         end
       end
 
@@ -65,8 +65,8 @@ RSpec.describe "Sort - UI", type: :system do
         expect(page).to have_css(".sort-menu__row", count: 2)
 
         within(all(".sort-menu__row").last) do
-          expect(page).to have_select("sort_column", selected: "Select Column")
-          expect(page).to have_css("option", text: "Last Updated At")
+          expect(page).to have_css(".combobox-toggle[data-sort-target='column']", text: "Select Column")
+          expect(page).to have_css(".menu-item", text: "Last Updated At")
         end
       end
 
@@ -83,7 +83,7 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        expect(page).to have_select("sort_column", selected: "Last Updated At")
+        expect(page).to have_css(".sort-menu__row .combobox-toggle[data-sort-target='column']", text: "Last Updated At")
       end
 
       it "pre-selects the ascending direction when the sort direction is asc" do
@@ -91,7 +91,7 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        expect(page).to have_select("sort_direction", selected: "Ascending")
+        expect(page).to have_css(".sort-menu__row .combobox-toggle[data-sort-target='direction']", text: "Ascending")
       end
 
       it "pre-selects the descending direction when the sort direction is desc" do
@@ -99,7 +99,7 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        expect(page).to have_select("sort_direction", selected: "Descending")
+        expect(page).to have_css(".sort-menu__row .combobox-toggle[data-sort-target='direction']", text: "Descending")
       end
 
       it "reflects the sort column in the sort button label via URL params" do
@@ -116,7 +116,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(page).to have_content(user_new.full_name)
 
         find("button.sort-button").click
-        select "Last Updated At", from: "sort_column"
+        select_combobox_option "Last Updated At", "input[name='sort_column']"
 
         expect(page).to have_content(user_old.full_name)
       end
@@ -127,7 +127,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(first_row).to have_text(user.full_name)
 
         find("button.sort-button").click
-        select "Ascending", from: "sort_direction"
+        select_combobox_option "Ascending", "input[name='sort_direction']"
 
         expect(page).to have_css("tbody tr:first-child", text: user_old.full_name)
         expect(page).to have_current_path(/sort%5Bcreated_at%5D%5Bdir%5D=asc/, url: true)
@@ -137,7 +137,7 @@ RSpec.describe "Sort - UI", type: :system do
         visit "/cm_admin/users"
 
         find("button.sort-button").click
-        select "Last Updated At", from: "sort_column"
+        select_combobox_option "Last Updated At", "input[name='sort_column']"
         expect(page).to have_css(".sort-column-label", text: "Last Updated At")
 
         expect(page).to have_current_path(/sort%5Bupdated_at%5D/, url: true)
@@ -178,9 +178,9 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        within('select[data-sort-target="column"]') do
-          expect(page).to have_css("option", text: "Created At")
-          expect(page).to have_css("option", text: "Position")
+        within(first(".sort-menu__row")) do
+          expect(page).to have_css(".menu-item", text: "Created At")
+          expect(page).to have_css(".menu-item", text: "Position")
         end
       end
     end
@@ -192,7 +192,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(page).to have_content(const_c.name)
 
         find("button.sort-button").click
-        select "Position", from: "sort_column"
+        select_combobox_option "Position", "input[name='sort_column']"
 
         expect(page).to have_content(const_a.name)
       end
@@ -219,9 +219,9 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        within('select[data-sort-target="column"]') do
-          expect(page).to have_css("option", text: "Created At")
-          expect(page).to have_css("option", text: "Updated At")
+        within(first(".sort-menu__row")) do
+          expect(page).to have_css(".menu-item", text: "Created At")
+          expect(page).to have_css(".menu-item", text: "Updated At")
         end
       end
     end
@@ -233,7 +233,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(page).to have_content(form_new.name)
 
         find("button.sort-button").click
-        select "Updated At", from: "sort_column"
+        select_combobox_option "Updated At", "input[name='sort_column']"
 
         expect(page).to have_css("tbody tr:first-child", text: form_old.name)
       end
@@ -244,7 +244,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(first_row).to have_text(form_new.name)
 
         find("button.sort-button").click
-        select "Ascending", from: "sort_direction"
+        select_combobox_option "Ascending", "input[name='sort_direction']"
 
         expect(page).to have_css("tbody tr:first-child", text: form_old.name)
       end
@@ -287,13 +287,13 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        within('select[data-sort-target="column"]') do
-          expect(page).to have_css("option", text: "Created At")
-          expect(page).to have_css("option", text: "Updated At")
-          expect(page).to have_css("option", text: "Age")
-          expect(page).to have_css("option", text: "Name")
-          expect(page).to have_css("option", text: "User Full Name")
-          expect(page).to have_css("option", text: "Status")
+        within(first(".sort-menu__row")) do
+          expect(page).to have_css(".menu-item", text: "Created At")
+          expect(page).to have_css(".menu-item", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Age")
+          expect(page).to have_css(".menu-item", text: "Name")
+          expect(page).to have_css(".menu-item", text: "User Full Name")
+          expect(page).to have_css(".menu-item", text: "Status")
         end
       end
     end
@@ -305,7 +305,7 @@ RSpec.describe "Sort - UI", type: :system do
         expect(page).to have_content(form_with_high_age.name)
 
         find("button.sort-button").click
-        select "Age", from: "sort_column"
+        select_combobox_option "Age", "input[name='sort_column']"
 
         expect(page).to have_content(form_with_null_age.name)
       end
@@ -317,17 +317,17 @@ RSpec.describe "Sort - UI", type: :system do
         click_button "Add Sort"
 
         rows = all(".sort-menu__row", visible: :all)
-        within(rows.last) { select "Updated At", from: "sort_column" }
+        within(rows.last) { select_combobox_option "Updated At", "input[name='sort_column']" }
 
         within(rows.first) do
-          expect(page).to have_css("option", text: "Created At")
-          expect(page).not_to have_css("option", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Created At")
+          expect(page).not_to have_css(".menu-item", text: "Updated At")
         end
 
         rows.last.find('[data-action="click->sort#remove"]').click
 
         within(all(".sort-menu__row", visible: :all).first) do
-          expect(page).to have_css("option", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Updated At")
         end
       end
 
@@ -338,7 +338,7 @@ RSpec.describe "Sort - UI", type: :system do
         visit "/cm_admin/user_forms"
 
         find("button.sort-button").click
-        select "Name", from: "sort_column"
+        select_combobox_option "Name", "input[name='sort_column']"
 
         expect(page).to have_content(form_a.name)
         expect(page).to have_content(form_z.name)
@@ -348,9 +348,9 @@ RSpec.describe "Sort - UI", type: :system do
         visit "/cm_admin/user_forms"
 
         find("button.sort-button").click
-        select "Status", from: "sort_column"
+        select_combobox_option "Status", "input[name='sort_column']"
         expect(page).to have_current_path(/sort%5Bstatus%5D/, url: true)
-        select "Ascending", from: "sort_direction"
+        select_combobox_option "Ascending", "input[name='sort_direction']"
         expect(page).to have_current_path(/sort%5Bstatus%5D%5Bdir%5D=asc/, url: true)
 
         # Should show published first, then draft, then rejected
@@ -367,7 +367,7 @@ RSpec.describe "Sort - UI", type: :system do
 
         find("button.sort-button").click
 
-        expect(page).to have_select("sort_column", selected: "Age")
+        expect(page).to have_css(".sort-menu__row .combobox-toggle[data-sort-target='column']", text: "Age")
       end
 
       it "reflects custom sort column in sort button label" do

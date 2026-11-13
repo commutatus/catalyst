@@ -299,6 +299,48 @@ input.cm-radio[type="radio"] {
   --form-floating-height: 56px;
   --form-floating-padding-x: 10px;
 
+  > .cm-combobox {
+    > .combobox-toggle {
+      height: auto;
+      min-height: var(--form-floating-height);
+      padding-block: 0;
+      padding-inline-start: var(--form-floating-padding-x);
+      line-height: var(--form-floating-line-height);
+
+      > .combobox-value {
+        padding-block: var(--form-floating-padding-y);
+      }
+
+      > .combobox-placeholder {
+        color: transparent;
+      }
+    }
+
+    &.show > .combobox-toggle,
+    &:has(.menu-item.selected:not([data-bs-value=""])) > .combobox-toggle {
+      > .combobox-value {
+        padding-block: var(--form-floating-input-padding-t) var(--form-floating-input-padding-b);
+      }
+
+      > .cm-combobox-pills {
+        padding-block: 24px 8px;
+      }
+
+      > .combobox-placeholder {
+        color: color-mix(in oklch, currentcolor 65%, transparent);
+      }
+    }
+  }
+
+  > label:has(~ .cm-combobox) {
+    height: var(--form-floating-height);
+  }
+
+  > label:has(~ .cm-combobox.show),
+  > label:has(~ .cm-combobox .menu-item.selected:not([data-bs-value=""])) {
+    transform: var(--form-floating-label-transform);
+  }
+
   .flatpickr-wrapper {
     input.field-control {
       height: 56px;

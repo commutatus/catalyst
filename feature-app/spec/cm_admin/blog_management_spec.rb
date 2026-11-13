@@ -84,7 +84,7 @@ RSpec.describe "Blog Management", type: :system do
 
       fill_in "blog_post_title", with: "Fresh Post Title"
       fill_in "blog_post_description", with: "A brand new post"
-      select "Product Updates", from: "blog_post[blog_category_id]"
+      select_combobox_option "Product Updates", "input[name='blog_post[blog_category_id]']"
       click_button "Submit"
 
       expect(page).to have_content("Fresh Post Title")

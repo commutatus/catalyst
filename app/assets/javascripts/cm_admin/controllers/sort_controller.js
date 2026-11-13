@@ -1,6 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
 
 import { getFilteredData } from "cm_admin/controllers/filter_controller";
+import {
+  selectComboboxValues,
+  setComboboxOptions,
+} from "cm_admin/controllers/select_controller";
 
 export default class extends Controller {
   static targets = [
@@ -92,10 +96,10 @@ export default class extends Controller {
       const dir = directionSelect.value;
       if (!column || !dir) return;
 
-      const selectedOption = Array.from(columnSelect.options).find(
-        (option) => option.value === column,
+      const selectedItem = columnSelect.nextElementSibling?.querySelector(
+        `.menu-item[data-bs-value="${CSS.escape(column)}"]`,
       );
-      const type = selectedOption?.dataset?.sortDatatype;
+      const type = selectedItem?.dataset.sortDatatype;
       const sortEntry = { dir };
       if (type) sortEntry.type = type;
       sortParams[column] = sortEntry;
@@ -118,10 +122,10 @@ export default class extends Controller {
       const columnSelect = this.rowTargets[0]?.querySelector(
         '[data-sort-target="column"]',
       );
-      const selectedOption = Array.from(columnSelect?.options || []).find(
-        (option) => option.value === firstColumn,
+      const selectedItem = columnSelect?.nextElementSibling?.querySelector(
+        `.menu-item[data-bs-value="${CSS.escape(firstColumn)}"]`,
       );
-      displayName = selectedOption?.dataset.displayName || firstColumn;
+      displayName = selectedItem?.dataset.displayName || firstColumn;
     }
 
     const classesToRemove = Object.values(iconClasses).flatMap((className) =>
@@ -160,36 +164,25 @@ export default class extends Controller {
       if (!select) return;
 
       const currentValue = select.value;
-      select.innerHTML = "";
+      const options = allOptions
+        .filter(
+          (optionData) =>
+            optionData.value === currentValue ||
+            !selectedValues.includes(optionData.value),
+        )
+        .map((optionData) => [
+          optionData.text,
+          optionData.value,
+          {
+            sortDatatype: optionData.sortDatatype,
+            displayName: optionData.displayName,
+          },
+        ]);
 
-      if (!currentValue) {
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Select Column";
-        select.appendChild(placeholder);
+      setComboboxOptions(select, options);
+      if (currentValue && options.some(([, value]) => value === currentValue)) {
+        selectComboboxValues(select, [currentValue]);
       }
-
-      allOptions.forEach((optionData) => {
-        if (
-          selectedValues.includes(optionData.value) &&
-          optionData.value !== currentValue
-        ) {
-          return;
-        }
-
-        const option = document.createElement("option");
-        option.value = optionData.value;
-        option.textContent = optionData.text;
-        option.dataset.displayName = optionData.displayName;
-        if (optionData.sortDatatype) {
-          option.dataset.sortDatatype = optionData.sortDatatype;
-        }
-
-        if (optionData.value === currentValue) {
-          option.selected = true;
-        }
-        select.appendChild(option);
-      });
     });
 
     if (this.hasAddButtonTarget) {
