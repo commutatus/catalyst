@@ -5,9 +5,9 @@
 // show and hide behaviour, `.theme-*` the colours (as on alerts) and `.btn-close` the close button.
 // The rules below only lay out the icon, text and close button inside the toast.
 
-// Live notifications stack in the top corner, clear of the flash toast and the chat widget.
+// Live notifications stack in the bottom corner, clear of the flash toast at the top of the page.
 .cm-notification-stack {
-  @extend .position-fixed, .top-0, .end-0;
+  @extend .position-fixed, .bottom-0, .end-0;
   @include flex(column);
 
   gap: var(--spacer-4);
