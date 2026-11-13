@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-
+import { syncCombobox } from "cm_admin/controllers/select_controller";
 import {
   decodeFilterParams,
   encodeFilterParams,
@@ -9,11 +9,9 @@ import { markViewChanged } from "cm_admin/utils/view_state";
 
 const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
-const SELECT_OPTION_SELECTOR = '[data-behaviour="select-option"]';
-const CHECKBOX_SELECTOR = '[data-behaviour="multi-select-filter-checkbox"]';
-const CHIPS_AREA_SELECTOR = '[data-filter-target="chipsArea"]';
+const SELECT_OPTION_SELECTOR = ".menu-item[data-bs-value]";
 const SELECT_ALL_VALUE = "cm_select_all";
-const SELECT_ALL_OPTION_SELECTOR = `${SELECT_OPTION_SELECTOR}[data-value="${SELECT_ALL_VALUE}"]`;
+const SELECT_ALL_OPTION_SELECTOR = `${SELECT_OPTION_SELECTOR}[data-bs-value="${SELECT_ALL_VALUE}"]`;
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -203,7 +201,6 @@ export default class extends Controller {
     "advancedFiltersMenu",
     "advancedFiltersToggle",
     "clearButton",
-    "chipsArea",
     "filter",
     "filterInput",
     "filtersToggle",
@@ -213,18 +210,120 @@ export default class extends Controller {
 
   connect() {
     this.initializeFilterLabels();
-    this.chipsAreaTargets.forEach((chipsArea) => {
-      chipsArea.classList.add("active");
-    });
     this.element
       .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
-      .forEach((option) =>
-        this.syncSelectAll(option.closest(".position-relative")),
-      );
+      .forEach((option) => {
+        const toggle = option
+          .closest(".position-relative")
+          ?.querySelector(FILTER_INPUT_SELECTOR);
+        if (toggle) this.syncSelectAllState(toggle);
+      });
+    // Stimulus reads `hide.bs.menu->` as a `hide` event with a key filter, so
+    // Bootstrap's namespaced events are bound directly.
+    this.element.addEventListener("hide.bs.menu", this.multiSelectMenuHidden);
+    this.element.addEventListener(
+      "change.bs.combobox",
+      this.multiSelectChanged,
+    );
   }
+
+  disconnect() {
+    this.element.removeEventListener(
+      "hide.bs.menu",
+      this.multiSelectMenuHidden,
+    );
+    this.element.removeEventListener(
+      "change.bs.combobox",
+      this.multiSelectChanged,
+    );
+  }
+
+  multiSelectToggle(event) {
+    const toggle = event.target;
+    if (!toggle.matches?.(FILTER_INPUT_SELECTOR)) return null;
+    return toggle.dataset.filterType === "multi_select" ? toggle : null;
+  }
+
+  multiSelectMenuHidden = (event) => {
+    const toggle = this.multiSelectToggle(event);
+    if (toggle) this.commitWrapperFilter(toggle.parentElement, toggle);
+  };
+
+  multiSelectChanged = (event) => {
+    const toggle = this.multiSelectToggle(event);
+    if (toggle) this.applySelectAll(toggle, event.item);
+  };
 
   filterChanged(event) {
     this.commitFilterInput(event.currentTarget);
+  }
+
+  commitSelectFilter(event) {
+    const toggle = event.currentTarget;
+    if (toggle.dataset.filterType !== "single_select") return;
+
+    const value = toggle.value || "";
+    this.syncFilterChipState(toggle, value);
+    getFilteredData("single_select", value, toggle.dataset.dbColumn);
+  }
+
+  applySelectAll(toggle, item) {
+    if (item?.dataset.bsValue === SELECT_ALL_VALUE) {
+      const select = item.classList.contains("selected");
+      item.classList.remove("selected");
+      item.setAttribute("aria-selected", "false");
+      toggle.nextElementSibling
+        .querySelectorAll(SELECT_OPTION_SELECTOR)
+        .forEach((option) => {
+          if (option === item) return;
+          option.classList.toggle("selected", select);
+          option.setAttribute("aria-selected", String(select));
+        });
+    }
+    this.syncSelectAllState(toggle);
+  }
+
+  syncSelectAllState(toggle) {
+    const menu = toggle.nextElementSibling;
+    const selectAll = menu?.querySelector(SELECT_ALL_OPTION_SELECTOR);
+    if (!selectAll) return;
+
+    const others = [
+      ...menu.querySelectorAll(
+        `${SELECT_OPTION_SELECTOR}:not(${SELECT_ALL_OPTION_SELECTOR})`,
+      ),
+    ];
+    selectAll.classList.toggle(
+      "all-selected",
+      others.length > 0 &&
+        others.every((option) => option.classList.contains("selected")),
+    );
+  }
+
+  syncFilterChipState(filterInput, value) {
+    this.updateSelectChipValue(filterInput);
+    this.setFilterLabelState(filterInput, hasValue(value));
+    filterInput
+      .querySelector(".filter-chip-remove")
+      ?.classList.toggle("hidden", !hasValue(value));
+    this.showClearButton(value);
+  }
+
+  updateSelectChipValue(toggle) {
+    const labels = [
+      ...toggle.nextElementSibling.querySelectorAll(
+        `${SELECT_OPTION_SELECTOR}.selected`,
+      ),
+    ]
+      .filter(
+        (option) =>
+          option.dataset.bsValue && option.dataset.bsValue !== SELECT_ALL_VALUE,
+      )
+      .map((option) => option.textContent.trim());
+    const more = labels.length > 1 ? ` + ${labels.length - 1}` : "";
+    toggle.querySelector(".filter-chip-value").textContent = labels.length
+      ? `${labels[0]}${more}`
+      : "";
   }
 
   commitFilterInput(input) {
@@ -299,8 +398,7 @@ export default class extends Controller {
   commitWrapperFilter(wrapper, filterInput) {
     if (filterInput.dataset.filterType === "multi_select") {
       const values = this.selectedMultiValues(wrapper);
-      this.updateMultiSelectDisplay(wrapper, values);
-      this.showClearButton(values);
+      this.syncFilterChipState(filterInput, values);
       getFilteredData(
         filterInput.dataset.filterType,
         values,
@@ -341,7 +439,7 @@ export default class extends Controller {
     );
     if (!filterInput) return;
 
-    filterInput.parentElement.classList.remove("hidden");
+    filterInput.closest(".position-relative").classList.remove("hidden");
     // Bootstrap 6 doesn't close one menu when another is opened, so close the filters list
     // before showing the chosen filter's options.
     if (this.hasFiltersToggleTarget)
@@ -392,16 +490,17 @@ export default class extends Controller {
   }
 
   clearFilterInput(filterInput, wrapper) {
-    if (filterInput.dataset.filterType === "multi_select") {
-      wrapper
-        .querySelectorAll(
-          `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`,
-        )
-        .forEach((checkbox) => (checkbox.checked = false));
-      wrapper
-        .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
-        .forEach((chip) => chip.remove());
-      this.updateMultiSelectDisplay(wrapper, []);
+    const { filterType } = filterInput.dataset;
+    if (filterType === "single_select" || filterType === "multi_select") {
+      filterInput.nextElementSibling
+        ?.querySelectorAll(`${SELECT_OPTION_SELECTOR}.selected`)
+        .forEach((option) => {
+          option.classList.remove("selected");
+          option.setAttribute("aria-selected", "false");
+        });
+      syncCombobox(filterInput);
+      this.syncSelectAllState(filterInput);
+      this.syncFilterChipState(filterInput, "");
       return;
     }
 
@@ -445,18 +544,6 @@ export default class extends Controller {
     this.visitWithParams({ ...params, clear_filters: "true" });
   }
 
-  selectOption(event) {
-    const option = event.currentTarget;
-    const { filterType, value } = option.dataset;
-
-    if (filterType === "single_select") {
-      event.preventDefault();
-      this.selectSingleOption(option, value);
-    } else if (filterType === "multi_select") {
-      this.selectMultiOption(event, option);
-    }
-  }
-
   removeFilter(event) {
     event.preventDefault();
     event.stopPropagation();
@@ -468,37 +555,6 @@ export default class extends Controller {
     delete filterParams[filterChip.dataset.dbColumn];
     if (!hasActiveFilters(params.filters)) params.clear_filters = "true";
     this.visitWithParams(params);
-  }
-
-  removeSelectedValue(event) {
-    event.preventDefault();
-    event.stopPropagation();
-    const selectedChip = event.currentTarget.closest(".chip");
-    const wrapper = selectedChip.closest(".position-relative");
-    const selectedText = selectedChip.querySelector("span")?.textContent.trim();
-    const option = Array.from(
-      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR),
-    ).find((candidate) => candidate.textContent.trim() === selectedText);
-    if (option) {
-      option.querySelector(CHECKBOX_SELECTOR).checked = false;
-      this.syncSelectAll(wrapper, option);
-    }
-    this.renderMultiSelectChips(wrapper);
-    this.updateMultiSelectPopupState(wrapper);
-  }
-
-  clearMultiSelect(event) {
-    event.preventDefault();
-    const wrapper = event.currentTarget.closest(".position-relative");
-    wrapper
-      .querySelectorAll(`${CHECKBOX_SELECTOR}:checked`)
-      .forEach((checkbox) => {
-        checkbox.checked = false;
-      });
-    wrapper
-      .querySelectorAll(`${CHIPS_AREA_SELECTOR} .chip`)
-      .forEach((chip) => chip.remove());
-    this.updateMultiSelectPopupState(wrapper);
   }
 
   closeFilterPopup(event) {
@@ -518,118 +574,15 @@ export default class extends Controller {
       });
   }
 
-  selectSingleOption(option, filterValue) {
-    const wrapper = option.closest(".position-relative");
-    wrapper.querySelector(".list-item.selected")?.classList.remove("selected");
-    option.classList.add("selected");
-
-    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
-    filterInput.querySelector("span:not(.filter-name)").textContent =
-      option.textContent.trim();
-    filterInput.querySelector(".filter-chip-remove").classList.remove("hidden");
-    this.clearDropdownSearch(option);
-    this.setFilterLabelState(filterInput, true);
-    this.showClearButton(filterValue);
-    getFilteredData("single_select", filterValue, filterInput.dataset.dbColumn);
-  }
-
-  selectMultiOption(event, option) {
-    const wrapper = option.closest(".position-relative");
-    const checkbox = option.querySelector(CHECKBOX_SELECTOR);
-    if (!event.target.closest(CHECKBOX_SELECTOR))
-      checkbox.checked = !checkbox.checked;
-
-    this.syncSelectAll(wrapper, option);
-    this.renderMultiSelectChips(wrapper);
-    this.updateMultiSelectPopupState(wrapper);
-    this.clearDropdownSearch(option);
-  }
-
-  syncSelectAll(wrapper, changedOption = null) {
-    const selectAllOption = wrapper.querySelector(SELECT_ALL_OPTION_SELECTOR);
-    if (!selectAllOption) return;
-
-    const selectAllCheckbox = selectAllOption.querySelector(CHECKBOX_SELECTOR);
-    const optionCheckboxes = Array.from(
-      wrapper.querySelectorAll(SELECT_OPTION_SELECTOR),
-    )
-      .filter((option) => option !== selectAllOption)
-      .map((option) => option.querySelector(CHECKBOX_SELECTOR));
-
-    if (changedOption === selectAllOption) {
-      optionCheckboxes.forEach((checkbox) => {
-        checkbox.checked = selectAllCheckbox.checked;
-      });
-    } else {
-      selectAllCheckbox.checked =
-        optionCheckboxes.length > 0 &&
-        optionCheckboxes.every((checkbox) => checkbox.checked);
-    }
-  }
-
-  selectedMultiOptions(wrapper) {
-    return Array.from(
-      wrapper.querySelectorAll(
-        `${SELECT_OPTION_SELECTOR} ${CHECKBOX_SELECTOR}:checked`,
-      ),
-    )
-      .map((checkbox) => checkbox.closest(SELECT_OPTION_SELECTOR))
-      .filter((option) => option.dataset.value !== SELECT_ALL_VALUE);
-  }
-
-  renderMultiSelectChips(wrapper) {
-    const chipsArea = wrapper.querySelector(CHIPS_AREA_SELECTOR);
-    chipsArea.querySelectorAll(".chip").forEach((chip) => chip.remove());
-    this.selectedMultiOptions(wrapper).forEach((option) => {
-      const chip = document.createElement("div");
-      chip.className = "chip";
-      const label = document.createElement("span");
-      label.textContent = option.textContent.trim();
-      const remove = document.createElement("span");
-      remove.dataset.behaviour = "selected-chip";
-      remove.dataset.action = "click->filter#removeSelectedValue";
-      remove.innerHTML = '<i class="fa fa-times"></i>';
-      chip.append(label, remove);
-      chipsArea.append(chip);
-    });
-  }
-
   selectedMultiValues(wrapper) {
-    return this.selectedMultiOptions(wrapper).map(
-      (option) => option.dataset.value,
-    );
-  }
-
-  updateMultiSelectPopupState(wrapper) {
-    const hasValues = this.selectedMultiValues(wrapper).length > 0;
-    wrapper
-      .querySelector(CHIPS_AREA_SELECTOR)
-      .classList.toggle("active", hasValues);
-    wrapper
-      .querySelector(".popup-footer")
-      ?.classList.toggle("active", hasValues);
-  }
-
-  updateMultiSelectDisplay(wrapper, values) {
-    const selectedOptions = this.selectedMultiOptions(wrapper).map((option) =>
-      option.textContent.trim(),
-    );
-    const filterInput = wrapper.querySelector(FILTER_INPUT_SELECTOR);
-    const display = selectedOptions.length
-      ? `${selectedOptions[0]}${selectedOptions.length > 1 ? ` + ${selectedOptions.length - 1}` : ""}`
-      : "";
-
-    filterInput.querySelector("span:not(.filter-name)").textContent = display;
-    filterInput
-      .querySelector(".filter-chip-remove")
-      .classList.toggle("hidden", values.length === 0);
-    wrapper
-      .querySelector(CHIPS_AREA_SELECTOR)
-      .classList.toggle("active", values.length > 0);
-    wrapper
-      .querySelector(".popup-footer")
-      ?.classList.toggle("active", values.length > 0);
-    this.setFilterLabelState(filterInput, values.length > 0);
+    const menu = wrapper.querySelector(
+      FILTER_INPUT_SELECTOR,
+    )?.nextElementSibling;
+    return [
+      ...(menu?.querySelectorAll(`${SELECT_OPTION_SELECTOR}.selected`) ?? []),
+    ]
+      .map((option) => option.dataset.bsValue)
+      .filter((value) => value && value !== SELECT_ALL_VALUE);
   }
 
   updateFilterChip(input, displayValue, filterValue) {
@@ -677,14 +630,6 @@ export default class extends Controller {
         ? "flex"
         : "none";
     });
-  }
-
-  clearDropdownSearch(option) {
-    const searchInput = this.dropdownSearchWithin(option);
-    if (!searchInput) return;
-
-    searchInput.value = "";
-    this.filterDropdownOptions(searchInput);
   }
 
   showClearButton(value) {

@@ -58,13 +58,7 @@ module CmAdmin
       end
 
       def fetch_config=(config)
-        @fetch_config = {
-          model: config.fetch(:model).to_s,
-          scope_name: config.fetch(:scope_name).to_s,
-          dependent_fields: Array(config[:dependent_fields]).map(&:to_s),
-          title: (config[:title].presence || :cm_display_name).to_s,
-          value: (config[:value].presence || :id).to_s
-        }
+        @fetch_config = normalize_fetch_config(config)
       end
 
       def required_for?(ar_model)

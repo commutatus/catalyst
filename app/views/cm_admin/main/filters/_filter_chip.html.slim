@@ -1,5 +1,2 @@
 .filter-chip class=filter_chip_classes(filter) data=filter_input_data(filter)
-  span.filter-name = "#{filter.display_name} "
-  span = filter_chip_display_value(filter, value).to_s
-  div class=filter_chip_remove_classes(value) data-action='click->filter#removeFilter'
-    i.fa.fa-times.bolder
+  = render 'cm_admin/main/filters/filter_chip_content', filter:, display_value: filter_chip_display_value(filter, value), value:

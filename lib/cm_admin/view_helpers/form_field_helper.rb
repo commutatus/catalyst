@@ -507,7 +507,7 @@ module CmAdmin
         config = cm_field.fetch_config
         model = config[:model].constantize
         unless model.column_names.include?(config[:value])
-          return [] if cm_field.helper_method.blank?
+          return cm_field.collection.presence || [] if cm_field.helper_method.blank?
 
           options = send(cm_field.helper_method, object, cm_field.field_name)
           return options
@@ -522,8 +522,8 @@ module CmAdmin
         config = cm_field.fetch_config
         return {} unless config
 
-        config_values = config.values_at(:model, :scope_name, :dependent_fields, :title, :value)
-        config_hash = Rails.application.message_verifier(:cm_admin_fetch_config).generate(config_values)
+        payload = config.merge(object_class: form_obj.object.class.name, object_id: form_obj.object.id)
+        config_hash = Rails.application.message_verifier(:cm_admin_fetch_config).generate(payload)
 
         {
           select_fetch_url_value: cm_admin.fetch_options_path(config: config_hash),

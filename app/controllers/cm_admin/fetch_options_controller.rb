@@ -1,19 +1,33 @@
 module CmAdmin
   class FetchOptionsController < ResourceController
-    def index
-      model, scope_name, dependent_fields, title, value = Rails.application.message_verifier(:cm_admin_fetch_config).verified(params[:config])
-      return head :not_found if model.nil?
+    RESULTS_LIMIT = 10
 
-      title ||= "cm_display_name"
-      value ||= "id"
-      dependent_values = dependent_fields.to_h { |field| [field.to_sym, params[field].presence] }
-      records = model.constantize.public_send(scope_name, search: params[:search].to_s, **dependent_values)
-      records = if records.is_a?(ActiveRecord::Relation)
-        records.limit(10)
-      else
-        records.first(10)
-      end
-      render json: records.map { |record| [record.public_send(title), record.public_send(value)] }
+    def index
+      config = verified_fetch_config
+      return head :not_found unless config
+
+      records = fetch_records(config)
+      render json: records.map { |record| [record.public_send(config[:title]), record.public_send(config[:value])] }
+    end
+
+    private
+
+    def verified_fetch_config
+      payload = Rails.application.message_verifier(:cm_admin_fetch_config).verified(params[:config])
+      payload.symbolize_keys if payload.is_a?(Hash)
+    end
+
+    def fetch_records(config)
+      records = config[:model].constantize.public_send(config[:scope_name],
+        search: params[:search].to_s, **dependent_values(config))
+      records.is_a?(ActiveRecord::Relation) ? records.limit(RESULTS_LIMIT) : records.first(RESULTS_LIMIT)
+    end
+
+    def dependent_values(config)
+      values = config[:dependent_fields].to_h { |field| [field.to_sym, params[field].presence] }
+      values[:object_class] = config[:object_class] if config[:object_class].present?
+      values[:object_id] = config[:object_id] if config[:object_id].present?
+      values
     end
   end
 end

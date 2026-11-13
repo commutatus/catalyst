@@ -1,4 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
+import {
+  fetchOptionPairs,
+  siblingFilterValues
+} from "cm_admin/utils/fetch_options";
 
 const CHECK_ICON =
   '<svg class="menu-item-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 4 5 8-8"/></svg>';
@@ -7,12 +11,16 @@ const CHECK_ICON =
 // onto the toggle and the hidden inputs, and fire a plain `change` like a select.
 document.addEventListener("change.bs.combobox", (event) => {
   syncCombobox(event.target);
-  window.hasUnsavedChanges = true;
+  if (event.target.closest("form")) window.hasUnsavedChanges = true;
   event.target.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
 document.addEventListener("show.bs.combobox", (event) => {
-  event.target.nextElementSibling.style.minWidth = `${event.target.offsetWidth}px`;
+  const minWidth = Math.max(
+    event.target.offsetWidth,
+    parseInt(event.target.dataset.bsMinWidth, 10) || 0
+  );
+  event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
 });
 
 window.addEventListener(
@@ -21,7 +29,9 @@ window.addEventListener(
     const remove = event.target.closest(".cm-combobox-pill-remove");
     if (!remove) return;
     event.stopPropagation();
-    const toggle = remove.closest(".combobox-toggle");
+    const toggle = remove
+      .closest(".cm-combobox")
+      .querySelector(":scope > .combobox-toggle");
     const value = CSS.escape(remove.parentElement.dataset.bsValue);
     bootstrap.Combobox.getOrCreateInstance(toggle);
     toggle.nextElementSibling
@@ -31,7 +41,7 @@ window.addEventListener(
   true
 );
 
-function syncCombobox(toggle) {
+export function syncCombobox(toggle) {
   const items = [
     ...toggle.nextElementSibling.querySelectorAll(".menu-item.selected")
   ];
@@ -53,9 +63,9 @@ function syncCombobox(toggle) {
     input.dataset.comboboxValue = "";
     toggle.before(input);
   });
-  toggle
+  toggle.parentElement
     .querySelector(".cm-combobox-pills")
-    .replaceChildren(...items.map(buildPill));
+    ?.replaceChildren(...items.map(buildPill));
 }
 
 function buildPill(item) {
@@ -91,7 +101,9 @@ export function addComboboxOption(toggle, value, label) {
 export function setComboboxOptions(toggle, options) {
   const menu = toggle.nextElementSibling;
   menu
-    .querySelectorAll('.menu-item:not([data-bs-value=""])')
+    .querySelectorAll(
+      '.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="cm_select_all"])'
+    )
     .forEach((item) => item.remove());
   menu.querySelector(".selected")?.classList.remove("selected");
   options.forEach(([label, value]) => addMenuItem(toggle, label, value));
@@ -105,7 +117,9 @@ export function setComboboxOptions(toggle, options) {
 function replaceUnselectedOptions(toggle, options) {
   const menu = toggle.nextElementSibling;
   menu
-    .querySelectorAll('.menu-item:not(.selected):not([data-bs-value=""])')
+    .querySelectorAll(
+      '.menu-item:not(.selected):not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="cm_select_all"])'
+    )
     .forEach((item) => item.remove());
   const selected = [...menu.querySelectorAll(".menu-item.selected")].map(
     (item) => item.dataset.bsValue
@@ -125,12 +139,14 @@ export default class extends Controller {
     if (!this.hasFetchUrlValue) return;
 
     this.form = this.element.closest("form");
+    this.changeScope =
+      this.form ?? this.element.closest('[data-controller~="filter"]');
     this.search = this.element.nextElementSibling.querySelector(
       ".combobox-search-input"
     );
     this.element.addEventListener("shown.bs.combobox", this.fetchOptions);
     this.search.addEventListener("input", this.debouncedFetchOptions);
-    this.form?.addEventListener("change", this.resetOptions);
+    this.changeScope?.addEventListener("change", this.resetOptions);
   }
 
   disconnect() {
@@ -138,7 +154,7 @@ export default class extends Controller {
 
     this.element.removeEventListener("shown.bs.combobox", this.fetchOptions);
     this.search.removeEventListener("input", this.debouncedFetchOptions);
-    this.form?.removeEventListener("change", this.resetOptions);
+    this.changeScope?.removeEventListener("change", this.resetOptions);
   }
 
   debouncedFetchOptions = () => {
@@ -147,31 +163,29 @@ export default class extends Controller {
   };
 
   fetchOptions = async () => {
-    const url = new URL(this.fetchUrlValue, window.location.origin);
-    url.searchParams.set("search", this.search.value);
-    const formData = new FormData(this.form ?? undefined);
-    Object.entries(this.dependentFieldsValue).forEach(([field, name]) => {
-      const values = [
-        ...formData.getAll(name),
-        ...formData.getAll(`${name}[]`)
-      ].filter(Boolean);
-      values.forEach((value) =>
-        url.searchParams.append(values.length > 1 ? `${field}[]` : field, value)
-      );
-    });
+    const formData = this.form ? new FormData(this.form) : null;
+    const resolveValues = formData
+      ? (name) =>
+          [...formData.getAll(name), ...formData.getAll(`${name}[]`)].filter(
+            Boolean
+          )
+      : (name) => siblingFilterValues(this.element, name);
 
     this.request?.abort();
     this.request = new AbortController();
-    const response = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: this.request.signal
-    }).catch(() => null);
-    if (response?.ok)
-      replaceUnselectedOptions(this.element, await response.json());
+    const options = await fetchOptionPairs(
+      this.fetchUrlValue,
+      this.search.value,
+      this.dependentFieldsValue,
+      resolveValues,
+      this.request.signal
+    );
+    if (options) replaceUnselectedOptions(this.element, options);
   };
 
   resetOptions = (event) => {
-    if (event.target.dataset.cmId in this.dependentFieldsValue) {
+    const changed = event.target.dataset.cmId ?? event.target.dataset.dbColumn;
+    if (changed in this.dependentFieldsValue) {
       setComboboxOptions(this.element, []);
       this.element.dispatchEvent(new Event("change", { bubbles: true }));
     }
