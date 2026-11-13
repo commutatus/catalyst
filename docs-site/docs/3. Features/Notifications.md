@@ -42,8 +42,9 @@ The first argument is the audience: a user, a `CmRole`, or `:everyone`.
 
 Title and body are escaped, so they can safely include user-entered values.
 
-Each user sees a notification once. One that nobody opens the admin panel for is dropped after 7 days, or at
-`expires_at` if you pass one.
+Each user sees a notification once. One that nobody opens the admin panel for expires after 7 days, or at
+`expires_at` if you pass one. Expired rows are only hidden — delete them periodically with
+`CmNotification.prune_expired!` from a cron or recurring job.
 
 ## Flash toasts
 

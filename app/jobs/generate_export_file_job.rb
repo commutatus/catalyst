@@ -19,19 +19,28 @@ class GenerateExportFileJob < ApplicationJob
     notify_exporter(file_export)
   rescue => e
     file_export&.mark_failed(e.message)
+    notify_exporter(file_export)
     raise e
   end
 
   private
 
   def notify_exporter(file_export)
-    return unless CmAdmin::Notifier.available?
+    return unless file_export && CmAdmin::Notifier.available?
 
+    failed = file_export.failed?
+    type = if failed
+      :danger
+    elsif file_export.partial_success?
+      :warning
+    else
+      :success
+    end
     CmAdmin.notify(
       file_export.exported_by,
-      title: "#{file_export.associated_model_name&.pluralize} export is ready",
+      title: "#{file_export.associated_model_name&.pluralize} export #{failed ? "failed" : "is ready"}",
       body: ("Some records could not be exported." if file_export.partial_success?),
-      type: file_export.partial_success? ? :warning : :success,
+      type:,
       link: CmAdmin::Engine.routes.url_helpers.cm_show_ct_file_export_path(file_export.id),
       link_text: "View export",
       realtime: true

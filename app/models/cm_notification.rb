@@ -11,7 +11,7 @@ class CmNotification < ApplicationRecord
   enum :display, {toast: 0, banner: 1}
 
   validates :title, presence: true
-  validates :link, format: {with: %r{\A(/|https?://)}, message: "must be a path or an http(s) URL"}, allow_blank: true
+  validates :link, format: {with: %r{\A(?:/|https?://).*\z}, message: "must be a path or an http(s) URL"}, allow_blank: true
 
   before_create { self.expires_at ||= DEFAULT_TTL.from_now }
 
@@ -24,12 +24,20 @@ class CmNotification < ApplicationRecord
       .order(:created_at)
   end
 
+  # Deletes expired notifications and their receipts. Schedule it from the host app
+  # (cron, recurring job) to keep the table bounded.
+  def self.prune_expired!
+    expired = where("expires_at IS NOT NULL AND expires_at <= ?", Time.current)
+    CmNotificationReceipt.where(cm_notification_id: expired.select(:id)).delete_all
+    expired.delete_all
+  end
+
   # Pushes the notification to the browsers that have the admin open right now.
   def deliver
     CmAdmin::NotificationChannel.broadcast_notification(self)
   end
 
   def seen_by(user)
-    receipts.find_or_create_by!(user:)
+    receipts.find_or_create_by!(user:) { |receipt| receipt.read_at = Time.current }
   end
 end

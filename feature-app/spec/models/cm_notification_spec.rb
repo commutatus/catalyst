@@ -41,4 +41,25 @@ RSpec.describe CmNotification do
     expect(notification).not_to be_valid
     expect(notification.errors[:link]).to be_present
   end
+
+  it "rejects a link smuggled past the scheme check with a newline" do
+    notification = described_class.new(title: "Report", link: "/ok\njavascript:alert(1)")
+
+    expect(notification).not_to be_valid
+  end
+
+  describe ".prune_expired!" do
+    let(:user) { FactoryBot.create(:admin_user) }
+
+    it "deletes expired notifications and their receipts only" do
+      expired = described_class.create!(recipient: user, title: "Old", expires_at: 1.minute.ago)
+      expired.seen_by(user)
+      fresh = described_class.create!(recipient: user, title: "New")
+      fresh.seen_by(user)
+
+      expect { described_class.prune_expired! }.to change(described_class, :count).by(-1)
+        .and change(CmNotificationReceipt, :count).by(-1)
+      expect(described_class.all).to contain_exactly(fresh)
+    end
+  end
 end

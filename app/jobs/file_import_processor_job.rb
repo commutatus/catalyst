@@ -19,6 +19,7 @@ class FileImportProcessorJob < ApplicationJob
     CmAdmin.report_error(e)
     file_import.update(status: :failed, completed_at: DateTime.now,
       invalid_row_items: [[1, "Unknown", [e.message]]])
+    notify_importer(file_import)
   end
 
   def run_importer(importer, file_import)
