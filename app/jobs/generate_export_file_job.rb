@@ -29,13 +29,14 @@ class GenerateExportFileJob < ApplicationJob
     return unless file_export && CmAdmin::Notifier.available?
 
     failed = file_export.failed?
-    type = if failed
-      :danger
-    elsif file_export.partial_success?
-      :warning
-    else
-      :success
-    end
+    type =
+      if failed
+        :danger
+      elsif file_export.partial_success?
+        :warning
+      else
+        :success
+      end
     CmAdmin.notify(
       file_export.exported_by,
       title: "#{file_export.associated_model_name&.pluralize} export #{failed ? "failed" : "is ready"}",
