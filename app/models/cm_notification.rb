@@ -1,7 +1,6 @@
 # An in-app notification shown to admin users, created through CmAdmin.notify.
 # Not related to CmNotifiable, which stores email and Slack destinations for cron job alerts.
 class CmNotification < ApplicationRecord
-  # A notification nobody opened the admin for is dropped after this long.
   DEFAULT_TTL = 7.days
 
   belongs_to :recipient, polymorphic: true, optional: true
@@ -15,7 +14,6 @@ class CmNotification < ApplicationRecord
 
   before_create { self.expires_at ||= DEFAULT_TTL.from_now }
 
-  # The notifications to show the user on their next page load: addressed to them, not expired and not seen yet.
   def self.pending_for(user)
     where(recipient: [user, user.try(:cm_role)].compact)
       .or(where(recipient: nil))

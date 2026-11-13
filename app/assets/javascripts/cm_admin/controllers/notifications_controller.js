@@ -36,7 +36,6 @@ export default class extends Controller {
     if (bannerSlot) {
       bannerSlot.prepend(element);
     } else {
-      // A banner on a page without an alerts area is shown in the stack instead.
       this.element.append(element);
       if (display !== "banner") window.showCmToast(element);
     }
