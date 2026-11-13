@@ -1,0 +1,177 @@
+{
+  "color": [
+    "#6554e0",
+    "#30c39e",
+    "#ffc845",
+    "#2f80ed",
+    "#f83636",
+    "#0dcaf0",
+    "#fd7e14",
+    "#d63384",
+    "#6b7586",
+    "#a370f7"
+  ],
+  "backgroundColor": "transparent",
+  "textStyle": {
+    "fontFamily": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "color": "#212529"
+  },
+  "title": {
+    "textStyle": {
+      "color": "#212529",
+      "fontWeight": 600
+    },
+    "subtextStyle": {
+      "color": "#6b7586"
+    }
+  },
+  "legend": {
+    "textStyle": {
+      "color": "#3b4352"
+    },
+    "itemWidth": 12,
+    "itemHeight": 12,
+    "itemGap": 16,
+    "icon": "roundRect"
+  },
+  "tooltip": {
+    "backgroundColor": "#ffffff",
+    "borderColor": "#dee2e6",
+    "borderWidth": 1,
+    "padding": [8, 12],
+    "textStyle": {
+      "color": "#212529",
+      "fontSize": 13
+    },
+    "extraCssText": "border-radius: 8px; box-shadow: 0 4px 12px rgb(33 37 41 / 12%);",
+    "axisPointer": {
+      "lineStyle": {
+        "color": "#c7ced5"
+      },
+      "crossStyle": {
+        "color": "#c7ced5"
+      },
+      "shadowStyle": {
+        "color": "rgb(101 84 224 / 8%)"
+      }
+    }
+  },
+  "toolbox": {
+    "iconStyle": {
+      "borderColor": "#9ca7ae"
+    },
+    "emphasis": {
+      "iconStyle": {
+        "borderColor": "#6554e0"
+      }
+    }
+  },
+  "categoryAxis": {
+    "axisLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "#dee2e6"
+      }
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "#6b7586"
+    },
+    "nameTextStyle": {
+      "color": "#3b4352",
+      "fontWeight": 600
+    },
+    "splitLine": {
+      "show": false
+    }
+  },
+  "valueAxis": {
+    "axisLine": {
+      "show": false
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "#6b7586"
+    },
+    "nameTextStyle": {
+      "color": "#3b4352",
+      "fontWeight": 600
+    },
+    "splitLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "#e9ecef",
+        "type": "dashed"
+      }
+    }
+  },
+  "timeAxis": {
+    "axisLine": {
+      "show": true,
+      "lineStyle": {
+        "color": "#dee2e6"
+      }
+    },
+    "axisTick": {
+      "show": false
+    },
+    "axisLabel": {
+      "color": "#6b7586"
+    },
+    "splitLine": {
+      "show": false
+    }
+  },
+  "line": {
+    "smooth": true,
+    "showSymbol": false,
+    "symbol": "circle",
+    "symbolSize": 7,
+    "lineStyle": {
+      "width": 2.5
+    },
+    "itemStyle": {
+      "borderWidth": 2,
+      "borderColor": "#ffffff"
+    }
+  },
+  "bar": {
+    "barMaxWidth": 36,
+    "itemStyle": {
+      "borderRadius": 6
+    },
+    "label": {
+      "color": "#212529"
+    }
+  },
+  "pie": {
+    "itemStyle": {
+      "borderColor": "#ffffff",
+      "borderWidth": 2
+    },
+    "label": {
+      "color": "#3b4352"
+    },
+    "labelLine": {
+      "lineStyle": {
+        "color": "#c7ced5"
+      }
+    }
+  },
+  "gauge": {
+    "axisLabel": {
+      "color": "#6b7586"
+    },
+    "title": {
+      "color": "#3b4352"
+    },
+    "detail": {
+      "color": "#212529",
+      "fontWeight": 600
+    }
+  }
+}

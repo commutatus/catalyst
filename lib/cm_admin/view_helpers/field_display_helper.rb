@@ -221,9 +221,9 @@ module CmAdmin
         when CmAdmin::Models::Alert
           create_alerts([field], ar_object)
         when CmAdmin::Models::MetricCard
-          render_metric(ar_object, field.field_name, field.title, field.description)
+          render_metric(ar_object, field.data_source, field.title, field.description, align: field.align)
         when CmAdmin::Models::Chart
-          render_chart(ar_object, field.field_name, field.title, field.description, field.chart_type, field.chart_attrs)
+          render_chart(ar_object, field.data_source, field.title, field.description, field.chart_type, field.builder_attrs)
         when CmAdmin::Models::Table
           render_table(ar_object, field)
         end

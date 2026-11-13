@@ -16,6 +16,7 @@ module CmAdmin
       VALID_DISPLAY_TYPES = %i[button modal form_modal page form_page route icon_only link].freeze
       VALID_ACTION_TYPES = %i[default custom tab bulk_action dashboard tab_scoped].freeze
       VALID_ROUTE_TYPES = %i[collection member].freeze
+      INDEX_ALIGNMENTS = %i[left center right].freeze
 
       def initialize(attributes = {}, &block)
         if attributes[:layout_type].present? && attributes[:layout].nil? && attributes[:partial].nil?
@@ -123,6 +124,15 @@ module CmAdmin
 
       def formatted_name
         display_name.presence || name.titleize
+      end
+
+      # Where a dashboard's button sits on the index bar: :left, :center or :right, or nil for no button.
+      # `show_on_index: true` means :right, with the other index actions.
+      def index_alignment
+        return :right if show_on_index == true
+
+        alignment = show_on_index.to_s.to_sym
+        alignment if INDEX_ALIGNMENTS.include?(alignment)
       end
 
       def tab_action?

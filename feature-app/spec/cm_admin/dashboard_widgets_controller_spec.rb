@@ -25,8 +25,8 @@ RSpec.describe CmAdmin::UserController, type: :controller do
     it "renders lazy widget frames with concrete widget ids" do
       expect(response.body).to include('loading="lazy"')
       widget_ids = response.body.scan(%r{/cm_admin/users/dashboard_user/widget/([a-z0-9_]+)}).flatten
-      expect(widget_ids.size).to eq(4)
-      expect(widget_ids.uniq.size).to eq(4)
+      expect(widget_ids.size).to eq(11)
+      expect(widget_ids.uniq.size).to eq(11)
       expect(widget_ids).to all(match(/^[a-z0-9_]+_[0-9a-f]{8}$/))
       frame_ids = response.body.scan(/id="dashboard_widget_([a-z0-9_]+)"/).flatten
       expect(frame_ids).to match_array(widget_ids)
@@ -40,6 +40,101 @@ RSpec.describe CmAdmin::UserController, type: :controller do
       get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("dashboard_widget_#{widget_id}")
+    end
+
+    it "renders a stacked bar chart as a JSON option for the chart controller" do
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(signups_by_role_[0-9a-f]{8})}, 1]
+      get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+
+      chart = Nokogiri::HTML.fragment(response.body).at_css("[data-controller='chart']")
+      option = JSON.parse(chart["data-chart-option-value"])
+      expect(option["series"]).to all(include("type" => "bar", "stack" => "stack"))
+      expect(option["series"].pluck("name")).to match_array(users.map(&:cm_role_name).uniq)
+      expect(response.body).not_to include("<script")
+    end
+
+    def widget_body(name)
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(#{name}_[0-9a-f]{8})}, 1]
+      get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+      response.body
+    end
+
+    def chart_option(body)
+      JSON.parse(Nokogiri::HTML.fragment(body).at_css("[data-controller='chart']")["data-chart-option-value"])
+    end
+
+    it "draws a chart from a block that returns a grouped count" do
+      slices = chart_option(widget_body("users_by_role"))["series"].first["data"]
+
+      expect(slices.to_h { |slice| [slice["name"], slice["value"]] }).to eq(users.group_by(&:cm_role_name).transform_values(&:size))
+    end
+
+    it "turns a chart's animation off, or tunes it, from the DSL" do
+      expect(chart_option(widget_body("users_by_role"))).to include("animation" => false)
+      expect(chart_option(widget_body("signups_by_weekday"))).to include("animationDuration" => 1500, "animationEasing" => "cubicOut")
+      expect(chart_option(widget_body("signups_per_month"))).not_to include("animation", "animationDuration")
+    end
+
+    it "draws a chart from a block, formatting the dates it returns" do
+      option = chart_option(widget_body("signups_per_month"))
+
+      expect(option["xAxis"]["data"]).to eq([Date.current.strftime("%b %Y")])
+      expect(option["series"].first["data"]).to eq([users.size])
+    end
+
+    it "shows a metric card from a block" do
+      body = widget_body("total_users")
+
+      expect(body).to include("Total Users")
+      expect(Nokogiri::HTML.fragment(body).at_css(".stats-count").text).to eq(users.size.to_s)
+    end
+
+    it "aligns a metric card declared with align:" do
+      expect(Nokogiri::HTML.fragment(widget_body("summary_data")).at_css(".cm-metric-card--center")).to be_present
+      expect(Nokogiri::HTML.fragment(widget_body("total_users")).at_css(".cm-metric-card--left")).to be_present
+    end
+
+    it "shows a trend on a metric card that returns a previous value" do
+      card = Nokogiri::HTML.fragment(widget_body("new_users"))
+
+      expect(card.at_css(".stats-count").text).to eq(users.size.to_s)
+      expect(card.at_css(".cm-metric-card__comparison").text).to eq("vs. 0 last month")
+      expect(card.at_css(".status-tag")).to be_nil
+    end
+
+    it "highlights the busiest bar and mutes the others" do
+      points = chart_option(widget_body("signups_by_weekday"))["series"].first["data"]
+      highlighted = points.select { |point| point.dig("label", "show") }
+
+      expect(highlighted.pluck("value")).to eq([users.size])
+      expect((points - highlighted).pluck("itemStyle")).to all(eq("color" => "#e9ecef"))
+    end
+
+    it "calls a data method with only the arguments it accepts" do
+      expect(chart_option(widget_body("recent_signup_share"))["series"].first["data"].first).to include("value" => 100)
+    end
+
+    it "renders a table widget from its source method" do
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(recent_activity_[0-9a-f]{8})}, 1]
+      get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Recent Activity", *users.map(&:email))
+    end
+
+    it "keeps table pagination inside the widget frame without advancing the page URL" do
+      FactoryBot.create_list(:admin_user, 20)
+      get :dashboard_user, params: default_params
+      widget_id = response.body[%r{/widget/(recent_activity_[0-9a-f]{8})}, 1]
+      get :cm_dashboard_widget, params: default_params.merge(widget_id:, dashboard_action_name: "dashboard_user")
+
+      links = Nokogiri::HTML.fragment(response.body).css("nav.pagination-actions a")
+      expect(links).to be_present
+      expect(links).to all(satisfy { |link| link["data-turbo-frame"] == "dashboard_widget_#{widget_id}" })
+      expect(links).to all(satisfy { |link| link["data-turbo-action"].blank? })
     end
 
     it "returns 404 for an unknown widget id" do

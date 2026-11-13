@@ -1,0 +1,48 @@
+.cm-metric-card {
+  text-align: left;
+
+  &--center {
+    text-align: center;
+  }
+
+  &--right {
+    text-align: right;
+  }
+
+  &--center &__figure {
+    justify-content: center;
+  }
+
+  &--right &__figure {
+    justify-content: flex-end;
+  }
+
+  &__title {
+    color: $ink-lighter-clr;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  &__figure {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__value {
+    color: $primary-text-clr;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0;
+  }
+
+  &__comparison,
+  .card-description {
+    color: $ink-lighter-clr;
+    font-size: 13px;
+    margin: 6px 0 0;
+  }
+}

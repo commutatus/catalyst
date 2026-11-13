@@ -1,0 +1,410 @@
+require "rails_helper"
+
+RSpec.describe CmAdmin::Charts::OptionBuilder do
+  def build(type, data, **)
+    described_class.new(type:, data:, **).build
+  end
+
+  describe ".supported?" do
+    it "accepts both the short and the legacy *_chart names" do
+      expect(described_class.supported?(:pie)).to be(true)
+      expect(described_class.supported?(:stacked_bar_chart)).to be(true)
+      expect(described_class.supported?(:sankey)).to be(false)
+    end
+  end
+
+  it "rejects unsupported types" do
+    expect { build(:sankey, {}) }.to raise_error(ArgumentError, /Unsupported chart type/)
+  end
+
+  describe "line and bar charts" do
+    it "maps a hash to categories and one series" do
+      option = build(:line, {"Jan" => 3, "Feb" => 5})
+
+      expect(option[:xAxis]).to eq(type: "category", data: %w[Jan Feb])
+      expect(option[:yAxis]).to eq(type: "value")
+      expect(option[:series]).to eq([{type: "line", data: [3, 5]}])
+    end
+
+    it "accepts an array of pairs" do
+      expect(build(:line_chart, [["Jan", 3], ["Feb", 5]])[:series]).to eq([{type: "line", data: [3, 5]}])
+    end
+
+    it "aligns named series to the union of their categories" do
+      option = build(:line, [
+        {name: "Paid", data: {"Jan" => 1, "Mar" => 3}},
+        {name: "Free", data: {"Feb" => 2, "Mar" => 4}}
+      ])
+
+      expect(option[:xAxis][:data]).to eq(%w[Jan Mar Feb])
+      expect(option[:series]).to eq([
+        {type: "line", data: [1, 3, nil], name: "Paid"},
+        {type: "line", data: [nil, 4, 2], name: "Free"}
+      ])
+    end
+
+    it "swaps the axes when vertical" do
+      option = build(:bar, {"Jan" => 3}, vertical: true)
+
+      expect(option[:xAxis]).to eq(type: "value")
+      expect(option[:yAxis]).to eq(type: "category", data: ["Jan"])
+    end
+
+    it "labels bars and puts the legend at the bottom" do
+      option = build(:bar, {"Jan" => 3})
+
+      expect(option[:legend]).to eq(bottom: "0")
+      expect(option[:series].first[:label]).to eq(show: true)
+      expect(option[:tooltip]).to eq(trigger: "axis", axisPointer: {type: "shadow"})
+    end
+
+    it "stacks every series of a stacked bar" do
+      option = build(:stacked_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}])
+
+      expect(option[:series].pluck(:stack)).to eq(%w[stack stack])
+      expect(option[:series].pluck(:type)).to eq(%w[bar bar])
+      expect(option[:series].pluck(:itemStyle)).to all(eq(borderRadius: 0))
+    end
+  end
+
+  describe "zero values" do
+    let(:data) { [{name: "Paid", data: {"Jan" => 0, "Feb" => 4}}, {name: "Free", data: {"Jan" => 2, "Feb" => 0}}] }
+
+    it "hides the label of a zero segment in a stacked bar but keeps its value" do
+      series = build(:stacked_bar, data)[:series]
+
+      expect(series.first[:data]).to eq([{value: 0, label: {show: false}}, 4])
+      expect(series.last[:data]).to eq([2, {value: 0, label: {show: false}}])
+    end
+
+    it "does the same for stacked horizontal bars" do
+      expect(build(:stacked_horizontal_bar, data)[:series].first[:data].first).to eq(value: 0, label: {show: false})
+    end
+
+    it "leaves zeros alone in plain bars and stacked areas" do
+      expect(build(:bar, {"Jan" => 0})[:series].first[:data]).to eq([0])
+      expect(build(:stacked_area, data)[:series].first[:data]).to eq([0, 4])
+    end
+  end
+
+  describe "area charts" do
+    it "fills the area under a line" do
+      expect(build(:area, {"Jan" => 3})[:series]).to eq([{type: "line", data: [3], areaStyle: {}}])
+    end
+
+    it "stacks the series of a stacked area and shows a legend" do
+      option = build(:stacked_area, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 0}}])
+
+      expect(option[:series]).to eq([
+        {type: "line", data: [1], name: "Paid", areaStyle: {}, stack: "stack"},
+        {type: "line", data: [0], name: "Free", areaStyle: {}, stack: "stack"}
+      ])
+      expect(option[:legend]).to eq(bottom: "0")
+    end
+  end
+
+  describe "stacked horizontal bar charts" do
+    it "stacks bars with the categories on the y axis" do
+      option = build(:stacked_horizontal_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}])
+
+      expect(option[:xAxis]).to eq(type: "value")
+      expect(option[:yAxis]).to eq(type: "category", data: ["Jan"])
+      expect(option[:series].pluck(:type, :stack)).to eq([%w[bar stack], %w[bar stack]])
+    end
+  end
+
+  describe "grade gauges" do
+    def gauge(data, **)
+      build(:grade_gauge, data, **)[:series].first
+    end
+
+    it "splits 0 to 100 into four equal grades by default" do
+      series = gauge(72)
+
+      expect(series).to include(type: "gauge", min: 0, max: 100)
+      expect(series[:axisLine][:lineStyle][:color].map(&:first)).to eq([0.25, 0.5, 0.75, 1.0])
+      expect(series[:data]).to eq([{value: 72, name: "B"}])
+    end
+
+    it "names the value when given a hash" do
+      expect(gauge({"Score" => 20})[:data]).to eq([{value: 20, name: "Score: D"}])
+    end
+
+    it "uses custom grades and range" do
+      series = gauge(4.2, min: 1, max: 5, grades: {"Good" => 5, "Poor" => 3})
+
+      expect(series[:axisLine][:lineStyle][:color].map(&:first)).to eq([0.5, 1.0])
+      expect(series[:data].first[:name]).to eq("Good")
+    end
+
+    it "gives a value above the range the top grade" do
+      expect(gauge(140)[:data].first[:name]).to eq("A")
+    end
+
+    it "has no axes" do
+      expect(build(:grade_gauge, 72)).not_to include(:xAxis, :yAxis)
+    end
+  end
+
+  describe "horizontal bar charts" do
+    it "puts the categories on the y axis" do
+      option = build(:horizontal_bar, {"Jan" => 3})
+
+      expect(option[:yAxis]).to eq(type: "category", data: ["Jan"])
+      expect(option[:series]).to eq([{type: "bar", data: [3], label: {show: true}}])
+    end
+  end
+
+  describe "donut charts" do
+    it "is a pie with a hole" do
+      series = build(:donut, {"Admin" => 2})[:series].first
+
+      expect(series).to include(type: "pie", radius: %w[40% 70%])
+    end
+  end
+
+  describe "gauges" do
+    it "shows a named value in a range" do
+      series = build(:gauge, {"Load" => 40}, max: 200)[:series].first
+
+      expect(series).to eq(type: "gauge", min: 0, max: 200, detail: {formatter: "{value}", valueAnimation: true}, data: [{value: 40, name: "Load"}])
+    end
+  end
+
+  describe "custom charts" do
+    it "uses the data as the ECharts option and merges options over it" do
+      option = build(:custom, {"series" => [{"type" => "treemap", "data" => []}]}, options: {title: {text: "Usage"}})
+
+      expect(option).to eq(series: [{type: "treemap", data: []}], title: {text: "Usage"})
+    end
+  end
+
+  describe "pie charts" do
+    it "builds named slices with a percentage label and no axes" do
+      option = build(:pie, {"Admin" => 2, "Staff" => 6})
+      series = option[:series].first
+
+      expect(option).not_to include(:xAxis, :yAxis)
+      expect(series[:data].pluck(:name, :value)).to eq([["Admin", 2], ["Staff", 6]])
+      expect(series[:label]).to eq(show: true, formatter: "{b}: {c} ({d}%)")
+      expect(option[:legend]).to eq(orient: "vertical", right: true)
+    end
+
+    it "hides the label of empty slices" do
+      slices = build(:pie, {"Admin" => 0, "Staff" => 6})[:series].first[:data]
+
+      expect(slices.first).to include(label: {show: false}, labelLine: {show: false})
+      expect(slices.last).to include(label: {show: true})
+    end
+  end
+
+  describe "highlight" do
+    it "keeps the largest bar in colour with its value on top and mutes the rest" do
+      option = build(:bar, {"Mon" => 3, "Tue" => 8, "Wed" => 5}, highlight: :max)
+
+      expect(option[:series].first[:data]).to eq([
+        {value: 3, itemStyle: {color: "#e9ecef"}, label: {show: false}},
+        {value: 8, label: {show: true, position: "top", fontWeight: 600}},
+        {value: 5, itemStyle: {color: "#e9ecef"}, label: {show: false}}
+      ])
+      expect(option[:legend]).to eq(show: false)
+    end
+
+    it "accepts :min or a category name" do
+      data = {"Mon" => 3, "Tue" => 8}
+
+      expect(build(:bar, data, highlight: :min)[:series].first[:data].first).to include(label: include(show: true))
+      expect(build(:bar, data, highlight: "Tue")[:series].first[:data].last).to include(label: include(show: true))
+    end
+
+    it "is ignored when there are several series" do
+      series = build(:bar, [{name: "A", data: {"Mon" => 1}}, {name: "B", data: {"Mon" => 2}}], highlight: :max)[:series]
+
+      expect(series.pluck(:data)).to eq([[1], [2]])
+    end
+  end
+
+  describe "animation" do
+    let(:data) { {"Jan" => 3} }
+
+    it "keeps ECharts' own animation unless told otherwise" do
+      expect(build(:bar, data)).not_to include(:animation, :animationDuration, :animationEasing)
+      expect(build(:bar, data, animation: true)).not_to include(:animation)
+    end
+
+    it "turns the animation off with false" do
+      expect(build(:bar, data, animation: false)).to include(animation: false)
+    end
+
+    it "tunes the duration and the easing" do
+      option = build(:bar, data, animation: {duration: 1500, easing: :cubic_out})
+
+      expect(option).to include(animationDuration: 1500, animationEasing: "cubicOut")
+      expect(option).not_to include(:animation)
+    end
+
+    it "takes either setting alone and an easing already in ECharts' spelling" do
+      expect(build(:bar, data, animation: {duration: 0})).to include(animationDuration: 0)
+      expect(build(:bar, data, animation: {easing: "elasticOut"})).to include(animationEasing: "elasticOut")
+    end
+
+    it "works for every kind of chart" do
+      expect(build(:donut, data, animation: false)).to include(animation: false)
+      expect(build(:progress_gauge, 40, animation: false)).to include(animation: false)
+      expect(build(:custom, {series: []}, animation: false)).to include(animation: false)
+    end
+
+    it "lets a raw ECharts option have the last word" do
+      option = build(:bar, data, animation: false, options: {animation: true, animationDuration: 300})
+
+      expect(option).to include(animation: true, animationDuration: 300)
+    end
+
+    it "rejects settings it does not know" do
+      expect { build(:bar, data, animation: :slow) }.to raise_error(ArgumentError, /animation must be true, false or a hash/)
+      expect { build(:bar, data, animation: {delay: 10}) }.to raise_error(ArgumentError, /animation takes :duration and :easing, got :delay/)
+      expect { build(:bar, data, animation: {duration: -1}) }.to raise_error(ArgumentError, /duration must be a number of milliseconds/)
+      expect { build(:bar, data, animation: {duration: "fast"}) }.to raise_error(ArgumentError, /duration must be a number of milliseconds/)
+    end
+  end
+
+  describe "gradient areas" do
+    it "fades the area from the theme colour of each series" do
+      series = build(:stacked_area, [{name: "A", data: {"Jan" => 1}}, {name: "B", data: {"Jan" => 2}}], palette: %w[#6554e0 #30c39e])[:series]
+
+      expect(series.first[:areaStyle][:color][:colorStops]).to eq([
+        {offset: 0, color: "rgba(101, 84, 224, 0.35)"},
+        {offset: 1, color: "rgba(101, 84, 224, 0)"}
+      ])
+      expect(series.last[:areaStyle][:color][:colorStops].first[:color]).to eq("rgba(48, 195, 158, 0.35)")
+    end
+
+    it "fades from a named colour even without a palette" do
+      series = build(:area, [{name: "A", data: {"Jan" => 1}}], colors: {"A" => "#111111"})[:series].first
+
+      expect(series[:areaStyle][:color][:colorStops].first[:color]).to eq("rgba(17, 17, 17, 0.35)")
+    end
+
+    it "leaves the area plain without a palette" do
+      expect(build(:area, {"Jan" => 3})[:series].first[:areaStyle]).to eq({})
+    end
+  end
+
+  describe "progress gauges" do
+    it "fills a ring up to the value, as the gauge's own progress arc so that it animates" do
+      series = build(:progress_gauge, {"On track" => 68}, unit: "%")[:series].first
+
+      expect(series[:progress]).to include(show: true, itemStyle: {color: "#30c39e"})
+      expect(series[:axisLine][:lineStyle][:color]).to eq([[1, "#e9ecef"]])
+      expect(series[:detail]).to include(formatter: "{value}%", valueAnimation: true)
+      expect(series[:pointer]).to eq(show: false)
+      expect(series[:data]).to eq([{value: 68, name: "On track"}])
+    end
+
+    it "fills in the colour given for the gauge's name" do
+      series = build(:progress_gauge, {"On track" => 68}, colors: {"On track" => "#6554e0"})[:series].first
+
+      expect(series[:progress][:itemStyle]).to eq(color: "#6554e0")
+    end
+  end
+
+  describe "axis labels" do
+    it "names the horizontal and vertical axes" do
+      option = build(:bar, {"Jan" => 3}, x_label: "Month", y_label: "Signups")
+
+      expect(option[:xAxis]).to include(type: "category", name: "Month", nameLocation: "middle")
+      expect(option[:yAxis]).to include(type: "value", name: "Signups", nameLocation: "middle")
+    end
+
+    it "keeps x on the horizontal axis when the bars are horizontal" do
+      option = build(:horizontal_bar, {"Open" => 3}, x_label: "Count", y_label: "Status")
+
+      expect(option[:xAxis]).to include(type: "value", name: "Count")
+      expect(option[:yAxis]).to include(type: "category", name: "Status")
+    end
+
+    it "adds no axis name when none is given" do
+      expect(build(:bar, {"Jan" => 3})[:xAxis]).not_to include(:name)
+    end
+  end
+
+  describe "unit and decimals" do
+    it "appends the unit to bar labels and the value axis" do
+      option = build(:bar, {"Jan" => 3}, unit: "%")
+
+      expect(option[:series].first[:label]).to eq(show: true, formatter: "{c}%")
+      expect(option[:yAxis][:axisLabel]).to eq(formatter: "{value}%")
+    end
+
+    it "appends the unit to pie and gauge values" do
+      expect(build(:pie, {"A" => 1}, unit: "h")[:series].first[:label][:formatter]).to eq("{b}: {c}h ({d}%)")
+      expect(build(:gauge, 40, unit: "%")[:series].first[:detail][:formatter]).to eq("{value}%")
+    end
+
+    it "rounds values and sends decimals as numbers" do
+      option = build(:bar, {"Jan" => BigDecimal("3.456"), "Feb" => 2}, decimals: 1)
+
+      expect(option[:series].first[:data]).to eq([3.5, 2])
+      expect(option.to_json).to include("[3.5,2]")
+    end
+  end
+
+  describe "colors" do
+    it "colours a single series per category" do
+      series = build(:bar, {"Open" => 3, "Done" => 5}, colors: {"Done" => "#3ba272"})[:series].first
+
+      expect(series[:data]).to eq([3, {value: 5, itemStyle: {color: "#3ba272"}}])
+    end
+
+    it "colours each named series" do
+      series = build(:stacked_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}], colors: {Paid: "#111111"})[:series]
+
+      expect(series.first[:itemStyle]).to include(color: "#111111")
+      expect(series.last[:itemStyle]).not_to include(:color)
+    end
+
+    it "colours the line as well as the points of a line series" do
+      series = build(:line, [{name: "Paid", data: {"Jan" => 1}}], colors: {"Paid" => "#111111"})[:series].first
+
+      expect(series).to include(itemStyle: {color: "#111111"}, lineStyle: {color: "#111111"})
+    end
+
+    it "colours pie slices by name" do
+      slice = build(:pie, {"Admin" => 2}, colors: {"Admin" => "#333333"})[:series].first[:data].first
+
+      expect(slice[:itemStyle]).to eq(color: "#333333")
+    end
+  end
+
+  describe "options" do
+    it "deep merges raw ECharts options last" do
+      option = build(:line, {"Jan" => 3}, options: {tooltip: {trigger: "item"}, title: {text: "Signups"}})
+
+      expect(option[:tooltip]).to eq(trigger: "item")
+      expect(option[:title]).to eq(text: "Signups")
+    end
+
+    it "applies a series hash to every series" do
+      option = build(:line, [{name: "A", data: {"Jan" => 1}}, {name: "B", data: {"Jan" => 2}}], options: {series: {smooth: true}})
+
+      expect(option[:series].pluck(:smooth)).to eq([true, true])
+    end
+
+    it "replaces the default legend instead of merging into it" do
+      expect(build(:bar, {"Jan" => 3}, options: {legend: {top: 0}})[:legend]).to eq(top: 0)
+    end
+
+    it "rejects JavaScript in options, naming where it is" do
+      options = {series: {label: {formatter: -> {}}}}
+
+      expect { build(:bar, {"Jan" => 3}, options:) }
+        .to raise_error(ArgumentError, /series\.label\.formatter is JavaScript.*unit:/)
+    end
+
+    it "produces JSON without JavaScript functions" do
+      json = build(:stacked_bar, [{name: "A", data: {"Jan" => 0}}]).to_json
+
+      expect(json).not_to include("function")
+    end
+  end
+end

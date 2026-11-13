@@ -1,0 +1,118 @@
+module CmAdmin
+  module Charts
+    module Builders
+      # Line, area and bar charts, plain or stacked.
+      class Cartesian < Base
+        SERIES_TYPES = {
+          line: "line", area: "line", stacked_area: "line",
+          bar: "bar", horizontal_bar: "bar", stacked_bar: "bar", stacked_horizontal_bar: "bar"
+        }.freeze
+        HORIZONTAL = %i[horizontal_bar stacked_horizontal_bar].freeze
+        STACKED = %i[stacked_area stacked_bar stacked_horizontal_bar].freeze
+        AREAS = %i[area stacked_area].freeze
+
+        def option
+          {
+            tooltip: bar? ? {trigger: "axis", axisPointer: {type: "shadow"}} : {trigger: "axis"},
+            toolbox: {feature: {saveAsImage: {}}},
+            xAxis: named_axis(horizontal? ? value_axis : category_axis, x_label, 30),
+            yAxis: named_axis(horizontal? ? category_axis : value_axis, y_label, 45),
+            series: series_values.each_with_index.map { |(name, values), index| series_for(name, values, index) }
+          }
+        end
+
+        private
+
+        def default_legend
+          return {show: false} if highlighting?
+
+          {bottom: "0"} if bar? || stacked?
+        end
+
+        def category_axis
+          {type: "category", data: categories}
+        end
+
+        def value_axis
+          axis = {type: "value"}
+          axis[:axisLabel] = {formatter: "{value}#{unit}"} if unit.present?
+          axis
+        end
+
+        def series_for(name, values, index)
+          series = {type: SERIES_TYPES.fetch(type), data: points(values)}
+          series[:name] = name if name
+          series[:label] = value_label if bar?
+          series.merge!(color_style(name, line: !bar?))
+          series[:areaStyle] = area_style(name, index) if area?
+          series[:stack] = "stack" if stacked?
+          # Segments of a stack touch, so they are squared off whatever the theme's bar radius.
+          series[:itemStyle] = (series[:itemStyle] || {}).merge(borderRadius: 0) if bar? && stacked?
+          series
+        end
+
+        def points(values)
+          points = if highlighting?
+            highlighted_points(values)
+          elsif multi_series?
+            values
+          else
+            values.zip(categories).map { |value, category| colored_point(value, category) }
+          end
+          return points unless bar? && stacked?
+
+          # A "0" label on the invisible segment of a stack is noise. Only the label is hidden, so
+          # the tooltip still reports the value.
+          points.map { |point| (point == 0) ? {value: point, label: {show: false}} : point }
+        end
+
+        def highlighting?
+          settings.highlight.present? && bar? && !multi_series?
+        end
+
+        def highlighted_points(values)
+          target = highlighted_category(values)
+          values.zip(categories).map do |value, category|
+            if category == target
+              color_style(category).merge(value:, label: {show: true, position: horizontal? ? "right" : "top", fontWeight: 600})
+            else
+              {value:, itemStyle: {color: MUTED_COLOR}, label: {show: false}}
+            end
+          end
+        end
+
+        def highlighted_category(values)
+          return settings.highlight.to_s unless %i[max min].include?(settings.highlight)
+
+          categories.zip(values).reject { |_category, value| value.nil? }.public_send(:"#{settings.highlight}_by", &:last)&.first
+        end
+
+        def area_style(name, index)
+          palette = settings.palette
+          color = colors[name.to_s] || (palette[index % palette.size] if palette.any?)
+          rgb = color.to_s.match(/\A#(\h{2})(\h{2})(\h{2})\z/)&.captures&.map { |hex| hex.to_i(16) }
+          return {} unless rgb
+
+          fade = ->(alpha) { "rgba(#{rgb.join(", ")}, #{alpha})" }
+          {color: {type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{offset: 0, color: fade.call(0.35)}, {offset: 1, color: fade.call(0)}]}}
+        end
+
+        def horizontal?
+          vertical.present? || HORIZONTAL.include?(type)
+        end
+
+        def bar?
+          SERIES_TYPES.fetch(type) == "bar"
+        end
+
+        def area?
+          AREAS.include?(type)
+        end
+
+        def stacked?
+          STACKED.include?(type)
+        end
+      end
+    end
+  end
+end

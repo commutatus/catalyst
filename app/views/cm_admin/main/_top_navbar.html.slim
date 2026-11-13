@@ -1,4 +1,4 @@
-.entity-header
+.entity-header class=('entity-header--has-center' if @current_action.name == 'index' && index_dashboard_actions(:center).any?)
   .entity-header__info
     - if cm_admin.method_defined?("cm_index_#{@model.name.underscore}_path") && %w[show history].include?(@current_action.name) || @current_action.layout_type.present?
       .breadcrumb
@@ -15,9 +15,20 @@
           span.entity-header__description-ellipsis data-page-description-target="ellipsis"
             | …
           = link_to 'View more', '#', data: { page_description_target: 'label', action: 'click->page-description#toggle' }
+    - if @current_action.name == 'index' && index_dashboard_actions(:left).any?
+      .entity-header__shortcuts
+        - index_dashboard_actions(:left).each do |dashboard_action|
+          = index_dashboard_link(dashboard_action, 'btn-secondary')
+  - if @current_action.name == 'index' && index_dashboard_actions(:center).any?
+    .entity-header__shortcuts.entity-header__center
+      - index_dashboard_actions(:center).each do |dashboard_action|
+        = index_dashboard_link(dashboard_action, 'btn-secondary')
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list
+        - index_dashboard_actions(:right).each do |dashboard_action|
+          = index_dashboard_link(dashboard_action, 'btn-secondary ms-3')
+
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', ct_path(:import, @model), class: 'btn-primary ms-3'
@@ -56,6 +67,9 @@
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"
         ul.menu(aria-labelledby="mobileActionsDropdown")
+          - index_dashboard_actions.each do |dashboard_action|
+            li
+              = index_dashboard_link(dashboard_action, 'menu-item')
           - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
           - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
             li

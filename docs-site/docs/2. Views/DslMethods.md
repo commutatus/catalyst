@@ -243,8 +243,8 @@ Set page description for the current action. Rendered below the page title in th
 
 The description supports rich text (HTML) — text formatting, lists and hyperlinks are allowed. Media elements (images, videos, iframes) are stripped by sanitization. Links open in a new tab automatically. Long descriptions are truncated to two lines with a **View more / View less** toggle.
 
-| Name          | Type     | Description              |
-| ------------- | -------- | ------------------------ |
+| Name          | Type     | Description                             |
+| ------------- | -------- | --------------------------------------- |
 | `description` | `String` | Description of the page (HTML allowed). |
 
 ### Method Signature
@@ -267,12 +267,12 @@ end
 
 Configure an optional icon button rendered next to the page title in the header. The icon links to a URL (e.g. a video or document) and shows a tooltip on hover. The button renders only when both `icon_name` and `url` are provided.
 
-| Name         | Type     | Description                                                              |
-| ------------ | -------- | ------------------------------------------------------------------------ |
-| `icon_name`  | `String` | Icon class for the button (e.g. `fa-solid fa-circle-info`).              |
-| `url`        | `String` | URL the icon button links to (opens in a new tab).                       |
-| `tooltip`    | `String` | Optional tooltip text describing the button's purpose.                   |
-| `display_if` | `Proc`   | Optional lambda controlling the button's visibility.                     |
+| Name         | Type     | Description                                                 |
+| ------------ | -------- | ----------------------------------------------------------- |
+| `icon_name`  | `String` | Icon class for the button (e.g. `fa-solid fa-circle-info`). |
+| `url`        | `String` | URL the icon button links to (opens in a new tab).          |
+| `tooltip`    | `String` | Optional tooltip text describing the button's purpose.      |
+| `display_if` | `Proc`   | Optional lambda controlling the button's visibility.        |
 
 ### Method Signature
 
@@ -441,14 +441,15 @@ Create a dashboard page with widgets, filters, and sortable columns.
 
 ### Parameters
 
-| Name               | Type     | Description                              |
-| ------------------ | -------- | ---------------------------------------- |
-| `name`             | `Symbol` | The unique name of the dashboard action. |
-| `display_name`     | `String` | The display name of the page.            |
-| `icon_name`        | `String` | The icon name for the dashboard link.    |
-| `page_title`       | `String` | The title of the page.                   |
-| `page_description` | `String` | The description of the page.             |
-| `partial`          | `String` | The partial path to render for the page. |
+| Name               | Type                | Description                                                                                                                                  |
+| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | `Symbol`            | The unique name of the dashboard action.                                                                                                     |
+| `display_name`     | `String`            | The display name of the page.                                                                                                                |
+| `icon_name`        | `String`            | The icon name for the dashboard link.                                                                                                        |
+| `page_title`       | `String`            | The title of the page.                                                                                                                       |
+| `page_description` | `String`            | The description of the page.                                                                                                                 |
+| `partial`          | `String`            | The partial path to render for the page.                                                                                                     |
+| `show_on_index`    | `Boolean`, `Symbol` | Adds a button for this dashboard to the index page's top bar: `true` or `:right`, `:left` or `:center` to choose where. Defaults to `false`. |
 
 ### Example — Single dashboard page
 
@@ -468,10 +469,32 @@ cm_dashboard :my_dashboard, display_name: 'User Dashboard' do
 end
 ```
 
+### Example — A dashboard button on the index page
+
+```ruby
+cm_dashboard :dashboard_user, display_name: 'Dashboard', icon_name: 'fa-solid fa-chart-line', show_on_index: :center do
+  # ... dashboard configuration
+end
+```
+
+Where the button sits depends on the value:
+
+| Value              | Position                                                       |
+| ------------------ | -------------------------------------------------------------- |
+| `true` or `:right` | At the right, before the other actions such as Import and Add. |
+| `:left`            | At the left, under the page title.                             |
+| `:center`          | In the middle of the bar, between the title and the actions.   |
+
+Any other value raises an `ArgumentError`. The button is labelled with `display_name` (the dashboard's
+name, titleized, when none is given) and uses `icon_name` (a chart icon when none is given). On small screens
+all three positions move into the actions menu. Users who are not allowed to open the dashboard do not see it, and dashboards
+declared without `show_on_index:` are reachable only from the sidebar, as before. (`show_on_index` is the same
+option custom actions use to appear on the index page; for a dashboard it means the top bar.)
+
 ### Method Signature
 
 ```ruby
-cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil)
+cm_dashboard(name, display_name: nil, icon_name: nil, page_title: nil, page_description: nil, partial: nil, show_on_index: false)
 ```
 
 ---
@@ -485,7 +508,7 @@ Create a new column for index layout.
 | Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field_name`            | `String`                   | The name of the field.                                                                                                                                                                                                                                                                                        |
-| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`.                                                                |
+| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`.      |
 | `header`                | `String`                   | The header of the field.                                                                                                                                                                                                                                                                                      |
 | `format`                | `String`                   | The format of the field for date fields.                                                                                                                                                                                                                                                                      |
 | `prefix`                | `String`                   | Prefix to display before the field value.                                                                                                                                                                                                                                                                     |
@@ -503,9 +526,9 @@ Create a new column for index layout.
 | `export_method`         | `Symbol`                   | The export method for the field. Should be defined in the model and will take no arguments.                                                                                                                                                                                                                   |
 | `managable`             | `Boolean`                  | Whether the column is managable (can be shown/hidden by the user). Default is `true`.                                                                                                                                                                                                                         |
 | `lockable`              | `Boolean`                  | Whether the column is lockable (always visible). Default is `false`.                                                                                                                                                                                                                                          |
-| `viewable`              | `Boolean`                  | Whether the column is visible when the table first loads. When `false`, the column is hidden by default but still listed under Hidden in the Manage Columns panel, so users can enable it; the choice persists with their column preferences. Default is `true`.                                                                 |
+| `viewable`              | `Boolean`                  | Whether the column is visible when the table first loads. When `false`, the column is hidden by default but still listed under Hidden in the Manage Columns panel, so users can enable it; the choice persists with their column preferences. Default is `true`.                                              |
 | `drawer_partial`        | `String`                   | Partial path for drawer field type.                                                                                                                                                                                                                                                                           |
-| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `cm-badge-*` classes (see [Status Tags](../3.%20Features/status-tags.md)). Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }`.                                                                                                                                                               |
+| `badge_class`           | `Hash`                     | Badge classes for the field. Values must be `cm-badge-*` classes (see [Status Tags](../3.%20Features/status-tags.md)). Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow', rejected: 'cm-badge-red' }`.                                                                                         |
 | `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
 | `display_if`            | `Proc`                     | A lambda that takes the current object and returns true or false.                                                                                                                                                                                                                                             |
 | `association_name`      | `Symbol`                   | Name of the association for `field_type: :association`.                                                                                                                                                                                                                                                       |
@@ -739,7 +762,7 @@ Create a new filter for a model.
 | Name                      | Type      | Description                                                                                                                                                                                                  |
 | ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `db_column_name`          | `String`  | The name of the database column.                                                                                                                                                                             |
-| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, `:single_select`, or `:string`.                                                                                                               |
+| `filter_type`             | `String`  | The type of filter. Can be `:date`, `:multi_select`, `:range`, `:search`, `:single_select`, or `:string`.                                                                                                    |
 | `placeholder`             | `String`  | The placeholder text for the filter.                                                                                                                                                                         |
 | `helper_method`           | `String`  | The helper method for the filter. Should be defined in `custom_helper.rb`.                                                                                                                                   |
 | `filter_with`             | `Symbol`  | Filter using the scope name on the model.                                                                                                                                                                    |
@@ -981,29 +1004,29 @@ Add a field to the show page to display model data.
 
 ### Parameters
 
-| Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                   |
-| ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `field_name`            | `Symbol`                   | The name of the field (usually a model attribute or method).                                                                                                                                                                                                                                                  |
-| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`. Default: `:string`.        |
-| `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                 |
-| `label_method`          | `Symbol`                   | Method to call on the association for displaying the label.                                                                                                                                                                                                                                                   |
-| `format`                | `String`                   | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                                                                                     |
-| `precision`             | `Integer`                  | Decimal precision for numeric fields. Default: `2`.                                                                                                                                                                                                                                                           |
-| `width`                 | `Integer`                  | Width for image fields. Default: `50` for images.                                                                                                                                                                                                                                                             |
-| `height`                | `Integer`                  | Height for image fields. Default: `50` for images.                                                                                                                                                                                                                                                            |
-| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                                                                                          |
-| `preview`               | `Boolean`                  | Enable preview for the field.                                                                                                                                                                                                                                                                                 |
-| `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                           |
-| `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                         |
-| `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                          |
-| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `cm-badge-*` classes. Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow' }`. Default: `{}`.                                                                                                                                                                                                              |
-| `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                    |
-| `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                    |
-| `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                               |
-| `association_type`      | `Symbol`                   | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                                                                              |
-| `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                   |
-| `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                             |
-| `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string. Overrides `display_as_local_time`. |
+| Name                    | Type                       | Description                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field_name`            | `Symbol`                   | The name of the field (usually a model attribute or method).                                                                                                                                                                                                                                                                 |
+| `field_type`            | `Symbol`                   | The type of field. Can be `:association`, `:attachment`, `:badge`, `:boolean`, `:color_picker`, `:custom`, `:date`, `:datetime`, `:decimal`, `:drawer`, `:enum`, `:image`, `:integer`, `:link`, `:link_to_email`, `:link_to_phone`, `:money`, `:money_with_symbol`, `:rich_text`, `:string`, or `:text`. Default: `:string`. |
+| `label`                 | `String`                   | Custom label for the field. Defaults to titleized field name.                                                                                                                                                                                                                                                                |
+| `label_method`          | `Symbol`                   | Method to call on the association for displaying the label.                                                                                                                                                                                                                                                                  |
+| `format`                | `String`                   | Format string for date/time fields (e.g., `'%d %b, %Y'`).                                                                                                                                                                                                                                                                    |
+| `precision`             | `Integer`                  | Decimal precision for numeric fields. Default: `2`.                                                                                                                                                                                                                                                                          |
+| `width`                 | `Integer`                  | Width for image fields. Default: `50` for images.                                                                                                                                                                                                                                                                            |
+| `height`                | `Integer`                  | Height for image fields. Default: `50` for images.                                                                                                                                                                                                                                                                           |
+| `helper_method`         | `Symbol`                   | Custom helper method defined in `custom_helper.rb`. Receives `record` and `field_name` as arguments.                                                                                                                                                                                                                         |
+| `preview`               | `Boolean`                  | Enable preview for the field.                                                                                                                                                                                                                                                                                                |
+| `link_text`             | `String`, `Symbol`         | Text for link, if Symbol is used, it will be method called from `custom_helper.rb`.                                                                                                                                                                                                                                          |
+| `prefix`                | `String`                   | Prefix to prepend to the field value.                                                                                                                                                                                                                                                                                        |
+| `suffix`                | `String`                   | Suffix to append to the field value.                                                                                                                                                                                                                                                                                         |
+| `badge_class`           | `Hash`                     | Badge classes for `:badge` fields. Values must be `cm-badge-*` classes. Example: `{ approved: 'cm-badge-green', draft: 'cm-badge-yellow' }`. Default: `{}`.                                                                                                                                                                  |
+| `badge_helper_texts`    | `Hash`                     | Helper texts for badge fields, shown as a tooltip icon next to the badge. Example: `{ approved: 'Reviewed by admin', rejected: 'Check rejection reason' }`. Default: `{}`.                                                                                                                                                   |
+| `display_if`            | `Proc`                     | Lambda that takes the current object and returns boolean to conditionally display the field. Default: `->(_arg) { true }`.                                                                                                                                                                                                   |
+| `association_name`      | `Symbol`                   | Name of the association for association fields.                                                                                                                                                                                                                                                                              |
+| `association_type`      | `Symbol`                   | Type of association (`:belongs_to`, `:has_one`, `:polymorphic`).                                                                                                                                                                                                                                                             |
+| `col_size`              | `Integer`                  | Column size in grid layout.                                                                                                                                                                                                                                                                                                  |
+| `display_as_local_time` | `Boolean`                  | Whether to display datetime fields in the user's local time using the `local_time` helper. When `false`, the datetime is formatted server-side using `strftime`. Default: `true`.                                                                                                                                            |
+| `timezone`              | `String`, `Symbol`, `Proc` | Timezone to use when displaying `:datetime` fields. A `String` is used as a timezone name (e.g. `'Asia/Kolkata'`), a `Symbol` calls a helper method from `custom_helper.rb` with `(record, field_name)`, and a `Proc` receives the record and returns the timezone string. Overrides `display_as_local_time`.                |
 
 ### Examples
 
