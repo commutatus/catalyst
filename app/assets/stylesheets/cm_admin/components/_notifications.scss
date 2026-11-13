@@ -1,9 +1,8 @@
 /* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 @import "../helpers/index";
 
-// Notifications are Bootstrap 6 toasts: `.toast` gives the width, border, radius, shadow and the
-// show and hide behaviour, `.theme-*` the colours (as on alerts) and `.btn-close` the close button.
-// The rules below only lay out the icon, text and close button inside the toast.
+// Notifications are Bootstrap 6 toasts: `.toast`, `.theme-*` colours (as on alerts) and
+// `.btn-close` come from Bootstrap; the rules below only lay out the toast's inner parts.
 
 // Live notifications stack in the bottom corner, clear of the flash toast at the top of the page.
 .cm-notification-stack {
@@ -61,7 +60,6 @@
     font-size: $t5-text;
   }
 
-  // Underlined, in the theme's accent colour and with an arrow, so it reads as a link at a glance.
   &__link {
     @extend .d-inline-flex, .align-items-center;
 
