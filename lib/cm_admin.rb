@@ -137,6 +137,13 @@ module CmAdmin
       @config ||= Configuration.new
     end
 
+    # Shows an in-app notification to a user, a role or everyone, live if they have the admin open.
+    #
+    #   CmAdmin.notify(user, title: "Report ready", body: "42 rows", type: :success, link: "/cm_admin/reports/1")
+    def notify(audience, **options)
+      CmAdmin::Notifier.call(audience, **options)
+    end
+
     # The cm_admin block is evaluated once the model's class body has finished
     # loading, so it sees enums and other macros declared after the CmAdmin
     # concern is included. Autoloaded models are initialized from the Zeitwerk

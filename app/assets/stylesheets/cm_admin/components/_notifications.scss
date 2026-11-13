@@ -1,0 +1,99 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
+@import "../helpers/index";
+
+// Notifications are Bootstrap 6 toasts: `.toast` gives the width, border, radius, shadow and the
+// show and hide behaviour, `.theme-*` the colours (as on alerts) and `.btn-close` the close button.
+// The rules below only lay out the icon, text and close button inside the toast.
+
+// Live notifications stack in the top corner, clear of the flash toast and the chat widget.
+.cm-notification-stack {
+  @extend .position-fixed, .top-0, .end-0;
+  @include flex(column);
+
+  gap: var(--spacer-4);
+  max-width: 100vw;
+  padding: var(--spacer-6);
+  pointer-events: none;
+  z-index: var(--z-toast);
+
+  .toast {
+    pointer-events: auto;
+  }
+}
+
+// `display` is left to Bootstrap, which hides the toast until it gets `.show`.
+.cm-notification {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacer-4);
+  padding: var(--toast-padding-y) var(--toast-padding-x);
+  font-size: $t4-text;
+  color: var(--theme-fg-emphasis);
+  background-color: var(--theme-bg-subtle);
+
+  &__icon {
+    @include flex(row, center, center);
+
+    flex: none;
+    width: var(--spacer-8);
+    height: var(--spacer-8);
+    font-size: $t5-text;
+    color: var(--theme-fg);
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
+    border-radius: $circle;
+  }
+
+  // The top padding centres a one-line title on the icon.
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding-top: var(--spacer-1);
+    overflow-wrap: anywhere;
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: font-weight("bold");
+  }
+
+  &__body {
+    margin: 0;
+    font-size: $t5-text;
+  }
+
+  // Underlined, in the theme's accent colour and with an arrow, so it reads as a link at a glance.
+  &__link {
+    @extend .d-inline-flex, .align-items-center;
+
+    gap: var(--spacer-2);
+    margin-top: var(--spacer-2);
+    font-size: $t5-text;
+    font-weight: font-weight("bold");
+    color: var(--theme-fg);
+    text-underline-offset: 3px;
+
+    // CM Admin removes link underlines with !important; this link keeps one, as .toast-link does.
+    text-decoration: underline !important;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--theme-fg-emphasis);
+      text-decoration: underline !important;
+    }
+
+    i,
+    svg {
+      @include transition-linear;
+    }
+
+    &:hover i,
+    &:hover svg {
+      transform: translateX(2px);
+    }
+  }
+
+  &__close {
+    flex: none;
+    margin-top: var(--spacer-1);
+  }
+}

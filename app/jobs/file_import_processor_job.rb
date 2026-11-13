@@ -1,6 +1,8 @@
 class FileImportProcessorJob < ApplicationJob
   queue_as :default
 
+  NOTIFICATION_TYPES = {"success" => :success, "partial_success" => :warning, "failed" => :danger}.freeze
+
   def perform(file_import)
     file_import.update(status: :in_progress)
     importer_class_name = file_import.importer_class_name
@@ -12,6 +14,7 @@ class FileImportProcessorJob < ApplicationJob
     importer = importer_class_name.classify.constantize.new(file_import: file_import)
     run_importer(importer, file_import)
     send_import_completion_email(file_import)
+    notify_importer(file_import)
   rescue => e
     CmAdmin.report_error(e)
     file_import.update(status: :failed, completed_at: DateTime.now,
@@ -31,6 +34,20 @@ class FileImportProcessorJob < ApplicationJob
   end
 
   private
+
+  def notify_importer(file_import)
+    return unless CmAdmin::Notifier.available?
+
+    CmAdmin.notify(
+      file_import.added_by,
+      title: file_import.import_email_subject,
+      type: NOTIFICATION_TYPES.fetch(file_import.status.to_s, :info),
+      link: CmAdmin::Engine.routes.url_helpers.cm_show_ct_file_import_path(file_import.id),
+      link_text: "View import"
+    )
+  rescue => e
+    CmAdmin.report_error(e)
+  end
 
   def send_import_completion_email(file_import)
     return unless file_import.added_by.respond_to?(:email)
