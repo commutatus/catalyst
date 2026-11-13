@@ -1,11 +1,13 @@
 module CmAdmin
-  # Backs CmAdmin.notify: stores one CmNotification per recipient and pushes it to the browsers
-  # subscribed to that recipient's stream.
+  # Backs CmAdmin.notify: stores one CmNotification per recipient, which they see on their next page load.
+  # With realtime: true it is also pushed to the browsers that have the admin open.
   class Notifier
     class << self
-      def call(audience, title:, type: :info, **attributes)
+      def call(audience, title:, type: :info, realtime: false, **attributes)
         recipients_for(audience).map do |recipient|
-          ::CmNotification.create!(recipient:, title:, level: type, **attributes).tap(&:deliver)
+          ::CmNotification.create!(recipient:, title:, level: type, **attributes).tap do |notification|
+            notification.deliver if realtime
+          end
         end
       end
 

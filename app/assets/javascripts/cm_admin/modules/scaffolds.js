@@ -30,7 +30,7 @@ document.addEventListener("turbo:load", function () {
 
   document
     .querySelectorAll(
-      "[data-behaviour='date-only']:not([data-flatpickr-managed])"
+      "[data-behaviour='date-only']:not([data-flatpickr-managed])",
     )
     .forEach(function (el) {
       flatpickr(el, {
@@ -43,12 +43,12 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        }
+        },
       });
     });
   document
     .querySelectorAll(
-      "[data-behaviour='date-time']:not([data-flatpickr-managed])"
+      "[data-behaviour='date-time']:not([data-flatpickr-managed])",
     )
     .forEach(function (el) {
       flatpickr(el, {
@@ -62,7 +62,7 @@ document.addEventListener("turbo:load", function () {
         onClose: function (selectedDates, dateStr, instance) {
           $(instance.altInput).prop("readonly", false);
           $(instance.altInput).trigger("blur");
-        }
+        },
       });
     });
   document
@@ -70,7 +70,7 @@ document.addEventListener("turbo:load", function () {
     .forEach(function (el) {
       flatpickr(el, {
         mode: "range",
-        ...yearSelectOptions(el)
+        ...yearSelectOptions(el),
       });
     });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
@@ -88,11 +88,9 @@ document.addEventListener("turbo:load", function () {
       }
     });
 
-  const bsToast = $('[data-behaviour="toast"]')[0];
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast);
-    toast.show();
-  }
+  document
+    .querySelectorAll('[data-behaviour="toast"]')
+    .forEach((toast) => window.showCmToast(toast));
 
   initializeNestedFormSortable();
 });
@@ -201,7 +199,7 @@ function initializeNestedFormSortable() {
               }
             }
           });
-        }
+        },
       });
     }
   });
@@ -237,7 +235,7 @@ function initializeNestedFormSortable() {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false;
         }
-      }
+      },
     });
   }
 }
@@ -332,7 +330,7 @@ if (typeof MutationObserver !== "undefined") {
             ) {
               needsReinit = true;
               var container = $(node).closest(
-                '[data-section="nested-form-body"]'
+                '[data-section="nested-form-body"]',
               );
               if (container.length > 0) {
                 setTimeout(function () {
@@ -386,7 +384,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  }
+  },
 );
 
 $(document).on("click", function (e) {
@@ -420,7 +418,7 @@ $(document).on(
         .find('[data-behaviour="permission-check-all"]')
         .prop("checked", false);
     }
-  }
+  },
 );
 
 $(document).on(
@@ -439,7 +437,7 @@ $(document).on(
         .prop("checked", false);
       form_field.find(".cm-select-tag").addClass("hidden");
     }
-  }
+  },
 );
 
 $(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
@@ -483,7 +481,7 @@ window.addEventListener("popstate", (e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='menu']"
+    ".cm-filters-v2 [data-bs-toggle='menu']",
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
@@ -503,7 +501,7 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.set("view_type", view_type);
       markViewChanged();
       window.location.replace(url.toString());
-    }
+    },
   );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
@@ -523,7 +521,7 @@ document.addEventListener("turbo:load", function () {
     activeTab.scrollIntoView({
       behavior: "instant",
       inline: "center",
-      block: "nearest"
+      block: "nearest",
     });
   }
 });
@@ -533,7 +531,10 @@ document.addEventListener("turbo:load", function () {
   if (!bs?.Tooltip) return;
 
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-    bs.Tooltip.getOrCreateInstance(el, el.dataset.bsOffset ? {} : { offset: [0, 6] });
+    bs.Tooltip.getOrCreateInstance(
+      el,
+      el.dataset.bsOffset ? {} : { offset: [0, 6] },
+    );
   });
 
   document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
@@ -548,7 +549,7 @@ document.addEventListener("turbo:load", function () {
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
         placement: el.getAttribute("data-bs-placement") || "top",
-        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] })
+        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] }),
       });
       instance.show();
     });

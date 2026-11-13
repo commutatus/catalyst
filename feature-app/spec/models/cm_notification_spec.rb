@@ -11,6 +11,30 @@ RSpec.describe CmNotification do
     end
   end
 
+  describe ".pending_for" do
+    let(:user) { FactoryBot.create(:admin_user) }
+    let(:other_user) { FactoryBot.create(:admin_user) }
+
+    it "returns unexpired notifications for the user, their role and everyone" do
+      mine = described_class.create!(recipient: user, title: "Mine")
+      for_role = described_class.create!(recipient: user.cm_role, title: "Role")
+      for_everyone = described_class.create!(title: "Everyone")
+      described_class.create!(recipient: other_user, title: "Someone else's")
+      described_class.create!(recipient: user, title: "Expired", expires_at: 1.minute.ago)
+
+      expect(described_class.pending_for(user)).to contain_exactly(mine, for_role, for_everyone)
+    end
+
+    it "leaves out notifications the user has seen, but not ones only others have seen" do
+      seen = described_class.create!(title: "Seen")
+      seen_by_other = described_class.create!(title: "Seen by someone else")
+      seen.seen_by(user)
+      seen_by_other.seen_by(other_user)
+
+      expect(described_class.pending_for(user)).to contain_exactly(seen_by_other)
+    end
+  end
+
   it "rejects links with other schemes" do
     notification = described_class.new(title: "Report", link: "javascript:alert(1)")
 

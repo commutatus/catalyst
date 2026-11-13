@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
-import * as bootstrap from "bootstrap";
 import getConsumer from "cm_admin/modules/cable";
 
-// Shows notifications pushed by CmAdmin.notify as stacked toasts.
+// Shows CmAdmin.notify notifications: toasts in this stack, banners at the top of the page.
+// The channel sends the waiting ones on subscribe and on request, and realtime ones as they happen.
 export default class extends Controller {
   static values = { stream: String };
 
@@ -11,20 +11,35 @@ export default class extends Controller {
 
     this.subscription = getConsumer().subscriptions.create(
       { channel: "CmAdmin::NotificationChannel", stream: this.streamValue },
-      { received: ({ html }) => this.show(html) },
+      { received: (notification) => this.show(notification) },
     );
+    // The stack survives Turbo visits, so each new page asks for what arrived since the last one.
+    this.requestPending = () => this.subscription.perform("pending");
+    document.addEventListener("turbo:load", this.requestPending);
   }
 
   disconnect() {
+    document.removeEventListener("turbo:load", this.requestPending);
     this.subscription?.unsubscribe();
   }
 
-  show(html) {
-    this.element.insertAdjacentHTML("beforeend", html);
-    const toast = this.element.lastElementChild;
-    toast.addEventListener("hidden.bs.toast", () => toast.remove(), {
-      once: true,
-    });
-    bootstrap.Toast.getOrCreateInstance(toast).show();
+  show({ id, display, html }) {
+    if (document.querySelector(`[data-notification-id="${id}"]`)) return;
+
+    const template = document.createElement("template");
+    template.innerHTML = html.trim();
+    const element = template.content.firstElementChild;
+    const bannerSlot =
+      display === "banner" &&
+      document.querySelector('[data-behaviour="action-alerts-container"]');
+
+    if (bannerSlot) {
+      bannerSlot.prepend(element);
+    } else {
+      // A banner on a page without an alerts area is shown in the stack instead.
+      this.element.append(element);
+      if (display !== "banner") window.showCmToast(element);
+    }
+    this.subscription.perform("seen", { id });
   }
 }

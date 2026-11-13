@@ -1,11 +1,11 @@
-/ Title, body and link text are escaped: notifications carry plain text, unlike the alert DSL.
+/ Title, body and link text are escaped unless the caller passes HTML-safe strings, as flash toasts do.
 = content_tag :div, **wrapper_attributes do
   .cm-notification__icon aria-hidden="true"
     i class=icon
   .cm-notification__content
-    p.cm-notification__title = @title
+    .cm-notification__title = @title
     - if @body.present?
-      p.cm-notification__body = @body
+      .cm-notification__body = @body
     - if @link.present?
       = link_to @link, class: "cm-notification__link" do
         = @link_text

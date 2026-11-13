@@ -43,7 +43,8 @@ class FileImportProcessorJob < ApplicationJob
       title: file_import.import_email_subject,
       type: NOTIFICATION_TYPES.fetch(file_import.status.to_s, :info),
       link: CmAdmin::Engine.routes.url_helpers.cm_show_ct_file_import_path(file_import.id),
-      link_text: "View import"
+      link_text: "View import",
+      realtime: true
     )
   rescue => e
     CmAdmin.report_error(e)

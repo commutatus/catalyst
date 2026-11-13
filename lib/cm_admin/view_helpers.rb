@@ -157,16 +157,13 @@ module CmAdmin
       "#{number_with_delimiter(count.to_i)}#{"+" if estimated} #{table_name.humanize.downcase} found"
     end
 
+    FLASH_TOAST_TYPES = {"success" => :success, "alert" => :danger}.freeze
+
+    # Flash toasts use the same component as CmAdmin.notify toasts. The message is HTML, as it always was.
     def toast_message(message, toast_type)
-      toast_color = {"success" => "toast-success", "alert" => "toast-danger"}.fetch(toast_type, "")
       tag.div class: "cm-toast-container" do
-        tag.div class: "toast #{toast_color}", role: "alert", "aria-live": "assertive", "aria-atomic": "true", data: {behaviour: "toast"} do
-          tag.div class: "d-flex" do
-            concat tag.div message.html_safe, class: "toast-body"
-            concat tag.button "", type: "button", class: "btn-close me-3 m-auto",
-              data: {"bs-dismiss": "toast"}, "aria-label": "Close"
-          end
-        end
+        render CmAdmin::UI::Toast::Component.new(title: message.to_s.html_safe,
+          type: FLASH_TOAST_TYPES.fetch(toast_type.to_s, :info), data: {behaviour: "toast"})
       end
     end
 

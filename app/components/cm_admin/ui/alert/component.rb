@@ -25,6 +25,14 @@ module CmAdmin
             **alert.html_attrs.to_h.symbolize_keys)
         end
 
+        # The alert template prints header and body as HTML, so the notification's plain text is escaped here.
+        def self.from_notification(notification)
+          helpers = ActionController::Base.helpers
+          link = helpers.link_to(notification.link_text.presence || "View", notification.link, class: "alert-link") if notification.link.present?
+          new(header: ERB::Util.html_escape(notification.title), body: helpers.safe_join([notification.body, link].compact, " "),
+            type: notification.level, role: "alert", data: {notification_id: notification.id})
+        end
+
         def wrapper_attributes
           @html_attrs.merge(class: class_names("alert", "theme-#{@type}", @html_attrs[:class]))
         end

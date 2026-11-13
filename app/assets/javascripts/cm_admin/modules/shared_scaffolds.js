@@ -317,31 +317,39 @@ function handleDrawerFormSubmission(drawerForm) {
   });
 }
 
+// Shows a toast in the notification stack when the page has one, so flash toasts and
+// CmAdmin.notify toasts stack instead of overlapping.
+window.showCmToast = function (toast, options = {}) {
+  const stack = document.getElementById("cm-notification-stack");
+  if (stack && toast.parentElement !== stack) stack.append(toast);
+  toast.addEventListener("hidden.bs.toast", () => toast.remove(), {
+    once: true,
+  });
+  bootstrap.Toast.getOrCreateInstance(toast, options).show();
+};
+
+// Same markup as CmAdmin::UI::Toast::Component, for messages that only exist in the browser.
 window.toastMessage = function (message, type = "success") {
   if (!message) return;
 
-  const toastClass = type === "error" ? "toast-danger" : "toast-success";
-  const toastHtml = ` 
-    <div class="cm-toast-container">
-      <div class="toast ${toastClass}" role="alert" aria-live="assertive" aria-atomic="true"  data-behaviour="drawer-toast">
-        <div class="d-flex">
-          <div class="toast-body">${message}</div>
-          <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-      </div>
+  const [theme, icon] =
+    type === "error"
+      ? ["danger", "fa fa-exclamation-circle"]
+      : ["success", "fa fa-circle-check"];
+  const container = document.createElement("div");
+  container.className = "cm-toast-container";
+  container.innerHTML = `
+    <div class="toast cm-notification cm-notification--${theme} theme-${theme}" role="alert" aria-live="assertive" aria-atomic="true" data-behaviour="drawer-toast">
+      <div class="cm-notification__icon" aria-hidden="true"><i class="${icon}"></i></div>
+      <div class="cm-notification__content"><div class="cm-notification__title">${message}</div></div>
+      <button type="button" class="btn-close cm-notification__close" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
   `;
-  $('[data-behaviour="flash-container"]').html(toastHtml);
-
-  // Automatically show the toast
-  const bsToast = $('[data-behaviour="drawer-toast"]')[0];
-  if (bsToast) {
-    const toast = new bootstrap.Toast(bsToast, {
-      autohide: true,
-      delay: 3000,
-    });
-    toast.show();
-  }
+  $('[data-behaviour="flash-container"]').html(container);
+  window.showCmToast(container.firstElementChild, {
+    autohide: true,
+    delay: 3000,
+  });
 };
 
 $(document).on("change", '[data-field-type="linked-field"]', function (e) {

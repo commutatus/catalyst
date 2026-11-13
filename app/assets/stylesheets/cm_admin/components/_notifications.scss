@@ -4,7 +4,7 @@
 // Notifications are Bootstrap 6 toasts: `.toast`, `.theme-*` colours (as on alerts) and
 // `.btn-close` come from Bootstrap; the rules below only lay out the toast's inner parts.
 
-// Live notifications stack in the bottom corner, clear of the flash toast at the top of the page.
+// Flash toasts and CmAdmin.notify toasts stack together in the bottom corner.
 .cm-notification-stack {
   @extend .position-fixed, .bottom-0, .end-0;
   @include flex(column);
@@ -15,7 +15,7 @@
   pointer-events: none;
   z-index: var(--z-toast);
 
-  .toast {
+  > * {
     pointer-events: auto;
   }
 }
@@ -55,9 +55,11 @@
     font-weight: font-weight("bold");
   }
 
+  // Flash toasts put their second line inside the title, so the weight is reset here.
   &__body {
     margin: 0;
     font-size: $t5-text;
+    font-weight: normal;
   }
 
   &__link {
@@ -88,6 +90,11 @@
     &:hover svg {
       transform: translateX(2px);
     }
+  }
+
+  // Links inside flash messages were white, for the old solid toasts.
+  .toast-link {
+    color: var(--theme-fg) !important;
   }
 
   &__close {

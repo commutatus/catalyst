@@ -33,7 +33,8 @@ class GenerateExportFileJob < ApplicationJob
       body: ("Some records could not be exported." if file_export.partial_success?),
       type: file_export.partial_success? ? :warning : :success,
       link: CmAdmin::Engine.routes.url_helpers.cm_show_ct_file_export_path(file_export.id),
-      link_text: "View export"
+      link_text: "View export",
+      realtime: true
     )
   rescue => e
     CmAdmin.report_error(e)
