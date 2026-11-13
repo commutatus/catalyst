@@ -30,14 +30,12 @@ RSpec.describe "DemoForms", type: :system do
       fill_in "demo_form_age", with: 30
       fill_in "demo_form_price", with: 100.50
 
-      select currency.name, from: "demo_form_currency_id"
+      select_combobox_option currency.name, "input[name='demo_form[currency_id]']"
     end
     click_progressive_next
 
     within "#new_demo_form" do
-      tags.each do |tag|
-        select tag.name, from: "demo_form_tag_ids"
-      end
+      select_combobox_options tags.map(&:name), "input[name='demo_form[tag_ids][]']"
 
       categories.each do |category|
         find("input[type='checkbox'][value='#{category.id}']").set(true)

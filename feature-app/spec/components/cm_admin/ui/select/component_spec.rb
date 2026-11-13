@@ -24,7 +24,7 @@ RSpec.describe CmAdmin::UI::Select::Component do
 
   it "shows the placeholder when nothing is selected" do
     render_inline(described_class.new(name: "status", placeholder: "Pick one",
-      options: [["Draft", "draft"]]))
+      include_blank: true, options: [["Draft", "draft"]]))
 
     expect(page).to have_css(".combobox-toggle .combobox-placeholder", text: "Pick one")
     expect(page).to have_css(".menu-item[data-bs-value='']", text: "Pick one")

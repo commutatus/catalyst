@@ -17,8 +17,9 @@ RSpec.describe "DemoForm Bulk Actions", type: :system do
     find(".bulk-action-item", text: "Update Status").click
     expect(page).to have_selector("dialog[open]", wait: 5)
 
-    find(".ts-control").click
-    find(".ts-dropdown .option", text: "Published").click
+    within("dialog[open]") do
+      select_combobox_option "Published", "input[name='demo_form[status]']"
+    end
     click_button "Submit"
 
     eventually do

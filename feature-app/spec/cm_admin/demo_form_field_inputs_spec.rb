@@ -164,7 +164,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("tag_ids")
 
-        select_combobox_options ["Important", "Urgent"], "input[name='demo_form[tag_ids][]']"
+        select_combobox_option "Urgent", "input[name='demo_form[tag_ids][]']"
         complete_progressive_form
 
         eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
@@ -578,7 +578,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
       box = combobox_for("input[name='demo_form[currency_id]']")
-      expect(box).to have_css(".menu-item", text: "Select currency")
+      expect(box).to have_css(".menu-item", text: "Select currency", visible: :all)
     end
 
     it "renders configured placeholder on email field" do
@@ -722,7 +722,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       navigate_to_progressive_step(7)
 
       box = combobox_for("input[name='demo_form[status]']")
-      option_values = box.all(".menu-item").map { |item| item["data-bs-value"] }
+      option_values = box.all(".menu-item", visible: :all).map { |item| item["data-bs-value"] }
       expect(option_values).to include("draft", "published", "rejected", "archived")
     end
 

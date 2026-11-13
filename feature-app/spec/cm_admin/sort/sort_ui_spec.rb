@@ -38,8 +38,8 @@ RSpec.describe "Sort - UI", type: :system do
         find("button.sort-button").click
 
         within(first(".sort-menu__row")) do
-          expect(page).to have_css(".menu-item[data-bs-value='asc']", text: "Ascending")
-          expect(page).to have_css(".menu-item[data-bs-value='desc']", text: "Descending")
+          expect(page).to have_css(".menu-item[data-bs-value='asc']", text: "Ascending", visible: :all)
+          expect(page).to have_css(".menu-item[data-bs-value='desc']", text: "Descending", visible: :all)
         end
       end
 
@@ -57,8 +57,8 @@ RSpec.describe "Sort - UI", type: :system do
         find("button.sort-button").click
 
         within(first(".sort-menu__row")) do
-          expect(page).to have_css("option", text: "Last Updated At")
-          expect(page).to have_css("option", text: "Created At")
+          expect(page).to have_css(".menu-item", text: "Last Updated At", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Created At", visible: :all)
         end
 
         click_button "Add Sort"
@@ -66,7 +66,7 @@ RSpec.describe "Sort - UI", type: :system do
 
         within(all(".sort-menu__row").last) do
           expect(page).to have_css(".combobox-toggle[data-sort-target='column']", text: "Select Column")
-          expect(page).to have_css(".menu-item", text: "Last Updated At")
+          expect(page).to have_css(".menu-item", text: "Last Updated At", visible: :all)
         end
       end
 
@@ -179,8 +179,8 @@ RSpec.describe "Sort - UI", type: :system do
         find("button.sort-button").click
 
         within(first(".sort-menu__row")) do
-          expect(page).to have_css(".menu-item", text: "Created At")
-          expect(page).to have_css(".menu-item", text: "Position")
+          expect(page).to have_css(".menu-item", text: "Created At", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Position", visible: :all)
         end
       end
     end
@@ -220,8 +220,8 @@ RSpec.describe "Sort - UI", type: :system do
         find("button.sort-button").click
 
         within(first(".sort-menu__row")) do
-          expect(page).to have_css(".menu-item", text: "Created At")
-          expect(page).to have_css(".menu-item", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Created At", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Updated At", visible: :all)
         end
       end
     end
@@ -288,12 +288,12 @@ RSpec.describe "Sort - UI", type: :system do
         find("button.sort-button").click
 
         within(first(".sort-menu__row")) do
-          expect(page).to have_css(".menu-item", text: "Created At")
-          expect(page).to have_css(".menu-item", text: "Updated At")
-          expect(page).to have_css(".menu-item", text: "Age")
-          expect(page).to have_css(".menu-item", text: "Name")
-          expect(page).to have_css(".menu-item", text: "User Full Name")
-          expect(page).to have_css(".menu-item", text: "Status")
+          expect(page).to have_css(".menu-item", text: "Created At", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Updated At", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Age", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Name", visible: :all)
+          expect(page).to have_css(".menu-item", text: "User Full Name", visible: :all)
+          expect(page).to have_css(".menu-item", text: "Status", visible: :all)
         end
       end
     end
@@ -320,14 +320,14 @@ RSpec.describe "Sort - UI", type: :system do
         within(rows.last) { select_combobox_option "Updated At", "input[name='sort_column']" }
 
         within(rows.first) do
-          expect(page).to have_css(".menu-item", text: "Created At")
-          expect(page).not_to have_css(".menu-item", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Created At", visible: :all)
+          expect(page).not_to have_css(".menu-item", text: "Updated At", visible: :all)
         end
 
         rows.last.find('[data-action="click->sort#remove"]').click
 
         within(all(".sort-menu__row", visible: :all).first) do
-          expect(page).to have_css(".menu-item", text: "Updated At")
+          expect(page).to have_css(".menu-item", text: "Updated At", visible: :all)
         end
       end
 

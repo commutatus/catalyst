@@ -6,6 +6,7 @@ figure.attachment.cm-video-attachment
       label.cm-video-player-speed
         span Speed
         = render CmAdmin::UI::Select::Component.new(options: speed_options, value: default_rate, placeholder: "Select speed",
+          clearable: false,
           aria: { label: "Playback speed" },
           data: { "video-player-target": "speed", action: "change->video-player#changeSpeed" },
           toggle_class: "form-control form-control-sm cm-video-player-speed-select")

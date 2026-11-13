@@ -63,13 +63,22 @@ export default class extends Controller {
     }
 
     if (this.animateValue) {
-      wrapper.animate(
-        [
-          { opacity: 0, transform: "translateY(-10px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 100, easing: "ease-out" },
-      );
+      wrapper.style.opacity = "0";
+      wrapper.style.transform = "translateY(-10px)";
+      requestAnimationFrame(() => {
+        wrapper.style.transition = "all 0.1s ease-out";
+        wrapper.style.opacity = "1";
+        wrapper.style.transform = "translateY(0)";
+        wrapper.addEventListener(
+          "transitionend",
+          () => {
+            wrapper.style.transition = "";
+            wrapper.style.opacity = "";
+            wrapper.style.transform = "";
+          },
+          { once: true },
+        );
+      });
     }
 
     const firstInput = wrapper.querySelector("input, select, textarea");
