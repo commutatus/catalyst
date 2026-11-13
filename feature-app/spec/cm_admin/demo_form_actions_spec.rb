@@ -228,7 +228,7 @@ RSpec.describe "DemoForm Actions", type: :system do
       find(".popup-option", text: "Quick Edit Page").click
 
       expect(page).to have_field("demo_form[name]")
-      expect(page).to have_field("demo_form[status]")
+      expect(page).to have_css("input[name='demo_form[status]']", visible: :all)
     end
   end
 

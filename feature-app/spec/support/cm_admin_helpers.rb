@@ -59,6 +59,9 @@ module CmAdminHelpers
     box = toggle.ancestor(".cm-combobox")
     box.find(".combobox-toggle").click
     labels.each { |label| box.find(".menu-item", text: label, match: :prefer_exact).click }
+    # Multi-select menus stay open (autoClose "outside"); close it so the
+    # fixed-position menu does not overlay later interactions.
+    box.find(".combobox-toggle").click
   end
 
   def combobox_for(selector)

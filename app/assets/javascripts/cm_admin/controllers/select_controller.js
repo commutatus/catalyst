@@ -5,6 +5,19 @@ import {
   siblingFilterValues
 } from "cm_admin/utils/fetch_options";
 
+// Bootstrap 6's Combobox builds its Menu without forwarding `strategy`, so the
+// `data-bs-strategy` rendered on the toggle is ignored and the menu stays
+// position:absolute inside `overflow` ancestors (nested-form rows, scrollable
+// panels). The attribute already lands in the combobox's config; pass it on.
+const originalCreateMenuInstance =
+  bootstrap.Combobox.prototype._createMenuInstance;
+bootstrap.Combobox.prototype._createMenuInstance = function () {
+  originalCreateMenuInstance.call(this);
+  if (this._config.strategy) {
+    this._menuInstance._config.strategy = this._config.strategy;
+  }
+};
+
 const SELECT_ALL_VALUE = "cm_select_all";
 const CHECK_ICON =
   '<svg class="menu-item-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 4 5 8-8"/></svg>';
