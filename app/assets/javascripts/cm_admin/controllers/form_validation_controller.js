@@ -121,6 +121,13 @@ export function validateForm(form) {
     errors.push(tsControl || field);
   });
 
+  element.querySelectorAll(".combobox-toggle.required").forEach((field) => {
+    if (inDestroyedNestedField(field) || field.closest(".hidden")) return;
+    field.classList.toggle("is-invalid", !field.value);
+    if (field.value) return;
+    errors.push(field);
+  });
+
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
     const target = field.parentElement?.parentElement?.querySelector(
       `.${field.dataset.className}`,

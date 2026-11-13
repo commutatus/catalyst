@@ -1,3 +1,8 @@
+import { initializeComponents } from "cm_admin/modules/initialize_components";
+import {
+  addComboboxOption,
+  setComboboxOptions,
+} from "cm_admin/controllers/select_controller";
 import intlTelInput from "intl-tel-input";
 
 import { initializeComponents } from "cm_admin/modules/initialize_components";
@@ -297,6 +302,8 @@ function handleDrawerFormSubmission(drawerForm) {
                 [labelField]: response?.data?.name,
               });
               ts.refreshOptions(false);
+            } else if (el.matches(".combobox-toggle")) {
+              addComboboxOption(el, response?.data?.id, response?.data?.name);
             }
           });
         }
@@ -391,6 +398,10 @@ function update_options_input_value(field_obj) {
 function update_options_in_select(field_obj) {
   const select_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
   if (select_tag.length === 0) return;
+  if (select_tag.is(".combobox-toggle")) {
+    setComboboxOptions(select_tag[0], field_obj["field_value"]);
+    return;
+  }
 
   const options = field_obj.field_value.map((value) => {
     return { value: value[1].toString(), text: value[0].toString() };

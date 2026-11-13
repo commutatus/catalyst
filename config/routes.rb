@@ -55,6 +55,7 @@ CmAdmin::Engine.routes.draw do
   scope "requests" do
     get "options", to: "requests#options", as: "requests_options"
   end
+  get "fetch_options", to: "fetch_options#index", as: "fetch_options"
 
   # Defining action routes for each model
   CmAdmin.config.cm_admin_models.each do |model|

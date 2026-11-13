@@ -78,8 +78,6 @@ module CmAdmin
       end
 
       def cm_single_select_field(form_obj, cm_field, value, additional_class, target_action, options_url)
-        class_name = options_url.present? ? "tom-select-fetch" : "tom-select"
-        classes = "field-control #{additional_class} #{class_name}"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
@@ -88,52 +86,45 @@ module CmAdmin
           select_options_url_value: options_url,
           cm_helper_method: cm_field.helper_method&.to_s,
           controller: "select",
-          tom_select_placeholder: cm_field.placeholder
+          **select_fetch_data_attributes(form_obj, cm_field)
         }
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
+          data_attributes, add_placeholder: false)
 
-        options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
-
-        form_obj.select cm_field.field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field), value),
-          {include_blank: cm_field.placeholder},
-          options
+        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name),
+          options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
-      def cm_custom_single_select_field(form_obj, cm_field, _value, additional_class, target_action, _options_url)
+      def cm_custom_single_select_field(form_obj, cm_field, value, additional_class, target_action, _options_url)
         field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        classes = "field-control #{additional_class} tom-select"
         data_attributes = {
           field_name: cm_field.field_name,
           field_type: "linked-field",
           target_action: target_action&.name,
           target_url: target_action&.name ? ct_path(target_action&.name, @model) : "",
-          cm_helper_method: cm_field.helper_method&.to_s
+          cm_helper_method: cm_field.helper_method&.to_s,
+          controller: "select"
         }
-        options = build_field_attributes(form_obj, cm_field, classes, {}, data_attributes, add_placeholder: false)
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: sanitize_to_id(field_name)},
+          data_attributes, add_placeholder: false)
 
-        select_tag field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field)),
-          {include_blank: cm_field.placeholder},
-          options
+        render CmAdmin::UI::Select::Component.new(name: field_name,
+          options: select_collection_value(form_obj.object, cm_field), value:, placeholder: cm_field.placeholder, **attrs)
       end
 
       def cm_multi_select_field(form_obj, cm_field, value, additional_class, _target_action, options_url)
-        classes = "field-control #{additional_class} tom-select"
-
-        additional_attributes = {multiple: true}
         data_attributes = {
           cm_helper_method: cm_field.helper_method&.to_s,
           select_options_url_value: options_url,
-          controller: "select"
+          controller: "select",
+          **select_fetch_data_attributes(form_obj, cm_field)
         }
+        attrs = build_field_attributes(form_obj, cm_field, additional_class, {id: form_obj.field_id(cm_field.field_name)},
+          data_attributes, add_placeholder: false)
 
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes,
-          add_placeholder: true)
-
-        form_obj.select cm_field.field_name,
-          options_for_select(select_collection_value(form_obj.object, cm_field), value),
-          {},
-          options
+        render CmAdmin::UI::Select::Component.new(name: form_obj.field_name(cm_field.field_name, multiple: true),
+          options: select_collection_value(form_obj.object, cm_field, value), value:, placeholder: cm_field.placeholder,
+          multiple: true, **attrs)
       end
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
@@ -496,8 +487,10 @@ module CmAdmin
 
       # Refactor: Collection argument can be removed.
       # helper_method argument will accept a method where value can be passed.
-      def select_collection_value(object, cm_field)
-        if cm_field.helper_method
+      def select_collection_value(object, cm_field, value = nil)
+        if cm_field.fetch_config
+          fetch_selected_options(object, cm_field, value)
+        elsif cm_field.helper_method
           send(cm_field.helper_method, object, cm_field.field_name)
         elsif cm_field.collection
           cm_field.collection
@@ -506,6 +499,36 @@ module CmAdmin
         else
           []
         end
+      end
+
+      def fetch_selected_options(object, cm_field, value)
+        return [] if value.blank?
+
+        config = cm_field.fetch_config
+        model = config[:model].constantize
+        unless model.column_names.include?(config[:value])
+          return [] if cm_field.helper_method.blank?
+
+          options = send(cm_field.helper_method, object, cm_field.field_name)
+          return options
+        end
+
+        model.where(config[:value] => value).map do |record|
+          [record.public_send(config[:title]), record.public_send(config[:value])]
+        end
+      end
+
+      def select_fetch_data_attributes(form_obj, cm_field)
+        config = cm_field.fetch_config
+        return {} unless config
+
+        config_values = config.values_at(:model, :scope_name, :dependent_fields, :title, :value)
+        config_hash = Rails.application.message_verifier(:cm_admin_fetch_config).generate(config_values)
+
+        {
+          select_fetch_url_value: cm_admin.fetch_options_path(config: config_hash),
+          select_dependent_fields_value: config[:dependent_fields].index_with { |field| form_obj.field_name(field) }
+        }
       end
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)

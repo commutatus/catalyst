@@ -11,6 +11,7 @@ module CmAdmin
         :placeholder, :display_if, :html_attrs, :target, :col_size, :options_url, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
         :timezone, :label_link
+      attr_reader :fetch_config
 
       VALID_INPUT_TYPES = %i[
         integer decimal string single_select multi_select date date_time text phone switch custom_single_select
@@ -54,6 +55,16 @@ module CmAdmin
         self.can_create_new_entity = false
         self.is_required = false
         self.label_link = nil
+      end
+
+      def fetch_config=(config)
+        @fetch_config = {
+          model: config.fetch(:model).to_s,
+          scope_name: config.fetch(:scope_name).to_s,
+          dependent_fields: Array(config[:dependent_fields]).map(&:to_s),
+          title: (config[:title].presence || :cm_display_name).to_s,
+          value: (config[:value].presence || :id).to_s
+        }
       end
 
       def required_for?(ar_model)
