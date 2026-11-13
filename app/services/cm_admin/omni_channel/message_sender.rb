@@ -1,0 +1,128 @@
+module CmAdmin
+  module OmniChannel
+    class MessageSender
+      Result = Struct.new(:success?, :conversation, :message, :error, keyword_init: true)
+
+      def initialize(user:, conversation: nil, attributes: {})
+        @user = user
+        @conversation = conversation
+        @attributes = attributes.to_h.with_indifferent_access
+      end
+
+      def call
+        channel = (@conversation&.channel || @attributes[:channel]).to_s
+        return invalid("Channel is required") if channel.blank?
+        return invalid("Invalid from address") unless identity_allowed?(channel)
+
+        message = nil
+        ActiveRecord::Base.transaction do
+          @conversation ||= create_conversation(channel)
+          message = create_message(channel)
+          @conversation.register_outbound_message!
+        end
+        CmAdmin::OmniChannel::SendMessageJob.perform_later(message.id)
+        CmMessageDraft.find_by(user: @user, channel: channel, conversation: @conversation)&.destroy
+        Broadcasts.thread_updated(@conversation, channel)
+        Broadcasts.list_updated
+        Result.new(success?: true, conversation: @conversation, message: message)
+      rescue ActiveRecord::RecordInvalid => e
+        invalid(e.message)
+      end
+
+      private
+
+      def create_conversation(channel)
+        recipients = CmAdmin::Utils.normalize_identifiers(@attributes[:to])
+        CmConversation.create!(
+          channel: channel,
+          identifier: recipients.first,
+          subject: @attributes[:subject],
+          is_group: recipients.size > 1,
+          participants: recipients,
+          contact: ContactLinker.link_for(channel, recipients.first)
+        )
+      end
+
+      def create_message(channel)
+        metadata = {cc: CmAdmin::Utils.normalize_identifiers(@attributes[:cc]).presence,
+                    bcc: CmAdmin::Utils.normalize_identifiers(@attributes[:bcc]).presence}.compact
+        message = @conversation.cm_messages.create!(
+          direction: :outbound,
+          channel: channel,
+          provider: CmAdmin.config.omni_channel.provider_for(channel),
+          status: :queued,
+          subject: @attributes[:subject],
+          body_text: @attributes[:body_text],
+          body_html: normalize_editor_attachments(@attributes[:body]),
+          from_identifier: @attributes[:from_identifier],
+          to_identifiers: CmAdmin::Utils.normalize_identifiers(@attributes[:to]),
+          sent_by: @user,
+          metadata: metadata
+        )
+        attach_files(message)
+        message
+      end
+
+      def attach_files(message)
+        attachment_sources.each do |source|
+          attachment = message.cm_message_attachments.create!(
+            media_type: CmMessageAttachment.media_type_for(source[:content_type]),
+            disposition: :attachment,
+            filename: source[:filename],
+            content_type: source[:content_type],
+            byte_size: source[:byte_size]
+          )
+          attachment.attachment.attach(source[:attachable])
+        end
+      end
+
+      def attachment_sources
+        uploaded_files = Array(@attributes[:attachments]).filter_map do |uploaded|
+          next unless uploaded.respond_to?(:original_filename)
+
+          {attachable: uploaded, filename: uploaded.original_filename,
+           content_type: uploaded.content_type, byte_size: uploaded.tempfile.size}
+        end
+        stored_blobs = Array(@attributes[:attachment_signed_ids]).filter_map do |signed_id|
+          blob = begin
+            ActiveStorage::Blob.find_signed(signed_id)
+          rescue
+            next
+          end
+          {attachable: blob, filename: blob.filename.to_s,
+           content_type: blob.content_type, byte_size: blob.byte_size}
+        end
+        uploaded_files + stored_blobs
+      end
+
+      def identity_allowed?(channel)
+        identifier = @attributes[:from_identifier].presence
+        return false if identifier.blank?
+
+        CmAdmin.config.omni_channel.identity_allowed?(channel.to_sym, identifier)
+      end
+
+      def normalize_editor_attachments(html)
+        html.to_s.gsub(/<action-text-attachment[^>]*>/) do |tag|
+          blob = blob_from_attachment_tag(tag)
+          next "" if blob.blank?
+
+          %(<img src="#{CmAdmin::Utils.inline_blob_path(blob)}" alt="#{ERB::Util.html_escape(blob.filename.to_s)}">)
+        end.gsub("</action-text-attachment>", "")
+      end
+
+      def blob_from_attachment_tag(tag)
+        sgid = tag[/sgid="([^"]+)"/, 1]
+        return if sgid.blank?
+
+        ActionText::Attachable.from_attachable_sgid(sgid)
+      rescue
+        nil
+      end
+
+      def invalid(error)
+        Result.new(success?: false, error: error)
+      end
+    end
+  end
+end

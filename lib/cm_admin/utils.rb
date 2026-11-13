@@ -39,6 +39,14 @@ module CmAdmin::Utils
       hash
     end
 
+    def normalize_identifiers(value)
+      Array(value).map { |item| item.to_s.strip }.reject(&:blank?)
+    end
+
+    def inline_blob_path(blob)
+      Rails.application.routes.url_helpers.rails_blob_path(blob, disposition: "inline")
+    end
+
     # Encodes filter params as zlib-compressed, base64url-encoded JSON.
     # Mirrors the pako-based encoder on the frontend.
     def encode_filter_params(filters)

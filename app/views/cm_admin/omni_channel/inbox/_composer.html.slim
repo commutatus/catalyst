@@ -1,0 +1,61 @@
+.cm-omni-inbox__composer(
+  data-controller="omni-composer"
+  data-omni-composer-channel-value=channel
+  data-omni-composer-draft-url-value=(conversation ? cm_admin.omni_channel_conversation_draft_path(conversation) : '')
+  data-omni-composer-conversation-id-value=conversation&.id
+  data-action="lexxy:change->omni-composer#autosave input->omni-composer#autosave")
+  = form_with url: conversation ? cm_admin.omni_channel_conversation_messages_path(conversation) : cm_admin.omni_channel_conversations_path,
+      method: :post, data: { omni_composer_target: 'form', action: 'submit->omni-composer#submit' },
+      class: "cm-omni-inbox__composer-form #{'cm-omni-inbox__composer-form--group' if conversation&.is_group?}" do |form|
+    = form.hidden_field :channel, value: channel
+    - if local_assigns[:error].present?
+      div class="cm-omni-inbox__composer-error text-danger" = error
+
+    - if channel == 'email'
+      .cm-omni-inbox__composer-row
+        label From
+        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
+      .cm-omni-inbox__composer-row
+        label To
+        .cm-omni-inbox__chips data-omni-composer-target="chips"
+          - Array(conversation&.identifier || draft&.to_identifiers).compact_blank.each do |identifier|
+            span.cm-omni-inbox__chip data-identifier=identifier
+              = identifier
+              = link_to '×', '#', data: { action: 'click->omni-composer#removeChip' }
+        = form.text_field :to_input, placeholder: 'Add recipient', data: { omni_composer_target: 'toInput', action: 'keydown->omni-composer#addChip' }
+        div data-omni-composer-target="toField"
+          - Array(conversation&.identifier || draft&.to_identifiers).compact_blank.each do |identifier|
+            input type="hidden" name="to[]" value=identifier
+        button type="button" class="cm-omni-inbox__cc-btn" data-action="click->omni-composer#toggleCc" CC
+        button type="button" class="cm-omni-inbox__cc-btn" data-action="click->omni-composer#toggleBcc" BCC
+      .cm-omni-inbox__composer-row data-omni-composer-target="ccRow" hidden=true
+        label CC
+        = form.text_field :cc, placeholder: 'Cc', multiple: true
+      .cm-omni-inbox__composer-row data-omni-composer-target="bccRow" hidden=true
+        label BCC
+        = form.text_field :bcc, placeholder: 'Bcc', multiple: true
+      - unless conversation&.is_group?
+        .cm-omni-inbox__composer-row
+          label Subject
+          = form.text_field :subject, value: draft&.subject || conversation&.subject, data: { omni_composer_target: 'subject' }
+          - if conversation
+            = link_to 'Start new email', cm_admin.omni_channel_new_message_path(to: conversation.identifier), data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__start-new'
+    - else
+      .cm-omni-inbox__composer-row
+        label From
+        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
+      .cm-omni-inbox__composer-row
+        label To
+        = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient'
+
+    .cm-omni-inbox__composer-body
+      = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', data: { omni_composer_target: 'body' }
+
+    .cm-omni-inbox__composer-actions
+      - if channel == 'email'
+        .cm-omni-inbox__composer-attach
+          label.cm-omni-inbox__attach-btn
+            | 📎 Add attachments
+            = form.file_field :attachments, multiple: true, direct_upload: true, data: { omni_composer_target: 'attachments', action: 'change->omni-composer#uploadAttachments' }, style: 'display:none'
+          .cm-omni-inbox__chips data-omni-composer-target="attachmentList"
+      = form.submit 'Send', class: 'cm-omni-inbox__send-btn'

@@ -7,7 +7,7 @@ module CmAdmin
       :email_template_settings, :display_date_format, :display_datetime_format,
       :display_role_on_sidebar, :global_search_models, :mcp_enabled, :mcp_system_prompt, :layout_css_files,
       :stylesheet_import_paths, :use_catalyst_otp, :user_lookup
-    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel
+    attr_reader :auth_method, :otp_delivery_provider, :otp_delivery_channel, :omni_channel
     attr_writer :user_class, :cm_admin_models
 
     def initialize
@@ -37,6 +37,7 @@ module CmAdmin
       @user_lookup = method(:default_user_lookup)
       @otp_delivery_provider = nil
       @otp_delivery_channel = :email
+      @omni_channel = OmniChannel::Configuration.new
     end
 
     def cm_admin_models

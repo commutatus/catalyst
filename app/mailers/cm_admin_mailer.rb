@@ -31,10 +31,16 @@ class CmAdminMailer < ApplicationMailer
 
     file_attachments.each do |attachment|
       attachment = attachment.with_indifferent_access
-      attachments[attachment[:filename]] = if attachment.key?(:url_path)
+      content = if attachment.key?(:url_path)
         URI.parse(attachment[:url_path]).open.read
       else
         Base64.decode64(attachment[:file_content])
+      end
+      if attachment[:content_id].present?
+        attachments.inline[attachment[:filename]] = content
+        attachments[attachment[:filename]].content_id = attachment[:content_id]
+      else
+        attachments[attachment[:filename]] = content
       end
     end
 
@@ -44,7 +50,7 @@ class CmAdminMailer < ApplicationMailer
     options[:bcc] = bcc if bcc.present?
     options[:reply_to] = reply_to if reply_to.present?
     options[:delivery_method_options] = delivery_method_options if delivery_method_options.present?
-    options[:message_id] = message_id if message_id.present?
+    options[:message_id] = message_id.to_s.start_with?("<") ? message_id : "<#{message_id}>" if message_id.present?
     options[:in_reply_to] = in_reply_to if in_reply_to.present?
     options[:references] = references if references.present?
 

@@ -30,5 +30,9 @@ module CmAdmin
     def process_postmark_event
       PostmarkWebhookService.process(payload)
     end
+
+    def process_postmark_inbound_event
+      CmAdmin::OmniChannel::InboundEmailProcessor.new(payload).process
+    end
   end
 end

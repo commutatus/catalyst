@@ -1,0 +1,36 @@
+= turbo_stream_from "cm_conversation_#{conversation.id}"
+= turbo_frame_tag 'cm_thread' do
+  .cm-omni-inbox__thread data-controller="omni-thread"
+    .cm-omni-inbox__thread-header
+      .cm-omni-inbox__thread-title
+        h4 = conversation.display_name
+      - if conversation.is_group?
+        = link_to 'Members', '#', class: 'cm-omni-inbox__members-btn', data: { action: 'click->omni-thread#toggleMembers' }
+      - elsif conversation.contact.present? && cm_admin.respond_to?(:"cm_show_#{conversation.contact.class.name.underscore}_path")
+        = link_to 'Profile', cm_admin.send(:"cm_show_#{conversation.contact.class.name.underscore}_path", conversation.contact), data: { turbo_frame: '_top' }, class: 'cm-omni-inbox__profile-btn'
+
+    .cm-omni-inbox__channel-tabs
+      - channel_tabs(conversation).each do |tab|
+        - if tab[:conversation]
+          = link_to tab[:channel].titleize, cm_admin.omni_channel_conversation_path(tab[:conversation], channel: tab[:channel]),
+              data: { turbo_frame: 'cm_thread' },
+              class: "cm-omni-inbox__channel-tab #{'cm-omni-inbox__channel-tab--active' if tab[:channel].to_s == channel.to_s}"
+          - if tab[:unread].positive?
+            span.cm-omni-inbox__tab-badge = tab[:unread]
+        - else
+          span.cm-omni-inbox__channel-tab.cm-omni-inbox__channel-tab--disabled = tab[:channel].titleize
+
+    .cm-omni-inbox__members-panel data-omni-thread-target="membersPanel" hidden=true
+      - conversation.participants.each do |identifier|
+        .cm-omni-inbox__member
+          span = identifier
+          = link_to 'Remove', cm_admin.omni_channel_conversation_member_path(conversation, identifier: identifier),
+              data: { turbo_method: :delete, turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-remove'
+      = form_with url: cm_admin.omni_channel_conversation_members_path(conversation), method: :post,
+          data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__member-add' do |form|
+        = form.text_field :identifiers, placeholder: 'Add member email', multiple: true
+        = form.submit 'Add'
+
+    = render 'cm_admin/omni_channel/inbox/messages', conversation: conversation, messages: messages
+
+    = render 'cm_admin/omni_channel/inbox/composer', conversation: conversation, draft: draft, channel: channel

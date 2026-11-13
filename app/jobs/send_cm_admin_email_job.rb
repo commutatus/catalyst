@@ -20,11 +20,12 @@ class SendCmAdminEmailJob < ApplicationJob
     in_reply_to: nil, references: nil, delivery_method_options: {}, email_template_settings: {},
     logo_url: nil, full_width: false, module_name: nil, record_type: nil, record_id: nil,
     record_url: nil, triggered_by_type: "system", triggered_by_id: nil,
-    notify_on_failure: true)
+    notify_on_failure: true, cm_message_id: nil)
     @notify_on_failure = notify_on_failure
-    to_valid, to_invalid = partition_recipients_by_domain(Array(to).map { |email| email.to_s.strip })
-    cc_valid, cc_invalid = partition_recipients_by_domain(Array(cc).map { |email| email.to_s.strip })
-    bcc_valid, bcc_invalid = partition_recipients_by_domain(Array(bcc).map { |email| email.to_s.strip })
+    @cm_message_id = cm_message_id
+    to_valid, to_invalid = partition_recipients_by_domain(CmAdmin::Utils.normalize_identifiers(to))
+    cc_valid, cc_invalid = partition_recipients_by_domain(CmAdmin::Utils.normalize_identifiers(cc))
+    bcc_valid, bcc_invalid = partition_recipients_by_domain(CmAdmin::Utils.normalize_identifiers(bcc))
 
     to_recipients = recipients_with_status(to_valid, "processing") + recipients_with_status(to_invalid, "failed", "failed_at", Time.current.iso8601)
     cc_recipients = recipients_with_status(cc_valid, "processing") + recipients_with_status(cc_invalid, "failed", "failed_at", Time.current.iso8601)
@@ -82,6 +83,7 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails),
       bcc: recipients_with_status(bcc_recipients, "processed", "processed_at", Time.current.iso8601, inactive_emails)
     )
+    link_cm_message(email_job, postmark_message_id)
     return unless has_invalid_domain_recipients && @notify_on_failure && email_job.present?
 
     begin
@@ -104,6 +106,18 @@ class SendCmAdminEmailJob < ApplicationJob
   end
 
   private
+
+  def link_cm_message(email_log, postmark_message_id)
+    return if @cm_message_id.blank?
+
+    message = CmMessage.find_by(id: @cm_message_id)
+    return unless message
+
+    message.update!(cm_email_log_id: email_log&.id, provider_message_id: postmark_message_id)
+    CmAdmin::OmniChannel::SyncEmailStatus.sync!(message, email_log) if email_log
+  rescue => e
+    Airbrake.notify(e, context: {message: "Omni message link failed"}) if defined?(Airbrake)
+  end
 
   def create_email_log(to_recipients:, cc_recipients:, bcc_recipients:, reply_to:, from:, from_name:,
     subject:, template:, partial_file_path:, in_reply_to:, references:,
@@ -154,6 +168,7 @@ class SendCmAdminEmailJob < ApplicationJob
       cc: recipients_with_status(cc_recipients, "failed", "failed_at", Time.current.iso8601),
       bcc: recipients_with_status(bcc_recipients, "failed", "failed_at", Time.current.iso8601)
     )
+    link_cm_message(email_job, nil)
     return unless @notify_on_failure && email_job.present?
 
     begin

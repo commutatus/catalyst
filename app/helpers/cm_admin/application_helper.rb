@@ -21,11 +21,14 @@ module CmAdmin
 
     def validate_cm_path_policy(path_helper)
       recognized_path = cm_recognize_path(path_helper)
+      return true if recognized_path.blank?
 
       model_name = recognized_path[:controller].split("/").last.singularize.classify
-      action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      return true if @policy_model.blank?
+
+      action_name = action(recognized_path[:action])
+      policy([:cm_admin, @policy_model.name.constantize]).send(:"#{action_name}?")
     end
 
     def action(action_name)

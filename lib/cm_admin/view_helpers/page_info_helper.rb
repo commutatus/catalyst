@@ -6,6 +6,8 @@ module CmAdmin
       end
 
       def action_title
+        return "" if @model.blank?
+
         show_action = CmAdmin::Models::Action.find_by(@model, name: "show")
         title = @current_action.page_title.presence
         begin

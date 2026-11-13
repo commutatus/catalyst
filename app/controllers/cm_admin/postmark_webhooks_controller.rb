@@ -9,7 +9,7 @@ module CmAdmin
       password = Rails.application.credentials.dig(:postmark, :webhook_password)
       if username.blank? || password.blank?
         head :not_found
-        throw :abort
+        return
       end
 
       authenticate_or_request_with_http_basic do |u, p|
@@ -22,7 +22,6 @@ module CmAdmin
       return if params[:RecordType].present?
 
       head :bad_request
-      throw :abort
     end
 
     def process_webhook

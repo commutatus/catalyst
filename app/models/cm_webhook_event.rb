@@ -1,6 +1,6 @@
 class CmWebhookEvent < ApplicationRecord
   enum :status, {created: 0, received: 1, processed: 2, failed: 3}
-  enum :cm_service, {postmark: 0}
+  enum :cm_service, {postmark: 0, postmark_inbound: 1}
 
   include CmAdmin::CmWebhookEvent
   include CmAdmin::CmWebhookEventHandler

@@ -1,0 +1,13 @@
+= turbo_stream_from 'cm_omni_inbox'
+div class="cm-omni-inbox"
+  .cm-omni-inbox__header
+    h3 Inbox
+    = link_to '+ New message', cm_admin.omni_channel_new_message_path, data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__new-message'
+  .cm-omni-inbox__body
+    .cm-omni-inbox__list-pane
+      = turbo_frame_tag 'cm_conversation_list', src: cm_admin.omni_channel_conversations_list_path, loading: 'lazy' do
+        .cm-omni-inbox__loading Loading…
+    .cm-omni-inbox__thread-pane
+      = turbo_frame_tag 'cm_thread' do
+        .cm-omni-inbox__empty
+          p Select a conversation or start a new message

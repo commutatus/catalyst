@@ -1,0 +1,135 @@
+import { Controller } from "@hotwired/stimulus"
+import { DirectUpload } from "@rails/activestorage"
+import { FileSizeValidator } from "cm_admin/utils/file_size_validator"
+
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+
+export default class extends Controller {
+  static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList"]
+  static values = { channel: String, conversationId: Number, draftUrl: String }
+
+  connect() {
+    this.chips = this.hasToFieldTarget
+      ? Array.from(this.toFieldTarget.querySelectorAll('input[name="to[]"]')).map((input) => input.value)
+      : []
+    this.uploadedFiles = []
+    this.autosaveTimer = null
+  }
+
+  addChip(event) {
+    if (event.key !== "Enter" && event.key !== ",") return
+    event.preventDefault()
+    const identifier = event.target.value.trim()
+    if (!identifier) return
+    this.chips.push(identifier)
+    this.renderChips()
+    event.target.value = ""
+    this.hideStartNew()
+  }
+
+  removeChip(event) {
+    event.preventDefault()
+    const chip = event.target.closest(".cm-omni-inbox__chip")
+    const identifier = chip.dataset.identifier
+    this.chips = this.chips.filter((c) => c !== identifier)
+    this.renderChips()
+  }
+
+  renderChips() {
+    this.chipsTarget.innerHTML = this.chips.map((identifier) => {
+      const escaped = this.escapeHtml(identifier)
+      return `<span class="cm-omni-inbox__chip" data-identifier="${escaped}">${escaped}<a href="#" data-action="click->omni-composer#removeChip" data-identifier="${escaped}">×</a></span>`
+    }).join("")
+    this.toFieldTarget.innerHTML = this.chips.map((identifier) =>
+      `<input type="hidden" name="to[]" value="${this.escapeHtml(identifier)}">`
+    ).join("")
+  }
+
+  toggleCc(event) { event.preventDefault(); this.ccRowTarget.hidden = !this.ccRowTarget.hidden }
+  toggleBcc(event) { event.preventDefault(); this.bccRowTarget.hidden = !this.bccRowTarget.hidden }
+
+  hideStartNew() {
+    const link = this.element.querySelector(".cm-omni-inbox__start-new")
+    if (link) link.hidden = true
+  }
+
+  uploadAttachments(event) {
+    const input = event.target
+    const { isValid, oversizedFiles } = FileSizeValidator.validateMultipleFiles(input.files, MAX_ATTACHMENT_BYTES)
+    if (!isValid) {
+      FileSizeValidator.showFileSizeError(MAX_ATTACHMENT_BYTES, oversizedFiles.length)
+      const kept = new DataTransfer()
+      Array.from(input.files).filter((file) => FileSizeValidator.validateFileSize(file, MAX_ATTACHMENT_BYTES))
+        .forEach((file) => kept.items.add(file))
+      input.files = kept.files
+    }
+    const url = input.dataset.directUploadUrl || "/rails/active_storage/direct_uploads"
+    const files = Array.from(input.files)
+    if (files.length === 0) {
+      input.value = ""
+      return
+    }
+    let pending = files.length
+    let failed = false
+    files.forEach((file) => {
+      const upload = new DirectUpload(file, url, this)
+      upload.create((error, blob) => {
+        if (error) {
+          failed = true
+          console.error(`Direct upload failed for ${file.name}`, error)
+        } else {
+          this.uploadedFiles.push({ name: file.name, signedId: blob.signed_id })
+          this.renderAttachments()
+        }
+        if (--pending === 0 && !failed) input.value = ""
+      })
+    })
+  }
+
+  removeAttachment(event) {
+    event.preventDefault()
+    this.uploadedFiles.splice(Number(event.currentTarget.dataset.index), 1)
+    this.renderAttachments()
+  }
+
+  renderAttachments() {
+    this.attachmentListTarget.innerHTML = this.uploadedFiles.map((file, index) =>
+      `<span class="cm-omni-inbox__chip">${this.escapeHtml(file.name)}<a href="#" data-action="click->omni-composer#removeAttachment" data-index="${index}">×</a></span>`
+    ).join("")
+
+    this.formTarget.querySelectorAll('input[name="attachment_signed_ids[]"]').forEach((input) => input.remove())
+    this.uploadedFiles.forEach((file) => {
+      const input = document.createElement("input")
+      input.type = "hidden"
+      input.name = "attachment_signed_ids[]"
+      input.value = file.signedId
+      this.formTarget.appendChild(input)
+    })
+  }
+
+  escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])
+  }
+
+  autosave() {
+    if (!this.draftUrlValue || !this.conversationIdValue) return
+    clearTimeout(this.autosaveTimer)
+    this.autosaveTimer = setTimeout(() => {
+      const formData = new FormData()
+      formData.append("channel", this.channelValue)
+      formData.append("subject", this.hasSubjectTarget ? this.subjectTarget.value : "")
+      formData.append("body", this.bodyTarget.value)
+      this.chips.forEach((identifier) => formData.append("to[]", identifier))
+      fetch(this.draftUrlValue, {
+        method: "PUT",
+        body: formData,
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content }
+      })
+    }, 1000)
+  }
+
+  submit(event) {
+    if (this.bodyTarget && !this.bodyTarget.value.trim() && this.uploadedFiles.length === 0) event.preventDefault()
+  }
+}

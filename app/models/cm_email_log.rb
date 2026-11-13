@@ -34,6 +34,8 @@ class CmEmailLog < ApplicationRecord
   belongs_to :record, polymorphic: true, optional: true
   has_many :cm_webhook_events, -> { order(created_at: :desc) }, as: :eventable
 
+  after_update :sync_omni_message_status, if: -> { saved_change_to_status? && CmAdmin.config.omni_channel.enabled }
+
   scope :search_across, lambda { |query|
     where(
       "id::text ILIKE :q OR message_id ILIKE :q OR subject ILIKE :q OR record_id::text ILIKE :q OR failure_reason ILIKE :q",
@@ -187,6 +189,12 @@ class CmEmailLog < ApplicationRecord
       :partial_success
     else
       :success
+    end
+  end
+
+  def sync_omni_message_status
+    CmMessage.where(cm_email_log_id: id).find_each do |message|
+      CmAdmin::OmniChannel::SyncEmailStatus.sync!(message, self)
     end
   end
 

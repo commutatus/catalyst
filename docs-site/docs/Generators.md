@@ -33,6 +33,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
+| `rails generate cm_admin:add_omni_channel`                     | Creates the omni-channel message store (conversations, messages, attachments, drafts) |
 
 ---
 
@@ -573,6 +574,50 @@ rails generate cm_admin:add_name_to_api_token
 **Why you need it:**
 
 **Upgrade existing installations** to give every API token a mandatory, human-readable name (max 100 characters), making it easier to identify what each token is used for and to search tokens by name.
+
+---
+
+### 23. Add Omni Channel Generator
+
+**Command:**
+
+```bash
+rails generate cm_admin:add_omni_channel
+```
+
+**What it does:**
+
+- Creates a single migration (`create_omni_channel_tables`) that builds the unified omni-channel message store in one transaction (all four tables or none):
+
+| Table | Purpose | Key columns |
+|---|---|---|
+| `cm_conversations` | One thread per contact endpoint per channel | `channel` (email/whatsapp/sms), `status` (open/closed/archived), `identifier`, `subject`, `is_group`, `participants` (jsonb), polymorphic `contact`, `last_message_at`, `unread_count`, `last_inbound_at` (WhatsApp 24h window) |
+| `cm_messages` | Every inbound/outbound message | `direction`, `channel`, `provider` (postmark/gupshup/doubletick/twilio/sns), `status` (queued/sent/delivered/read/failed/received), `subject`, `body_text`/`body_html`, `from_identifier`, `to_identifiers` (jsonb), `provider_message_id`, `cm_email_log_id`, `sent_by`, `error_code`/`failure_reason`, `metadata` (jsonb), delivery timestamps |
+| `cm_message_attachments` | One row per file | `media_type` (image/video/audio/document), `disposition` (inline/attachment), `filename`, `content_type`, `byte_size`, `content_id` (email inline images), `provider_url`, ActiveStorage blob |
+| `cm_message_drafts` | Per-user composer drafts | `conversation_id` (nullable), `channel`, `user`, `subject`, `body`, `to_identifiers`/`cc`/`bcc` (jsonb), `attachment_data` (jsonb) |
+
+**Next steps:**
+
+- Enable in `cm_admin.rb`:
+  ```ruby
+  config.omni_channel.enabled = true
+  config.omni_channel.channels = %i[email]
+  config.omni_channel.providers = { email: { postmark: { inbound: true } } }
+  config.omni_channel.default_provider = { email: :postmark }
+  config.omni_channel.sender_identities = {
+    email: [{ label: 'Support', identifier: 'support@yourdomain.com' }]
+  }
+  config.omni_channel.contact_linking = {
+    models: ['Contact'],
+    email_fields: [:email],
+    phone_fields: [:phone_number]
+  }
+  ```
+- For inbound email, configure Postmark's inbound stream webhook 
+
+**Why you need it:**
+
+Powers the **Omni-Channel Inbox** — a unified message store where admins can send and receive email (and later WhatsApp/SMS) per contact, with provider adapters keeping the rest of the app provider-agnostic. Outbound email reuses `CmAdmin.send_email` (so `CmEmailLog` stays authoritative); inbound email rides the existing webhook machinery.
 
 ---
 

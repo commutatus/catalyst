@@ -11,6 +11,13 @@ require "cm_admin/config_deploy_sync"
 require "cm_admin/filter_conditions"
 require "cm_admin/delivery_providers/email"
 require "cm_admin/delivery_providers/gupshup"
+require "cm_admin/omni_channel/configuration"
+require "cm_admin/omni_channel/status_transition_guard"
+require "cm_admin/omni_channel/sync_email_status"
+require "cm_admin/omni_channel/broadcasts"
+require "cm_admin/omni_channel/provider_registry"
+require "cm_admin/omni_channel/providers/base"
+require "cm_admin/omni_channel/providers/postmark_adapter"
 require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do
@@ -202,7 +209,8 @@ module CmAdmin
       logo_url: nil,
       full_width: false,
       record: nil,
-      notify_on_failure: true
+      notify_on_failure: true,
+      cm_message_id: nil
     )
       record_attributes = if record
         {
@@ -248,6 +256,7 @@ module CmAdmin
         logo_url: logo_url,
         full_width: full_width,
         notify_on_failure: notify_on_failure,
+        cm_message_id: cm_message_id,
         **record_attributes,
         **triggered_by_attributes
       )
