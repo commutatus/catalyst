@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { selectComboboxValues } from "cm_admin/controllers/select_controller";
 
 export default class extends Controller {
   static targets = ["video", "speed"];
@@ -13,9 +14,9 @@ export default class extends Controller {
 
   syncSpeed() {
     const rate = String(this.videoTarget.playbackRate);
-    const hasOption = Array.from(this.speedTarget.options).some(
-      (option) => option.value === rate,
+    const hasOption = this.speedTarget.nextElementSibling?.querySelector(
+      `.menu-item[data-bs-value="${CSS.escape(rate)}"]`
     );
-    if (hasOption) this.speedTarget.value = rate;
+    if (hasOption) selectComboboxValues(this.speedTarget, [rate]);
   }
 }

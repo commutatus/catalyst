@@ -41,15 +41,17 @@
                           = action.display_name || action.name.titleize
                     .cm-select-tag class="#{permission.present? ? '' : 'hidden'}"
                       - if action.name == 'rich_text_templates'
-                        - prompt_categories = Constant.cm_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
-                        = select_tag(:policy_scope_name, options_for_select(prompt_categories, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]", class: 'tom-select', id: "policy-scope-#{model.name}-#{action.name}"})
+                        - scope_options = Constant.cm_prompt_category.map { |category| ["#{category.name} Only", "#{category.name.downcase}_only"] } + [['All', 'all']]
                       - else
-                        - scopes = model.policy_scopes.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
+                        - scope_options = model.policy_scopes.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
                         - if action.tab_action?
                           - associated_model = CmAdmin::Model.find_by(name: action.associated_model_name)
                           - child_scopes = associated_model&.policy_scopes&.map{ |policy_hash| [policy_hash[:display_name], policy_hash[:scope_name]] }
-                          - scopes = child_scopes.to_a.uniq
-                        = select_tag(:policy_scope_name, options_for_select(scopes, permission&.scope_name), {name: "role_permission[#{model.name}][#{action.name}][scope_name]", class: 'tom-select', id: "policy-scope-#{model.name}-#{action.name}"})
+                          - scope_options = child_scopes.to_a.uniq
+                      = render CmAdmin::UI::Select::Component.new(name: "role_permission[#{model.name}][#{action.name}][scope_name]",
+                        options: scope_options, value: permission&.scope_name.presence || scope_options.first&.last,
+                        placeholder: "Select scope", id: "policy-scope-#{model.name}-#{action.name}",
+                        aria: { label: "#{action.display_name || action.name} scope" })
               - if model.name == 'CmEmailLog'
                 - notify_permission = (all_permissions['CmEmailLog'] || []).find { |p| p.action_name == 'receive_email_notifications' }
                 .permission-check

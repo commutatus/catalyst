@@ -20,6 +20,8 @@ document.addEventListener("change.bs.combobox", (event) => {
       event.target,
       items.map((item) => item.dataset.bsValue)
     );
+  } else if (event.item?.dataset.bsValue === "") {
+    selectComboboxValues(event.target, []);
   }
   syncSelectAllState(event.target);
   syncCombobox(event.target);
@@ -39,6 +41,18 @@ document.addEventListener("show.bs.combobox", (event) => {
 window.addEventListener(
   "click",
   (event) => {
+    const clear = event.target.closest(".combobox-clear");
+    if (clear) {
+      event.stopPropagation();
+      const toggle = clear
+        .closest(".cm-combobox")
+        .querySelector(":scope > .combobox-toggle");
+      selectComboboxValues(toggle, []);
+      syncSelectAllState(toggle);
+      if (toggle.closest("form")) window.hasUnsavedChanges = true;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
+    }
     const remove = event.target.closest(".cm-combobox-pill-remove");
     if (!remove) return;
     event.stopPropagation();
@@ -110,6 +124,13 @@ export function selectComboboxValues(toggle, values) {
       item.setAttribute("aria-selected", String(isSelected));
     });
   bootstrap.Combobox.getOrCreateInstance(toggle)._updateToggleText();
+  if (selected.size === 0 && !toggle.dataset.bsPlaceholder) {
+    const valueDisplay = toggle.querySelector(".combobox-value");
+    if (valueDisplay) {
+      valueDisplay.textContent = "";
+      valueDisplay.classList.add("combobox-placeholder");
+    }
+  }
   syncCombobox(toggle);
 }
 
@@ -125,11 +146,14 @@ function buildPill(item) {
   return pill;
 }
 
-function addMenuItem(toggle, label, value) {
+function addMenuItem(toggle, label, value, data = {}) {
   const item = document.createElement("button");
   item.type = "button";
   item.className = "menu-item";
   item.dataset.bsValue = value;
+  Object.entries(data).forEach(([key, val]) => {
+    item.dataset[key] = val;
+  });
   item.textContent = label;
   if (toggle.dataset.bsMultiple === "true") {
     item.insertAdjacentHTML("beforeend", CHECK_ICON);
@@ -150,7 +174,9 @@ export function setComboboxOptions(toggle, options) {
       `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
     )
     .forEach((item) => item.remove());
-  options.forEach(([label, value]) => addMenuItem(toggle, label, value));
+  options.forEach(([label, value, data]) =>
+    addMenuItem(toggle, label, value, data)
+  );
   selectComboboxValues(toggle, []);
 }
 

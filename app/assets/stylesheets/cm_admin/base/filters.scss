@@ -443,6 +443,11 @@
 
   &__row {
     @extend .d-flex, .gap-3, .justify-content-center, .align-items-center;
+
+    > .cm-combobox {
+      flex: 1;
+      min-width: 0;
+    }
   }
 
   &__bottom {

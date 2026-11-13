@@ -217,6 +217,24 @@ RSpec.describe CmAdmin::Mcp::FormInput do
         form_input.attributes_for(all_args.merge("constant_maps_attributes" => [{"constant_id" => currency.id}]))
       }.to raise_error(ActiveRecord::RecordInvalid)
     end
+
+    context "with a fetch_config field" do
+      let(:entities) do
+        action = new_action
+        [
+          CmAdmin::Models::Section.new("Details", action, cm_model, nil, nil, nil) do
+            form_field :user_id, input_type: :single_select, collection: [["Allowed", 1]],
+              fetch_config: {model: "User", scope_name: "cm_admin_search"}
+          end
+        ]
+      end
+
+      it "accepts values outside the collection without option validation" do
+        attributes = form_input.attributes_for({"user_id" => "999"})
+
+        expect(attributes).to include("user_id" => "999")
+      end
+    end
   end
 
   describe "foreign key exposure" do

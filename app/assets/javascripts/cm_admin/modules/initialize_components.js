@@ -6,10 +6,6 @@ import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 window.bootstrap = bootstrap;
 
 export function initializeComponents(reinitializeSelect = true) {
-  document.querySelectorAll(".tom-select").forEach((selectElement) => {
-    window.cmSelect(selectElement, { reinitializeSelect });
-  });
-
   document
     .querySelectorAll(
       "[data-behaviour='date-only']:not([data-flatpickr-managed])",

@@ -134,16 +134,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
       it "displays single select dropdown with correct option selected" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        currency_select = find("select[name='demo_form[currency_id]']")
-        expect(currency_select).to be_present
-        expect(currency_select.value).to eq(currency.id.to_s)
+        currency_input = find("input[name='demo_form[currency_id]']", visible: :all)
+        expect(currency_input.value).to eq(currency.id.to_s)
       end
 
       it "accepts and saves single select input" do
         new_currency = FactoryBot.create(:constant, :currency, name: "EUR")
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-        select "EUR", from: "demo_form[currency_id]"
+        select_combobox_option "EUR", "input[name='demo_form[currency_id]']"
         complete_progressive_form
 
         eventually { expect(demo_form.reload.currency_id).to eq(new_currency.id) }
@@ -156,11 +155,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("tag_ids")
 
-        tag_select = page.all("select[name='demo_form[tag_ids][]']").first
-        expect(tag_select).to be_present
-
-        selected_options = tag_select.all("option[selected]").map(&:value)
-        expect(selected_options).to include(tag1.id.to_s)
+        tag_inputs = page.all("input[name='demo_form[tag_ids][]']", visible: :all)
+        expect(tag_inputs.map(&:value)).to include(tag1.id.to_s)
       end
 
       it "accepts and saves multi select input" do
@@ -168,8 +164,7 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("tag_ids")
 
-        select "Important", from: "demo_form[tag_ids][]"
-        select "Urgent", from: "demo_form[tag_ids][]"
+        select_combobox_options ["Important", "Urgent"], "input[name='demo_form[tag_ids][]']"
         complete_progressive_form
 
         eventually { expect(demo_form.reload.tag_ids).to include(tag1.id, tag2.id) }
@@ -582,8 +577,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
     it "renders configured placeholder on single select field" do
       visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
 
-      currency_select = find("select[name='demo_form[currency_id]']")
-      expect(currency_select).to have_css("option", text: "Select currency")
+      box = combobox_for("input[name='demo_form[currency_id]']")
+      expect(box).to have_css(".menu-item", text: "Select currency")
     end
 
     it "renders configured placeholder on email field" do
@@ -726,9 +721,8 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
       navigate_to_progressive_step(7)
 
-      collection_selects = page.all("select[name='demo_form[status]']")
-      collection_select = collection_selects.last
-      option_values = collection_select.all("option").map(&:value)
+      box = combobox_for("input[name='demo_form[status]']")
+      option_values = box.all(".menu-item").map { |item| item["data-bs-value"] }
       expect(option_values).to include("draft", "published", "rejected", "archived")
     end
 

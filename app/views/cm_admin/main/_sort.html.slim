@@ -27,8 +27,12 @@ div data-controller="sort"
           .sort-menu__row data-sort-target="row"
             div.drag-handle.cursor-grab data-sort-target="drag"
               i.fa-solid.fa-grip-dots-vertical.btn-ghost
-            = select_tag 'sort_column', options_for_select(sort_row_options, selected: sort_column[:column]), { class: 'form-control form-control-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
-            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: sort_column[:direction]), { class: 'form-control form-control-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            = render CmAdmin::UI::Select::Component.new(name: 'sort_column', options: sort_row_options, value: sort_column[:column],
+              placeholder: 'Select Column', toggle_class: 'form-control form-control-sm', clearable: false,
+              data: { sort_target: 'column', action: 'change->sort#sortChanged' })
+            = render CmAdmin::UI::Select::Component.new(name: 'sort_direction', options: sort_direction_options, value: sort_column[:direction],
+              placeholder: 'Direction', toggle_class: 'form-control form-control-sm', clearable: false,
+              data: { sort_target: 'direction', action: 'change->sort#sortChanged' })
             div data-sort-target="delete" data-action="click->sort#remove"
               i.fa-regular.fa-trash-can.btn-ghost
 
@@ -36,8 +40,12 @@ div data-controller="sort"
           .sort-menu__row data-sort-target="row"
             div.drag-handle.cursor-grab data-sort-target="drag"
               i.fa-solid.fa-grip-dots-vertical.btn-ghost
-            = select_tag 'sort_column', options_for_select(new_sort_column_options), { class: 'form-control form-control-sm', data: { sort_target: 'column', action: 'change->sort#sortChanged' } }
-            = select_tag 'sort_direction', options_for_select(sort_direction_options, selected: ::CmAdmin::Models::Sort::DEFAULT_DIRECTION), { class: 'form-control form-control-sm', data: { sort_target: 'direction', action: 'change->sort#sortChanged' } }
+            = render CmAdmin::UI::Select::Component.new(name: 'sort_column', options: new_sort_column_options,
+              placeholder: 'Select Column', toggle_class: 'form-control form-control-sm', clearable: false,
+              data: { sort_target: 'column', action: 'change->sort#sortChanged' })
+            = render CmAdmin::UI::Select::Component.new(name: 'sort_direction', options: sort_direction_options, value: ::CmAdmin::Models::Sort::DEFAULT_DIRECTION,
+              placeholder: 'Direction', toggle_class: 'form-control form-control-sm', clearable: false,
+              data: { sort_target: 'direction', action: 'change->sort#sortChanged' })
             div data-sort-target="delete" data-action="click->sort#remove"
               i.fa-regular.fa-trash-can.btn-ghost
 

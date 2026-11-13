@@ -19,8 +19,13 @@ RSpec.describe CmAdmin::UI::VideoPlayer::Component do
   it "offers the playback speeds with 1x selected" do
     render_inline(described_class.new(blob:))
 
-    expect(page).to have_select("Speed", options: %w[0.5x 1x 1.25x 1.5x 2x], selected: "1x")
-    expect(page).to have_css("[data-controller='video-player'] select[data-video-player-target='speed']")
+    toggle = page.find(".combobox-toggle[data-video-player-target='speed']")
+    expect(toggle[:value]).to eq("1")
+    expect(toggle.text).to include("1x")
+    expect(page).to have_css(".menu-item[data-bs-value='0.5']", text: "0.5x")
+    expect(page).to have_css(".menu-item[data-bs-value='1.25']", text: "1.25x")
+    expect(page).to have_css(".menu-item[data-bs-value='1.5']", text: "1.5x")
+    expect(page).to have_css(".menu-item[data-bs-value='2']", text: "2x")
   end
 
   it "links to the blob download with the filename and size in the tooltip" do

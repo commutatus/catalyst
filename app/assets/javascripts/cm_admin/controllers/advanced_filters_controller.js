@@ -7,7 +7,10 @@ import {
   serializeParams,
 } from "cm_admin/controllers/filter_controller";
 import { markViewChanged } from "cm_admin/utils/view_state";
-import { selectComboboxValues } from "cm_admin/controllers/select_controller";
+import {
+  selectComboboxValues,
+  setComboboxOptions,
+} from "cm_admin/controllers/select_controller";
 
 const CONDITION_SELECTOR = '[data-advanced-filters-target="condition"]';
 const CONNECTOR_SELECTOR = ":scope > .advanced-filters__connector";
@@ -19,12 +22,16 @@ const COMBOBOX_SELECTOR = ".combobox-toggle";
 const VALUE_INPUT_SELECTOR = `${COMBOBOX_SELECTOR}, [data-behaviour="value-input"]`;
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
 const DATE_PICKER_SELECTOR = "[data-date-picker]";
-const OPERATOR_SELECTOR = "select.advanced-filters__operator";
+const OPERATOR_SELECTOR = ".advanced-filters__operator";
 const GROUP_SELECTOR = ":scope > .advanced-filters__group";
 const GROUP_CONDITIONS_SELECTOR =
   ":scope > .advanced-filters__group > .advanced-filters__conditions";
 const GROUP_SCOPE_SELECTOR =
   ".advanced-filters__group, .advanced-filters__body";
+
+function selectedMenuItem(select) {
+  return select.nextElementSibling?.querySelector(".menu-item.selected");
+}
 
 export default class extends Controller {
   static targets = [
@@ -56,7 +63,6 @@ export default class extends Controller {
     this.element
       .querySelectorAll(DATE_PICKER_SELECTOR)
       .forEach((input) => input._flatpickr?.destroy());
-    this.destroySelects(this.element);
   }
 
   addCondition(event) {
@@ -71,7 +77,6 @@ export default class extends Controller {
     event.preventDefault();
     const element = template.content.firstElementChild.cloneNode(true);
     this.conditionsContainerFor(event.currentTarget)?.appendChild(element);
-    this.initializeSelects(element);
     this.syncAllConnectors();
   }
 
@@ -79,7 +84,6 @@ export default class extends Controller {
     event.preventDefault();
     const condition = event.currentTarget.closest(CONDITION_SELECTOR);
     this.cleanupValueControls(condition);
-    this.destroySelects(condition);
     condition?.remove();
     this.syncAllConnectors();
   }
@@ -90,7 +94,7 @@ export default class extends Controller {
     const condition = event.target.closest(CONDITION_SELECTOR);
     this.syncOperatorOptions(
       condition,
-      event.target.selectedOptions[0]?.dataset.filterType,
+      selectedMenuItem(event.target)?.dataset.filterType,
     );
     const newControl = this.swapValueControl(condition, event.target.value);
     if (!newControl) return;
@@ -112,7 +116,7 @@ export default class extends Controller {
     const field = condition.querySelector(FIELD_SELECTOR);
     this.syncOperatorOptions(
       condition,
-      field?.selectedOptions[0]?.dataset.filterType,
+      field && selectedMenuItem(field)?.dataset.filterType,
       true,
     );
     this.syncOperatorValueControl(condition);
@@ -129,23 +133,22 @@ export default class extends Controller {
     if (!configs.length) return;
 
     const previous = select.value;
-    select.tomselect?.clear(true);
-    select.tomselect?.clearOptions(() => false);
-    select.replaceChildren(
-      ...configs.map((config) => {
-        const option = new Option(config.label, config.key);
-        if (config.value_mode) option.dataset.valueMode = config.value_mode;
-        return option;
-      }),
-    );
-    if (preserve && configs.some((config) => String(config.key) === previous)) {
-      select.value = previous;
-    } else {
-      const fallback =
-        configs.find((config) => config.default)?.key ?? configs[0]?.key;
-      if (fallback !== null) select.value = String(fallback);
-    }
-    select.tomselect?.sync();
+    const options = configs.map((config) => [
+      config.label,
+      String(config.key),
+      config.value_mode ? { valueMode: config.value_mode } : {},
+    ]);
+    setComboboxOptions(select, options);
+
+    const fallback =
+      configs.find((config) => config.default)?.key ?? configs[0]?.key;
+    const chosen =
+      preserve && configs.some((config) => String(config.key) === previous)
+        ? previous
+        : fallback !== null && fallback !== undefined
+          ? String(fallback)
+          : null;
+    selectComboboxValues(select, chosen ? [chosen] : []);
     this.syncOperatorValueControl(condition);
   }
 
@@ -154,7 +157,7 @@ export default class extends Controller {
     const control = condition?.querySelector(VALUE_SELECTOR);
     if (!operator || !control) return;
 
-    const mode = operator.selectedOptions[0]?.dataset.valueMode ?? "single";
+    const mode = selectedMenuItem(operator)?.dataset.valueMode ?? "single";
     this.setValueControlDisabled(control, mode === "none");
     if (mode === "none") this.clearValueControl(control);
 
@@ -322,12 +325,6 @@ export default class extends Controller {
       .forEach((control) => this.teardownValueControl(control));
   }
 
-  destroySelects(scope) {
-    scope
-      ?.querySelectorAll(".tom-select")
-      .forEach((el) => el.tomselect?.destroy());
-  }
-
   connectorChanged(event) {
     if (!event.target.matches(CONNECTOR_SELECT_SELECTOR)) return;
 
@@ -343,20 +340,11 @@ export default class extends Controller {
     if (!this.hasRootConditionsTarget) return;
 
     this.cleanupValueControls(this.rootConditionsTarget);
-    this.destroySelects(this.rootConditionsTarget);
     const condition =
       this.conditionTemplateTarget.content.firstElementChild.cloneNode(true);
     this.rootConditionsTarget.replaceChildren(condition);
-    this.initializeSelects(condition);
     delete this.rootConditionsTarget.dataset.conjunction;
     this.syncAllConnectors();
-  }
-
-  initializeSelects(element) {
-    if (!window.cmSelect) return;
-    element.querySelectorAll(".tom-select").forEach((el) => {
-      if (!el.tomselect) window.cmSelect(el);
-    });
   }
 
   prefillFromParams(filters = {}) {
@@ -373,7 +361,6 @@ export default class extends Controller {
     if (!entries.length) return;
 
     this.cleanupValueControls(this.rootConditionsTarget);
-    this.destroySelects(this.rootConditionsTarget);
     this.rootConditionsTarget.replaceChildren();
     this.rootConditionsTarget.dataset.conjunction = "and";
 
@@ -383,8 +370,7 @@ export default class extends Controller {
       this.rootConditionsTarget.appendChild(condition);
 
       const field = condition.querySelector(FIELD_SELECTOR);
-      field.value = column;
-      this.initializeSelects(condition);
+      selectComboboxValues(field, [column]);
       this.syncOperatorOptions(condition, filterType);
 
       const control = this.swapValueControl(condition, column);
@@ -528,11 +514,11 @@ export default class extends Controller {
 
     const control = row.querySelector(VALUE_SELECTOR);
     const filterType =
-      field.selectedOptions[0]?.dataset.filterType ??
+      (field && selectedMenuItem(field)?.dataset.filterType) ??
       control?.dataset.filterType;
     const operator = row.querySelector(OPERATOR_SELECTOR);
     const valueless =
-      operator?.selectedOptions[0]?.dataset.valueMode === "none";
+      operator && selectedMenuItem(operator)?.dataset.valueMode === "none";
     const value = valueless ? null : this.conditionValue(control, filterType);
     if (!valueless && (value === "" || (Array.isArray(value) && !value.length)))
       return null;
@@ -597,7 +583,7 @@ export default class extends Controller {
       const select = connector?.querySelector(CONNECTOR_SELECT_SELECTOR);
       if (!label || !select) return;
 
-      select.value = conjunction;
+      selectComboboxValues(select, [conjunction]);
 
       select.hidden = index !== 1;
 

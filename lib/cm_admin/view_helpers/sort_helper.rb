@@ -37,11 +37,10 @@ module CmAdmin
       end
 
       def sort_column_options(available_sorts:)
-        options = available_sorts.map do |sort|
+        available_sorts.map do |sort|
           [sort.display_name, sort.column, {data: {sort_datatype: sort.datatype,
                                                    display_name: sort.display_name}}]
         end
-        [["Select Column", ""]] + options
       end
 
       def sort_column_options_for_row(available_sorts:, active_sorts:, selected_column:)

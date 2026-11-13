@@ -35,7 +35,7 @@ export function syncTelInputsToE164(form) {
       }
     }
     let hidden = input.parentElement.querySelector(
-      `input[type="hidden"][name="${CSS.escape(name)}"]`,
+      `input[type="hidden"][name="${CSS.escape(name)}"]`
     );
     if (!hidden) {
       hidden = document.createElement("input");
@@ -91,7 +91,7 @@ export function validateForm(form) {
       let empty = !field.value.trim();
       if (empty && uploadWrapper) {
         empty = !uploadWrapper.querySelector(
-          '[data-section="destroy-attachment"]:not(.hidden)',
+          '[data-section="destroy-attachment"]:not(.hidden)'
         );
       }
       if (!empty) return;
@@ -107,20 +107,6 @@ export function validateForm(form) {
       }
     });
 
-  element.querySelectorAll("select.required").forEach((field) => {
-    if (inDestroyedNestedField(field) || field.closest(".hidden")) return;
-    field.classList.remove("is-invalid");
-    field.parentElement
-      .querySelector(".ts-control")
-      ?.classList.remove("is-invalid");
-    const value = Array.isArray(field.value) ? field.value : field.value.trim();
-    if (value.length) return;
-    const tsControl = field.parentElement.querySelector(".ts-control");
-    tsControl?.classList.add("is-invalid");
-    field.classList.add("is-invalid");
-    errors.push(tsControl || field);
-  });
-
   element.querySelectorAll(".combobox-toggle.required").forEach((field) => {
     if (inDestroyedNestedField(field) || field.closest(".hidden")) return;
     field.classList.toggle("is-invalid", !field.value);
@@ -130,7 +116,7 @@ export function validateForm(form) {
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
     const target = field.parentElement?.parentElement?.querySelector(
-      `.${field.dataset.className}`,
+      `.${field.dataset.className}`
     );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
@@ -140,7 +126,7 @@ export function validateForm(form) {
 
   if (errors.length > 0) {
     errors.sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
     );
     const firstErrorField =
       errors[0].closest(".form-field, .form-floating") || errors[0];
@@ -211,7 +197,7 @@ export default class extends Controller {
     if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?",
+      "You have unsaved changes. Are you sure you want to leave this page?"
     );
     if (!confirmed) event.preventDefault();
     window.hasUnsavedChanges = false;
@@ -294,7 +280,7 @@ export default class extends Controller {
   async saveAndContinue(form) {
     this.showLoading();
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
-      filterActiveLexxyEditor,
+      filterActiveLexxyEditor
     );
     if (editors.length) await customElements.whenDefined("lexxy-editor");
     const body = new FormData(form);
@@ -309,7 +295,7 @@ export default class extends Controller {
       form.enctype === "multipart/form-data" || editors.length > 0;
     const options = {
       method: form.method || "post",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json" }
     };
     if (isMultipart) {
       options.body = body;
@@ -345,12 +331,12 @@ export default class extends Controller {
         throw new Error(`Form reload failed: ${response.status}`);
       const content = new DOMParser().parseFromString(
         await response.text(),
-        "text/html",
+        "text/html"
       );
       const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
-          `[data-table-name="${wrapper.dataset.tableName}"]`,
+          `[data-table-name="${wrapper.dataset.tableName}"]`
         );
         if (!replacement) return;
         const destroyedRecords = [...wrapper.querySelectorAll(".destroy-field")]
@@ -359,7 +345,7 @@ export default class extends Controller {
             (field) =>
               field
                 .closest(".nested-fields")
-                ?.querySelector('input[name*="[id]"]')?.value,
+                ?.querySelector('input[name*="[id]"]')?.value
           )
           .filter(Boolean);
         wrapper.replaceWith(replacement);
@@ -376,25 +362,16 @@ export default class extends Controller {
       });
       window.scrollTo(0, scrollY);
       this.application.load();
-      this.element
-        .querySelectorAll('select.tom-select, select[data-controller="select"]')
-        .forEach((select) => window.cmSelect?.(select));
     } catch (error) {
       console.error("Error reloading form:", error);
       toastMessage(
         "Error reloading form content. Please refresh the page.",
-        "error",
+        "error"
       );
     }
   }
 
   reinitializeWidgets() {
-    document
-      .querySelectorAll('select.tom-select[data-controller~="select"]')
-      .forEach((select) => {
-        if (!select.tomselect) window.cmSelect?.(select);
-      });
-
     document
       .querySelectorAll('[data-controller~="flatpickr"]')
       .forEach((wrapper) => {
@@ -433,7 +410,7 @@ export default class extends Controller {
   hideDropdown() {
     document
       .querySelectorAll(
-        ".menu-toggle-split.show, .menu.table-action-dropdown.show",
+        ".menu-toggle-split.show, .menu.table-action-dropdown.show"
       )
       .forEach((el) => el.classList.remove("show"));
   }
