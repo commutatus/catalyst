@@ -246,7 +246,7 @@ export default class extends Controller {
       })
       .catch((error) => {
         console.error(`Error updating ${field.id}:`, error);
-        setComboboxOptions(field, []);
+        if (field.matches(".combobox-toggle")) setComboboxOptions(field, []);
       });
   }
 }

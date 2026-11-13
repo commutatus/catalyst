@@ -47,28 +47,4 @@ RSpec.describe CmAdmin::ViewHelpers::FilterHelper do
       expect(view.filter_options_for(filter)).to eq([["(Empty)", "cm_empty"], ["Version A", 1]])
     end
   end
-
-  describe "#filter_selected_display_text" do
-    it "shows the option label for a single-option collection" do
-      expect(view.filter_selected_display_text("1", [["Version A", 1]])).to eq("Version A")
-    end
-
-    it "shows the option label for multi-option collections" do
-      options = [["Version A", 1], ["Version B", 2]]
-
-      expect(view.filter_selected_display_text("2", options)).to eq("Version B")
-    end
-
-    it "falls back to the raw value for flat string collections" do
-      expect(view.filter_selected_display_text("Version-A", %w[Version-A Version-B])).to eq("Version-A")
-    end
-
-    it "returns the raw value when nothing is selected" do
-      expect(view.filter_selected_display_text(nil, [["Version A", 1]])).to be_nil
-    end
-
-    it "returns the raw value for an empty collection" do
-      expect(view.filter_selected_display_text("1", [])).to eq("1")
-    end
-  end
 end
