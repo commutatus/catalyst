@@ -63,10 +63,8 @@ module CmAdmin
         end
       end
 
-      def select_filter_option_pairs(filter)
-        (@_filter_option_pairs ||= {})[filter] ||= filter_options_for(
-          filter, value: filter_param_value(filter.filter_type, filter.db_column_name)
-        ).map { |option| filter_option_pair(option) }
+      def select_filter_option_pairs(filter, value = filter_param_value(filter.filter_type, filter.db_column_name))
+        (@_filter_option_pairs ||= {})[[filter, value]] ||= filter_options_for(filter, value:).map { |option| filter_option_pair(option) }
       end
 
       def select_filter_selected_pairs(filter, value)
@@ -103,18 +101,21 @@ module CmAdmin
         when :single_select, :multi_select
           data["bs-min-width"] = "240"
           data[:action] += " change->filter#commitSelectFilter" if filter.filter_type == :single_select
-          if filter.fetch_config
-            fetch_data = filter_fetch_data(filter)
-            data[:controller] = "select"
-            data["select-fetch-url-value"] = fetch_data[:fetch_url]
-            data["select-dependent-fields-value"] = fetch_data[:dependent_fields]
-          end
+          data.merge!(select_filter_fetch_data(filter))
         when :range, :string
           data["bs-toggle"] = "menu"
           data["bs-auto-close"] = "outside"
           data[:action] += " hide.bs.menu->filter#applyOnPopupClose"
         end
         data
+      end
+
+      def select_filter_fetch_data(filter)
+        return {} unless filter.fetch_config
+
+        fetch_data = filter_fetch_data(filter)
+        {:controller => "select", "select-fetch-url-value" => fetch_data[:fetch_url],
+         "select-dependent-fields-value" => fetch_data[:dependent_fields]}
       end
 
       def filter_chip_classes(_filter)
@@ -158,29 +159,21 @@ module CmAdmin
         config = filter.fetch_config
         return {} unless config
 
-        config_hash = Rails.application.message_verifier(:cm_admin_fetch_config).generate(config)
         {
-          fetch_url: cm_admin.fetch_options_path(config: config_hash),
-          dependent_fields: config[:dependent_fields].index_with { |field| field }
+          fetch_url: cm_admin.fetch_options_path(config: config.signed_payload),
+          dependent_fields: config.dependent_fields.index_with { |field| field }
         }
       end
 
       private
 
       def fetch_filter_selected_options(filter, value)
-        return [] if value.blank?
+        pairs = filter.fetch_config.selected_option_pairs(value)
+        return pairs if pairs
 
-        config = filter.fetch_config
-        model = config[:model].constantize
-        unless model.column_names.include?(config[:value])
-          return filter.collection.presence || [] if filter.helper_method.blank?
+        return filter.collection.presence || [] if filter.helper_method.blank?
 
-          return send(filter.helper_method)
-        end
-
-        model.where(config[:value] => value).map do |record|
-          [record.public_send(config[:title]), record.public_send(config[:value])]
-        end
+        send(filter.helper_method)
       end
 
       def filter_empty_option_allowed?(filter)

@@ -611,26 +611,6 @@
     min-width: 0;
   }
 
-  &__value-btn {
-    @extend .d-flex, .align-items-center, .gap-1;
-
-    overflow: hidden;
-
-    span[data-behaviour="value-label"] {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .active-badge {
-      @extend .badge, .flex-shrink-0;
-
-      background-color: #c6c7c8;
-      color: $primary-text-clr;
-    }
-  }
-
   &__range {
     display: flex;
     gap: 8px;

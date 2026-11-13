@@ -1,4 +1,5 @@
 require_relative "utils/helpers"
+require_relative "fetch_config"
 
 module CmAdmin
   module Models
@@ -96,7 +97,7 @@ module CmAdmin
       end
 
       def fetch_config=(config)
-        @fetch_config = normalize_fetch_config(config)
+        @fetch_config = config.is_a?(FetchConfig) ? config : FetchConfig.new(config)
       end
 
       # Methods to filter the records based on the filter type.

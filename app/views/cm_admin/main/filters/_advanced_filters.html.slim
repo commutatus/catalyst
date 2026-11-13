@@ -7,7 +7,7 @@
 - badge_class = advanced_active ? 'active-badge' : 'hidden'
 - remove_class = 'hidden' unless advanced_active
 
-.advanced-filters data-controller="advanced-filters" data-advanced-filters-operators-value=advanced_filter_operators_json data-action="change->advanced-filters#connectorChanged change->advanced-filters#fieldChanged change->advanced-filters#operatorChanged show.bs.menu->advanced-filters#teleportValueDropdown hide.bs.menu->advanced-filters#applyOnClose hidden.bs.menu->advanced-filters#restoreValueDropdown"
+.advanced-filters data-controller="advanced-filters" data-advanced-filters-operators-value=advanced_filter_operators_json data-action="change->advanced-filters#connectorChanged change->advanced-filters#fieldChanged change->advanced-filters#operatorChanged hide.bs.menu->advanced-filters#applyOnClose"
   = button_tag class: "advanced-filters__toggle #{hidden_class}", type: "button", data: { "filter-target": "advancedFiltersToggle", "advanced-filters-target": "toggle", "bs-toggle": "menu", "bs-auto-close": "outside", "bs-expanded": "false" } do
     span Advanced Filters
     span.active-badge class=badge_class data-advanced-filters-target="badge" = advanced_conditions.size

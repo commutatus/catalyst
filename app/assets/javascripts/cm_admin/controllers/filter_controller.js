@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-import { syncCombobox } from "cm_admin/controllers/select_controller";
+import { selectComboboxValues } from "cm_admin/controllers/select_controller";
 import {
   decodeFilterParams,
   encodeFilterParams,
@@ -11,7 +11,6 @@ const FILTER_INPUT_SELECTOR = '[data-filter-target="filterInput"]';
 const FILTER_FIELD_SELECTOR = '[data-filter-target="filter"]';
 const SELECT_OPTION_SELECTOR = ".menu-item[data-bs-value]";
 const SELECT_ALL_VALUE = "cm_select_all";
-const SELECT_ALL_OPTION_SELECTOR = `${SELECT_OPTION_SELECTOR}[data-bs-value="${SELECT_ALL_VALUE}"]`;
 const UNSAFE_PARAM_KEYS = ["__proto__", "constructor", "prototype"];
 
 function hasValue(value) {
@@ -210,31 +209,15 @@ export default class extends Controller {
 
   connect() {
     this.initializeFilterLabels();
-    this.element
-      .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
-      .forEach((option) => {
-        const toggle = option
-          .closest(".position-relative")
-          ?.querySelector(FILTER_INPUT_SELECTOR);
-        if (toggle) this.syncSelectAllState(toggle);
-      });
     // Stimulus reads `hide.bs.menu->` as a `hide` event with a key filter, so
     // Bootstrap's namespaced events are bound directly.
     this.element.addEventListener("hide.bs.menu", this.multiSelectMenuHidden);
-    this.element.addEventListener(
-      "change.bs.combobox",
-      this.multiSelectChanged,
-    );
   }
 
   disconnect() {
     this.element.removeEventListener(
       "hide.bs.menu",
       this.multiSelectMenuHidden,
-    );
-    this.element.removeEventListener(
-      "change.bs.combobox",
-      this.multiSelectChanged,
     );
   }
 
@@ -249,11 +232,6 @@ export default class extends Controller {
     if (toggle) this.commitWrapperFilter(toggle.parentElement, toggle);
   };
 
-  multiSelectChanged = (event) => {
-    const toggle = this.multiSelectToggle(event);
-    if (toggle) this.applySelectAll(toggle, event.item);
-  };
-
   filterChanged(event) {
     this.commitFilterInput(event.currentTarget);
   }
@@ -265,39 +243,6 @@ export default class extends Controller {
     const value = toggle.value || "";
     this.syncFilterChipState(toggle, value);
     getFilteredData("single_select", value, toggle.dataset.dbColumn);
-  }
-
-  applySelectAll(toggle, item) {
-    if (item?.dataset.bsValue === SELECT_ALL_VALUE) {
-      const select = item.classList.contains("selected");
-      item.classList.remove("selected");
-      item.setAttribute("aria-selected", "false");
-      toggle.nextElementSibling
-        .querySelectorAll(SELECT_OPTION_SELECTOR)
-        .forEach((option) => {
-          if (option === item) return;
-          option.classList.toggle("selected", select);
-          option.setAttribute("aria-selected", String(select));
-        });
-    }
-    this.syncSelectAllState(toggle);
-  }
-
-  syncSelectAllState(toggle) {
-    const menu = toggle.nextElementSibling;
-    const selectAll = menu?.querySelector(SELECT_ALL_OPTION_SELECTOR);
-    if (!selectAll) return;
-
-    const others = [
-      ...menu.querySelectorAll(
-        `${SELECT_OPTION_SELECTOR}:not(${SELECT_ALL_OPTION_SELECTOR})`,
-      ),
-    ];
-    selectAll.classList.toggle(
-      "all-selected",
-      others.length > 0 &&
-        others.every((option) => option.classList.contains("selected")),
-    );
   }
 
   syncFilterChipState(filterInput, value) {
@@ -492,14 +437,7 @@ export default class extends Controller {
   clearFilterInput(filterInput, wrapper) {
     const { filterType } = filterInput.dataset;
     if (filterType === "single_select" || filterType === "multi_select") {
-      filterInput.nextElementSibling
-        ?.querySelectorAll(`${SELECT_OPTION_SELECTOR}.selected`)
-        .forEach((option) => {
-          option.classList.remove("selected");
-          option.setAttribute("aria-selected", "false");
-        });
-      syncCombobox(filterInput);
-      this.syncSelectAllState(filterInput);
+      selectComboboxValues(filterInput, []);
       this.syncFilterChipState(filterInput, "");
       return;
     }

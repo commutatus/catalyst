@@ -502,32 +502,21 @@ module CmAdmin
       end
 
       def fetch_selected_options(object, cm_field, value)
-        return [] if value.blank?
+        pairs = cm_field.fetch_config.selected_option_pairs(value)
+        return pairs if pairs
 
-        config = cm_field.fetch_config
-        model = config[:model].constantize
-        unless model.column_names.include?(config[:value])
-          return cm_field.collection.presence || [] if cm_field.helper_method.blank?
+        return cm_field.collection.presence || [] if cm_field.helper_method.blank?
 
-          options = send(cm_field.helper_method, object, cm_field.field_name)
-          return options
-        end
-
-        model.where(config[:value] => value).map do |record|
-          [record.public_send(config[:title]), record.public_send(config[:value])]
-        end
+        send(cm_field.helper_method, object, cm_field.field_name)
       end
 
       def select_fetch_data_attributes(form_obj, cm_field)
-        config = cm_field.fetch_config
+        config = cm_field.fetch_config&.with_object(form_obj.object)
         return {} unless config
 
-        payload = config.merge(object_class: form_obj.object.class.name, object_id: form_obj.object.id)
-        config_hash = Rails.application.message_verifier(:cm_admin_fetch_config).generate(payload)
-
         {
-          select_fetch_url_value: cm_admin.fetch_options_path(config: config_hash),
-          select_dependent_fields_value: config[:dependent_fields].index_with { |field| form_obj.field_name(field) }
+          select_fetch_url_value: cm_admin.fetch_options_path(config: config.signed_payload),
+          select_dependent_fields_value: config.dependent_fields.index_with { |field| form_obj.field_name(field) }
         }
       end
 
