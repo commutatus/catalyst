@@ -37,23 +37,6 @@ module CmAdmin
         CmAdmin::Models::Filter.operator_options_map.to_json
       end
 
-      def advanced_filter_dropdown_data(filter, value)
-        selected_values = Array(value).map(&:to_s)
-        options = filter_options_for(filter).map do |option|
-          text, option_value = filter_option_pair(option)
-          {text: text, value: option_value.to_s, selected: selected_values.include?(option_value.to_s)}
-        end
-        selected_options = options.select { |option| option[:selected] }
-        multi = filter.filter_type == :multi_select
-
-        {
-          multi: multi,
-          options: options,
-          selected_texts: selected_options.pluck(:text),
-          input_value: multi ? selected_options.pluck(:value).join(",") : selected_options.dig(0, :value)
-        }
-      end
-
       private
 
       def raw_filter_params

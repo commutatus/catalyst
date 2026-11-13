@@ -7,6 +7,7 @@ import {
   serializeParams,
 } from "cm_admin/controllers/filter_controller";
 import { markViewChanged } from "cm_admin/utils/view_state";
+import { selectComboboxValues } from "cm_admin/controllers/select_controller";
 
 const CONDITION_SELECTOR = '[data-advanced-filters-target="condition"]';
 const CONNECTOR_SELECTOR = ":scope > .advanced-filters__connector";
@@ -14,17 +15,8 @@ const CONNECTOR_LABEL_SELECTOR = ".advanced-filters__connector-label";
 const CONNECTOR_SELECT_SELECTOR = '[data-advanced-filters-target="connector"]';
 const FIELD_SELECTOR = '[data-advanced-filters-target="field"]';
 const VALUE_SELECTOR = '[data-advanced-filters-target="value"]';
-const VALUE_OPTION_SELECTOR = '[data-behaviour="value-option"]';
-const VALUE_CHECKBOX_SELECTOR = '[data-behaviour="value-checkbox"]';
-const CHECKED_VALUE_CHECKBOX_SELECTOR = `${VALUE_CHECKBOX_SELECTOR}:checked`;
-const SELECT_ALL_VALUE = "cm_select_all";
-const SELECT_ALL_OPTION_SELECTOR = `${VALUE_OPTION_SELECTOR}[data-value="${SELECT_ALL_VALUE}"]`;
-const VALUE_INPUT_SELECTOR = '[data-behaviour="value-input"]';
-const VALUE_LABEL_SELECTOR = '[data-behaviour="value-label"]';
-const VALUE_BADGE_SELECTOR = '[data-behaviour="value-badge"]';
-const VALUE_CHIPS_SELECTOR = '[data-behaviour="value-chips"]';
-const VALUE_DROPDOWN_SELECTOR = '[data-behaviour="value-dropdown"]';
-const VALUE_TRIGGER_SELECTOR = '[data-bs-toggle="menu"]';
+const COMBOBOX_SELECTOR = ".combobox-toggle";
+const VALUE_INPUT_SELECTOR = `${COMBOBOX_SELECTOR}, [data-behaviour="value-input"]`;
 const RANGE_INPUT_SELECTOR = '[data-behaviour="range-input"]';
 const DATE_PICKER_SELECTOR = "[data-date-picker]";
 const OPERATOR_SELECTOR = "select.advanced-filters__operator";
@@ -51,24 +43,16 @@ export default class extends Controller {
   static values = { operators: Object };
 
   connect() {
-    this._teleportedValueMenus = new Set();
     this.element
       .querySelectorAll(DATE_PICKER_SELECTOR)
       .forEach((input) => this.initializeDateInput(input));
     this.conditionTargets.forEach((condition) =>
       this.syncConditionOperators(condition),
     );
-    this.element
-      .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
-      .forEach((option) =>
-        this.syncSelectAllOption(option.closest(VALUE_DROPDOWN_SELECTOR)),
-      );
     this.syncAllConnectors();
   }
 
   disconnect() {
-    this._teleportedValueMenus.forEach((menu) => menu.remove());
-    this._teleportedValueMenus.clear();
     this.element
       .querySelectorAll(DATE_PICKER_SELECTOR)
       .forEach((input) => input._flatpickr?.destroy());
@@ -172,10 +156,7 @@ export default class extends Controller {
 
     const mode = operator.selectedOptions[0]?.dataset.valueMode ?? "single";
     this.setValueControlDisabled(control, mode === "none");
-    if (mode === "none") {
-      this.hideValueDropdown(control);
-      this.clearValueControl(control);
-    }
+    if (mode === "none") this.clearValueControl(control);
 
     const rangeInputs = control.querySelectorAll(RANGE_INPUT_SELECTOR);
     if (rangeInputs.length > 1) {
@@ -207,29 +188,12 @@ export default class extends Controller {
   }
 
   clearValueControl(control) {
-    const input = control.querySelector(VALUE_INPUT_SELECTOR);
-    if (input) input.value = "";
-
-    const label = control.querySelector(VALUE_LABEL_SELECTOR);
-    if (label) label.textContent = label.dataset.placeholder ?? "";
-
-    const badge = control.querySelector(VALUE_BADGE_SELECTOR);
-    if (badge) {
-      badge.textContent = "";
-      badge.classList.add("hidden");
+    const combobox = control.querySelector(COMBOBOX_SELECTOR);
+    if (combobox) selectComboboxValues(combobox, []);
+    else {
+      const input = control.querySelector(VALUE_INPUT_SELECTOR);
+      if (input) input.value = "";
     }
-
-    const menu = this.valueMenuFor(control);
-    menu
-      ?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR)
-      .forEach((checkbox) => (checkbox.checked = false));
-    menu
-      ?.querySelectorAll(".list-item.selected")
-      .forEach((option) => option.classList.remove("selected"));
-
-    const chips = menu?.querySelector(VALUE_CHIPS_SELECTOR);
-    chips?.replaceChildren();
-    chips?.classList.remove("active");
   }
 
   swapValueControl(condition, dbColumn) {
@@ -250,7 +214,7 @@ export default class extends Controller {
   }
 
   rangeValueChanged(event) {
-    const control = this.valueControlFor(event.currentTarget);
+    const control = event.currentTarget.closest(VALUE_SELECTOR);
     if (!control) return;
 
     this.syncRangeValue(control);
@@ -348,227 +312,7 @@ export default class extends Controller {
     fp.calendarContainer.addEventListener("keyup", (e) => e.stopPropagation());
   }
 
-  selectValueOption(event) {
-    const option = event.currentTarget;
-    const control = this.valueControlFor(option);
-    if (!control) return;
-
-    if (control.dataset.filterType === "multi_select") {
-      const checkbox = option.querySelector(VALUE_CHECKBOX_SELECTOR);
-      if (!event.target.closest(VALUE_CHECKBOX_SELECTOR))
-        checkbox.checked = !checkbox.checked;
-      this.syncSelectAllOption(this.valueMenuFor(control), option);
-      this.syncValueControl(control);
-      this.clearValueSearch(control);
-      return;
-    }
-
-    this.valueMenuFor(control)
-      ?.querySelector(".list-item.selected")
-      ?.classList.remove("selected");
-    option.classList.add("selected");
-    control.querySelector(VALUE_INPUT_SELECTOR).value = option.dataset.value;
-    control.querySelector(VALUE_LABEL_SELECTOR).textContent =
-      option.textContent.trim();
-    this.clearValueSearch(control);
-  }
-
-  removeValueChip(event) {
-    event.preventDefault();
-    event.stopPropagation();
-    const control = this.valueControlFor(event.currentTarget);
-    if (!control) return;
-
-    const chipText = event.currentTarget
-      .closest(".chip")
-      ?.querySelector("span")
-      ?.textContent.trim();
-    const option = Array.from(
-      this.valueMenuFor(control)?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? [],
-    ).find((el) => el.textContent.trim() === chipText);
-    if (option) option.querySelector(VALUE_CHECKBOX_SELECTOR).checked = false;
-    this.syncValueControl(control);
-  }
-
-  clearValueOptions(event) {
-    event.preventDefault();
-    const control = this.valueControlFor(event.currentTarget);
-    if (!control) return;
-
-    this.valueMenuFor(control)
-      ?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR)
-      .forEach((checkbox) => (checkbox.checked = false));
-    this.syncValueControl(control);
-  }
-
-  closeValueDropdown(event) {
-    const control = this.valueControlFor(event.currentTarget);
-    if (control) this.hideValueDropdown(control);
-  }
-
-  searchValueOptions(event) {
-    event.stopPropagation();
-    this.filterValueOptions(event.currentTarget);
-  }
-
-  filterValueOptions(searchInput) {
-    const searchValue = searchInput.value.toUpperCase();
-    searchInput
-      .closest(".popup-inner")
-      ?.querySelectorAll(".list-area > *")
-      .forEach((option) => {
-        option.style.display = option.textContent
-          .toUpperCase()
-          .includes(searchValue)
-          ? "flex"
-          : "none";
-      });
-  }
-
-  clearValueSearch(control) {
-    const searchInput =
-      this.valueMenuFor(control)?.querySelector(".search-area input");
-    if (!searchInput) return;
-    searchInput.value = "";
-    this.filterValueOptions(searchInput);
-  }
-
-  syncSelectAllOption(menu, changedOption = null) {
-    const selectAllOption = menu?.querySelector(SELECT_ALL_OPTION_SELECTOR);
-    if (!selectAllOption) return;
-
-    const selectAllCheckbox = selectAllOption.querySelector(
-      VALUE_CHECKBOX_SELECTOR,
-    );
-    const optionCheckboxes = Array.from(
-      menu.querySelectorAll(VALUE_OPTION_SELECTOR),
-    )
-      .filter((option) => option !== selectAllOption)
-      .map((option) => option.querySelector(VALUE_CHECKBOX_SELECTOR));
-
-    if (changedOption === selectAllOption) {
-      optionCheckboxes.forEach((checkbox) => {
-        checkbox.checked = selectAllCheckbox.checked;
-      });
-    } else {
-      selectAllCheckbox.checked =
-        optionCheckboxes.length > 0 &&
-        optionCheckboxes.every((checkbox) => checkbox.checked);
-    }
-  }
-
-  syncValueControl(control) {
-    const menu = this.valueMenuFor(control);
-    this.syncSelectAllOption(menu);
-    const checked = Array.from(
-      menu?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR) ?? [],
-    ).filter((checkbox) => checkbox.value !== SELECT_ALL_VALUE);
-    const selectedTexts = checked.map((checkbox) =>
-      checkbox.closest(VALUE_OPTION_SELECTOR).textContent.trim(),
-    );
-
-    const chipsArea = menu?.querySelector(VALUE_CHIPS_SELECTOR);
-    chipsArea?.replaceChildren(
-      ...checked.map((checkbox) => {
-        const chip = document.createElement("div");
-        chip.className = "chip";
-        const label = document.createElement("span");
-        label.textContent = checkbox
-          .closest(VALUE_OPTION_SELECTOR)
-          .textContent.trim();
-        const remove = document.createElement("span");
-        remove.dataset.behaviour = "selected-chip";
-        remove.dataset.action = "click->advanced-filters#removeValueChip";
-        remove.innerHTML = '<i class="fa fa-times"></i>';
-        chip.append(label, remove);
-        return chip;
-      }),
-    );
-    chipsArea?.classList.toggle("active", checked.length > 0);
-
-    control.querySelector(VALUE_INPUT_SELECTOR).value = checked
-      .map((checkbox) => checkbox.value)
-      .join(",");
-
-    const label = control.querySelector(VALUE_LABEL_SELECTOR);
-    label.textContent = selectedTexts.length
-      ? selectedTexts[0]
-      : label.dataset.placeholder;
-
-    const badge = control.querySelector(VALUE_BADGE_SELECTOR);
-    if (badge) {
-      badge.textContent = `+ ${selectedTexts.length - 1}`;
-      badge.classList.toggle("hidden", selectedTexts.length <= 1);
-    }
-  }
-
-  hideValueDropdown(control) {
-    const trigger = control.querySelector(VALUE_TRIGGER_SELECTOR);
-    if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
-  }
-
-  teleportValueDropdown(event) {
-    const control = event.target.closest(VALUE_SELECTOR);
-    const menu = this.valueMenuFor(control);
-    if (!control || !menu) return;
-
-    menu.style.minWidth = `${control.offsetWidth}px`;
-    menu._valueControl = control;
-    control._valueMenu = menu;
-    this._teleportedValueMenus.add(menu);
-    this.element.querySelector(".advanced-filters__menu")?.appendChild(menu);
-  }
-
-  restoreValueDropdown(event) {
-    const control = event.target.closest(VALUE_SELECTOR);
-    if (!control) {
-      if (this.hasToggleTarget && event.target === this.toggleTarget)
-        this.hideTeleportedValueMenus();
-      return;
-    }
-
-    const menu = control._valueMenu;
-    if (!menu) return;
-
-    control.appendChild(menu);
-    menu.style.minWidth = "";
-    delete control._valueMenu;
-    delete menu._valueControl;
-    this._teleportedValueMenus.delete(menu);
-  }
-
-  hideTeleportedValueMenus() {
-    this._teleportedValueMenus.forEach((menu) => {
-      const trigger = menu._valueControl?.querySelector(VALUE_TRIGGER_SELECTOR);
-      if (trigger) bootstrap.Menu.getInstance(trigger)?.hide();
-    });
-  }
-
-  valueControlFor(element) {
-    return (
-      element.closest(VALUE_SELECTOR) ??
-      element.closest(VALUE_DROPDOWN_SELECTOR)?._valueControl ??
-      null
-    );
-  }
-
-  valueMenuFor(control) {
-    return (
-      control?._valueMenu ?? control?.querySelector(VALUE_DROPDOWN_SELECTOR)
-    );
-  }
-
-  removeValueMenu(control) {
-    const menu = control?._valueMenu;
-    if (!menu) return;
-    menu.remove();
-    this._teleportedValueMenus.delete(menu);
-    delete control._valueMenu;
-    delete menu._valueControl;
-  }
-
   teardownValueControl(control) {
-    this.removeValueMenu(control);
     control?.querySelector(DATE_PICKER_SELECTOR)?._flatpickr?.destroy();
   }
 
@@ -680,31 +424,8 @@ export default class extends Controller {
       return;
     }
 
-    const selected = new Set(
-      (Array.isArray(value) ? value : [value]).map(String),
-    );
-    const menu = this.valueMenuFor(control);
-
-    if (filterType === "multi_select") {
-      menu?.querySelectorAll(VALUE_OPTION_SELECTOR).forEach((option) => {
-        option.querySelector(VALUE_CHECKBOX_SELECTOR).checked = selected.has(
-          option.dataset.value,
-        );
-      });
-      this.syncValueControl(control);
-      return;
-    }
-
-    const option = Array.from(
-      menu?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? [],
-    ).find((el) => selected.has(el.dataset.value));
-    if (!option) return;
-
-    menu.querySelector(".list-item.selected")?.classList.remove("selected");
-    option.classList.add("selected");
-    control.querySelector(VALUE_INPUT_SELECTOR).value = option.dataset.value;
-    control.querySelector(VALUE_LABEL_SELECTOR).textContent =
-      option.textContent.trim();
+    const combobox = control.querySelector(COMBOBOX_SELECTOR);
+    if (combobox) selectComboboxValues(combobox, [value].flat());
   }
 
   apply(event) {

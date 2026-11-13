@@ -15,7 +15,7 @@
   = select_tag 'advanced_filter_operator', options_for_select(operator_options, selected_operator), id: nil, class: 'advanced-filters__operator tom-select tom-select--ellipsis', aria: { label: 'Filter operator' }, data: { 'dropdown-min-width' => 200 }
   - case selected_filter&.filter_type
   - when :single_select, :multi_select
-    = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value'], value_mode: value_mode
+    = render 'cm_admin/main/filters/advanced_filter_value_dropdown', filter: selected_filter, value: condition['value']
   - when :range
     = render 'cm_admin/main/filters/advanced_filter_value_range', filter: selected_filter, value: condition['value'], value_mode: value_mode
   - when :date

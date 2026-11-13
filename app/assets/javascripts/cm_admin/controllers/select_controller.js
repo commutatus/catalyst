@@ -4,12 +4,23 @@ import {
   siblingFilterValues
 } from "cm_admin/utils/fetch_options";
 
+const SELECT_ALL_VALUE = "cm_select_all";
 const CHECK_ICON =
   '<svg class="menu-item-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 4 5 8-8"/></svg>';
 
 // A combobox has no real <select>, so after each pick copy the selected values
 // onto the toggle and the hidden inputs, and fire a plain `change` like a select.
 document.addEventListener("change.bs.combobox", (event) => {
+  if (event.item?.dataset.bsValue === SELECT_ALL_VALUE) {
+    const items = event.item.classList.contains("selected")
+      ? menuItems(event.target)
+      : [];
+    selectComboboxValues(
+      event.target,
+      items.map((item) => item.dataset.bsValue)
+    );
+  }
+  syncSelectAllState(event.target);
   syncCombobox(event.target);
   if (event.target.closest("form")) window.hasUnsavedChanges = true;
   event.target.dispatchEvent(new Event("change", { bubbles: true }));
@@ -21,6 +32,7 @@ document.addEventListener("show.bs.combobox", (event) => {
     parseInt(event.target.dataset.bsMinWidth, 10) || 0
   );
   event.target.nextElementSibling.style.minWidth = `${minWidth}px`;
+  syncSelectAllState(event.target);
 });
 
 window.addEventListener(
@@ -68,6 +80,38 @@ export function syncCombobox(toggle) {
     ?.replaceChildren(...items.map(buildPill));
 }
 
+function menuItems(toggle) {
+  return [
+    ...toggle.nextElementSibling.querySelectorAll(
+      `.menu-item[data-bs-value]:not([data-bs-value=""]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
+    )
+  ];
+}
+
+function syncSelectAllState(toggle) {
+  const items = menuItems(toggle);
+  toggle.nextElementSibling
+    .querySelector(`.menu-item[data-bs-value="${SELECT_ALL_VALUE}"]`)
+    ?.classList.toggle(
+      "all-selected",
+      items.length > 0 &&
+        items.every((item) => item.classList.contains("selected"))
+    );
+}
+
+export function selectComboboxValues(toggle, values) {
+  const selected = new Set(values.map(String));
+  toggle.nextElementSibling
+    .querySelectorAll(".menu-item[data-bs-value]")
+    .forEach((item) => {
+      const isSelected = selected.has(item.dataset.bsValue);
+      item.classList.toggle("selected", isSelected);
+      item.setAttribute("aria-selected", String(isSelected));
+    });
+  bootstrap.Combobox.getOrCreateInstance(toggle)._updateToggleText();
+  syncCombobox(toggle);
+}
+
 function buildPill(item) {
   const pill = document.createElement("span");
   pill.className = "cm-combobox-pill";
@@ -102,23 +146,18 @@ export function setComboboxOptions(toggle, options) {
   const menu = toggle.nextElementSibling;
   menu
     .querySelectorAll(
-      '.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="cm_select_all"])'
+      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
     )
     .forEach((item) => item.remove());
-  menu.querySelector(".selected")?.classList.remove("selected");
   options.forEach(([label, value]) => addMenuItem(toggle, label, value));
-
-  const display = toggle.querySelector(".combobox-value");
-  display.textContent = toggle.dataset.bsPlaceholder;
-  display.classList.add("combobox-placeholder");
-  syncCombobox(toggle);
+  selectComboboxValues(toggle, []);
 }
 
 function replaceUnselectedOptions(toggle, options) {
   const menu = toggle.nextElementSibling;
   menu
     .querySelectorAll(
-      '.menu-item:not(.selected):not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="cm_select_all"])'
+      `.menu-item:not(.selected):not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
     )
     .forEach((item) => item.remove());
   const selected = [...menu.querySelectorAll(".menu-item.selected")].map(
