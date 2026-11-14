@@ -14,6 +14,11 @@ RSpec.describe CmAdmin::CtBotReplyService do
         permission.scope_name = "all"
       end
     end
+    %w[index show].each do |action|
+      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
+        permission.scope_name = "all"
+      end
+    end
     @openrouter_api_key = RubyLLM.config.openrouter_api_key
     RubyLLM.config.openrouter_api_key = "test"
     allow(CtBotReplyJob).to receive(:perform_later)
