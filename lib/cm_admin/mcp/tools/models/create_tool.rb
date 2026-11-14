@@ -24,6 +24,7 @@ module CmAdmin
               ::CmCurrent.action_type = "default"
               ::CmCurrent.action_name = "create"
 
+              ensure_foreign_keys_visible!(args)
               record = model.new(form_input.attributes_for(args))
               CmAdmin::Authorization.ensure_within_scope!(record, CmAdmin::Authorization.policy_scope(model.name, :create, missing: :none))
               CmAdmin::Authorization.authorize!(model.name, record, :create, missing: :deny)
@@ -32,6 +33,22 @@ module CmAdmin
             end
 
             private
+
+            def ensure_foreign_keys_visible!(args)
+              assignable = form_input.assignable_names
+              model.reflect_on_all_associations(:belongs_to).each do |reflection|
+                fk = reflection.foreign_key.to_s
+                next if reflection.polymorphic? || args[fk].blank? || assignable.exclude?(fk)
+
+                parent_model = ::CmAdmin::Model.find_by(name: reflection.klass.name)
+                raise ArgumentError, "#{reflection.klass.name} is not available to MCP tools" if parent_model.nil?
+
+                scope = CmAdmin::Authorization.policy_scope(parent_model.name, :index, missing: :none)
+                parent = CmAdmin::Authorization.find_record(scope, args[fk])
+                CmAdmin::Authorization.authorize!(parent_model.name, parent, :show, missing: :deny)
+                args[fk] = parent.id
+              end
+            end
 
             def tool_description(cm_model)
               "Create a #{cm_model.name} using the fields of its cm-admin form. " \
