@@ -71,6 +71,17 @@ RSpec.describe CmAdmin::MigrationChecker do
     end
   end
 
+  describe ".find_pending_changes with the bundled templates" do
+    before { allow(described_class).to receive(:table_exists?).and_return(false) }
+
+    it "does not flag templates superseded by a later migration" do
+      pending_migrations = described_class.send(:find_pending_changes)
+
+      expect(pending_migrations).not_to include("create_cm_index_preferences")
+      expect(pending_migrations).to include("create_cm_comments")
+    end
+  end
+
   describe ".forward_migration_body" do
     it "extracts the up body and excludes the down section" do
       content = <<~RUBY

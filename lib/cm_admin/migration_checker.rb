@@ -17,11 +17,13 @@ module CmAdmin
       def find_pending_changes(migrations_path = DEFAULT_MIGRATIONS_PATH)
         return [] unless Dir.exist?(migrations_path)
 
+        templates = Dir.glob(File.join(migrations_path, "*.tt")).to_h { |file| [File.basename(file, ".tt"), File.read(file)] }
+
         pending_migrations = []
-        Dir.glob(File.join(migrations_path, "*.tt")).each do |file|
-          migration_name = File.basename(file, ".tt")
-          content = forward_migration_body(File.read(file))
-          operations = parse_migration_operations(content)
+        templates.each do |migration_name, content|
+          next if superseded?(migration_name, templates)
+
+          operations = parse_migration_operations(forward_migration_body(content))
 
           has_pending = operations.any? { |op| check_operation(op) }
           pending_migrations << migration_name if has_pending
@@ -38,6 +40,11 @@ module CmAdmin
         content[/^  def up\s*\n(.*?)^  end$/m, 1] ||
           content[/^  def change\s*\n(.*?)^  end$/m, 1] ||
           content
+      end
+
+      def superseded?(migration_name, templates)
+        created_tables = templates[migration_name].scan(/create_table\s+:(\w+)/).flatten
+        templates.any? { |name, content| name != migration_name && content.scan(/drop_table\s+:(\w+)/).flatten.intersect?(created_tables) }
       end
 
       # operations used so far.
