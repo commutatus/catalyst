@@ -160,6 +160,7 @@ module CmAdmin
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
       acts -= ([] << except).flatten if except.present?
+      acts = drop_history_without_paper_trail(acts, explicitly_requested: Array(only).include?(:history))
 
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
@@ -174,6 +175,11 @@ module CmAdmin
         @available_actions << action
       end
       @actions_set = true
+    end
+
+    # The history page reads `versions`, which only exists once the model declares `has_paper_trail`.
+    def paper_trail_enabled?
+      @ar_model.method_defined?(:versions)
     end
 
     def mcp_actions(only: [], except: [])
@@ -396,6 +402,17 @@ module CmAdmin
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
       namespace.const_set(name, value)
+    end
+
+    # Dropped rather than raised: host apps already list `history` in `actions only:` for models without PaperTrail,
+    # and raising would stop them booting.
+    def drop_history_without_paper_trail(acts, explicitly_requested:)
+      return acts if paper_trail_enabled? || acts.exclude?(:history)
+
+      if explicitly_requested
+        Rails.logger.warn("[cm-admin] Ignoring the history action for #{@ar_model.name}: add `has_paper_trail` to the model to enable it.")
+      end
+      acts - [:history]
     end
   end
 end
