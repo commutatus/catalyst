@@ -109,6 +109,31 @@ and Node from `.tool-versions` (via mise) and the gems, starts PostgreSQL and Re
 `config/database.yml`, prepares the test database, builds assets if missing and exports
 `RAILS_TEST_VERSION`, `BUNDLE_PATH` and the toolchain for later commands.
 
+## AI rules and skills
+
+Coding conventions come from [ai-workflow-config](https://github.com/commutatus/ai-workflow-config), synced
+by [cm-tools](https://github.com/commutatus/cm-tools). The team uses both Devin and Claude Code, so the
+project keeps one copy per tool:
+
+| Tool        | Rules           | Docs           |
+| ----------- | --------------- | -------------- |
+| Devin       | `.devin/rules`  | `.devin/docs`  |
+| Claude Code | `.claude/rules` | `.claude/docs` |
+
+Both are generated: don't edit them by hand. Change the rule in ai-workflow-config, then sync **both**
+providers so the two copies stay identical, and commit the result:
+
+```bash
+cm-tools ai-config-sync --platform rails --provider devin
+cm-tools ai-config-sync --platform rails --provider claude
+```
+
+Add `--verify` to check whether a sync is needed. Claude Code loads `.claude/rules/commit-message.md` in every
+session and the other rules when it reads a matching file (their `paths` front matter).
+
+Skills (`/do-task`, `/review-and-fix`, …) are linked into each developer's home directory by the same commands
+(`~/.config/devin/skills`, `~/.claude/skills`), so Claude Code cloud sessions don't have them.
+
 ## Running tests
 
 From `feature-app/`, with `RAILS_TEST_VERSION` and `BUNDLE_PATH` still exported:
@@ -131,7 +156,7 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 1. Make the change; add or update specs under `feature-app/spec/`.
 2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
 3. Lint changed files (see [Lint](#lint)).
-4. Commit (Conventional Commits, see `.devin/rules/commit-message.md`) and push the branch.
+4. Commit (Conventional Commits, see `commit-message.md` in [AI rules](#ai-rules-and-skills)) and push the branch.
 5. Run `bin/ci` from the repo root to lint and sign off the pushed commit
    (see [Local lint and GitHub signoff](#local-lint-and-github-signoff)). Rerun it after every push.
 
@@ -243,4 +268,5 @@ npm run build    # or `npm start` for a dev server
   commits unless the change is intended:
   `git checkout -- feature-app/Gemfile.lock feature-app/gemfiles`.
 - There is no root `spec/` directory; write specs under `feature-app/spec/`.
-- See `.devin/rules/` for coding conventions (commit messages, comments, StandardRB, Prettier, DSL usage).
+- See [AI rules and skills](#ai-rules-and-skills) for coding conventions (commit messages, comments, StandardRB,
+  Prettier, DSL usage).
