@@ -85,13 +85,9 @@ RSpec.describe "History action and PaperTrail", type: :request do
       expect(model.available_actions.map(&:name)).to include("history")
     end
 
-    it "drops an explicitly requested history action without PaperTrail and logs a warning instead of raising" do
-      allow(Rails.logger).to receive(:warn)
-
-      model = build_model("HistoryProbeExplicit", paper_trail: false) { actions only: %i[index show history] }
-
-      expect(model.available_actions.map(&:name)).to contain_exactly("index", "show")
-      expect(Rails.logger).to have_received(:warn).with(/history action for HistoryProbeExplicit.*has_paper_trail/)
+    it "raises a clear error when history is requested explicitly without PaperTrail" do
+      expect { build_model("HistoryProbeExplicit", paper_trail: false) { actions only: %i[index show history] } }
+        .to raise_error(CmAdmin::Error, /HistoryProbeExplicit lists :history.*has_paper_trail/)
     end
 
     it "keeps an explicitly requested history action with PaperTrail" do
