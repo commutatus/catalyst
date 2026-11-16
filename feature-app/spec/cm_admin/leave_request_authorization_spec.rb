@@ -159,13 +159,25 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
       end
     end
 
-    it "denies updates it cannot verify stay in scope" do
+    it "allows an update that keeps the request in scope" do
+      patch :update, params: default_params.merge(
+        id: scoped_request.id,
+        leave_request: {reason: "Updated while approved"}
+      )
+
+      expect(scoped_request.reload.reason).to eq("Updated while approved")
+    end
+
+    it "allows a status change that stays in scope" do
+      patch :update, params: default_params.merge(id: scoped_request.id, leave_request: {status: "availed"})
+
+      expect(scoped_request.reload.status).to eq("availed")
+    end
+
+    it "rejects a status change that moves the request out of scope" do
       expect {
-        patch :update, params: default_params.merge(
-          id: scoped_request.id,
-          leave_request: {reason: "Mutated beyond verifiable scope"}
-        )
-      }.not_to change { scoped_request.reload.reason }
+        patch :update, params: default_params.merge(id: scoped_request.id, leave_request: {status: "pending"})
+      }.not_to change { scoped_request.reload.status }
     end
 
     it "denies creates it cannot verify stay in scope" do

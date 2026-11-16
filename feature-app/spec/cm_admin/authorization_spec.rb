@@ -55,8 +55,9 @@ RSpec.describe CmAdmin::Authorization do
     it "rolls back a record created outside an IN-based scope" do
       record = FactoryBot.build(:demo_form, is_active: false)
 
-      expect { described_class.save_within_scope(record, scope) }.to raise_error(Pundit::NotAuthorizedError)
-      expect(DemoForm.where(is_active: false)).to be_empty
+      expect {
+        expect { described_class.save_within_scope(record, scope) }.to raise_error(Pundit::NotAuthorizedError)
+      }.not_to change(DemoForm, :count)
     end
 
     it "rolls back a record moved outside an IN-based scope" do
@@ -70,8 +71,9 @@ RSpec.describe CmAdmin::Authorization do
     it "rejects every record when the scope is empty" do
       record = FactoryBot.build(:demo_form, is_active: true)
 
-      expect { described_class.save_within_scope(record, DemoForm.none) }.to raise_error(Pundit::NotAuthorizedError)
-      expect(DemoForm.where(is_active: true)).to be_empty
+      expect {
+        expect { described_class.save_within_scope(record, DemoForm.none) }.to raise_error(Pundit::NotAuthorizedError)
+      }.not_to change(DemoForm, :count)
     end
 
     it "saves without a check when the scope has no conditions" do
