@@ -27,7 +27,7 @@ asks for confirmation before creating records.
   second `CtBotReplyJob` backs off while the conversation is `running?`
   instead of double-answering
 - **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `CmRole`
-- **Cost tracking** — every LLM request is recorded as a `CtCostTracking`
+- **Cost tracking** — every LLM request is recorded in `ruby_llm_usages`
   (tokens per type, total cost, and the raw request payload for audit), with
   totals rolled up onto each message and conversation
 - **Permission-scoped answers** — tool calls run through the same Pundit
@@ -46,7 +46,7 @@ rails db:migrate
 ```
 
 `add_bot_conversations` creates `ct_bot_conversations`, `ct_bot_messages`,
-`ct_bot_artifacts`, `ct_cost_trackings`, the `ruby_llm_*` persistence tables
+`ct_bot_artifacts`, the `ruby_llm_*` persistence tables
 (`ruby_llm_models`, `ruby_llm_tool_calls`, `ruby_llm_usages`,
 `ruby_llm_queued_messages`, `ruby_llm_mcp_credentials`, `ruby_llm_chat_files`,
 `ruby_llm_batches`, `ruby_llm_provider_files`), and adds
@@ -70,7 +70,7 @@ or association accordingly. See
 
 ```ruby
 # config/initializers/zcm_admin.rb
-config.included_models = [..., CtBotConversation, CtBotMessage, CtBotTranscription, CtCostTracking]
+config.included_models = [..., CtBotConversation, CtBotMessage, CtBotTranscription, RubyLlmUsage]
 ```
 
 ### 3. Add your OpenRouter API key
@@ -217,12 +217,12 @@ runtime behavior (create them via
    card and the calls are declined (recorded `denied`) when the next reply
    begins — the assistant is told the user changed their mind and can ask
    what to change.
-7. `ruby_llm` records each provider call in `ruby_llm_usages`; the service
-   persists the entries created since the reply began as `CtCostTracking`
-   records with the request payload attached. Each tracking refreshes the
-   message's `total_cost` (sum of its trackings), which in turn refreshes the
-   conversation's `total_cost` — visible per message and in the Cost
-   Trackings index (filterable by provider and model).
+7. `ruby_llm` records each provider call in `ruby_llm_usages`, linked to the
+   reply message; the service attaches the raw request payload to each usage
+   created since the reply began. Each usage refreshes the message's
+   `total_cost` (sum of its usages), which in turn refreshes the
+   conversation's `total_cost` — visible per message and in the LLM Usages
+   index.
 8. On failure the reply is marked `failed` with a friendly error message and
    the exception is reported through `CmAdmin.report_error` (`Rails.error`
    with `source: "cm_admin"` — Airbrake and friends still work via their
@@ -231,9 +231,8 @@ runtime behavior (create them via
    attached, linked to the open conversation if any) and enqueues
    `CtBotTranscriptionJob`. The job stores the transcribed text and status;
    each provider attempt is attributed to the transcription in
-   `ruby_llm_usages` (via `owner:`) and persisted as `CtCostTracking`
-   records, then the result is broadcast over the signed
-   `CmAdmin::CtBotTranscriptionChannel` stream. When a message is sent in that
+   `ruby_llm_usages` (via `owner:`), then the result is broadcast over the
+   signed `CmAdmin::CtBotTranscriptionChannel` stream. When a message is sent in that
    conversation, the transcription is linked to the `CtBotMessage`.
 
 ---

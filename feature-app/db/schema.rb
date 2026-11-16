@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_16_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -447,22 +447,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000002) do
     t.index ["ct_bot_conversation_id"], name: "index_ct_bot_transcriptions_on_ct_bot_conversation_id"
     t.index ["ct_bot_message_id"], name: "index_ct_bot_transcriptions_on_ct_bot_message_id"
     t.index ["user_id"], name: "index_ct_bot_transcriptions_on_user_id"
-  end
-
-  create_table "ct_cost_trackings", force: :cascade do |t|
-    t.bigint "cache_read_tokens"
-    t.datetime "created_at", null: false
-    t.jsonb "details", default: {}
-    t.bigint "input_tokens"
-    t.string "model"
-    t.bigint "output_tokens"
-    t.string "provider"
-    t.bigint "thinking_tokens"
-    t.decimal "total_cost_cents", precision: 20, scale: 8
-    t.bigint "trackable_id", null: false
-    t.string "trackable_type", null: false
-    t.datetime "updated_at", null: false
-    t.index ["trackable_type", "trackable_id"], name: "index_ct_cost_trackings_on_trackable"
   end
 
   create_table "ct_file_exports", force: :cascade do |t|

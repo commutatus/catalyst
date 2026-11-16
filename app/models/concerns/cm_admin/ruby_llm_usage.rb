@@ -1,5 +1,5 @@
 module CmAdmin
-  module CtCostTracking
+  module RubyLlmUsage
     extend ActiveSupport::Concern
 
     STATUS_TAG_COLOR = {
@@ -11,48 +11,47 @@ module CmAdmin
 
     included do
       cm_admin do
-        actions only: %i[index show history]
-        display_name "Cost Tracking"
-        icon_name "fa-solid fa-money-bill"
-        policy_scopes [{display_name: "User Only", scope_name: :only_current_user}]
+        actions only: %i[index show]
+        icon_name "fa-solid fa-coins"
+        display_name "LLM Usages"
+        visible_on_sidebar false
 
         cm_index do
-          page_title "Cost Trackings"
-
-          filter :model, :multi_select, placeholder: "Model", display_name: "Model",
-            helper_method: :ct_cost_tracking_model_options
-          filter :provider, :multi_select, placeholder: "Provider", display_name: "Provider",
-            helper_method: :ct_cost_tracking_provider_options
+          page_title "LLM Usages"
 
           column :id
-          column [{ct_bot_message: "id"}, {ct_bot_transcription: "id"}], header: "Trackable", field_type: :association,
-            association_name: "trackable", association_type: "polymorphic"
+          column :operation
           column :provider
           column :model
+          column :status, field_type: :badge, badge_class: CmAdmin::RubyLlmUsage::STATUS_TAG_COLOR
           column :input_tokens, field_type: :integer
           column :output_tokens, field_type: :integer
           column :cache_read_tokens, field_type: :integer
+          column :cache_write_tokens, field_type: :integer
           column :thinking_tokens, field_type: :integer
-          column :total_cost, header: "Total Cost", field_type: :money
-          column :created_at, field_type: :datetime, format: "%H:%M:%S, %d %b, %Y"
+          column :total_cost, field_type: :decimal, precision: 6, header: "Total Cost (USD)"
+          column :created_at, field_type: :datetime
         end
 
         cm_show page_title: :id do
           tab :profile, "" do
             cm_section "Usage Details" do
-              field [{ct_bot_message: "id"}, {ct_bot_transcription: "id"}], label: "Trackable", field_type: :association,
-                association_name: "trackable", association_type: "polymorphic"
+              field :operation
               field :provider
               field :model
+              field :status, field_type: :badge, badge_class: CmAdmin::RubyLlmUsage::STATUS_TAG_COLOR
               field :input_tokens, field_type: :integer
               field :output_tokens, field_type: :integer
               field :cache_read_tokens, field_type: :integer
+              field :cache_write_tokens, field_type: :integer
               field :thinking_tokens, field_type: :integer
-              field :total_cost, label: "Total Cost"
+              field :characters, field_type: :integer
+              field :audio_seconds, field_type: :decimal
+              field :search_units, field_type: :integer
+              field :total_cost, field_type: :decimal, precision: 6, label: "Total Cost (USD)"
             end
             cm_section "Request Details" do
-              field :details
-              field :request_payload_json, label: "Request Payload"
+              field :request_payload_json, label: "Request Payload (JSON)"
             end
             cm_section "Log Details" do
               field :created_at, field_type: :datetime

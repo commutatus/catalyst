@@ -604,12 +604,11 @@ rails generate cm_admin:add_bot_conversations
 - Creates migration for `ct_bot_conversations` (chat conversations per user, linked to a `ruby_llm_models` row, with the run-claim columns `cancelled`, `claim_token` and `claimed_until`)
 - Creates migration for `ct_bot_messages` (messages with rich text content and `attachments`, a string `role` — `user`/`assistant`/`system`/`tool` — and assistant metadata columns such as thinking text, citations and finish reason)
 - Creates migration for `ct_bot_artifacts` (interactive elements such as clarifying-question and confirmation cards)
-- Creates migration for `ct_cost_trackings` (per-request token usage and cost)
 - Creates migration adding `is_catalyst_ai_enabled` to `cm_roles` (per-role opt-in flag)
 
 **Next steps:**
 
-- Add `CtBotConversation, CtBotMessage, CtCostTracking` to `config.included_models` in `zcm_admin.rb`
+- Add `CtBotConversation, CtBotMessage, RubyLlmUsage` to `config.included_models` in `zcm_admin.rb`
 - Upgrading an existing Catalyst AI install? Don't rerun this generator — run `cm_admin:add_ruby_llm_persistence` instead (below)
 - Run `rails db:migrate`
 - Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`

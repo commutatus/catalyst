@@ -41,37 +41,21 @@ RSpec.describe CmAdmin::CtBotTranscriptionService do
     expect(transcription.reload).to have_attributes(status: "success", text: "hello world")
   end
 
-  it "creates a cost tracking per usage entry" do
-    entries = [
-      usage_entry(input: 100, output: 20, audio_seconds: 12.5, cost: 0.01),
-      usage_entry(input: 50, output: 10, audio_seconds: 6.0, cost: 0.005)
-    ]
-    allow(RubyLLM).to receive(:transcribe).and_return(transcription_result(entries:))
-
-    expect { described_class.call(transcription) }
-      .to change { transcription.cost_trackings.count }.by(2)
-
-    tracking = transcription.cost_trackings.first
-    expect(tracking).to have_attributes(
-      provider: "openrouter",
-      model: "openai/gpt-transcribe",
-      input_tokens: 100,
-      output_tokens: 20,
-      cache_read_tokens: 0,
-      thinking_tokens: 0,
-      total_cost_cents: 1
+  it "rolls usage recorded through the RubyLLM ledger up to the transcription total cost" do
+    RubyLLM::Accounting::Usage.record(
+      RubyLLM::Accounting::Usage::Entry.new(
+        operation: :transcription, provider: "openrouter", model: "openai/gpt-transcribe",
+        status: :succeeded, tokens: RubyLLM::Tokens.new, cost: RubyLLM::Cost.from_h({input: 0.25, total: 0.25}),
+        owner: transcription
+      )
     )
-    expect(tracking.details).to include(
-      "operation" => "transcription",
-      "status" => "succeeded",
-      "audio_seconds" => 12.5,
-      "language" => "en",
-      "duration" => 12.5
-    )
+
+    expect(transcription.ruby_llm_usages.count).to eq(1)
+    expect(transcription.reload.total_cost_cents).to eq(25)
   end
 
   it "exposes usage ledger rows owned by the transcription" do
-    usage = RubyLLM::ActiveRecord::Usage.create!(
+    usage = RubyLlmUsage.create!(
       operation: "transcription", provider: "openrouter", model: "openai/gpt-transcribe",
       status: "succeeded", owner: transcription
     )

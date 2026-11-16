@@ -26,7 +26,6 @@ module CmAdmin
     def call
       Current.user = transcription.user
       result = transcription.audio.open { |file| transcribe(file.path) }
-      track_cost(result)
       text = result.text.to_s.strip
       return transcription.update!(status: :failed, error_message: NO_SPEECH_MESSAGE) if text.blank?
 
@@ -48,34 +47,6 @@ module CmAdmin
 
     def transcription_model
       CmAdmin::PlatformSettings.fetch("ct-bot-transcription-model", DEFAULT_MODEL)
-    end
-
-    def track_cost(result)
-      result.ruby_llm_usage_entries.each do |entry|
-        transcription.cost_trackings.create!(
-          provider: entry.provider,
-          model: entry.model,
-          input_tokens: entry.tokens.input || 0,
-          output_tokens: entry.tokens.output || 0,
-          cache_read_tokens: entry.tokens.cache_read || 0,
-          thinking_tokens: entry.tokens.thinking || 0,
-          total_cost_cents: (entry.cost.total || 0) * 100,
-          details: entry_details(entry, result)
-        )
-      end
-    rescue => e
-      Rails.logger.error("CmAdmin::CtBotTranscriptionService cost tracking failed: #{e.class} - #{e.message}")
-      CmAdmin.report_error(e)
-    end
-
-    def entry_details(entry, result)
-      {
-        operation: entry.operation,
-        status: entry.status,
-        audio_seconds: entry.tokens.audio_seconds,
-        language: result.language,
-        duration: result.duration
-      }.compact
     end
   end
 end

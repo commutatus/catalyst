@@ -172,10 +172,12 @@ RSpec.describe CtBotMessage, type: :model do
   end
 
   describe "#refresh_total_cost!" do
-    it "sums the message cost trackings and refreshes the conversation total" do
+    it "sums the message usage ledger and refreshes the conversation total" do
       message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
-      CtCostTracking.create!(trackable: message, provider: "openrouter", model: "test", total_cost_cents: 150)
-      CtCostTracking.create!(trackable: message, provider: "openrouter", model: "test", total_cost_cents: 50)
+      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+        status: "succeeded", total_cost: 1.5)
+      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+        status: "succeeded", total_cost: 0.5)
 
       expect(message.reload.total_cost_cents).to eq(200)
       expect(conversation.reload.total_cost_cents).to eq(200)

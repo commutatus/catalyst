@@ -38,7 +38,7 @@ module CmAdmin
       reply.update!(content: ERROR_MESSAGE, status: :failed, read: false)
     ensure
       if reply&.persisted?
-        track_cost
+        attach_request_payloads
         CmAdmin::CtBotUnreadChannel.broadcast_count(conversation.user_id)
         reply.broadcast
       end
@@ -86,43 +86,19 @@ module CmAdmin
       end
     end
 
-    def track_cost
-      reply.transaction do
-        reply.ruby_llm_usages.each_with_index do |entry, index|
-          tokens = entry.tokens
-          tracking = reply.cost_trackings.create!(
-            provider: entry.provider,
-            model: entry.model,
-            input_tokens: tokens.input || 0,
-            output_tokens: tokens.output || 0,
-            cache_read_tokens: tokens.cache_read || 0,
-            thinking_tokens: tokens.thinking || 0,
-            total_cost_cents: (entry.cost.total || 0) * 100,
-            details: entry_details(entry)
-          )
-          payload = @request_payloads[index] || @request_payloads.last
-          next if payload.blank?
+    def attach_request_payloads
+      reply.ruby_llm_usages.each_with_index do |entry, index|
+        payload = @request_payloads[index] || @request_payloads.last
+        next if payload.blank?
 
-          tracking.request_payload.attach(
-            io: StringIO.new(payload.to_json),
-            filename: "request_payload-#{tracking.id}.json",
-            content_type: "application/json"
-          )
-        end
+        entry.request_payload.attach(
+          io: StringIO.new(payload.to_json),
+          filename: "request_payload-#{entry.id}.json",
+          content_type: "application/json"
+        )
       end
     rescue => e
-      Rails.logger.error("CmAdmin::CtBotReplyService cost tracking failed: #{e.class} - #{e.message}")
-    end
-
-    def entry_details(entry)
-      response = entry.message
-
-      {
-        operation: entry.operation,
-        finish_reason: response&.finish_reason,
-        tool_calls: response&.tool_calls&.map { |call| {name: call.name, arguments: call.arguments} }&.presence,
-        server_tool_use: entry.tokens.server_tool_use
-      }.compact
+      Rails.logger.error("CmAdmin::CtBotReplyService request payload attach failed: #{e.class} - #{e.message}")
     end
 
     def markdown_to_html(markdown)

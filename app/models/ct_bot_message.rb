@@ -5,6 +5,9 @@ class CtBotMessage < ApplicationRecord
   acts_as_message chat: :ct_bot_conversation, chat_class: "CtBotConversation",
     chat_foreign_key: :ct_bot_conversation_id, touch_chat: true, broadcasts: false
 
+  has_many :ruby_llm_usages, -> { chronological }, as: :message, class_name: "RubyLlmUsage",
+    inverse_of: :message, dependent: :nullify
+
   include CmAdmin::CtBotMessage
 
   has_paper_trail
@@ -15,8 +18,6 @@ class CtBotMessage < ApplicationRecord
 
   has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message
   has_many :ct_bot_transcriptions, dependent: :nullify
-  has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
-    dependent: :destroy, inverse_of: :trackable
 
   monetize :total_cost_cents, allow_nil: true
 
@@ -46,7 +47,7 @@ class CtBotMessage < ApplicationRecord
   end
 
   def refresh_total_cost!
-    update_column(:total_cost_cents, cost_trackings.sum(:total_cost_cents))
+    update_column(:total_cost_cents, ruby_llm_usages.sum(:total_cost) * 100)
     refresh_conversation_total_cost
   end
 

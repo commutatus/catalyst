@@ -4,6 +4,9 @@ class CtBotConversation < ApplicationRecord
   acts_as_chat messages: :ct_bot_messages, message_class: "CtBotMessage",
     messages_foreign_key: :ct_bot_conversation_id, owner: :user
 
+  has_many :ruby_llm_usages, -> { chronological }, as: :chat, class_name: "RubyLlmUsage",
+    inverse_of: :chat, dependent: :nullify
+
   has_paper_trail skip: %i[claim_token claimed_until]
 
   DEFAULT_GREETING = "Hi! How can I help you today?".freeze

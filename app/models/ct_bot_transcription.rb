@@ -13,9 +13,7 @@ class CtBotTranscription < ApplicationRecord
   belongs_to :user, class_name: CmAdmin.config.user_class.to_s
   belongs_to :ct_bot_conversation, optional: true
   belongs_to :ct_bot_message, optional: true
-  has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
-    dependent: :destroy, inverse_of: :trackable
-  has_many :ruby_llm_usages, -> { chronological }, as: :owner, class_name: "RubyLLM::ActiveRecord::Usage",
+  has_many :ruby_llm_usages, -> { chronological }, as: :owner, class_name: "RubyLlmUsage",
     inverse_of: :owner, dependent: :nullify
 
   monetize :total_cost_cents, allow_nil: true
@@ -30,7 +28,7 @@ class CtBotTranscription < ApplicationRecord
   after_create_commit :enqueue_transcription
 
   def refresh_total_cost!
-    update_column(:total_cost_cents, cost_trackings.sum(:total_cost_cents))
+    update_column(:total_cost_cents, ruby_llm_usages.sum(:total_cost) * 100)
     ct_bot_conversation&.refresh_total_cost! unless ct_bot_conversation&.destroyed?
   end
 

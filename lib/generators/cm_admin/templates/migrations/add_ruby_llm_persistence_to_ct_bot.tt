@@ -27,11 +27,27 @@ class AddRubyLlmPersistenceToCtBot < ActiveRecord::Migration[<%= ActiveRecord::V
       t.string :finish_reason
     end
 
+    drop_table :ct_cost_trackings, if_exists: true
+
     backfill_conversation_models
     rename_message_attachments
   end
 
   def down
+    create_table :ct_cost_trackings, if_not_exists: true do |t|
+      t.references :trackable, polymorphic: true, null: false
+      t.string :provider
+      t.string :model
+      t.bigint :input_tokens
+      t.bigint :output_tokens
+      t.bigint :cache_read_tokens
+      t.bigint :thinking_tokens
+      t.decimal :total_cost_cents, precision: 20, scale: 8
+      t.jsonb :details, default: {}
+
+      t.timestamps
+    end
+
     execute "UPDATE active_storage_attachments SET name = 'files' " \
             "WHERE record_type = 'CtBotMessage' AND name = 'attachments'"
 
