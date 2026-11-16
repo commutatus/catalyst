@@ -1,8 +1,5 @@
 import { initializeComponents } from "cm_admin/modules/initialize_components";
-import {
-  addComboboxOption,
-  setComboboxOptions,
-} from "cm_admin/controllers/select_controller";
+import { addComboboxOption } from "cm_admin/controllers/select_controller";
 import intlTelInput from "intl-tel-input";
 
 import { initializeComponents } from "cm_admin/modules/initialize_components";
@@ -324,62 +321,7 @@ window.toastMessage = function (message, type = "success") {
   }
 };
 
-$(document).on("change", '[data-field-type="linked-field"]', function (e) {
-  e.stopPropagation();
-  const target_url = $(this).data("target-url");
-  if (!target_url) return;
-  const params = {};
-  params[$(this).data("field-name")] = $(this).val();
-  const request_url = `${target_url}?${$.param(params)}`;
-  $.ajax(request_url, {
-    type: "GET",
-    success(data) {
-      apply_response_to_field(data);
-    },
-    error(jqxhr, textStatus, errorThrown) {
-      console.error(
-        `Something went wrong. Please try again later.${errorThrown}`,
-      );
-    },
-  });
-});
-
-function apply_response_to_field(response) {
-  $.each(response.fields, (key, value) => {
-    switch (value.target_type) {
-      case "select":
-        update_options_in_select(value.target_value);
-        break;
-      case "input":
-        update_options_input_value(value.target_value);
-        break;
-      case "toggle_visibility":
-        toggle_field_visibility(value.target_value);
-        break;
-      default:
-        break;
-    }
-  });
-}
-
-function update_options_input_value(field_obj) {
-  const input_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
-  input_tag.val(field_obj.field_value);
-}
-
-function update_options_in_select(field_obj) {
-  const toggle = $("#" + field_obj["table"] + "_" + field_obj["field_name"])[0];
-  if (!toggle?.matches(".combobox-toggle")) return;
-
-  setComboboxOptions(toggle, field_obj["field_value"]);
-}
-
-function toggle_field_visibility(field_obj) {
-  const element = $(`#${field_obj.table}_${field_obj.field_name}`);
-  element.closest(".form-field").toggleClass("hidden");
-}
-
-$(document).ready(() => {
+$(document).ready(function () {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
   });
