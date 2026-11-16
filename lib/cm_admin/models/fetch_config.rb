@@ -4,7 +4,7 @@ module CmAdmin
       PURPOSE = :cm_admin_fetch_config
       RESULTS_LIMIT = 10
 
-      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method
+      attr_reader :model, :scope_name, :dependent_fields, :title_method, :value_method, :override_search
 
       def initialize(config)
         config = config.symbolize_keys
@@ -13,6 +13,7 @@ module CmAdmin
         @dependent_fields = Array(config[:dependent_fields]).map(&:to_s)
         @title_method = (config[:title_method].presence || :cm_display_name).to_s
         @value_method = (config[:value_method].presence || :id).to_s
+        @override_search = config[:override_search] || false
         @object_class = config[:object_class].presence
         @object_id = config[:object_id].presence
       end
@@ -35,7 +36,7 @@ module CmAdmin
 
       def to_h
         {
-          model:, scope_name:, dependent_fields:, title_method:, value_method:,
+          model:, scope_name:, dependent_fields:, title_method:, value_method:, override_search:,
           object_class: @object_class, object_id: @object_id
         }.compact
       end
@@ -45,7 +46,8 @@ module CmAdmin
       end
 
       def fetch_results(search:, params:)
-        records = ar_model.public_send(scope_name, search: search.to_s, **dependent_values(params))
+        records = call_scope(search, params)
+        records = apply_cm_search(records, search.to_s)
         records.is_a?(ActiveRecord::Relation) ? records.limit(RESULTS_LIMIT) : records.first(RESULTS_LIMIT)
       end
 
@@ -61,6 +63,32 @@ module CmAdmin
       end
 
       private
+
+      def call_scope(search, params)
+        arguments = dependent_values(params)
+        arguments[:search] = search.to_s
+
+        ar_model.public_send(scope_name, **arguments)
+      rescue ArgumentError
+        ar_model.public_send(scope_name)
+      end
+
+      def apply_cm_search(records, search)
+        return records if override_search || search.blank? || !records.is_a?(ActiveRecord::Relation)
+
+        filters = search_filters
+        return records if filters.blank?
+
+        CmAdmin::Models::Filter.cm_search_filter(search, records, filters)
+      end
+
+      def search_filters
+        cm_admin_model = CmAdmin::Model.find_by(name: model)
+        return [] if cm_admin_model.blank?
+
+        Array(CmAdmin::Models::Action.find_by(cm_admin_model, name: "index")&.filters)
+          .select { |filter| filter.filter_type == :search }
+      end
 
       def ar_model
         model.constantize

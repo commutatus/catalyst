@@ -26,6 +26,16 @@ RSpec.describe CmAdmin::Models::FetchConfig do
       expect(config.dependent_fields).to eq(["cm_role_id"])
       expect(config.title_method).to eq("cm_display_name")
       expect(config.value_method).to eq("id")
+      expect(config.override_search).to be(false)
+    end
+
+    it "casts override_search to a boolean" do
+      expect(described_class.new(model: "FetchUser", scope_name: :cm_admin_search,
+        override_search: true).override_search).to be(true)
+      expect(described_class.new(model: "FetchUser", scope_name: :cm_admin_search,
+        override_search: "true").override_search).to be(true)
+      expect(described_class.new(model: "FetchUser", scope_name: :cm_admin_search,
+        override_search: "false").override_search).to be(false)
     end
 
     it "raises when model or scope_name is missing" do
@@ -45,6 +55,14 @@ RSpec.describe CmAdmin::Models::FetchConfig do
       expect(restored.scope_name).to eq("cm_admin_search")
       expect(restored.dependent_fields).to eq(["cm_role_id"])
       expect(restored.title_method).to eq("email")
+      expect(restored.override_search).to be(false)
+    end
+
+    it "round-trips override_search through the signed payload" do
+      config = described_class.new(model: "FetchUser", scope_name: :cm_admin_search,
+        override_search: true)
+
+      expect(described_class.from_signed(config.signed_payload).override_search).to be(true)
     end
 
     it "returns nil for tampered or missing tokens" do
@@ -89,6 +107,122 @@ RSpec.describe CmAdmin::Models::FetchConfig do
 
       expect(results).to be_an(Array)
       expect(results.size).to eq(described_class::RESULTS_LIMIT)
+    end
+
+    context "when the scope accepts fewer arguments" do
+      it "drops dependent values the scope does not take" do
+        searchable_class.scope :only_search, ->(search:) { where("first_name ILIKE ?", "%#{search}%") }
+        config = described_class.new(model: "FetchUser", scope_name: :only_search,
+          dependent_fields: [:cm_role_id])
+        alice = FactoryBot.create(:admin_user, first_name: "Alice")
+
+        results = config.fetch_results(search: "alice", params: {"cm_role_id" => 1})
+
+        expect(results.map(&:id)).to eq([alice.id])
+      end
+
+      it "drops search when the scope does not take it" do
+        searchable_class.scope :only_role, ->(cm_role_id: nil) { where(cm_role_id:) }
+        config = described_class.new(model: "FetchUser", scope_name: :only_role,
+          dependent_fields: [:cm_role_id])
+        role = FactoryBot.create(:cm_role, :with_full_permissions)
+        matching = FactoryBot.create(:admin_user, cm_role: role)
+        FactoryBot.create(:admin_user)
+
+        results = config.fetch_results(search: "anything", params: {"cm_role_id" => role.id})
+
+        expect(results.map(&:id)).to eq([matching.id])
+      end
+
+      it "calls no-argument scopes" do
+        searchable_class.scope :no_arguments, ->() { where.not(first_name: nil) }
+        config = described_class.new(model: "FetchUser", scope_name: :no_arguments)
+        named = FactoryBot.create(:admin_user, first_name: "Alice")
+
+        expect(config.fetch_results(search: "alice", params: {}).map(&:id)).to eq([named.id])
+      end
+
+      it "hands the keyword hash to positional scopes" do
+        searchable_class.scope :positional, ->(args) { where("first_name ILIKE ?", "%#{args[:search]}%") }
+        config = described_class.new(model: "FetchUser", scope_name: :positional)
+        alice = FactoryBot.create(:admin_user, first_name: "Alice")
+
+        expect(config.fetch_results(search: "alice", params: {}).map(&:id)).to eq([alice.id])
+      end
+
+      it "sends everything to **kwargs scopes" do
+        searchable_class.scope :any_kwargs, ->(**args) {
+          where("first_name ILIKE ? AND (cm_role_id = :role OR :role = '')", role: args[:cm_role_id].to_s)
+        }
+        config = described_class.new(model: "FetchUser", scope_name: :any_kwargs,
+          dependent_fields: [:cm_role_id])
+        role = FactoryBot.create(:cm_role, :with_full_permissions)
+        matching = FactoryBot.create(:admin_user, first_name: "Alice", cm_role: role)
+        FactoryBot.create(:admin_user, first_name: "Alice")
+
+        results = config.fetch_results(search: "alice", params: {"cm_role_id" => role.id})
+
+        expect(results.map(&:id)).to eq([matching.id])
+      end
+
+      it "propagates errors it cannot satisfy" do
+        searchable_class.scope :needs_more, ->(search:, other:) { all }
+        config = described_class.new(model: "FetchUser", scope_name: :needs_more)
+
+        expect { config.fetch_results(search: "alice", params: {}) }
+          .to raise_error(ArgumentError, /missing keyword: :other/)
+      end
+    end
+
+    context "with cm search" do
+      let(:config) { described_class.new(model: "User", scope_name: :cm_admin_fetch_all) }
+
+      before do
+        without_partial_double_verification do
+          allow(User).to receive(:cm_admin_fetch_all) { |search:, **| User.all }
+        end
+      end
+
+      it "narrows results through the model's index search filters" do
+        alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+        FactoryBot.create(:admin_user, first_name: "Bobsledder")
+
+        expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id)).to eq([alice.id])
+      end
+
+      it "matches on index search columns the scope does not handle" do
+        user = FactoryBot.create(:admin_user, email: "findme-via-email@example.com")
+
+        expect(config.fetch_results(search: "findme-via-email", params: {}).map(&:id)).to eq([user.id])
+      end
+
+      context "with override_search" do
+        let(:config) do
+          described_class.new(model: "User", scope_name: :cm_admin_fetch_all, override_search: true)
+        end
+
+        it "skips the index search filters" do
+          alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+          other = FactoryBot.create(:admin_user, first_name: "Bobsledder")
+
+          expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id))
+            .to match_array([alice.id, other.id])
+        end
+
+        it "lets the scope own searching" do
+          without_partial_double_verification do
+            allow(User).to receive(:cm_admin_fetch_by_first_name) { |search:, **|
+              User.where("first_name ILIKE ?", "%#{search}%")
+            }
+          end
+          config = described_class.new(model: "User", scope_name: :cm_admin_fetch_by_first_name,
+            override_search: true)
+          alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+          FactoryBot.create(:admin_user, email: "aliceinchainz@example.com")
+
+          expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id)).to eq([alice.id])
+        end
+      end
     end
   end
 
