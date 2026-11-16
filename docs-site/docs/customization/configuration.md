@@ -332,7 +332,6 @@ Extra directories the Sass compiler should search when resolving `@import`/`@use
 ```ruby
 config.stylesheet_import_paths = [
   "#{Gem.loaded_specs['bootstrap'].full_gem_path}/assets/stylesheets",
-  "#{Gem.loaded_specs['select2-rails'].full_gem_path}/vendor/assets/stylesheets",
   "#{Gem.loaded_specs['intl-tel-input-rails'].full_gem_path}/app/assets/stylesheets"
 ]
 ```
