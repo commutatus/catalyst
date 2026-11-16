@@ -27,14 +27,16 @@ export default class extends Controller {
     this.abortOnContainerHidden = this.abortOnContainerHidden.bind(this);
     this.element
       .closest(".cm-drawer")
-      ?.addEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+      ?.addEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
-      .closest(".modal")
-      ?.addEventListener("hidden.bs.modal", this.abortOnContainerHidden);
+      .closest(".dialog")
+      ?.addEventListener("hidden.bs.dialog", this.abortOnContainerHidden);
   }
 
   get uploadUrl() {
-    return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
+    return this.hasInputTarget
+      ? this.inputTarget.dataset.directUploadUrl
+      : null;
   }
 
   inputChanged() {
@@ -54,7 +56,10 @@ export default class extends Controller {
 
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
-      const isValid = FileSizeValidator.validateFileSize(file, parseInt(maxSizeBytes));
+      const isValid = FileSizeValidator.validateFileSize(
+        file,
+        parseInt(maxSizeBytes),
+      );
       if (!isValid) {
         FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), 1);
         this.clearInput();
@@ -113,7 +118,10 @@ export default class extends Controller {
       .catch((error) => {
         uploadEnded();
         if (error.name === "AbortError") return;
-        markUploadProgressFailed(progressEl, "click->single-file-upload#retryUpload");
+        markUploadProgressFailed(
+          progressEl,
+          "click->single-file-upload#retryUpload",
+        );
         if (this.activeUploader === uploader) this.activeUploader = null;
         // The file stays in the input, so a normal form submit still uploads it.
       });
@@ -163,10 +171,10 @@ export default class extends Controller {
       .forEach((wrapper) => wrapper._upload?.uploadEnded?.());
     this.element
       .closest(".cm-drawer")
-      ?.removeEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+      ?.removeEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
-      .closest(".modal")
-      ?.removeEventListener("hidden.bs.modal", this.abortOnContainerHidden);
+      .closest(".dialog")
+      ?.removeEventListener("hidden.bs.dialog", this.abortOnContainerHidden);
   }
 
   removeAttachment(event) {
@@ -234,7 +242,12 @@ export default class extends Controller {
     this.previewTarget
       .querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
       .forEach((wrapper) => {
-        if (wrapper.querySelector(`input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`)) return;
+        if (
+          wrapper.querySelector(
+            `input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`,
+          )
+        )
+          return;
         wrapper._upload?.uploadEnded?.();
         wrapper.remove();
       });

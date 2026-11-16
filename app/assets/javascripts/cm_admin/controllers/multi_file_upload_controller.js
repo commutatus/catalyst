@@ -27,14 +27,16 @@ export default class extends Controller {
     this.abortOnContainerHidden = this.abortOnContainerHidden.bind(this);
     this.element
       .closest(".cm-drawer")
-      ?.addEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+      ?.addEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
-      .closest(".modal")
-      ?.addEventListener("hidden.bs.modal", this.abortOnContainerHidden);
+      .closest(".dialog")
+      ?.addEventListener("hidden.bs.dialog", this.abortOnContainerHidden);
   }
 
   get uploadUrl() {
-    return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
+    return this.hasInputTarget
+      ? this.inputTarget.dataset.directUploadUrl
+      : null;
   }
 
   inputChanged() {
@@ -45,16 +47,20 @@ export default class extends Controller {
     // A new selection replaces the previous one: drop wrappers whose file is
     // no longer selected. Uploads that already finished are kept — their
     // hidden signed_id input still submits correctly.
-    Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
-      (wrapper) => {
-        const upload = wrapper._upload;
-        if (upload && !files.includes(upload.file) && !upload.uploader?.completed) {
-          upload.uploader?.abort();
-          upload.uploadEnded?.();
-          wrapper.remove();
-        }
-      },
-    );
+    Array.from(
+      this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR),
+    ).forEach((wrapper) => {
+      const upload = wrapper._upload;
+      if (
+        upload &&
+        !files.includes(upload.file) &&
+        !upload.uploader?.completed
+      ) {
+        upload.uploader?.abort();
+        upload.uploadEnded?.();
+        wrapper.remove();
+      }
+    });
 
     if (files.length === 0) {
       this.showLabel();
@@ -63,19 +69,25 @@ export default class extends Controller {
 
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
-      const validation = FileSizeValidator.validateMultipleFiles(files, parseInt(maxSizeBytes));
+      const validation = FileSizeValidator.validateMultipleFiles(
+        files,
+        parseInt(maxSizeBytes),
+      );
 
       if (!validation.isValid) {
-        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), validation.oversizedFiles.length);
-        Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)).forEach(
-          (wrapper) => {
-            if (wrapper._upload && !wrapper._upload.uploader?.completed) {
-              wrapper._upload.uploader?.abort();
-              wrapper._upload.uploadEnded?.();
-              wrapper.remove();
-            }
-          },
+        FileSizeValidator.showFileSizeError(
+          parseInt(maxSizeBytes),
+          validation.oversizedFiles.length,
         );
+        Array.from(
+          this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR),
+        ).forEach((wrapper) => {
+          if (wrapper._upload && !wrapper._upload.uploader?.completed) {
+            wrapper._upload.uploader?.abort();
+            wrapper._upload.uploadEnded?.();
+            wrapper.remove();
+          }
+        });
         this.clearInput();
         this.showLabel();
         return;
@@ -84,7 +96,9 @@ export default class extends Controller {
 
     const elementId = this.inputTarget.getAttribute("id") || "";
     const trackedFiles = new Set(
-      Array.from(this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR))
+      Array.from(
+        this.previewTarget.querySelectorAll(DESTROY_ATTACHMENT_SELECTOR),
+      )
         .map((wrapper) => wrapper._upload?.file)
         .filter(Boolean),
     );
@@ -158,7 +172,10 @@ export default class extends Controller {
       .catch((error) => {
         uploadEnded();
         if (error.name === "AbortError") return;
-        markUploadProgressFailed(progressEl, "click->multi-file-upload#retryUpload");
+        markUploadProgressFailed(
+          progressEl,
+          "click->multi-file-upload#retryUpload",
+        );
         // The file stays in the input, so a normal form submit still uploads it.
       });
   }
@@ -212,10 +229,10 @@ export default class extends Controller {
     this.abortAllUploads();
     this.element
       .closest(".cm-drawer")
-      ?.removeEventListener("hidden.bs.offcanvas", this.abortOnContainerHidden);
+      ?.removeEventListener("hidden.bs.drawer", this.abortOnContainerHidden);
     this.element
-      .closest(".modal")
-      ?.removeEventListener("hidden.bs.modal", this.abortOnContainerHidden);
+      .closest(".dialog")
+      ?.removeEventListener("hidden.bs.dialog", this.abortOnContainerHidden);
   }
 
   removeAttachment(event) {

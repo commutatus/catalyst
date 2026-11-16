@@ -22,7 +22,6 @@ class DemoForm < ApplicationRecord
 
   has_many :sub_forms, -> { order(position: :asc) }, dependent: :destroy
   accepts_nested_attributes_for :sub_forms, allow_destroy: true
-  accepts_nested_attributes_for :constant_maps, allow_destroy: true
 
   validates :name, :age, presence: true
   validates :form_url, format: {with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: "must be a valid URL"}, allow_blank: true

@@ -1,4 +1,4 @@
-class CreateSubForms < ActiveRecord::Migration[8.0]
+class CreateSubForms < ActiveRecord::Migration[8.1]
   def change
     create_table :sub_forms do |t|
       t.string :name

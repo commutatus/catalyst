@@ -10,10 +10,10 @@
 export const UPLOAD_SUBMIT_BUTTON_SELECTOR =
   '[data-behaviour="form_submit"], .menu-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
 
-// Custom action modals render their submit button in the modal footer,
+// Custom action dialogs render their submit button in the dialog footer,
 // outside the form.
 const MODAL_SUBMIT_BUTTON_SELECTOR =
-  '.modal-footer [data-controller~="custom-form-submit"]';
+  '.dialog-footer [data-controller~="custom-form-submit"]';
 
 const pendingUploads = new WeakMap(); // form -> Set of tokens
 const uploadingForms = new Set();
@@ -85,9 +85,9 @@ const uploadSubmitButtons = (form) => {
   const buttons = Array.from(
     form.querySelectorAll(UPLOAD_SUBMIT_BUTTON_SELECTOR),
   );
-  const modal = form.closest(".modal");
-  if (modal)
-    buttons.push(...modal.querySelectorAll(MODAL_SUBMIT_BUTTON_SELECTOR));
+  const dialog = form.closest(".dialog");
+  if (dialog)
+    buttons.push(...dialog.querySelectorAll(MODAL_SUBMIT_BUTTON_SELECTOR));
   return buttons;
 };
 
