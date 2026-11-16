@@ -9,7 +9,7 @@ module CmAdmin
       include Utils::ColumnTypeMapper
 
       attr_accessor :field_name, :label, :header, :input_type, :collection, :disabled, :helper_method,
-        :placeholder, :display_if, :html_attrs, :target, :col_size, :helper_text,
+        :placeholder, :display_if, :html_attrs, :col_size, :helper_text,
         :image_preview, :can_create_new_entity, :header_html_attrs, :is_required, :default_value,
         :timezone, :label_link
       attr_writer :fetch_config
@@ -50,7 +50,6 @@ module CmAdmin
         self.input_type = :string
         self.html_attrs = {}
         self.header_html_attrs = {}
-        self.target = {}
         self.col_size = nil
         self.image_preview = false
         self.can_create_new_entity = false
