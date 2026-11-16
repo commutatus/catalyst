@@ -78,7 +78,8 @@ RSpec.describe CmAdmin::Models::FetchConfig do
       alice = FactoryBot.create(:admin_user, first_name: "Alice", last_name: "Fetch")
       FactoryBot.create(:admin_user, first_name: "Bob", last_name: "Other")
 
-      expect(config.fetch_results(search: "alice", params: {}).map(&:id)).to eq([alice.id])
+      _pagy, results = config.fetch_results(search: "alice", params: {})
+      expect(results.map(&:id)).to eq([alice.id])
     end
 
     it "passes dependent field values from params to the scope" do
@@ -89,22 +90,34 @@ RSpec.describe CmAdmin::Models::FetchConfig do
       config = described_class.new(model: "FetchUser", scope_name: :cm_admin_search,
         dependent_fields: [:cm_role_id])
 
-      expect(config.fetch_results(search: "alice", params: {"cm_role_id" => role.id}).map(&:id)).to eq([matching.id])
+      _pagy, results = config.fetch_results(search: "alice", params: {"cm_role_id" => role.id})
+      expect(results.map(&:id)).to eq([matching.id])
     end
 
     it "caps results at RESULTS_LIMIT" do
       FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-      expect(config.fetch_results(search: "bulk", params: {}).size).to eq(described_class::RESULTS_LIMIT)
+      _pagy, results = config.fetch_results(search: "bulk", params: {})
+      expect(results.size).to eq(described_class::RESULTS_LIMIT)
     end
 
-    it "truncates non-relation scope results" do
+    it "paginates relation scopes" do
+      FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+      pagy, results = config.fetch_results(search: "bulk", params: {}, page: 2)
+
+      expect(pagy.pages).to eq(2)
+      expect(results.size).to eq(2)
+    end
+
+    it "truncates non-relation scope results without paginating" do
       searchable_class.scope :cm_admin_search_array, ->(search:) { where("first_name ILIKE ?", "%#{search}%").to_a }
       config = described_class.new(model: "FetchUser", scope_name: :cm_admin_search_array)
       FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
 
-      results = config.fetch_results(search: "bulk", params: {})
+      pagy, results = config.fetch_results(search: "bulk", params: {}, page: 2)
 
+      expect(pagy).to be_nil
       expect(results).to be_an(Array)
       expect(results.size).to eq(described_class::RESULTS_LIMIT)
     end
@@ -116,7 +129,7 @@ RSpec.describe CmAdmin::Models::FetchConfig do
           dependent_fields: [:cm_role_id])
         alice = FactoryBot.create(:admin_user, first_name: "Alice")
 
-        results = config.fetch_results(search: "alice", params: {"cm_role_id" => 1})
+        _pagy, results = config.fetch_results(search: "alice", params: {"cm_role_id" => 1})
 
         expect(results.map(&:id)).to eq([alice.id])
       end
@@ -129,17 +142,18 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         matching = FactoryBot.create(:admin_user, cm_role: role)
         FactoryBot.create(:admin_user)
 
-        results = config.fetch_results(search: "anything", params: {"cm_role_id" => role.id})
+        _pagy, results = config.fetch_results(search: "anything", params: {"cm_role_id" => role.id})
 
         expect(results.map(&:id)).to eq([matching.id])
       end
 
       it "calls no-argument scopes" do
-        searchable_class.scope :no_arguments, ->() { where.not(first_name: nil) }
+        searchable_class.scope :no_arguments, -> { where.not(first_name: nil) }
         config = described_class.new(model: "FetchUser", scope_name: :no_arguments)
         named = FactoryBot.create(:admin_user, first_name: "Alice")
 
-        expect(config.fetch_results(search: "alice", params: {}).map(&:id)).to eq([named.id])
+        _pagy, results = config.fetch_results(search: "alice", params: {})
+        expect(results.map(&:id)).to eq([named.id])
       end
 
       it "hands the keyword hash to positional scopes" do
@@ -147,12 +161,14 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         config = described_class.new(model: "FetchUser", scope_name: :positional)
         alice = FactoryBot.create(:admin_user, first_name: "Alice")
 
-        expect(config.fetch_results(search: "alice", params: {}).map(&:id)).to eq([alice.id])
+        _pagy, results = config.fetch_results(search: "alice", params: {})
+        expect(results.map(&:id)).to eq([alice.id])
       end
 
       it "sends everything to **kwargs scopes" do
         searchable_class.scope :any_kwargs, ->(**args) {
-          where("first_name ILIKE ? AND (cm_role_id = :role OR :role = '')", role: args[:cm_role_id].to_s)
+          where("first_name ILIKE :q AND (cm_role_id = :role OR :role = '')",
+            q: "%#{args[:search]}%", role: args[:cm_role_id].to_s)
         }
         config = described_class.new(model: "FetchUser", scope_name: :any_kwargs,
           dependent_fields: [:cm_role_id])
@@ -160,7 +176,7 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         matching = FactoryBot.create(:admin_user, first_name: "Alice", cm_role: role)
         FactoryBot.create(:admin_user, first_name: "Alice")
 
-        results = config.fetch_results(search: "alice", params: {"cm_role_id" => role.id})
+        _pagy, results = config.fetch_results(search: "alice", params: {"cm_role_id" => role.id})
 
         expect(results.map(&:id)).to eq([matching.id])
       end
@@ -187,13 +203,15 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
         FactoryBot.create(:admin_user, first_name: "Bobsledder")
 
-        expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id)).to eq([alice.id])
+        _pagy, results = config.fetch_results(search: "aliceinchainz", params: {})
+        expect(results.map(&:id)).to eq([alice.id])
       end
 
       it "matches on index search columns the scope does not handle" do
         user = FactoryBot.create(:admin_user, email: "findme-via-email@example.com")
 
-        expect(config.fetch_results(search: "findme-via-email", params: {}).map(&:id)).to eq([user.id])
+        _pagy, results = config.fetch_results(search: "findme-via-email", params: {})
+        expect(results.map(&:id)).to eq([user.id])
       end
 
       context "with override_search" do
@@ -205,8 +223,8 @@ RSpec.describe CmAdmin::Models::FetchConfig do
           alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
           other = FactoryBot.create(:admin_user, first_name: "Bobsledder")
 
-          expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id))
-            .to match_array([alice.id, other.id])
+          _pagy, results = config.fetch_results(search: "aliceinchainz", params: {})
+          expect(results.map(&:id)).to match_array([alice.id, other.id])
         end
 
         it "lets the scope own searching" do
@@ -220,7 +238,8 @@ RSpec.describe CmAdmin::Models::FetchConfig do
           alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
           FactoryBot.create(:admin_user, email: "aliceinchainz@example.com")
 
-          expect(config.fetch_results(search: "aliceinchainz", params: {}).map(&:id)).to eq([alice.id])
+          _pagy, results = config.fetch_results(search: "aliceinchainz", params: {})
+          expect(results.map(&:id)).to eq([alice.id])
         end
       end
     end
@@ -266,7 +285,8 @@ RSpec.describe CmAdmin::Models::FetchConfig do
       restored = described_class.from_signed(bound.signed_payload)
 
       expect(bound.to_h).to include(object_class: "User", object_id: alice.id)
-      expect(restored.fetch_results(search: "", params: {}).map(&:id)).to eq([alice.id])
+      _pagy, results = restored.fetch_results(search: "", params: {})
+      expect(results.map(&:id)).to eq([alice.id])
     end
   end
 

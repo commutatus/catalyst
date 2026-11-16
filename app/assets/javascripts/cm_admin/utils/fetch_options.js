@@ -11,12 +11,11 @@ export function siblingFilterValues(element, name) {
     .filter(Boolean);
 }
 
-export async function fetchOptionPairs(
+export function fetchOptionsUrl(
   fetchUrl,
   search,
   dependentFields,
-  resolveValues,
-  signal
+  resolveValues
 ) {
   const url = new URL(fetchUrl, window.location.origin);
   url.searchParams.set("search", search);
@@ -26,10 +25,5 @@ export async function fetchOptionPairs(
       url.searchParams.append(values.length > 1 ? `${field}[]` : field, value)
     );
   });
-
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal
-  }).catch(() => null);
-  return response?.ok ? response.json() : null;
+  return url;
 }

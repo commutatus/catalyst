@@ -52,6 +52,25 @@ RSpec.describe CmAdmin::UI::Select::Component do
     expect(page).to have_css(".menu-item[data-bs-value='name'][data-sort-datatype='string'][disabled]")
   end
 
+  it "renders a hidden option template for client-side additions" do
+    render_inline(described_class.new(name: "status", options: [["Draft", "draft"]]))
+
+    expect(page).to have_css(".menu template[data-combobox-option]", visible: :all)
+  end
+
+  it "renders a loading options container for remote option fetching" do
+    render_inline(described_class.new(name: "status", options: [],
+      data: {controller: "select", select_fetch_url_value: "/cm_admin/fetch_options?config=x"}))
+
+    expect(page).to have_css(".menu .combobox-options .cm-loading", visible: :all)
+  end
+
+  it "renders no options container for static options" do
+    render_inline(described_class.new(name: "status", options: [["Draft", "draft"]]))
+
+    expect(page).to have_no_css(".combobox-options", visible: :all)
+  end
+
   it "renders the playground preview" do
     render_preview(:playground)
 

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
 import {
-  fetchOptionPairs,
+  fetchOptionsUrl,
   siblingFilterValues
 } from "cm_admin/utils/fetch_options";
 
@@ -19,8 +19,6 @@ bootstrap.Combobox.prototype._createMenuInstance = function () {
 };
 
 const SELECT_ALL_VALUE = "cm_select_all";
-const CHECK_ICON =
-  '<svg class="menu-item-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 4 5 8-8"/></svg>';
 
 // A combobox has no real <select>, so after each pick copy the selected values
 // onto the toggle and the hidden inputs, and fire a plain `change` like a select.
@@ -116,6 +114,14 @@ function menuItems(toggle) {
   ];
 }
 
+function optionItems(toggle) {
+  return [
+    ...toggle.nextElementSibling.querySelectorAll(
+      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
+    )
+  ];
+}
+
 function syncSelectAllState(toggle) {
   const items = menuItems(toggle);
   toggle.nextElementSibling
@@ -160,18 +166,20 @@ function buildPill(item) {
 }
 
 function addMenuItem(toggle, label, value, data = {}) {
-  const item = document.createElement("button");
-  item.type = "button";
-  item.className = "menu-item";
+  const menu = toggle.nextElementSibling;
+  const template = menu.querySelector("template[data-combobox-option]");
+  const item = template
+    ? template.content.firstElementChild.cloneNode(true)
+    : Object.assign(document.createElement("button"), {
+        type: "button",
+        className: "menu-item"
+      });
   item.dataset.bsValue = value;
   Object.entries(data).forEach(([key, val]) => {
     item.dataset[key] = val;
   });
-  item.textContent = label;
-  if (toggle.dataset.bsMultiple === "true") {
-    item.insertAdjacentHTML("beforeend", CHECK_ICON);
-  }
-  toggle.nextElementSibling.querySelector(".combobox-no-results").before(item);
+  item.prepend(label ?? "");
+  menu.querySelector(".combobox-no-results").before(item);
   return item;
 }
 
@@ -182,34 +190,15 @@ export function addComboboxOption(toggle, value, label) {
 
 export function setComboboxOptions(toggle, options) {
   const menu = toggle.nextElementSibling;
-  menu
-    .querySelectorAll(
-      `.menu-item:not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
-    )
-    .forEach((item) => item.remove());
+  optionItems(toggle).forEach((item) => item.remove());
+  menu.querySelector(".combobox-options")?.replaceChildren();
   options.forEach(([label, value, data]) =>
     addMenuItem(toggle, label, value, data)
   );
   selectComboboxValues(toggle, []);
 }
 
-function replaceUnselectedOptions(toggle, options) {
-  const menu = toggle.nextElementSibling;
-  menu
-    .querySelectorAll(
-      `.menu-item:not(.selected):not([data-bs-value=""]):not([data-bs-value="cm_empty"]):not([data-bs-value="${SELECT_ALL_VALUE}"])`
-    )
-    .forEach((item) => item.remove());
-  const selected = [...menu.querySelectorAll(".menu-item.selected")].map(
-    (item) => item.dataset.bsValue
-  );
-  options
-    .filter(([, value]) => !selected.includes(String(value)))
-    .forEach(([label, value]) => addMenuItem(toggle, label, value));
-  menu
-    .querySelector(".combobox-no-results")
-    .classList.toggle("d-none", options.length > 0);
-}
+let optionsContainerCount = 0;
 
 export default class extends Controller {
   static values = { fetchUrl: String, dependentFields: Object };
@@ -220,10 +209,16 @@ export default class extends Controller {
     this.form = this.element.closest("form");
     this.changeScope =
       this.form ?? this.element.closest('[data-controller~="filter"]');
-    this.search = this.element.nextElementSibling.querySelector(
-      ".combobox-search-input"
-    );
-    this.element.addEventListener("shown.bs.combobox", this.fetchOptions);
+    this.menu = this.element.nextElementSibling;
+    this.search = this.menu.querySelector(".combobox-search-input");
+    this.container = this.menu.querySelector(".combobox-options");
+    this.container.id = `cm-combobox-options-${++optionsContainerCount}`;
+    this.container.setAttribute("src", this.optionsUrl());
+    this.renderObserver = new MutationObserver(this.syncOptions);
+    this.renderObserver.observe(this.container, {
+      childList: true,
+      subtree: true
+    });
     this.search.addEventListener("input", this.debouncedFetchOptions);
     this.changeScope?.addEventListener("change", this.resetOptions);
     this.changeScope?.addEventListener("input", this.resetOptions);
@@ -232,7 +227,8 @@ export default class extends Controller {
   disconnect() {
     if (!this.hasFetchUrlValue) return;
 
-    this.element.removeEventListener("shown.bs.combobox", this.fetchOptions);
+    clearTimeout(this.searchTimeout);
+    this.renderObserver.disconnect();
     this.search.removeEventListener("input", this.debouncedFetchOptions);
     this.changeScope?.removeEventListener("change", this.resetOptions);
     this.changeScope?.removeEventListener("input", this.resetOptions);
@@ -243,7 +239,16 @@ export default class extends Controller {
     this.searchTimeout = setTimeout(this.fetchOptions, 300);
   };
 
-  fetchOptions = async () => {
+  fetchOptions = () => {
+    optionItems(this.element).forEach((item) => {
+      if (item.classList.contains("selected")) this.container.before(item);
+      else if (!this.container.contains(item)) item.remove();
+    });
+    this.container.setAttribute("loading", "eager");
+    this.container.setAttribute("src", this.optionsUrl());
+  };
+
+  optionsUrl() {
     const formData = this.form ? new FormData(this.form) : null;
     const resolveValues = formData
       ? (name) =>
@@ -251,17 +256,35 @@ export default class extends Controller {
             Boolean
           )
       : (name) => siblingFilterValues(this.element, name);
-
-    this.request?.abort();
-    this.request = new AbortController();
-    const options = await fetchOptionPairs(
+    const url = fetchOptionsUrl(
       this.fetchUrlValue,
       this.search.value,
       this.dependentFieldsValue,
-      resolveValues,
-      this.request.signal
+      resolveValues
     );
-    if (options) replaceUnselectedOptions(this.element, options);
+    url.searchParams.set(
+      "multiple",
+      this.element.dataset.bsMultiple === "true"
+    );
+    return url;
+  }
+
+  syncOptions = () => {
+    const seen = new Set();
+    this.menu.querySelectorAll(".menu-item[data-bs-value]").forEach((item) => {
+      if (seen.has(item.dataset.bsValue)) item.remove();
+      else seen.add(item.dataset.bsValue);
+    });
+    const values = new Set(
+      (this.element.value || "").split(",").filter(Boolean)
+    );
+    this.menu
+      .querySelectorAll(".menu-item.selected")
+      .forEach((item) => values.add(item.dataset.bsValue));
+    selectComboboxValues(this.element, [...values]);
+    this.menu
+      .querySelector(".combobox-no-results")
+      .classList.toggle("d-none", menuItems(this.element).length > 0);
   };
 
   resetOptions = (event) => {
@@ -276,6 +299,7 @@ export default class extends Controller {
     if (Object.values(this.dependentFieldsValue).includes(changed)) {
       setComboboxOptions(this.element, []);
       this.element.dispatchEvent(new Event("change", { bubbles: true }));
+      this.fetchOptions();
     }
   };
 

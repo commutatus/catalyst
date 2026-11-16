@@ -76,6 +76,58 @@ RSpec.describe "Fetch options", type: :request do
       expect(response.parsed_body.size).to be > 1
     end
 
+    it "returns the requested page of options" do
+      FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+
+      expect(response.parsed_body.size).to eq(2)
+    end
+
+    it "does not paginate array scope results" do
+      searchable_class.scope :cm_admin_search_array, ->(search:) { where("first_name ILIKE ?", "%#{search}%").to_a }
+      config = CmAdmin::Models::FetchConfig.new(model: "FetchUser", scope_name: :cm_admin_search_array)
+      FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "bulk", page: 2}
+
+      expect(response.parsed_body.size).to eq(10)
+    end
+
+    describe "turbo frame response" do
+      let(:headers) { {"Turbo-Frame" => "cm-combobox-options-1"} }
+      let(:frame_params) { {config: config.signed_payload} }
+
+      it "renders the page inside the requesting frame with a lazy frame for the next page" do
+        FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk"), headers: headers
+
+        expect(response.body).to include('<turbo-frame id="cm-combobox-options-1"')
+        expect(response.body.scan('class="menu-item').size).to eq(10)
+        expect(response.body).to include('id="cm-combobox-options-1-page-2"', 'loading="lazy"', "page=2")
+      end
+
+      it "renders the last page inside the requesting frame without a next-page frame" do
+        FetchUser.insert_all(12.times.map { |i| {first_name: "Bulk#{i}", email: "bulk#{i}@example.com"} })
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "bulk", page: 2),
+          headers: {"Turbo-Frame" => "cm-combobox-options-1-page-2"}
+
+        expect(response.body).to include('<turbo-frame id="cm-combobox-options-1-page-2"')
+        expect(response.body.scan('class="menu-item').size).to eq(2)
+        expect(response.body).not_to include('loading="lazy"')
+      end
+
+      it "renders the check icon only for multiple selects" do
+        FactoryBot.create(:admin_user, first_name: "Alice")
+
+        get "/cm_admin/fetch_options", params: frame_params.merge(search: "alice", multiple: "true"), headers: headers
+
+        expect(response.body).to include("menu-item-check")
+      end
+    end
+
     it "returns 404 for a tampered config token" do
       get "/cm_admin/fetch_options", params: {config: "tampered-token"}
 

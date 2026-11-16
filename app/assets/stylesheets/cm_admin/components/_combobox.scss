@@ -35,6 +35,18 @@
     }
   }
 
+  .menu:has(> .combobox-options) {
+    --bs-menu-max-height: 240px;
+    --bs-menu-overflow-y: auto;
+  }
+
+  // .combobox-options and the nested next-page frames are turbo-frame
+  // elements (inline by default); give them a box like the div they replace.
+  .combobox-options,
+  .combobox-options turbo-frame {
+    display: block;
+  }
+
   .menu > .cm-combobox-pills {
     flex: none;
     align-content: flex-start;
