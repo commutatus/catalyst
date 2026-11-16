@@ -27,9 +27,9 @@ module CmAdmin
               policy_scope = CmAdmin::Authorization.policy_scope(model.name, :update, missing: :none)
               record = CmAdmin::Authorization.find_record(policy_scope, args["id"])
               record.assign_attributes(form_input.attributes_for(args.except("id"), record: model.find(record.id)))
-              CmAdmin::Authorization.ensure_within_scope!(record, policy_scope)
               CmAdmin::Authorization.authorize!(model.name, record, :update, missing: :deny)
-              record.save!
+              raise ActiveRecord::RecordInvalid, record unless CmAdmin::Authorization.save_within_scope(record, policy_scope)
+
               RecordSerializer.show(record, cm_model)
             end
 

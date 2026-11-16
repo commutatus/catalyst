@@ -26,9 +26,10 @@ module CmAdmin
 
               ensure_foreign_keys_visible!(args)
               record = model.new(form_input.attributes_for(args))
-              CmAdmin::Authorization.ensure_within_scope!(record, CmAdmin::Authorization.policy_scope(model.name, :create, missing: :none))
               CmAdmin::Authorization.authorize!(model.name, record, :create, missing: :deny)
-              record.save!
+              scope = CmAdmin::Authorization.policy_scope(model.name, :create, missing: :none)
+              raise ActiveRecord::RecordInvalid, record unless CmAdmin::Authorization.save_within_scope(record, scope)
+
               RecordSerializer.show(record, cm_model)
             end
 

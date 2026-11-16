@@ -77,23 +77,20 @@ module CmAdmin
         scope.find(id)
       end
 
-      # Write actions must not move a record outside the `where` constraints of the user's permission scope.
-      def ensure_within_scope!(record, scope)
-        return unless scope.is_a?(ActiveRecord::Relation)
+      # Saves the record and checks it against the permission scope inside the same transaction. The database evaluates
+      # the scope exactly as the read path does, so IN subqueries, OR and joins are enforced too. A record outside the
+      # scope is rolled back and raises Pundit::NotAuthorizedError.
+      #
+      # This replaces the old pre-save check. That check turned the scope into attribute values with scope_for_create,
+      # which keeps only equality conditions, so IN subqueries, OR and joins were silently dropped. An empty result was
+      # treated as "no restriction", so out-of-scope creates and moves were allowed. Checking the saved row in the
+      # database avoids the translation entirely.
+      def save_within_scope(record, scope)
+        record.class.transaction(requires_new: true) do
+          next false unless record.save
 
-        constraints = scope.scope_for_create.stringify_keys
-        if constraints.empty?
-          raise ::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE unless scope.where_clause.empty?
-
-          return
-        end
-
-        constraints.each do |attribute, expected|
-          record_value = record[attribute]
-          next if record_value.nil? && record.new_record?
-          next if record_value == record.class.type_for_attribute(attribute).cast(expected)
-
-          raise ::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE
+          ensure_within_scope!(record, scope)
+          true
         end
       end
 
@@ -144,6 +141,12 @@ module CmAdmin
       end
 
       private
+
+      def ensure_within_scope!(record, scope)
+        return unless scope.is_a?(ActiveRecord::Relation) && !scope.where_clause.empty?
+
+        raise ::Pundit::NotAuthorizedError, OUT_OF_SCOPE_MESSAGE unless scope.exists?(record.id)
+      end
 
       def replace_constant(namespace, name, value)
         namespace.send(:remove_const, name) if namespace.const_defined?(name, false)

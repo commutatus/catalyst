@@ -14,10 +14,6 @@ module CmAdmin
           CmAdmin::Authorization.policy_scope(model.name, action_name, ar_model)
         end
 
-        def ensure_within_permission_scope(ar_object)
-          CmAdmin::Authorization.ensure_within_scope!(ar_object, scoped_records_source)
-        end
-
         def resource_params(form_params = params)
           columns = model.ar_model.columns_hash.map do |_key, ar_adapter|
             ar_adapter.sql_type_metadata.sql_type.ends_with?("[]") ? {ar_adapter.name => []} : ar_adapter.name.to_sym
@@ -215,7 +211,7 @@ module CmAdmin
         private
 
         def save_resource
-          return respond(**save_failure_formats) unless ar_object.save
+          return respond(**save_failure_formats) unless CmAdmin::Authorization.save_within_scope(ar_object, scoped_records_source)
 
           redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
           ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"], record: attachment_destruction_records).destroy_all if params["attachment_destroy_ids"].present?
