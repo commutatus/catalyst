@@ -1,7 +1,7 @@
 import { initializeComponents } from "cm_admin/modules/initialize_components";
 import {
   addComboboxOption,
-  setComboboxOptions
+  setComboboxOptions,
 } from "cm_admin/controllers/select_controller";
 import intlTelInput from "intl-tel-input";
 
@@ -9,8 +9,8 @@ import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
-    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-  }
+    "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+  },
 });
 
 $(document).on(
@@ -26,7 +26,7 @@ $(document).on(
     )
       return false;
     return true;
-  }
+  },
 );
 
 $(document).on(
@@ -36,12 +36,12 @@ $(document).on(
     $(this).val(
       $(this)
         .val()
-        .replace(/[^\d].-+/, "")
+        .replace(/[^\d].-+/, ""),
     );
     if ((event.which < 48 || event.which > 57) && event.which !== 45) {
       event.preventDefault();
     }
-  }
+  },
 );
 
 const INDEX_TABLE_ROW_HOVER_CLASS = "row-hover";
@@ -112,7 +112,7 @@ onBootstrapEvent(
     const $row = $(this).closest(".body-row");
     $row.find(".row-action-tool").show();
     $(this).closest(".row-action-cell").addClass("dropdown-open");
-  }
+  },
 );
 
 // Handle after dropdown is fully shown
@@ -122,7 +122,7 @@ onBootstrapEvent(
   () => {
     // Prevent scrolling when dropdown is open - this fires after show class is added
     manageTableScroll();
-  }
+  },
 );
 
 // Hide actions when dropdown is closed (unless hovering)
@@ -133,7 +133,7 @@ onBootstrapEvent(
     const $cell = $(this).closest(".row-action-cell");
     // Remove dropdown-open class immediately
     $cell.removeClass("dropdown-open");
-  }
+  },
 );
 
 // Handle after dropdown is fully hidden
@@ -153,7 +153,7 @@ onBootstrapEvent(
         $row.find(".row-action-tool").hide();
       }
     }, 100);
-  }
+  },
 );
 
 // Handle click outside to close dropdown and hide actions
@@ -173,7 +173,7 @@ $(document).on("click", (e) => {
 
       // Close the dropdown
       const dropdownInstance = bootstrap.Menu.getInstance(
-        $dropdown.siblings('[data-bs-toggle="menu"]')[0]
+        $dropdown.siblings('[data-bs-toggle="menu"]')[0],
       );
       if (dropdownInstance) {
         dropdownInstance.hide();
@@ -203,7 +203,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
     success(response) {
       drawerContainer.html(response);
       const drawerForm = new bootstrap.Drawer(
-        drawerContainer.children().first()[0]
+        drawerContainer.children().first()[0],
       );
       drawerForm.show();
       initializeComponents();
@@ -228,33 +228,14 @@ $(document).on("turbo:load", () => {
 
 onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
   const alertContainers = $(this).find(
-    '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]'
+    '[data-behaviour="modal-error-container"], [data-behaviour="modal-success-container"]',
   );
   if (alertContainers.length) {
     alertContainers.html("");
   }
 });
 
-// Fix for Select2 in dynamically loaded modals
-onBootstrapEvent("shown.bs.dialog", ".dialog", function (_e) {
-  const modalElement = $(this);
-
-  modalElement.find(".select-2, select").each(function () {
-    if ($(this).hasClass("select2-hidden-accessible")) {
-      $(this).select2("destroy");
-    }
-  });
-
-  modalElement.find(".select-2").each(function () {
-    $(this).select2({
-      theme: "bootstrap-5",
-      dropdownParent: modalElement,
-      closeOnSelect: !$(this).prop("multiple")
-    });
-  });
-});
-
-$(document).on("click", '[data-bs-dismiss="drawer"]', (_e) => {
+$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -268,8 +249,8 @@ function handleDrawerFormSubmission(drawerForm) {
     url = `${url}.json`;
     $.ajaxSetup({
       headers: {
-        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-      }
+        "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+      },
     });
     const isMultipart = $(this).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
@@ -284,7 +265,7 @@ function handleDrawerFormSubmission(drawerForm) {
         const fromFieldId = drawerEl.attr("data-from-field-id");
         const fromFieldName = drawerEl.attr("data-from-field-name");
         window.toastMessage(
-          response?.message || "Form was successfully submitted"
+          response?.message || "Form was successfully submitted",
         );
         if (fromFieldId) {
           let fromFields = $(`#${fromFieldId}`);
@@ -302,7 +283,7 @@ function handleDrawerFormSubmission(drawerForm) {
       error(error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
-      }
+      },
     };
     if (isMultipart) {
       ajaxOptions.data = new FormData($(this)[0]);
@@ -337,7 +318,7 @@ window.toastMessage = function (message, type = "success") {
   if (bsToast) {
     const toast = new bootstrap.Toast(bsToast, {
       autohide: true,
-      delay: 3000
+      delay: 3000,
     });
     toast.show();
   }
@@ -359,7 +340,7 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
       console.error(
         `Something went wrong. Please try again later.${errorThrown}`,
       );
-    }
+    },
   });
 });
 
@@ -387,23 +368,10 @@ function update_options_input_value(field_obj) {
 }
 
 function update_options_in_select(field_obj) {
-  const select_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
-  if (select_tag.length === 0) return;
-  if (select_tag.is(".combobox-toggle")) {
-    setComboboxOptions(select_tag[0], field_obj["field_value"]);
-    return;
-  }
+  const toggle = $("#" + field_obj["table"] + "_" + field_obj["field_name"])[0];
+  if (!toggle?.matches(".combobox-toggle")) return;
 
-  const options = field_obj.field_value.map((value) => {
-    return { value: value[1].toString(), text: value[0].toString() };
-  });
-
-  select_tag.empty();
-  $.each(options, (key, option) => {
-    select_tag.append(
-      $("<option></option>").attr("value", option.value).text(option.text)
-    );
-  });
+  setComboboxOptions(toggle, field_obj["field_value"]);
 }
 
 function toggle_field_visibility(field_obj) {
@@ -443,7 +411,7 @@ $(document).on("turbo:load", () => {
       replaceAccordionTitle($(this));
       updateSerialNumbers($(this));
       intlTelInputInitialization();
-    }
+    },
   );
 
   $(document).on(
@@ -453,7 +421,7 @@ $(document).on("turbo:load", () => {
       e.stopPropagation();
       replaceAccordionTitle($(this));
       updateSerialNumbers($(this));
-    }
+    },
   );
 
   updateSerialNumbers($(".nested-field-wrapper"));
@@ -463,7 +431,7 @@ $(document).on("turbo:load", () => {
 const updateSerialNumbers = (wrapper) => {
   const visible_elements = $(wrapper).find(".nested-fields:visible");
   const serialNoInputs = visible_elements.find(
-    'input[data-cm-id="cm_serial_no"]'
+    'input[data-cm-id="cm_serial_no"]',
   );
   serialNoInputs.each((index, input) => {
     $(input).val(index + 1);
@@ -480,8 +448,8 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
   const current_password = form.find("input[name='current_password']").val();
   $.ajaxSetup({
     headers: {
-      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content")
-    }
+      "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
+    },
   });
   if (!password || !password_confirmation) {
     $("[data-behaviour='change-password-error']")
@@ -495,7 +463,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
     data: {
       current_password,
       password,
-      password_confirmation
+      password_confirmation,
     },
     success(response) {
       const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
@@ -509,7 +477,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
       $("[data-behaviour='change-password-error']")
         .removeClass("hidden")
         .html(error?.responseJSON?.message);
-    }
+    },
   });
 });
 
@@ -567,7 +535,7 @@ const intlTelInputInitialization = () => {
       };
       togglePhoneLabel();
       input.addEventListener("focus", () =>
-        phoneFloatingWrapper.classList.add("active")
+        phoneFloatingWrapper.classList.add("active"),
       );
       input.addEventListener("blur", togglePhoneLabel);
       input.addEventListener("input", togglePhoneLabel);

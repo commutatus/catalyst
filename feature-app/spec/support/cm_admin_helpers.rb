@@ -155,7 +155,6 @@ module CmAdminHelpers
   def progressive_field_selector(field_name)
     [
       "input[name*='demo_form[#{field_name}]']",
-      "select[name*='demo_form[#{field_name}]']",
       "textarea[name*='demo_form[#{field_name}]']",
       "[name*='demo_form[#{field_name}]']"
     ].join(", ")
