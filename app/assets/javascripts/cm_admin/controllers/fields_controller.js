@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 import { setComboboxOptions } from "cm_admin/controllers/select_controller";
 
+const TEXTUAL_INPUT_SELECTOR =
+  'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"])';
+
 export default class extends Controller {
   static targets = ["cmHidden", "cmVisible", "cmFilter"];
   static values = {
@@ -32,7 +35,25 @@ export default class extends Controller {
     showFields.forEach((field) => {
       this.show({ target: field });
     });
+
+    this.element.addEventListener("input", this.debouncedInputFilter);
   }
+
+  disconnect() {
+    this.element.removeEventListener("input", this.debouncedInputFilter);
+  }
+
+  debouncedInputFilter = (event) => {
+    const field = event.target;
+    if (
+      !field.matches?.(
+        `${TEXTUAL_INPUT_SELECTOR}[data-action*="->fields#filter"]`,
+      )
+    )
+      return;
+    clearTimeout(this.filterTimeout);
+    this.filterTimeout = setTimeout(() => this.filter(event), 300);
+  };
 
   hide(event) {
     this.toggle(event, "hide");

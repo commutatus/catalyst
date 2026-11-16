@@ -71,7 +71,7 @@ module CmAdmin
       end
 
       def dependent_values(params)
-        values = dependent_fields.to_h { |field| [field.to_sym, params[field].presence] }
+        values = dependent_fields.to_h { |field| [field.tr(".", "_").to_sym, params[field].presence] }
         values[:object_class] = @object_class if @object_class.present?
         values[:object_id] = @object_id if @object_id.present?
         values
