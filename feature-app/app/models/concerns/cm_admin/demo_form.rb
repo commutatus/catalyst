@@ -145,12 +145,14 @@ module CmAdmin
             end
           end
 
-          cm_section "Sub Forms" do
-            nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
-              is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
-              grid_column_count: 4, submit_text: "+ Add Sub Form" do
-              form_field :attachment, input_type: :single_file_upload, image_preview: true
-              form_field :name, label: "Name", placeholder: "Enter name"
+          step "Sub Forms" do
+            cm_section "Sub Forms" do
+              nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
+                is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
+                grid_column_count: 4, submit_text: "+ Add Sub Form" do
+                form_field :attachment, input_type: :single_file_upload, image_preview: true
+                form_field :name, label: "Name", placeholder: "Enter name"
+              end
             end
           end
         end
@@ -239,12 +241,14 @@ module CmAdmin
             end
           end
 
-          cm_section "Sub Forms" do
-            nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
-              is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
-              grid_column_count: 4, submit_text: "+ Add Sub Form" do
-              form_field :attachment, input_type: :single_file_upload, image_preview: true
-              form_field :name, label: "Name", placeholder: "Enter name"
+          step "Sub Forms" do
+            cm_section "Sub Forms" do
+              nested_form_field :sub_forms, display_type: :table_with_grid, default_view_type: :grid,
+                is_positionable: ->(_) { true }, allowed_grid_fields: %i[attachment name],
+                grid_column_count: 4, submit_text: "+ Add Sub Form" do
+                form_field :attachment, input_type: :single_file_upload, image_preview: true
+                form_field :name, label: "Name", placeholder: "Enter name"
+              end
             end
           end
         end
@@ -401,17 +405,19 @@ module CmAdmin
           end
           on_submit do
             @demo_form = ::DemoForm.find(params[:id])
-            Array(params.dig(:demo_form, :attachments)).each do |attachment|
-              next if attachment.blank?
+            @demo_form.transaction do
+              Array(params.dig(:demo_form, :attachments)).each do |attachment|
+                next if attachment.blank?
 
-              filename = if attachment.respond_to?(:original_filename)
-                attachment.original_filename
-              else
-                ActiveStorage::Blob.find_signed(attachment)&.filename&.to_s || "Media item"
+                filename = if attachment.respond_to?(:original_filename)
+                  attachment.original_filename
+                else
+                  ActiveStorage::Blob.find_signed(attachment)&.filename&.to_s || "Media item"
+                end
+                sub_form = @demo_form.sub_forms.new(name: filename)
+                sub_form.attachment.attach(attachment)
+                sub_form.save!
               end
-              sub_form = @demo_form.sub_forms.new(name: filename)
-              sub_form.attachment.attach(attachment)
-              sub_form.save!
             end
             @demo_form
           end

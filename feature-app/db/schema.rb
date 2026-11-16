@@ -796,12 +796,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   end
 
   create_table "sub_forms", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "demo_form_id", null: false
     t.string "name"
     t.integer "position"
+    t.bigint "demo_form_id", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["demo_form_id"], name: "index_sub_forms_on_demo_form_id"
+    t.index ["demo_form_id", "position"], name: "index_sub_forms_on_demo_form_id_and_position"
   end
 
   create_table "translations", force: :cascade do |t|
