@@ -3,12 +3,6 @@ module CmAdmin
     module FieldDisplayHelper
       include CmAdmin::Models::Utils::CopyableHelper
 
-      ALERT_ICON_CLASSES = {
-        warning: "fa fa-triangle-exclamation",
-        danger: "fa fa-exclamation-circle",
-        success: "fa fa-circle-check"
-      }.freeze
-
       def display_copy_button?(field, ar_object)
         return false unless copyable_enabled?(field, ar_object)
 
@@ -25,7 +19,7 @@ module CmAdmin
         end
       end
 
-      def show_field_value(ar_object, field, for_export: false, for_card_index: false)
+      def show_field_value(ar_object, field, for_export: false, for_card_index: false, for_show_page: false)
         field_type = field.field_type || :string
         case field_type
         when :boolean
@@ -51,7 +45,9 @@ module CmAdmin
           field_value = Date.parse(ar_object.send(field.field_name).to_s)
           field_value.strftime(field.format || "%b %-d, %Y").to_s
         when :rich_text
-          content_tag(:div, ar_object.send(field.field_name).to_s.html_safe, class: "lexxy-content")
+          rich_text = ar_object.send(field.field_name)
+          rich_text = rich_text_content_with_video_player(rich_text) if for_show_page
+          content_tag(:div, rich_text.to_s.html_safe, class: "lexxy-content")
         when :money
           humanized_money(ar_object.send(field.field_name))
         when :money_with_symbol
@@ -82,17 +78,14 @@ module CmAdmin
           status_value = ar_object.send(field.field_name.to_s).to_s.to_sym
           badge_class = field.badge_class[status_value].to_s
           badge_helper_text = field.badge_helper_texts[status_value].to_s
-          badge_class = "cm-badge-gray" if badge_class.blank?
 
-          content_tag :div, class: "d-flex align-items-center gap-1" do
-            concat content_tag(:span, status_value.to_s.titleize.upcase, class: "status-tag #{badge_class}")
-            concat cm_info_tooltip(badge_helper_text)
-          end
+          render CmAdmin::UI::Badge::Component.new(label: status_value.to_s.titleize.upcase,
+            badge_class:, helper_text: badge_helper_text)
         when :color_picker
           color = ar_object.send(field.field_name)
           return unless color.present?
 
-          content_tag :div, class: "d-flex flex-wrap gap-2 align-items-center" do
+          content_tag :div, class: "d-flex flex-wrap gap-3 align-items-center" do
             concat content_tag(:div, "", class: "color-shade-box", style: "background-color: #{color}")
             concat content_tag(:span, " #{color}")
           end
@@ -167,16 +160,13 @@ module CmAdmin
       def cm_info_tooltip(helper_text)
         return unless helper_text.present?
 
-        content_tag(:span, content_tag(:i, "", class: "fa-regular fa-circle-info"),
-          class: "status-helper-icon",
-          data: {bs_toggle: "tooltip", bs_placement: "top", bs_title: helper_text,
-                 bs_trigger: "hover focus", bs_container: "body"})
+        render CmAdmin::UI::InfoTooltip::Component.new(text: helper_text)
       end
 
       def capture_field_error(err, ar_object, field_name)
-        Airbrake.notify(err, context: {model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id)})
+        CmAdmin.report_error(err, model: ar_object.class.name, field: field_name, record_id: ar_object.try(:id))
 
-        content_tag(:span, "ERR: Contact Support", class: "text-danger", title: err.message)
+        content_tag(:span, "ERR: Contact Support", class: "fg-danger", title: err.message)
       end
 
       def copyable_enabled?(field, ar_object)
@@ -262,7 +252,7 @@ module CmAdmin
       end
 
       def show_row_fields(ar_object, row, col_size: nil)
-        content_tag(:div, class: "row mb-2 gap-2") do
+        content_tag(:div, class: "row mb-3 gap-3") do
           row.row_fields.map do |field|
             next unless field.display_if.call(ar_object)
 
@@ -277,7 +267,7 @@ module CmAdmin
       end
 
       def show_row_widgets(ar_object, row)
-        content_tag(:div, class: "row mb-2") do
+        content_tag(:div, class: "row mb-3") do
           row.widgets.map do |widget|
             next unless widget.display_if.call(ar_object)
 
@@ -301,8 +291,7 @@ module CmAdmin
 
         return render partial: alert.partial, locals: alert.partial_locals if alert.partial
 
-        icon_class = alert.icon_name.presence || ALERT_ICON_CLASSES.fetch(alert.type, "fa fa-circle-info")
-        render partial: "cm_admin/main/alert_banner", locals: {alert: alert, icon_class: icon_class}
+        render CmAdmin::UI::Alert::Component.from_model(alert)
       end
 
       def show_field_label(ar_object, field)
@@ -321,7 +310,7 @@ module CmAdmin
       end
 
       def value_with_prefix_and_suffix(ar_object, field)
-        value = show_field_value(ar_object, field)
+        value = show_field_value(ar_object, field, for_show_page: true)
         content_tag(:div, class: "card-info__description cell-content-wrapper",
           data: {field_type: field.field_type || "string", copy_format: field.copy_format}.compact) do
           concat field.prefix

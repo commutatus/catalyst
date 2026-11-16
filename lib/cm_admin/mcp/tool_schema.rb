@@ -2,6 +2,10 @@ module CmAdmin
   module Mcp
     class ToolSchema
       SELECT_INPUT_TYPES = %i[single_select multi_select].freeze
+      MULTI_VALUE_FORM_INPUT_TYPES = %i[multi_select checkbox_group].freeze
+      FORM_INPUT_COLUMN_TYPES = {
+        integer: :integer, decimal: :decimal, switch: :boolean, check_box: :boolean, date: :date, date_time: :datetime
+      }.freeze
 
       class << self
         def index_properties(cm_model)
@@ -9,24 +13,36 @@ module CmAdmin
         end
 
         def show_properties(cm_model)
-          field_properties(cm_model, :show)
+          field_properties(cm_model, :show).merge("friendly_id" => {"type" => %w[string null], "description" => "Friendly ID if available"})
+        end
+
+        def filters_property(cm_model)
+          properties = filter_schema(cm_model)
+          return if properties.empty?
+
+          {type: "object", description: "Filter parameters. Use fetch_options for select filters.", properties:}
+        end
+
+        def show_output_schema(cm_model)
+          properties = show_properties(cm_model)
+          properties["record_url"] = {type: %w[string null], description: "URL of the record in the admin UI"}
+          properties["nested_fields"] = {type: "object", description: "Nested field data"}
+          {type: "object", properties:}
         end
 
         def filter_schema(cm_model)
           index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
-          return {properties: {}, required: []} unless index_action
+          return {} unless index_action
 
-          properties = index_action.filters.each_with_object({}) do |filter, acc|
+          index_action.filters.each_with_object({}) do |filter, acc|
             next if filter.filter_type == :search
 
             name = Array(filter.db_column_name).first.to_s
-            acc[name] = build_filter_schema(filter, name, cm_model.name)
+            acc[name] = build_filter_schema(filter, name)
           end
-
-          {properties: properties, required: []}.with_indifferent_access
         rescue => e
           Rails.logger.error "[mcp] filter schema error for #{cm_model.name}: #{e.message}"
-          {properties: {}, required: []}.with_indifferent_access
+          {}
         end
 
         def action_fields(cm_model, action_name)
@@ -35,6 +51,35 @@ module CmAdmin
           cm_model.available_fields[action_name].each_with_object([]) do |entity, acc|
             collect_fields(entity, acc)
           end
+        end
+
+        def form_field_schema(field, ar_model)
+          input_type = field.input_type.to_sym
+          multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type)
+          column = ar_model.columns_hash[field.field_name.to_s]
+          schema = if column
+            map_column_type_to_json_schema(column.type, enum_values: ar_model.defined_enums[column.name], array: column.array || multi_value)
+          elsif multi_value
+            {type: "array", items: {type: %w[string integer]}}
+          else
+            map_column_type_to_json_schema(FORM_INPUT_COLUMN_TYPES.fetch(input_type, :string))
+          end
+
+          description = [(field.label if field.label.is_a?(String)), field.helper_text].compact_blank
+          if field.helper_method.present?
+            schema["x-helper-method"] = field.helper_method.to_s
+            schema["x-model-name"] = ar_model.name
+            description << "Call fetch_options with helper_method '#{field.helper_method}' to get valid values"
+          elsif field.collection.is_a?(Array)
+            values = field.collection.map { |option| option.is_a?(Array) ? option.last : option }
+            if multi_value
+              schema[:items] = (schema[:items] || {}).merge(enum: values)
+            else
+              schema["enum"] = values
+            end
+          end
+          schema[:description] = description.join(". ") if description.any?
+          schema.with_indifferent_access
         end
 
         def field_key(field)
@@ -60,23 +105,34 @@ module CmAdmin
 
           properties["id"] = map_column_type_to_json_schema(model.columns_hash["id"]&.type) unless properties.key?("id")
 
-          if action_name == :show && model.respond_to?(:friendly)
-            properties["friendly_id"] = {"type" => "string", "description" => "Friendly ID if available"}
-          end
-
           properties.with_indifferent_access
         end
 
         def field_schema(field, model)
-          return {type: "string"} unless model
+          return {type: %w[string null]} unless model
 
-          if field.field_name.is_a?(String) || field.field_name.is_a?(Symbol)
-            column = model.columns_hash[field.field_name.to_s]
-            enum_values = model.defined_enums[field.field_name.to_s]
+          owner = field_owner(field, model)
+          if owner && !field.field_name.is_a?(Array)
+            return map_column_type_to_json_schema(:money) if owner.try(:monetized_attributes)&.key?(field.field_name.to_s)
+
+            column = owner.columns_hash[field.field_name.to_s]
+            enum_values = owner.defined_enums[field.field_name.to_s]
             return map_column_type_to_json_schema(column.type, enum_values:, array: column.array) if column
           end
 
-          map_column_type_to_json_schema(field.field_type)
+          return {type: %w[string null]} if field.field_type.to_s.in?(%w[date datetime])
+
+          schema = map_column_type_to_json_schema(field.field_type)
+          (schema[:type] == %w[string null]) ? {} : schema
+        end
+
+        def field_owner(field, model)
+          return model unless field.field_type.to_s == "association"
+
+          reflection = model.reflect_on_association(field.association_name)
+          reflection.klass if reflection && !reflection.polymorphic?
+        rescue NameError
+          nil
         end
 
         def map_column_type_to_json_schema(column_type, enum_values: nil, array: false)
@@ -87,6 +143,7 @@ module CmAdmin
           when :date, :datetime, :timestamp, :time
             {type: "string", format: (column_type == :date) ? "date" : "date-time"}
           when :json, :jsonb then {type: "object"}
+          when :money, :money_with_symbol then {type: "object", properties: {cents: {type: "integer"}, currency_iso: {type: "string"}}}
           else {type: "string"}
           end
 
@@ -95,7 +152,7 @@ module CmAdmin
           else
             schema[:type] = [schema[:type], "null"].flatten.uniq
           end
-          return {type: "array", items: schema} if array
+          return {type: %w[array null], items: schema} if array
 
           schema
         end
@@ -115,7 +172,7 @@ module CmAdmin
           end
         end
 
-        def build_filter_schema(filter, filter_name, model_name)
+        def build_filter_schema(filter, filter_name)
           schema = {
             :type => (filter.filter_type == :multi_select) ? "array" : "string",
             :description => filter.placeholder || filter.display_name || filter_name.humanize,
@@ -126,7 +183,6 @@ module CmAdmin
 
           if filter.helper_method
             schema["x-helper-method"] = filter.helper_method.to_s
-            schema["x-model-name"] = model_name
           elsif filter.collection.present?
             schema["x-collection"] = filter.collection.to_s
           end

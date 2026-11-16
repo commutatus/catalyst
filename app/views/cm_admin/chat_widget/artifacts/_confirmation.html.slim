@@ -1,0 +1,13 @@
+- if artifact.open?
+  - form_url = cm_admin.confirm_ct_bot_conversation_ct_bot_artifact_path(artifact.ct_bot_message.ct_bot_conversation_id, artifact)
+  = form_with url: form_url, class: 'chat-widget__question' do
+    - artifact.tool_calls.each do |call|
+      .chat-widget__confirmation-call
+        span.chat-widget__option-label = call['name'].humanize
+        dl.chat-widget__confirmation-fields
+          - call['arguments'].each do |key, value|
+            dt = key.humanize
+            dd = value.is_a?(Enumerable) ? value.to_json : value
+    .chat-widget__confirmation-actions
+      button.chat-widget__option-cancel[type="submit" name="decision" value="cancel"] Cancel
+      button.chat-widget__option-submit[type="submit" name="decision" value="confirm"] Confirm

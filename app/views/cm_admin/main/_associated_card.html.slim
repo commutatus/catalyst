@@ -1,5 +1,5 @@
-- bulk_actions = actions_filter(@associated_model, @associated_ar_object, :bulk_action)
-p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s, estimated: @associated_ar_object.pagy.vars[:estimated_count])}"
+- bulk_actions = actions_filter(@associated_model, @ar_object, :bulk_action, missing: :allow)
+p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@associated_ar_object.pagy.count, @action.child_records.to_s, estimated: @associated_ar_object.pagy.vars[:estimated_count])}"
 - if bulk_actions.present?
   .bulk-action-bar.hidden data-section="cm-bulk-action"
     - bulk_actions.each do |action|
@@ -13,7 +13,7 @@ p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@associated_ar_objec
             - if bulk_actions.present?
               .check-box-space
                 span
-                  input.form-check-input type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
+                  input.check.check-sm type="checkbox" data-behaviour="bulk-action-checkbox" data-ar-object-id="#{ar_object.id}"
             - if @associated_model
             .row-action-cell
               == render partial: 'cm_admin/main/actions_dropdown', locals: { cm_model: @associated_model, ar_object: ar_object, is_kanban_view: false }

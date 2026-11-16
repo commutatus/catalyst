@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "DisplayIf", type: :system do
   include Warden::Test::Helpers
 
-  let(:user) { FactoryBot.create(:admin_user) }
+  let(:user) { FactoryBot.create(:admin_user, first_name: "Display", last_name: "Tester") }
 
   before do
     login_as(user)
@@ -84,13 +84,14 @@ RSpec.describe "DisplayIf", type: :system do
     it "shows description field when is_active is true" do
       visit "/cm_admin/demo_forms/#{active_form.id}/edit"
 
+      navigate_to_progressive_field("description")
       description_field = page.find("textarea[name='demo_form[description]']")
       expect(description_field).to be_present
     end
 
     it "hides description field when is_active is false" do
       visit "/cm_admin/demo_forms/#{inactive_form.id}/edit"
-
+      navigate_to_progressive_step(3)
       expect(page).to have_no_selector("textarea[name='demo_form[description]']")
     end
   end

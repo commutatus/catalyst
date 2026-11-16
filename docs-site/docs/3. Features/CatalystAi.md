@@ -2,9 +2,10 @@
 
 cm-admin ships with Catalyst AI, an opt-in AI assistant that lives inside the admin panel.
 Users with an enabled role get a floating chat widget on every admin page and
-can ask questions in natural language — the assistant answers using read-only
+can ask questions in natural language — the assistant answers using
 [MCP tools](./McpServer.md) against your admin-registered models, streams the
-reply live, and can ask clarifying questions back when a request is ambiguous.
+reply live, can ask clarifying questions back when a request is ambiguous, and
+asks for confirmation before creating records.
 
 ---
 
@@ -14,7 +15,11 @@ reply live, and can ask clarifying questions back when a request is ambiguous.
   badges, paginated messages, file attachments, and a Lexxy rich-text composer
 - **Streaming replies** over ActionCable — the answer renders chunk by chunk
 - **Clarifying questions** — when the request is ambiguous, the assistant asks
-  via an `ask_user_question` tool and the user answers on an options card
+  via an `ask_user_question` tool and the user answers on an options or text
+  card
+- **Confirmed writes** — tools that change data (e.g. the `<model>_create`
+  tools of models with `mcp_actions only: [..., :create]`) never run until the
+  user confirms them on a confirmation card
 - **Per-role opt-in** — the `is_catalyst_ai_enabled` flag on `CmRole`
 - **Cost tracking** — every LLM request is recorded as a `CtCostTracking`
   (tokens per type, total cost, and the raw request payload for audit), with
@@ -140,16 +145,43 @@ runtime behavior (create them via
    stream (throttled to ~4/second); the pending message partial re-renders
    live until the reply finishes.
 5. If the agent calls `ask_user_question`, the pending tool call is saved as
-   a `CtBotArtifact` and rendered as a radio/checkbox card. Submitting an
-   answer creates a user message, which triggers a fresh reply.
-6. `ruby_llm` usage entries are persisted as `CtCostTracking` records with
+   a `CtBotArtifact`. The tool takes a `questions` array so related questions
+   are asked together; each question's `type` must be one of
+   `CtBotArtifact::QUESTION_TYPES`:
+   - `single_select` — radio options plus an **Other** text box (one answer)
+   - `multi_select` — checkbox options plus an optional **Other** text box
+   - `text` — a text box only, for open-ended answers
+
+   Each question also carries an `is_required` flag. Required questions must
+   be answered before submitting; optional ones can be skipped and post as
+   `Skipped` in the summary.
+
+   A single question renders as one card. Several questions render as a
+   stepped card — a progress bar, **Back** / **Next**, and **Submit answers**
+   on the last step; **Next** (or Enter in a text box — Shift+Enter adds a
+   new line) moves to the next step. Every required
+   question must be answered before submitting. The answers are posted
+   together as one user message (`Question — answer` per line when there is
+   more than one question), which triggers a fresh reply.
+
+6. `CtBotMcp` marks every MCP tool that is not read-only (`readOnlyHint: false`,
+   such as create tools) with `requires_approval`. When the agent calls one,
+   the run pauses and the pending calls (name, arguments, id) are saved as a
+   single `confirmation` `CtBotArtifact`, rendered as a card listing the
+   fields with **Confirm** / **Cancel** buttons. The decision posts a
+   "Confirmed" / "Cancelled" user message; the next reply re-attaches the
+   stored tool calls, approves or denies them, and continues — so the tool
+   runs with exactly the arguments the user reviewed, and on cancel the
+   assistant receives a denial and can ask what to change. Sending a free-text
+   message instead closes the card and drops the pending calls.
+7. `ruby_llm` usage entries are persisted as `CtCostTracking` records with
    the request payload attached. Each tracking refreshes the message's
    `total_cost` (sum of its trackings), which in turn refreshes the
    conversation's `total_cost` — visible per message and in the Cost
    Trackings index (filterable by provider and model).
-7. On failure the reply is marked `failed` with a friendly error message and
+8. On failure the reply is marked `failed` with a friendly error message and
    the exception is reported via Airbrake.
-8. Voice input uploads the recording as a `CtBotTranscription` (audio
+9. Voice input uploads the recording as a `CtBotTranscription` (audio
    attached, linked to the open conversation if any) and enqueues
    `CtBotTranscriptionJob`. The job stores the transcribed text, status and
    cost (as `CtCostTracking`), then broadcasts the result over the signed
@@ -166,8 +198,9 @@ runtime behavior (create them via
   conversation can't be forged.
 - Attachment previews are served inline only for non-SVG images; everything
   else downloads as an attachment.
-- The bot's data access is read-only and goes through the same Pundit policy
-  scopes as the web UI — it cannot see records the asking user couldn't.
+- The bot's data access goes through the same Pundit policies and scopes as
+  the web UI — it cannot see or create records the asking user couldn't. Reads
+  run freely; any write needs the user's explicit confirmation first.
 
 ## Admin views
 

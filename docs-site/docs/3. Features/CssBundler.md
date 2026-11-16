@@ -79,6 +79,10 @@ touch app/assets/builds/.keep
 !/app/assets/builds/.keep
 ```
 
+:::warning Required since Bootstrap 6
+cm-admin uses Bootstrap 6, which can only be compiled with Dart Sass. cm-admin's stylesheets are therefore always built by this bundler; `sassc-rails` can't compile them. If your application still depends on `sassc-rails` for other stylesheets, set `config.assets.css_compressor = nil` in every non-development environment, otherwise libsass tries to re-compress the built CSS and fails on modern CSS syntax.
+:::
+
 ## Custom Layout CSS Files
 
 If your application uses multiple layouts (e.g., a separate layout for public-facing pages, landing pages, or embedded views), you can register additional SCSS files to be compiled alongside the default CM Admin stylesheets.

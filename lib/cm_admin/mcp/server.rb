@@ -1,7 +1,11 @@
 module CmAdmin
   module Mcp
     class Server
-      GLOBAL_TOOLS = [Tools::Global::ListModelsTool, Tools::Global::FetchOptionsTool].freeze
+      GLOBAL_TOOLS = [
+        Tools::Global::ListModelsTool,
+        Tools::Global::FetchOptionsTool,
+        Tools::Global::CurrentUserTool
+      ].freeze
 
       class << self
         def build
@@ -22,7 +26,7 @@ module CmAdmin
           custom_prompt = ::CmAdmin.config.mcp_system_prompt
           return custom_prompt if custom_prompt.present?
 
-          "Use these tools to read #{project.name} records (list and show only)."
+          "Use these tools to read #{project.name} records (list, get and aggregate only)."
         end
 
         def tools
@@ -30,7 +34,8 @@ module CmAdmin
         end
 
         def build_tools!
-          @tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } + GLOBAL_TOOLS
+          @tools = Registry.mcp_models.flat_map { |model| Tools::Base.build_for(model) } +
+            GLOBAL_TOOLS.each { |tool| tool.configure(tool) }
         end
 
         private
@@ -40,9 +45,11 @@ module CmAdmin
           <<~TEXT
             This MCP server provides access to the #{project.name} Platform.
             General guidance:
-            - Most tools are grouped into 3 categories - List, Get and Aggregate
+            - Most tools are grouped into 3 categories - List, Get and Aggregate (plus Create and Update on models that opt in)
             - Use List Tools with caution, request for only the fields that you need.
             - Use aggregate tools when the user asks for counts, sums, averages, or trends instead of retrieving all records.
+            - Create and Update tools, when enabled, accept the fields of the model's form. For fields with x-helper-method, call fetch_options to get valid values.
+            - Use current_user to identify the authenticated user behind the token.
           TEXT
         end
       end

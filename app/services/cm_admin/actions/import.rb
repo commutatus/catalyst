@@ -14,7 +14,7 @@ module CmAdmin
         end
 
         file_import.save!
-        html = if controller.send(:has_valid_policy, file_import, "show")
+        html = if CmAdmin::Authorization.allowed?(file_import.class.name, file_import, "show")
           {redirect_to: cm_admin.cm_show_ct_file_import_path(file_import.id), flash: {success: "Your import is queued, it will be processed soon!"}}
         else
           {redirect_back_or_to: ct_path(:index, model), flash: {success: "Your import is successfully queued."}}

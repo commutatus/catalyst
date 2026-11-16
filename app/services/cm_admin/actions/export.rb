@@ -12,7 +12,7 @@ module CmAdmin
           params: export_params, action_name: "export", url: params[:url])
         Result.new(file_export:)
       rescue => e
-        Airbrake.notify(e, {context: {params:}})
+        CmAdmin.report_error(e, params:)
         Result.new(error: e)
       end
     end

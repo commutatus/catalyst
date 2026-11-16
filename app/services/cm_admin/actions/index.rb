@@ -24,7 +24,7 @@ module CmAdmin
       private
 
       def policy_scope
-        "CmAdmin::#{model.name}PolicyIndexScope".constantize.new(Current.user, model.name.constantize).resolve
+        CmAdmin::Authorization.policy_scope(model.name, :index)
       end
 
       def filtered_object(records, applied_filter_params)

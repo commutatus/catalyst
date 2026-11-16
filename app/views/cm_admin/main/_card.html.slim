@@ -1,7 +1,7 @@
 = turbo_frame_tag 'index_records'
-  p.table-total-count.mb-4 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
+  p.table-total-count.mb-7 = "#{humanized_ar_collection_count(@ar_object.pagy.count, @model.formatted_name, estimated: @ar_object.pagy.vars[:estimated_count])}"
 
-  - bulk_actions = actions_filter(@model, @ar_object, :bulk_action)
+  - bulk_actions = actions_filter(@model, @model.ar_model, :bulk_action)
   - if bulk_actions.present?
     .bulk-action-bar.hidden data-section="cm-bulk-action"
       - bulk_actions.each do |action|
@@ -22,7 +22,7 @@
               - body_columns = []
               - footer_columns = []
               - @selected_columns.each do |column|
-                - if column.display_if.call(Current.user) && column.viewable
+                - if column.display_if.call(Current.user)
                   - if column.card_image
                     - image_column = column
                   - elsif column.card_footer

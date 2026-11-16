@@ -8,7 +8,7 @@
 //   for confirmation, as the progress would be lost.
 
 export const UPLOAD_SUBMIT_BUTTON_SELECTOR =
-  '[data-behaviour="form_submit"], .dropdown-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
+  '[data-behaviour="form_submit"], .menu-toggle-split, [type="submit"]:not([data-behaviour="discard_form"])';
 
 // Custom action modals render their submit button in the modal footer,
 // outside the form.

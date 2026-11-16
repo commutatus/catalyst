@@ -1,11 +1,11 @@
 .card.shadow-sm
   .card-body
-    .row.mb-3
-      .col-md-6
+    .row.mb-5
+      div class="md:col-6"
         h5.card-title.mb-0.bold = table_data[:title]
-      .col-md-6.text-end
+      div.text-end class="md:col-6"
         - if table_data[:total_count] > 0
-          span.text-muted
+          span.fg-3
             | Showing #{((table_data[:current_page] - 1) * 10) + 1} - #{[table_data[:current_page] * 10, table_data[:total_count]].min} of #{table_data[:total_count]}
     
     .table-responsive
@@ -34,7 +34,7 @@
                 | No data available
     
     - if table_data[:total_pages] > 1
-      .row.mt-3
+      .row.mt-5
         .col-12
           nav
             ul.pagination.justify-content-center

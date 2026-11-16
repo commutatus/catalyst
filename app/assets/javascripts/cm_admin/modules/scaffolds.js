@@ -5,7 +5,6 @@ window.$ = jQuery;
 
 import "moment";
 import "bootstrap";
-import "@popperjs/core";
 import "flatpickr";
 import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
 import "lexxy";
@@ -24,7 +23,7 @@ document.addEventListener("turbo:load", function () {
   }
 
   // scroll to top if there are form validation errors
-  const formErrors = $(".flag-alert, .alert.alert-danger");
+  const formErrors = $(".flag-alert, .alert.theme-danger");
   if (formErrors.length) {
     formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -484,16 +483,11 @@ window.addEventListener("popstate", (e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='dropdown']"
+    ".cm-filters-v2 [data-bs-toggle='menu']"
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
-    new bootstrap.Dropdown(dropdownTriggerEl, {
-      popperConfig: (defaultConfig) => ({
-        ...defaultConfig,
-        strategy: "fixed"
-      })
-    });
+    new bootstrap.Menu(dropdownTriggerEl, { strategy: "fixed" });
   });
 });
 

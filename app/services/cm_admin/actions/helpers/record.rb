@@ -3,36 +3,19 @@ module CmAdmin
     module Helpers
       module Record
         def fetch_ar_object(model_object, id)
-          ScopedRecordLookup.fetch_ar_object(model_object, id)
+          CmAdmin::Authorization.find_record(model_object, id)
         end
 
         def fetch_record_from_show_scope
-          show_scope = "CmAdmin::#{model.name}PolicyShowScope".constantize.new(Current.user, model.name.constantize).resolve
-          fetch_ar_object(show_scope, params[:id])
+          fetch_ar_object(CmAdmin::Authorization.policy_scope(model.name, :show), params[:id])
         end
 
-        def scoped_records_source(scope_class = nil, action_name: controller.action_name)
-          ScopedRecordLookup.records_source(ar_model, model.name, action_name, scope_class)
+        def scoped_records_source(action_name: controller.action_name)
+          CmAdmin::Authorization.policy_scope(model.name, action_name, ar_model)
         end
 
-        def ensure_within_permission_scope(ar_object, scope_class = nil)
-          scope = scoped_records_source(scope_class)
-          return if scope.equal?(ar_model) || !scope.respond_to?(:scope_for_create)
-
-          constraints = scope.scope_for_create.stringify_keys
-          if constraints.empty?
-            raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope" unless scope.where_clause.empty?
-
-            return
-          end
-
-          constraints.each do |attribute, expected|
-            record_value = ar_object[attribute]
-            next if record_value.nil? && ar_object.new_record?
-            next if record_value == ar_object.class.type_for_attribute(attribute).cast(expected)
-
-            raise Pundit::NotAuthorizedError, "not authorized to perform this action on a record outside your permission scope"
-          end
+        def ensure_within_permission_scope(ar_object)
+          CmAdmin::Authorization.ensure_within_scope!(ar_object, scoped_records_source)
         end
 
         def resource_params(form_params = params)
@@ -44,6 +27,7 @@ module CmAdmin
           permittable_fields += attachment_fields(model.ar_model.name.constantize)
           nested_table_fields = get_nested_table_fields(model.available_fields[:new])
           nested_table_fields += get_nested_table_fields(model.available_fields[:edit])
+          nested_table_fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
           nested_fields = nested_table_fields.uniq.map do |nested_table_field|
             generate_nested_params(nested_table_field)
           end
@@ -173,9 +157,7 @@ module CmAdmin
           eager_load_associations = current_action.eager_load_associations.presence ||
             CmAdmin::Models::Action.find_by(associated_model, name: "index")&.eager_load_associations.presence
           child_records = child_records.lazy_preload(*eager_load_associations) if eager_load_associations.present?
-          child_records = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".constantize
-            .new(Current.user, child_records)
-            .resolve
+          child_records = CmAdmin::Authorization.policy_scope(model.name, action_name, child_records)
           child_records = apply_scopes(child_records)
 
           associated_index_action = CmAdmin::Models::Action.find_by(associated_model, name: "index")
@@ -195,13 +177,10 @@ module CmAdmin
           record = child_records.is_a?(ActiveRecord::Relation) ? child_records.first : child_records
           return unless record
 
-          policy_scope_class = "CmAdmin::#{model.name}Policy#{action_name.classify}Scope".safe_constantize
-          if policy_scope_class
-            scoped = policy_scope_class.new(Current.user, record.class).resolve
-            unless scoped.exists?(id: record.id)
-              assign_instance_variable(:@has_one_permission_denied, true)
-              return
-            end
+          scoped = CmAdmin::Authorization.policy_scope(model.name, action_name, record.class)
+          unless scoped.exists?(id: record.id)
+            assign_instance_variable(:@has_one_permission_denied, true)
+            return
           end
 
           scopes = (Array(model.default_scopes) + Array(current_action.scopes)).compact.uniq
@@ -218,8 +197,7 @@ module CmAdmin
         end
 
         def authorize_resource
-          policy_class = "CmAdmin::#{controller.controller_name.classify}Policy".safe_constantize
-          controller.send(:authorize, ar_object, policy_class:) if policy_class
+          CmAdmin::Authorization.authorize!(model.name, ar_object, controller.action_name)
         end
 
         def build_singular_nested_associations
@@ -231,12 +209,7 @@ module CmAdmin
         end
 
         def authorize_with_policy(resource = nil)
-          policy_class_name = "CmAdmin::#{controller.controller_name.classify}Policy"
-          policy_class = policy_class_name.safe_constantize
-          return unless policy_class
-
-          query = current_action&.name&.then { |name| :"#{name}?" }
-          controller.send(:authorize, resource || model.ar_model, query, policy_class:)
+          CmAdmin::Authorization.authorize!(model.name, resource || model.ar_model, current_action&.name || controller.action_name)
         end
 
         private
@@ -245,7 +218,7 @@ module CmAdmin
           return respond(**save_failure_formats) unless ar_object.save
 
           redirect_url = append_cm_bc_to_redirect_url(save_redirect_url)
-          ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"]).destroy_all if params["attachment_destroy_ids"].present?
+          ActiveStorage::Attachment.where(id: params["attachment_destroy_ids"], record: attachment_destruction_records).destroy_all if params["attachment_destroy_ids"].present?
           message = save_success_message
           reload_url = append_cm_bc_to_redirect_url(ct_path(:edit, model, ar_object)) if params["commit_action"] == "save_and_continue"
           respond(
@@ -298,6 +271,15 @@ module CmAdmin
             ar_object.name
           else
             ar_object&.id
+          end
+        end
+
+        def attachment_destruction_records
+          fields = get_nested_table_fields(model.available_fields[:new])
+          fields += get_nested_table_fields(model.available_fields[:edit])
+          fields += get_nested_table_fields(current_action.steps.flat_map(&:entities)) if current_action&.progressive?
+          fields.map(&:field_name).uniq.each_with_object([ar_object]) do |assoc_name, records|
+            records.concat(Array(ar_object.public_send(assoc_name))) if ar_object.persisted? && ar_object.respond_to?(assoc_name)
           end
         end
 

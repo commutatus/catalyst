@@ -84,6 +84,7 @@ module CmAdmin
           column :id
           column :title
           column :description
+          column :slug, viewable: false
           column :preview, field_type: :custom, helper_method: :blog_post_preview_link, header: "Preview"
           column :status, field_type: :badge, badge_class: STATUS_TAG_COLOR
           column :is_featured, header: "Featured?"

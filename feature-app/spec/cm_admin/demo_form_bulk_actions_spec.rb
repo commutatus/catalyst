@@ -3,6 +3,8 @@ require "rails_helper"
 RSpec.describe CmAdmin::DemoFormController, type: :controller do
   include Devise::Test::ControllerHelpers
 
+  render_views
+
   let(:default_params) { {use_route: "cm_admin/demo_forms"} }
   let(:user) { FactoryBot.create(:admin_user) }
   let!(:demo_forms) { FactoryBot.create_list(:demo_form, 2, user:) }
@@ -32,13 +34,11 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       let(:successful_records) { [success_record] }
       let(:failed_records) { [] }
 
-      it "returns a success payload" do
-        patch :bulk_approve, params: request_params, format: :json
+      it "redirects turbo stream requests with see other" do
+        patch :bulk_approve, params: request_params, format: :turbo_stream
 
-        body = response.parsed_body
-        expect(response).to have_http_status(:ok)
-        expect(body["status"]).to eq("success")
-        expect(body["redirect_url"]).to be_present
+        expect(response).to redirect_to("/cm_admin/demo_forms")
+        expect(response).to have_http_status(:see_other)
       end
     end
 
@@ -46,16 +46,16 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       let(:successful_records) { [] }
       let(:failed_records) { [failure_record] }
 
-      it "returns an error payload with header and icon" do
-        patch :bulk_approve, params: request_params, format: :json
+      it "renders the error alert in the modal via turbo stream" do
+        patch :bulk_approve, params: request_params, format: :turbo_stream
 
-        body = response.parsed_body
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(body["status"]).to eq("error")
-        expect(body["error_header"]).to eq("Approve was unsuccessful")
-        expect(body["error_icon"]).to eq("fa fa-circle-xmark")
-        expect(body["message"]).to include("1 row was unsuccessful")
-        expect(body["message"]).to include("Bravo - Name can't be blank")
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include("targets=\"[data-modal-alerts-for=&#39;bulk_approve&#39;]\"")
+        expect(response.body).to include("Approve was unsuccessful")
+        expect(response.body).to include("fa fa-circle-xmark")
+        expect(response.body).to include("1 row was unsuccessful")
+        expect(response.body).to include("Bravo - Name can't be blank")
       end
     end
 
@@ -75,16 +75,14 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
         expect(flash.keys).to include("custom_action_success", "custom_action_error")
       end
 
-      it "returns a partial_success payload with both banners" do
-        patch :bulk_approve, params: request_params, format: :json
+      it "renders both alerts in the modal via turbo stream" do
+        patch :bulk_approve, params: request_params, format: :turbo_stream
 
-        body = response.parsed_body
-        expect(body["status"]).to eq("partial_success")
-        expect(body["success_header"]).to eq("Approve was successful")
-        expect(body["success_message"]).to be_present
-        expect(body["success_icon"]).to eq("fa fa-check-circle")
-        expect(body["error_header"]).to eq("Approve was unsuccessful")
-        expect(body["message"]).to include("Bravo - Name can't be blank")
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Approve was successful")
+        expect(response.body).to include("1 rows were processed successfully")
+        expect(response.body).to include("Approve was unsuccessful")
+        expect(response.body).to include("Bravo - Name can't be blank")
       end
     end
 
@@ -96,7 +94,7 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
           name: "bulk_approve", formatted_name: "Approve",
           success_message: ->(_records) {},
           error_message: ->(_records) { {body: "Custom failure body"} },
-          alert_type: :flash)
+          alert_type: :flash, display_type: :modal, partial: nil)
       end
 
       before do
@@ -104,11 +102,35 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       it "uses the custom body without appending the failure list" do
-        patch :bulk_approve, params: request_params, format: :json
+        patch :bulk_approve, params: request_params, format: :turbo_stream
 
-        body = response.parsed_body
-        expect(body["message"]).to eq("Custom failure body")
-        expect(body["message"]).not_to include("<ul>")
+        expect(response.body).to include("Custom failure body")
+        expect(response.body).not_to include("<ul>")
+      end
+    end
+
+    context "when the action is not a modal" do
+      let(:successful_records) { [] }
+      let(:failed_records) { [failure_record] }
+      let(:action_double) do
+        double("action", controller_action_name: "cm_bulk_action", action_type: :bulk_action,
+          name: "bulk_approve", formatted_name: "Approve",
+          success_message: ->(_records) {}, error_message: ->(_records) {},
+          alert_type: :banner, display_type: :button, partial: nil)
+      end
+
+      before do
+        allow(CmAdmin::Models::Action).to receive(:find_by).and_return(action_double)
+      end
+
+      it "updates the page-level alerts region via turbo stream and queues a flash" do
+        patch :bulk_approve, params: request_params, format: :turbo_stream
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include("targets=\"[data-behaviour=&#39;action-alerts-container&#39;]\"")
+        expect(response.body).to include("Approve was unsuccessful")
+        expect(flash.keys).to include("custom_action_error")
       end
     end
 
@@ -129,9 +151,9 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       end
 
       it "reports the real number of failed records" do
-        patch :bulk_approve, params: request_params, format: :json
+        patch :bulk_approve, params: request_params, format: :turbo_stream
 
-        expect(response.parsed_body["message"]).to include("3 rows were unsuccessful")
+        expect(response.body).to include("3 rows were unsuccessful")
       end
     end
   end

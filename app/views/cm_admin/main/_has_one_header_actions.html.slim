@@ -4,23 +4,24 @@
     - destroy_action = available_actions(@associated_model, @associated_ar_object, 'destroy')
     - custom_actions = available_actions(@associated_model, @associated_ar_object, 'custom_actions')
 
-    - filtered_custom_actions = custom_actions.filter { |act| display_action?(action: act, record: @associated_ar_object) }
+    - filtered_custom_actions = custom_actions.filter { |act| CmAdmin::Authorization.display_action?(@associated_model.name, act, @associated_ar_object) }
     - if filtered_custom_actions.any?
       .btn-group
-        button.btn-secondary.dropdown-toggle type="button" data-bs-toggle="dropdown" aria-expanded="false"
+        button.btn-secondary type="button" data-bs-toggle="menu" aria-expanded="false"
           i.fa-solid.fa-bolt
           span = I18n.t('cm_admin.actions', default: 'Actions')
-        ul.dropdown-menu
+          i.fa-solid.fa-caret-down aria-hidden="true"
+        ul.menu
           - filtered_custom_actions.each do |custom_action|
             == render partial: 'cm_admin/main/custom_action_item', locals: { cm_model: @associated_model, ar_object: @associated_ar_object, custom_action: custom_action, variant: :dropdown_item }
 
-    - if edit_action.present? && display_action?(action: edit_action.first, record: @associated_ar_object)
+    - if edit_action.present? && CmAdmin::Authorization.display_action?(@associated_model.name, edit_action.first, @associated_ar_object)
       - edit_path = ct_path(:edit, @associated_model, @associated_ar_object, referrer: request.path)
       = link_to edit_path, class: 'btn-primary', data: { turbo_frame: "_top" } do
         i.fa.fa-edit
         span = I18n.t('cm_admin.edit', default: 'Edit')
 
-    - if destroy_action.present? && display_action?(action: destroy_action.first, record: @associated_ar_object)
+    - if destroy_action.present? && CmAdmin::Authorization.display_action?(@associated_model.name, destroy_action.first, @associated_ar_object)
       div data-controller="fetch-modal" data-action="click->fetch-modal#open" data-fetch-modal-model-name-value="#{@associated_model.name.underscore.pluralize}" data-fetch-modal-action-name-value="destroy" data-fetch-modal-record-id-value="#{@associated_ar_object.id}"
         button.btn-danger type="button"
           i.fa.fa-trash
