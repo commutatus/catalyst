@@ -38,6 +38,16 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                |
 | `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input         |
 
+## Copying All Pending Migrations
+
+Instead of running each generator by hand, you can copy every cm-admin migration your app is missing in one command:
+
+```bash
+rails cm_admin:install_migrations
+```
+
+This detects the same pending migrations the development boot warning lists ("The following cm-admin migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_cm_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
+
 ---
 
 ## Core Generators
