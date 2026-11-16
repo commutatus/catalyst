@@ -46,6 +46,36 @@ RSpec.describe "Fetch options", type: :request do
       expect(response.parsed_body).to eq([[matching.cm_display_name, matching.id]])
     end
 
+    it "applies the model's index search filters" do
+      without_partial_double_verification do
+        allow(User).to receive(:cm_admin_fetch_all) { |search:, **| User.all }
+      end
+      alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+      FactoryBot.create(:admin_user, first_name: "Bobsledder")
+      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all)
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq([[alice.cm_display_name, alice.id]])
+    end
+
+    it "skips cm search when override_search is set" do
+      without_partial_double_verification do
+        allow(User).to receive(:cm_admin_fetch_all) { |search:, **| User.all }
+      end
+      alice = FactoryBot.create(:admin_user, first_name: "Aliceinchainz")
+      other = FactoryBot.create(:admin_user, first_name: "Bobsledder")
+      config = CmAdmin::Models::FetchConfig.new(model: "User", scope_name: :cm_admin_fetch_all,
+        override_search: true)
+
+      get "/cm_admin/fetch_options", params: {config: config.signed_payload, search: "aliceinchainz"}
+
+      expect(response.parsed_body).to include([alice.cm_display_name, alice.id],
+        [other.cm_display_name, other.id])
+      expect(response.parsed_body.size).to be > 1
+    end
+
     it "returns 404 for a tampered config token" do
       get "/cm_admin/fetch_options", params: {config: "tampered-token"}
 
