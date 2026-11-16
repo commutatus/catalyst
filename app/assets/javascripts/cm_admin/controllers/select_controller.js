@@ -226,6 +226,7 @@ export default class extends Controller {
     this.element.addEventListener("shown.bs.combobox", this.fetchOptions);
     this.search.addEventListener("input", this.debouncedFetchOptions);
     this.changeScope?.addEventListener("change", this.resetOptions);
+    this.changeScope?.addEventListener("input", this.resetOptions);
   }
 
   disconnect() {
@@ -234,6 +235,7 @@ export default class extends Controller {
     this.element.removeEventListener("shown.bs.combobox", this.fetchOptions);
     this.search.removeEventListener("input", this.debouncedFetchOptions);
     this.changeScope?.removeEventListener("change", this.resetOptions);
+    this.changeScope?.removeEventListener("input", this.resetOptions);
   }
 
   debouncedFetchOptions = () => {
@@ -263,8 +265,15 @@ export default class extends Controller {
   };
 
   resetOptions = (event) => {
-    const changed = event.target.dataset.cmId ?? event.target.dataset.dbColumn;
-    if (changed in this.dependentFieldsValue) {
+    const target = event.target;
+    const changed = this.form
+      ? (
+          target.name ||
+          target.closest(".cm-combobox")?.querySelector("input[type=hidden]")
+            ?.name
+        )?.replace(/\[\]$/, "")
+      : target.dataset.dbColumn;
+    if (Object.values(this.dependentFieldsValue).includes(changed)) {
       setComboboxOptions(this.element, []);
       this.element.dispatchEvent(new Event("change", { bubbles: true }));
     }

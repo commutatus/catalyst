@@ -186,6 +186,19 @@ export default class extends Controller {
         field.htmlFor = field.htmlFor.replace(/\d+/g, timestamp);
       }
     });
+    clone
+      .querySelectorAll("[data-select-dependent-fields-value]")
+      .forEach((field) => {
+        const dependentFields = JSON.parse(
+          field.dataset.selectDependentFieldsValue
+        );
+        Object.entries(dependentFields).forEach(([key, name]) => {
+          if (wrapper.querySelector(`[name="${name}"], [name="${name}[]"]`))
+            dependentFields[key] = name.replace(/\d+/g, timestamp);
+        });
+        field.dataset.selectDependentFieldsValue =
+          JSON.stringify(dependentFields);
+      });
 
     wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
 

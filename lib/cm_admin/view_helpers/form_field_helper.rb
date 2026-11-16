@@ -500,8 +500,14 @@ module CmAdmin
 
         {
           select_fetch_url_value: cm_admin.fetch_options_path(config: config.signed_payload),
-          select_dependent_fields_value: config.dependent_fields.index_with { |field| form_obj.field_name(field) }
+          select_dependent_fields_value: config.dependent_fields.index_with { |field| dependent_field_name(form_obj, field) }
         }
+      end
+
+      def dependent_field_name(form_obj, field)
+        *parents, name = field.split(".")
+        builder = parents.reduce(form_obj) { |current, _| current.options[:parent_builder] || current }
+        builder.field_name(name)
       end
 
       def format_check_box(val, key, form_obj, cm_field, additional_class, is_checked)
