@@ -446,12 +446,30 @@ skipped. Select fields with a `helper_method` expose `x-helper-method`, so
 clients call `fetch_options` to get valid values.
 
 File upload fields (`single_file_upload`, `multi_file_upload`) take an object
-with either `base64` (plus a required `filename`, optional `content_type`) or a
-public http(s) `url` (optional `filename` and `content_type`). Multi-file fields
-take an array of these objects. Attaching replaces the existing file(s). URL
-downloads don't follow redirects, and hosts that resolve to loopback, private or
-link-local addresses are rejected. Uploads are validated by the model's own
-attachment rules.
+with one of these keys:
+
+- `signed_id`: preferred for files. Get it from `file_upload_request` (below),
+  after the bytes are uploaded. The file never passes through the chat.
+- `base64` (plus a required `filename`, optional `content_type`): only for small
+  files, since the bytes go through the chat.
+- `url`: a public http(s) URL the server downloads (optional `filename` and
+  `content_type`). Redirects are not followed, and hosts that resolve to
+  loopback, private or link-local addresses are rejected.
+
+Multi-file fields take an array of these objects. Attaching replaces the existing
+file(s). Uploads are capped at 500 MB and validated by the model's own attachment
+rules.
+
+### Uploading large files without the chat
+
+Call `file_upload_request` with `filename`, `byte_size`, a base64 MD5 `checksum`
+(`openssl dgst -md5 -binary FILE | base64`) and optionally `content_type`. It
+returns `upload_url`, `upload_headers` and `signed_id`. Then PUT the bytes to
+`upload_url` with those headers (for example `curl -X PUT -H "Content-Type: …"
+--upload-file FILE "$UPLOAD_URL"`), and pass `{"signed_id": "…"}` as the file
+field's value. The upload URL expires in 15 minutes and the `signed_id` in one
+hour. A `signed_id` can be used once, and the server rejects it if its bytes
+were never uploaded.
 
 Input is filtered the way the rendered form would filter it: values for fields
 hidden by a field, section or nested section `display_if` are dropped (the
@@ -488,8 +506,9 @@ value. The same `display_if`, `disabled` and option-scope filtering described
 above applies, evaluated against the existing record merged with the submitted
 fields.
 
-File fields accept the same `base64` or `url` objects as create. Sending a file
-replaces the record's current attachment, and omitting it leaves the file as is.
+File fields accept the same `signed_id`, `base64` or `url` objects as create.
+Sending a file replaces the record's current attachment, and omitting it leaves
+the file as is.
 
 In `<association>_attributes` rows, `id` selects an existing child to update
 (omitting it creates a new child, still gated by `is_creatable`), and

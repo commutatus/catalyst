@@ -9,21 +9,54 @@ module CmAdmin
       BLOCKED_NETWORKS = %w[0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12
         192.168.0.0/16 ::1/128 fc00::/7 fe80::/10].map { |cidr| IPAddr.new(cidr) }.freeze
       MAX_UPLOAD_BYTES = 500.megabytes
+      SIGNED_ID_PURPOSE = :mcp_file_upload
 
       class << self
         def attachable(value)
-          raise ArgumentError, "file must be an object with base64 or url" unless value.is_a?(Hash)
+          raise ArgumentError, "file must be an object with signed_id, base64 or url" unless value.is_a?(Hash)
 
-          if value["url"].present?
+          if value["signed_id"].present?
+            blob_for(value["signed_id"])
+          elsif value["url"].present?
             from_url(value)
           elsif value["base64"].present?
             from_base64(value)
           else
-            raise ArgumentError, "file needs base64 or url"
+            raise ArgumentError, "file needs signed_id, base64 or url"
           end
         end
 
+        def request_upload(filename:, byte_size:, checksum:, content_type: nil)
+          raise ArgumentError, "filename is required" if filename.blank?
+          raise ArgumentError, "checksum must be the base64 MD5 of the file" unless checksum.to_s.match?(/\A[A-Za-z0-9+\/]{22}==\z/)
+
+          size = byte_size.to_i
+          raise ArgumentError, "byte_size must be positive" unless size.positive?
+          raise ArgumentError, "file exceeds the upload size limit" if size > MAX_UPLOAD_BYTES
+
+          blob = ActiveStorage::Blob.create_before_direct_upload!(
+            filename: filename.to_s, byte_size: size, checksum:,
+            content_type: content_type.presence || Rack::Mime.mime_type(File.extname(filename.to_s), "application/octet-stream"),
+            metadata: {"requested_by_id" => ::Current.user&.id}
+          )
+          {
+            upload_url: blob.service_url_for_direct_upload(expires_in: 15.minutes),
+            upload_headers: blob.service_headers_for_direct_upload,
+            signed_id: blob.signed_id(purpose: SIGNED_ID_PURPOSE, expires_in: 1.hour)
+          }
+        end
+
         private
+
+        def blob_for(signed_id)
+          blob = ActiveStorage::Blob.find_signed(signed_id.to_s, purpose: SIGNED_ID_PURPOSE)
+          raise ArgumentError, "signed_id is not valid or has expired" unless blob
+          raise ArgumentError, "signed_id was issued to another user" unless blob.metadata["requested_by_id"] == ::Current.user&.id
+          raise ArgumentError, "signed_id was already used" if blob.metadata["consumed"] || blob.attachments.exists?
+          raise ArgumentError, "file upload not completed" unless blob.service.exist?(blob.key)
+
+          blob
+        end
 
         def from_base64(value)
           raise ArgumentError, "filename is required with base64" if value["filename"].blank?

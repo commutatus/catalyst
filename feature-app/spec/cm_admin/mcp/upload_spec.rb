@@ -15,7 +15,7 @@ RSpec.describe CmAdmin::Mcp::Upload do
     end
 
     it "requires base64 or url" do
-      expect { described_class.attachable({"filename" => "a.png"}) }.to raise_error(ArgumentError, "file needs base64 or url")
+      expect { described_class.attachable({"filename" => "a.png"}) }.to raise_error(ArgumentError, "file needs signed_id, base64 or url")
     end
 
     it "rejects non-http urls" do
@@ -55,6 +55,61 @@ RSpec.describe CmAdmin::Mcp::Upload do
       stub_const("CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES", 3)
 
       expect { described_class.attachable("base64" => "YWJjZA==", "filename" => "a.png") }.to raise_error(ArgumentError, "file exceeds the upload size limit")
+    end
+
+    describe "signed uploads" do
+      let(:user) { FactoryBot.create(:user) }
+
+      before do
+        ActiveStorage::Current.url_options = {host: "www.example.com"}
+        Current.user = user
+      end
+
+      after do
+        ActiveStorage::Current.reset
+        Current.reset
+      end
+
+      let(:checksum) { Digest::MD5.base64digest("png") }
+      let(:request) { described_class.request_upload(filename: "logo.png", content_type: "image/png", byte_size: 3, checksum:) }
+
+      it "returns a direct upload url, headers and a signed_id" do
+        expect(request).to include(:upload_url, :upload_headers, :signed_id)
+        expect(request[:upload_url]).to start_with("http")
+      end
+
+      it "resolves the signed_id to the uploaded blob" do
+        ActiveStorage::Blob.find_signed(request[:signed_id], purpose: described_class::SIGNED_ID_PURPOSE).upload_without_unfurling(StringIO.new("png"))
+
+        blob = described_class.attachable("signed_id" => request[:signed_id])
+        expect(blob).to be_a(ActiveStorage::Blob)
+        expect(blob.filename.to_s).to eq("logo.png")
+      end
+
+      it "rejects a signed_id whose bytes were never uploaded" do
+        expect { described_class.attachable("signed_id" => request[:signed_id]) }.to raise_error(ArgumentError, "file upload not completed")
+      end
+
+      it "rejects a signed_id issued to another user" do
+        ActiveStorage::Blob.find_signed(request[:signed_id], purpose: described_class::SIGNED_ID_PURPOSE).upload_without_unfurling(StringIO.new("png"))
+        Current.user = FactoryBot.create(:user)
+
+        expect { described_class.attachable("signed_id" => request[:signed_id]) }.to raise_error(ArgumentError, "signed_id was issued to another user")
+      end
+
+      it "rejects a tampered or expired signed_id" do
+        expect { described_class.attachable("signed_id" => "#{request[:signed_id]}x") }.to raise_error(ArgumentError, "signed_id is not valid or has expired")
+      end
+
+      it "rejects requests over the size limit" do
+        stub_const("CmAdmin::Mcp::Upload::MAX_UPLOAD_BYTES", 2)
+
+        expect { described_class.request_upload(filename: "a.png", byte_size: 3, checksum:) }.to raise_error(ArgumentError, "file exceeds the upload size limit")
+      end
+
+      it "rejects a checksum that is not a base64 MD5" do
+        expect { described_class.request_upload(filename: "a.png", byte_size: 3, checksum: "abc") }.to raise_error(ArgumentError, "checksum must be the base64 MD5 of the file")
+      end
     end
   end
 end

@@ -142,7 +142,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     it "rejects file values that are not objects" do
       record = DemoForm.new
       expect { form_input.attributes_for(all_args.merge("image" => "nope"), record:) }.to raise_error(ActiveRecord::RecordInvalid)
-      expect(record.errors[:base]).to include("file must be an object with base64 or url")
+      expect(record.errors[:base]).to include("file must be an object with signed_id, base64 or url")
     end
 
     it "ignores supplied values for hidden fields and always sends the resolved value" do

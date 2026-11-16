@@ -1,6 +1,7 @@
 module CmAdmin
   class McpController < ::ActionController::API
     wrap_parameters false
+    include ActiveStorage::SetCurrent
 
     before_action :authenticate!
 
