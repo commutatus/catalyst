@@ -157,56 +157,26 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 2. Run the affected specs from `feature-app/` (see [Running tests](#running-tests)).
 3. Lint changed files (see [Lint](#lint)).
 4. Commit (Conventional Commits, see `commit-message.md` in [AI rules](#ai-rules-and-skills)) and push the branch.
-5. Run `bin/ci` from the repo root to lint and sign off the pushed commit
-   (see [Local lint and GitHub signoff](#local-lint-and-github-signoff)). Rerun it after every push.
+5. Watch the PR checks: the `linters` workflow lints the changed files and the `Tests` workflow runs
+   the suite; fix any failures and push again.
 
 ## Lint
 
 ```bash
 (cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
 npx prettier --write <changed .js/.css/.scss/.json files>
-npx stylelint <changed .scss files>                             # needs Stylelint installed, see below
+npx stylelint <changed .scss files>
 ```
 
-`bin/ci` runs StandardRB and Stylelint for the required signoff (see below). CI also runs Brakeman
-(`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`) runs
-`standardrb --fix` on staged Ruby files. In Claude Code, `.claude/hooks/format.sh` runs StandardRB
-or Prettier on each file as it is edited.
+Stylelint is not in `package.json`; install it for local runs with
+`npm install --no-save stylelint stylelint-config-standard-scss`.
 
-## Local lint and GitHub signoff
-
-Linting runs **locally only** — there is no hosted linters workflow in GitHub Actions (only the
-`Tests` and `security`/Brakeman workflows run there). Instead, every PR needs the `signoff/ linting`
-commit status, a required merge check: a branch cannot merge without it. It is the only required
-signoff (plain `gh signoff` is not needed).
-
-After committing **and pushing** your changes, run from the repo root:
-
-```bash
-bin/ci
-```
-
-`bin/ci` lints the files changed since `origin/main` (override with `BASE_BRANCH`) and stops on the
-first failure:
-
-- **StandardRB** on changed Ruby files (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`).
-- **Stylelint** on changed `.scss` files (config in `.stylelintrc.json`).
-- If both pass, `gh signoff " linting"` sets the `signoff/ linting` status on the branch's HEAD commit.
-
-Requirements:
-
-- `gh` authenticated with push access, plus the [gh-signoff](https://github.com/basecamp/gh-signoff)
-  extension: `gh extension install basecamp/gh-signoff`.
-- Root gems installed: `bin/ci` runs `bundle exec standardrb` against the root `Gemfile`, so run
-  `bundle install` in the repo root too (step 3 only installs `feature-app/`'s gems).
-- Stylelint, for SCSS changes. It is not in `package.json`, so `npm ci` does not install it and
-  `bin/ci` (which uses `npx --no-install`) fails without it. Install it first:
-  `npm install --no-save stylelint stylelint-config-standard-scss`.
-- HEAD pushed, and a clean working tree: `gh signoff` refuses to run with uncommitted or untracked files.
-  Run it from a clean checkout (e.g. a `git worktree` of the PR branch) if needed.
-
-The signoff is tied to one commit: **rerun `bin/ci` after every push.** If the PR branch predates
-`bin/ci`, run `origin/main`'s copy against it.
+CI lints every PR (`.github/workflows/linters.yml`): StandardRB runs on the Ruby files changed in the
+PR (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`) and fails the job on offenses;
+Stylelint posts reviewdog comments on issues in changed `.scss` files (config in `.stylelintrc.json`)
+but its job always passes. CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook
+pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files. In Claude Code,
+`.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it is edited.
 
 ## View components
 
