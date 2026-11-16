@@ -57,6 +57,8 @@ html data-bs-theme="light"
           = yield
     div data-behaviour="flash-container"
     = render 'layouts/cm_flash_message'
+    - if Current.user
+      #cm-notification-stack.cm-notification-stack[data-turbo-permanent="true" data-controller="notifications" data-notifications-stream-value=CmAdmin::NotificationChannel.signed_stream(Current.user)]
     div data-behaviour="export-modal-container"
     - if @current_action&.relationship_type == :has_many
       - if @associated_model && @associated_ar_object && CmAdmin::Authorization.allowed?(@model.name, @ar_object, "export_#{@action.name}")

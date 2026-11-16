@@ -1,0 +1,13 @@
+/ Title, body and link text are escaped unless the caller passes HTML-safe strings, as flash toasts do.
+= content_tag :div, **wrapper_attributes do
+  .cm-notification__icon aria-hidden="true"
+    i class=icon
+  .cm-notification__content
+    .cm-notification__title = @title
+    - if @body.present?
+      .cm-notification__body = @body
+    - if @link.present?
+      = link_to @link, class: "cm-notification__link" do
+        = @link_text
+        i.fa-solid.fa-arrow-right aria-hidden="true"
+  button.btn-close.cm-notification__close type="button" data-bs-dismiss="toast" aria-label="Close"

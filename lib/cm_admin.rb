@@ -137,6 +137,15 @@ module CmAdmin
       @config ||= Configuration.new
     end
 
+    # Shows an in-app notification to a user, a role or everyone on their next page load, as a toast or,
+    # with display: :banner, as an alert at the top of the page. realtime: true also shows it straight away.
+    #
+    #   CmAdmin.notify(user, title: "Report ready", body: "42 rows", type: :success, link: "/cm_admin/reports/1")
+    #   CmAdmin.notify(:everyone, title: "Maintenance at 10pm", type: :warning, display: :banner, realtime: true)
+    def notify(audience, **options)
+      CmAdmin::Notifier.call(audience, **options)
+    end
+
     # The cm_admin block is evaluated once the model's class body has finished
     # loading, so it sees enums and other macros declared after the CmAdmin
     # concern is included. Autoloaded models are initialized from the Zeitwerk

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -194,22 +194,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
     t.index ["notification_type"], name: "index_cm_notifiables_on_notification_type"
   end
 
-  create_table "cm_notifications", force: :cascade do |t|
-    t.string "action_text"
-    t.string "action_url"
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.boolean "is_read", default: false, null: false
-    t.string "kind", null: false
-    t.bigint "notifiable_id"
-    t.string "notifiable_type"
-    t.string "title", null: false
-    t.datetime "updated_at", null: false
+  create_table "cm_notification_receipts", force: :cascade do |t|
+    t.bigint "cm_notification_id", null: false
     t.bigint "user_id", null: false
-    t.index ["is_read"], name: "index_cm_notifications_on_is_read"
-    t.index ["notifiable_type", "notifiable_id"], name: "index_cm_notifications_on_notifiable"
-    t.index ["user_id", "created_at"], name: "index_cm_notifications_on_user_id_and_created_at"
-    t.index ["user_id"], name: "index_cm_notifications_on_user_id"
+    t.datetime "read_at"
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cm_notification_id", "user_id"], name: "index_cm_notification_receipts_on_notification_and_user", unique: true
+    t.index ["user_id"], name: "index_cm_notification_receipts_on_user_id"
+  end
+
+  create_table "cm_notifications", force: :cascade do |t|
+    t.string "recipient_type"
+    t.bigint "recipient_id"
+    t.string "title", null: false
+    t.text "body"
+    t.integer "level", default: 0, null: false
+    t.integer "display", default: 0, null: false
+    t.string "link"
+    t.string "link_text"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_type", "recipient_id"], name: "index_cm_notifications_on_recipient"
   end
 
   create_table "cm_permissions", force: :cascade do |t|
@@ -847,7 +855,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_161402) do
   add_foreign_key "cm_ai_messages", "cm_ai_conversations"
   add_foreign_key "cm_cron_job_logs", "cm_cron_jobs", column: "cron_job_id"
   add_foreign_key "cm_email_logs", "users", column: "triggered_by_id"
-  add_foreign_key "cm_notifications", "users"
+  add_foreign_key "cm_notification_receipts", "cm_notifications"
   add_foreign_key "cm_permissions", "cm_roles"
   add_foreign_key "cm_platform_settings", "constants", column: "category_id"
   add_foreign_key "cm_roles", "users", column: "created_by_id"
