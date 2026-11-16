@@ -406,11 +406,17 @@ module CmAdmin
     def drop_history_without_paper_trail(acts, explicitly_requested:)
       return acts if paper_trail_enabled? || acts.exclude?(:history)
 
-      if explicitly_requested
-        raise CmAdmin::Error, "#{@ar_model.name} lists :history in `actions only:` but does not declare `has_paper_trail`. " \
-          "Add `has_paper_trail` to the model or remove :history from `actions only:`."
-      end
+      report_history_without_paper_trail if explicitly_requested
       acts - [:history]
+    end
+
+    # Outside development and test, a warning keeps an existing misconfiguration from taking the app down on deploy.
+    def report_history_without_paper_trail
+      message = "#{@ar_model.name} lists :history in `actions only:` but does not declare `has_paper_trail`. " \
+        "Add `has_paper_trail` to the model or remove :history from `actions only:`."
+      raise CmAdmin::Error, message if Rails.env.local?
+
+      Rails.logger.warn("[cm-admin] #{message} The history action has been skipped.")
     end
   end
 end
