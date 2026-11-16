@@ -440,10 +440,18 @@ end
 `cm_new` form. Its input schema comes from the `cm_new` form: fields in sections
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and `nested_form_section`s, plus each `nested_form_field` as
-`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden and
-file upload fields aren't inputs, and sections with `partial:` or
-`dynamic_fields` are skipped. Select fields with a `helper_method` expose
-`x-helper-method`, so clients call `fetch_options` to get valid values.
+`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
+fields aren't inputs, and sections with `partial:` or `dynamic_fields` are
+skipped. Select fields with a `helper_method` expose `x-helper-method`, so
+clients call `fetch_options` to get valid values.
+
+File upload fields (`single_file_upload`, `multi_file_upload`) take an object
+with either `base64` (plus a required `filename`, optional `content_type`) or a
+public http(s) `url` (optional `filename` and `content_type`). Multi-file fields
+take an array of these objects. Attaching replaces the existing file(s). URL
+downloads don't follow redirects, and hosts that resolve to loopback, private or
+link-local addresses are rejected. Uploads are validated by the model's own
+attachment rules.
 
 Input is filtered the way the rendered form would filter it: values for fields
 hidden by a field, section or nested section `display_if` are dropped (the
@@ -479,6 +487,9 @@ _not_ applied on update, and `hidden` fields resolve to the record's existing
 value. The same `display_if`, `disabled` and option-scope filtering described
 above applies, evaluated against the existing record merged with the submitted
 fields.
+
+File fields accept the same `base64` or `url` objects as create. Sending a file
+replaces the record's current attachment, and omitting it leaves the file as is.
 
 In `<association>_attributes` rows, `id` selects an existing child to update
 (omitting it creates a new child, still gated by `is_creatable`), and

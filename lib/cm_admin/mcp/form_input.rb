@@ -1,7 +1,8 @@
 module CmAdmin
   module Mcp
     class FormInput
-      SKIPPED_INPUT_TYPES = %i[hidden single_file_upload multi_file_upload].freeze
+      SKIPPED_INPUT_TYPES = %i[hidden].freeze
+      FILE_INPUT_TYPES = %i[single_file_upload multi_file_upload].freeze
       AUDIT_FOREIGN_KEYS = %w[created_by_id updated_by_id].freeze
       OPTION_SCOPED_INPUT_TYPES = %i[single_select multi_select custom_single_select checkbox_group radio_button
         radio_button_group].freeze
@@ -12,6 +13,8 @@ module CmAdmin
         def input? = SKIPPED_INPUT_TYPES.exclude?(field.input_type.to_sym)
 
         def hidden? = field.input_type.to_sym == :hidden
+
+        def file? = FILE_INPUT_TYPES.include?(field.input_type.to_sym)
       end
 
       NestedEntry = Struct.new(:nested_field, :conditions, :reflection, :form) do
@@ -69,6 +72,7 @@ module CmAdmin
         args = args.to_h.deep_stringify_keys
         params ||= ActionController::Parameters.new(ar_model.model_name.param_key => args)
         begin
+          args = with_uploads(args)
           record.assign_attributes(args.slice(*assignable_names))
         rescue ArgumentError => e
           record.errors.add(:base, e.message)
@@ -108,6 +112,22 @@ module CmAdmin
       end
 
       private
+
+      def with_uploads(args)
+        files = entries.select(&:file?)
+        uploads = files.filter_map do |entry|
+          value = args[entry.name]
+          next if value.nil?
+
+          attachable = if entry.field.input_type.to_sym == :multi_file_upload
+            Array.wrap(value).map { |file| Upload.attachable(file) }
+          else
+            Upload.attachable(value)
+          end
+          [entry.name, attachable]
+        end
+        args.except(*files.map(&:name)).merge(uploads.to_h)
+      end
 
       def foreign_key_reflections
         return {} if editing? || !@expose_foreign_keys
