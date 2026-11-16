@@ -20,16 +20,8 @@ module CmAdmin
 
         private
 
-        def option_html_attrs(option_attrs, value)
-          attrs = (option_attrs || {}).deep_dup
-          data = {bs_value: value}
-          nested = attrs.delete(:data)
-          data.merge!(nested) if nested.is_a?(Hash)
-          attrs.keys.grep(/\Adata-/).each do |key|
-            data[key.delete_prefix("data-").dasherize.to_sym] = attrs.delete(key)
-          end
-          data.each { |key, val| attrs["data-#{key.to_s.dasherize}"] = val }
-          attrs
+        def remote?
+          (@attrs[:data] || {}).keys.any? { |key| key.to_s.tr("_", "-") == "select-fetch-url-value" }
         end
 
         def selected?(value) = @values.include?(value.to_s)

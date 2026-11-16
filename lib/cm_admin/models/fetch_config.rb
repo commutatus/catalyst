@@ -13,7 +13,7 @@ module CmAdmin
         @dependent_fields = Array(config[:dependent_fields]).map(&:to_s)
         @title_method = (config[:title_method].presence || :cm_display_name).to_s
         @value_method = (config[:value_method].presence || :id).to_s
-        @override_search = config[:override_search] || false
+        @override_search = ActiveModel::Type::Boolean.new.cast(config[:override_search]) || false
         @object_class = config[:object_class].presence
         @object_id = config[:object_id].presence
       end
@@ -45,10 +45,15 @@ module CmAdmin
         self.class.new(to_h.merge(object_class: record.class.name, object_id: record.id))
       end
 
-      def fetch_results(search:, params:)
+      def fetch_results(search:, params:, page: 1)
         records = call_scope(search, params)
         records = apply_cm_search(records, search.to_s)
-        records.is_a?(ActiveRecord::Relation) ? records.limit(RESULTS_LIMIT) : records.first(RESULTS_LIMIT)
+        return [nil, records.first(RESULTS_LIMIT)] unless records.is_a?(ActiveRecord::Relation)
+
+        count = records.count
+        count = count.size unless count.is_a?(Integer)
+        pagy = Pagy.new(count:, page:, items: RESULTS_LIMIT, overflow: :empty_page)
+        [pagy, records.offset(pagy.offset).limit(pagy.items)]
       end
 
       def option_pairs(records)
@@ -68,9 +73,15 @@ module CmAdmin
         arguments = dependent_values(params)
         arguments[:search] = search.to_s
 
-        ar_model.public_send(scope_name, **arguments)
-      rescue ArgumentError
-        ar_model.public_send(scope_name)
+        begin
+          ar_model.public_send(scope_name, **arguments)
+        rescue ArgumentError => error
+          unknown = error.message[/\Aunknown keywords?: (.+)\z/, 1]
+          raise unless unknown
+
+          arguments = arguments.except(*unknown.scan(/:(\w+)/).flatten.map(&:to_sym))
+          retry
+        end
       end
 
       def apply_cm_search(records, search)

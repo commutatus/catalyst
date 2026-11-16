@@ -24,12 +24,12 @@
     .combobox-search
       input.form-control.combobox-search-input type="text" placeholder="Search…" autocomplete="off" aria-label="Search"
     - if @include_blank && !@multiple
-      button.menu-item type="button" data-bs-value="" = @placeholder
+      = render CmAdmin::UI::Select::Option::Component.new(label: @placeholder, value: "")
     - @options.each do |label, value, option_attrs|
-      - item_attrs = option_html_attrs(option_attrs, value)
-      button.menu-item type="button" class=("selected" if selected?(value)) *item_attrs
-        = label
-        - if @multiple
-          svg.menu-item-check xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16" aria-hidden="true"
-            path d="m2 7 4 5 8-8"
+      = render CmAdmin::UI::Select::Option::Component.new(**(option_attrs || {}), label:, value:, selected: selected?(value), multiple: @multiple)
+    template data-combobox-option=""
+      = render CmAdmin::UI::Select::Option::Component.new(multiple: @multiple)
+    - if remote?
+      turbo-frame.combobox-options loading="lazy"
+        = render CmAdmin::UI::Loading::Component.new
     .combobox-no-results.d-none No results found
