@@ -202,6 +202,47 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     end
   end
 
+  describe "foreign key exposure" do
+    let(:blog_post_cm_model) { CmAdmin::Model.find_by(name: "BlogPost") }
+    let(:blog_post_form) { described_class.for_new_action(blog_post_cm_model) }
+
+    it "exposes belongs_to foreign keys missing from the form as optional inputs" do
+      schema = blog_post_form.schema.deep_stringify_keys
+
+      expect(schema["properties"]["user_id"]).to include(
+        "type" => %w[string integer null],
+        "x-model-name" => "User",
+        "description" => a_string_including("ID of the associated User record")
+      )
+      expect(schema["required"]).not_to include("user_id")
+    end
+
+    it "does not expose foreign keys already declared as form fields" do
+      schema = blog_post_form.schema.deep_stringify_keys
+
+      expect(schema["properties"]["blog_category_id"]).to include("x-helper-method" => "select_options_for_blog_category")
+    end
+
+    it "does not expose foreign keys on edit forms" do
+      schema = described_class.for_edit_action(blog_post_cm_model).schema.deep_stringify_keys
+
+      expect(schema["properties"].keys).not_to include("user_id")
+    end
+
+    it "does not expose audit foreign keys" do
+      schema = described_class.for_new_action(CmAdmin::Model.find_by(name: "CmRole")).schema.deep_stringify_keys
+
+      expect(schema["properties"].keys).not_to include("created_by_id")
+    end
+
+    it "assigns foreign key values passed as arguments" do
+      user = FactoryBot.create(:user)
+      attributes = blog_post_form.attributes_for({"title" => "Post", "user_id" => user.id})
+
+      expect(attributes).to include("user_id" => user.id)
+    end
+  end
+
   describe "editing mode" do
     let(:form_input) { described_class.new(DemoForm, entities, editing: true) }
     let(:record) do

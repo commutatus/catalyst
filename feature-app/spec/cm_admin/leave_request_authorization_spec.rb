@@ -4,6 +4,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   include Devise::Test::ControllerHelpers
 
   let(:default_params) { {use_route: "cm_admin/leave_requests"} }
+  let(:monday) { Date.current.next_occurring(:monday) }
 
   let!(:admin_role) { CmRole.find_or_create_by(name: "Test Leave Admin") }
   let!(:employee_role) { CmRole.find_or_create_by(name: "Test Leave Employee") }
@@ -20,7 +21,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   let!(:own_request) { FactoryBot.create(:leave_request, user: employee, leave_type:) }
   let!(:other_request) do
     FactoryBot.create(:leave_request, user: other_user, leave_type:,
-      start_date: 3.weeks.from_now.to_date, end_date: 3.weeks.from_now.to_date)
+      start_date: monday + 3.weeks, end_date: monday + 3.weeks)
   end
 
   before do
@@ -113,7 +114,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     it "does not create a record for another user" do
       leave_params = FactoryBot.attributes_for(:leave_request).merge(
         user_id: other_user.id, leave_type_id: leave_type.id,
-        start_date: 5.weeks.from_now.to_date, end_date: 5.weeks.from_now.to_date
+        start_date: monday + 5.weeks, end_date: monday + 5.weeks
       )
 
       expect {
@@ -146,7 +147,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     end
     let!(:scoped_request) do
       FactoryBot.create(:leave_request, user: scoped_user, leave_type:, status: :approved,
-        start_date: 6.weeks.from_now.to_date, end_date: 6.weeks.from_now.to_date)
+        start_date: monday + 6.weeks, end_date: monday + 6.weeks)
     end
 
     before do
@@ -171,7 +172,7 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     it "denies creates it cannot verify stay in scope" do
       leave_params = FactoryBot.attributes_for(:leave_request).merge(
         user_id: scoped_user.id, leave_type_id: leave_type.id,
-        start_date: 8.weeks.from_now.to_date, end_date: 8.weeks.from_now.to_date
+        start_date: monday + 8.weeks, end_date: monday + 8.weeks
       )
 
       expect {

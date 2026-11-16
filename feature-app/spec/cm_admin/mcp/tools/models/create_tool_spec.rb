@@ -16,6 +16,11 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
         permission.scope_name = "all"
       end
     end
+    %w[index show].each do |action|
+      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
+        permission.scope_name = "all"
+      end
+    end
     Current.user = user
     CmCurrent.user_permissions = role.cm_permissions
   end
@@ -137,6 +142,47 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
 
       expect(response.error?).to be(true)
       expect(data["error"]).to eq("Validation failed")
+    end
+
+    it "rejects a foreign key to a record the caller cannot show" do
+      CmPermission.where(cm_role_id: role.id, ar_model_name: "User", action_name: "show").destroy_all
+
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id)
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["error"]).to eq("Forbidden")
+    end
+
+    it "binds the foreign key to the parent it authorized, not the raw value" do
+      other = FactoryBot.create(:user)
+      allow(CmAdmin::Authorization).to receive(:find_record).and_call_original
+      allow(CmAdmin::Authorization).to receive(:find_record).with(anything, "#{user.id}-slug").and_return(other)
+
+      _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => "#{user.id}-slug")
+
+      expect(DemoForm.find(data["id"]).user_id).to eq(other.id)
+    end
+
+    it "rejects a foreign key to a record that does not exist" do
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => 999_999)
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["error"]).to eq("Record not found")
+    end
+
+    it "does not check audit foreign keys the form never assigns" do
+      tool_class = Class.new(described_class).tap do |klass|
+        klass.model = CmRole
+        klass.form_input = CmAdmin::Mcp::FormInput.for_new_action(CmAdmin::Model.find_by(name: "CmRole"))
+      end
+
+      expect { tool_class.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}) }.not_to raise_error
     end
 
     context "when the role cannot create" do

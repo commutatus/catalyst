@@ -459,6 +459,18 @@ a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `options_url` can't be
 checked locally and are exempt.
 
+Attaching a new record to a parent needs no extra host configuration. Every
+`belongs_to` foreign key that the `cm_new` form doesn't already declare is
+exposed as an optional `<association>_id` input (e.g. `collection_id` on
+`collection_field_create`), with `x-model-name` pointing at the parent model —
+find IDs with the parent's `<parent>_list` / `<parent>_get` tools. Every
+`belongs_to` value sent to `<model>_create`, whether declared in the form or
+exposed this way, must be a parent the caller can see: it is resolved through
+the parent's index scope and must pass its `show` permission, otherwise the call
+fails with `Record not found` or `Forbidden`. Foreign keys aren't exposed for
+polymorphic associations, for parents without a cm-admin model, on
+`<model>_update`, or inside `nested_form_field` rows.
+
 `update` is also opt-in only. The `<model>_update` tool is built when the model
 has an `update` action and a `cm_edit` form. Its input schema is a required `id`
 plus the `cm_edit` form fields — all optional, so clients send only what needs
