@@ -37,6 +37,7 @@
     .btn-loading {
       font-size: $t4-text;
       padding: 4px 8px;
+
       --bs-btn-color: var(--bs-white) !important;
       --bs-btn-bg: var(--bs-primary) !important;
       --bs-btn-border-color: var(--bs-primary);
@@ -45,6 +46,7 @@
       --bs-btn-disabled-color: var(--bs-white);
       --bs-btn-disabled-bg: var(--bs-primary);
       --bs-btn-disabled-border-color: var(--bs-primary);
+
       @extend .btn, .btn-solid, .theme-primary, .btn-sm, .btn-icon-spacing;
 
       &:active {
