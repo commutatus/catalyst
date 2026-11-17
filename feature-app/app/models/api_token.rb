@@ -28,7 +28,7 @@ class ApiToken < ApplicationRecord
     "[#{id}] #{name}"
   end
 
-  def self.authenticate_pat(token)
+  def self.find_live_pat(token)
     where(token_type: :pat)
       .where("expires_at IS NULL OR expires_at > ?", Time.current)
       .find_by(token:)

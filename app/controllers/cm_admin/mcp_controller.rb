@@ -32,7 +32,7 @@ module CmAdmin
       token = extract_token
       return unauthorized("Authorization token required") if token.blank?
 
-      api_token = ::ApiToken.authenticate_pat(token)
+      api_token = ::ApiToken.find_live_pat(token)
       return unauthorized("Invalid or expired token") unless api_token
 
       ::Current.user = api_token.user
