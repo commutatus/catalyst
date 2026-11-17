@@ -238,7 +238,6 @@ export default class extends Controller {
     const commitAction = button.dataset.commitAction;
     const commitField = form.querySelector("#commit_action_field");
     if (commitAction && commitField) commitField.value = commitAction;
-    this.lockSubmitButtonWidth();
     if (commitAction && !commitField) {
       const input = document.createElement("input");
       input.type = "hidden";
@@ -386,20 +385,6 @@ export default class extends Controller {
       });
   }
 
-  // The "Submitting..." button replaces the submit button group: give it the group's width so
-  // the buttons after it (Discard) don't move. Measured before the menu toggle is hidden.
-  lockSubmitButtonWidth() {
-    document
-      .querySelectorAll('[data-behaviour="form_submit_spinner"]')
-      .forEach((spinner) => {
-        const group = spinner.parentElement?.querySelector(
-          ":scope > .btn-group",
-        );
-        const width = group?.getBoundingClientRect().width;
-        if (width) spinner.style.width = `${width}px`;
-      });
-  }
-
   showLoading() {
     document
       .querySelectorAll('[data-behaviour="form_submit_spinner"]')
@@ -407,16 +392,9 @@ export default class extends Controller {
     document
       .querySelectorAll('[data-behaviour="form_submit"]')
       .forEach((el) => el.classList.add("visually-hidden"));
-    // Hide the emptied group too, or it keeps its flex gap and pushes the buttons along.
-    document
-      .querySelectorAll(".form-submit-button-container > .btn-group")
-      .forEach((el) => el.classList.add("visually-hidden"));
   }
 
   resetButtons() {
-    document
-      .querySelectorAll(".form-submit-button-container > .btn-group")
-      .forEach((el) => el.classList.remove("visually-hidden"));
     document
       .querySelectorAll('[data-behaviour="form_submit_spinner"]')
       .forEach((el) => el.classList.add("visually-hidden"));

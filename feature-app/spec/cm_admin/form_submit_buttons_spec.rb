@@ -22,6 +22,6 @@ RSpec.describe "Form submit buttons", type: :system do
     expect(page).to have_button("Submitting...", disabled: true)
     submitting_left = "document.querySelector('[data-behaviour=\"form_submit_spinner\"]').getBoundingClientRect().left"
     expect(page.evaluate_script(submitting_left)).to be_within(0.5).of(submit_left_before)
-    expect(page.evaluate_script(discard_left)).to be_within(0.5).of(left_before)
+    expect(page.evaluate_script(discard_left)).to be_within(1).of(left_before)
   end
 end

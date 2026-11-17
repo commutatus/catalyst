@@ -100,6 +100,13 @@
     align-items: center;
     gap: 12px;
 
+    // While submitting, the submit buttons are hidden but their emptied group would keep its gap
+    // and push "Submitting..." to the right; take it out of the row instead.
+    &:has(> [data-behaviour="form_submit_spinner"]:not(.visually-hidden))
+      > .btn-group {
+      display: none;
+    }
+
     // stylelint-disable-next-line media-feature-range-notation -- sassc (LibSass) does not support range notation
     @media screen and (max-width: 991px) {
       left: 0;
