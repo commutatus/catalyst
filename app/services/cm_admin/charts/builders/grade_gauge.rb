@@ -38,6 +38,8 @@ module CmAdmin
         end
 
         def grade_for(value)
+          return if value.nil?
+
           (grades.find { |_grade, upto| value <= upto } || grades.last).first.to_s
         end
 

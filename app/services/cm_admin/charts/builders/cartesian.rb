@@ -63,7 +63,12 @@ module CmAdmin
 
           # A "0" label on the invisible segment of a stack is noise. Only the label is hidden, so
           # the tooltip still reports the value.
-          points.map { |point| (point == 0) ? {value: point, label: {show: false}} : point }
+          points.map do |point|
+            value = point.is_a?(Hash) ? point[:value] : point
+            next point unless value == 0
+
+            point.is_a?(Hash) ? point.merge(label: {show: false}) : {value: point, label: {show: false}}
+          end
         end
 
         def highlighting?
@@ -72,6 +77,8 @@ module CmAdmin
 
         def highlighted_points(values)
           target = highlighted_category(values)
+          return values.zip(categories).map { |value, category| colored_point(value, category) } unless categories.include?(target)
+
           values.zip(categories).map do |value, category|
             if category == target
               color_style(category).merge(value:, label: {show: true, position: horizontal? ? "right" : "top", fontWeight: 600})
@@ -82,7 +89,7 @@ module CmAdmin
         end
 
         def highlighted_category(values)
-          return settings.highlight.to_s unless %i[max min].include?(settings.highlight)
+          return settings.highlight unless %i[max min].include?(settings.highlight)
 
           categories.zip(values).reject { |_category, value| value.nil? }.public_send(:"#{settings.highlight}_by", &:last)&.first
         end

@@ -23,8 +23,7 @@ module CmAdmin
           column :updated_at, field_type: :date, header: "Last Updated At"
         end
 
-        # show_on_index adds a button for this dashboard to the Users index page: true or :right (with the other
-        # actions), :left (under the title) or :center.
+        # show_on_index: true adds a button for this dashboard to the Users index page, with the other actions.
         cm_dashboard :dashboard_user, display_name: "User Dashboard", icon_name: "fa-solid fa-chart-line", show_on_index: true,
           page_title: "User Dashboard", page_description: "User Dashboard" do
           filter %i[email first_name last_name], :search, placeholder: "Search"

@@ -37,6 +37,10 @@
     font-weight: 700;
     line-height: 1.2;
     margin-bottom: 0;
+
+    @media screen and (width <= 991px) {
+      font-size: 24px;
+    }
   }
 
   &__comparison,

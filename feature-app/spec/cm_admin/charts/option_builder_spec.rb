@@ -58,6 +58,11 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(option[:tooltip]).to eq(trigger: "axis", axisPointer: {type: "shadow"})
     end
 
+    it "hides labels when label is false" do
+      expect(build(:bar, {"Jan" => 3}, label: false)[:series].first[:label]).to eq(show: false)
+      expect(build(:pie, {"Jan" => 3}, label: false)[:series].first[:label]).to include(show: false)
+    end
+
     it "stacks every series of a stacked bar" do
       option = build(:stacked_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}])
 
@@ -84,6 +89,13 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
     it "leaves zeros alone in plain bars and stacked areas" do
       expect(build(:bar, {"Jan" => 0})[:series].first[:data]).to eq([0])
       expect(build(:stacked_area, data)[:series].first[:data]).to eq([0, 4])
+    end
+
+    it "hides the label of a coloured zero segment in a single-series stack" do
+      series = build(:stacked_bar, {"Jan" => 0, "Feb" => 4}, colors: {"Jan" => "#333333"})[:series].first
+
+      expect(series[:data].first).to include(value: 0, label: {show: false})
+      expect(series[:data].last).to eq(4)
     end
   end
 
@@ -141,6 +153,10 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(gauge(140)[:data].first[:name]).to eq("A")
     end
 
+    it "names no grade for a nil value" do
+      expect(gauge({"Profile" => nil})[:data]).to eq([{value: nil, name: "Profile"}])
+    end
+
     it "has no axes" do
       expect(build(:grade_gauge, 72)).not_to include(:xAxis, :yAxis)
     end
@@ -196,6 +212,21 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(slices.first).to include(label: {show: false}, labelLine: {show: false})
       expect(slices.last).to include(label: {show: true})
     end
+
+    it "builds slices from name and value hashes, with the same number, colour and label handling" do
+      slices = build(:pie, [{name: "Paid", value: BigDecimal("3.456")}, {name: "Free", value: 0}],
+        decimals: 1, colors: {"Paid" => "#333333"})[:series].first[:data]
+
+      expect(slices.first).to include(name: "Paid", value: 3.5, itemStyle: {color: "#333333"})
+      expect(slices.last).to include(name: "Free", label: {show: false})
+      expect(slices.to_json).to include("3.5")
+    end
+
+    it "rejects grouped series with a clear error" do
+      data = {["Paid", "Jan"] => 1, ["Free", "Jan"] => 2}
+
+      expect { build(:pie, data) }.to raise_error(ArgumentError, /one value per slice/)
+    end
   end
 
   describe "highlight" do
@@ -221,6 +252,17 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       series = build(:bar, [{name: "A", data: {"Mon" => 1}}, {name: "B", data: {"Mon" => 2}}], highlight: :max)[:series]
 
       expect(series.pluck(:data)).to eq([[1], [2]])
+    end
+
+    it "matches a raw key against its label" do
+      data = {"in_progress" => 3, "done" => 5}
+
+      expect(build(:bar, data, highlight: "in_progress")[:series].first[:data].first).to include(label: include(show: true))
+      expect(build(:bar, {5 => 3, 7 => 1}, highlight: 5)[:series].first[:data].first).to include(label: include(show: true))
+    end
+
+    it "leaves every bar in colour when the category is not found" do
+      expect(build(:bar, {"Mon" => 3, "Tue" => 8}, highlight: "Fri")[:series].first[:data]).to eq([3, 8])
     end
   end
 
@@ -373,6 +415,12 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       slice = build(:pie, {"Admin" => 2}, colors: {"Admin" => "#333333"})[:series].first[:data].first
 
       expect(slice[:itemStyle]).to eq(color: "#333333")
+    end
+
+    it "matches keys by their label, the way the data shows them" do
+      series = build(:bar, {"in_progress" => 3, "done" => 5}, colors: {in_progress: "#3ba272"})[:series].first
+
+      expect(series[:data]).to eq([{value: 3, itemStyle: {color: "#3ba272"}}, 5])
     end
   end
 

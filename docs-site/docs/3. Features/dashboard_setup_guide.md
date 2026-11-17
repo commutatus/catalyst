@@ -615,6 +615,12 @@ chart :signups_by_role, chart_type: :stacked_bar, chart_attrs: {theme: :brand}
 name, so saving your own `cm_admin.json` restyles every chart at once. Naming a theme that has no file raises an
 error listing the themes that exist.
 
+A colour in a theme may be written as `var(--token, fallback)` to take its value from a CSS variable — the
+bundled theme reads Bootstrap's `--fg-body`, `--fg-1`, `--fg-3`, `--fg-4`, `--bg-body`, `--border-body`,
+`--border-muted` and `--border-emphasized` for its text and line colours this way. The variable is resolved in
+the browser, so dark-mode aware declarations such as `light-dark()` work, and the fallback applies where the
+variable is not defined.
+
 #### Upgrading from `rails_charts`
 
 CmAdmin no longer depends on the `rails_charts` gem. Dashboards defined with `chart` need no changes. If your

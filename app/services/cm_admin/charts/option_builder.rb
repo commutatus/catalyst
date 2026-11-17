@@ -45,12 +45,14 @@ module CmAdmin
         reject_javascript!(@options)
         @animation = animation_option(animation)
 
+        normalizer = Normalizer.new(date_format:)
         settings = Builders::Settings.new(
           type: @type, vertical: vertical.present?, label:, min: min || 0, max: max || 100, grades:, x_label:, y_label:,
-          unit: unit.to_s, decimals:, colors: (colors || {}).to_h.transform_keys(&:to_s), highlight:,
+          unit: unit.to_s, decimals:, colors: (colors || {}).to_h.transform_keys { |key| normalizer.label(key).to_s },
+          highlight: normalized_highlight(highlight, normalizer),
           palette: Array(palette), custom_legend: @options.key?(:legend)
         )
-        rows = builder.raw_rows? ? Array.wrap(data) : Normalizer.rows(data, date_format:)
+        rows = builder.raw_rows? ? Array.wrap(data) : normalizer.rows(data)
         @chart = builder.new(rows, settings)
       end
 
@@ -59,6 +61,14 @@ module CmAdmin
       end
 
       private
+
+      # `highlight` names a category, so it is matched by its label, the way the data shows it:
+      # "in_progress" hits the "In progress" bar. :max and :min pick the extreme bar instead.
+      def normalized_highlight(highlight, normalizer)
+        return highlight if highlight.nil? || %i[max min].include?(highlight)
+
+        normalizer.label(highlight)
+      end
 
       def animation_option(animation)
         case animation

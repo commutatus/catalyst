@@ -54,4 +54,22 @@ RSpec.describe CmAdmin::Charts::Normalizer do
       expect(rows([{name: :on_hold, data: {nil => 2}}])).to eq([{name: "On hold", data: {"Other" => 2}}])
     end
   end
+
+  describe "ordering" do
+    it "sorts comparable keys before labelling so a series missing early entries stays chronological" do
+      grouped = {["A", Date.new(2026, 2)] => 1, ["A", Date.new(2026, 3)] => 2, ["B", Date.new(2026, 1)] => 3}
+
+      expect(rows(grouped)).to eq([
+        {name: "A", data: {"01 Feb 2026" => 1, "01 Mar 2026" => 2}},
+        {name: "B", data: {"01 Jan 2026" => 3}}
+      ])
+      expect(rows([{name: "A", data: {Date.new(2026, 2) => 1, Date.new(2026, 1) => 3}}]))
+        .to eq([{name: "A", data: {"01 Jan 2026" => 3, "01 Feb 2026" => 1}}])
+      expect(rows({2 => "b", 1 => "a"})).to eq([[1, "a"], [2, "b"]])
+    end
+
+    it "keeps the given order for keys with no natural order" do
+      expect(rows({"Feb" => 1, "Jan" => 2})).to eq([["Feb", 1], ["Jan", 2]])
+    end
+  end
 end

@@ -68,8 +68,16 @@ module CmAdmin
         end
 
         def value_label
-          shown = label || {show: true}
-          unit.present? ? {formatter: "{c}#{unit}"}.merge(shown) : shown
+          unit.present? ? {formatter: "{c}#{unit}"}.merge(shown_label) : shown_label
+        end
+
+        # `label` is a hash of ECharts label options, or false to hide them.
+        def shown_label
+          case label
+          when Hash then label
+          when nil then {show: true}
+          else {show: label.present?}
+          end
         end
 
         def colored(item, name)

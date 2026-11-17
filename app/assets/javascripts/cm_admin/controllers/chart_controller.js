@@ -15,7 +15,7 @@ export default class extends Controller {
     if (!this.connected || this.chart) return;
 
     if (this.themeValue && this.hasThemeDefinitionValue) {
-      window.echarts.registerTheme(this.themeValue, this.themeDefinitionValue);
+      window.echarts.registerTheme(this.themeValue, this.resolvedTheme());
     }
     this.chart = window.echarts.init(this.element, this.themeValue || null);
     this.chart.setOption(this.chartOption);
@@ -35,6 +35,42 @@ export default class extends Controller {
       this.chart?.resize();
     });
     this.resizeObserver.observe(this.element);
+  }
+
+  // Theme colours written as var(--token, fallback) are drawn from Bootstrap's CSS variables, so
+  // charts follow the app's theme — and dark mode through light-dark(). Canvas cannot read CSS
+  // variables, so a probe element resolves each one to its computed colour; a variable the page
+  // does not define (e.g. another Bootstrap version) resolves to the declaration's fallback.
+  resolvedTheme() {
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    this.element.append(probe);
+    try {
+      return this.resolveColors(this.themeDefinitionValue, probe);
+    } finally {
+      probe.remove();
+    }
+  }
+
+  resolveColors(value, probe) {
+    if (typeof value === "string") {
+      if (!value.startsWith("var(")) return value;
+      probe.style.color = value;
+      if (!probe.style.color)
+        return value.match(/var\([^,]+,\s*(.+)\)$/)?.[1]?.trim() || value;
+      return getComputedStyle(probe).color;
+    }
+    if (Array.isArray(value))
+      return value.map((child) => this.resolveColors(child, probe));
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, child]) => [
+          key,
+          this.resolveColors(child, probe),
+        ]),
+      );
+    }
+    return value;
   }
 
   // ECharts only accepts a function for tooltip.valueFormatter, so it is built here from the unit.
