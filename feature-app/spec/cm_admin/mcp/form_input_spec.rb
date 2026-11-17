@@ -51,7 +51,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     {
       "name" => "Form", "is_active" => false, "is_featured" => false, "age" => 10,
       "description" => "Desc", "price" => 10, "preference" => "x", "email" => "a@b.co",
-      "phone" => "123", "theme_color" => "#fff", "form_url" => "https://x.co", "image" => "nope"
+      "phone" => "123", "theme_color" => "#fff", "form_url" => "https://x.co"
     }
   end
 
@@ -68,8 +68,13 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       expect(properties["constant_maps_attributes"]["items"]["required"]).to eq(["constant_id"])
     end
 
-    it "skips hidden and file upload fields" do
-      expect(properties.keys).not_to include("renewal_date", "position", "birth_date", "image")
+    it "skips hidden fields" do
+      expect(properties.keys).not_to include("renewal_date", "position", "birth_date")
+    end
+
+    it "describes file upload fields as base64 or url objects" do
+      expect(properties["image"]["type"]).to eq("object")
+      expect(properties["image"]["properties"].keys).to include("base64", "filename", "content_type", "url")
     end
 
     it "lists collection values inside the items schema for multi-value fields" do
@@ -80,7 +85,7 @@ RSpec.describe CmAdmin::Mcp::FormInput do
     it "exposes nested form fields as <association>_attributes" do
       nested = properties["constant_maps_attributes"]
       expect(nested["type"]).to eq("array")
-      expect(nested["items"]["properties"].keys).to eq(["constant_id"])
+      expect(nested["items"]["properties"].keys).to eq(["constant_id", "file"])
       expect(nested["items"]["properties"]["constant_id"]).to include("x-helper-method" => "select_options_for_tag", "x-model-name" => "ConstantMap")
     end
 
@@ -121,11 +126,23 @@ RSpec.describe CmAdmin::Mcp::FormInput do
       expect(attributes["api_token"]).to eq([["Active", "true"], ["Inactive", "false"]])
     end
 
-    it "applies defaults for visible hidden fields and ignores file uploads" do
+    it "applies defaults for visible hidden fields" do
       attributes = form_input.attributes_for(all_args)
 
       expect(attributes).to include("renewal_date" => Date.new(2030, 1, 1))
-      expect(attributes.keys).not_to include("image")
+    end
+
+    it "converts base64 file values into attachables" do
+      attributes = form_input.attributes_for(all_args.merge("image" => {"base64" => Base64.strict_encode64("png"), "filename" => "logo.png"}))
+
+      expect(attributes["image"].original_filename).to eq("logo.png")
+      expect(attributes["image"].read).to eq("png")
+    end
+
+    it "rejects file values that are not objects" do
+      record = DemoForm.new
+      expect { form_input.attributes_for(all_args.merge("image" => "nope"), record:) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(record.errors[:base]).to include("file must be an object with signed_id, base64 or url")
     end
 
     it "ignores supplied values for hidden fields and always sends the resolved value" do

@@ -57,7 +57,9 @@ module CmAdmin
           input_type = field.input_type.to_sym
           multi_value = MULTI_VALUE_FORM_INPUT_TYPES.include?(input_type)
           column = ar_model.columns_hash[field.field_name.to_s]
-          schema = if column
+          schema = if FormInput::FILE_INPUT_TYPES.include?(input_type)
+            upload_schema(input_type)
+          elsif column
             map_column_type_to_json_schema(column.type, enum_values: ar_model.defined_enums[column.name], array: column.array || multi_value)
           elsif multi_value
             {type: "array", items: {type: %w[string integer]}}
@@ -80,6 +82,20 @@ module CmAdmin
           end
           schema[:description] = description.join(". ") if description.any?
           schema.with_indifferent_access
+        end
+
+        def upload_schema(input_type)
+          file = {
+            type: "object",
+            properties: {
+              signed_id: {type: "string", description: "Preferred for files. Get it from file_upload_request after uploading the bytes to its upload_url. Attaching replaces existing file(s)"},
+              base64: {type: "string", description: "File contents encoded as base64, with a data: URL prefix allowed. Provide with filename. Use only for small files, since the bytes go through the chat. Attaching replaces existing file(s)"},
+              filename: {type: "string", description: "Required with base64. Optional for url"},
+              content_type: {type: "string", description: "MIME type such as image/png. Detected from the file when omitted"},
+              url: {type: "string", description: "Public http or https URL to download the file from. Redirects are not followed"}
+            }
+          }
+          (input_type == :multi_file_upload) ? {type: "array", items: file} : file
         end
 
         def field_key(field)
