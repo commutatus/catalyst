@@ -71,7 +71,7 @@ RSpec.describe CmAdmin::Models::Sort do
       no_currency = FactoryBot.create(:demo_form, currency: nil)
 
       sorted = described_class.sort_records(
-        cm_model:, records: DemoForm.all,
+        cm_model:, records: DemoForm.where(id: [alpha.id, zeta.id, no_currency.id]),
         sort: described_class.new(column: "currency_name"), direction: "asc"
       ).to_a
 
@@ -88,7 +88,7 @@ RSpec.describe CmAdmin::Models::Sort do
       childless = FactoryBot.create(:job)
 
       sorted = described_class.sort_records(
-        cm_model:, records: Job.all,
+        cm_model:, records: Job.where(id: [low.id, high.id, childless.id]),
         sort: described_class.new(column: "job_questions_question"), direction: "asc"
       ).to_a
 
