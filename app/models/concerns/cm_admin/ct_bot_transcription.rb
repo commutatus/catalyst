@@ -51,15 +51,17 @@ module CmAdmin
             end
           end
 
-          tab :cost_trackings, "cost_trackings", associated_model: "cost_trackings",
-            layout_type: "cm_association_index",
-            associated_model_name: "CtCostTracking" do
+          tab :cost_trackings, "cost_trackings", associated_model: "ruby_llm_usages",
+            layout_type: "cm_association_index" do
             column :id
+            column :operation
             column :provider
             column :model
+            column :status, field_type: :badge, badge_class: CmAdmin::RubyLlmUsage::STATUS_TAG_COLOR
             column :input_tokens, field_type: :integer
             column :output_tokens, field_type: :integer
-            column :total_cost, header: "Total Cost"
+            column :thinking_tokens, field_type: :integer
+            column :total_cost, field_type: :decimal, precision: 6, header: "Total Cost (USD)"
             column :created_at, field_type: :datetime
           end
         end
