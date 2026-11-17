@@ -17,6 +17,24 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
     expect { build(:sankey, {}) }.to raise_error(ArgumentError, /Unsupported chart type/)
   end
 
+  describe "theme" do
+    it "takes the palette from the theme, so labels contrast fills without an explicit one" do
+      expect(build(:bar, {"Jan" => 3})[:series].first[:label]).to include(color: "#ffffff")
+
+      slice = build(:pie, {"Jan" => 3, "Feb" => 4}, label: {position: "inside"})[:series].first[:data].first
+      expect(slice[:label]).to include(color: "#ffffff")
+    end
+
+    it "uses no palette for theme: false" do
+      expect(build(:bar, {"Jan" => 3}, theme: false)[:series].first[:label]).to eq(show: true)
+      expect(build(:area, {"Jan" => 3}, theme: false)[:series].first[:areaStyle]).to eq({})
+    end
+
+    it "lets an explicit palette win" do
+      expect(build(:bar, {"Jan" => 3}, theme: false, palette: %w[#6554e0])[:series].first[:label]).to include(color: "#ffffff")
+    end
+  end
+
   describe "line and bar charts" do
     it "maps a hash to categories and one series" do
       option = build(:line, {"Jan" => 3, "Feb" => 5})
@@ -54,7 +72,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       option = build(:bar, {"Jan" => 3})
 
       expect(option[:legend]).to eq(bottom: "0")
-      expect(option[:series].first[:label]).to eq(show: true)
+      expect(option[:series].first[:label]).to eq(show: true, color: "#ffffff")
       expect(option[:tooltip]).to eq(trigger: "axis", axisPointer: {type: "shadow"})
     end
 
@@ -102,8 +120,8 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       data = build(:bar, {"Jan" => 1, "Feb" => 2}, colors: {"Jan" => "#6040e0", "Feb" => "rgb(255, 200, 69)"})
         .dig(:series, 0, :data)
       expect(data).to eq([
-        {value: 1, itemStyle: {color: "#6040e0"}, label: {color: "#ffffff"}},
-        {value: 2, itemStyle: {color: "rgb(255, 200, 69)"}}
+        {value: 1, itemStyle: {color: "#6040e0"}},
+        {value: 2, itemStyle: {color: "rgb(255, 200, 69)"}, label: {color: "#212529"}}
       ])
     end
 
@@ -130,8 +148,8 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(build(:stacked_horizontal_bar, data)[:series].first[:data].first).to eq(value: 0, label: {show: false})
     end
 
-    it "leaves zeros alone in plain bars and stacked areas" do
-      expect(build(:bar, {"Jan" => 0})[:series].first[:data]).to eq([0])
+    it "leaves zeros alone in stacked areas and keeps a plain bar's zero label in ink" do
+      expect(build(:bar, {"Jan" => 0})[:series].first[:data]).to eq([{value: 0, label: {color: "#212529"}}])
       expect(build(:stacked_area, data)[:series].first[:data]).to eq([0, 4])
     end
 
@@ -144,16 +162,20 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
   end
 
   describe "area charts" do
-    it "fills the area under a line" do
-      expect(build(:area, {"Jan" => 3})[:series]).to eq([{type: "line", data: [3], areaStyle: {}}])
+    def fade(rgb)
+      {color: {type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{offset: 0, color: "rgba(#{rgb}, 0.35)"}, {offset: 1, color: "rgba(#{rgb}, 0)"}]}}
+    end
+
+    it "fills the area under a line with the theme colour" do
+      expect(build(:area, {"Jan" => 3})[:series]).to eq([{type: "line", data: [3], areaStyle: fade("101, 84, 224")}])
     end
 
     it "stacks the series of a stacked area and shows a legend" do
       option = build(:stacked_area, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 0}}])
 
       expect(option[:series]).to eq([
-        {type: "line", data: [1], name: "Paid", areaStyle: {}, stack: "stack"},
-        {type: "line", data: [0], name: "Free", areaStyle: {}, stack: "stack"}
+        {type: "line", data: [1], name: "Paid", areaStyle: fade("101, 84, 224"), stack: "stack"},
+        {type: "line", data: [0], name: "Free", areaStyle: fade("48, 195, 158"), stack: "stack"}
       ])
       expect(option[:legend]).to eq(bottom: "0")
     end
@@ -211,7 +233,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       option = build(:horizontal_bar, {"Jan" => 3})
 
       expect(option[:yAxis]).to eq(type: "category", data: ["Jan"])
-      expect(option[:series]).to eq([{type: "bar", data: [3], label: {show: true}}])
+      expect(option[:series]).to eq([{type: "bar", data: [3], label: {show: true, color: "#ffffff"}}])
     end
   end
 
@@ -279,7 +301,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
 
       expect(option[:series].first[:data]).to eq([
         {value: 3, itemStyle: {color: "#e9ecef"}, label: {show: false}},
-        {value: 8, label: {show: true, position: "top", fontWeight: 600}},
+        {value: 8, label: {show: true, position: "top", fontWeight: 600, color: "#212529"}},
         {value: 5, itemStyle: {color: "#e9ecef"}, label: {show: false}}
       ])
       expect(option[:legend]).to eq(show: false)
@@ -371,8 +393,8 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(series[:areaStyle][:color][:colorStops].first[:color]).to eq("rgba(17, 17, 17, 0.35)")
     end
 
-    it "leaves the area plain without a palette" do
-      expect(build(:area, {"Jan" => 3})[:series].first[:areaStyle]).to eq({})
+    it "leaves the area plain without a theme" do
+      expect(build(:area, {"Jan" => 3}, theme: false)[:series].first[:areaStyle]).to eq({})
     end
   end
 
@@ -418,7 +440,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
     it "appends the unit to bar labels and the value axis" do
       option = build(:bar, {"Jan" => 3}, unit: "%")
 
-      expect(option[:series].first[:label]).to eq(show: true, formatter: "{c}%")
+      expect(option[:series].first[:label]).to eq(show: true, formatter: "{c}%", color: "#ffffff")
       expect(option[:yAxis][:axisLabel]).to eq(formatter: "{value}%")
     end
 
@@ -439,7 +461,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
     it "colours a single series per category" do
       series = build(:bar, {"Open" => 3, "Done" => 5}, colors: {"Done" => "#3ba272"})[:series].first
 
-      expect(series[:data]).to eq([3, {value: 5, itemStyle: {color: "#3ba272"}}])
+      expect(series[:data]).to eq([3, {value: 5, itemStyle: {color: "#3ba272"}, label: {color: "#212529"}}])
     end
 
     it "colours each named series" do
@@ -464,7 +486,7 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
     it "matches keys by their label, the way the data shows them" do
       series = build(:bar, {"in_progress" => 3, "done" => 5}, colors: {in_progress: "#3ba272"})[:series].first
 
-      expect(series[:data]).to eq([{value: 3, itemStyle: {color: "#3ba272"}}, 5])
+      expect(series[:data]).to eq([{value: 3, itemStyle: {color: "#3ba272"}, label: {color: "#212529"}}, 5])
     end
   end
 

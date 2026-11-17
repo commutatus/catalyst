@@ -59,8 +59,7 @@ module CmAdmin
             unit: unit.presence, decimals: decimals.presence&.to_i, colors: parse_pairs(colors) { |colour| colour },
             date_format: date_format.presence, highlight: highlight_for(highlight),
             animation: animation_for(animation, animation_duration, animation_easing),
-            palette: theme ? CmAdmin::Charts::Theme.find(theme)&.dig("color") : nil,
-            options: legend_options(legend).deep_merge(parse_json(raw_options))
+            theme:, options: legend_options(legend).deep_merge(parse_json(raw_options))
           ).build
           render Component.new(option:, theme:, unit: unit.presence, height:, width:)
         rescue ArgumentError, JSON::ParserError => e
@@ -87,8 +86,7 @@ module CmAdmin
         end
 
         def gradient_area
-          palette = CmAdmin::Charts::Theme.find(:cm_admin)["color"]
-          render Component.new(option: option_for(:area, MONTHLY, palette:), height: "280px")
+          render Component.new(option: option_for(:area, MONTHLY), height: "280px")
         end
 
         def horizontal_bar

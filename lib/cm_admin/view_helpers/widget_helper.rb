@@ -131,7 +131,7 @@ module CmAdmin
           vertical: options[:vertical] || attrs[:vertical],
           label: options[:label] || attrs[:label],
           options: options.except(:vertical, :label),
-          palette: CmAdmin::Charts::Theme.find(theme)&.dig("color"),
+          theme: attrs[:theme],
           **attrs.slice(:min, :max, :grades, :x_label, :y_label, :unit, :decimals, :colors, :date_format, :highlight, :animation)
         ).build
         render CmAdmin::UI::Chart::Component.new(option:, theme: theme || false, **attrs.slice(:height, :width, :unit))

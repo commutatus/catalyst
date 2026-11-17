@@ -33,12 +33,14 @@ module CmAdmin
 
       # `x_label` and `y_label` name the axes. `unit` is appended to every value shown and `decimals` rounds
       # them. `colors` maps a series or category name to a colour. `highlight` (:max, :min or a category name)
-      # draws one bar of a single series in colour and mutes the rest. `palette` is the theme's colour list,
-      # which areas fade out from. `min`, `max` and `grades` belong to the gauges. `animation` is false to turn
-      # the animation off, or {duration: milliseconds, easing: "cubicOut"} to tune it; ECharts' own animation
-      # is used otherwise. `options` is a raw ECharts option, merged over the result.
+      # draws one bar of a single series in colour and mutes the rest. `theme` names the theme the chart is
+      # drawn with (see CmAdmin::Charts::Theme; false for none), whose colour list becomes the `palette` the
+      # builders label and fade areas from — an explicit `palette` wins. `min`, `max` and `grades` belong to
+      # the gauges. `animation` is false to turn the animation off, or {duration: milliseconds,
+      # easing: "cubicOut"} to tune it; ECharts' own animation is used otherwise. `options` is a raw ECharts
+      # option, merged over the result.
       def initialize(type:, data:, vertical: false, label: nil, min: 0, max: 100, grades: nil, x_label: nil, y_label: nil,
-        unit: nil, decimals: nil, colors: nil, date_format: nil, highlight: nil, palette: nil, animation: nil, options: {})
+        unit: nil, decimals: nil, colors: nil, date_format: nil, highlight: nil, theme: nil, palette: nil, animation: nil, options: {})
         @type = self.class.normalize_type(type)
         builder = BUILDERS.fetch(@type) { raise ArgumentError, "Unsupported chart type: #{type.inspect}" }
         @options = (options || {}).deep_symbolize_keys
@@ -50,7 +52,7 @@ module CmAdmin
           type: @type, vertical: vertical.present?, label:, min: min || 0, max: max || 100, grades:, x_label:, y_label:,
           unit: unit.to_s, decimals:, colors: (colors || {}).to_h.transform_keys { |key| normalizer.label(key).to_s },
           highlight: normalized_highlight(highlight, normalizer),
-          palette: Array(palette), custom_legend: @options.key?(:legend)
+          palette: Array(palette || Theme.find(Theme.name_for(theme))&.dig("color")), custom_legend: @options.key?(:legend)
         )
         rows = builder.raw_rows? ? Array.wrap(data) : normalizer.rows(data)
         @chart = builder.new(rows, settings)

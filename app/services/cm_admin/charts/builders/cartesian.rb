@@ -100,7 +100,7 @@ module CmAdmin
         # The colour a bar's inside label is drawn in. Labels only get a colour when the fill
         # needs a contrasting one; the ink colour is the theme's default anyway.
         def bar_label(fill)
-          return value_label if outside_label?(shown_label)
+          return value_label if outside_label?(shown_label) || shown_label[:show] == false
 
           color = label_color_on(fill)
           (color && color != LABEL_DARK) ? value_label.merge(color:) : value_label
