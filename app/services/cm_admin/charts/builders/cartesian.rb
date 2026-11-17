@@ -40,9 +40,10 @@ module CmAdmin
         end
 
         def series_for(name, values, index)
-          series = {type: SERIES_TYPES.fetch(type), data: points(values)}
+          fill = series_fill(name, index)
+          series = {type: SERIES_TYPES.fetch(type), data: points(values, fill)}
           series[:name] = name if name
-          series[:label] = value_label if bar?
+          series[:label] = bar_label(fill) if bar?
           series.merge!(color_style(name, line: !bar?))
           series[:areaStyle] = area_style(name, index) if area?
           series[:stack] = "stack" if stacked?
@@ -51,7 +52,7 @@ module CmAdmin
           series
         end
 
-        def points(values)
+        def points(values, fill = nil)
           points = if highlighting?
             highlighted_points(values)
           elsif multi_series?
@@ -59,6 +60,7 @@ module CmAdmin
           else
             values.zip(categories).map { |value, category| colored_point(value, category) }
           end
+          points = label_points(points, fill) if bar?
           return points unless bar? && stacked?
 
           # A "0" label on the invisible segment of a stack is noise. Only the label is hidden, so
@@ -94,9 +96,44 @@ module CmAdmin
           categories.zip(values).reject { |_category, value| value.nil? }.public_send(:"#{settings.highlight}_by", &:last)&.first
         end
 
-        def area_style(name, index)
+        # The colour a bar's inside label is drawn in. Labels only get a colour when the fill
+        # needs a contrasting one; the ink colour is the theme's default anyway.
+        def bar_label(fill)
+          color = label_color_on(fill)
+          (color && color != LABEL_DARK) ? value_label.merge(color:) : value_label
+        end
+
+        # A bar label sits inside the bar, on the fill, so a dark fill gets a light label. A
+        # label positioned outside — a zero-height bar's, or a highlighted bar's — lands on the
+        # empty plot and keeps the ink colour.
+        def label_points(points, fill)
+          return points if shown_label[:show] == false
+
+          series_color = label_color_on(fill) || LABEL_DARK
+          points.map do |point|
+            point_fill = point.is_a?(Hash) ? (point.dig(:itemStyle, :color) || fill) : fill
+            value = point.is_a?(Hash) ? point[:value] : point
+            outside = (value == 0) || (point.is_a?(Hash) && point.dig(:label, :position).present?)
+            color = outside ? LABEL_DARK : label_color_on(point_fill)
+            if color.nil? || color == series_color || (point.is_a?(Hash) && point.dig(:label, :show) == false)
+              point
+            elsif point.is_a?(Hash)
+              point.merge(label: (point[:label] || {}).merge(color:))
+            else
+              {value: point, label: {color:}}
+            end
+          end
+        end
+
+        # The colour the series' bars (and an area's gradient) are filled with: its `colors`
+        # entry, else its turn in the theme palette.
+        def series_fill(name, index)
           palette = settings.palette
-          color = colors[name.to_s] || (palette[index % palette.size] if palette.any?)
+          colors[name.to_s] || (palette[index % palette.size] if palette.any?)
+        end
+
+        def area_style(name, index)
+          color = series_fill(name, index)
           rgb = color.to_s.match(/\A#(\h{2})(\h{2})(\h{2})\z/)&.captures&.map { |hex| hex.to_i(16) }
           return {} unless rgb
 

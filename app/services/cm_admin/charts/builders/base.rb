@@ -5,6 +5,9 @@ module CmAdmin
       # the default legend. A subclass implements `option` and, when it wants one, `default_legend`.
       class Base
         MUTED_COLOR = "#e9ecef".freeze
+        LABEL_LIGHT = "#ffffff".freeze
+        LABEL_DARK = "#212529".freeze
+        LUMINANCE_WEIGHTS = [0.2126, 0.7152, 0.0722].freeze
 
         delegate :type, :vertical, :label, :min, :max, :x_label, :y_label, :unit, :decimals, :colors, to: :settings
 
@@ -87,6 +90,20 @@ module CmAdmin
         def colored_point(value, category)
           color = colors[category.to_s]
           color ? {value:, itemStyle: {color:}} : value
+        end
+
+        # The colour a label drawn on top of `fill` is readable in: light on dark fills, ink on
+        # light ones, by WCAG relative luminance. nil when the fill is not a hex colour, so the
+        # theme's label colour applies.
+        def label_color_on(fill)
+          rgb = fill.to_s.match(/\A#(\h{2})(\h{2})(\h{2})\z/)&.captures&.map { |hex| hex.to_i(16) }
+          return unless rgb
+
+          luminance = rgb.each_with_index.sum do |channel, index|
+            channel /= 255.0
+            LUMINANCE_WEIGHTS[index] * ((channel <= 0.03928) ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4)
+          end
+          (luminance > 0.18) ? LABEL_DARK : LABEL_LIGHT
         end
 
         def color_style(name, line: false)

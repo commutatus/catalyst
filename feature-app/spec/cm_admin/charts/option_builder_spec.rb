@@ -63,6 +63,26 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(build(:pie, {"Jan" => 3}, label: false)[:series].first[:label]).to include(show: false)
     end
 
+    it "draws inside labels in a colour that contrasts the bar" do
+      dark = build(:bar, {"Jan" => 3}, palette: %w[#6554e0 #ffc845])[:series].first
+      light = build(:bar, {"Jan" => 3}, palette: %w[#ffc845 #6554e0])[:series].first
+
+      expect(dark[:label]).to include(color: "#ffffff")
+      expect(light[:label]).not_to include(:color)
+    end
+
+    it "contrasts each series' labels and each coloured point with its own fill" do
+      option = build(:bar, {"Jan" => 0, "Feb" => 4}, palette: %w[#6554e0], colors: {"Feb" => "#ffc845"})
+      data = option[:series].first[:data]
+
+      expect(data.first).to eq(value: 0, label: {color: "#212529"})
+      expect(data.last).to eq({value: 4, itemStyle: {color: "#ffc845"}, label: {color: "#212529"}})
+
+      stacked = build(:stacked_bar, [{name: "A", data: {"Jan" => 1}}, {name: "B", data: {"Jan" => 2}}],
+        palette: %w[#6554e0 #ffc845])[:series]
+      expect(stacked.pluck(:label).map { |l| l[:color] }).to eq(["#ffffff", nil])
+    end
+
     it "stacks every series of a stacked bar" do
       option = build(:stacked_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}])
 
