@@ -12,11 +12,13 @@
             - versions = @ar_object.versions.reorder('created_at DESC')
           - else
             - versions = []
+          - whodunnit_users = history_whodunnit_users(versions)
+          - preload_history_items(versions)
           - versions.each do |version|
             - item = version.item
             li.history-item
               .d-inline-flex.flex-wrap.mb-3
-                - whodunnit_user = CmAdmin.config.user_class.find_by(id: version.whodunnit)
+                - whodunnit_user = whodunnit_users[version.whodunnit.to_i]
                 span.fw-bold.me-1 = whodunnit_user.present? ? whodunnit_user.full_name : "System User"
                 span.me-1 = version.event == 'update' ? 'updated' : 'created'
                 span.me-1 the

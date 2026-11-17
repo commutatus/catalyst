@@ -9,7 +9,7 @@ module CmAdmin
         return if cm_role.blank?
 
         cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
-          cm_role.cm_permissions
+          cm_role.cm_permissions.to_a
         end
         ::CmCurrent.user_permissions = cm_permissions || []
       end
@@ -17,7 +17,9 @@ module CmAdmin
       def find_permission(model_name, action_name, scope_name = nil)
         conditions = {ar_model_name: model_name.to_s, action_name: action_name.to_s}
         conditions[:scope_name] = scope_name if scope_name.present?
-        ::CmCurrent.user_permissions.find_by(conditions)
+        ::CmCurrent.user_permissions.find do |permission|
+          conditions.all? { |key, value| permission.public_send(key) == value }
+        end
       end
 
       def policy_class(model_name)
@@ -41,13 +43,13 @@ module CmAdmin
 
       def display_action?(model_name, action, record = nil)
         return false if action.blank? || action.name.blank? || action.action_type.to_s == "tab_scoped"
-        return false unless allowed?(model_name, model_name.constantize, action.name)
+        return false unless cached_action_allowed?(model_name, action.name)
 
         scoped_model = policy_scope(model_name, action.name).select(:id)
         record_in_scope = if action.route_type.to_s == "collection"
-          scoped_model.exists?
+          cached_collection_in_scope?(model_name, action.name, scoped_model)
         else
-          scoped_model.where(id: record.id).exists?
+          member_record_in_scope?(model_name, action.name, scoped_model, record)
         end
 
         record_in_scope && action.display_if.call(record)
@@ -141,6 +143,51 @@ module CmAdmin
       end
 
       private
+
+      def display_action_cache
+        ::CmCurrent.display_action_cache ||= {}
+      end
+
+      def memoize_display_check(*key)
+        cache = display_action_cache
+        return cache[key] if cache.key?(key)
+
+        cache[key] = yield
+      end
+
+      def cached_action_allowed?(model_name, action_name)
+        memoize_display_check(:allowed, model_name.to_s, action_name.to_s) do
+          allowed?(model_name, model_name.constantize, action_name)
+        end
+      end
+
+      def member_record_in_scope?(model_name, action_name, scoped_model, record)
+        return false unless record&.persisted?
+        return true if unconstrained_scope?(scoped_model)
+
+        memoize_display_check(:member_scope, model_name.to_s, action_name.to_s, record.id) do
+          scoped_model.exists?(record.id)
+        end
+      end
+
+      def cached_collection_in_scope?(model_name, action_name, scoped_model)
+        memoize_display_check(:collection_scope, model_name.to_s, action_name.to_s) do
+          scoped_model.exists?
+        end
+      end
+
+      def unconstrained_scope?(relation)
+        relation.where_clause.empty? &&
+          relation.joins_values.empty? &&
+          relation.left_outer_joins_values.empty? &&
+          relation.references_values.empty? &&
+          relation.group_values.empty? &&
+          relation.having_clause.empty? &&
+          !relation.distinct_value &&
+          relation.limit_value.nil? &&
+          relation.offset_value.nil? &&
+          relation.from_clause.empty?
+      end
 
       def ensure_within_scope!(record, scope)
         return unless scope.is_a?(ActiveRecord::Relation) && !scope.where_clause.empty?

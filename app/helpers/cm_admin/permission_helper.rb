@@ -11,7 +11,9 @@ module CmAdmin
 
     def cm_permission_scoped_records(model_class)
       permissions = CmCurrent.user_permissions
-      scope_name = permissions&.find_by(ar_model_name: model_class.name, action_name: "index")&.scope_name
+      scope_name = permissions&.find do |permission|
+        permission.ar_model_name == model_class.name && permission.action_name == "index"
+      end&.scope_name
 
       return model_class.all if scope_name.blank? || scope_name == "all"
       return model_class.all unless model_class.respond_to?(scope_name)

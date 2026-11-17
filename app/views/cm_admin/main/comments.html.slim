@@ -1,6 +1,8 @@
 .comments-wrapper data-behaviour="comments-wrapper"
+  - comment_model = ::CmAdmin::Model.find_by(name: 'CmComment')
+  - delete_action = comment_model&.available_actions&.find{|act| act if act.action_type == :default && act.name == 'destroy'}
   .comment-list
-    - @ar_object.comments.order(created_at: :asc).each do |comment|
+    - @ar_object.comments.order(created_at: :asc).lazy_preload(:commenter, :rich_text_content).each do |comment|
       - commenter_name = comment.created_by_name.presence || display_name(comment.commenter)
       .comment-card id="comment-#{comment.id}"
         .card-body
@@ -13,9 +15,7 @@
                   = local_time_ago(comment.created_at)
               = comment_content_with_downloads(comment.content)
         .comment-actions
-          - model = ::CmAdmin::Model.find_by(name: 'CmComment')
-          - delete_action = model.available_actions.find{|act| act if act.action_type == :default && act.name == 'destroy'}
-          - if CmAdmin::Authorization.display_action?(model.name, delete_action, comment)
+          - if comment_model && delete_action && CmAdmin::Authorization.display_action?(comment_model.name, delete_action, comment)
             = button_to cm_admin.cm_destroy_cm_comment_path(comment, from_action: nil), method: :delete, class: "btn btn-danger" do
               i.fa-regular.fa-trash-can
 
