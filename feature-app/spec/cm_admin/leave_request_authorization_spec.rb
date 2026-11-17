@@ -22,6 +22,12 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   end
 
   let!(:leave_type) { FactoryBot.create(:leave_type) }
+  # Leave balances are per calendar year, and the monday-anchored request dates below can land in the next year
+  let(:calendar_years) do
+    [Date.current.year, Date.current.year + 1].map do |year|
+      Constant.find_or_create_by!(name: year.to_s, constant_type: :calendar_year)
+    end
+  end
   let!(:own_balance) do
     calendar_years.map do |calendar_year|
       FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, calendar_year:, total_credited: 20)

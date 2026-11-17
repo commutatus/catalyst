@@ -24,7 +24,10 @@ RSpec.describe CmAdmin::CtBotReplyService do
     allow(CtBotReplyJob).to receive(:perform_later)
     allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once) do |chat|
       sent_messages.replace(chat.messages.dup)
-      chat.add_message(llm_responses.shift)
+      chat.send(:run_callbacks, :before_message)
+      message = chat.add_message(llm_responses.shift)
+      chat.send(:run_callbacks, :after_message, message)
+      message
     end
   end
 
@@ -40,13 +43,12 @@ RSpec.describe CmAdmin::CtBotReplyService do
 
   def reply_to(content)
     conversation.ct_bot_messages.create!(role: :user, status: :success, content:)
-    run_pending_reply
+    run_reply
   end
 
-  def run_pending_reply
-    reply = conversation.ct_bot_messages.assistant.pending.last
-    described_class.call(reply)
-    reply.reload
+  def run_reply
+    described_class.call(conversation)
+    conversation.ct_bot_messages.assistant.order(:created_at, :id).last
   end
 
   def request_create
@@ -70,11 +72,10 @@ RSpec.describe CmAdmin::CtBotReplyService do
 
   it "runs the stored tool call once the user confirms" do
     artifact = request_create.ct_bot_artifacts.sole
-    artifact.decide!(true)
+    expect { artifact.decide!(true) }.to change(DemoForm, :count).by(1)
     llm_responses << assistant_message(content: "Created Bot Form.")
 
-    reply = nil
-    expect { reply = run_pending_reply }.to change(DemoForm, :count).by(1)
+    reply = run_reply
 
     expect(reply).to have_attributes(status: "success")
     expect(reply.content.to_plain_text).to include("Created Bot Form.")
@@ -98,7 +99,7 @@ RSpec.describe CmAdmin::CtBotReplyService do
     llm_responses << assistant_message(content: "Okay, nothing was created.")
 
     reply = nil
-    expect { reply = run_pending_reply }.not_to change(DemoForm, :count)
+    expect { reply = run_reply }.not_to change(DemoForm, :count)
 
     expect(reply.content.to_plain_text).to include("nothing was created")
     tool_result = sent_messages.find { |message| message.role == :tool }
@@ -125,11 +126,31 @@ RSpec.describe CmAdmin::CtBotReplyService do
     expect(artifact.questions.pluck("id")).to all(be_present)
   end
 
-  it "drops the pending tool call when the user replies with a new message instead" do
+  it "declines the pending tool call when the user replies with a new message instead" do
     request_create
     llm_responses << assistant_message(content: "Sure, what should I change?")
 
-    expect { reply_to("Actually, change the age") }.not_to change(DemoForm, :count)
-    expect(sent_messages.none? { |message| message.role == :tool }).to be(true)
+    reply = nil
+    expect { reply = reply_to("Actually, change the age") }.not_to change(DemoForm, :count)
+
+    tool_call = RubyLLM::ActiveRecord::ToolCall.find_by!(tool_call_id: "call_1")
+    expect(tool_call.approval).to eq("denied")
+    expect(reply.content.to_plain_text).to include("what should I change")
+  end
+
+  it "posts a new failed message without touching earlier messages when the run fails" do
+    greeting = conversation.ct_bot_messages.create!(role: :assistant, status: :success,
+      content: CtBotConversation.greeting)
+    conversation.ct_bot_messages.create!(role: :user, status: :success, content: "hello")
+    allow_any_instance_of(RubyLLM::Chat).to receive(:generate_once).and_raise(RubyLLM::Error, "boom")
+
+    described_class.call(conversation)
+
+    expect(greeting.reload).to have_attributes(status: "success")
+    expect(greeting.content.to_plain_text).to eq(CtBotConversation.greeting)
+    reply = conversation.ct_bot_messages.assistant.order(:id).last
+    expect(reply).not_to eq(greeting)
+    expect(reply).to have_attributes(status: "failed", read: false)
+    expect(reply.content.to_plain_text).to include("something went wrong")
   end
 end
