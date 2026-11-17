@@ -1,7 +1,8 @@
 module CmAdmin
   module Charts
     # Turns the data a dashboard method returns into an ECharts option hash. The result is plain JSON,
-    # with no JavaScript functions, so it can be sent to the browser as a data attribute.
+    # so it can be sent to the browser as a data attribute; host-registered JavaScript callbacks are
+    # referenced by name with CmAdmin::Charts.js(:name) and resolved in the chart controller.
     #
     # Each chart type is drawn by a builder in `Builders`, from the rows `Normalizer` makes of the data.
     class OptionBuilder
@@ -38,7 +39,8 @@ module CmAdmin
       # builders label and fade areas from — an explicit `palette` wins. `min`, `max` and `grades` belong to
       # the gauges. `animation` is false to turn the animation off, or {duration: milliseconds,
       # easing: "cubicOut"} to tune it; ECharts' own animation is used otherwise. `options` is a raw ECharts
-      # option, merged over the result.
+      # option, merged over the result — plain data only, except "@name" formatter sentinels resolved
+      # in the browser (see CmAdmin::Charts.js).
       def initialize(type:, data:, vertical: false, label: nil, min: 0, max: 100, grades: nil, x_label: nil, y_label: nil,
         unit: nil, decimals: nil, colors: nil, date_format: nil, highlight: nil, theme: nil, palette: nil, animation: nil, options: {})
         @type = self.class.normalize_type(type)
@@ -100,7 +102,8 @@ module CmAdmin
           return unless value.is_a?(Proc) || value.class.name.to_s.start_with?("RailsCharts")
 
           raise ArgumentError, "Chart option #{path.join(".")} is JavaScript (#{value.class}). Chart options must be plain " \
-                               "data: use unit:, decimals: or colors:, or an ECharts string template such as \"{c}%\"."
+                               "data: use unit:, decimals: or colors:, an ECharts string template such as \"{c}%\", " \
+                               "or a registered JavaScript formatter via CmAdmin::Charts.js(:name)."
         end
       end
 

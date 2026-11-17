@@ -108,6 +108,14 @@ module CmAdmin
           render Component.new(option: option_for(:custom, treemap))
         end
 
+        # "@category_colors" is resolved to the function registered in
+        # feature-app/app/assets/javascripts/cm_admin/custom.js — each bar gets its category's colour.
+        def registered_formatter
+          option = option_for(:bar, MONTHLY,
+            options: {series: {itemStyle: {color: CmAdmin::Charts.js(:category_colors)}}})
+          render Component.new(option:, height: "280px")
+        end
+
         def area
           render Component.new(option: option_for(:area, MONTHLY))
         end

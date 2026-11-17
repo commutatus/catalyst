@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { chartFormatter } from "cm_admin/modules/chart_formatters";
 
 export default class extends Controller {
   static values = {
@@ -18,7 +19,7 @@ export default class extends Controller {
       window.echarts.registerTheme(this.themeValue, this.resolvedTheme());
     }
     this.chart = window.echarts.init(this.element, this.themeValue || null);
-    this.chart.setOption(this.chartOption);
+    this.chart.setOption(this.resolveCallbacks(this.chartOption));
     this.resizeWhenSizeChanges();
     this.element.dataset.chartReady = "true";
   }
@@ -67,6 +68,31 @@ export default class extends Controller {
         Object.entries(value).map(([key, child]) => [
           key,
           this.resolveColors(child, probe),
+        ]),
+      );
+    }
+    return value;
+  }
+
+  // "@name" strings in the option stand for JavaScript callbacks the host app registered (see
+  // cm_admin/modules/chart_formatters.js): ECharts needs real functions, which JSON cannot carry,
+  // so each sentinel is swapped for its function here. An unregistered name warns and stays a
+  // string, so a typo shows a literal label instead of failing silently.
+  resolveCallbacks(value) {
+    if (typeof value === "string") {
+      if (!value.startsWith("@")) return value;
+      const formatter = chartFormatter(value.slice(1));
+      if (formatter) return formatter;
+      console.warn(`cm-admin chart: "${value}" has no registered formatter`);
+      return value;
+    }
+    if (Array.isArray(value))
+      return value.map((child) => this.resolveCallbacks(child));
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, child]) => [
+          key,
+          this.resolveCallbacks(child),
         ]),
       );
     }

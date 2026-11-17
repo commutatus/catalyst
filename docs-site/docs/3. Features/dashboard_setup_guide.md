@@ -562,9 +562,32 @@ chart :signups_by_role,
   }
 ```
 
-`options` is sent to the browser as JSON, so it cannot contain JavaScript functions. Use ECharts'
+`options` is sent to the browser as JSON, so it cannot contain JavaScript functions directly. Use ECharts'
 [string templates](https://echarts.apache.org/en/option.html#series-bar.label.formatter) for formatters,
 for example `label: {formatter: "{b}: {c}"}`.
+
+When a string template is not enough — a colour lookup or conditional formatting — register a named
+JavaScript callback in the app's `cm_admin/custom.js` and reference it with `CmAdmin::Charts.js(:name)`:
+
+```js
+// app/assets/javascripts/cm_admin/custom.js
+import { registerChartFormatter } from "cm_admin/modules/chart_formatters";
+
+registerChartFormatter("statusColors", (params) => ({
+  open: "#5470c6", in_progress: "#fac858", closed: "#3ba272"
+}[params.name] || "#5470c6"));
+```
+
+```ruby
+chart :cases_by_status, chart_type: :bar, chart_attrs: {
+  options: {series: {itemStyle: {color: CmAdmin::Charts.js(:status_colors)}}}
+}
+```
+
+The chart controller swaps each `"@name"` string for the registered function before the option reaches
+ECharts — no eval, and an unregistered name logs a warning and stays a literal string. Sentinels work
+anywhere in `options`: `label.formatter`, `tooltip.formatter`, `itemStyle.color`, and so on. Host scripts
+that are not ES modules can call `window.CmAdmin.registerChartFormatter` instead.
 
 #### Charts on a show page
 
