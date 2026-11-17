@@ -5,6 +5,8 @@ module Users
     layout "cm_session"
     helper CmAdmin::ViewHelpers
 
+    rate_limit to: 60, within: 1.minute
+
     before_action :validate_reset_password_token
     skip_before_action :assert_reset_token_passed, :require_no_authentication
 

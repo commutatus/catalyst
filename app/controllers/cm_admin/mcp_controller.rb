@@ -4,6 +4,8 @@ module CmAdmin
 
     before_action :authenticate!
 
+    rate_limit to: 300, within: 1.minute
+
     TRANSPORT_MUTEX = Mutex.new
     private_constant :TRANSPORT_MUTEX
 
