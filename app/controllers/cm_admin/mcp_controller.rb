@@ -32,11 +32,11 @@ module CmAdmin
       token = extract_token
       return unauthorized("Authorization token required") if token.blank?
 
-      result = CmAdmin::Mcp::TokenAuthenticator.call(token:)
-      return unauthorized(result[:errors].first) unless result[:success]
+      api_token = ::ApiToken.authenticate_pat(token)
+      return unauthorized("Invalid or expired token") unless api_token
 
-      ::Current.user = result[:api_token].user
-      ::Current.api_token = result[:api_token]
+      ::Current.user = api_token.user
+      ::Current.api_token = api_token
     end
 
     def extract_token

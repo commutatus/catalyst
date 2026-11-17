@@ -11,7 +11,7 @@ module CmAdmin
     before_action :set_current_user_permission
 
     def send_export_email
-      run_action(CmAdmin::Actions::Exports::SendEmail, params)
+      run_action(CmAdmin::Actions::Export, params)
     end
 
     private

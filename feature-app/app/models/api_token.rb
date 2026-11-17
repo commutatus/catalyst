@@ -28,6 +28,12 @@ class ApiToken < ApplicationRecord
     "[#{id}] #{name}"
   end
 
+  def self.authenticate_pat(token)
+    where(token_type: :pat)
+      .where("expires_at IS NULL OR expires_at > ?", Time.current)
+      .find_by(token:)
+  end
+
   # Expiry is derived solely from expires_at; there is no stored status column.
   def live?
     expires_at.nil? || expires_at.future?
