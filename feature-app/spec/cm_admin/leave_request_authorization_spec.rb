@@ -15,9 +15,23 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
   let!(:other_user) { FactoryBot.create(:user, cm_role: no_access_role) }
   let!(:no_access_user) { FactoryBot.create(:user, cm_role: no_access_role) }
 
+  let!(:calendar_years) do
+    [Date.current.year, Date.current.year + 1].map do |year|
+      FactoryBot.create(:constant, :calendar_year, name: year.to_s)
+    end
+  end
+
   let!(:leave_type) { FactoryBot.create(:leave_type) }
-  let!(:own_balance) { FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, total_credited: 20) }
-  let!(:other_balance) { FactoryBot.create(:employee_leave_balance, user: other_user, leave_type:, total_credited: 20) }
+  let!(:own_balance) do
+    calendar_years.map do |calendar_year|
+      FactoryBot.create(:employee_leave_balance, user: employee, leave_type:, calendar_year:, total_credited: 20)
+    end
+  end
+  let!(:other_balance) do
+    calendar_years.map do |calendar_year|
+      FactoryBot.create(:employee_leave_balance, user: other_user, leave_type:, calendar_year:, total_credited: 20)
+    end
+  end
   let!(:own_request) { FactoryBot.create(:leave_request, user: employee, leave_type:) }
   let!(:other_request) do
     FactoryBot.create(:leave_request, user: other_user, leave_type:,
@@ -143,7 +157,9 @@ RSpec.describe CmAdmin::LeaveRequestController, type: :controller do
     let!(:scoped_role) { CmRole.find_or_create_by(name: "Test Leave Complex Scope") }
     let!(:scoped_user) { FactoryBot.create(:user, cm_role: scoped_role) }
     let!(:scoped_balance) do
-      FactoryBot.create(:employee_leave_balance, user: scoped_user, leave_type:, total_credited: 20)
+      calendar_years.map do |calendar_year|
+        FactoryBot.create(:employee_leave_balance, user: scoped_user, leave_type:, calendar_year:, total_credited: 20)
+      end
     end
     let!(:scoped_request) do
       FactoryBot.create(:leave_request, user: scoped_user, leave_type:, status: :approved,
