@@ -1,6 +1,17 @@
 import { Controller } from "@hotwired/stimulus";
 import { chartFormatter } from "cm_admin/modules/chart_formatters";
 
+function mapStrings(value, fn) {
+  if (typeof value === "string") return fn(value);
+  if (Array.isArray(value)) return value.map((child) => mapStrings(child, fn));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, mapStrings(child, fn)]),
+    );
+  }
+  return value;
+}
+
 export default class extends Controller {
   static values = {
     option: Object,
@@ -24,8 +35,7 @@ export default class extends Controller {
     this.element.dataset.chartReady = "true";
   }
 
-  // A ResizeObserver reports the element's size as soon as it starts observing, and resizing right after
-  // the first render cuts the entrance animation short, so only a real change in size resizes the chart.
+  // ResizeObserver fires once on observe; resizing then would cut the entrance animation short.
   resizeWhenSizeChanges() {
     let { clientWidth: width, clientHeight: height } = this.element;
     this.resizeObserver = new ResizeObserver(() => {
@@ -38,10 +48,8 @@ export default class extends Controller {
     this.resizeObserver.observe(this.element);
   }
 
-  // Theme colours written as var(--token, fallback) are drawn from Bootstrap's CSS variables, so
-  // charts follow the app's theme — and dark mode through light-dark(). Canvas cannot read CSS
-  // variables, so a probe element resolves each one to its computed colour; a variable the page
-  // does not define (e.g. another Bootstrap version) resolves to the declaration's fallback.
+  // Canvas cannot read CSS variables, so each var(--token, fallback) in the theme is resolved
+  // through a probe element, falling back to the declared fallback when the variable is undefined.
   resolvedTheme() {
     const probe = document.createElement("span");
     probe.style.display = "none";
@@ -54,52 +62,27 @@ export default class extends Controller {
   }
 
   resolveColors(value, probe) {
-    if (typeof value === "string") {
-      if (!value.startsWith("var(")) return value;
-      probe.style.color = value;
+    return mapStrings(value, (string) => {
+      if (!string.startsWith("var(")) return string;
+      probe.style.color = string;
       if (!probe.style.color)
-        return value.match(/var\([^,]+,\s*(.+)\)$/)?.[1]?.trim() || value;
+        return string.match(/var\([^,]+,\s*(.+)\)$/)?.[1]?.trim() || string;
       return getComputedStyle(probe).color;
-    }
-    if (Array.isArray(value))
-      return value.map((child) => this.resolveColors(child, probe));
-    if (value && typeof value === "object") {
-      return Object.fromEntries(
-        Object.entries(value).map(([key, child]) => [
-          key,
-          this.resolveColors(child, probe),
-        ]),
-      );
-    }
-    return value;
+    });
   }
 
-  // "@name" strings in the option stand for JavaScript callbacks the host app registered (see
-  // cm_admin/modules/chart_formatters.js): ECharts needs real functions, which JSON cannot carry,
-  // so each sentinel is swapped for its function here. An unregistered name warns and stays a
-  // string, so a typo shows a literal label instead of failing silently.
+  // Swaps "@name" sentinels for callbacks registered via registerChartFormatter.
   resolveCallbacks(value) {
-    if (typeof value === "string") {
-      if (!value.startsWith("@")) return value;
-      const formatter = chartFormatter(value.slice(1));
+    return mapStrings(value, (string) => {
+      if (!string.startsWith("@")) return string;
+      const formatter = chartFormatter(string.slice(1));
       if (formatter) return formatter;
-      console.warn(`cm-admin chart: "${value}" has no registered formatter`);
-      return value;
-    }
-    if (Array.isArray(value))
-      return value.map((child) => this.resolveCallbacks(child));
-    if (value && typeof value === "object") {
-      return Object.fromEntries(
-        Object.entries(value).map(([key, child]) => [
-          key,
-          this.resolveCallbacks(child),
-        ]),
-      );
-    }
-    return value;
+      console.warn(`cm-admin chart: "${string}" has no registered formatter`);
+      return string;
+    });
   }
 
-  // ECharts only accepts a function for tooltip.valueFormatter, so it is built here from the unit.
+  // tooltip.valueFormatter must be a function, so it is built here rather than on the server.
   get chartOption() {
     const option = this.optionValue;
     if (!this.unitValue || !option.tooltip) return option;

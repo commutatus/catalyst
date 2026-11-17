@@ -91,9 +91,8 @@ module CmAdmin
 
       private
 
-      # `source` is a method name or a block. On a dashboard it is offered the permitted records and the
-      # active filters, and a method receives as many of them as it accepts. On a show page a block
-      # receives the record and a method is called on it.
+      # Dashboards pass the permitted scope and filters (a method gets as many as it accepts);
+      # show pages pass the record.
       def widget_data(ar_object, source)
         if ar_object.is_a?(ActiveRecord::Base)
           return source.is_a?(Proc) ? source.call(ar_object) : ar_object.public_send(source)

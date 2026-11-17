@@ -1,15 +1,13 @@
 module CmAdmin
   module Charts
-    # Looks up an ECharts theme by name. A theme is the JSON file the ECharts theme builder exports
-    # (https://echarts.apache.org/en/theme-builder.html), saved as `<name>.json` in the host app's
-    # `config/cm_admin/chart_themes/`. Themes bundled with CmAdmin are the fallback.
+    # ECharts theme-builder JSON files from the host app's config/cm_admin/chart_themes/,
+    # falling back to the bundled ones.
     class Theme
       BUNDLED_PATH = CmAdmin::Engine.root.join("config/chart_themes")
       HOST_DIRECTORY = "config/cm_admin/chart_themes".freeze
       DEFAULT = "cm_admin".freeze
 
       class << self
-        # The name a chart is drawn with: the default theme when none is given (nil), and no theme for false.
         def name_for(theme)
           (theme.nil? ? DEFAULT : theme).presence&.to_s
         end

@@ -9,8 +9,6 @@ module CmAdmin
 
         private
 
-        # The fill is a gauge's `progress` arc, which ECharts grows from the start of the dial. A fill made
-        # from colour stops on the ring would be drawn once and never move.
         def series
           super.deep_merge(
             startAngle: 200,
@@ -29,7 +27,6 @@ module CmAdmin
           )
         end
 
-        # Ticks sit just inside the ring.
         def tick(length:)
           {length:, distance: RING_WIDTH + 6, lineStyle: {color: TICK_COLOR, width: 2}}
         end

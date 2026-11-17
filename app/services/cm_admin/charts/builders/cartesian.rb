@@ -1,7 +1,6 @@
 module CmAdmin
   module Charts
     module Builders
-      # Line, area and bar charts, plain or stacked.
       class Cartesian < Base
         SERIES_TYPES = {
           line: "line", area: "line", stacked_area: "line",
@@ -40,12 +39,12 @@ module CmAdmin
         end
 
         def series_for(name, values, index)
-          fill = series_fill(name, index)
+          fill = fill_for(name, index)
           series = {type: SERIES_TYPES.fetch(type), data: points(values, fill)}
           series[:name] = name if name
           series[:label] = bar_label(fill) if bar?
           series.merge!(color_style(name, line: !bar?))
-          series[:areaStyle] = area_style(name, index) if area?
+          series[:areaStyle] = area_style(fill) if area?
           series[:stack] = "stack" if stacked?
           # Segments of a stack touch, so they are squared off whatever the theme's bar radius.
           series[:itemStyle] = (series[:itemStyle] || {}).merge(borderRadius: 0) if bar? && stacked?
@@ -57,8 +56,7 @@ module CmAdmin
           points = label_points(points, fill) if bar?
           return points unless bar? && stacked?
 
-          # A "0" label on the invisible segment of a stack is noise. Only the label is hidden, so
-          # the tooltip still reports the value.
+          # Hide "0" labels on empty stack segments; the tooltip still shows the value.
           points.map do |point|
             value = point.is_a?(Hash) ? point[:value] : point
             next point unless value.zero?
@@ -71,6 +69,10 @@ module CmAdmin
           return highlighted_points(values) if highlighting?
           return values if multi_series?
 
+          colored_points(values)
+        end
+
+        def colored_points(values)
           values.zip(categories).map { |value, category| colored_point(value, category) }
         end
 
@@ -80,7 +82,7 @@ module CmAdmin
 
         def highlighted_points(values)
           target = highlighted_category(values)
-          return values.zip(categories).map { |value, category| colored_point(value, category) } unless categories.include?(target)
+          return colored_points(values) unless categories.include?(target)
 
           values.zip(categories).map do |value, category|
             if category == target
@@ -97,18 +99,12 @@ module CmAdmin
           categories.zip(values).reject { |_category, value| value.nil? }.public_send(:"#{settings.highlight}_by", &:last)&.first
         end
 
-        # The colour a bar's inside label is drawn in. Labels only get a colour when the fill
-        # needs a contrasting one; the ink colour is the theme's default anyway.
         def bar_label(fill)
           return value_label if outside_label?(shown_label) || shown_label[:show] == false
 
-          color = label_color_on(fill)
-          (color && color != LABEL_DARK) ? value_label.merge(color:) : value_label
+          contrasting(value_label, fill)
         end
 
-        # A bar label sits inside the bar, on the fill, so a dark fill gets a light label. A
-        # label positioned outside — a zero-height bar's, a highlighted bar's, or all of them
-        # when the label position asks — lands on the empty plot and keeps the ink colour.
         def label_points(points, fill)
           return points if shown_label[:show] == false || outside_label?(shown_label)
 
@@ -128,16 +124,8 @@ module CmAdmin
           end
         end
 
-        # The colour the series' bars (and an area's gradient) are filled with: its `colors`
-        # entry, else its turn in the theme palette.
-        def series_fill(name, index)
-          palette = settings.palette
-          colors[name.to_s] || (palette[index % palette.size] if palette.any?)
-        end
-
-        def area_style(name, index)
-          color = series_fill(name, index)
-          rgb = color.to_s.match(/\A#(\h{2})(\h{2})(\h{2})\z/)&.captures&.map { |hex| hex.to_i(16) }
+        def area_style(fill)
+          rgb = channels_of(fill)
           return {} unless rgb
 
           fade = ->(alpha) { "rgba(#{rgb.join(", ")}, #{alpha})" }

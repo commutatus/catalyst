@@ -5,8 +5,6 @@ module CmAdmin
       # `grades` maps each grade to the highest value it covers, e.g. {"D" => 40, "C" => 60, "B" => 80, "A" => 100}.
       class GradeGauge < Gauge
         DEFAULT_GRADES = %w[D C B A].freeze
-        # Worst to best, in CmAdmin's error, warning and positive colours. Bands pick evenly from this
-        # scale, so any number of grades works.
         COLORS = %w[#f83636 #fd7e14 #ffc845 #86d6a6 #30c39e].freeze
 
         private

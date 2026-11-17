@@ -1,9 +1,7 @@
 module CmAdmin
   module UI
     module Chart
-      # Renders an ECharts chart from an option hash (see CmAdmin::Charts::OptionBuilder), drawn by the
-      # `chart` Stimulus controller. `theme` names a theme file (see CmAdmin::Charts::Theme): the CmAdmin
-      # theme when nil, none when false. `unit` is appended to values in the tooltip.
+      # `theme`: nil for the default CmAdmin theme, false for none.
       class Component < CmAdmin::ApplicationComponent
         def initialize(option:, height: "450px", width: "100%", theme: nil, unit: nil)
           @option = option

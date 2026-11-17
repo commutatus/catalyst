@@ -1,10 +1,6 @@
 module CmAdmin
   module Charts
-    # Turns the data a dashboard method returns into an ECharts option hash. The result is plain JSON,
-    # so it can be sent to the browser as a data attribute; host-registered JavaScript callbacks are
-    # referenced by name with CmAdmin::Charts.js(:name) and resolved in the chart controller.
-    #
-    # Each chart type is drawn by a builder in `Builders`, from the rows `Normalizer` makes of the data.
+    # Builds a plain-JSON ECharts option from a dashboard method's data.
     class OptionBuilder
       BUILDERS = {
         line: Builders::Cartesian,
@@ -32,15 +28,8 @@ module CmAdmin
         BUILDERS.key?(normalize_type(chart_type))
       end
 
-      # `x_label` and `y_label` name the axes. `unit` is appended to every value shown and `decimals` rounds
-      # them. `colors` maps a series or category name to a colour. `highlight` (:max, :min or a category name)
-      # draws one bar of a single series in colour and mutes the rest. `theme` names the theme the chart is
-      # drawn with (see CmAdmin::Charts::Theme; false for none), whose colour list becomes the `palette` the
-      # builders label and fade areas from — an explicit `palette` wins. `min`, `max` and `grades` belong to
-      # the gauges. `animation` is false to turn the animation off, or {duration: milliseconds,
-      # easing: "cubicOut"} to tune it; ECharts' own animation is used otherwise. `options` is a raw ECharts
-      # option, merged over the result — plain data only, except "@name" formatter sentinels resolved
-      # in the browser (see CmAdmin::Charts.js).
+      # `options` is a raw ECharts option merged over the result; it must be plain data
+      # (use CmAdmin::Charts.js for callbacks).
       def initialize(type:, data:, vertical: false, label: nil, min: 0, max: 100, grades: nil, x_label: nil, y_label: nil,
         unit: nil, decimals: nil, colors: nil, date_format: nil, highlight: nil, theme: nil, palette: nil, animation: nil, options: {})
         @type = self.class.normalize_type(type)
@@ -66,9 +55,7 @@ module CmAdmin
 
       private
 
-      # `options.series.label` merges over every series' built label, so it is part of the label
-      # configuration the builders reason about: a position set only there must still drive the
-      # formatter a label gets and the colour it is drawn in.
+      # `options.series.label` overrides the built labels, so builders must see its position too.
       def effective_label(label)
         raw = @options[:series].is_a?(Hash) ? @options[:series][:label] : nil
         return label unless raw.is_a?(Hash)
@@ -78,8 +65,7 @@ module CmAdmin
         label
       end
 
-      # `highlight` names a category, so it is matched by its label, the way the data shows it:
-      # "in_progress" hits the "In progress" bar. :max and :min pick the extreme bar instead.
+      # Match by label, so "in_progress" hits the "In progress" bar.
       def normalized_highlight(highlight, normalizer)
         return highlight if highlight.nil? || %i[max min].include?(highlight)
 

@@ -1,14 +1,7 @@
 module CmAdmin
   module UI
     module MetricCard
-      # One headline number, optionally compared with an earlier one:
-      #
-      #   Page views
-      #   16,431  [↑ 15.5%]
-      #   vs. 14,226 last period
-      #
       # Give `previous` to have the change worked out, or `change` (a percentage) to state it.
-      # `align` sets the alignment of everything in the card: :left (the default), :center or :right.
       class Component < CmAdmin::ApplicationComponent
         ALIGNMENTS = %i[left center right].freeze
 
@@ -27,9 +20,10 @@ module CmAdmin
         end
 
         def change_label
-          return "#{helpers.number_with_precision(@change.abs, precision: 1, strip_insignificant_zeros: true)}%" if @change.zero?
+          percent = "#{helpers.number_with_precision(@change.abs, precision: 1, strip_insignificant_zeros: true)}%"
+          return percent if @change.zero?
 
-          "#{@change.negative? ? "↓" : "↑"} #{helpers.number_with_precision(@change.abs, precision: 1, strip_insignificant_zeros: true)}%"
+          "#{@change.negative? ? "↓" : "↑"} #{percent}"
         end
 
         def change_color

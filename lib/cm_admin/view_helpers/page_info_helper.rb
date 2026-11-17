@@ -66,8 +66,6 @@ module CmAdmin
         end
       end
 
-      # Dashboards that asked for a button on the index bar (`cm_dashboard ..., show_on_index: true`)
-      # and that the current user may open.
       def index_dashboard_actions
         @index_dashboard_actions ||= @model.available_actions.select do |action|
           action.action_type == :dashboard && action.show_on_index &&

@@ -1,7 +1,6 @@
 module CmAdmin
   module Models
-    # Where a chart or metric card gets its data: a block, or the name of a method.
-    # Both work on dashboards and on show pages.
+    # A widget's data comes from a block or a method named by `field_name`.
     module WidgetDataSource
       def self.included(base)
         base.attr_accessor :data_block

@@ -20,8 +20,6 @@ module CmAdmin
           {orient: "vertical", right: true}
         end
 
-        # A label inside a slice has no room for the name and percentage, so it shows the value
-        # only; outside it has space for "name: value (percent%)".
         def label_formatter
           inside_label?(shown_label) ? "{c}#{unit}" : "{b}: {c}#{unit} ({d}%)"
         end
@@ -34,16 +32,10 @@ module CmAdmin
           end
         end
 
-        # A label drawn inside a slice takes a colour that contrasts the slice's fill — the
-        # `colors` entry or the palette colour at the slice's index. Outside labels land on the
-        # plot and keep the theme's colour.
         def slice_label(visible, index, slice)
           return visible unless inside_label?(shown_label)
 
-          palette = settings.palette
-          fill = colors[slice[:name].to_s] || (palette[index % palette.size] if palette.any?)
-          color = label_color_on(fill)
-          (color && color != LABEL_DARK) ? visible.merge(color:) : visible
+          contrasting(visible, fill_for(slice[:name], index))
         end
 
         def slice_row(row)

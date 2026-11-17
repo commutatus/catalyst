@@ -1,16 +1,13 @@
 module CmAdmin
   module Charts
     module Builders
-      # Shared by every family of chart: reading the rows, rounding numbers, colouring by name and
-      # the default legend. A subclass implements `option` and, when it wants one, `default_legend`.
+      # Subclasses implement `option` and optionally `default_legend`.
       class Base
         MUTED_COLOR = "#e9ecef".freeze
         LABEL_LIGHT = "#ffffff".freeze
         LABEL_DARK = "#212529".freeze
         LUMINANCE_WEIGHTS = [0.2126, 0.7152, 0.0722].freeze
-        # Positions that put a label on the plot rather than on the series' fill.
         OUTSIDE_LABEL_POSITIONS = %w[top right bottom left outside outsideLeft outsideRight outsideTop outsideBottom].freeze
-        # Positions that put a label on the fill itself; everything else keeps the theme colour.
         INSIDE_LABEL_POSITIONS = %w[inside inner center insideLeft insideRight insideTop insideBottom].freeze
 
         delegate :type, :vertical, :label, :min, :max, :x_label, :y_label, :unit, :decimals, :colors, to: :settings
@@ -98,9 +95,17 @@ module CmAdmin
           color ? {value:, itemStyle: {color:}} : value
         end
 
-        # The colour a label drawn on top of `fill` is readable in: light on dark fills, ink on
-        # light ones, by WCAG relative luminance. nil when the fill can't be read as a colour —
-        # a CSS variable, a gradient, a named colour — so the theme's label colour applies.
+        def fill_for(name, index)
+          palette = settings.palette
+          colors[name.to_s] || (palette[index % palette.size] if palette.any?)
+        end
+
+        def contrasting(label, fill)
+          color = label_color_on(fill)
+          (color && color != LABEL_DARK) ? label.merge(color:) : label
+        end
+
+        # By WCAG relative luminance; nil when `fill` is not a hex or rgb() colour.
         def label_color_on(fill)
           rgb = channels_of(fill)
           return unless rgb

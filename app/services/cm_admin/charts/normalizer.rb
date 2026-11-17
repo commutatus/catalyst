@@ -1,16 +1,12 @@
 module CmAdmin
   module Charts
-    # Turns whatever a chart's data source returns into the rows the builders work with, so a data
-    # method can return a query result as it is:
+    # Turns a data source's result into builder rows:
     #
     #   {"Open" => 3}                  => [["Open", 3]]
     #   {["Paid", "Jan"] => 3}         => [{name: "Paid", data: {"Jan" => 3}}]   (.group(a).group(b).count)
     #   [["Open", 3]]                  => unchanged
     #   [{name: "Paid", data: {...}}]  => unchanged
     #   72                             => [72]
-    #
-    # Labels are tidied on the way: dates are formatted, nil becomes "Other" and snake_case keys
-    # such as enum values are humanised.
     class Normalizer
       DEFAULT_DATE_FORMAT = "%d %b %Y".freeze
       SNAKE_CASE = /\A[a-z0-9]+(_[a-z0-9]+)+\z/
@@ -35,8 +31,7 @@ module CmAdmin
         end
       end
 
-      # The label a key is shown under. Chart options that name a category or series, such as
-      # `highlight` and `colors`, are looked up by this same label.
+      # `highlight` and `colors` keys are matched by this label too.
       def label(key)
         case key
         when nil then "Other"
@@ -59,7 +54,7 @@ module CmAdmin
 
           name, category = key
           (series[label(name)] ||= {})[category] = value
-        end.map { |name, values| {name:, data: sorted_when_comparable(values).transform_keys { |key| label(key) }} }
+        end.map { |name, values| {name:, data: labelled(values)} }
       end
 
       def row_from(row)
@@ -75,12 +70,14 @@ module CmAdmin
         row = row.merge(name: label(row[:name])) if row.key?(:name)
         return row unless row[:data].is_a?(Hash)
 
-        row.merge(data: sorted_when_comparable(row[:data]).transform_keys { |key| label(key) })
+        row.merge(data: labelled(row[:data]))
       end
 
-      # Keys that have an objective order (numbers, dates, times) are sorted before they are
-      # labelled, so a category axis comes out chronologically even when a series skips earlier
-      # entries. Keys with no natural order keep the order they were given in.
+      def labelled(hash)
+        sorted_when_comparable(hash).transform_keys { |key| label(key) }
+      end
+
+      # Sort numeric and date keys before labelling them, so axes stay chronological.
       def sorted_when_comparable(hash)
         keys = hash.keys
         sortable = keys.size > 1 && keys.all? { |key| key.is_a?(Numeric) || key.is_a?(Date) || key.is_a?(Time) }
