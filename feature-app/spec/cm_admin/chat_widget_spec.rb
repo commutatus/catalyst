@@ -81,6 +81,19 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body.index("I need a refund")).to be < response.body.index("Here is your answer")
     end
 
+    it "renders the shared loading component for older message pages" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Reply")
+      10.times do
+        FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+        FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Reply")
+      end
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include("chat_widget_messages_page_2")
+      expect(response.body).to include("cm-loading")
+    end
+
     it "renders message links with target blank" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
         content: %(<a href="https://example.com/cm_admin/posts/1" target="_blank">View post</a>))

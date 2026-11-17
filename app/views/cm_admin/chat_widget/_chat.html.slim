@@ -33,8 +33,7 @@
     = turbo_frame_tag "chat_widget_messages_page_#{current_page}", class: 'chat-widget__page' do
       - if next_page_path.present?
         = turbo_frame_tag "chat_widget_messages_page_#{pagy.next}", src: next_page_path, loading: :lazy, class: 'chat-widget__page' do
-          span.chat-widget__load-more
-            i.fa-solid.fa-spinner.fa-spin
+          = render CmAdmin::UI::Loading::Component.new
       - messages.each do |message|
         = render 'cm_admin/chat_widget/ct_bot_message', message:
       - if waiting

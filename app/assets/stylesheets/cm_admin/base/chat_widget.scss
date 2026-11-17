@@ -74,6 +74,10 @@
     min-height: 0;
   }
 
+  &__loading {
+    flex: 1;
+  }
+
   &__page {
     @include flex($direction: column);
 
