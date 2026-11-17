@@ -75,12 +75,8 @@ module CmAdmin
 
         begin
           ar_model.public_send(scope_name, **arguments)
-        rescue ArgumentError => error
-          unknown = error.message[/\Aunknown keywords?: (.+)\z/, 1]
-          raise unless unknown
-
-          arguments = arguments.except(*unknown.scan(/:(\w+)/).flatten.map(&:to_sym))
-          retry
+        rescue ArgumentError
+          ar_model.public_send(scope_name)
         end
       end
 

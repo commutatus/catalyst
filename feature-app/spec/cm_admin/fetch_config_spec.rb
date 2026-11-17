@@ -123,9 +123,9 @@ RSpec.describe CmAdmin::Models::FetchConfig do
     end
 
     context "when the scope accepts fewer arguments" do
-      it "drops dependent values the scope does not take" do
-        searchable_class.scope :only_search, ->(search:) { where("first_name ILIKE ?", "%#{search}%") }
-        config = described_class.new(model: "FetchUser", scope_name: :only_search,
+      it "falls back to calling the scope without arguments" do
+        searchable_class.scope :optional_search, ->(search: nil) { where("first_name ILIKE ?", "%#{search}%") }
+        config = described_class.new(model: "FetchUser", scope_name: :optional_search,
           dependent_fields: [:cm_role_id])
         alice = FactoryBot.create(:admin_user, first_name: "Alice")
 
@@ -134,17 +134,16 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         expect(results.map(&:id)).to eq([alice.id])
       end
 
-      it "drops search when the scope does not take it" do
-        searchable_class.scope :only_role, ->(cm_role_id: nil) { where(cm_role_id:) }
-        config = described_class.new(model: "FetchUser", scope_name: :only_role,
+      it "calls the scope without arguments when it rejects the passed keywords" do
+        searchable_class.scope :no_keywords, ->(**nil) { all }
+        config = described_class.new(model: "FetchUser", scope_name: :no_keywords,
           dependent_fields: [:cm_role_id])
-        role = FactoryBot.create(:cm_role, :with_full_permissions)
-        matching = FactoryBot.create(:admin_user, cm_role: role)
-        FactoryBot.create(:admin_user)
+        alice = FactoryBot.create(:admin_user, first_name: "Alice")
+        bob = FactoryBot.create(:admin_user, first_name: "Bob")
 
-        _pagy, results = config.fetch_results(search: "anything", params: {"cm_role_id" => role.id})
+        _pagy, results = config.fetch_results(search: "alice", params: {"cm_role_id" => 1})
 
-        expect(results.map(&:id)).to eq([matching.id])
+        expect(results.map(&:id)).to match_array([alice.id, bob.id])
       end
 
       it "calls no-argument scopes" do
@@ -186,7 +185,7 @@ RSpec.describe CmAdmin::Models::FetchConfig do
         config = described_class.new(model: "FetchUser", scope_name: :needs_more)
 
         expect { config.fetch_results(search: "alice", params: {}) }
-          .to raise_error(ArgumentError, /missing keyword: :other/)
+          .to raise_error(ArgumentError, /missing keywords: :search, :other/)
       end
     end
 
