@@ -122,6 +122,16 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(label[:formatter]).to eq("{b}")
     end
 
+    it "treats a label position set in options.series.label like the label argument" do
+      slices = build(:pie, {"Jan" => 3}, options: {series: {label: {position: "inside"}}},
+        palette: %w[#6554e0])[:series].first[:data]
+      expect(slices.first[:label]).to include(color: "#ffffff")
+      expect(build(:pie, {"Jan" => 3}, options: {series: {label: {position: "inside"}}})[:series].first[:label][:formatter]).to eq("{c}")
+
+      series = build(:bar, {"Jan" => 3}, options: {series: {label: {position: "top"}}}, palette: %w[#6554e0])[:series].first
+      expect(series[:label]).not_to include(:color)
+    end
+
     it "keeps the ink colour when the label position is outside the mark" do
       series = build(:bar, {"Jan" => 3}, label: {position: "top"}, palette: %w[#6554e0])[:series].first
       expect(series[:label]).not_to include(:color)

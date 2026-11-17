@@ -51,7 +51,7 @@ module CmAdmin
 
         normalizer = Normalizer.new(date_format:)
         settings = Builders::Settings.new(
-          type: @type, vertical: vertical.present?, label:, min: min || 0, max: max || 100, grades:, x_label:, y_label:,
+          type: @type, vertical: vertical.present?, label: effective_label(label), min: min || 0, max: max || 100, grades:, x_label:, y_label:,
           unit: unit.to_s, decimals:, colors: (colors || {}).to_h.transform_keys { |key| normalizer.label(key).to_s },
           highlight: normalized_highlight(highlight, normalizer),
           palette: Array(palette || Theme.find(Theme.name_for(theme))&.dig("color")), custom_legend: @options.key?(:legend)
@@ -65,6 +65,18 @@ module CmAdmin
       end
 
       private
+
+      # `options.series.label` merges over every series' built label, so it is part of the label
+      # configuration the builders reason about: a position set only there must still drive the
+      # formatter a label gets and the colour it is drawn in.
+      def effective_label(label)
+        raw = @options[:series].is_a?(Hash) ? @options[:series][:label] : nil
+        return label unless raw.is_a?(Hash)
+        return raw if label.nil?
+        return label.merge(raw) if label.is_a?(Hash)
+
+        label
+      end
 
       # `highlight` names a category, so it is matched by its label, the way the data shows it:
       # "in_progress" hits the "In progress" bar. :max and :min pick the extreme bar instead.
