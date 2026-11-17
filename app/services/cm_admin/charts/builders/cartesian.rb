@@ -59,7 +59,7 @@ module CmAdmin
           # Hide "0" labels on empty stack segments; the tooltip still shows the value.
           points.map do |point|
             value = point.is_a?(Hash) ? point[:value] : point
-            next point unless value.zero?
+            next point unless value.nil? || value.zero?
 
             point.is_a?(Hash) ? point.merge(label: {show: false}) : {value: point, label: {show: false}}
           end
