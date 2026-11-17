@@ -43,7 +43,7 @@ RSpec.describe CmAdmin::Models::Sort do
       )
 
       expect(sorted_records.to_sql).to include(
-        "ORDER BY age DESC NULLS FIRST, #{UserForm.table_name}.created_at asc NULLS LAST"
+        %(ORDER BY age DESC NULLS FIRST, "#{UserForm.table_name}"."created_at" ASC NULLS LAST)
       )
     end
 
