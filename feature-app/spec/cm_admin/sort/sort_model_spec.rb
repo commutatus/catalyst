@@ -62,4 +62,37 @@ RSpec.describe CmAdmin::Models::Sort do
       expect(sorted_records.to_sql).to eq(default_sorted_records.to_sql)
     end
   end
+
+  describe ".sort_records for associations" do
+    it "orders by a belongs_to column and keeps NULL foreign key rows last" do
+      cm_model = CmAdmin::Model.find_by(name: "DemoForm")
+      alpha = FactoryBot.create(:demo_form, currency: FactoryBot.create(:constant, name: "Alpha"))
+      zeta = FactoryBot.create(:demo_form, currency: FactoryBot.create(:constant, name: "Zeta"))
+      no_currency = FactoryBot.create(:demo_form, currency: nil)
+
+      sorted = described_class.sort_records(
+        cm_model:, records: DemoForm.all,
+        sort: described_class.new(column: "currency_name"), direction: "asc"
+      ).to_a
+
+      expect(sorted).to eq([alpha, zeta, no_currency])
+    end
+
+    it "returns each parent once when ordering by a has_many column" do
+      cm_model = CmAdmin::Model.find_by(name: "Job")
+      low = FactoryBot.create(:job)
+      FactoryBot.create(:job_question, job: low, question: "Apple?")
+      FactoryBot.create(:job_question, job: low, question: "Zebra?")
+      high = FactoryBot.create(:job)
+      FactoryBot.create(:job_question, job: high, question: "Mango?")
+      childless = FactoryBot.create(:job)
+
+      sorted = described_class.sort_records(
+        cm_model:, records: Job.all,
+        sort: described_class.new(column: "job_questions_question"), direction: "asc"
+      ).to_a
+
+      expect(sorted).to eq([low, high, childless])
+    end
+  end
 end

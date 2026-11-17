@@ -87,20 +87,27 @@ module CmAdmin
           reflection = find_sortable_association(cm_model, sort.column)
           if reflection.present?
             association_column = sort.column.sub("#{reflection.name}_", "")
-            records = records.joins(reflection.name)
+            records = records.left_joins(reflection.name)
             associated_model = CmAdmin::Model.find_by(name: reflection.class_name)
-            associated_jsonb_column = find_jsonb_column(associated_model, association_column)
-            if associated_jsonb_column.present?
-              return records.order(
-                Arel.sql("CAST(#{reflection.table_name}.#{associated_jsonb_column}->>'#{association_column}' AS #{datatype}) #{direction} NULLS LAST")
-              )
+            associated_jsonb_column = find_jsonb_column(associated_model, association_column) if associated_model.present?
+            value_sql = if associated_jsonb_column.present?
+              "CAST(#{reflection.table_name}.#{associated_jsonb_column}->>'#{association_column}' AS #{datatype})"
+            else
+              "#{reflection.table_name}.#{association_column}"
             end
 
+            # One row per parent: order by the most relevant child value (MIN for
+            # asc, MAX for desc) instead of DISTINCT(table.*), which duplicated
+            # parents and broke counts. left_joins keeps rows without a
+            # matching child (NULLS LAST) for every macro.
             if reflection.macro == :has_many
-              records = records.select("DISTINCT(#{cm_model.ar_model.table_name}.*), #{reflection.table_name}.#{association_column}")
+              aggregate = (direction == "desc") ? "MAX" : "MIN"
+              return records
+                  .group(cm_model.ar_model.arel_table[cm_model.ar_model.primary_key])
+                  .order(Arel.sql("#{aggregate}(#{value_sql}) #{direction} NULLS LAST"))
             end
 
-            return records.order("#{reflection.table_name}.#{association_column} #{direction} NULLS LAST")
+            return records.order("#{value_sql} #{direction} NULLS LAST")
           end
 
           records.order("#{cm_model.ar_model.table_name}.#{sort.column} #{direction} NULLS LAST")

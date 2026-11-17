@@ -42,6 +42,86 @@ RSpec.describe CmAdmin::Authorization do
     end
   end
 
+  describe ".load_permissions / .find_permission" do
+    let!(:role) { CmRole.find_or_create_by(name: "Perf Spec Role") }
+    let(:user) { FactoryBot.create(:user, cm_role: role) }
+
+    before do
+      CmCurrent.reset
+      CmPermission.find_or_create_by(cm_role: role, ar_model_name: "DemoForm", action_name: "index")
+      described_class.load_permissions(user)
+    end
+
+    it "stores permissions as a loaded array so lookups issue no queries" do
+      queries = count_queries do
+        5.times { described_class.find_permission("DemoForm", "index") }
+      end
+
+      expect(queries).to be_empty
+      expect(described_class.find_permission("DemoForm", "index")).to be_present
+    end
+
+    it "returns nil for a missing permission" do
+      expect(described_class.find_permission("DemoForm", "destroy")).to be_nil
+    end
+  end
+
+  describe ".display_action?" do
+    let!(:role) { CmRole.find_or_create_by(name: "Perf Display Role") }
+    let(:user) { FactoryBot.create(:user, cm_role: role) }
+    let(:cm_model) { CmAdmin::Model.find_by(name: "DemoForm") }
+    let(:action) { CmAdmin::Models::Action.find_by(cm_model, name: "show") }
+    let!(:record) { FactoryBot.create(:demo_form, user:) }
+
+    before do
+      CmCurrent.reset
+      allow(::Current).to receive(:user).and_return(user)
+    end
+
+    context "when the permission scope is unconstrained" do
+      before do
+        CmPermission.find_or_create_by(cm_role: role, ar_model_name: "DemoForm", action_name: "show") do |permission|
+          permission.scope_name = "all"
+        end
+        described_class.load_permissions(user)
+      end
+
+      it "returns true without issuing any queries" do
+        expect(described_class.display_action?("DemoForm", action, record)).to be_truthy
+
+        queries = count_queries do
+          5.times { described_class.display_action?("DemoForm", action, record) }
+        end
+        expect(queries).to be_empty
+      end
+    end
+
+    context "when the permission scope is constrained" do
+      before do
+        CmPermission.find_or_create_by(cm_role: role, ar_model_name: "DemoForm", action_name: "show") do |permission|
+          permission.scope_name = "published"
+        end
+        allow(DemoForm).to receive(:published).and_return(DemoForm.where(status: "published"))
+        described_class.load_permissions(user)
+      end
+
+      let!(:published_record) { FactoryBot.create(:demo_form, status: "published", user:) }
+      let!(:draft_record) { FactoryBot.create(:demo_form, status: "draft", user:) }
+
+      it "memoizes the scope check to one query per record" do
+        queries = count_queries do
+          3.times { described_class.display_action?("DemoForm", action, published_record) }
+        end
+        expect(queries.size).to eq(1)
+      end
+
+      it "still evaluates each record against the scope" do
+        expect(described_class.display_action?("DemoForm", action, published_record)).to be_truthy
+        expect(described_class.display_action?("DemoForm", action, draft_record)).to be_falsey
+      end
+    end
+  end
+
   describe ".save_within_scope" do
     let(:scope) { DemoForm.where(id: DemoForm.where(is_active: true).select(:id)) }
 
