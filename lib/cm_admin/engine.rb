@@ -22,14 +22,29 @@ module CmAdmin
   class Engine < Rails::Engine
     isolate_namespace CmAdmin
 
-    # Rake tasks (by prefix) that boot the app without loading platform settings from the database,
-    # e.g. so assets:precompile can run in an image build with no database.
+    # Rake tasks (by prefix) that boot the app without serving admin requests,
+    # e.g. so db:migrate can run before the database exists or assets:precompile
+    # can run in an image build with no database. `db:seed` is excluded because
+    # seeds legitimately need the admin models and routes.
     EXCLUDED_PROCESSES = %w[db: assets:].freeze
 
+    # True for processes that never serve a request: db:/assets: rake tasks and
+    # `rails generate` / `rails destroy`. In these processes cm-admin must not
+    # build CmAdmin::Model wrappers or otherwise touch the database.
     def self.excluded_process_running?
+      rake_task_excluded? || generator_running?
+    end
+
+    def self.rake_task_excluded?
       return false unless defined?(Rake) && Rake.respond_to?(:application)
 
-      Rake.application.top_level_tasks.any? { |task| task.start_with?(*EXCLUDED_PROCESSES) }
+      Rake.application.top_level_tasks.any? do |task|
+        task != "db:seed" && task.start_with?(*EXCLUDED_PROCESSES)
+      end
+    end
+
+    def self.generator_running?
+      !defined?(::Rails::Generators).nil?
     end
 
     paths.add "app/contracts", eager_load: true
@@ -43,9 +58,14 @@ module CmAdmin
 
     # Apply the host's CmAdmin.configure blocks once every app initializer has run.
     # Must stay above the OTP to_prepare below, which reads the configured flags.
+    # Skipped for db:/assets: rake tasks so migrations and asset builds never load
+    # app models; generator processes still apply it so generators see the
+    # configured flags, while pending model initialization stays skipped there.
     config.to_prepare do
-      CmAdmin.apply_deferred_configuration!
-      CmAdmin::Mcp::Server.build_tools! if CmAdmin.config.mcp_enabled
+      CmAdmin.apply_deferred_configuration! unless CmAdmin::Engine.rake_task_excluded?
+      if CmAdmin.config.mcp_enabled && !CmAdmin::Engine.excluded_process_running?
+        CmAdmin::Mcp::Server.build_tools!
+      end
     end
 
     # Evaluate each model's cm_admin block once its file has finished loading,

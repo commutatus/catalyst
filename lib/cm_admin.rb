@@ -148,11 +148,15 @@ module CmAdmin
     end
 
     def initialize_pending_model(entity)
+      return if CmAdmin::Engine.excluded_process_running?
+
       block = pending_models.delete(entity)
       initialize_model(entity, &block) if block
     end
 
     def initialize_pending_models
+      return if CmAdmin::Engine.excluded_process_running?
+
       initialize_pending_model(pending_models.each_key.first) until pending_models.empty?
     end
 
