@@ -15,38 +15,34 @@ module Users
 
     def send_reset_password_email
       redirect_path = current_user.present? ? request.referer : new_user_session_path
+      result = CmAdmin::Auth::RequestPasswordReset.call(identifier: identifier_value)
 
-      user = find_user_by_identifier
-
-      unless user.present? && user.can_access_admin_panel?
-        flash[:alert] = "We couldn't find an account with that email. Please check and try again."
-        return redirect_to redirect_path
-      end
-
-      if user.reset_password_sent_at.present? && user.reset_password_sent_at > 5.minutes.ago
+      case result[:reason]
+      when :issued
+        trigger_reset_password_email(result[:user])
+        flash[:notice] = "We've sent you a password reset link. Check your email to continue."
+      when :throttled
         flash[:alert] = "You have already requested a password reset. Please check your email for the reset link."
-        return redirect_to redirect_path
+      else
+        flash[:alert] = "We couldn't find an account with that email. Please check and try again."
       end
 
-      user.update_columns(reset_password_sent_at: Time.current, reset_password_token: Devise.friendly_token(20))
-      trigger_reset_password_email(user)
-
-      flash[:notice] = "We've sent you a password reset link. Check your email to continue."
       redirect_to redirect_path
     end
 
     def update_password
-      unless current_user.valid_password?(params[:current_password])
-        return render json: {success: false, message: "The current password you entered is incorrect. Please try again."},
-          status: :unprocessable_entity
-      end
+      result = CmAdmin::Auth::ChangePassword.call(
+        user: current_user,
+        current_password: params[:current_password],
+        password: params[:password],
+        password_confirmation: params[:password_confirmation]
+      )
 
-      if current_user.update(password: params[:password], password_confirmation: params[:password_confirmation])
+      if result[:success]
         bypass_sign_in(current_user)
-        render json: {success: true, message: "Password updated successfully."}
+        render json: {success: true, message: result[:message]}
       else
-        errors = current_user.errors.full_messages.join("<br>")
-        render json: {success: false, message: errors}, status: :unprocessable_entity
+        render json: {success: false, message: result[:message]}, status: :unprocessable_entity
       end
     end
 

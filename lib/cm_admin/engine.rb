@@ -117,8 +117,10 @@ module CmAdmin
       Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
       Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
 
-      app.config.eager_load_paths << contracts_path
-      app.config.eager_load_paths << blueprints_path
+      eager_load_paths = app.config.eager_load_paths.map(&:to_s)
+      [contracts_path, blueprints_path].each do |path|
+        app.config.eager_load_paths << path.to_s unless eager_load_paths.include?(path.to_s)
+      end
     end
 
     initializer "cm_admin.dry_validation_macros" do
