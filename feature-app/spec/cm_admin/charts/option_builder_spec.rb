@@ -110,6 +110,18 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(outside.map { |slice| slice[:label] }).to eq([{show: true}, {show: true}])
     end
 
+    it "labels inside pie slices with the value only, and outside slices in full" do
+      inside = build(:pie, {"Jan" => 3}, label: {position: "inside"})[:series].first[:label]
+      outside = build(:pie, {"Jan" => 3})[:series].first[:label]
+      expect(inside[:formatter]).to eq("{c}")
+      expect(outside[:formatter]).to eq("{b}: {c} ({d}%)")
+    end
+
+    it "keeps a label formatter the caller supplied" do
+      label = build(:pie, {"Jan" => 3}, label: {formatter: "{b}"})[:series].first[:label]
+      expect(label[:formatter]).to eq("{b}")
+    end
+
     it "keeps the ink colour when the label position is outside the mark" do
       series = build(:bar, {"Jan" => 3}, label: {position: "top"}, palette: %w[#6554e0])[:series].first
       expect(series[:label]).not_to include(:color)

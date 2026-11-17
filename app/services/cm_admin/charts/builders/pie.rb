@@ -9,7 +9,7 @@ module CmAdmin
               type: "pie",
               radius: (type == :donut) ? %w[40% 70%] : "70%",
               data: slices,
-              label: shown_label.merge(formatter: "{b}: {c}#{unit} ({d}%)")
+              label: shown_label.reverse_merge(formatter: label_formatter)
             }]
           }
         end
@@ -18,6 +18,12 @@ module CmAdmin
 
         def default_legend
           {orient: "vertical", right: true}
+        end
+
+        # A label inside a slice has no room for the name and percentage, so it shows the value
+        # only; outside it has space for "name: value (percent%)".
+        def label_formatter
+          inside_label?(shown_label) ? "{c}#{unit}" : "{b}: {c}#{unit} ({d}%)"
         end
 
         def slices
