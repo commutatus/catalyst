@@ -8,6 +8,10 @@ module CmAdmin
         LABEL_LIGHT = "#ffffff".freeze
         LABEL_DARK = "#212529".freeze
         LUMINANCE_WEIGHTS = [0.2126, 0.7152, 0.0722].freeze
+        # Positions that put a label on the plot rather than on the series' fill.
+        OUTSIDE_LABEL_POSITIONS = %w[top right bottom left outside outsideLeft outsideRight outsideTop outsideBottom].freeze
+        # Positions that put a label on the fill itself; everything else keeps the theme colour.
+        INSIDE_LABEL_POSITIONS = %w[inside inner center insideLeft insideRight insideTop insideBottom].freeze
 
         delegate :type, :vertical, :label, :min, :max, :x_label, :y_label, :unit, :decimals, :colors, to: :settings
 
@@ -95,10 +99,10 @@ module CmAdmin
         end
 
         # The colour a label drawn on top of `fill` is readable in: light on dark fills, ink on
-        # light ones, by WCAG relative luminance. nil when the fill is not a hex colour, so the
-        # theme's label colour applies.
+        # light ones, by WCAG relative luminance. nil when the fill can't be read as a colour —
+        # a CSS variable, a gradient, a named colour — so the theme's label colour applies.
         def label_color_on(fill)
-          rgb = fill.to_s.match(/\A#(\h{2})(\h{2})(\h{2})\z/)&.captures&.map { |hex| hex.to_i(16) }
+          rgb = channels_of(fill)
           return unless rgb
 
           luminance = rgb.each_with_index.sum do |channel, index|
@@ -106,6 +110,25 @@ module CmAdmin
             LUMINANCE_WEIGHTS[index] * ((channel <= 0.03928) ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4)
           end
           (luminance > 0.18) ? LABEL_DARK : LABEL_LIGHT
+        end
+
+        def channels_of(color)
+          color = color.to_s.strip
+          if (match = color.match(/\A#(\h{2})(\h{2})(\h{2})\z/))
+            match.captures.map { |hex| hex.to_i(16) }
+          elsif (match = color.match(/\A#(\h{3})\z/))
+            match.captures.flat_map(&:chars).map { |hex| (hex * 2).to_i(16) }
+          elsif (match = color.match(/\Argb(?:a)?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i))
+            match.captures.map(&:to_i)
+          end
+        end
+
+        def outside_label?(label)
+          OUTSIDE_LABEL_POSITIONS.include?(label[:position].to_s)
+        end
+
+        def inside_label?(label)
+          INSIDE_LABEL_POSITIONS.include?(label[:position].to_s)
         end
 
         def color_style(name, line: false)

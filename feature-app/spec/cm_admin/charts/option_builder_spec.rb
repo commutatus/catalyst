@@ -83,6 +83,30 @@ RSpec.describe CmAdmin::Charts::OptionBuilder do
       expect(stacked.pluck(:label).map { |l| l[:color] }).to eq(["#ffffff", nil])
     end
 
+    it "contrasts labels drawn inside pie slices, and leaves outside labels in ink" do
+      data = {"Jan" => 3, "Feb" => 4}
+      slices = build(:pie, data, label: {position: "inside"}, palette: %w[#6554e0 #ffc845])[:series].first[:data]
+      expect(slices.map { |slice| slice[:label] }).to eq([{show: true, color: "#ffffff"}, {show: true}])
+
+      outside = build(:pie, data, palette: %w[#6554e0 #ffc845])[:series].first[:data]
+      expect(outside.map { |slice| slice[:label] }).to eq([{show: true}, {show: true}])
+    end
+
+    it "keeps the ink colour when the label position is outside the mark" do
+      series = build(:bar, {"Jan" => 3}, label: {position: "top"}, palette: %w[#6554e0])[:series].first
+      expect(series[:label]).not_to include(:color)
+      expect(series[:data]).to eq([3])
+    end
+
+    it "reads shorthand hex and rgb() fills" do
+      data = build(:bar, {"Jan" => 1, "Feb" => 2}, colors: {"Jan" => "#6040e0", "Feb" => "rgb(255, 200, 69)"})
+        .dig(:series, 0, :data)
+      expect(data).to eq([
+        {value: 1, itemStyle: {color: "#6040e0"}, label: {color: "#ffffff"}},
+        {value: 2, itemStyle: {color: "rgb(255, 200, 69)"}}
+      ])
+    end
+
     it "stacks every series of a stacked bar" do
       option = build(:stacked_bar, [{name: "Paid", data: {"Jan" => 1}}, {name: "Free", data: {"Jan" => 2}}])
 

@@ -61,7 +61,7 @@ module CmAdmin
           # the tooltip still reports the value.
           points.map do |point|
             value = point.is_a?(Hash) ? point[:value] : point
-            next point unless value == 0
+            next point unless value.zero?
 
             point.is_a?(Hash) ? point.merge(label: {show: false}) : {value: point, label: {show: false}}
           end
@@ -100,21 +100,23 @@ module CmAdmin
         # The colour a bar's inside label is drawn in. Labels only get a colour when the fill
         # needs a contrasting one; the ink colour is the theme's default anyway.
         def bar_label(fill)
+          return value_label if outside_label?(shown_label)
+
           color = label_color_on(fill)
           (color && color != LABEL_DARK) ? value_label.merge(color:) : value_label
         end
 
         # A bar label sits inside the bar, on the fill, so a dark fill gets a light label. A
-        # label positioned outside — a zero-height bar's, or a highlighted bar's — lands on the
-        # empty plot and keeps the ink colour.
+        # label positioned outside — a zero-height bar's, a highlighted bar's, or all of them
+        # when the label position asks — lands on the empty plot and keeps the ink colour.
         def label_points(points, fill)
-          return points if shown_label[:show] == false
+          return points if shown_label[:show] == false || outside_label?(shown_label)
 
           series_color = label_color_on(fill) || LABEL_DARK
           points.map do |point|
             point_fill = point.is_a?(Hash) ? (point.dig(:itemStyle, :color) || fill) : fill
             value = point.is_a?(Hash) ? point[:value] : point
-            outside = (value == 0) || (point.is_a?(Hash) && point.dig(:label, :position).present?)
+            outside = (value == 0) || (point.is_a?(Hash) && outside_label?(point[:label] || {}))
             color = outside ? LABEL_DARK : label_color_on(point_fill)
             if color.nil? || color == series_color || (point.is_a?(Hash) && point.dig(:label, :show) == false)
               point

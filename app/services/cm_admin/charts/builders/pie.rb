@@ -21,11 +21,23 @@ module CmAdmin
         end
 
         def slices
-          rows.map do |row|
+          rows.each_with_index.map do |row, index|
             slice = slice_row(row)
             visible = {show: slice[:value] != 0}
-            colored(slice.merge(value: number(slice[:value]), label: visible, labelLine: visible, emphasis: {label: visible}), slice[:name])
+            colored(slice.merge(value: number(slice[:value]), label: slice_label(visible, index, slice), labelLine: visible, emphasis: {label: visible}), slice[:name])
           end
+        end
+
+        # A label drawn inside a slice takes a colour that contrasts the slice's fill — the
+        # `colors` entry or the palette colour at the slice's index. Outside labels land on the
+        # plot and keep the theme's colour.
+        def slice_label(visible, index, slice)
+          return visible unless inside_label?(shown_label)
+
+          palette = settings.palette
+          fill = colors[slice[:name].to_s] || (palette[index % palette.size] if palette.any?)
+          color = label_color_on(fill)
+          (color && color != LABEL_DARK) ? visible.merge(color:) : visible
         end
 
         def slice_row(row)
