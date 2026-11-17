@@ -6,9 +6,7 @@ module CmAdmin
     end
 
     def index
-      fallback_path = current_user.present? ? "#{CmAdmin::Engine.mount_path}/users" : "/users/sign_in"
-      redirect_path = current_user&.cm_role&.default_redirect_path || fallback_path
-      redirect_to redirect_path
+      redirect_to CmAdmin::Static::IndexRedirect.call(current_user:)
     end
 
     def error_403

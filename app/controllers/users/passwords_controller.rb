@@ -13,18 +13,17 @@ module Users
     end
 
     def update
-      if params[:password].blank? || params[:password_confirmation].blank?
-        flash[:alert] = "Password and Confirm Password are required"
-        return redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
-      end
+      result = CmAdmin::Auth::ResetPassword.call(
+        user: @resource,
+        password: params[:password],
+        password_confirmation: params[:password_confirmation]
+      )
 
-      if @resource.update(password: params[:password],
-        password_confirmation: params[:password_confirmation],
-        reset_password_token: nil)
+      if result[:success]
         flash[:notice] = "Password updated successfully. Log in to access your account."
         redirect_to "/users/sign_in"
       else
-        flash[:alert] = @resource.errors.full_messages.join("<br>")
+        flash[:alert] = result[:errors].join("<br>")
         redirect_to edit_user_password_path(reset_password_token: params[:reset_password_token])
       end
     end
@@ -34,16 +33,13 @@ module Users
     def validate_reset_password_token
       sign_out(current_user) if current_user.present?
 
-      @resource = resource_class.find_by(reset_password_token: params[:reset_password_token])
-      if params[:reset_password_token].blank? || @resource.blank?
-        flash[:alert] = "Invalid Password Token"
-        return redirect_to "/users/sign_in"
+      result = CmAdmin::Auth::ValidatePasswordResetToken.call(token: params[:reset_password_token], resource_class:)
+      if result[:success]
+        @resource = result[:user]
+      else
+        flash[:alert] = (result[:reason] == :expired) ? "Token expired" : "Invalid Password Token"
+        redirect_to "/users/sign_in"
       end
-
-      return if @resource.reset_password_sent_at.present? && @resource.reset_password_sent_at > 30.minutes.ago
-
-      flash[:alert] = "Token expired"
-      redirect_to "/users/sign_in"
     end
   end
 end

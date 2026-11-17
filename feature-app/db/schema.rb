@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_17_123420) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -331,6 +331,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_000001) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.string "uuid", null: false
+    t.string "recipient_type"
+    t.bigint "recipient_id"
+    t.string "original_link"
     t.index ["cm_service", "event_id", "event_type"], name: "idx_on_cm_service_event_id_event_type_a39dc27451"
     t.index ["cm_service"], name: "index_cm_webhook_events_on_cm_service"
     t.index ["created_at"], name: "index_cm_webhook_events_on_created_at"
@@ -340,6 +343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_000001) do
     t.index ["eventable_type", "eventable_id"], name: "index_cm_webhook_events_on_eventable_type_and_eventable_id"
     t.index ["host_service", "event_id", "event_type"], name: "idx_on_host_service_event_id_event_type_5ad8fb1d14"
     t.index ["host_service"], name: "index_cm_webhook_events_on_host_service"
+    t.index ["recipient_type", "recipient_id"], name: "index_cm_webhook_events_on_recipient_type_and_recipient_id"
     t.index ["status"], name: "index_cm_webhook_events_on_status"
     t.index ["uuid"], name: "index_cm_webhook_events_on_uuid", unique: true
   end
@@ -831,8 +835,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_000001) do
     t.index ["owner_type", "owner_id"], name: "index_ruby_llm_usages_on_owner_type_and_owner_id"
     t.index ["status"], name: "index_ruby_llm_usages_on_status"
     t.index ["workflow_id"], name: "index_ruby_llm_usages_on_workflow_id"
-    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying::text, 'embedding'::character varying::text, 'moderation'::character varying::text, 'image'::character varying::text, 'speech'::character varying::text, 'transcription'::character varying::text, 'ocr'::character varying::text, 'rerank'::character varying::text, 'judgment'::character varying::text, 'video'::character varying::text, 'research'::character varying::text, 'code_execution'::character varying::text])"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])"
+    t.check_constraint "operation::text = ANY (ARRAY['chat'::character varying, 'embedding'::character varying, 'moderation'::character varying, 'image'::character varying, 'speech'::character varying, 'transcription'::character varying, 'ocr'::character varying, 'rerank'::character varying, 'judgment'::character varying, 'video'::character varying, 'research'::character varying, 'code_execution'::character varying]::text[])"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'cancelled'::character varying]::text[])"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
