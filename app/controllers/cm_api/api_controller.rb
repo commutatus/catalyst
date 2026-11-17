@@ -1,5 +1,7 @@
 module CmApi
   class ApiController < ::ActionController::Base
+    rate_limit to: 300, within: 1.minute
+
     layout "cm_admin"
 
     def render_success(data, status: :ok)

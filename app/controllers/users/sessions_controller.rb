@@ -7,6 +7,8 @@ module Users
 
     include CmAdmin::OtpSessions
 
+    rate_limit to: 60, within: 1.minute
+
     before_action :authenticate_user!, only: :update_password
 
     def reset_password_email

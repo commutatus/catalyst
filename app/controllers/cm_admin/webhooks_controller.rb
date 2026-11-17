@@ -2,6 +2,8 @@ module CmAdmin
   class WebhooksController < ActionController::Base
     skip_forgery_protection
 
+    rate_limit to: 1_000, within: 1.minute
+
     before_action :authenticate_webhook
 
     def receive
