@@ -53,13 +53,7 @@ module CmAdmin
         end
 
         def points(values, fill = nil)
-          points = if highlighting?
-            highlighted_points(values)
-          elsif multi_series?
-            values
-          else
-            values.zip(categories).map { |value, category| colored_point(value, category) }
-          end
+          points = data_points(values)
           points = label_points(points, fill) if bar?
           return points unless bar? && stacked?
 
@@ -71,6 +65,13 @@ module CmAdmin
 
             point.is_a?(Hash) ? point.merge(label: {show: false}) : {value: point, label: {show: false}}
           end
+        end
+
+        def data_points(values)
+          return highlighted_points(values) if highlighting?
+          return values if multi_series?
+
+          values.zip(categories).map { |value, category| colored_point(value, category) }
         end
 
         def highlighting?

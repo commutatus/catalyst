@@ -44,11 +44,13 @@ module CmAdmin
         end
 
         def categories
-          @categories ||= if multi_series?
-            named_series.flat_map { |_name, data| data.is_a?(Hash) ? data.keys : [] }.uniq
-          else
-            rows.map(&:first).uniq
-          end
+          @categories ||= category_keys.uniq
+        end
+
+        def category_keys
+          return named_series.flat_map { |_name, data| data.is_a?(Hash) ? data.keys : [] } if multi_series?
+
+          rows.map(&:first)
         end
 
         # [[series name or nil, values aligned to categories]]
