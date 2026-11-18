@@ -31,36 +31,7 @@ module CmAdmin
         end
 
         cm_show page_title: :user_full_name do
-          custom_action name: "approve", route_type: "member", verb: "patch", path: ":id/approve",
-            display_type: :form_modal, icon_name: "fa-regular fa-circle-check",
-            modal_configuration: {title: "Approve", confirmation_text: "Approve"},
-            display_if: ->(record) { record.pending? } do
-            form do
-              cm_section "" do
-                form_field :approval_comment, input_type: :text
-              end
-            end
-            on_submit do
-              credit = ::CompensatoryLeaveCredit.find(params[:id])
-              credit.approve(params.dig(:compensatory_leave_credit, :approval_comment))
-              credit
-            end
-          end
-          custom_action name: "reject", route_type: "member", verb: "patch", path: ":id/reject",
-            display_type: :form_modal, icon_name: "fa-regular fa-ban",
-            modal_configuration: {title: "Reject", confirmation_text: "Reject"},
-            display_if: ->(record) { record.pending? } do
-            form do
-              cm_section "" do
-                form_field :rejection_comment, input_type: :text
-              end
-            end
-            on_submit do
-              credit = ::CompensatoryLeaveCredit.find(params[:id])
-              credit.reject(params.dig(:compensatory_leave_credit, :rejection_comment))
-              credit
-            end
-          end
+          use_block :approval_actions
 
           tab :profile, "" do
             cm_section "Compensatory Leave Credit Details" do
@@ -71,16 +42,7 @@ module CmAdmin
               field :expires_on, field_type: :date, format: "%d %b, %Y"
               field :reason
             end
-            cm_section "Status Change Log" do
-              ::CompensatoryLeaveCredit.statuses.each_key do |status|
-                field "#{status}_by_name", label: "#{status.capitalize} By",
-                  display_if: ->(record) { record.public_send(:"#{status}_by_name").present? }
-                field "#{status}_at", field_type: :date, format: "%d %b, %Y",
-                  display_if: ->(record) { record.public_send(:"#{status}_at").present? }
-              end
-              field :approval_comment, display_if: ->(record) { record.approval_comment.present? }
-              field :rejection_comment, display_if: ->(record) { record.rejection_comment.present? }
-            end
+            use_block :status_change_log
             cm_section "Log Details" do
               field :created_at, field_type: :date, format: "%d %b, %Y"
               field :updated_at, field_type: :date, format: "%d %b, %Y", label: "Updated At"

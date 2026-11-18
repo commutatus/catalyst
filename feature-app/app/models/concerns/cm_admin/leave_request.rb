@@ -51,37 +51,7 @@ module CmAdmin
         end
 
         cm_show page_title: :user_full_name do
-          custom_action name: "approve", route_type: "member", verb: "patch", path: ":id/approve",
-            display_type: :form_modal, icon_name: "fa-regular fa-circle-check",
-            modal_configuration: {title: "Approve", confirmation_text: "Approve"},
-            display_if: ->(record) { record.pending? } do
-            form do
-              cm_section "" do
-                form_field :approval_comment, input_type: :text
-              end
-            end
-            on_submit do
-              request = ::LeaveRequest.find(params[:id])
-              request.approve(params.dig(:leave_request, :approval_comment))
-              request
-            end
-          end
-
-          custom_action name: "reject", route_type: "member", verb: "patch", path: ":id/reject",
-            display_type: :form_modal, icon_name: "fa-regular fa-ban",
-            modal_configuration: {title: "Reject", confirmation_text: "Reject"},
-            display_if: ->(record) { record.pending? || record.approved? } do
-            form do
-              cm_section "" do
-                form_field :rejection_comment, input_type: :text
-              end
-            end
-            on_submit do
-              request = ::LeaveRequest.find(params[:id])
-              request.reject(params.dig(:leave_request, :rejection_comment))
-              request
-            end
-          end
+          use_block :approval_actions, reject_if: ->(record) { record.pending? || record.approved? }
 
           tab :profile, "" do
             cm_section "Leave Request details" do
@@ -95,16 +65,7 @@ module CmAdmin
               field :reason
               field :user_full_name, label: "Leave Applicant"
             end
-            cm_section "Status Change Log" do
-              ::LeaveRequest.statuses.each_key do |status|
-                field "#{status}_by_name", label: "#{status.capitalize} By",
-                  display_if: ->(record) { record.public_send(:"#{status}_by_name").present? }
-                field "#{status}_at", field_type: :date, format: "%d %b, %Y",
-                  display_if: ->(record) { record.public_send(:"#{status}_at").present? }
-              end
-              field :approval_comment, display_if: ->(record) { record.approval_comment.present? }
-              field :rejection_comment, display_if: ->(record) { record.rejection_comment.present? }
-            end
+            use_block :status_change_log
           end
         end
 

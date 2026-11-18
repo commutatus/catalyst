@@ -61,6 +61,24 @@ module CmAdmin
 
     private
 
+    # Model actions (index, show, custom actions, ...) are looked up on the model when a request needs them,
+    # instead of being defined as a method per action on each model's controller.
+    def method_for_action(action_name)
+      model_action(action_name) ? "run_model_action" : super
+    end
+
+    def run_model_action
+      @model = current_model
+      @model.params = params
+      @action = model_action(action_name)
+      @model.current_action = @action
+      send(@action.controller_action_name, params)
+    end
+
+    def model_action(name)
+      current_model && CmAdmin::Models::Action.find_by(current_model, name: name.to_s)
+    end
+
     def current_model
       @current_model ||= Model.find_by(name: controller_name.classify)
     end

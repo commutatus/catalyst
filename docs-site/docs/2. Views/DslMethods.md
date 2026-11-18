@@ -33,6 +33,7 @@ Defined in `lib/cm_admin/models/dsl_method.rb`
 | [`scope_list`](#scope_list)                           | Add scopes for index action.                                  |
 | [`sort`](#sort)                                       | Configure sortable columns (preferred alternative).           |
 | [`tab`](#tab)                                         | Add tabs on show page, usually for associations.              |
+| [`use_block`](#use_block)                             | Reuse a block registered with `CmAdmin.define_block`.         |
 
 ## `cm_index`
 
@@ -1190,4 +1191,59 @@ You can still explicitly mark a field as required using `is_required: true`, eve
 
 ```ruby
 form_field(field_name, input_type = :string, attributes = {})
+```
+
+---
+
+## `use_block`
+
+Evaluates a shared block, registered once with `CmAdmin.define_block`, at the place it is called. A block can add anything
+the surrounding DSL accepts (columns, fields, sections, custom actions), so the same configuration can be reused across models.
+
+Register shared blocks in an initializer (for example `config/initializers/cm_admin_blocks.rb`) so they exist before
+models are configured. Inside the block, `ar_model` is the model it is used in; assign it to a local variable before
+using it inside nested blocks such as `cm_section` or `on_submit`.
+
+### Parameters
+
+| Name      | Type           | Description                                                  |
+| --------- | -------------- | ------------------------------------------------------------ |
+| `name`    | Symbol or Proc | Name given to `CmAdmin.define_block`, or a proc to evaluate. |
+| `*`, `**` | any            | Arguments passed on to the block, for per-model options.     |
+
+### Example — Shared section and actions
+
+```ruby
+# config/initializers/cm_admin_blocks.rb
+CmAdmin.define_block :log_details do |label: "Log Details"|
+  cm_section label do
+    field :created_at, field_type: :date, format: "%d %b, %Y"
+    field :updated_at, field_type: :date, format: "%d %b, %Y"
+  end
+end
+
+# app/models/concerns/cm_admin/post.rb
+cm_show page_title: :title do
+  tab :profile, "" do
+    use_block :log_details
+  end
+end
+
+# app/models/concerns/cm_admin/comment.rb
+cm_show page_title: :id do
+  tab :profile, "" do
+    use_block :log_details, label: "History"
+  end
+end
+```
+
+### Notes
+
+- Using an undefined name raises `CmAdmin::Error`.
+- Defining the same name twice from different places raises `ArgumentError`.
+
+### Method Signature
+
+```ruby
+use_block(name, *args, **options)
 ```

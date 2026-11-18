@@ -138,6 +138,37 @@ module CmAdmin
       @config ||= Configuration.new
     end
 
+    # Registers a DSL block that any model's cm_admin configuration can reuse with `use_block`.
+    # Define shared blocks in an initializer so they exist before models are configured.
+    # @example
+    #   CmAdmin.define_block :timestamps do |label: "Log Details"|
+    #     cm_section label do
+    #       field :created_at, field_type: :date
+    #       field :updated_at, field_type: :date
+    #     end
+    #   end
+    def define_block(name, &block)
+      raise ArgumentError, "CmAdmin.define_block(:#{name}) needs a block" unless block
+
+      name = name.to_sym
+      existing = reusable_blocks[name]
+      if existing && existing.source_location != block.source_location
+        raise ArgumentError, "cm_admin block :#{name} is already defined at #{existing.source_location.join(":")}"
+      end
+
+      reusable_blocks[name] = block
+    end
+
+    def find_block(name)
+      reusable_blocks.fetch(name.to_sym) do
+        raise CmAdmin::Error, "Undefined cm_admin block :#{name}. Register it with CmAdmin.define_block(:#{name}) in an initializer."
+      end
+    end
+
+    def reusable_blocks
+      @reusable_blocks ||= {}
+    end
+
     # The cm_admin block is evaluated once the model's class body has finished
     # loading, so it sees enums and other macros declared after the CmAdmin
     # concern is included. Autoloaded models are initialized from the Zeitwerk
