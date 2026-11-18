@@ -29,15 +29,16 @@ module CmAdmin
       end
 
       def channel_tabs(conversation)
-        CmAdmin.config.omni_channel.channels.map do |channel|
-          sibling = if channel.to_s == conversation.channel
-            conversation
-          elsif conversation.contact.present?
-            CmConversation.linked_to(conversation.contact).where(channel: channel).recent.first
-          else
-            CmConversation.for_identifier(channel, conversation.identifier).recent.first
-          end
-          {channel: channel.to_s, conversation: sibling, unread: sibling&.unread_count.to_i}
+        channels = CmAdmin.config.omni_channel.channels.map(&:to_s)
+        other_channels = channels - [conversation.channel.to_s]
+        siblings = if conversation.contact.present?
+          CmConversation.linked_to(conversation.contact).where(channel: other_channels).recent.index_by(&:channel)
+        else
+          CmConversation.for_identifier(other_channels, conversation.identifier).recent.index_by(&:channel)
+        end
+        channels.map do |channel|
+          sibling = (channel == conversation.channel) ? conversation : siblings[channel]
+          {channel: channel, conversation: sibling, unread: sibling&.unread_count.to_i}
         end
       end
 

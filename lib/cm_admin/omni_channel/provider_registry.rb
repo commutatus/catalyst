@@ -2,7 +2,8 @@ module CmAdmin
   module OmniChannel
     class ProviderRegistry
       ADAPTERS = {
-        postmark: "CmAdmin::OmniChannel::Providers::PostmarkAdapter"
+        postmark: "CmAdmin::OmniChannel::Providers::PostmarkAdapter",
+        twilio: "CmAdmin::OmniChannel::Providers::TwilioAdapter"
       }.freeze
 
       class << self

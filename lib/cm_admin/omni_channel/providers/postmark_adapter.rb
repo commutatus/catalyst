@@ -93,7 +93,7 @@ module CmAdmin
           return if signed_id.blank?
 
           ActiveStorage::Blob.find_signed(signed_id)
-        rescue
+        rescue ActiveRecord::RecordNotFound, ActiveStorage::Blob::InvalidSignedId
           nil
         end
 

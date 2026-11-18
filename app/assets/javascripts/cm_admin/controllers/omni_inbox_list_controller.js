@@ -1,6 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static targets = ["signal"]
+
+  connect() {
+    this.signalSeen = false
+  }
+
+  // Broadcasts replace the signal element to nudge every open inbox to
+  // reload the list with its own active filter; skip the initial render.
+  signalTargetConnected() {
+    if (!this.signalSeen) {
+      this.signalSeen = true
+      return
+    }
+    this.refresh()
+  }
+
   refresh() {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {

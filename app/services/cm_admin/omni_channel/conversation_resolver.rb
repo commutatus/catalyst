@@ -16,6 +16,14 @@ module CmAdmin
             .order(:created_at).last
           message&.conversation
         end
+
+        # SMS threading contract: one thread per (channel, identifier) pair,
+        # enforced by a unique index. Twilio delivers From in E.164.
+        def resolve_sms(inbound_message)
+          return if inbound_message.from.blank?
+
+          CmConversation.for_identifier(:sms, inbound_message.from).recent.first
+        end
       end
     end
   end

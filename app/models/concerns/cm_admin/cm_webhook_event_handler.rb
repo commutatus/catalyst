@@ -34,5 +34,16 @@ module CmAdmin
     def process_postmark_inbound_event
       CmAdmin::OmniChannel::InboundEmailProcessor.new(payload).process
     end
+
+    def process_twilio_event
+      # Dispatch on the event type recorded by TwilioWebhooksController rather
+      # than sniffing provider payload keys, so other SMS providers can reuse
+      # the same event_type contract.
+      if event_type == "SmsStatus"
+        CmAdmin::OmniChannel::SyncSmsStatus.apply_payload!(payload)
+      else
+        CmAdmin::OmniChannel::InboundSmsProcessor.new(payload).process
+      end
+    end
   end
 end

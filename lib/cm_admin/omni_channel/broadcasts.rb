@@ -20,12 +20,14 @@ module CmAdmin
       def list_updated
         return unless enabled?
 
+        # A shared stream can't know each viewer's active filter, so push a
+        # signal instead of rows — every client reloads the list frame with
+        # its own channel/search params (see omni-inbox-list controller).
         Turbo::StreamsChannel.broadcast_replace_to(
           "cm_omni_inbox",
-          target: "cm_conversation_rows",
+          target: "cm_list_signal",
           content: BaseController.render(
-            partial: "cm_admin/omni_channel/inbox/conversation_rows",
-            locals: {rows: ConversationList.rows}
+            partial: "cm_admin/omni_channel/inbox/list_signal"
           )
         )
       end

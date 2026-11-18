@@ -40,6 +40,13 @@
           = form.text_field :subject, value: draft&.subject || conversation&.subject, data: { omni_composer_target: 'subject' }
           - if conversation
             = link_to 'Start new email', cm_admin.omni_channel_new_message_path(to: conversation.identifier), data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__start-new'
+    - elsif channel == 'sms'
+      .cm-omni-inbox__composer-row
+        label From
+        = form.select :from_identifier, sender_identities_for(channel), {}, class: 'cm-omni-inbox__select'
+      .cm-omni-inbox__composer-row
+        label To
+        = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient phone number'
     - else
       .cm-omni-inbox__composer-row
         label From
@@ -49,10 +56,14 @@
         = form.text_field :to, value: conversation&.identifier, placeholder: 'Recipient'
 
     .cm-omni-inbox__composer-body
-      = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', data: { omni_composer_target: 'body' }
+      - if channel == 'sms'
+        = form.text_area :body_text, value: draft&.body, placeholder: 'Write a message', maxlength: 1600, data: { omni_composer_target: 'body', action: 'input->omni-composer#countSegments' }
+        .cm-omni-inbox__segment-counter data-omni-composer-target="segmentCounter"
+      - else
+        = form.rich_text_area :body, value: draft&.body, placeholder: 'Write a message', data: { omni_composer_target: 'body' }
 
     .cm-omni-inbox__composer-actions
-      - if channel == 'email'
+      - if %w[email sms].include?(channel.to_s)
         .cm-omni-inbox__composer-attach
           label.cm-omni-inbox__attach-btn
             | 📎 Add attachments

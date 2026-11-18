@@ -5,7 +5,7 @@ import { FileSizeValidator } from "cm_admin/utils/file_size_validator"
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
 export default class extends Controller {
-  static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList"]
+  static targets = ["form", "chips", "toInput", "toField", "ccRow", "bccRow", "subject", "body", "attachments", "attachmentList", "segmentCounter"]
   static values = { channel: String, conversationId: Number, draftUrl: String }
 
   connect() {
@@ -14,6 +14,20 @@ export default class extends Controller {
       : []
     this.uploadedFiles = []
     this.autosaveTimer = null
+    this.countSegments()
+  }
+
+  countSegments() {
+    if (!this.hasSegmentCounterTarget) return
+    const text = this.bodyTarget ? this.bodyTarget.value : ""
+    if (!text) {
+      this.segmentCounterTarget.textContent = ""
+      return
+    }
+    const unicode = /[\u0080-\uFFFF]/.test(text)
+    const [single, multi] = unicode ? [70, 67] : [160, 153]
+    const segments = text.length <= single ? 1 : Math.ceil(text.length / multi)
+    this.segmentCounterTarget.textContent = `${text.length} chars • ${segments} segment${segments > 1 ? "s" : ""}`
   }
 
   addChip(event) {

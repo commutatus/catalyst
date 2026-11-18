@@ -25,14 +25,14 @@ module CmAdmin
         Broadcasts.thread_updated(@conversation, channel)
         Broadcasts.list_updated
         Result.new(success?: true, conversation: @conversation, message: message)
-      rescue ActiveRecord::RecordInvalid => e
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e
         invalid(e.message)
       end
 
       private
 
       def create_conversation(channel)
-        recipients = CmAdmin::Utils.normalize_identifiers(@attributes[:to])
+        recipients = recipients_for(channel)
         CmConversation.create!(
           channel: channel,
           identifier: recipients.first,
@@ -41,6 +41,14 @@ module CmAdmin
           participants: recipients,
           contact: ContactLinker.link_for(channel, recipients.first)
         )
+      end
+
+      def recipients_for(channel)
+        @recipients ||= {}
+        @recipients[channel] ||= begin
+          identifiers = CmAdmin::Utils.normalize_identifiers(@attributes[:to])
+          channel.to_s == "sms" ? CmAdmin::Utils.normalize_phone(identifiers) : identifiers
+        end
       end
 
       def create_message(channel)
@@ -55,7 +63,7 @@ module CmAdmin
           body_text: @attributes[:body_text],
           body_html: normalize_editor_attachments(@attributes[:body]),
           from_identifier: @attributes[:from_identifier],
-          to_identifiers: CmAdmin::Utils.normalize_identifiers(@attributes[:to]),
+          to_identifiers: recipients_for(channel),
           sent_by: @user,
           metadata: metadata
         )

@@ -16,7 +16,6 @@ CmAdmin::Engine.routes.draw do
   get "omni_channel/inbox", to: "omni_channel/inbox#show", as: :cm_omni_inbox
 
   namespace :omni_channel do
-    get "inbox", to: "inbox#show", as: :inbox
     get "new_message", to: "inbox#new_message", as: :new_message
     get "conversations", to: "conversations#index", as: :conversations_list
     get "conversations/:id", to: "conversations#show", as: :conversation

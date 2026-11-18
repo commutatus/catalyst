@@ -29,14 +29,27 @@ module CmAdmin
         private
 
         def match_in(klass, email, phone, config)
+          value = email || phone
           scopes = (email ? Array(config[:email_fields]) : Array(config[:phone_fields])).filter_map do |field|
             field = field.to_s
-            klass.column_names.include?(field) ? klass.where(field => email || phone) : nil
+            if field.include?(".")
+              association_scope(klass, field, value)
+            elsif klass.column_names.include?(field)
+              klass.where(field => value)
+            end
           end
           return if scopes.empty?
 
           records = scopes.reduce { |combined, scope| combined.or(scope) }.limit(2).to_a
           (records.size == 1) ? records.first : nil
+        end
+
+        def association_scope(klass, field, value)
+          assoc_name, column = field.split(".", 2)
+          reflection = klass.reflect_on_association(assoc_name)
+          return unless reflection&.macro == :has_many
+
+          klass.joins(assoc_name.to_sym).where(reflection.klass.table_name => {column => value})
         end
       end
     end

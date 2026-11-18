@@ -69,4 +69,5 @@ Gem::Specification.new do |spec|
   spec.add_dependency "sidekiq", ">= 7.0.0"
   spec.add_dependency "sidekiq-cron", ">= 1.8.0"
   spec.add_dependency "slim", ">= 4.1.0"
+  spec.add_dependency "twilio-ruby", "~> 7.10"
 end

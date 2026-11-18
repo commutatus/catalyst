@@ -4,7 +4,8 @@ div class="cm-omni-inbox"
     h3 Inbox
     = link_to '+ New message', cm_admin.omni_channel_new_message_path, data: { turbo_frame: 'cm_thread' }, class: 'cm-omni-inbox__new-message'
   .cm-omni-inbox__body
-    .cm-omni-inbox__list-pane
+    .cm-omni-inbox__list-pane data-controller="omni-inbox-list"
+      = render 'cm_admin/omni_channel/inbox/list_signal'
       = turbo_frame_tag 'cm_conversation_list', src: cm_admin.omni_channel_conversations_list_path, loading: 'lazy' do
         .cm-omni-inbox__loading Loading…
     .cm-omni-inbox__thread-pane

@@ -14,10 +14,12 @@ require "cm_admin/delivery_providers/gupshup"
 require "cm_admin/omni_channel/configuration"
 require "cm_admin/omni_channel/status_transition_guard"
 require "cm_admin/omni_channel/sync_email_status"
+require "cm_admin/omni_channel/sync_sms_status"
 require "cm_admin/omni_channel/broadcasts"
 require "cm_admin/omni_channel/provider_registry"
 require "cm_admin/omni_channel/providers/base"
 require "cm_admin/omni_channel/providers/postmark_adapter"
+require "cm_admin/omni_channel/providers/twilio_adapter"
 require "rails_charts"
 
 ActiveSupport.on_load(:active_record) do

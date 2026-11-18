@@ -1,0 +1,126 @@
+module CmAdmin
+  module OmniChannel
+    module Providers
+      class TwilioAdapter < Base
+        def send_message(message)
+          to = Array(message.to_identifiers).reject(&:blank?)
+          raise ArgumentError, "Twilio message requires a recipient" if to.empty?
+
+          params = {to: to, body: sms_body(message)}
+          if messaging_service_sid.present?
+            params[:messaging_service_sid] = messaging_service_sid
+          else
+            params[:from] = message.from_identifier
+          end
+          params[:status_callback] = status_callback_url if status_callback_url.present?
+          media_urls = outbound_media_urls(message)
+          params[:media_url] = media_urls if media_urls.present?
+
+          twilio_message = client.messages.create(**params)
+          message.update!(provider_message_id: twilio_message.sid)
+          message.apply_status!(:sent) if params[:status_callback].blank?
+        end
+
+        def normalize_inbound(payload)
+          InboundMessage.new(
+            provider_message_id: payload["MessageSid"] || payload["SmsMessageSid"],
+            from: payload["From"],
+            to: [payload["To"]].compact_blank,
+            subject: nil,
+            body_text: payload["Body"].presence,
+            body_html: nil,
+            attachments: inbound_media(payload),
+            headers: {},
+            raw: payload
+          )
+        end
+
+        def webhook_authentic?(request)
+          auth_token = Rails.application.credentials.dig(:twilio, :auth_token)
+          return false if auth_token.blank?
+
+          signature = request.headers["X-Twilio-Signature"].to_s
+          validator = Twilio::Security::RequestValidator.new(auth_token)
+          return true if validator.validate(request.original_url, request.POST, signature)
+
+          # Behind a TLS-terminating proxy the app sees http:// while Twilio
+          # signed the public https:// URL; retry against the configured base.
+          base = CmAdmin.config.omni_channel.webhook_base_url
+          return false if base.blank?
+
+          validator.validate("#{base.delete_suffix('/')}/cm_admin/webhooks/twilio", request.POST, signature)
+        end
+
+        def download_media(url)
+          uri = URI(url)
+          request = Net::HTTP::Get.new(uri)
+          request.basic_auth(account_sid, auth_token)
+          http = Net::HTTP.new(uri.host, uri.port)
+          http.use_ssl = uri.scheme == "https"
+          http.open_timeout = 10
+          http.read_timeout = 30
+          response = http.request(request)
+          response.body if response.is_a?(Net::HTTPSuccess)
+        end
+
+        private
+
+        def sms_body(message)
+          message.body_text.presence ||
+            (message.body_html.present? ? ActionText::Content.new(message.body_html).to_plain_text.strip : nil)
+        end
+
+        def outbound_media_urls(message)
+          return if CmAdmin.config.omni_channel.webhook_base_url.blank?
+
+          message.cm_message_attachments.filter_map do |attachment|
+            next unless attachment.downloaded?
+
+            blob = attachment.attachment.blob
+            Rails.application.routes.url_helpers.rails_service_blob_proxy_url(blob.signed_id,
+              twilio_safe_filename(blob), host: CmAdmin.config.omni_channel.webhook_base_url,
+              disposition: "inline")
+          end
+        end
+
+        def twilio_safe_filename(blob)
+          name = blob.filename.to_s
+          ext = File.extname(name)
+          stem = File.basename(name, ext).gsub(/[^A-Za-z0-9_\-]/, "_")[0, 15]
+          "#{stem}#{ext.downcase[0, 5]}"
+        end
+
+        def inbound_media(payload)
+          count = payload["NumMedia"].to_i
+          Array(0...count).map do |index|
+            url = payload["MediaUrl#{index}"]
+            next if url.blank?
+
+            {filename: nil, content_type: payload["MediaContentType#{index}"], url: url}
+          end.compact
+        end
+
+        def status_callback_url
+          base = CmAdmin.config.omni_channel.webhook_base_url
+          base.present? ? "#{base.delete_suffix("/")}/cm_admin/webhooks/twilio" : nil
+        end
+
+        def messaging_service_sid
+          CmAdmin.config.omni_channel.messaging_service_sid.presence
+        end
+
+        def client
+          Twilio::REST::Client.new(account_sid, auth_token)
+        end
+
+        def account_sid
+          Rails.application.credentials.dig(:twilio, :account_sid)
+        end
+
+        def auth_token
+          Rails.application.credentials.dig(:twilio, :auth_token)
+        end
+      end
+    end
+  end
+end

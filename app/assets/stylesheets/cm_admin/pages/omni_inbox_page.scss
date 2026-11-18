@@ -357,6 +357,13 @@
     }
   }
 
+  &__segment-counter {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #6c757d;
+    text-align: right;
+  }
+
   &__attachments {
     display: flex;
     flex-wrap: wrap;
