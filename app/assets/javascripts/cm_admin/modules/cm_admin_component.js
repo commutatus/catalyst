@@ -213,7 +213,15 @@ window.cmSelect = function (element, options = {}) {
     el.tomselect.destroy();
   }
 
-  new TomSelect(el, settings);
+  const instance = new TomSelect(el, settings);
+
+  const positionDropdown = instance.positionDropdown.bind(instance);
+  instance.positionDropdown = () => {
+    positionDropdown();
+    if (instance.dropdown.style.display !== "none") {
+      instance._cmSyncFixedDropdownPosition?.();
+    }
+  };
 };
 
 function buildUrlWithQuery(url, queryData, searchQuery) {

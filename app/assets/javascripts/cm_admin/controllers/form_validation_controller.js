@@ -259,10 +259,21 @@ export default class extends Controller {
       this.saveAndContinue(form);
       return;
     }
-    HTMLFormElement.prototype.submit.call(form);
+    this.submitForm(form);
     window.hasUnsavedChanges = false;
     this.hideDropdown();
     if (form.dataset.isDrawerForm !== "true") this.showLoading();
+  }
+
+  // A native form.submit() skips submit listeners, so the jQuery ones (drawer
+  // forms sent over AJAX, nested row positions) would never run. jQuery's
+  // trigger runs them first and only submits natively if none prevented it.
+  submitForm(form) {
+    if (window.jQuery) {
+      window.jQuery(form).trigger("submit");
+    } else {
+      HTMLFormElement.prototype.submit.call(form);
+    }
   }
 
   setConvertedTimes(form) {
@@ -288,7 +299,11 @@ export default class extends Controller {
       form.enctype === "multipart/form-data" || editors.length > 0;
     const options = {
       method: form.method || "post",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
+          ?.content,
+      },
     };
     if (isMultipart) {
       options.body = body;
@@ -297,7 +312,7 @@ export default class extends Controller {
       options.headers["Content-Type"] = "application/x-www-form-urlencoded";
     }
     try {
-      const response = await fetch(`${form.action}.json`, options);
+      const response = await fetch(form.action, options);
       const data = await response.json();
       if (!response.ok) throw data;
       this.resetButtons();
@@ -354,7 +369,6 @@ export default class extends Controller {
         });
       });
       window.scrollTo(0, scrollY);
-      this.application.load();
       this.element
         .querySelectorAll('select.tom-select, select[data-controller="select"]')
         .forEach((select) => window.cmSelect?.(select));

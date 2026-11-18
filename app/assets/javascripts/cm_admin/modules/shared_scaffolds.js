@@ -253,13 +253,13 @@ $(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
 });
 
 function handleDrawerFormSubmission(drawerForm) {
+  $(document).off("submit", "[data-is-drawer-form='true']");
   $(document).on("submit", "[data-is-drawer-form='true']", function (e) {
     e.preventDefault();
     let url = $(this).attr("action");
     if (url.charAt(url.length - 1) === "/") {
       url = url.slice(0, -1);
     }
-    url = `${url}.json`;
     $.ajaxSetup({
       headers: {
         "X-CSRF-Token": $('meta[name="csrf-token"]').attr("content"),
@@ -269,6 +269,7 @@ function handleDrawerFormSubmission(drawerForm) {
     const ajaxOptions = {
       url: url,
       method: $(this).attr("method"),
+      dataType: "json",
       data: null,
       success: function (response) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
