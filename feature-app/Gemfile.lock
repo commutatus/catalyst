@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    cm-admin (9.2.3)
+    cm-admin (9.3.0)
       ar_lazy_preload (>= 2.1)
       blueprinter
       caxlsx_rails
@@ -581,8 +581,8 @@ GEM
     slim (5.2.1)
       temple (~> 0.10.0)
       tilt (>= 2.1.0)
-    sprockets (4.2.2)
-      concurrent-ruby (~> 1.0)
+    sprockets (4.4.1)
+      concurrent-ruby (~> 1.1)
       logger
       rack (>= 2.2.4, < 4)
     sprockets-rails (3.5.2)
@@ -672,6 +672,7 @@ DEPENDENCIES
   image_processing
   importmap-rails
   jbuilder
+  json_schemer
   jwt
   lograge
   lookbook

@@ -251,18 +251,8 @@ module CmAdmin
     def comment_content_with_downloads(content)
       return content if content.blank?
 
-      html = content.to_s
-
-      html = html.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
-        attachment_attrs = ::Regexp.last_match(1)
-        attachment_content = ::Regexp.last_match(2)
-
-        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        next attachment_tag unless sgid_match
-
-        sgid = sgid_match[1]
-        blob = extract_blob_from_sgid(sgid)
-        next attachment_tag unless blob
+      transform_rich_text_attachments(content) do |blob, attachment_tag, attachment_content|
+        next render_video_player(blob) if blob.video?
 
         filename_match = attachment_tag.match(/filename="([^"]+)"/)
         filesize_match = attachment_tag.match(/filesize="(\d+)"/)
@@ -272,8 +262,8 @@ module CmAdmin
 
         download_url = blob.url(disposition: :attachment)
 
-        modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
-          new_caption = content_tag(:figcaption, class: "attachment__caption") do
+        attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
+          content_tag(:figcaption, class: "attachment__caption") do
             content_tag(:div, class: "attachment__info") do
               concat(
                 link_to(download_url, class: "attachment__name", title: "Download #{filename}") do
@@ -288,16 +278,36 @@ module CmAdmin
               concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
             end
           end
-          new_caption
         end
-
-        "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
       end
+    end
 
-      html.html_safe
+    def rich_text_content_with_video_player(content)
+      return content if content.blank?
+
+      transform_rich_text_attachments(content) do |blob, _attachment_tag, attachment_content|
+        blob.video? ? render_video_player(blob) : attachment_content
+      end
+    end
+
+    def render_video_player(blob)
+      render CmAdmin::UI::VideoPlayer::Component.new(blob:)
     end
 
     private
+
+    def transform_rich_text_attachments(content)
+      content.to_s.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
+        attachment_attrs = ::Regexp.last_match(1)
+        attachment_content = ::Regexp.last_match(2)
+
+        sgid = attachment_tag[/sgid="([^"]+)"/, 1]
+        blob = sgid && extract_blob_from_sgid(sgid)
+        next attachment_tag unless blob
+
+        "<action-text-attachment#{attachment_attrs}>#{yield(blob, attachment_tag, attachment_content)}</action-text-attachment>"
+      end.html_safe
+    end
 
     def extract_blob_from_sgid(sgid)
       attachable = ActionText::Attachable.from_attachable_sgid(sgid)

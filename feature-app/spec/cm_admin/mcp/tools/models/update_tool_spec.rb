@@ -53,13 +53,14 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
         "constant_maps_attributes")
     end
 
-    it "skips file upload fields" do
-      expect(properties.keys).not_to include("image", "documents")
+    it "accepts file upload fields as base64 or url objects" do
+      expect(properties.keys).to include("image", "documents")
+      expect(properties["image"]["type"]).to eq("object")
     end
 
     it "points select fields at their helper method" do
       expect(properties["currency_id"]).to include("x-helper-method" => "select_options_for_currency", "x-model-name" => "DemoForm")
-      expect(properties["tag_ids"]["type"]).to eq("array")
+      expect(properties["tag_ids"]["type"]).to eq(%w[array null])
     end
   end
 
@@ -74,6 +75,15 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::UpdateTool do
       expect(record.name).to eq("Old Name")
       expect(record.status).to eq("published")
       expect(record.is_active).to be(false)
+    end
+
+    it "attaches a base64 file without changing other fields" do
+      response, = call_tool("id" => record.id, "image" => {"base64" => Base64.strict_encode64("png"), "filename" => "logo.png"})
+
+      expect(response.error?).to be(false)
+      record.reload
+      expect(record.image.filename.to_s).to eq("logo.png")
+      expect(record.name).to eq("Old Name")
     end
 
     it "ignores attributes that are not form fields" do

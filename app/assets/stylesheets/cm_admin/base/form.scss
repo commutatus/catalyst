@@ -140,7 +140,7 @@
       flex: 1 1 auto;
       min-width: 24px;
       height: 2px;
-      background-color: $gray-500;
+      background-color: var(--border-emphasized);
       margin: 0 12px;
       align-self: center;
     }
@@ -153,7 +153,7 @@
       content: "";
       flex: 0 0 24px;
       height: 2px;
-      background-color: $gray-500;
+      background-color: var(--border-emphasized);
       margin-right: 12px;
       align-self: center;
     }
@@ -179,8 +179,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    // stylelint-disable-next-line alpha-value-notation, color-function-alias-notation, color-function-notation -- sassc can't parse modern rgb() syntax
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: var(--fg-4);
   }
 
   &-indicator {
@@ -193,9 +192,9 @@
     border-radius: 50%;
     font-size: $t4-text;
     font-weight: 600;
-    background-color: $gray-200;
-    color: $gray-600;
-    border: 2px solid $gray-300;
+    background-color: var(--bg-4);
+    color: var(--fg-3);
+    border: 2px solid var(--border-body);
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,
@@ -210,7 +209,7 @@
     text-overflow: ellipsis;
     font-size: $t4-text;
     font-weight: 500;
-    color: $gray-600;
+    color: var(--fg-3);
     white-space: nowrap;
 
     // stylelint-disable-next-line media-feature-range-notation -- sassc can't parse range syntax
@@ -221,13 +220,13 @@
 
   &-item.active {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-primary);
-      border-color: var(--bs-primary);
+      background-color: var(--primary-base);
+      border-color: var(--primary-base);
       color: $white;
     }
 
     .cm-form-stepper-label {
-      color: $primary-text-clr;
+      color: var(--fg-body);
       font-weight: 600;
       white-space: normal;
       line-height: 1.3;
@@ -236,25 +235,25 @@
 
   &-item.completed {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-success);
-      border-color: var(--bs-success);
+      background-color: var(--success-base);
+      border-color: var(--success-base);
       color: $white;
     }
 
     .cm-form-stepper-label {
-      color: $primary-text-clr;
+      color: var(--fg-body);
     }
   }
 
   &-item.error {
     .cm-form-stepper-indicator {
-      background-color: var(--bs-danger);
-      border-color: var(--bs-danger);
+      background-color: var(--danger-base);
+      border-color: var(--danger-base);
       color: $white;
     }
 
     .cm-form-stepper-label {
-      color: var(--bs-danger);
+      color: var(--danger-base);
       font-weight: 600;
     }
   }
@@ -280,52 +279,12 @@
 
   .form-container {
     margin-bottom: 0;
-
-    .form-title {
-      font-weight: 700;
-    }
-
-    &__inner {
-      gap: 16px;
-      padding: 16px !important;
-      border: 1px solid $gray-300;
-      border-radius: 4px;
-      box-shadow: none;
-    }
-  }
-
-  .form-field {
-    margin-bottom: 0 !important;
-  }
-
-  .field-label {
-    margin-bottom: 4px;
-    font-weight: 700;
-  }
-
-  .form-control,
-  .form-select {
-    min-height: 31px;
-    padding: 4px 8px;
-    font-size: $t4-text;
-    border-radius: 4px;
   }
 }
 
 // Progressive form footer: Back / Next / Discard
 .cm-progressive-form .form-submit-button-container {
   gap: 8px;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 31px;
-    padding: 4px 12px;
-    font-size: $t4-text;
-    line-height: 1.5;
-    border-radius: 4px;
-  }
 }
 
 // form field styles

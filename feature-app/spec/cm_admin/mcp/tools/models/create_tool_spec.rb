@@ -16,6 +16,11 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
         permission.scope_name = "all"
       end
     end
+    %w[index show].each do |action|
+      CmPermission.find_or_create_by(cm_role_id: role.id, ar_model_name: "User", action_name: action) do |permission|
+        permission.scope_name = "all"
+      end
+    end
     Current.user = user
     CmCurrent.user_permissions = role.cm_permissions
   end
@@ -55,13 +60,15 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
       expect(schema["required"]).to include("name", "age")
     end
 
-    it "skips file upload fields" do
-      expect(properties.keys).not_to include("image", "documents")
+    it "accepts file upload fields as base64 or url objects" do
+      expect(properties.keys).to include("image", "documents")
+      expect(properties["image"]["type"]).to eq("object")
+      expect(properties["documents"]).to include("type" => "array", "items" => include("type" => "object"))
     end
 
     it "points select fields at their helper method" do
       expect(properties["currency_id"]).to include("x-helper-method" => "select_options_for_currency", "x-model-name" => "DemoForm")
-      expect(properties["tag_ids"]["type"]).to eq("array")
+      expect(properties["tag_ids"]["type"]).to eq(%w[array null])
     end
   end
 
@@ -96,6 +103,50 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
         "constant_maps_attributes" => [{"constant_id" => constant.id}])
 
       expect(DemoForm.find(data["id"]).constant_maps.pluck(:constant_id)).to eq([constant.id])
+    end
+
+    it "attaches base64 files to single and multi file fields" do
+      png = Base64.strict_encode64("png-bytes")
+      _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
+        "image" => {"base64" => "data:image/png;base64,#{png}", "filename" => "logo.png", "content_type" => "image/png"},
+        "documents" => [{"base64" => png, "filename" => "a.pdf"}, {"base64" => png, "filename" => "b.pdf"}])
+
+      record = DemoForm.find(data["id"])
+      expect(record.image.filename.to_s).to eq("logo.png")
+      expect(record.image.download).to eq("png-bytes")
+      expect(record.documents.map { |doc| doc.filename.to_s }).to eq(["a.pdf", "b.pdf"])
+    end
+
+    it "rejects base64 files without a filename" do
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
+          "image" => {"base64" => Base64.strict_encode64("png")})
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["message"]).to include("filename is required with base64")
+    end
+
+    it "rejects url files that point at private addresses" do
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
+          "image" => {"url" => "http://127.0.0.1/logo.png"})
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["message"]).to include("url host is not allowed")
+    end
+
+    it "downloads url files and attaches them" do
+      allow(CmAdmin::Mcp::Upload).to receive(:public_address).and_return("93.184.216.34")
+      allow(CmAdmin::Mcp::Upload).to receive(:download).and_return(["remote-bytes", "image/png"])
+
+      _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id,
+        "image" => {"url" => "https://files.example.com/photos/logo.png"})
+
+      expect(DemoForm.find(data["id"]).image.download).to eq("remote-bytes")
     end
 
     it "returns validation errors" do
@@ -137,6 +188,47 @@ RSpec.describe CmAdmin::Mcp::Tools::Models::CreateTool do
 
       expect(response.error?).to be(true)
       expect(data["error"]).to eq("Validation failed")
+    end
+
+    it "rejects a foreign key to a record the caller cannot show" do
+      CmPermission.where(cm_role_id: role.id, ar_model_name: "User", action_name: "show").destroy_all
+
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => user.id)
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["error"]).to eq("Forbidden")
+    end
+
+    it "binds the foreign key to the parent it authorized, not the raw value" do
+      other = FactoryBot.create(:user)
+      allow(CmAdmin::Authorization).to receive(:find_record).and_call_original
+      allow(CmAdmin::Authorization).to receive(:find_record).with(anything, "#{user.id}-slug").and_return(other)
+
+      _, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => "#{user.id}-slug")
+
+      expect(DemoForm.find(data["id"]).user_id).to eq(other.id)
+    end
+
+    it "rejects a foreign key to a record that does not exist" do
+      response, data = nil
+      expect {
+        response, data = call_tool("name" => "MCP Form", "age" => 30, "user_id" => 999_999)
+      }.not_to change(DemoForm, :count)
+
+      expect(response.error?).to be(true)
+      expect(data["error"]).to eq("Record not found")
+    end
+
+    it "does not check audit foreign keys the form never assigns" do
+      tool_class = Class.new(described_class).tap do |klass|
+        klass.model = CmRole
+        klass.form_input = CmAdmin::Mcp::FormInput.for_new_action(CmAdmin::Model.find_by(name: "CmRole"))
+      end
+
+      expect { tool_class.send(:ensure_foreign_keys_visible!, {"created_by_id" => 999_999}) }.not_to raise_error
     end
 
     context "when the role cannot create" do

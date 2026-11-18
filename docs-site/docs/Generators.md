@@ -12,6 +12,7 @@ Generators automate the setup process by creating necessary migrations, configur
 | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `rails generate cm_admin:install`                              | Initial setup - creates migrations, initializer, and mounts the engine      |
 | `rails generate cm_admin:install_role`                         | Sets up role-based access control with permissions                          |
+| `rails generate cm_admin:install_user_groups`                  | Creates User Groups tables and seeds the Enable User Groups setting         |
 | `rails generate cm_admin:add_authentication`                   | Adds Devise authentication if no auth system exists                         |
 | `rails generate cm_admin:add_graphql`                          | Installs GraphQL API with types, mutations, and queries                     |
 | `rails generate cm_admin:add_scheduler`                        | Creates cron job and job log tables for scheduled tasks                     |
@@ -34,8 +35,18 @@ Generators automate the setup process by creating necessary migrations, configur
 | `rails generate cm_admin:add_webhook_events`                   | Creates the cm_webhook_events table for webhook logging                     |
 | `rails generate cm_admin:add_webhook_event_recipient`          | Adds recipient link and original_link columns to cm_webhook_events          |
 | `rails generate cm_admin:ct_page_view`                         | Creates ct_page_views table for Saved Views (replaces index preferences)    |
-| `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature               |
-| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input        |
+| `rails generate cm_admin:add_bot_conversations`                | Creates the tables for the Catalyst AI (CT Bot) chat feature                |
+| `rails generate cm_admin:add_bot_transcriptions`               | Creates the ct_bot_transcriptions table for Catalyst AI voice input         |
+
+## Copying All Pending Migrations
+
+Instead of running each generator by hand, you can copy every cm-admin migration your app is missing in one command:
+
+```bash
+rails cm_admin:install_migrations
+```
+
+This detects the same pending migrations the development boot warning lists ("The following cm-admin migrations may not be applied") and generates them into `db/migrate` — it does not run `db:migrate`, so you can review the files and apply them yourself. Migrations the app already has a file for are not reported as pending, templates superseded by a later migration (like `create_cm_index_preferences`, whose table `ct_page_view` drops) are left out, and templates that need generator-specific input are skipped with a hint to run their generator instead.
 
 ---
 
@@ -589,15 +600,16 @@ rails generate cm_admin:add_bot_conversations
 
 **What it does:**
 
-- Creates migration for `ct_bot_conversations` (chat conversations per user)
-- Creates migration for `ct_bot_messages` (user/assistant messages with rich text content and file attachments)
-- Creates migration for `ct_bot_artifacts` (interactive elements such as clarifying-question cards)
-- Creates migration for `ct_cost_trackings` (per-request token usage and cost)
+- Creates migration for the `ruby_llm_*` persistence tables (`ruby_llm_models`, `ruby_llm_tool_calls`, `ruby_llm_mcp_credentials`, `ruby_llm_usages`, `ruby_llm_queued_messages`, `ruby_llm_chat_files`, `ruby_llm_batches`, `ruby_llm_provider_files`) that `acts_as_chat` / `acts_as_message` use to store chats, tool calls, usage and queued messages
+- Creates migration for `ct_bot_conversations` (chat conversations per user, linked to a `ruby_llm_models` row, with the run-claim columns `cancelled`, `claim_token` and `claimed_until`)
+- Creates migration for `ct_bot_messages` (messages with rich text content and `attachments`, a string `role` — `user`/`assistant`/`system`/`tool` — and assistant metadata columns such as thinking text, citations and finish reason)
+- Creates migration for `ct_bot_artifacts` (interactive elements such as clarifying-question and confirmation cards)
 - Creates migration adding `is_catalyst_ai_enabled` to `cm_roles` (per-role opt-in flag)
 
 **Next steps:**
 
-- Add `CtBotConversation, CtBotMessage, CtCostTracking` to `config.included_models` in `zcm_admin.rb`
+- Add `CtBotConversation, CtBotMessage, RubyLlmUsage` to `config.included_models` in `zcm_admin.rb`
+- Upgrading an existing Catalyst AI install? Don't rerun this generator — run `cm_admin:add_ruby_llm_persistence` instead (below)
 - Run `rails db:migrate`
 - Add your OpenRouter key to credentials: `catalyst_ai.openrouter_api_key`
 - Ensure `config/cable.yml` exists (Redis adapter recommended in production) — replies stream over ActionCable

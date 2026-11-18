@@ -71,6 +71,7 @@ export default class extends Controller {
   renderMessage(element, { id, html }) {
     if (!element.isConnected) return;
 
+    document.getElementById("chat_widget_waiting")?.remove();
     const existing = document.getElementById(id);
     if (existing) {
       existing.outerHTML = html;

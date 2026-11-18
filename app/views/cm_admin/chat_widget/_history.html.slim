@@ -1,4 +1,5 @@
 - next_page_path = cm_admin.ct_bot_conversations_path(page: pagy.next) if pagy.next
+- agent_configured = CtBotAgent.configured?
 = turbo_frame_tag 'chat_widget', class: 'chat-widget__view' do
   .chat-widget__header
     .chat-widget__header-start
@@ -7,8 +8,9 @@
           i.fa-regular.fa-arrow-left
       span.chat-widget__title Chats
     .chat-widget__actions
-      a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path data-chat-widget-target="tooltip" aria-label="New chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="New chat"]
-        i.fa-regular.fa-plus
+      - if agent_configured
+        a.chat-widget__action.chat-widget__action--primary[href=cm_admin.new_ct_bot_conversation_path data-chat-widget-target="tooltip" aria-label="New chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="New chat"]
+          i.fa-regular.fa-plus
       button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--expand[type="button" data-action="click->chat-widget#toggleExpand" data-chat-widget-target="expand tooltip" aria-label="Toggle expand" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Expand"]
         span.chat-widget__icon.chat-widget__icon--expand
           i.fa-solid.fa-arrow-up-right-and-arrow-down-left-from-center
@@ -17,7 +19,14 @@
       button.chat-widget__action.chat-widget__action--plain-no-border.chat-widget__action--close[type="button" data-action="click->chat-widget#toggle" data-chat-widget-target="tooltip" aria-label="Close chat" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Close"]
         i.fa-regular.fa-x
   .chat-widget__history-list
-    - if pagy.count.zero?
+    - if !agent_configured
+      .chat-widget__empty
+        .chat-widget__empty-icon
+          i.fa-regular.fa-sparkle
+        .chat-widget__empty-content
+          p.chat-widget__empty-title Catalyst AI not configured
+          p.chat-widget__empty-description Please contact the developer to set it up.
+    - elsif pagy.count.zero?
       .chat-widget__empty
         .chat-widget__empty-icon
           i.fa-regular.fa-messages

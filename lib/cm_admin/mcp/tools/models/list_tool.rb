@@ -13,8 +13,9 @@ module CmAdmin
             end
 
             def perform(args, _server_context)
-              records = CmAdmin::Authorization.policy_scope(model.name, :index, model, missing: :none)
-              records = Filters.apply(records, model, args["filters"] || {})
+              CmAdmin::Authorization.authorize!(model.name, model, :index, missing: :deny)
+              records = CmAdmin::Authorization.policy_scope(model.name, :index, missing: :none)
+              records = Filters.apply(records, cm_model, args["filters"] || {})
               if args["sort_column"]
                 records = safe_order(records, args["sort_column"], args["sort_direction"] || "asc")
               end
@@ -24,14 +25,14 @@ module CmAdmin
             private
 
             def safe_order(records, sort_column, sort_direction)
-              return records unless model.column_names.include?(sort_column.to_s)
+              return records unless cm_model.sort_columns.map { |sort| sort.column.to_s }.include?(sort_column.to_s)
               return records unless %w[asc desc].include?(sort_direction.to_s.downcase)
 
               records.order(sort_column => sort_direction.to_sym)
             end
 
             def paginate(records, args)
-              per_page = [(args["per_page"] || 20).to_i, 1].max.clamp(1, 100)
+              per_page = (args["per_page"] || 20).to_i.clamp(1, 100)
               page = [(args["page"] || 1).to_i, 1].max
               total_count = records.count
               total_pages = (total_count.to_f / per_page).ceil
@@ -85,14 +86,8 @@ module CmAdmin
                 },
                 sort_direction: {type: "string", enum: %w[asc desc], description: "Sort direction"}
               }
-              filter_schema = ToolSchema.filter_schema(model)
-              if filter_schema[:properties].any?
-                properties[:filters] = {
-                  type: "object",
-                  description: "Filter parameters. Use fetch_options for select filters.",
-                  properties: filter_schema[:properties]
-                }
-              end
+              filters = ToolSchema.filters_property(model)
+              properties[:filters] = filters if filters
               properties
             end
 

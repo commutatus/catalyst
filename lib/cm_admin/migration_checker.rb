@@ -1,55 +1,103 @@
 module CmAdmin
   class MigrationChecker
-    DEFAULT_MIGRATIONS_PATH = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
+    MIGRATIONS_PATH = File.expand_path("../generators/cm_admin/templates/migrations", __dir__)
+    MIGRATION_CLASS_PATTERN = /class\s+(\w+)\s*<\s*ActiveRecord::Migration/
+
+    # Installing a superseded template alongside the migration that replaces
+    # it either conflicts with it (the creates below would make the rename's
+    # guards skip, stranding data) or recreates a table the superseder drops.
+    SUPERSEDED_BY = {
+      "create_cm_index_preferences" => "ct_page_view",
+      "create_ct_file_imports" => "rename_file_import_and_export_tables",
+      "migrate_file_exports" => "rename_file_import_and_export_tables"
+    }.freeze
+
+    # Output tables of each superseder — their presence means it already ran,
+    # so the superseded template stays excluded even without a migration file.
+    SUPERSEDER_TABLES = {
+      "ct_page_view" => %w[ct_page_views]
+    }.freeze
 
     class << self
       def check_pending_migrations!
         return unless Rails.env.development?
 
-        pending_changes = find_pending_changes
-        return if pending_changes.empty?
+        pending = pending_migrations
+        display_pending_migrations_warning(pending) if pending.any?
+      end
 
-        display_pending_changes_warning(pending_changes)
+      # A template is pending when the app has no migration file for its class
+      # in db/migrate AND its operations are not already applied in the schema.
+      def pending_migrations(migrate_dir: default_migrate_dir, strict: false)
+        return [] unless migrate_dir
+
+        pending = template_paths.reject do |path|
+          content = File.read(path)
+          migration_name = migration_name_for(content)
+          (migration_name && migration_file_exists?(migrate_dir, migration_name)) ||
+            !has_pending_operations?(content, strict: strict)
+        end.map { |path| File.basename(path, ".tt") }
+
+        pending.reject { |name| superseded?(name, pending, migrate_dir, strict: strict) }
+      end
+
+      def template_path(template_name)
+        File.join(MIGRATIONS_PATH, "#{template_name}.tt")
+      end
+
+      def migration_name_for(source)
+        source[MIGRATION_CLASS_PATTERN, 1]&.underscore
+      end
+
+      def migration_file_exists?(migrate_dir, migration_name)
+        Dir.glob(File.join(migrate_dir.to_s, "*_#{migration_name}.rb")).any? do |file|
+          File.basename(file).match?(/\A\d+_#{migration_name}\.rb\z/)
+        end
+      end
+
+      def default_migrate_dir
+        Rails.root&.join("db/migrate")
       end
 
       private
 
-      def find_pending_changes(migrations_path = DEFAULT_MIGRATIONS_PATH)
-        return [] unless Dir.exist?(migrations_path)
-
-        templates = Dir.glob(File.join(migrations_path, "*.tt")).to_h { |file| [File.basename(file, ".tt"), File.read(file)] }
-
-        pending_migrations = []
-        templates.each do |migration_name, content|
-          next if superseded?(migration_name, templates)
-
-          operations = parse_migration_operations(forward_migration_body(content))
-
-          has_pending = operations.any? { |op| check_operation(op) }
-          pending_migrations << migration_name if has_pending
-        end
-
-        pending_migrations
+      def template_paths
+        Dir.glob(File.join(MIGRATIONS_PATH, "*.tt")).sort
       end
 
-      # Only the forward migration (`def up` / `def change`) describes schema changes
-      # that may be pending. Parsing the whole template also matched the rollback
-      # (`def down`) operations, flagging already-applied migrations whose `down`
-      # would undo them.
-      def forward_migration_body(content)
-        content[/^  def up\s*\n(.*?)^  end$/m, 1] ||
-          content[/^  def change\s*\n(.*?)^  end$/m, 1] ||
-          content
+      def has_pending_operations?(content, strict:)
+        parse_migration_operations(forward_source(content)).any? { |op| check_operation(op, strict: strict) }
       end
 
-      def superseded?(migration_name, templates)
-        created_tables = templates[migration_name].scan(/create_table\s+:(\w+)/).flatten
-        templates.any? { |name, content| name != migration_name && content.scan(/drop_table\s+:(\w+)/).flatten.intersect?(created_tables) }
+      # A superseded template is dropped when its superseder is itself pending,
+      # has a migration file, or already produced its tables.
+      def superseded?(template_name, pending, migrate_dir, strict:)
+        superseder = SUPERSEDED_BY[template_name]
+        return false unless superseder
+        return true if pending.include?(superseder)
+
+        superseder_name = migration_name_for(File.read(template_path(superseder)))
+        return true if superseder_name && migration_file_exists?(migrate_dir, superseder_name)
+
+        SUPERSEDER_TABLES.fetch(superseder, []).any? { |table| table_exists?(table) }
+      rescue => e
+        raise if strict
+
+        Rails.logger.debug("CmAdmin: Error checking superseded migration #{template_name}: #{e.message}")
+        false
+      end
+
+      # `down` undoes the migration, so its operations always look pending
+      # against an already-migrated schema. Templates define it after up/change.
+      def forward_source(content)
+        content.split(/^\s*def\s+down\b/, 2).first
       end
 
       # operations used so far.
       OPERATION_PATTERNS = {
         create_table: {regex: /create_table\s+:(\w+)/, keys: [:table]},
+        create_join_table: {regex: /create_join_table\s+:(\w+),\s+:(\w+)/, keys: %i[table_1 table_2]},
+        rename_table: {regex: /rename_table\s+:(\w+),\s+:(\w+)/, keys: %i[old_table new_table]},
         add_column: {regex: /add_column\s+:(\w+),\s+:(\w+)/, keys: %i[table column]},
         add_index_with_name: {regex: /add_index\s+:(\w+),\s*\[.*?\].*?name:\s*:(\w+)/m, keys: %i[table index_name]},
         rename_column: {regex: /rename_column\s+:(\w+),\s+:(\w+),\s+:(\w+)/, keys: %i[table old_column new_column]},
@@ -73,6 +121,8 @@ module CmAdmin
 
       CHECK_RULES = {
         create_table: ->(op) { !table_exists?(op[:table]) },
+        create_join_table: ->(op) { !table_exists?(join_table_name(op[:table_1], op[:table_2])) },
+        rename_table: ->(op) { table_exists?(op[:old_table]) && !table_exists?(op[:new_table]) },
         add_column: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], op[:column]) },
         add_index_with_name: ->(op) { table_exists?(op[:table]) && !index_exists_by_name?(op[:table], op[:index_name]) },
         rename_column: ->(op) { table_exists?(op[:table]) && column_exists?(op[:table], op[:old_column]) && !column_exists?(op[:table], op[:new_column]) },
@@ -80,17 +130,27 @@ module CmAdmin
         add_reference: ->(op) { table_exists?(op[:table]) && !column_exists?(op[:table], "#{op[:reference]}_id") }
       }.freeze
 
-      def check_operation(operation)
+      # strict is true for `rails cm_admin:install_migrations` and false for the
+      # development boot warning.
+      def check_operation(operation, strict: false)
         rule = CHECK_RULES[operation[:type]]
         return if rule.nil?
 
         instance_exec(operation, &rule)
       rescue => e
+        raise if strict
+
         Rails.logger.debug("CmAdmin: Error checking operation #{operation.inspect}: #{e.message}")
+        false
       end
 
       def table_exists?(table_name)
         ActiveRecord::Base.connection.table_exists?(table_name)
+      end
+
+      # Same naming as Rails' create_join_table: sorted names, shared prefix kept once.
+      def join_table_name(table_1, table_2)
+        [table_1, table_2].sort.join("\0").gsub(/^(.*_)(.+)\0\1(.+)/, '\1\2_\3').tr("\0", "_")
       end
 
       def column_exists?(table_name, column_name)
@@ -102,14 +162,10 @@ module CmAdmin
         indexes.any? { |idx| idx.name == index_name.to_s }
       end
 
-      def display_pending_changes_warning(pending_migrations)
+      def display_pending_migrations_warning(pending_migrations)
         puts "\n\e[31m⚠️  The following cm-admin migrations may not be applied:\e[0m\n\n"
-
-        pending_migrations.each do |migration_name|
-          puts "  - #{migration_name}"
-        end
-
-        puts "\n"
+        pending_migrations.each { |migration_name| puts "  - #{migration_name}" }
+        puts "\nRun `rails cm_admin:install_migrations` to copy them into db/migrate.\n\n"
         puts "-" * 80
       end
     end

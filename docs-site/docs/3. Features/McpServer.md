@@ -4,9 +4,9 @@ cm-admin ships with a built-in [Model Context Protocol](https://modelcontextprot
 server that exposes your admin-registered models to MCP-compatible AI clients
 (Claude Desktop, Cursor, Windsurf, GitHub Copilot Chat, etc.) over JSON-RPC.
 
-The current release (**v1**) is intentionally minimal and read-only: every
-cm-admin model gets two tools — `<model>_list` and `<model>_show` — plus a
-global `list_models` discovery tool. Authentication is done with Bearer
+The server is read-only: every MCP-enabled cm-admin model gets three tools —
+`<model>_list`, `<model>_get` and `<model>_aggregate` — plus the global
+`list_models` and `fetch_options` tools. Authentication is done with Bearer
 Personal Access Tokens (PATs), and every tool call goes through the same
 Pundit policy scopes that gate the cm-admin web UI, so MCP cannot leak rows
 that the user could not otherwise see.
@@ -15,16 +15,19 @@ that the user could not otherwise see.
 
 ## What you get
 
-| Tool            | Description                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `list_models`   | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery.            |
-| `fetch_options` | Fetches options for select filters given a helper method name.                                              |
-| `current_user`  | Returns `Current.user` (the PAT's owner) serialized with the user model's `cm_show` fields.                 |
-| `<model>_list`  | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`.       |
-| `<model>_show`  | Full record by ID, including nested-field associations and tab data. Honors `CmAdmin::<Model>Policy#show?`. |
+| Tool                | Description                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `list_models`       | Returns every MCP-enabled cm-admin model and the actions exposed for each. Useful for discovery.                |
+| `fetch_options`     | Fetches options for select filters given a helper method name.                                                  |
+| `current_user`      | Returns `Current.user` (the PAT's owner) serialized with the user model's `cm_show` fields.                     |
+| `<model>_list`      | Paginated, sortable, filterable list of `<model>` records. Honors `CmAdmin::<Model>PolicyIndexScope`.           |
+| `<model>_get`       | Full record by ID or friendly ID, including nested-field associations. Honors `CmAdmin::<Model>Policy#show?`.   |
+| `<model>_aggregate` | `count`, `sum`, `avg`, `min`, `max`, optionally grouped by a column. Honors `CmAdmin::<Model>PolicyIndexScope`. |
+| `<model>_create`    | Opt-in. Creates a `<model>` from its cm-admin form fields. Honors `CmAdmin::<Model>Policy#create?`.             |
+| `<model>_update`    | Opt-in. Updates a `<model>` from its cm-admin edit form fields. Honors `CmAdmin::<Model>Policy#update?`.        |
 
 Tool names are derived from `Model.name.underscore` (e.g. `User` → `user_list`,
-`ApiToken` → `api_token_show`). Names longer than 64 characters are truncated
+`ApiToken` → `api_token_get`). Names longer than 64 characters are truncated
 while preserving the action suffix.
 
 ---
@@ -45,7 +48,7 @@ When `mcp_enabled` is `true`:
 
 - The endpoint is served by `CmAdmin::McpController` at `<cm_admin_engine_mount_path>/mcp` (e.g.
   `/cm_admin/mcp` if you mount cm-admin at `/cm_admin`).
-- Models with `mcp_actions` explicitly called in their cm_admin block are MCP-enabled with `list` + `show`.
+- Models with `mcp_actions` explicitly called in their cm_admin block are MCP-enabled with `list`, `get` and `aggregate`.
 
 When `mcp_enabled` is `false` (default), the route is not drawn and no MCP
 endpoint is exposed.
@@ -236,7 +239,7 @@ curl -s -X POST "$HOST/cm_admin/mcp" \
   -H 'Accept: application/json, text/event-stream' \
   -H "Authorization: Bearer $PAT" \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call",
-       "params":{"name":"user_show","arguments":{"id":1}}}'
+       "params":{"name":"user_get","arguments":{"id":1}}}'
 ```
 
 ### Calling tools from the Rails console
@@ -271,7 +274,16 @@ result hash.
 Returns:
 
 ```json
-{ "models": [{ "name": "User", "slug": "user", "actions": ["list", "show"] }] }
+{
+  "models": [
+    {
+      "name": "User",
+      "slug": "user",
+      "actions": ["list", "get", "aggregate"],
+      "description": null
+    }
+  ]
+}
 ```
 
 ### `fetch_options`
@@ -279,8 +291,10 @@ Returns:
 | Argument        | Type   | Default | Description                                                            |
 | --------------- | ------ | ------- | ---------------------------------------------------------------------- |
 | `helper_method` | string | —       | Required. The helper method name (e.g., `select_options_for_currency`) |
-| `model_name`    | string | —       | Optional. Model name (e.g., `User`, `DemoForm`)                        |
 | `context`       | object | —       | Optional. Record-like context for parent-dependent helpers             |
+
+Only methods defined in `CmAdmin::CustomHelper` are resolved, matching how the admin UI
+resolves `helper_method`. Any other name returns an empty `options` list.
 
 Returns:
 
@@ -358,17 +372,16 @@ scope used by the cm-admin index page and exports.
 #### Filter schema
 
 The `filters` parameter accepts key-value pairs based on the model's `cm_index` filters.
-For select filters using `helper_method`, the filter schema includes `x-helper-method` and
-`x-model-name` metadata. Use the `fetch_options` tool with these values to retrieve
-the current options dynamically. This keeps the schema small and ensures options are
+For select filters using `helper_method`, the filter schema includes `x-helper-method`
+metadata. Use the `fetch_options` tool with this value to retrieve the current options
+dynamically. This keeps the schema small and ensures options are
 always fresh.
 
-### `<model>_show`
+### `<model>_get`
 
-| Argument  | Type    | Default | Description                                                     |
-| --------- | ------- | ------- | --------------------------------------------------------------- |
-| `id`      | string  | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
-| `per_tab` | integer | 50      | Max records returned per tab association (max 200)              |
+| Argument | Type   | Default | Description                                                     |
+| -------- | ------ | ------- | --------------------------------------------------------------- |
+| `id`     | string | —       | Required. Record ID or friendly ID (e.g., "123" or "CMAD-123"). |
 
 Returns the fields declared on `cm_show` (empty when none are declared), plus:
 
@@ -378,14 +391,8 @@ Returns the fields declared on `cm_show` (empty when none are declared), plus:
   "friendly_id": "CMAD-123",
   "record_url": "https://be.example.com/cm_admin/support_tickets/123",
   "nested_fields": {
-    "<association_name>": [
-      { "id": 1, "<field>": "..." }
-    ]
-  },
-  "tabs": [
-    { "name": "Profile", "action": "", "type": null },
-    { "name": "Tokens", "action": "tokens", "type": "associated_index", "records": [ ... ] }
-  ]
+    "<association_name>": [{ "id": 1, "<field>": "..." }]
+  }
 }
 ```
 
@@ -396,11 +403,19 @@ Returns the fields declared on `cm_show` (empty when none are declared), plus:
   `null` when the `be_url` credential isn't configured.
 - `nested_fields` — every `nested_form_field` declared inside a `cm_section`
   under `cm_show`, with the fields you declared in the DSL.
-- `tabs` — every `tab` declared in `cm_show`. Each tab includes:
-  - `name` — the tab's nav label
-  - `action` — the action name (empty string for the default tab)
-  - `type` — the layout type (`associated_index`, `associated_show`, or `null`)
-  - `records` — present only when the tab maps to an association; policy-scoped
+
+### `<model>_aggregate`
+
+| Argument   | Type   | Default | Description                                                                            |
+| ---------- | ------ | ------- | -------------------------------------------------------------------------------------- |
+| `function` | string | —       | Required. One of `count`, `sum`, `avg`, `min`, `max`                                   |
+| `column`   | string | —       | A numeric column of the model. Required for every function except `count`              |
+| `group_by` | string | —       | Optional. A column declared in the model's `cm_index` (or `id`) to group the result by |
+| `filters`  | object | `{}`    | Filter parameters based on cm_index filters                                            |
+
+Returns `{ "function": "sum", "column": "age", "result": 90 }`, or
+`{ "function": "sum", "column": "age", "group_by": "status", "results": { "draft": 50, "published": 40 } }`
+when grouped. Records are filtered through `CmAdmin::<Model>PolicyIndexScope`.
 
 ---
 
@@ -412,9 +427,9 @@ inside the `cm_admin` block to enable MCP for a model:
 ```ruby
 class Article < ApplicationRecord
   cm_admin do
-    mcp_actions                    # enables list + show
-    # mcp_actions only: %i[list]  # list only, no show
-    # mcp_actions except: %i[show]  # everything except show
+    mcp_actions                    # enables list + get + aggregate
+    # mcp_actions only: %i[list]  # list only
+    # mcp_actions except: %i[aggregate]  # everything except aggregate
     # mcp_actions only: %i[list get aggregate create update]  # also enables <model>_create and <model>_update
   end
 end
@@ -425,10 +440,36 @@ end
 `cm_new` form. Its input schema comes from the `cm_new` form: fields in sections
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and `nested_form_section`s, plus each `nested_form_field` as
-`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden and
-file upload fields aren't inputs, and sections with `partial:` or
-`dynamic_fields` are skipped. Select fields with a `helper_method` expose
-`x-helper-method`, so clients call `fetch_options` to get valid values.
+`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
+fields aren't inputs, and sections with `partial:` or `dynamic_fields` are
+skipped. Select fields with a `helper_method` expose `x-helper-method`, so
+clients call `fetch_options` to get valid values.
+
+File upload fields (`single_file_upload`, `multi_file_upload`) take an object
+with one of these keys:
+
+- `signed_id`: preferred for files. Get it from `file_upload_request` (below),
+  after the bytes are uploaded. The file never passes through the chat.
+- `base64` (plus a required `filename`, optional `content_type`): only for small
+  files, since the bytes go through the chat.
+- `url`: a public http(s) URL the server downloads (optional `filename` and
+  `content_type`). Redirects are not followed, and hosts that resolve to
+  loopback, private or link-local addresses are rejected.
+
+Multi-file fields take an array of these objects. Attaching replaces the existing
+file(s). Uploads are capped at 500 MB and validated by the model's own attachment
+rules.
+
+### Uploading large files without the chat
+
+Call `file_upload_request` with `filename`, `byte_size`, a base64 MD5 `checksum`
+(`openssl dgst -md5 -binary FILE | base64`) and optionally `content_type`. It
+returns `upload_url`, `upload_headers` and `signed_id`. Then PUT the bytes to
+`upload_url` with those headers (for example `curl -X PUT -H "Content-Type: …"
+--upload-file FILE "$UPLOAD_URL"`), and pass `{"signed_id": "…"}` as the file
+field's value. The upload URL expires in 15 minutes and the `signed_id` in one
+hour. A `signed_id` can be used once, and the server rejects it if its bytes
+were never uploaded.
 
 Input is filtered the way the rendered form would filter it: values for fields
 hidden by a field, section or nested section `display_if` are dropped (the
@@ -444,14 +485,30 @@ a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `options_url` can't be
 checked locally and are exempt.
 
+Attaching a new record to a parent needs no extra host configuration. Every
+`belongs_to` foreign key that the `cm_new` form doesn't already declare is
+exposed as an optional `<association>_id` input (e.g. `collection_id` on
+`collection_field_create`), with `x-model-name` pointing at the parent model —
+find IDs with the parent's `<parent>_list` / `<parent>_get` tools. Every
+`belongs_to` value sent to `<model>_create`, whether declared in the form or
+exposed this way, must be a parent the caller can see: it is resolved through
+the parent's index scope and must pass its `show` permission, otherwise the call
+fails with `Record not found` or `Forbidden`. Foreign keys aren't exposed for
+polymorphic associations, for parents without a cm-admin model, on
+`<model>_update`, or inside `nested_form_field` rows.
+
 `update` is also opt-in only. The `<model>_update` tool is built when the model
 has an `update` action and a `cm_edit` form. Its input schema is a required `id`
 plus the `cm_edit` form fields — all optional, so clients send only what needs
 to change. Unsent fields keep their current values: form `default_value`s are
-*not* applied on update, and `hidden` fields resolve to the record's existing
+_not_ applied on update, and `hidden` fields resolve to the record's existing
 value. The same `display_if`, `disabled` and option-scope filtering described
 above applies, evaluated against the existing record merged with the submitted
 fields.
+
+File fields accept the same `signed_id`, `base64` or `url` objects as create.
+Sending a file replaces the record's current attachment, and omitting it leaves
+the file as is.
 
 In `<association>_attributes` rows, `id` selects an existing child to update
 (omitting it creates a new child, still gated by `is_creatable`), and
@@ -463,16 +520,18 @@ In `<association>_attributes` rows, `id` selects an existing child to update
 
 The MCP server respects the same policy classes used by the web UI:
 
-| Action                  | Policy hook                                                                 |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `<model>_list`          | `CmAdmin::<Model>PolicyIndexScope#resolve`                                  |
-| `<model>_show`          | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?` |
-| Tab association records | `CmAdmin::<AssocModel>PolicyIndexScope#resolve`                             |
-| `<model>_create`        | `CmAdmin::<Model>PolicyCreateScope` permission scope + `CmAdmin::<Model>Policy#create?` |
-| `<model>_update`        | `CmAdmin::<Model>PolicyUpdateScope` permission scope + `CmAdmin::<Model>Policy#update?` |
+| Action              | Policy hook                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `<model>_list`      | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve`            |
+| `<model>_get`       | `CmAdmin::<Model>PolicyIndexScope#resolve` + `CmAdmin::<Model>Policy#show?`             |
+| `<model>_aggregate` | `CmAdmin::<Model>Policy#index?` + `CmAdmin::<Model>PolicyIndexScope#resolve`            |
+| `<model>_create`    | `CmAdmin::<Model>PolicyCreateScope` permission scope + `CmAdmin::<Model>Policy#create?` |
+| `<model>_update`    | `CmAdmin::<Model>PolicyUpdateScope` permission scope + `CmAdmin::<Model>Policy#update?` |
 
-If a policy class is missing, the call falls back to `Model.all` (matches
-cm-admin's existing `authorize_with_policy` behavior). If
+MCP fails closed: if a model has no policy scope for the action, or the user has no
+`cm_role`, `list`, `get` and `aggregate` read no records and `create` and `update`
+are forbidden; every tool raises `Pundit::NotAuthorizedError` when the model has no
+`Policy` class. When
 `Pundit::NotAuthorizedError` is raised, MCP returns a structured `Forbidden`
 error to the client (not a 500).
 
@@ -482,14 +541,15 @@ error to the client (not a 500).
 
 Errors are returned as MCP tool errors with a JSON-encoded body:
 
-| Scenario                       | HTTP status      | Body                                                                        |
-| ------------------------------ | ---------------- | --------------------------------------------------------------------------- |
-| Missing `Authorization` header | 401              | `{ "error": "Authorization token required" }`                               |
-| Unknown / expired PAT          | 401              | `{ "error": "Invalid or expired token" }`                                   |
-| `ActiveRecord::RecordNotFound` | 200 (tool error) | `{ "error": "Record not found", "message": "..." }`                         |
-| `Pundit::NotAuthorizedError`   | 200 (tool error) | `{ "error": "Forbidden", "message": "..." }`                                |
-| `ActiveRecord::RecordInvalid`  | 200 (tool error) | `{ "error": "Validation failed", "message": "..." }`                        |
-| Other `StandardError`          | 200 (tool error) | `{ "error": "<class>", "message": "..." }` and a `Rails.logger.error` entry |
+| Scenario                            | HTTP status      | Body                                                                                                                      |
+| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Missing `Authorization` header      | 401              | `{ "error": "Authorization token required" }`                                                                             |
+| Unknown / expired PAT               | 401              | `{ "error": "Invalid or expired token" }`                                                                                 |
+| `ActiveRecord::RecordNotFound`      | 200 (tool error) | `{ "error": "Record not found", "message": "Record not found" }`                                                          |
+| `Pundit::NotAuthorizedError`        | 200 (tool error) | `{ "error": "Forbidden", "message": "Forbidden" }`                                                                        |
+| Invalid arguments (`ArgumentError`) | 200 (tool error) | `{ "error": "ArgumentError", "message": "<validation message>" }`                                                         |
+| `ActiveRecord::RecordInvalid`       | 200 (tool error) | `{ "error": "Validation failed", "message": "Validation failed: <errors>" }`                                              |
+| Other `StandardError`               | 200 (tool error) | `{ "error": "InternalError", "message": "Something went wrong" }`; the exception detail goes to `Rails.logger.error` only |
 
 ---
 
@@ -500,11 +560,11 @@ transaction. When `ScoutApm` is loaded, cm-admin renames the transaction after
 its [OpenTelemetry MCP span name](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/),
 prefixed with `MCP/`, so each tool gets its own endpoint in Scout:
 
-| Request                           | Scout transaction            |
-| --------------------------------- | ---------------------------- |
-| `tools/call` for `user_list`      | `MCP/tools/call user_list`   |
-| `tools/list`                      | `MCP/tools/list`             |
-| `initialize`                      | `MCP/initialize`             |
+| Request                      | Scout transaction          |
+| ---------------------------- | -------------------------- |
+| `tools/call` for `user_list` | `MCP/tools/call user_list` |
+| `tools/list`                 | `MCP/tools/list`           |
+| `initialize`                 | `MCP/initialize`           |
 
 No configuration is needed. Requests rejected by the PAT check are not renamed
 and appear as `CmAdmin::McpController#handle`.

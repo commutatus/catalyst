@@ -4,7 +4,8 @@ module CmAdmin
       GLOBAL_TOOLS = [
         Tools::Global::ListModelsTool,
         Tools::Global::FetchOptionsTool,
-        Tools::Global::CurrentUserTool
+        Tools::Global::CurrentUserTool,
+        Tools::Global::FileUploadRequestTool
       ].freeze
 
       class << self
@@ -26,7 +27,7 @@ module CmAdmin
           custom_prompt = ::CmAdmin.config.mcp_system_prompt
           return custom_prompt if custom_prompt.present?
 
-          "Use these tools to read #{project.name} records (list and show only)."
+          "Use these tools to read #{project.name} records (list, get and aggregate only)."
         end
 
         def tools

@@ -1,126 +1,116 @@
-# spec/cm_admin/migration_checker_spec.rb
 require "rails_helper"
+require "tmpdir"
 
 RSpec.describe CmAdmin::MigrationChecker do
-  describe ".find_pending_changes" do
-    let(:migrations_path) { Dir.mktmpdir }
+  describe ".pending_migrations" do
+    let(:migrate_dir) { Dir.mktmpdir }
 
-    after { FileUtils.remove_entry(migrations_path) }
+    after { FileUtils.remove_entry(migrate_dir) }
 
-    def write_template(name, content)
-      File.write(File.join(migrations_path, "#{name}.tt"), content)
+    it "excludes templates the app already has a migration file for" do
+      allow(described_class).to receive(:check_operation).and_return(true)
+      File.write(File.join(migrate_dir, "20200101000000_create_ct_user_groups.rb"), "# existing")
+      File.write(File.join(migrate_dir, "20200101000000_create_ct_page_views.rb"), "# existing")
+
+      pending = described_class.pending_migrations(migrate_dir: migrate_dir)
+
+      expect(pending).not_to include("create_ct_user_groups", "ct_page_view")
+      expect(pending).to include("create_otp_requests")
     end
 
-    def pending_migrations
-      described_class.send(:find_pending_changes, migrations_path)
+    it "includes templates with unapplied operations and no migration file" do
+      allow(described_class).to receive(:check_operation).and_return(true)
+
+      pending = described_class.pending_migrations(migrate_dir: migrate_dir)
+
+      expect(pending).to include("create_otp_requests", "create_ct_user_groups", "ct_page_view")
     end
 
-    it "ignores rollback operations when the forward migration is applied" do
-      write_template "add_example_column", <<~RUBY
-        class AddExampleColumn < ActiveRecord::Migration[8.1]
-          def up
-            add_column :users, :name, :string unless column_exists?(:users, :name)
-            remove_column :users, :description if column_exists?(:users, :description)
-          end
+    it "excludes templates whose operations are already applied, even without a file" do
+      allow(described_class).to receive(:check_operation).and_return(false)
 
-          def down
-            add_column :users, :description, :text unless column_exists?(:users, :description)
-            remove_column :users, :name if column_exists?(:users, :name)
-          end
-        end
-      RUBY
-
-      allow(described_class).to receive(:table_exists?).and_return(true)
-      allow(described_class).to receive(:column_exists?).with("users", "name").and_return(true)
-      allow(described_class).to receive(:column_exists?).with("users", "description").and_return(false)
-
-      expect(pending_migrations).to eq([])
+      expect(described_class.pending_migrations(migrate_dir: migrate_dir)).to be_empty
     end
 
-    it "flags a pending forward migration" do
-      write_template "create_missing_table", <<~RUBY
-        class CreateMissingTable < ActiveRecord::Migration[8.1]
-          def change
-            create_table :cm_missing_table do |t|
-              t.string :name
+    context "against the test database schema" do
+      it "skips templates whose tables and columns already exist" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("create_otp_requests", "create_ct_user_groups", "create_join_table_cm_role_ct_user_group")
+      end
 
-              t.timestamps
-            end
-          end
-        end
-      RUBY
+      it "ignores operations in down so applied migrations are not reported" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("add_name_to_api_token", "remove_status_from_api_token", "ct_page_view")
+      end
 
-      allow(described_class).to receive(:table_exists?).and_return(false)
+      it "reports a template whose columns are missing" do
+        allow(ActiveRecord::Base.connection).to receive(:column_exists?).and_call_original
+        allow(ActiveRecord::Base.connection).to receive(:column_exists?)
+          .with("cm_webhook_events", "recipient_type").and_return(false)
 
-      expect(pending_migrations).to eq(["create_missing_table"])
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .to include("add_recipient_to_cm_webhook_events")
+      end
+
+      it "reports a rename_table template while the old table still exists" do
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).and_call_original
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).with("file_imports").and_return(true)
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?).with("ct_file_imports").and_return(false)
+
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .to include("rename_file_import_and_export_tables")
+      end
     end
 
-    it "does not flag a template whose forward migration is fully applied" do
-      write_template "add_applied_column", <<~RUBY
-        class AddAppliedColumn < ActiveRecord::Migration[8.1]
-          def change
-            add_column :users, :email, :string unless column_exists?(:users, :email)
-          end
-        end
-      RUBY
+    context "with superseded templates" do
+      it "lets the rename handle apps that still have file_imports/file_exports" do
+        connection = ActiveRecord::Base.connection
+        allow(connection).to receive(:table_exists?).and_call_original
+        allow(connection).to receive(:table_exists?).with("file_imports").and_return(true)
+        allow(connection).to receive(:table_exists?).with("file_exports").and_return(true)
+        allow(connection).to receive(:table_exists?).with("ct_file_imports").and_return(false)
+        allow(connection).to receive(:table_exists?).with("ct_file_exports").and_return(false)
 
-      allow(described_class).to receive(:table_exists?).and_return(true)
-      allow(described_class).to receive(:column_exists?).with("users", "email").and_return(true)
+        pending = described_class.pending_migrations(migrate_dir: migrate_dir)
 
-      expect(pending_migrations).to eq([])
+        expect(pending).to include("rename_file_import_and_export_tables")
+        expect(pending).not_to include("create_ct_file_imports", "migrate_file_exports")
+      end
+
+      it "excludes create_cm_index_preferences once ct_page_view has replaced the table" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir))
+          .not_to include("create_cm_index_preferences")
+      end
+    end
+
+    context "when the schema cannot be read" do
+      before do
+        allow(ActiveRecord::Base.connection).to receive(:table_exists?)
+          .and_raise(ActiveRecord::ConnectionNotEstablished)
+      end
+
+      it "treats operations as applied for the boot warning" do
+        expect(described_class.pending_migrations(migrate_dir: migrate_dir)).to be_empty
+      end
+
+      it "raises when strict" do
+        expect { described_class.pending_migrations(migrate_dir: migrate_dir, strict: true) }
+          .to raise_error(ActiveRecord::ConnectionNotEstablished)
+      end
     end
   end
 
-  describe ".find_pending_changes with the bundled templates" do
-    before { allow(described_class).to receive(:table_exists?).and_return(false) }
+  describe ".check_pending_migrations!" do
+    it "lists pending migrations with the install hint in development" do
+      allow(Rails.env).to receive(:development?).and_return(true)
+      allow(described_class).to receive(:pending_migrations).and_return(["create_otp_requests"])
 
-    it "does not flag templates superseded by a later migration" do
-      pending_migrations = described_class.send(:find_pending_changes)
-
-      expect(pending_migrations).not_to include("create_cm_index_preferences")
-      expect(pending_migrations).to include("create_cm_comments")
-    end
-  end
-
-  describe ".forward_migration_body" do
-    it "extracts the up body and excludes the down section" do
-      content = <<~RUBY
-        class Example < ActiveRecord::Migration[8.1]
-          def up
-            add_column :users, :name, :string
-          end
-
-          def down
-            remove_column :users, :name
-          end
-        end
-      RUBY
-
-      expect(described_class.send(:forward_migration_body, content)).to eq("    add_column :users, :name, :string\n")
+      expect { described_class.check_pending_migrations! }
+        .to output(/- create_otp_requests.*rails cm_admin:install_migrations/m).to_stdout
     end
 
-    it "extracts the change body when there is no up method" do
-      content = <<~RUBY
-        class Example < ActiveRecord::Migration[8.1]
-          def change
-            create_table :examples do |t|
-              t.string :name
-
-              t.timestamps
-            end
-          end
-        end
-      RUBY
-
-      body = described_class.send(:forward_migration_body, content)
-      expect(body).to include("create_table :examples")
-      expect(body).not_to include("down")
-    end
-
-    it "returns the full content when no up or change method is present" do
-      content = "add_column :users, :name, :string\n"
-
-      expect(described_class.send(:forward_migration_body, content)).to eq(content)
+    it "stays silent outside development" do
+      expect { described_class.check_pending_migrations! }.not_to output.to_stdout
     end
   end
 end

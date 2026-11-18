@@ -130,7 +130,7 @@ export default class extends Controller {
     clearViewState(this.storageKey);
     this.renderModal({
       visible: JSON.parse(this.element.dataset.defaultColumns),
-      hidden: []
+      hidden: JSON.parse(this.element.dataset.defaultHiddenColumns || "[]")
     });
 
     const url = new URL(window.location.href);

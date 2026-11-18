@@ -63,6 +63,12 @@ module CmAdmin
     # but before eager_load!. The autoload lets the User model reference the module
     # before registration; a host's own Devise.add_module overrides it. Host apps that
     # haven't opted in keep using their own Devise strategy/model — the gem doesn't interfere.
+    # RubyLLM's railtie writes one-shot usage rows (transcription, embedding, ...) through
+    # RubyLLM::ActiveRecord::Usage, which skips RubyLlmUsage's callbacks that roll costs up to the owner.
+    config.to_prepare do
+      RubyLLM::Accounting::Usage.ledger = ::RubyLlmUsage
+    end
+
     initializer "cm_admin.otp_auth" do
       Devise::Models.autoload(:CmAdminAuthenticatable, "devise/models/cm_admin_authenticatable")
     end
@@ -111,8 +117,10 @@ module CmAdmin
       Rails.autoloaders.main.push_dir(contracts_path, namespace: ::Contracts)
       Rails.autoloaders.main.push_dir(blueprints_path, namespace: ::Blueprints)
 
-      app.config.eager_load_paths << contracts_path
-      app.config.eager_load_paths << blueprints_path
+      eager_load_paths = app.config.eager_load_paths.map(&:to_s)
+      [contracts_path, blueprints_path].each do |path|
+        app.config.eager_load_paths << path.to_s unless eager_load_paths.include?(path.to_s)
+      end
     end
 
     initializer "cm_admin.dry_validation_macros" do
