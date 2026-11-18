@@ -35,7 +35,7 @@ export function syncTelInputsToE164(form) {
       }
     }
     let hidden = input.parentElement.querySelector(
-      `input[type="hidden"][name="${CSS.escape(name)}"]`,
+      `input[type="hidden"][name="${CSS.escape(name)}"]`
     );
     if (!hidden) {
       hidden = document.createElement("input");
@@ -91,7 +91,7 @@ export function validateForm(form) {
       let empty = !field.value.trim();
       if (empty && uploadWrapper) {
         empty = !uploadWrapper.querySelector(
-          '[data-section="destroy-attachment"]:not(.hidden)',
+          '[data-section="destroy-attachment"]:not(.hidden)'
         );
       }
       if (!empty) return;
@@ -123,7 +123,7 @@ export function validateForm(form) {
 
   element.querySelectorAll(".nested_input_validation").forEach((field) => {
     const target = field.parentElement?.parentElement?.querySelector(
-      `.${field.dataset.className}`,
+      `.${field.dataset.className}`
     );
     target?.classList.toggle("hidden", Boolean(field.value.trim()));
     if (field.value.trim()) return;
@@ -133,7 +133,7 @@ export function validateForm(form) {
 
   if (errors.length > 0) {
     errors.sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
     );
     const firstErrorField =
       errors[0].closest(".form-field, .form-floating") || errors[0];
@@ -204,7 +204,7 @@ export default class extends Controller {
     if (document.querySelector("[data-ct-progressive-form]")) return;
     if (!window.hasUnsavedChanges) return;
     const confirmed = confirm(
-      "You have unsaved changes. Are you sure you want to leave this page?",
+      "You have unsaved changes. Are you sure you want to leave this page?"
     );
     if (!confirmed) event.preventDefault();
     window.hasUnsavedChanges = false;
@@ -270,7 +270,11 @@ export default class extends Controller {
   // trigger runs them first and only submits natively if none prevented it.
   submitForm(form) {
     if (window.jQuery) {
-      window.jQuery(form).trigger("submit");
+      const event = window.jQuery.Event("submit");
+      window.jQuery(form).trigger(event);
+      if (typeof form.submit !== "function" && !event.isDefaultPrevented()) {
+        HTMLFormElement.prototype.submit.call(form);
+      }
     } else {
       HTMLFormElement.prototype.submit.call(form);
     }
@@ -285,7 +289,7 @@ export default class extends Controller {
   async saveAndContinue(form) {
     this.showLoading();
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
-      filterActiveLexxyEditor,
+      filterActiveLexxyEditor
     );
     const body = new FormData(form);
     editors.forEach((editor) => {
@@ -302,8 +306,8 @@ export default class extends Controller {
       headers: {
         Accept: "application/json",
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
-          ?.content,
-      },
+          ?.content
+      }
     };
     if (isMultipart) {
       options.body = body;
@@ -339,12 +343,12 @@ export default class extends Controller {
         throw new Error(`Form reload failed: ${response.status}`);
       const content = new DOMParser().parseFromString(
         await response.text(),
-        "text/html",
+        "text/html"
       );
       const scrollY = window.scrollY;
       document.querySelectorAll(".nested-field-wrapper").forEach((wrapper) => {
         const replacement = content.querySelector(
-          `[data-table-name="${wrapper.dataset.tableName}"]`,
+          `[data-table-name="${wrapper.dataset.tableName}"]`
         );
         if (!replacement) return;
         const destroyedRecords = [...wrapper.querySelectorAll(".destroy-field")]
@@ -353,7 +357,7 @@ export default class extends Controller {
             (field) =>
               field
                 .closest(".nested-fields")
-                ?.querySelector('input[name*="[id]"]')?.value,
+                ?.querySelector('input[name*="[id]"]')?.value
           )
           .filter(Boolean);
         wrapper.replaceWith(replacement);
@@ -376,7 +380,7 @@ export default class extends Controller {
       console.error("Error reloading form:", error);
       toastMessage(
         "Error reloading form content. Please refresh the page.",
-        "error",
+        "error"
       );
     }
   }
@@ -426,7 +430,7 @@ export default class extends Controller {
   hideDropdown() {
     document
       .querySelectorAll(
-        ".menu-toggle-split.show, .menu.table-action-dropdown.show",
+        ".menu-toggle-split.show, .menu.table-action-dropdown.show"
       )
       .forEach((el) => el.classList.remove("show"));
   }
