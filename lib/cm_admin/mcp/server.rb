@@ -4,7 +4,8 @@ module CmAdmin
       GLOBAL_TOOLS = [
         Tools::Global::ListModelsTool,
         Tools::Global::FetchOptionsTool,
-        Tools::Global::CurrentUserTool
+        Tools::Global::CurrentUserTool,
+        Tools::Global::FileUploadRequestTool
       ].freeze
 
       class << self

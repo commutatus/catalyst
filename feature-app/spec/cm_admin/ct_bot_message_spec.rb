@@ -36,7 +36,7 @@ RSpec.describe CtBotMessage, type: :model do
 
     it "allows a user message without content when files are attached" do
       message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation, content: nil)
-      message.files.attach(io: File.open(Rails.root.join("spec/support/fixtures/download.txt")),
+      message.attachments.attach(io: File.open(Rails.root.join("spec/support/fixtures/download.txt")),
         filename: "download.txt", content_type: "text/plain")
 
       expect(message).to be_valid
@@ -44,11 +44,43 @@ RSpec.describe CtBotMessage, type: :model do
 
     it "rejects files larger than the size limit" do
       message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation, content: nil)
-      message.files.attach(io: StringIO.new("x" * (CtBotMessage::MAX_FILE_SIZE + 1)),
+      message.attachments.attach(io: StringIO.new("x" * (CtBotMessage::MAX_FILE_SIZE + 1)),
         filename: "too_big.txt", content_type: "text/plain")
 
       expect(message).not_to be_valid
-      expect(message.errors[:files]).to include("must be smaller than 10MB each")
+      expect(message.errors[:attachments]).to include("must be smaller than 10MB each")
+    end
+
+    it "does not allow a user message while the previous one is still processing" do
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+
+      message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+
+      expect(message).not_to be_valid
+      expect(message.errors[:base]).to include("cannot be sent while the previous message is still processing")
+    end
+
+    it "does not allow a user message while a reply is running" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+      conversation.update!(claim_token: SecureRandom.uuid, claimed_until: 1.minute.from_now)
+
+      message = FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+
+      expect(message).not_to be_valid
+      expect(message.errors[:base]).to include("cannot be sent while the previous message is still processing")
+    end
+
+    it "allows a user message once the previous reply completes" do
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
+
+      expect(FactoryBot.build(:ct_bot_message, :from_user, ct_bot_conversation: conversation)).to be_valid
+    end
+
+    it "allows an assistant message while a user message is still processing" do
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+
+      expect(FactoryBot.build(:ct_bot_message, ct_bot_conversation: conversation)).to be_valid
     end
   end
 
@@ -72,13 +104,17 @@ RSpec.describe CtBotMessage, type: :model do
       expect(message.completed_at).to be_present
     end
 
-    it "creates a pending assistant reply and enqueues the reply job for a user message" do
-      expect do
-        FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
-      end.to change { conversation.ct_bot_messages.assistant.pending.count }.by(1)
+    it "marks a pending assistant message as success once the model finishes it" do
+      message = FactoryBot.create(:ct_bot_message, :pending_reply, ct_bot_conversation: conversation)
+      message.update!(finish_reason: "tool_calls")
 
-      pending_reply = conversation.ct_bot_messages.assistant.pending.last
-      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+      expect(message).to be_success
+    end
+
+    it "enqueues the reply job for a user message" do
+      FactoryBot.create(:ct_bot_message, :from_user, ct_bot_conversation: conversation)
+
+      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
     end
 
     it "does not request a reply for an assistant message" do
@@ -136,10 +172,12 @@ RSpec.describe CtBotMessage, type: :model do
   end
 
   describe "#refresh_total_cost!" do
-    it "sums the message cost trackings and refreshes the conversation total" do
+    it "sums the message usage ledger and refreshes the conversation total" do
       message = FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation)
-      CtCostTracking.create!(trackable: message, provider: "openrouter", model: "test", total_cost_cents: 150)
-      CtCostTracking.create!(trackable: message, provider: "openrouter", model: "test", total_cost_cents: 50)
+      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+        status: "succeeded", total_cost: 1.5)
+      RubyLlmUsage.create!(message:, operation: "chat", provider: "openrouter", model: "test",
+        status: "succeeded", total_cost: 0.5)
 
       expect(message.reload.total_cost_cents).to eq(200)
       expect(conversation.reload.total_cost_cents).to eq(200)

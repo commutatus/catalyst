@@ -1,8 +1,11 @@
 module CmAdmin
   class McpController < ::ActionController::API
     wrap_parameters false
+    include ActiveStorage::SetCurrent
 
     before_action :authenticate!
+
+    rate_limit to: 300, within: 1.minute
 
     TRANSPORT_MUTEX = Mutex.new
     private_constant :TRANSPORT_MUTEX
@@ -32,9 +35,7 @@ module CmAdmin
       token = extract_token
       return unauthorized("Authorization token required") if token.blank?
 
-      api_token = ::ApiToken.where(token_type: :pat)
-        .where("expires_at IS NULL OR expires_at > ?", Time.current)
-        .find_by(token: token)
+      api_token = ::ApiToken.find_live_pat(token)
       return unauthorized("Invalid or expired token") unless api_token
 
       ::Current.user = api_token.user

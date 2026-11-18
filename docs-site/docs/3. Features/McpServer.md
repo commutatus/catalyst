@@ -440,10 +440,36 @@ end
 `cm_new` form. Its input schema comes from the `cm_new` form: fields in sections
 (top-level or inside `step` blocks of progressive forms), rows, sections inside
 rows and `nested_form_section`s, plus each `nested_form_field` as
-`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden and
-file upload fields aren't inputs, and sections with `partial:` or
-`dynamic_fields` are skipped. Select fields with a `helper_method` expose
-`x-helper-method`, so clients call `fetch_options` to get valid values.
+`<association>_attributes` (needs `accepts_nested_attributes_for`). Hidden
+fields aren't inputs, and sections with `partial:` or `dynamic_fields` are
+skipped. Select fields with a `helper_method` expose `x-helper-method`, so
+clients call `fetch_options` to get valid values.
+
+File upload fields (`single_file_upload`, `multi_file_upload`) take an object
+with one of these keys:
+
+- `signed_id`: preferred for files. Get it from `file_upload_request` (below),
+  after the bytes are uploaded. The file never passes through the chat.
+- `base64` (plus a required `filename`, optional `content_type`): only for small
+  files, since the bytes go through the chat.
+- `url`: a public http(s) URL the server downloads (optional `filename` and
+  `content_type`). Redirects are not followed, and hosts that resolve to
+  loopback, private or link-local addresses are rejected.
+
+Multi-file fields take an array of these objects. Attaching replaces the existing
+file(s). Uploads are capped at 500 MB and validated by the model's own attachment
+rules.
+
+### Uploading large files without the chat
+
+Call `file_upload_request` with `filename`, `byte_size`, a base64 MD5 `checksum`
+(`openssl dgst -md5 -binary FILE | base64`) and optionally `content_type`. It
+returns `upload_url`, `upload_headers` and `signed_id`. Then PUT the bytes to
+`upload_url` with those headers (for example `curl -X PUT -H "Content-Type: …"
+--upload-file FILE "$UPLOAD_URL"`), and pass `{"signed_id": "…"}` as the file
+field's value. The upload URL expires in 15 minutes and the `signed_id` in one
+hour. A `signed_id` can be used once, and the server rejects it if its bytes
+were never uploaded.
 
 Input is filtered the way the rendered form would filter it: values for fields
 hidden by a field, section or nested section `display_if` are dropped (the
@@ -459,6 +485,18 @@ a `Validation failed` error (same shape as model validation errors), including
 inside `nested_form_field` rows. Fields populated from `options_url` can't be
 checked locally and are exempt.
 
+Attaching a new record to a parent needs no extra host configuration. Every
+`belongs_to` foreign key that the `cm_new` form doesn't already declare is
+exposed as an optional `<association>_id` input (e.g. `collection_id` on
+`collection_field_create`), with `x-model-name` pointing at the parent model —
+find IDs with the parent's `<parent>_list` / `<parent>_get` tools. Every
+`belongs_to` value sent to `<model>_create`, whether declared in the form or
+exposed this way, must be a parent the caller can see: it is resolved through
+the parent's index scope and must pass its `show` permission, otherwise the call
+fails with `Record not found` or `Forbidden`. Foreign keys aren't exposed for
+polymorphic associations, for parents without a cm-admin model, on
+`<model>_update`, or inside `nested_form_field` rows.
+
 `update` is also opt-in only. The `<model>_update` tool is built when the model
 has an `update` action and a `cm_edit` form. Its input schema is a required `id`
 plus the `cm_edit` form fields — all optional, so clients send only what needs
@@ -467,6 +505,10 @@ _not_ applied on update, and `hidden` fields resolve to the record's existing
 value. The same `display_if`, `disabled` and option-scope filtering described
 above applies, evaluated against the existing record merged with the submitted
 fields.
+
+File fields accept the same `signed_id`, `base64` or `url` objects as create.
+Sending a file replaces the record's current attachment, and omitting it leaves
+the file as is.
 
 In `<association>_attributes` rows, `id` selects an existing child to update
 (omitting it creates a new child, still gated by `is_creatable`), and

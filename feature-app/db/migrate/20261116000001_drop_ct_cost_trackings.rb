@@ -1,6 +1,10 @@
-class CreateCtCostTrackings < ActiveRecord::Migration[<%= ActiveRecord::VERSION::MAJOR %>.<%= ActiveRecord::VERSION::MINOR %>]
-  def change
-    create_table :ct_cost_trackings do |t|
+class DropCtCostTrackings < ActiveRecord::Migration[8.1]
+  def up
+    drop_table :ct_cost_trackings, if_exists: true
+  end
+
+  def down
+    create_table :ct_cost_trackings, if_not_exists: true do |t|
       t.references :trackable, polymorphic: true, null: false
       t.string :provider
       t.string :model

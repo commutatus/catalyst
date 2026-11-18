@@ -57,6 +57,30 @@ RSpec.describe "Chat widget", type: :request do
       expect(response.body).to include("I need a refund")
     end
 
+    it "shows a waiting indicator while the latest user message awaits a reply" do
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).to include('id="chat_widget_waiting"')
+    end
+
+    it "hides finished assistant messages that have no text" do
+      blank = FactoryBot.create(:ct_bot_message, :pending_reply, ct_bot_conversation: conversation)
+      blank.update!(finish_reason: "tool_calls")
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body).not_to include(ActionView::RecordIdentifier.dom_id(blank))
+      expect(response.body).not_to include('id="chat_widget_waiting"')
+    end
+
+    it "renders messages oldest first" do
+      FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation, content: "Here is your answer")
+
+      get "/cm_admin/bot_conversations/#{conversation.id}"
+
+      expect(response.body.index("I need a refund")).to be < response.body.index("Here is your answer")
+    end
+
     it "renders message links with target blank" do
       FactoryBot.create(:ct_bot_message, ct_bot_conversation: conversation,
         content: %(<a href="https://example.com/cm_admin/posts/1" target="_blank">View post</a>))
@@ -119,29 +143,28 @@ RSpec.describe "Chat widget", type: :request do
       expect(new_conversation.title).to eq("I need a refund")
 
       messages = new_conversation.ct_bot_messages.order(:id)
-      expect(messages.first).to have_attributes(role: "assistant", status: "success")
-      expect(messages.first.content.to_plain_text).to include(CtBotConversation.greeting)
-      expect(messages.second).to have_attributes(role: "user", status: "success")
-      expect(messages.second.content.to_plain_text).to include("I need a refund")
+      expect(messages.first).to have_attributes(role: "system", status: "success")
+      expect(messages.second).to have_attributes(role: "assistant", status: "success")
+      expect(messages.second.content.to_plain_text).to include(CtBotConversation.greeting)
+      expect(messages.third).to have_attributes(role: "user", status: "success")
+      expect(messages.third.content.to_plain_text).to include("I need a refund")
 
       expect(response).to have_http_status(:see_other)
       expect(response.location).to end_with("/cm_admin/bot_conversations/#{new_conversation.id}")
     end
 
-    it "queues a pending assistant reply for the first user message" do
+    it "queues the reply job for the first user message" do
       post "/cm_admin/bot_conversations", params: {ct_bot_message: {content: "I need a refund"}}
 
       new_conversation = CtBotConversation.order(:id).last
-      pending_reply = new_conversation.ct_bot_messages.assistant.pending.last
-      expect(pending_reply).to be_present
-      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+      expect(CtBotReplyJob).to have_received(:perform_later).with(new_conversation.id)
     end
 
     it "uses the attached file name as the title when there is no content" do
       file = Rack::Test::UploadedFile.new(Rails.root.join("spec/support/fixtures/download.txt"), "text/plain")
 
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [file]}}
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [file]}}
       end.to change(CtBotConversation, :count).by(1)
 
       expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
@@ -155,7 +178,7 @@ RSpec.describe "Chat widget", type: :request do
       )
 
       expect do
-        post "/cm_admin/bot_conversations", params: {ct_bot_message: {files: [blob.signed_id]}}
+        post "/cm_admin/bot_conversations", params: {ct_bot_message: {attachments: [blob.signed_id]}}
       end.to change(CtBotConversation, :count).by(1)
 
       expect(CtBotConversation.order(:id).last.title).to eq("download.txt")
@@ -199,12 +222,11 @@ RSpec.describe "Chat widget", type: :request do
       expect do
         post "/cm_admin/bot_conversations/#{conversation.id}/messages",
           params: {ct_bot_message: {content: "Hello"}}
-      end.to change { conversation.ct_bot_messages.count }.by(2)
+      end.to change { conversation.ct_bot_messages.count }.by(1)
 
       user_message = conversation.ct_bot_messages.where(role: :user).last
       expect(user_message).to have_attributes(role: "user", status: "success")
-      pending_reply = conversation.ct_bot_messages.assistant.pending.last
-      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
       expect(response).to have_http_status(:see_other)
       expect(response.location).to end_with("/cm_admin/bot_conversations/#{conversation.id}")
     end
