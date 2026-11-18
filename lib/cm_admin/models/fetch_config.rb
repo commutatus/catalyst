@@ -9,7 +9,7 @@ module CmAdmin
       def initialize(config)
         config = config.symbolize_keys
         @model = config.fetch(:model).to_s
-        @scope_name = config.fetch(:scope_name).to_s
+        @scope_name = config[:scope_name].to_s.presence || "all"
         @dependent_fields = Array(config[:dependent_fields]).map(&:to_s)
         @title_method = (config[:title_method].presence || :cm_display_name).to_s
         @value_method = (config[:value_method].presence || :id).to_s
