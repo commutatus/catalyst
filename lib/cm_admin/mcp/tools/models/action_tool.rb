@@ -49,7 +49,7 @@ module CmAdmin
             def action_params(args, extra = {})
               form_args = form_input.params_for(args.except(*reserved_arg_names))
               values = extra
-              values[model.model_name.param_key] = form_args if form_args.any?
+              values[model.model_name.param_key] = form_args if form_args.any? || form_input.any_input?
               ActionController::Parameters.new(values)
             end
 

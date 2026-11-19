@@ -8,11 +8,8 @@ module CmAdmin
         Tools::Global::FileUploadRequestTool
       ].freeze
 
-      LIST_TOOLS_MUTEX = Mutex.new
-      private_constant :LIST_TOOLS_MUTEX
-
       class << self
-        def build
+        def build(user: ::Current.user)
           project = Rails.application.config.x.project_settings
           env_prefix = Rails.env.production? ? "" : "#{Rails.env.downcase}_"
           new(
@@ -20,7 +17,7 @@ module CmAdmin
             title: "#{env_prefix}#{project.name}",
             version: ::CmAdmin::VERSION,
             instructions: server_instructions(project),
-            tools:,
+            tools: tools_for(user),
             description: server_description,
             configuration: ::MCP::Configuration.new(around_request: Instrumentation.method(:around_request))
           )
@@ -35,6 +32,13 @@ module CmAdmin
 
         def tools
           @tools ||= build_tools!
+        end
+
+        # Only the tools the user may run, so tools/list and tools/call never see the rest.
+        def tools_for(user)
+          ::CmAdmin::Authorization.load_permissions(user)
+          granted = Array(::CmCurrent.user_permissions).pluck(:ar_model_name, :action_name).to_set
+          tools.select { |tool| tool.visible_to?(granted) }
         end
 
         def build_tools!
@@ -57,23 +61,6 @@ module CmAdmin
             - Use current_user to identify the authenticated user behind the token.
           TEXT
         end
-      end
-
-      private
-
-      def list_tools(...)
-        ::CmAdmin::Authorization.load_permissions
-        LIST_TOOLS_MUTEX.synchronize { with_visible_tools { super } }
-      end
-
-      def with_visible_tools
-        all_tools = @tools
-        @tools = all_tools.select do |_name, tool|
-          !tool.respond_to?(:visible_to?) || tool.visible_to?(::Current.user)
-        end
-        yield
-      ensure
-        @tools = all_tools
       end
     end
   end

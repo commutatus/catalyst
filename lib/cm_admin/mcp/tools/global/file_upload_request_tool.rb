@@ -21,8 +21,8 @@ module CmAdmin
           annotations WRITE_ONLY_ANNOTATIONS
 
           class << self
-            def visible_to?(user = ::Current.user)
-              super && create_or_update_permitted?
+            def visible_to?(granted)
+              super && granted.any? { |(_model_name, action_name)| %w[create update].include?(action_name) }
             end
 
             def perform(args, _server_context)

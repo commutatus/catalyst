@@ -99,6 +99,19 @@ RSpec.describe "MCP custom and bulk action tools" do
       expect(record.reload.user_id).to eq(other_user.id)
     end
 
+    it "passes the form params key even when no form field values are given, like the UI" do
+      call_tool("demo_form_assign_user", "id" => record.id)
+
+      expect(cm_model.params[:demo_form]).to be_a(ActionController::Parameters)
+      expect(cm_model.params[:demo_form].permit(:user_id).to_h).to eq({})
+    end
+
+    it "omits the form params key for actions without a form" do
+      call_tool("demo_form_approve", "id" => record.id)
+
+      expect(cm_model.params).not_to have_key(:demo_form)
+    end
+
     it "is forbidden when the role lacks the action permission" do
       CmPermission.where(cm_role_id: role.id, ar_model_name: "DemoForm", action_name: "approve").destroy_all
 

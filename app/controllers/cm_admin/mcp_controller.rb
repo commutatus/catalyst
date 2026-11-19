@@ -7,29 +7,22 @@ module CmAdmin
 
     rate_limit to: 300, within: 1.minute
 
-    TRANSPORT_MUTEX = Mutex.new
-    private_constant :TRANSPORT_MUTEX
-
-    class << self
-      def transport
-        @transport ||= TRANSPORT_MUTEX.synchronize do
-          @transport ||= ::MCP::Server::Transports::StreamableHTTPTransport.new(
-            ::CmAdmin::Mcp::Server.build,
-            stateless: true,
-            dns_rebinding_protection: false # Disabled for local development and MCP compatibility
-          )
-        end
-      end
-    end
-
     def handle
-      status, headers, body = self.class.transport.handle_request(request)
+      status, headers, body = transport.handle_request(request)
       response.headers.merge!(headers)
       self.status = status
       self.response_body = body
     end
 
     private
+
+    def transport
+      ::MCP::Server::Transports::StreamableHTTPTransport.new(
+        ::CmAdmin::Mcp::Server.build,
+        stateless: true,
+        dns_rebinding_protection: false # Disabled for local development and MCP compatibility
+      )
+    end
 
     def authenticate!
       token = extract_token

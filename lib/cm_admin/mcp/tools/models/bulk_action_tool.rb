@@ -28,19 +28,26 @@ module CmAdmin
               filters = args["filters"].presence
               raise ArgumentError, "Provide record_ids or filters to select records" if record_ids.empty? && filters.nil?
 
+              scope = selection_scope
               failures = []
               ids = record_ids.filter_map do |id|
-                CmAdmin::Authorization.find_record(action_scope, id).id
+                CmAdmin::Authorization.find_record(scope, id).id
               rescue ActiveRecord::RecordNotFound
                 failures << failure_entry(id, nil, "Record not found or outside your permission scope")
                 nil
               end.uniq
               return [ids, failures] unless filters
 
-              scope = record_ids.any? ? action_scope.where(id: ids) : action_scope
+              scope = scope.where(id: ids) if record_ids.any?
               filtered = Filters.apply(scope, cm_model, filters).pluck(:id).uniq
               failures += (ids - filtered).map { |id| failure_entry(id, nil, "Record does not match the given filters") }
               [filtered, failures]
+            end
+
+            def selection_scope
+              index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
+              scopes = (Array(cm_model.default_scopes) + Array(index_action&.scopes)).compact.uniq
+              scopes.reduce(action_scope) { |records, scope| records.send(scope) }
             end
 
             def run_processor(ids, args)
@@ -100,7 +107,8 @@ module CmAdmin
             end
 
             def input_schema_hash(form_input, cm_model, cm_action)
-              form_properties = form_input.schema[:properties] || {}
+              form_schema = form_input.schema
+              form_properties = form_schema[:properties] || {}
               properties = {
                 record_ids: {
                   type: "array",
@@ -111,7 +119,7 @@ module CmAdmin
               }.merge(form_properties)
               filters = ToolSchema.filters_property(cm_model)
               properties[:filters] = filters if filters
-              {type: "object", properties:}
+              {type: "object", properties:, required: Array(form_schema[:required])}
             end
 
             def tool_description(cm_model, cm_action)

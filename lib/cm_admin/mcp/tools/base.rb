@@ -94,10 +94,8 @@ module CmAdmin
 
           def permission_action = action_suffix
 
-          def visible_to?(user = ::Current.user)
-            return true if cm_model.nil?
-
-            ::CmAdmin::Authorization.find_permission(cm_model.name, permission_action).present?
+          def visible_to?(granted)
+            cm_model.nil? || granted.include?([cm_model.name, permission_action.to_s])
           end
 
           private
