@@ -86,6 +86,23 @@ RSpec.describe CmAdmin::UserController, type: :controller do
     end
   end
 
+  describe "GET #user_tokens (tab page)" do
+    render_views
+
+    let(:actions) { Nokogiri::HTML.fragment(response.body).at_css(".entity-header__actions") }
+
+    before { get :user_tokens, params: merge_params(id: user.id) }
+
+    it "returns a OK status response" do
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "renders the member actions, like on the profile tab" do
+      expect(actions.at_css(".custom-action-list")).to be_present
+      expect(actions.at_css("a[href$='/users/#{user.id}/edit']")).to be_present
+    end
+  end
+
   describe "GET #index with a dashboard button" do
     render_views
 

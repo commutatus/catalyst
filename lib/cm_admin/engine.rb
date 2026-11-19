@@ -27,6 +27,7 @@ module CmAdmin
     # can run in an image build with no database. `db:seed` is excluded because
     # seeds legitimately need the admin models and routes.
     EXCLUDED_PROCESSES = %w[db: assets:].freeze
+    GENERATOR_COMMANDS = %w[Rails::Command::GenerateCommand Rails::Command::DestroyCommand].freeze
 
     # True for processes that never serve a request: db:/assets: rake tasks and
     # `rails generate` / `rails destroy`. In these processes cm-admin must not
@@ -43,8 +44,14 @@ module CmAdmin
       end
     end
 
+    # `ARGV` is unreliable here: Rails::Command.with_argv strips the command
+    # name before boot_application! runs, so `g`/`generate` is already gone by
+    # the time to_prepare callbacks fire. The command classes themselves are
+    # only loaded in generator/destroy processes, which makes them a reliable
+    # signal — unlike `defined?(::Rails::Generators)`, which any gem's eager
+    # require of "rails/generators" can trip in a normal server/console.
     def self.generator_running?
-      !defined?(::Rails::Generators).nil?
+      GENERATOR_COMMANDS.any? { |klass| Object.const_defined?(klass) }
     end
 
     paths.add "app/contracts", eager_load: true
@@ -86,6 +93,8 @@ module CmAdmin
     # RubyLLM's railtie writes one-shot usage rows (transcription, embedding, ...) through
     # RubyLLM::ActiveRecord::Usage, which skips RubyLlmUsage's callbacks that roll costs up to the owner.
     config.to_prepare do
+      next if CmAdmin::Engine.excluded_process_running?
+
       RubyLLM::Accounting::Usage.ledger = ::RubyLlmUsage
     end
 

@@ -3,7 +3,7 @@
   .modal-alerts data-modal-alerts-for=custom_action.name data-behaviour="modal-error-container"
   .custom-modal-body
     .modal-info
-      - current_model = @associated_model.presence || @model
+      - current_model = CmAdmin::Model.find_by(name: custom_action.model_name) || @associated_model.presence || @model
       = create_alerts(custom_action.alerts, @ar_object)&.html_safe    
       - if custom_action.action_type.to_sym == :bulk_action
         - if custom_action.display_type == :form_modal
