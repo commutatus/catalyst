@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Turbo } from "@hotwired/turbo-rails";
+
 import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 export default class extends Controller {
@@ -9,7 +10,7 @@ export default class extends Controller {
     recordId: String,
   };
 
-  open(event) {
+  open(_event) {
     if (this.fetching) return;
 
     const modalContainer = document.querySelector(

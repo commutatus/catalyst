@@ -5,7 +5,8 @@ export default class extends Controller {
   static values = { resendSeconds: { type: Number, default: 30 } };
 
   connect() {
-    if (this.hasOtpTarget) bootstrap.OtpInput.getOrCreateInstance(this.otpTarget).focus();
+    if (this.hasOtpTarget)
+      bootstrap.OtpInput.getOrCreateInstance(this.otpTarget).focus();
     if (!this.hasResendLinkTarget) return;
 
     this.remaining = this.resendSecondsValue;

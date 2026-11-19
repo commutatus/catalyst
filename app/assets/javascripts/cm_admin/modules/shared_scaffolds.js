@@ -1,5 +1,6 @@
-import { initializeComponents } from "cm_admin/modules/initialize_components";
 import intlTelInput from "intl-tel-input";
+
+import { initializeComponents } from "cm_admin/modules/initialize_components";
 
 $.ajaxSetup({
   headers: {
@@ -10,12 +11,12 @@ $.ajaxSetup({
 $(document).on(
   "keypress keyup blur",
   "[data-behaviour='decimal-only']",
-  function (e) {
-    var charCode = e.which ? e.which : e.keyCode;
+  (e) => {
+    const charCode = e.which ? e.which : e.keyCode;
     if (
       charCode > 31 &&
-      charCode != 46 &&
-      charCode != 45 &&
+      charCode !== 46 &&
+      charCode !== 45 &&
       (charCode < 48 || charCode > 57)
     )
       return false;
@@ -32,7 +33,7 @@ $(document).on(
         .val()
         .replace(/[^\d].-+/, ""),
     );
-    if ((event.which < 48 || event.which > 57) && event.which != 45) {
+    if ((event.which < 48 || event.which > 57) && event.which !== 45) {
       event.preventDefault();
     }
   },
@@ -64,7 +65,7 @@ let scrollManageFrame = null;
 function manageTableScroll() {
   // Use requestAnimationFrame for smooth, batched updates
   if (!scrollManageFrame) {
-    scrollManageFrame = requestAnimationFrame(function () {
+    scrollManageFrame = requestAnimationFrame(() => {
       // Cache the query for table wrappers
       const $tableWrappers = $(".table-wrapper").has(".row-action-cell");
 
@@ -113,7 +114,7 @@ onBootstrapEvent(
 onBootstrapEvent(
   "shown.bs.menu",
   '.row-action-cell [data-bs-toggle="menu"]',
-  function () {
+  () => {
     // Prevent scrolling when dropdown is open - this fires after show class is added
     manageTableScroll();
   },
@@ -151,7 +152,7 @@ onBootstrapEvent(
 );
 
 // Handle click outside to close dropdown and hide actions
-$(document).on("click", function (e) {
+$(document).on("click", (e) => {
   const $target = $(e.target);
 
   // If click is outside any row action dropdown
@@ -194,7 +195,7 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
   $.ajax({
     url: drawerFetchUrl,
     method: "GET",
-    success: function (response) {
+    success(response) {
       drawerContainer.html(response);
       const drawerForm = new bootstrap.Drawer(
         drawerContainer.children().first()[0],
@@ -204,13 +205,13 @@ $(document).on("click", '[data-behaviour="offcanvas"]', function (e) {
       intlTelInputInitialization();
       handleDrawerFormSubmission(drawerForm);
     },
-    error: function (error) {
-      console.log("Error:", error);
+    error(error) {
+      console.error("Error:", error);
     },
   });
 });
 
-$(document).on("turbo:load", function () {
+$(document).on("turbo:load", () => {
   const hash = window.location.hash;
   if (hash && hash.startsWith("#row-")) {
     const row = document.querySelector(hash);
@@ -230,7 +231,7 @@ onBootstrapEvent("hide.bs.dialog", ".dialog", function () {
 });
 
 // Fix for Select2 in dynamically loaded modals
-onBootstrapEvent("shown.bs.dialog", ".dialog", function (e) {
+onBootstrapEvent("shown.bs.dialog", ".dialog", function (_e) {
   const modalElement = $(this);
 
   modalElement.find(".select-2, select").each(function () {
@@ -248,7 +249,7 @@ onBootstrapEvent("shown.bs.dialog", ".dialog", function (e) {
   });
 });
 
-$(document).on("click", '[data-bs-dismiss="drawer"]', function (e) {
+$(document).on("click", '[data-bs-dismiss="drawer"]', (_e) => {
   $(document).off("submit", "[data-is-drawer-form='true']");
 });
 
@@ -267,10 +268,10 @@ function handleDrawerFormSubmission(drawerForm) {
     });
     const isMultipart = $(this).attr("enctype") === "multipart/form-data";
     const ajaxOptions = {
-      url: url,
+      url,
       method: $(this).attr("method"),
       data: null,
-      success: function (response) {
+      success(response) {
         $('[data-behavior="flag-alert"]').addClass("hidden");
         drawerForm.hide();
         $(document).off("submit", "[data-is-drawer-form='true']");
@@ -300,18 +301,18 @@ function handleDrawerFormSubmission(drawerForm) {
           });
         }
       },
-      error: function (error) {
+      error(error) {
         $('[data-behavior="flag-alert"]').removeClass("hidden");
         $('[data-behavior="error-list"]').html(error?.responseJSON?.message);
       },
     };
     if (isMultipart) {
-      ajaxOptions["data"] = new FormData($(this)[0]);
-      ajaxOptions["contentType"] = false;
-      ajaxOptions["processData"] = false;
+      ajaxOptions.data = new FormData($(this)[0]);
+      ajaxOptions.contentType = false;
+      ajaxOptions.processData = false;
       $.ajax(ajaxOptions);
     } else {
-      ajaxOptions["data"] = $(this).serialize();
+      ajaxOptions.data = $(this).serialize();
       $.ajax(ajaxOptions);
     }
   });
@@ -350,47 +351,48 @@ $(document).on("change", '[data-field-type="linked-field"]', function (e) {
   if (!target_url) return;
   const params = {};
   params[$(this).data("field-name")] = $(this).val();
-  const request_url = target_url + "?" + $.param(params);
+  const request_url = `${target_url}?${$.param(params)}`;
   $.ajax(request_url, {
     type: "GET",
-    success: function (data) {
+    success(data) {
       apply_response_to_field(data);
     },
-    error: function (jqxhr, textStatus, errorThrown) {
-      console.log(
-        "Something went wrong. Please try again later." + errorThrown,
+    error(jqxhr, textStatus, errorThrown) {
+      console.error(
+        `Something went wrong. Please try again later.${errorThrown}`,
       );
     },
   });
 });
 
 function apply_response_to_field(response) {
-  $.each(response["fields"], function (key, value) {
-    switch (value["target_type"]) {
+  $.each(response.fields, (key, value) => {
+    switch (value.target_type) {
       case "select":
-        update_options_in_select(value["target_value"]);
+        update_options_in_select(value.target_value);
         break;
       case "input":
-        update_options_input_value(value["target_value"]);
+        update_options_input_value(value.target_value);
         break;
       case "toggle_visibility":
-        toggle_field_visibility(value["target_value"]);
+        toggle_field_visibility(value.target_value);
+        break;
+      default:
+        break;
     }
   });
 }
 
 function update_options_input_value(field_obj) {
-  var input_tag = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
-  input_tag.val(field_obj["field_value"]);
+  const input_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
+  input_tag.val(field_obj.field_value);
 }
 
 function update_options_in_select(field_obj) {
-  const select_tag = $(
-    "#" + field_obj["table"] + "_" + field_obj["field_name"],
-  );
+  const select_tag = $(`#${field_obj.table}_${field_obj.field_name}`);
   if (select_tag.length === 0) return;
 
-  const options = field_obj["field_value"].map(function (value) {
+  const options = field_obj.field_value.map((value) => {
     return { value: value[1].toString(), text: value[0].toString() };
   });
   const tom_select = select_tag[0].tomselect;
@@ -404,7 +406,7 @@ function update_options_in_select(field_obj) {
   }
 
   select_tag.empty();
-  $.each(options, function (key, option) {
+  $.each(options, (key, option) => {
     select_tag.append(
       $("<option></option>").attr("value", option.value).text(option.text),
     );
@@ -412,36 +414,34 @@ function update_options_in_select(field_obj) {
 }
 
 function toggle_field_visibility(field_obj) {
-  var element = $("#" + field_obj["table"] + "_" + field_obj["field_name"]);
+  const element = $(`#${field_obj.table}_${field_obj.field_name}`);
   element.closest(".form-field").toggleClass("hidden");
 }
 
-$(document).ready(function () {
+$(document).ready(() => {
   $(".nested-field-wrapper").each(function () {
     replaceAccordionTitle($(this));
   });
 });
 
-var replaceAccordionTitle = function (element) {
-  var i = 0;
-  var table_name = $(element).data("table-name");
-  var model_name = $(element).data("model-name");
+const replaceAccordionTitle = function (element) {
+  let i = 0;
+  const table_name = $(element).data("table-name");
+  const model_name = $(element).data("model-name");
   $(element)
-    .find("[data-card-name='" + table_name + "']")
+    .find(`[data-card-name='${table_name}']`)
     .each(function () {
       i++;
-      var accordion_title = model_name + " " + i;
-      var accordion_id = table_name + "-" + i;
+      const accordion_title = `${model_name} ${i}`;
+      const accordion_id = `${table_name}-${i}`;
       $(this).find(".card-title").text(accordion_title);
-      $(this)
-        .find(".card-title")
-        .attr("data-bs-target", "#" + accordion_id);
+      $(this).find(".card-title").attr("data-bs-target", `#${accordion_id}`);
       $(this).find(".accordion-collapse").attr("id", accordion_id);
     });
   initializeComponents(false);
 };
 
-$(document).on("turbo:load", function () {
+$(document).on("turbo:load", () => {
   $(document).on(
     "cm-nested-forms:added cm-nested-forms:initialized",
     ".nested-field-wrapper, .nested-form-table-wrapper",
@@ -504,7 +504,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
       password,
       password_confirmation,
     },
-    success: function (response) {
+    success(response) {
       const modal = bootstrap.Dialog.getInstance(form.closest(".dialog")[0]);
       modal.hide();
       toastMessage(response?.message, "success");
@@ -512,7 +512,7 @@ $(document).on("submit", "[data-behaviour='change-password']", function (e) {
         window.location.reload();
       }, 1000);
     },
-    error: function (error) {
+    error(error) {
       $("[data-behaviour='change-password-error']")
         .removeClass("hidden")
         .html(error?.responseJSON?.message);
@@ -550,10 +550,10 @@ const intlTelInputInitialization = () => {
           .catch(() => callback("us"));
       },
       loadUtils: () => import("intl-tel-input-utils"),
-      initialCountry: initialCountry,
+      initialCountry,
       separateDialCode: [true, "true"].includes(separateDialCode),
-      onlyCountries: onlyCountries,
-      excludeCountries: excludeCountries,
+      onlyCountries,
+      excludeCountries,
     });
 
     input.itiInstance = iti;

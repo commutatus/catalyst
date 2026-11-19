@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
+
 import {
   clearViewState,
   getViewState,
   markViewChanged,
   setViewState,
-  VIEW_CHANGED_EVENT
+  VIEW_CHANGED_EVENT,
 } from "cm_admin/utils/view_state";
 
 const ITEM_SELECTOR = "[data-section='cm-index-preference-item']";
@@ -41,13 +42,13 @@ export default class extends Controller {
     });
 
     this.applyButton = this.element.querySelector(
-      '[data-behaviour="apply-index-preference"]'
+      '[data-behaviour="apply-index-preference"]',
     );
     this.applyHandler = () => this.applyColumns();
     this.applyButton?.addEventListener("click", this.applyHandler);
 
     this.resetButton = this.element.querySelector(
-      '[data-behaviour="reset-index-preference"]'
+      '[data-behaviour="reset-index-preference"]',
     );
     this.resetHandler = () => this.resetView();
     this.resetButton?.addEventListener("click", this.resetHandler);
@@ -71,7 +72,7 @@ export default class extends Controller {
   connectPerPage() {
     this.perPageHandler = (event) => this.updatePerPage(event);
     this.perPageLinks = this.element.querySelectorAll(
-      '[data-behaviour="cm-per-page"]'
+      '[data-behaviour="cm-per-page"]',
     );
     this.perPageLinks.forEach((link) => {
       link.addEventListener("click", this.perPageHandler);
@@ -90,7 +91,7 @@ export default class extends Controller {
     this.hiddenModalHandler &&
       this.element.removeEventListener(
         "hidden.bs.dialog",
-        this.hiddenModalHandler
+        this.hiddenModalHandler,
       );
     this.frameLoadHandler &&
       document.removeEventListener("turbo:frame-load", this.frameLoadHandler);
@@ -130,7 +131,7 @@ export default class extends Controller {
     clearViewState(this.storageKey);
     this.renderModal({
       visible: JSON.parse(this.element.dataset.defaultColumns),
-      hidden: JSON.parse(this.element.dataset.defaultHiddenColumns || "[]")
+      hidden: JSON.parse(this.element.dataset.defaultHiddenColumns || "[]"),
     });
 
     const url = new URL(window.location.href);
@@ -141,8 +142,8 @@ export default class extends Controller {
     markViewChanged();
     document.dispatchEvent(
       new CustomEvent(VIEW_CHANGED_EVENT, {
-        detail: { afterSave: () => Turbo.visit(url.toString()) }
-      })
+        detail: { afterSave: () => Turbo.visit(url.toString()) },
+      }),
     );
   }
 
@@ -160,7 +161,7 @@ export default class extends Controller {
   modalColumns() {
     return {
       visible: this.columnNamesIn(this.visibleColumnsList()),
-      hidden: this.columnNamesIn(this.hiddenColumnsList())
+      hidden: this.columnNamesIn(this.hiddenColumnsList()),
     };
   }
 
@@ -168,7 +169,7 @@ export default class extends Controller {
     if (!list) return [];
 
     return [...list.querySelectorAll(CHECKBOX_SELECTOR)].map(
-      (checkbox) => checkbox.value
+      (checkbox) => checkbox.value,
     );
   }
 
@@ -176,8 +177,8 @@ export default class extends Controller {
     const items = new Map(
       [...this.element.querySelectorAll(ITEM_SELECTOR)].map((item) => [
         item.querySelector(CHECKBOX_SELECTOR).value,
-        item
-      ])
+        item,
+      ]),
     );
 
     const place = (name, list, checked) => {
@@ -192,7 +193,7 @@ export default class extends Controller {
     visible.forEach((name) => place(name, this.visibleColumnsList(), true));
     hidden.forEach((name) => place(name, this.hiddenColumnsList(), false));
     [...items.keys()].forEach((name) =>
-      place(name, this.visibleColumnsList(), true)
+      place(name, this.visibleColumnsList(), true),
     );
 
     this.toggleHiddenWrapper();
@@ -217,9 +218,9 @@ export default class extends Controller {
         .forEach((cell) => {
           cell.classList.toggle(
             "d-none",
-            hiddenNames.has(cell.dataset.columnName)
+            hiddenNames.has(cell.dataset.columnName),
           );
-          row.insertBefore(cell, anchor);
+          anchor.before(cell);
         });
     });
   }
@@ -261,7 +262,7 @@ export default class extends Controller {
     const { perPage } = getViewState(this.storageKey);
     const url = new URL(window.location.href);
     const activePerPage = document.querySelector(
-      '[data-behaviour="cm-per-page"].active'
+      '[data-behaviour="cm-per-page"].active',
     )?.dataset.perPage;
 
     if (

@@ -5,7 +5,7 @@ window.cmSelect = function (element, options = {}) {
     onSuccess,
     onError,
     reinitializeSelect = true,
-    disableLocalSearch = false
+    disableLocalSearch = false,
   } = options;
 
   const el =
@@ -17,8 +17,8 @@ window.cmSelect = function (element, options = {}) {
     return;
   }
 
-  let settings = {
-    plugins: ["dropdown_input"]
+  const settings = {
+    plugins: ["dropdown_input"],
   };
 
   // Dialogs and drawers render in the browser's top layer, so the dropdown
@@ -70,11 +70,11 @@ window.cmSelect = function (element, options = {}) {
     };
 
     window.addEventListener("resize", this._cmDropdownSyncHandler, {
-      passive: true
+      passive: true,
     });
     window.addEventListener("scroll", this._cmDropdownSyncHandler, {
       passive: true,
-      capture: true
+      capture: true,
     });
   };
 
@@ -148,8 +148,8 @@ window.cmSelect = function (element, options = {}) {
   };
 
   const existingOnInitialize = settings.onInitialize;
-  settings.onInitialize = function () {
-    existingOnInitialize?.apply(this, arguments);
+  settings.onInitialize = function (...args) {
+    existingOnInitialize?.apply(this, args);
     const setFixedDropdownPosition = () => {
       if (!this.dropdown || !this.control) return;
       const rect = this.control.getBoundingClientRect();
@@ -168,26 +168,26 @@ window.cmSelect = function (element, options = {}) {
   };
 
   const existingOnChange = settings.onChange;
-  settings.onChange = function () {
-    existingOnChange?.apply(this, arguments);
+  settings.onChange = function (...args) {
+    existingOnChange?.apply(this, args);
     toggleFloatingLabel(this);
   };
 
   const existingOnFocus = settings.onFocus;
-  settings.onFocus = function () {
-    existingOnFocus?.apply(this, arguments);
+  settings.onFocus = function (...args) {
+    existingOnFocus?.apply(this, args);
     if (floatingWrapper) floatingWrapper.classList.add("active");
   };
 
   const existingOnBlur = settings.onBlur;
-  settings.onBlur = function () {
-    existingOnBlur?.apply(this, arguments);
+  settings.onBlur = function (...args) {
+    existingOnBlur?.apply(this, args);
     toggleFloatingLabel(this);
   };
 
   const existingOnDropdownOpen = settings.onDropdownOpen;
-  settings.onDropdownOpen = function () {
-    existingOnDropdownOpen?.apply(this, arguments);
+  settings.onDropdownOpen = function (...args) {
+    existingOnDropdownOpen?.apply(this, args);
     enableDropdownSync.call(this);
     if (this._cmSyncFixedDropdownPosition) this._cmSyncFixedDropdownPosition();
     requestAnimationFrame(() => {
@@ -203,8 +203,8 @@ window.cmSelect = function (element, options = {}) {
   };
 
   const existingOnDropdownClose = settings.onDropdownClose;
-  settings.onDropdownClose = function () {
-    existingOnDropdownClose?.apply(this, arguments);
+  settings.onDropdownClose = function (...args) {
+    existingOnDropdownClose?.apply(this, args);
     disableDropdownSync.call(this);
   };
   if (!reinitializeSelect && el.tomselect) return;
@@ -218,7 +218,7 @@ window.cmSelect = function (element, options = {}) {
 
 function buildUrlWithQuery(url, queryData, searchQuery) {
   queryData ||= {};
-  queryData["search"] = searchQuery;
+  queryData.search = searchQuery;
 
   const queryParams = new URLSearchParams(queryData).toString();
   return `${url}?${queryParams}`;

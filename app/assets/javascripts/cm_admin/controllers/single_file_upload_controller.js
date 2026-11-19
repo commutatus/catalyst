@@ -16,8 +16,8 @@ import {
   handleUploadDragOver,
   handleUploadDrop,
 } from "cm_admin/controllers/upload_preview_helpers";
-import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { DirectFileUploader } from "cm_admin/utils/direct_file_uploader";
+import { FileSizeValidator } from "cm_admin/utils/file_size_validator";
 import { trackPendingUpload } from "cm_admin/utils/upload_form_state";
 
 export default class extends Controller {
@@ -32,7 +32,9 @@ export default class extends Controller {
   }
 
   get uploadUrl() {
-    return this.hasInputTarget ? this.inputTarget.dataset.directUploadUrl : null;
+    return this.hasInputTarget
+      ? this.inputTarget.dataset.directUploadUrl
+      : null;
   }
 
   inputChanged() {
@@ -52,9 +54,12 @@ export default class extends Controller {
 
     const maxSizeBytes = this.inputTarget.dataset.maxFileSize;
     if (maxSizeBytes) {
-      const isValid = FileSizeValidator.validateFileSize(file, parseInt(maxSizeBytes));
+      const isValid = FileSizeValidator.validateFileSize(
+        file,
+        parseInt(maxSizeBytes, 10),
+      );
       if (!isValid) {
-        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes), 1);
+        FileSizeValidator.showFileSizeError(parseInt(maxSizeBytes, 10), 1);
         this.clearInput();
         this.showLabel();
         return;
@@ -111,7 +116,10 @@ export default class extends Controller {
       .catch((error) => {
         uploadEnded();
         if (error.name === "AbortError") return;
-        markUploadProgressFailed(progressEl, "click->single-file-upload#retryUpload");
+        markUploadProgressFailed(
+          progressEl,
+          "click->single-file-upload#retryUpload",
+        );
         if (this.activeUploader === uploader) this.activeUploader = null;
         // The file stays in the input, so a normal form submit still uploads it.
       });
@@ -228,7 +236,12 @@ export default class extends Controller {
     this.previewTarget
       .querySelectorAll(DESTROY_ATTACHMENT_SELECTOR)
       .forEach((wrapper) => {
-        if (wrapper.querySelector(`input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`)) return;
+        if (
+          wrapper.querySelector(
+            `input[name="${ATTACHMENT_DESTROY_IDS_INPUT_NAME}"]`,
+          )
+        )
+          return;
         wrapper._upload?.uploadEnded?.();
         wrapper.remove();
       });

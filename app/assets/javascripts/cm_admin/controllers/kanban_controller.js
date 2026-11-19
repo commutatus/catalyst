@@ -44,7 +44,7 @@ export default class extends Controller {
   loadMoreRecords(element) {
     const queryString = window.location.search;
     const currentPage = element.dataset.page || "1";
-    const nextPage = parseInt(currentPage) + 1;
+    const nextPage = parseInt(currentPage, 10) + 1;
 
     const kanbanContainer = element.closest(".kanban-container");
     if (!kanbanContainer) return;

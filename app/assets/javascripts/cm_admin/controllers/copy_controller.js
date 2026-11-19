@@ -7,7 +7,7 @@ const turndown = new TurndownService({
   hr: "---",
   codeBlockStyle: "fenced",
   bulletListMarker: "-",
-  emDelimiter: "_"
+  emDelimiter: "_",
 }).use(gfm);
 
 export default class extends Controller {
@@ -31,7 +31,10 @@ export default class extends Controller {
 
   copyableText() {
     if (this.hasSourceTarget) {
-      return { text: turndown.turndown(this.sourceTarget.innerHTML), html: this.sourceTarget.innerHTML.trim() };
+      return {
+        text: turndown.turndown(this.sourceTarget.innerHTML),
+        html: this.sourceTarget.innerHTML.trim(),
+      };
     }
 
     const wrapper = this.element.closest(".cell-content-wrapper");
@@ -44,7 +47,10 @@ export default class extends Controller {
       if (anchor) {
         const linkText = anchor.textContent.replace(/\s+/g, " ").trim();
         const linkHref = anchor.href;
-        return { text: linkText, html: `<a href="${linkHref}">${linkText}</a>` };
+        return {
+          text: linkText,
+          html: `<a href="${linkHref}">${linkText}</a>`,
+        };
       }
     }
 
@@ -73,21 +79,23 @@ export default class extends Controller {
   async writeToClipboard(text, html) {
     try {
       const clipboardItemData = {
-        "text/plain": new Blob([text], { type: "text/plain" })
+        "text/plain": new Blob([text], { type: "text/plain" }),
       };
 
       if (html && html !== text) {
-        clipboardItemData["text/html"] = new Blob([html], { type: "text/html" });
+        clipboardItemData["text/html"] = new Blob([html], {
+          type: "text/html",
+        });
       }
 
       const clipboardItem = new ClipboardItem(clipboardItemData);
       await navigator.clipboard.write([clipboardItem]);
       return true;
-    } catch (error) {
+    } catch (_error) {
       try {
         await navigator.clipboard.writeText(text);
         return true;
-      } catch (fallbackError) {
+      } catch (_fallbackError) {
         const textarea = document.createElement("textarea");
         textarea.value = text;
         textarea.setAttribute("readonly", "");

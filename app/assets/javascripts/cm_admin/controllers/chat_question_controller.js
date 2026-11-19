@@ -8,7 +8,7 @@ export default class extends Controller {
     "back",
     "next",
     "submit",
-    "error"
+    "error",
   ];
 
   connect() {
@@ -47,8 +47,8 @@ export default class extends Controller {
     this.dotTargets.forEach((dot, index) =>
       dot.classList.toggle(
         "is-answered",
-        this.isAnswered(this.stepTargets[index])
-      )
+        this.isAnswered(this.stepTargets[index]),
+      ),
     );
     const current = this.stepTargets[this.current];
     if (!this.isRequired(current) || this.isAnswered(current))
@@ -87,7 +87,7 @@ export default class extends Controller {
       step.hidden = stepIndex !== index;
     });
     this.dotTargets.forEach((dot, dotIndex) =>
-      dot.setAttribute("aria-current", dotIndex === index ? "step" : "false")
+      dot.setAttribute("aria-current", dotIndex === index ? "step" : "false"),
     );
     if (this.hasCounterTarget)
       this.counterTarget.textContent = `${index + 1} of ${this.stepTargets.length}`;
@@ -128,7 +128,7 @@ export default class extends Controller {
 
   get firstUnanswered() {
     return this.stepTargets.findIndex(
-      (step) => this.isRequired(step) && !this.isAnswered(step)
+      (step) => this.isRequired(step) && !this.isAnswered(step),
     );
   }
 }

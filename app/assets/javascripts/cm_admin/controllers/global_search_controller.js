@@ -47,7 +47,7 @@ export default class extends Controller {
 
   isAnotherModalOpen() {
     const openModals = document.querySelectorAll(
-      "dialog.dialog[open], dialog.drawer[open]"
+      "dialog.dialog[open], dialog.drawer[open]",
     );
     return openModals.length > 0;
   }
@@ -85,8 +85,8 @@ export default class extends Controller {
         `${this.urlValue}?q=${encodeURIComponent(searchQuery)}`,
         {
           headers: { Accept: "text/vnd.turbo-stream.html" },
-          signal: this.abortController.signal
-        }
+          signal: this.abortController.signal,
+        },
       );
 
       if (!res.ok) {
@@ -105,6 +105,7 @@ export default class extends Controller {
   }
 
   resetStatus() {
+    // eslint-disable-next-line no-unsanitized/property -- restores this element's own earlier innerHTML snapshot
     this.statusTarget.innerHTML = this.defaultStatusHtml;
     this.resultsTarget.style.display = "none";
     this.statusTarget.style.display = "block";
@@ -146,12 +147,14 @@ export default class extends Controller {
           }
         }
         break;
+      default:
+        break;
     }
   }
 
   get resultItems() {
     return this.resultsTarget.querySelectorAll(
-      ".global-search__result-container"
+      ".global-search__result-container",
     );
   }
 
@@ -160,7 +163,7 @@ export default class extends Controller {
     items.forEach((item, index) => {
       item.classList.toggle(
         "global-search__result-container--active",
-        index === this.activeIndex
+        index === this.activeIndex,
       );
     });
 

@@ -1,16 +1,17 @@
 import { Controller } from "@hotwired/stimulus";
+import * as bootstrap from "bootstrap";
+
 import {
   getParamsAsObject,
-  hasActiveFilters
+  hasActiveFilters,
 } from "cm_admin/controllers/filter_controller";
 import {
   CLEARED_VIEW_PARAM,
   clearViewState,
   getViewState,
   takeViewChanged,
-  VIEW_CHANGED_EVENT
+  VIEW_CHANGED_EVENT,
 } from "cm_admin/utils/view_state";
-import * as bootstrap from "bootstrap";
 
 const VIEW_QUERY_KEYS = [
   "current_ct_page_view_id",
@@ -19,7 +20,7 @@ const VIEW_QUERY_KEYS = [
   "page",
   "sort",
   "view_type",
-  "per_page"
+  "per_page",
 ];
 
 export default class extends Controller {
@@ -40,7 +41,7 @@ export default class extends Controller {
     "editForm",
     "editNameInput",
     "viewButton",
-    "viewButtonLabel"
+    "viewButtonLabel",
   ];
 
   connect() {
@@ -71,9 +72,9 @@ export default class extends Controller {
       headers: {
         Accept: "text/vnd.turbo-stream.html",
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')
-          ?.content
+          ?.content,
       },
-      body
+      body,
     })
       .then((response) => {
         if (!response.ok) throw new Error(response.statusText);
@@ -94,7 +95,7 @@ export default class extends Controller {
       this.visibleColumnsTarget,
       this.hiddenColumnsTarget,
       this.recordsPerPageTarget,
-      this.viewTypeTarget
+      this.viewTypeTarget,
     ];
   }
 
@@ -103,7 +104,7 @@ export default class extends Controller {
 
     this.fillViewFields();
     const isDefaultView = this.viewFields().every(
-      (field) => field.value === field.dataset.default
+      (field) => field.value === field.dataset.default,
     );
     this.viewButtonLabelTarget.textContent = isDefaultView
       ? "Saved Views"
@@ -114,12 +115,12 @@ export default class extends Controller {
     if (!this.hasViewButtonTarget) return;
 
     clearTimeout(this.savedTimeout);
-    this.originalViewButtonContent =
-      this.originalViewButtonContent || this.viewButtonTarget.innerHTML;
+    this.originalViewButtonContent ||= this.viewButtonTarget.innerHTML;
     this.viewButtonTarget.innerHTML =
       'Saved <i class="fa-regular fa-circle-check"></i>';
 
     this.savedTimeout = setTimeout(() => {
+      // eslint-disable-next-line no-unsanitized/property -- restores this element's own earlier innerHTML snapshot
       this.viewButtonTarget.innerHTML = this.originalViewButtonContent;
       this.originalViewButtonContent = null;
     }, 3000);
@@ -129,7 +130,7 @@ export default class extends Controller {
     const term = this.searchInputTarget.value.trim();
     const url = new URL(
       this.searchInputTarget.dataset.listUrl,
-      window.location.href
+      window.location.href,
     );
 
     if (term) {
@@ -139,7 +140,7 @@ export default class extends Controller {
     }
 
     fetch(url, {
-      headers: { Accept: "text/vnd.turbo-stream.html" }
+      headers: { Accept: "text/vnd.turbo-stream.html" },
     })
       .then((response) => response.text())
       .then((html) => Turbo.renderStreamMessage(html))
@@ -158,7 +159,7 @@ export default class extends Controller {
 
     const url = this.urlWithoutViewParams();
     const viewParams = new URLSearchParams(
-      event.currentTarget.dataset.viewParams || ""
+      event.currentTarget.dataset.viewParams || "",
     );
 
     viewParams.forEach((value, key) => url.searchParams.append(key, value));
@@ -172,7 +173,7 @@ export default class extends Controller {
 
     const url = new URL(
       event.currentTarget.dataset.viewParams,
-      window.location.href
+      window.location.href,
     );
 
     try {
@@ -220,13 +221,13 @@ export default class extends Controller {
 
     const columns = getViewState(this.element.dataset.storageKey).columns || {
       visible: this.columnNames(".visible-columns-list"),
-      hidden: this.columnNames(".hidden-columns-list")
+      hidden: this.columnNames(".hidden-columns-list"),
     };
 
     this.filterParamsTarget.value = JSON.stringify(
       hasActiveFilters(viewParams.filters)
         ? viewParams.filters
-        : JSON.parse(this.filterParamsTarget.dataset.default)
+        : JSON.parse(this.filterParamsTarget.dataset.default),
     );
     this.sortParamsTarget.value = viewParams.sort
       ? JSON.stringify(viewParams.sort)
@@ -256,14 +257,14 @@ export default class extends Controller {
   columnNames(listSelector) {
     return [
       ...document.querySelectorAll(
-        `#columnActionModal ${listSelector} [data-behaviour="manage-column-checkbox"]`
-      )
+        `#columnActionModal ${listSelector} [data-behaviour="manage-column-checkbox"]`,
+      ),
     ].map((checkbox) => checkbox.value);
   }
 
   currentPerPage(viewParams) {
     const activePerPage = document.querySelector(
-      '[data-behaviour="cm-per-page"].active'
+      '[data-behaviour="cm-per-page"].active',
     );
     return (
       viewParams.per_page ||
@@ -281,7 +282,7 @@ export default class extends Controller {
 
     bootstrap.Menu.getOrCreateInstance(button, {
       placement: "right-start",
-      offset: [0, gap]
+      offset: [0, gap],
     });
   }
 
@@ -309,7 +310,7 @@ export default class extends Controller {
     }
 
     const modalInstance = bootstrap.Dialog.getOrCreateInstance(
-      this.destroyModalTarget
+      this.destroyModalTarget,
     );
     modalInstance.show();
   }
@@ -345,7 +346,7 @@ export default class extends Controller {
 
     if (this.editFormTarget.dataset.editCurrent === "true") {
       const nameElement = this.element.querySelector(
-        ".ct-page-view-button__name"
+        ".ct-page-view-button__name",
       );
       if (nameElement) {
         nameElement.textContent = name;
