@@ -11,8 +11,8 @@ module CmAdmin
         private
 
         def ct_bot_messages
-          ct_bot_conversation.ct_bot_messages.with_rich_text_content.with_attached_files
-            .includes(:ct_bot_artifacts).order(created_at: :desc)
+          ct_bot_conversation.ct_bot_messages.visible.with_rich_text_content.with_attached_attachments
+            .includes(:ct_bot_artifacts).reorder(created_at: :desc, id: :desc)
         end
       end
     end

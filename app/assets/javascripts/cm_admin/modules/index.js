@@ -1,3 +1,4 @@
+import "cm_admin/modules/chart_formatters";
 import "cm_admin/modules/cm_admin_component";
 import "cm_admin/modules/scaffolds";
 import "cm_admin/modules/shared_scaffolds";

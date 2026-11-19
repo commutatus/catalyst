@@ -7,7 +7,7 @@ module CmAdmin
 
     included do
       cm_admin do
-        actions only: %i[index show history]
+        actions only: %i[index show]
         icon_name "fa fa-file-upload"
         display_name "File Import"
         policy_scopes [

@@ -2,6 +2,8 @@ module CmAdmin
   class WebhooksController < ActionController::Base
     skip_forgery_protection
 
+    rate_limit to: 1_000, within: 1.minute
+
     before_action :authenticate_webhook
 
     def receive
@@ -28,11 +30,8 @@ module CmAdmin
       @webhook_event = find_existing_webhook_event || create_webhook_event
       return unless @webhook_event
 
-      attach_webhook_payload unless @webhook_event.raw_payload.attached?
-      return if @webhook_event.received? || @webhook_event.processed?
-
-      @webhook_event.update!(status: :received)
-      @should_process_webhook = true
+      result = CmAdmin::Webhooks::EventRecorder.call(event: @webhook_event, attach_payload: -> { attach_webhook_payload })
+      @should_process_webhook = result[:should_process]
     end
 
     # Override in subclass to customise how the webhook is processed.
@@ -44,9 +43,8 @@ module CmAdmin
     # synchronously instead.
     def process_webhook
       return unless @should_process_webhook
-      return if @webhook_event.log_only?
 
-      ProcessWebhookEventJob.perform_later(@webhook_event.id)
+      CmAdmin::Webhooks::Processor.call(event: @webhook_event)
     end
 
     # Override in subclass to customise the response sent when the
@@ -80,13 +78,7 @@ module CmAdmin
     # Override in subclass to attach the incoming payload to the webhook event.
     # Called after the event is found or created and before it is marked received.
     def attach_webhook_payload
-      return if @webhook_event.raw_payload.attached?
-
-      @webhook_event.raw_payload.attach(
-        io: StringIO.new(webhook_payload.to_json),
-        filename: "payload.json",
-        content_type: "application/json"
-      )
+      CmAdmin::Webhooks::PayloadAttachment.call(event: @webhook_event, payload: webhook_payload)
     end
 
     # Override in subclass to return the webhook event type.

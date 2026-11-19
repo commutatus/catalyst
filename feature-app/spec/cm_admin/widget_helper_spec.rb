@@ -6,10 +6,37 @@ RSpec.describe CmAdmin::ViewHelpers::WidgetHelper do
       include CmAdmin::ViewHelpers::WidgetHelper
 
       attr_accessor :params
+      attr_reader :rendered
+
+      def render(component)
+        @rendered = component
+      end
     end.new
   end
   let(:table_widget) do
     double(sort_columns: [CmAdmin::Models::Sort.new(column: "created_at")])
+  end
+
+  describe "#render_metric" do
+    before do
+      helper.params = {}
+      allow(helper).to receive(:apply_permission_scope) { |ar_object| ar_object }
+      allow(helper).to receive(:scope_filters_to_dashboard).and_return({})
+    end
+
+    def rendered_component(source_value)
+      owner = double(name: "User", summary_data: source_value)
+      helper.render_metric(owner, :summary_data, "Summary", nil)
+      helper.rendered
+    end
+
+    it "builds a metric card from a hash with a value" do
+      expect(rendered_component({value: 5, previous: 3})).to be_a(CmAdmin::UI::MetricCard::Component)
+    end
+
+    it "renders a data hash with no :value key instead of raising" do
+      expect(rendered_component({"Recent" => 100}).formatted_value).to eq('{"Recent" => 100}')
+    end
   end
 
   describe "#scoped_sort_params" do

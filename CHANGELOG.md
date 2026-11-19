@@ -1,6 +1,7 @@
 # Changelog
 ## [Unreleased]
 ### fix: set @current_action in fetch_drawer so new/edit drawers no longer 500 in FormHelper#generate_form
+### fix: only add the History action to models with `has_paper_trail`, so models without PaperTrail no longer get a History tab, route and permission that 500 (explicit `actions only: [:history]` on such a model raises `CmAdmin::Error` at boot in development and test, and is skipped with a log warning in other environments)
 
 ### refactor: remove dead `_table_rows` and `_cm_pagy_nav` partials
 

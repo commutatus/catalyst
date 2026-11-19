@@ -44,6 +44,24 @@
       display: flex;
     }
 
+    // Sized columns add up to the full width, so with the row gap they would wrap.
+    // Letting them shrink keeps them on one line in their proportions.
+    .row > [class*="col-"] {
+      display: flex;
+      flex-shrink: 1;
+      min-width: 0;
+
+      @media screen and (width <= 991px) {
+        width: 100%;
+      }
+    }
+
+    @media screen and (width >= 992px) {
+      .row {
+        flex-wrap: nowrap;
+      }
+    }
+
     .section {
       width: 100%;
       margin-bottom: 24px;
@@ -57,6 +75,9 @@
     }
 
     .card {
+      border-color: $gray-200;
+      border-radius: 12px;
+      box-shadow: none;
       height: 100%;
     }
   }
@@ -153,10 +174,6 @@
         @extend .d-inline-flex;
       }
     }
-  }
-
-  .stats-card {
-    text-align: center;
   }
 
   .card-description {

@@ -3,12 +3,17 @@ class CreateCtBotConversations < ActiveRecord::Migration[<%= ActiveRecord::VERSI
     create_table :ct_bot_conversations do |t|
       t.string :title
       t.references :user, null: false, foreign_key: true
+      t.references :ruby_llm_model, foreign_key: {to_table: :ruby_llm_models}
       t.decimal :total_cost_cents, precision: 20, scale: 8, null: false, default: 0
+      t.boolean :cancelled, null: false, default: false
+      t.string :claim_token
+      t.datetime :claimed_until
 
       t.timestamps
     end
 
     add_index :ct_bot_conversations, :created_at, order: { created_at: :desc }
     add_index :ct_bot_conversations, :updated_at, order: { updated_at: :desc }
+    add_index :ct_bot_conversations, :claimed_until, where: "claim_token IS NOT NULL"
   end
 end

@@ -34,7 +34,7 @@ module CmAdmin
         end
 
         def page_link
-          @page_link ||= pagy_link_proc(@pagy, link_extra: "data-turbo-frame='#{@turbo_frame}' data-turbo-action='advance'")
+          @page_link ||= pagy_link_proc(@pagy, link_extra: "data-turbo-frame='#{@turbo_frame}'#{turbo_action_attr}")
         end
 
         def chevron(direction)
@@ -42,6 +42,12 @@ module CmAdmin
         end
 
         private
+
+        # Dashboard widget frames reload in place; the index/associated/dashboard
+        # page frames push a history entry (matches main's _cm_pagy_nav).
+        def turbo_action_attr
+          " data-turbo-action='advance'" unless @turbo_frame.to_s.start_with?("dashboard_widget_")
+        end
 
         def default_per_page
           defined?(::DEFAULT_PER_PAGE) ? ::DEFAULT_PER_PAGE : 20

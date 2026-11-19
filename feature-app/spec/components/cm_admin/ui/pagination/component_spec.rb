@@ -32,6 +32,19 @@ RSpec.describe CmAdmin::UI::Pagination::Component do
     expect(page).to have_css("nav.pagination-actions a[data-turbo-frame='index_records']", minimum: 1)
   end
 
+  it "pushes a history entry for page frames" do
+    render_inline(described_class.new(pagy:))
+
+    expect(page).to have_css("nav.pagination-actions a[data-turbo-action='advance']", minimum: 1)
+  end
+
+  it "reloads dashboard widget frames in place without pushing history" do
+    render_inline(described_class.new(pagy:, turbo_frame: "dashboard_widget_abc12345"))
+
+    expect(page).to have_css("nav.pagination-actions a[data-turbo-frame='dashboard_widget_abc12345']", minimum: 1)
+    expect(page).to have_no_css("nav.pagination-actions a[data-turbo-action='advance']")
+  end
+
   it "marks the selected page size in the per-page dropdown" do
     render_inline(described_class.new(pagy:, per_page: 50, storage_key: "BlogPost:index"))
 

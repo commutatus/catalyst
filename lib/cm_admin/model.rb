@@ -18,6 +18,7 @@ require_relative "models/row"
 require_relative "models/tab"
 require_relative "models/dsl_method"
 require_relative "models/alert"
+require_relative "models/widget_data_source"
 require_relative "models/chart"
 require_relative "models/metric_card"
 require_relative "models/table"
@@ -162,6 +163,7 @@ module CmAdmin
       acts = CmAdmin::DEFAULT_ACTIONS.keys
       acts &= ([] << only).flatten if only.present?
       acts -= ([] << except).flatten if except.present?
+      acts = drop_history_without_paper_trail(acts, explicitly_requested: Array(only).include?(:history))
 
       acts.each do |act|
         action_defaults = CmAdmin::DEFAULT_ACTIONS[act]
@@ -176,6 +178,10 @@ module CmAdmin
         @available_actions << action
       end
       @actions_set = true
+    end
+
+    def paper_trail_enabled?
+      @ar_model.method_defined?(:versions)
     end
 
     def mcp_actions(only: [], except: [])
@@ -398,6 +404,22 @@ module CmAdmin
     def replace_constant(namespace, name, value)
       namespace.send(:remove_const, name) if namespace.const_defined?(name, false)
       namespace.const_set(name, value)
+    end
+
+    def drop_history_without_paper_trail(acts, explicitly_requested:)
+      return acts if paper_trail_enabled? || acts.exclude?(:history)
+
+      report_history_without_paper_trail if explicitly_requested
+      acts - [:history]
+    end
+
+    # Outside development and test, a warning keeps an existing misconfiguration from taking the app down on deploy.
+    def report_history_without_paper_trail
+      message = "#{@ar_model.name} lists :history in `actions only:` but does not declare `has_paper_trail`. " \
+        "Add `has_paper_trail` to the model or remove :history from `actions only:`."
+      raise CmAdmin::Error, message if Rails.env.local?
+
+      Rails.logger.warn("[cm-admin] #{message} The history action has been skipped.")
     end
   end
 end

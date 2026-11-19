@@ -74,10 +74,25 @@ class CtBotArtifact < ApplicationRecord
       next false unless open?
 
       update!(response:, closed_at: Time.current)
+      settle_tool_calls
       ct_bot_message.ct_bot_conversation.ct_bot_messages
         .create!(role: :user, status: :success, content: ERB::Util.html_escape(content).gsub("\n", "<br>"))
       true
     end
+  end
+
+  def settle_tool_calls
+    call_ids = confirmation? ? tool_calls.pluck("id") : [tool_call_id]
+    pending = RubyLLM::ActiveRecord::ToolCall.where(tool_call_id: call_ids, result_id: nil)
+    return if pending.empty?
+
+    Current.user ||= ct_bot_message.ct_bot_conversation.user
+    chat = CtBotAgent.find(ct_bot_message.ct_bot_conversation_id)
+    decision = (confirmation? && !approved?) ? :decline : :approve
+    pending.each { |call| chat.public_send(decision, call.tool_call_id) }
+    chat.run_tools
+  rescue => e
+    Rails.logger.warn("CtBotArtifact##{id} could not settle tool calls #{call_ids}: #{e.class} - #{e.message}")
   end
 
   def assign_question_ids
