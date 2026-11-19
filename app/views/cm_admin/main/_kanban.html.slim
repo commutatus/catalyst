@@ -7,12 +7,12 @@
       = flash[:custom_action_error].html_safe
 
   .kanban-container data-controller="kanban" data-model-url="#{ct_path(:index, @model, view_type: params[:view_type])}"
-    - column_names = @model.ar_model.send(params[:kanban_column_name]&.pluralize || @current_action.kanban_attr[:column_name].pluralize).keys
+    - column_names = @ar_object.column_names || []
     = hidden_field_tag :kanban_column_names, column_names
     - column_names.each do |column_name|
       .kanban-list class="#{column_name}-status-field"
         .kanban-list__header
             p = column_name.to_s.titleize
             p.counter = @ar_object.column_count[column_name].to_i
-        .cards data-kanban-target="cards" id="kanban-cards-#{column_name}" data-column-name="#{column_name}" data-page='1'
+        .cards data-kanban-target="cards" id="kanban-cards-#{column_name}" data-column-name="#{column_name}" data-page='0'
           = @ar_object.data[column_name]

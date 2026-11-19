@@ -58,42 +58,67 @@ module CmAdmin
 
           records = CmAdmin::Authorization.policy_scope(model.name, :index) if records.nil?
           records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
-          final_data_without_sort = records
           final_data = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
 
           filtered_result.data = {}
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
 
-          group_column = params[:kanban_column_name] || current_action.kanban_attr[:column_name]
-          group_record_count = final_data_without_sort.group(group_column).count
-
+          column_names = kanban_column_names
+          filtered_result.column_names = column_names
           per_page = params[:per_page] || 20
           page = params[:page] || 1
-          max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
-          filtered_result.paging["next_page"] = (page.to_i < max_page)
-          filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
 
-          column_names = model.ar_model.send(params[:kanban_column_name]&.pluralize || current_action.kanban_attr[:column_name].pluralize).keys
-          if current_action.kanban_attr[:only].present?
-            column_names &= current_action.kanban_attr[:only]
-          elsif current_action.kanban_attr[:exclude].present?
-            column_names -= current_action.kanban_attr[:exclude]
+          requested_column = params[:kanban_column].presence
+          requested_column = nil unless column_names.include?(requested_column)
+
+          group_record_count = nil
+          unless requested_column && is_turbo_stream
+            group_column = kanban_group_column
+            group_record_count = records.group(group_column).count
+            max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
+            filtered_result.paging["next_page"] = (page.to_i < max_page)
+            filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
           end
-          column_names.each do |column|
-            total_count = group_record_count[column]
-            filtered_result.data[column] = ""
-            next if page.to_i > (total_count.to_i / per_page.to_f).ceil
 
-            _, records = pagy(final_data.send(column), items: per_page.to_i)
-            filtered_result.data[column] = if is_turbo_stream
-              records
+          columns_to_load = requested_column ? [requested_column] : column_names
+          columns_to_load.each do |column|
+            filtered_result.data[column] = ""
+            next unless is_turbo_stream
+
+            column_scope = final_data.send(column)
+            max_page = if requested_column
+              (column_scope.count / per_page.to_f).ceil
             else
-              controller.send(:render_to_string, partial: "cm_admin/main/kanban_card",
-                locals: {ar_collection: records, column_name: column})
+              (group_record_count[column].to_i / per_page.to_f).ceil
             end
+            next if page.to_i > max_page
+
+            _, column_records = pagy(column_scope, items: per_page.to_i)
+            filtered_result.data[column] = column_records
+            filtered_result.paging["next_page"] = (page.to_i < max_page) if requested_column
           end
           filtered_result
+        end
+
+        # Enum keys for the kanban grouping column, read from defined_enums so a
+        # user-supplied kanban_column_name can never reach send().
+        def kanban_column_names
+          enum_name = params[:kanban_column_name].presence || current_action.kanban_attr[:column_name]
+          keys = model.ar_model.defined_enums[enum_name.to_s]&.keys || []
+          if current_action.kanban_attr[:only].present?
+            keys &= current_action.kanban_attr[:only]
+          elsif current_action.kanban_attr[:exclude].present?
+            keys -= current_action.kanban_attr[:exclude]
+          end
+          keys
+        end
+
+        # Only real table columns may reach group().
+        def kanban_group_column
+          group_column = params[:kanban_column_name].presence || current_action.kanban_attr[:column_name]
+          group_column = current_action.kanban_attr[:column_name] unless model.ar_model.column_names.include?(group_column.to_s)
+          group_column
         end
 
         def filter_definitions

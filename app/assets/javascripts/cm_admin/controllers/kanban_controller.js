@@ -6,6 +6,11 @@ export default class extends Controller {
   connect() {
     this.lastScrollTop = 0;
     this.bindScrollEvent();
+    this.cardsTargets.forEach((element) => {
+      if (element.dataset.page === "0") {
+        this.loadMoreRecords(element);
+      }
+    });
   }
 
   bindScrollEvent() {

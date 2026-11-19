@@ -38,7 +38,3 @@
         - footer_columns.each do |column|
           .card-footer-text
             = show_field_value(ar_object, column)
-
-  - custom_action_with_modals = @model.available_actions.select{ |act| act if act.display_type == :modal && act.action_type == :custom }
-  - custom_action_with_modals.each do |custom_action|
-    = render partial: '/layouts/custom_action_modal', locals: { custom_action: custom_action, ar_object: ar_object }
