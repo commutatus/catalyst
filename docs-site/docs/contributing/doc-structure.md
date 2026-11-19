@@ -47,7 +47,6 @@ Current overrides (page → type):
 | `customization/configuration.md`  | `reference` |
 | `customization/ui/index.md`       | `guide`     |
 | `customization/ui/variables.md`   | `reference` |
-| `customization/ui/buttons.md`     | `helper`    |
 | `customization/ui/mixins.md`      | `helper`    |
 | `features/index.md`               | `index`     |
 | `deployment/index.md`             | `index`     |
