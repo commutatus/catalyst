@@ -1,6 +1,13 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import fs from "node:fs";
+import path from "node:path";
+import { caseOnlyRedirects, redirects } from "./redirects";
+
+const caseSensitiveFs = !fs.existsSync(
+  path.join(__dirname, "DOCUSAURUS.CONFIG.TS")
+);
 
 const config: Config = {
   title: "CM Admin Docs",
@@ -31,7 +38,18 @@ const config: Config = {
       "classic",
       {
         docs: {
-          sidebarPath: "./sidebars.ts"
+          sidebarPath: "./sidebars.ts",
+          async sidebarItemsGenerator({
+            defaultSidebarItemsGenerator,
+            ...args
+          }) {
+            const items = await defaultSidebarItemsGenerator(args);
+            if (args.item.dirName !== ".") return items;
+            return items.filter(
+              (item) =>
+                !(item.type === "category" && item.customProps?.ownSidebar)
+            );
+          }
         },
         blog: false,
         theme: {
@@ -42,6 +60,14 @@ const config: Config = {
   ],
 
   plugins: [
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: caseSensitiveFs
+          ? [...redirects, ...caseOnlyRedirects]
+          : redirects
+      }
+    ],
     [
       require.resolve("docusaurus-plugin-search-local"),
       {
@@ -76,19 +102,21 @@ const config: Config = {
       items: [
         {
           type: "docSidebar",
-          sidebarId: "tutorialSidebar",
+          sidebarId: "docsSidebar",
           position: "left",
           label: "Docs"
         },
         {
-          to: "/docs/cm-graphql",
-          label: "CM GraphQL",
-          position: "left"
+          type: "docSidebar",
+          sidebarId: "releaseNotesSidebar",
+          position: "left",
+          label: "Release Notes"
         },
         {
-          to: "/docs/Deployment/",
-          label: "Deployment Docs",
-          position: "left"
+          type: "docSidebar",
+          sidebarId: "contributingSidebar",
+          position: "left",
+          label: "Contributing"
         },
         {
           href: "https://github.com/commutatus/cm-admin",

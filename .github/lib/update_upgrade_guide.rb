@@ -9,10 +9,10 @@
 require "json"
 require "rubygems"
 
-GUIDE_DIR = "docs-site/docs/5. Upgrade Guide"
-INDEX_PATH = File.join(GUIDE_DIR, "5. Upgrade Guide.md")
+GUIDE_DIR = "docs-site/docs/upgrading"
+INDEX_PATH = File.join(GUIDE_DIR, "index.md")
 REGISTRY_PATH = "docs-site/static/releases.json"
-DOCS_BASE_URL = "https://docs.cm-admin.commutatus.com/docs/Upgrade%20Guide"
+DOCS_BASE_URL = "https://docs.cm-admin.commutatus.com/docs/upgrading"
 INDEX_LINK = /^- \[v([^\]]+)\]\(\.\/v[^)]+\.md\)$/
 
 version = "v#{ARGV[0].to_s.sub(/^v/, "")}"
