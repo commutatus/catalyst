@@ -3,15 +3,13 @@ import { markViewChanged } from "cm_admin/utils/view_state";
 window.jQuery = jQuery;
 window.$ = jQuery;
 
-import "moment";
 import "bootstrap";
-import "flatpickr";
-import { yearSelectOptions } from "cm_admin/utils/flatpickr_year_select";
+import { observeDatepickerBehaviours } from "cm_admin/utils/datepicker_behaviours";
 import "lexxy";
 import "@rails/actiontext";
 import LocalTime from "local-time";
 
-import "daterangepicker";
+observeDatepickerBehaviours();
 
 document.addEventListener("turbo:load", function () {
   // scroll to bottom of comments
@@ -28,51 +26,6 @@ document.addEventListener("turbo:load", function () {
     formErrors[0].scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-only']:not([data-flatpickr-managed])"
-    )
-    .forEach(function (el) {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y",
-        altFormat: window.cmAdminConfig.displayDateFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        }
-      });
-    });
-  document
-    .querySelectorAll(
-      "[data-behaviour='date-time']:not([data-flatpickr-managed])"
-    )
-    .forEach(function (el) {
-      flatpickr(el, {
-        ...yearSelectOptions(el),
-        enableTime: true,
-        altInput: true,
-        altInputClass: "field-control",
-        dateFormat: "d-m-Y H:i",
-        altFormat: window.cmAdminConfig.displayDateTimeFormat,
-        allowInput: !el.hasAttribute("readonly"),
-        onClose: function (selectedDates, dateStr, instance) {
-          $(instance.altInput).prop("readonly", false);
-          $(instance.altInput).trigger("blur");
-        }
-      });
-    });
-  document
-    .querySelectorAll("[data-filter-target='filter'][data-filter-type='date']")
-    .forEach(function (el) {
-      flatpickr(el, {
-        mode: "range",
-        ...yearSelectOptions(el)
-      });
-    });
   document.querySelectorAll(".tom-select").forEach((selectElement) => {
     window.cmSelect(selectElement);
   });
@@ -201,7 +154,7 @@ function initializeNestedFormSortable() {
               }
             }
           });
-        }
+        },
       });
     }
   });
@@ -237,7 +190,7 @@ function initializeNestedFormSortable() {
         if (isTryingToPlaceBeforeFirst && isDraggedNotFixed) {
           return false;
         }
-      }
+      },
     });
   }
 }
@@ -332,7 +285,7 @@ if (typeof MutationObserver !== "undefined") {
             ) {
               needsReinit = true;
               var container = $(node).closest(
-                '[data-section="nested-form-body"]'
+                '[data-section="nested-form-body"]',
               );
               if (container.length > 0) {
                 setTimeout(function () {
@@ -386,7 +339,7 @@ $(document).on(
   function (e) {
     e.stopPropagation();
     $('[data-behaviour="profile-popup"]').toggleClass("hidden");
-  }
+  },
 );
 
 $(document).on("click", function (e) {
@@ -420,7 +373,7 @@ $(document).on(
         .find('[data-behaviour="permission-check-all"]')
         .prop("checked", false);
     }
-  }
+  },
 );
 
 $(document).on(
@@ -439,7 +392,7 @@ $(document).on(
         .prop("checked", false);
       form_field.find(".cm-select-tag").addClass("hidden");
     }
-  }
+  },
 );
 
 $(document).on("change", '[data-behaviour="permission-toggle"]', function (e) {
@@ -483,7 +436,7 @@ window.addEventListener("popstate", (e) => window.location.reload());
 
 document.addEventListener("turbo:load", () => {
   const scopedDropdowns = document.querySelectorAll(
-    ".cm-filters-v2 [data-bs-toggle='menu']"
+    ".cm-filters-v2 [data-bs-toggle='menu']",
   );
 
   scopedDropdowns.forEach((dropdownTriggerEl) => {
@@ -503,7 +456,7 @@ document.addEventListener("turbo:load", () => {
       url.searchParams.set("view_type", view_type);
       markViewChanged();
       window.location.replace(url.toString());
-    }
+    },
   );
 
   $(document).on("click", "[data-behaviour='table-view']", function () {
@@ -523,7 +476,7 @@ document.addEventListener("turbo:load", function () {
     activeTab.scrollIntoView({
       behavior: "instant",
       inline: "center",
-      block: "nearest"
+      block: "nearest",
     });
   }
 });
@@ -533,7 +486,10 @@ document.addEventListener("turbo:load", function () {
   if (!bs?.Tooltip) return;
 
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-    bs.Tooltip.getOrCreateInstance(el, el.dataset.bsOffset ? {} : { offset: [0, 6] });
+    bs.Tooltip.getOrCreateInstance(
+      el,
+      el.dataset.bsOffset ? {} : { offset: [0, 6] },
+    );
   });
 
   document.querySelectorAll('[data-overflow-tooltip="true"]').forEach((el) => {
@@ -548,7 +504,7 @@ document.addEventListener("turbo:load", function () {
       const instance = bs.Tooltip.getOrCreateInstance(el, {
         trigger: "manual",
         placement: el.getAttribute("data-bs-placement") || "top",
-        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] })
+        ...(el.dataset.bsOffset ? {} : { offset: [0, 6] }),
       });
       instance.show();
     });

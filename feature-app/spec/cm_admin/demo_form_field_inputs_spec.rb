@@ -313,61 +313,46 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("birth_date")
 
-        date_field = find("input[name='demo_form[birth_date]']", visible: false)
-        expect(date_field).to be_present
+        date_field = find("#demo_form_birth_date")
         expect(date_field["data-behaviour"]).to eq("date-only")
-        expect(Date.parse(date_field.value).strftime("%b %d, %Y")).to eq("Jan 15, 2000")
+        expect(date_field.value).to eq("Jan 15, 2000")
+        expect(find("input[name='demo_form[birth_date]']", visible: false).value).to eq("2000-01-15")
         expect(page.all("input[name='demo_form[birth_date]']", visible: false).count).to eq(1)
       end
 
-      it "uses flatpickr's default year selector when data-default-year-selector is set" do
+      it "clears the date with the clear button" do
         visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
         navigate_to_progressive_field("birth_date")
 
-        plugin_plugins = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
-        JS
-        expect(plugin_plugins).to be_positive
+        find("#demo_form_birth_date").find(:xpath, "..").find(".datepicker-clear-btn").click
 
-        plugin_year_input = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[birth_date]']");
-          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
-          return wrapper ? getComputedStyle(wrapper).display : null;
-        JS
-        expect(plugin_year_input).to eq("none")
+        expect(find("#demo_form_birth_date").value).to eq("")
+        expect(find("input[name='demo_form[birth_date]']", visible: false).value).to eq("")
+      end
+
+      it "limits the year range unless data-default-year-selector is set" do
+        visit "/cm_admin/demo_forms/#{demo_form.id}/edit"
+        year = Date.current.year
+        date_limits = lambda do |field_id|
+          page.evaluate_script(<<~JS)
+            (() => {
+              const config = bootstrap.Datepicker.getInstance(document.getElementById("#{field_id}"))._config;
+              return [config.dateMin, config.dateMax];
+            })()
+          JS
+        end
+
+        navigate_to_progressive_field("birth_date")
+        expect(date_limits.call("demo_form_birth_date")).to eq(["#{year - 50}-01-01", "#{year + 50}-12-31"])
 
         navigate_to_progressive_field("renewal_date")
-
-        default_selector_field = find("input[name='demo_form[renewal_date]']", visible: false)
-        expect(default_selector_field).to be_present
+        default_selector_field = find("#demo_form_renewal_date")
         expect(default_selector_field["data-behaviour"]).to eq("date-only")
         expect(default_selector_field["data-default-year-selector"]).to eq("true")
+        expect(date_limits.call("demo_form_renewal_date")).to eq(["1900-01-01", "2199-12-31"])
 
-        default_selector_plugins = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          return el._flatpickr ? el._flatpickr.config.plugins.length : -1;
-        JS
-        expect(default_selector_plugins).to eq(0)
-
-        default_selector_year_input = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          const wrapper = el._flatpickr.calendarContainer.querySelector(".flatpickr-current-month .numInputWrapper");
-          return wrapper ? getComputedStyle(wrapper).display : null;
-        JS
-        expect(default_selector_year_input).not_to eq("none")
-
-        manually_entered_year = page.execute_script(<<~JS)
-          const el = document.querySelector("input[name='demo_form[renewal_date]']");
-          const fp = el._flatpickr;
-          fp.open();
-          const yearInput = fp.calendarContainer.querySelector(".flatpickr-current-month input.cur-year");
-          yearInput.focus();
-          yearInput.value = "1945";
-          yearInput.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "5" }));
-          return fp.currentYear;
-        JS
-        expect(manually_entered_year).to eq(1945)
+        set_date("demo_form_renewal_date", "1945-05-08")
+        expect(find("input[name='demo_form[renewal_date]']", visible: false).value).to eq("1945-05-08")
       end
     end
 
@@ -377,9 +362,15 @@ RSpec.describe "DemoForm Field Inputs", type: :system do
 
         navigate_to_progressive_field("last_login_at")
 
-        datetime_field = find("input[name='demo_form[last_login_at]']", visible: false)
-        expect(datetime_field).to be_present
+        datetime_field = find("#demo_form_last_login_at")
         expect(datetime_field["data-behaviour"]).to eq("date-time")
+
+        expect(find("#demo_form_last_login_at_time").value).to eq("14:30")
+
+        set_date("demo_form_last_login_at", "2023-05-01 12:45")
+        expect(datetime_field.value).to eq("May 01, 2023")
+        expect(find("#demo_form_last_login_at_time").value).to eq("12:45")
+        expect(find("input[name='demo_form[last_login_at]']", visible: false).value).to eq("2023-05-01T12:45")
       end
     end
   end

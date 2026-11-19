@@ -137,74 +137,48 @@ module CmAdmin
       end
 
       def cm_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        formatted_value = format_date_value(value, "%d-%m-%Y")
-
-        classes = "field-control #{additional_class}"
-        data_attributes = {behaviour: "date-only"}
-        additional_attributes = {
-          id: date_id,
-          autocomplete: "off"
-        }
-
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-
-        content_tag(:div, class: "flatpickr-wrapper", data: {controller: "flatpickr"}) do
-          concat form_obj.text_field(cm_field.field_name,
-            options.merge(data: options[:data].merge("flatpickr-target": "input", flatpickr_managed: true)))
-          concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
-            type: "button",
-            class: "flatpickr-clear-btn #{"hidden" if formatted_value.blank?}",
-            data: {"flatpickr-target": "clearBtn", action: "flatpickr#clear"})
-        end
+        datepicker_field(form_obj, cm_field, additional_class, mode: :date,
+          value: format_date_value(value, "%Y-%m-%d"), data: {behaviour: "date-only"})
       end
 
       def cm_custom_date_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        date_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        field_name = cm_field.html_attrs[:name] || cm_field.field_name
-        formatted_value = format_date_value(value, "%d-%m-%Y")
-        classes = "field-control #{additional_class}"
-
-        data_attributes = {behaviour: "date-only"}
-        additional_attributes = {
-          id: date_id,
-          autocomplete: "off"
-        }
-
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-
-        text_field_tag field_name, formatted_value, options
+        datepicker_field(form_obj, cm_field, additional_class, mode: :date,
+          value: format_date_value(value, "%Y-%m-%d"), data: {behaviour: "date-only"},
+          name: cm_field.html_attrs[:name] || cm_field.field_name)
       end
 
       def cm_date_time_field(form_obj, cm_field, value, additional_class, _target_action, _options_url)
-        datetime_id = "#{form_obj.object_name}_#{cm_field.field_name}"
-        timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
-        user_timezone = timezone_value.to_s == "user_timezone"
-        formatted_value = format_date_value(value, "%d-%m-%Y %H:%M", timezone: (timezone_value unless user_timezone))
-
-        classes = "field-control #{additional_class}"
-        additional_attributes = {
-          id: datetime_id,
-          autocomplete: "off"
-        }
-        data_attributes = {behaviour: "date-time"}
+        data = {behaviour: "date-time"}
         if cm_field.timezone.present?
-          data_attributes[:converted_time] = true
-          if user_timezone
-            data_attributes[:user_timezone] = true
+          timezone_value = resolve_field_value(form_obj, cm_field, :timezone)
+          data[:converted_time] = true
+          if timezone_value.to_s == "user_timezone"
+            data[:user_timezone] = true
           else
-            data_attributes[:timezone] = timezone_value
+            data[:timezone] = timezone_value
           end
+          iso_value = format_date_value(value, "%Y-%m-%dT%H:%M:00Z", timezone: "UTC")
+        else
+          iso_value = format_date_value(value, "%Y-%m-%dT%H:%M")
         end
-        options = build_field_attributes(form_obj, cm_field, classes, additional_attributes, data_attributes, value: formatted_value)
-        options[:data]&.merge!("flatpickr-target": "input", flatpickr_managed: true)
 
-        content_tag(:div, class: "flatpickr-wrapper", data: {controller: "flatpickr"}) do
-          concat form_obj.text_field(cm_field.field_name, options)
+        datepicker_field(form_obj, cm_field, additional_class, mode: :datetime, value: iso_value, data:)
+      end
+
+      def datepicker_field(form_obj, cm_field, additional_class, mode:, value:, data:, name: nil)
+        field_id = "#{form_obj.object_name}_#{cm_field.field_name}"
+        options = build_field_attributes(form_obj, cm_field, "field-control #{additional_class}",
+          {id: field_id, autocomplete: "off"}, data.merge(datepicker_target: "input"), value:)
+        name = options.delete(:name) || name
+        hidden_options = {id: nil, disabled: options[:disabled], data: {datepicker_target: "value"}}
+
+        content_tag(:div, class: "datepicker-wrapper", data: {controller: "datepicker", datepicker_mode_value: mode}) do
+          concat text_field_tag(nil, value, options)
+          concat(name ? hidden_field_tag(name, value, hidden_options) : form_obj.hidden_field(cm_field.field_name, hidden_options.merge(value:)))
           concat content_tag(:button, content_tag(:i, "", class: "fa-regular fa-xmark"),
             type: "button",
-            class: "flatpickr-clear-btn #{"hidden" if formatted_value.blank?}",
-            data: {"flatpickr-target": "clearBtn", action: "flatpickr#clear"})
+            class: "datepicker-clear-btn #{"hidden" if value.blank?}",
+            data: {datepicker_target: "clearBtn", action: "datepicker#clear"})
         end
       end
 

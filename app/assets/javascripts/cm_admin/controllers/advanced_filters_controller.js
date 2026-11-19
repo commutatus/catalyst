@@ -1,9 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
 import * as bootstrap from "bootstrap";
-import flatpickr from "flatpickr";
 import {
   getParamsAsObject,
-  serializeParams
+  serializeParams,
 } from "cm_admin/controllers/filter_controller";
 import { markViewChanged } from "cm_admin/utils/view_state";
 
@@ -45,22 +44,19 @@ export default class extends Controller {
     "connector",
     "toggle",
     "toggleRemove",
-    "badge"
+    "badge",
   ];
   static values = { operators: Object };
 
   connect() {
     this._teleportedValueMenus = new Set();
-    this.element
-      .querySelectorAll(DATE_PICKER_SELECTOR)
-      .forEach((input) => this.initializeDateInput(input));
     this.conditionTargets.forEach((condition) =>
-      this.syncConditionOperators(condition)
+      this.syncConditionOperators(condition),
     );
     this.element
       .querySelectorAll(SELECT_ALL_OPTION_SELECTOR)
       .forEach((option) =>
-        this.syncSelectAllOption(option.closest(VALUE_DROPDOWN_SELECTOR))
+        this.syncSelectAllOption(option.closest(VALUE_DROPDOWN_SELECTOR)),
       );
     this.syncAllConnectors();
   }
@@ -68,9 +64,6 @@ export default class extends Controller {
   disconnect() {
     this._teleportedValueMenus.forEach((menu) => menu.remove());
     this._teleportedValueMenus.clear();
-    this.element
-      .querySelectorAll(DATE_PICKER_SELECTOR)
-      .forEach((input) => input._flatpickr?.destroy());
     this.destroySelects(this.element);
   }
 
@@ -105,7 +98,7 @@ export default class extends Controller {
     const condition = event.target.closest(CONDITION_SELECTOR);
     this.syncOperatorOptions(
       condition,
-      event.target.selectedOptions[0]?.dataset.filterType
+      event.target.selectedOptions[0]?.dataset.filterType,
     );
     const newControl = this.swapValueControl(condition, event.target.value);
     if (!newControl) return;
@@ -128,7 +121,7 @@ export default class extends Controller {
     this.syncOperatorOptions(
       condition,
       field?.selectedOptions[0]?.dataset.filterType,
-      true
+      true,
     );
     this.syncOperatorValueControl(condition);
   }
@@ -151,7 +144,7 @@ export default class extends Controller {
         const option = new Option(config.label, config.key);
         if (config.value_mode) option.dataset.valueMode = config.value_mode;
         return option;
-      })
+      }),
     );
     if (preserve && configs.some((config) => String(config.key) === previous)) {
       select.value = previous;
@@ -199,13 +192,16 @@ export default class extends Controller {
         element instanceof HTMLInputElement &&
         !["hidden", "checkbox"].includes(element.type)
       ) {
-        if (element._flatpickr) element._flatpickr.clear();
+        const datepicker = this.datepickerFor(element);
+        if (datepicker) datepicker.clear();
         else element.value = "";
       }
     });
   }
 
   clearValueControl(control) {
+    const datepicker = this.datepickerFor(control);
+    if (datepicker) datepicker.clear();
     const input = control.querySelector(VALUE_INPUT_SELECTOR);
     if (input) input.value = "";
 
@@ -237,7 +233,7 @@ export default class extends Controller {
 
     const template =
       this.valueTemplateTargets.find(
-        (valueTemplate) => valueTemplate.dataset.dbColumn === dbColumn
+        (valueTemplate) => valueTemplate.dataset.dbColumn === dbColumn,
       ) ??
       (this.hasTextValueTemplateTarget ? this.textValueTemplateTarget : null);
     if (!template) return null;
@@ -279,7 +275,7 @@ export default class extends Controller {
     if (!this.hasRootConditionsTarget) return true;
 
     return Array.from(
-      this.rootConditionsTarget.querySelectorAll(VALUE_SELECTOR)
+      this.rootConditionsTarget.querySelectorAll(VALUE_SELECTOR),
     )
       .map((control) => this.validateRangeControl(control, true))
       .every(Boolean);
@@ -326,25 +322,18 @@ export default class extends Controller {
     const dateInput = control.querySelector(DATE_PICKER_SELECTOR);
     if (!dateInput) return;
 
-    this.initializeDateInput(dateInput);
-    dateInput._flatpickr?.open();
+    // The datepicker controller connects once Stimulus sees the new control.
+    setTimeout(() => bootstrap.Datepicker.getInstance(dateInput)?.show());
   }
 
-  initializeDateInput(input) {
-    if (input._flatpickr) return;
-
-    const fp = flatpickr(input, {
-      mode: "range",
-      allowInput: true,
-      altInput: true,
-      altInputClass: "form-control form-control-sm",
-      altFormat: "M j, Y",
-      dateFormat: "Y-m-d"
-    });
-    const ariaLabel = input.getAttribute("aria-label");
-    if (ariaLabel) fp.altInput.setAttribute("aria-label", ariaLabel);
-    fp.calendarContainer.addEventListener("click", (e) => e.stopPropagation());
-    fp.calendarContainer.addEventListener("keyup", (e) => e.stopPropagation());
+  datepickerFor(element) {
+    const host = element?.closest?.('[data-controller~="datepicker"]');
+    return host
+      ? this.application.getControllerForElementAndIdentifier(
+          host,
+          "datepicker",
+        )
+      : null;
   }
 
   selectValueOption(event) {
@@ -383,7 +372,7 @@ export default class extends Controller {
       ?.querySelector("span")
       ?.textContent.trim();
     const option = Array.from(
-      this.valueMenuFor(control)?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? []
+      this.valueMenuFor(control)?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? [],
     ).find((el) => el.textContent.trim() === chipText);
     if (option) option.querySelector(VALUE_CHECKBOX_SELECTOR).checked = false;
     this.syncValueControl(control);
@@ -437,10 +426,10 @@ export default class extends Controller {
     if (!selectAllOption) return;
 
     const selectAllCheckbox = selectAllOption.querySelector(
-      VALUE_CHECKBOX_SELECTOR
+      VALUE_CHECKBOX_SELECTOR,
     );
     const optionCheckboxes = Array.from(
-      menu.querySelectorAll(VALUE_OPTION_SELECTOR)
+      menu.querySelectorAll(VALUE_OPTION_SELECTOR),
     )
       .filter((option) => option !== selectAllOption)
       .map((option) => option.querySelector(VALUE_CHECKBOX_SELECTOR));
@@ -460,10 +449,10 @@ export default class extends Controller {
     const menu = this.valueMenuFor(control);
     this.syncSelectAllOption(menu);
     const checked = Array.from(
-      menu?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR) ?? []
+      menu?.querySelectorAll(CHECKED_VALUE_CHECKBOX_SELECTOR) ?? [],
     ).filter((checkbox) => checkbox.value !== SELECT_ALL_VALUE);
     const selectedTexts = checked.map((checkbox) =>
-      checkbox.closest(VALUE_OPTION_SELECTOR).textContent.trim()
+      checkbox.closest(VALUE_OPTION_SELECTOR).textContent.trim(),
     );
 
     const chipsArea = menu?.querySelector(VALUE_CHIPS_SELECTOR);
@@ -481,7 +470,7 @@ export default class extends Controller {
         remove.innerHTML = '<i class="fa fa-times"></i>';
         chip.append(label, remove);
         return chip;
-      })
+      }),
     );
     chipsArea?.classList.toggle("active", checked.length > 0);
 
@@ -568,7 +557,6 @@ export default class extends Controller {
 
   teardownValueControl(control) {
     this.removeValueMenu(control);
-    control?.querySelector(DATE_PICKER_SELECTOR)?._flatpickr?.destroy();
   }
 
   cleanupValueControls(scope) {
@@ -618,11 +606,13 @@ export default class extends Controller {
     if (!this.hasRootConditionsTarget || filters?.advanced) return;
 
     const entries = [];
-    ["single_select", "multi_select", "range", "date", "string"].forEach((filterType) => {
-      Object.entries(filters[filterType] ?? {}).forEach(([column, value]) => {
-        entries.push({ filterType, column, value });
-      });
-    });
+    ["single_select", "multi_select", "range", "date", "string"].forEach(
+      (filterType) => {
+        Object.entries(filters[filterType] ?? {}).forEach(([column, value]) => {
+          entries.push({ filterType, column, value });
+        });
+      },
+    );
     if (!entries.length) return;
 
     this.cleanupValueControls(this.rootConditionsTarget);
@@ -640,9 +630,7 @@ export default class extends Controller {
       this.initializeSelects(condition);
       this.syncOperatorOptions(condition, filterType);
 
-      const control = this.swapValueControl(condition, column);
-      const dateInput = control?.querySelector(DATE_PICKER_SELECTOR);
-      if (dateInput) this.initializeDateInput(dateInput);
+      this.swapValueControl(condition, column);
       this.setConditionValue(condition, filterType, value);
       this.syncOperatorValueControl(condition);
     });
@@ -670,22 +658,27 @@ export default class extends Controller {
     }
 
     if (filterType === "date") {
-      const input = control.querySelector(VALUE_INPUT_SELECTOR);
-      const dates = String(value).split(" to ").filter(Boolean);
-      if (input?._flatpickr) input._flatpickr.setDate(dates);
-      else if (input) input.value = value;
+      const datepicker = this.datepickerFor(control);
+      if (datepicker) {
+        datepicker.setValue(value);
+      } else {
+        // Not connected yet: the datepicker controller reads these on connect.
+        control
+          .querySelectorAll(`${VALUE_INPUT_SELECTOR}, ${DATE_PICKER_SELECTOR}`)
+          .forEach((input) => (input.value = value ?? ""));
+      }
       return;
     }
 
     const selected = new Set(
-      (Array.isArray(value) ? value : [value]).map(String)
+      (Array.isArray(value) ? value : [value]).map(String),
     );
     const menu = this.valueMenuFor(control);
 
     if (filterType === "multi_select") {
       menu?.querySelectorAll(VALUE_OPTION_SELECTOR).forEach((option) => {
         option.querySelector(VALUE_CHECKBOX_SELECTOR).checked = selected.has(
-          option.dataset.value
+          option.dataset.value,
         );
       });
       this.syncValueControl(control);
@@ -693,7 +686,7 @@ export default class extends Controller {
     }
 
     const option = Array.from(
-      menu?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? []
+      menu?.querySelectorAll(VALUE_OPTION_SELECTOR) ?? [],
     ).find((el) => selected.has(el.dataset.value));
     if (!option) return;
 
@@ -787,7 +780,7 @@ export default class extends Controller {
   serializeCondition(row, conjunction) {
     if (row.querySelector(GROUP_SELECTOR)) {
       const value = this.serializeConditions(
-        row.querySelector(GROUP_CONDITIONS_SELECTOR)
+        row.querySelector(GROUP_CONDITIONS_SELECTOR),
       );
       if (!value.length) return null;
 
@@ -795,7 +788,7 @@ export default class extends Controller {
         filter_name: null,
         filter_type: "group",
         operator: conjunction,
-        value
+        value,
       };
     }
 
@@ -818,7 +811,7 @@ export default class extends Controller {
       filter_type: filterType,
       operator: conjunction,
       condition: operator?.value,
-      value
+      value,
     };
   }
 
@@ -848,7 +841,7 @@ export default class extends Controller {
 
   conditionRows(container) {
     return Array.from(container.children).filter((element) =>
-      element.matches(CONDITION_SELECTOR)
+      element.matches(CONDITION_SELECTOR),
     );
   }
 
@@ -858,7 +851,7 @@ export default class extends Controller {
 
   syncAllConnectors() {
     this.conditionsTargets.forEach((container) =>
-      this.syncConnectors(container)
+      this.syncConnectors(container),
     );
   }
 

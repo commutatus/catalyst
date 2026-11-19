@@ -31,9 +31,7 @@
   @import "./base/cardView";
   @import "./base/kanban";
   @import "./components/index";
-  @import "./dependency/flatpickr.min";
-  @import "./dependency/flatpickr-year-select-plugin.min";
-  @import "./base/flatpickr";
+  @import "./base/datepicker";
   @import "./scaffold";
   @import "./base/video_player";
 }

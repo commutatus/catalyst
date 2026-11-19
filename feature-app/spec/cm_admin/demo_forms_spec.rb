@@ -46,8 +46,8 @@ RSpec.describe "DemoForms", type: :system do
     click_progressive_next
 
     within "#new_demo_form" do
-      set_flatpickr_date("demo_form_birth_date", "01-01-1990")
-      set_flatpickr_date("demo_form_last_login_at", "01-05-2023 12:45")
+      set_date("demo_form_birth_date", "1990-01-01")
+      set_date("demo_form_last_login_at", "2023-05-01 12:45")
     end
     click_progressive_next
     click_progressive_next
@@ -263,7 +263,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
 
-      date_field = find('input[name="demo_form[birth_date]"]', visible: false)
+      date_field = find("#demo_form_birth_date", visible: false)
       expect(date_field["data-behaviour"]).to eq("date-only")
     end
 
@@ -273,7 +273,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
 
-      datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
+      datetime_field = find("#demo_form_last_login_at", visible: false)
       expect(datetime_field["data-behaviour"]).to eq("date-time")
     end
 
@@ -499,7 +499,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("birth_date")
 
-      date_field = find('input[name="demo_form[birth_date]"]', visible: false)
+      date_field = find("#demo_form_birth_date", visible: false)
       expect(date_field[:placeholder]).to eq("Select birth date")
     end
 
@@ -509,7 +509,7 @@ RSpec.describe "DemoForms", type: :system do
       fill_progressive_step0_required
       navigate_to_progressive_field("last_login_at")
 
-      datetime_field = find('input[name="demo_form[last_login_at]"]', visible: false)
+      datetime_field = find("#demo_form_last_login_at", visible: false)
       expect(datetime_field[:placeholder]).to eq("Select date and time")
     end
 

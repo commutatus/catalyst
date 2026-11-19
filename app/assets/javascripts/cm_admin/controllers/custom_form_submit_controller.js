@@ -4,10 +4,6 @@ import { validateForm } from "cm_admin/controllers/form_validation_controller";
 export default class extends Controller {
   submit(event) {
     const form = event.target;
-    form.querySelectorAll('[data-converted-time="true"]').forEach((el) => {
-      const utcValue = el.getAttribute("data-utc-value");
-      if (utcValue) el.value = utcValue;
-    });
     if (validateForm(form).length > 0) event.preventDefault();
   }
 

@@ -109,7 +109,7 @@ RSpec.describe "Blog Management", type: :system do
       find(".popup-option", text: "Publish").click
 
       expect(page).to have_content("Publish Post")
-      set_flatpickr_date("blog_post_published_at", "20-10-2026")
+      set_date("blog_post_published_at", "2026-10-20")
       click_button "Publish"
 
       eventually { expect(draft_post.reload).to be_published }

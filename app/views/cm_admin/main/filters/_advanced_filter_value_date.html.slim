@@ -1,5 +1,7 @@
 - disabled = local_assigns[:value_mode] == :none
-.advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type }
-  = tag.input type: 'text', name: 'advanced_filter_value', value: local_assigns[:value], class: 'form-control form-control-sm',
+.advanced-filters__value data={ 'advanced-filters-target' => 'value', 'filter-type' => filter.filter_type, controller: 'datepicker', datepicker_mode_value: 'range', datepicker_format_value: 'M j, Y' }
+  = tag.input type: 'text', value: local_assigns[:value], class: 'form-control form-control-sm', autocomplete: 'off',
               placeholder: filter.placeholder, aria: { label: 'Filter value' }, disabled: disabled,
-              data: { behaviour: 'value-input', date_picker: true }
+              data: { date_picker: true, 'datepicker-target' => 'input' }
+  = tag.input type: 'hidden', name: 'advanced_filter_value', value: local_assigns[:value], disabled: disabled,
+              data: { behaviour: 'value-input', 'datepicker-target' => 'value' }

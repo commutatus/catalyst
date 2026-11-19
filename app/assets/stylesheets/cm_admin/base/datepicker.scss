@@ -1,0 +1,74 @@
+// Brand theme for Bootstrap 6's datepicker (Vanilla Calendar Pro). Bootstrap styles the
+// calendar but not its time controls, which datetime fields turn on, so those are styled here.
+[data-vc="calendar"] {
+  --datepicker-day-selected-bg: #{$brand-color};
+  --datepicker-day-selected-color: #{$white};
+  --datepicker-day-today-color: #{$brand-color};
+
+  [data-vc="time"] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: center;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: var(--datepicker-border-width) solid
+      var(--datepicker-border-color);
+  }
+
+  [data-vc-time="content"] {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+  }
+
+  [data-vc-time-input="hour"],
+  [data-vc-time-input="minute"] {
+    width: 32px;
+
+    input {
+      width: 100%;
+      padding: 2px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--datepicker-color);
+      text-align: center;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+
+      &:hover,
+      &[data-vc-input-focus] {
+        background-color: var(--datepicker-day-hover-bg);
+      }
+
+      &:focus-visible {
+        outline: 1px solid $brand-color;
+      }
+    }
+  }
+
+  [data-vc-time-input="hour"] {
+    position: relative;
+    margin-right: 6px;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      right: -5px;
+      content: ":";
+      transform: translateY(-50%);
+    }
+  }
+
+  [data-vc-time="ranges"] {
+    display: grid;
+    gap: 4px;
+  }
+
+  [data-vc-time-range] input {
+    width: 100%;
+    accent-color: $brand-color;
+    cursor: pointer;
+  }
+}

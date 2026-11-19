@@ -259,7 +259,7 @@ input.cm-radio[type="radio"] {
   }
 }
 
-.flatpickr-wrapper {
+.datepicker-wrapper {
   position: relative;
   width: 100%;
 
@@ -267,7 +267,7 @@ input.cm-radio[type="radio"] {
     padding-right: 24px;
   }
 
-  .flatpickr-clear-btn {
+  .datepicker-clear-btn {
     position: absolute;
     top: 12px;
     right: 8px;
@@ -285,11 +285,31 @@ input.cm-radio[type="radio"] {
     }
   }
 
-  input.is-invalid ~ .flatpickr-clear-btn {
+  input.is-invalid ~ .datepicker-clear-btn {
     width: 16px;
     height: 16px;
     top: 10px;
     background: $white;
+  }
+
+  // Datetime fields: date input, then a native time input.
+  &:has(.datepicker-time) {
+    display: flex;
+    gap: 8px;
+
+    > input:not(.datepicker-time) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .datepicker-clear-btn {
+      right: 136px;
+    }
+  }
+
+  .datepicker-time {
+    flex: 0 0 120px;
+    padding-right: 8px;
   }
 }
 
@@ -299,7 +319,7 @@ input.cm-radio[type="radio"] {
   --form-floating-height: 56px;
   --form-floating-padding-x: 10px;
 
-  .flatpickr-wrapper {
+  .datepicker-wrapper {
     input.field-control {
       height: 56px;
       min-height: 56px;
@@ -307,7 +327,7 @@ input.cm-radio[type="radio"] {
       padding-bottom: 10px;
     }
 
-    .flatpickr-clear-btn {
+    .datepicker-clear-btn {
       top: 50%;
       transform: translateY(-50%);
     }
