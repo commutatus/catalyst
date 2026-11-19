@@ -72,9 +72,9 @@ module CmAdmin
           # The initial HTML request only renders column shells and counts; cards
           # are loaded per column by turbo-stream requests.
           if requested_column && is_turbo_stream
-            load_kanban_column(filtered_result, final_data, requested_column, page: page.to_i, per_page: per_page.to_i, is_turbo_stream:, single_column: true)
+            load_kanban_column(filtered_result, final_data, requested_column, page: page.to_i, per_page: per_page.to_i)
           else
-            load_kanban_board(filtered_result, final_data, records, page: page.to_i, per_page: per_page.to_i, is_turbo_stream:)
+            load_kanban_board(filtered_result, records, page: page.to_i, per_page: per_page.to_i)
           end
 
           filtered_result
@@ -85,28 +85,23 @@ module CmAdmin
           column if kanban_column_names.include?(column)
         end
 
-        def load_kanban_board(filtered_result, final_data, records, page:, per_page:, is_turbo_stream:)
+        def load_kanban_board(filtered_result, records, page:, per_page:)
           group_record_count = records.group(kanban_group_column).count
           filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
           filtered_result.paging["next_page"] = next_page_available?(group_record_count, page:, per_page:)
-
-          kanban_column_names.each do |column|
-            load_kanban_column(filtered_result, final_data, column, group_record_count:, page:, per_page:, is_turbo_stream:)
-          end
+          kanban_column_names.each { |column| filtered_result.data[column] = "" }
         end
 
-        def load_kanban_column(filtered_result, final_data, column, page:, per_page:, is_turbo_stream:, group_record_count: nil, single_column: false)
+        def load_kanban_column(filtered_result, final_data, column, page:, per_page:)
           filtered_result.data[column] = ""
 
-          return unless is_turbo_stream
-
           column_scope = final_data.send(column)
-          max_page = single_column ? (column_scope.count / per_page.to_f).ceil : (group_record_count[column].to_i / per_page.to_f).ceil
+          max_page = (column_scope.count / per_page.to_f).ceil
           return if page > max_page
 
           _, column_records = pagy(column_scope, items: per_page)
           filtered_result.data[column] = column_records
-          filtered_result.paging["next_page"] = page < max_page if single_column
+          filtered_result.paging["next_page"] = page < max_page
         end
 
         def next_page_available?(group_record_count, page:, per_page:)

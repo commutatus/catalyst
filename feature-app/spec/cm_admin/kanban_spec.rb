@@ -49,6 +49,14 @@ RSpec.describe CmAdmin::DemoFormController, type: :controller do
       expect(second_page.map(&:id)).not_to include(*first_page.map(&:id))
     end
 
+    it "returns board shells and counts for a turbo stream without kanban_column" do
+      get :index, params: kanban_params, format: :turbo_stream
+
+      ar_object = assigns(:ar_object)
+      expect(ar_object.data.values.uniq).to eq([""])
+      expect(ar_object.column_count["published"]).to eq(DemoForm.published.count)
+    end
+
     it "ignores a kanban_column that is not a defined enum value" do
       expect {
         get :index, params: kanban_params.merge(kanban_column: "destroy_all", page: 1), format: :turbo_stream

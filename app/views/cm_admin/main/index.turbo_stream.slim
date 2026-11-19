@@ -1,3 +1,7 @@
 - if params[:view_type] == 'kanban'
-  - column_name = params[:kanban_column]
-  = turbo_stream.append "kanban-cards-#{column_name}", partial: 'cm_admin/main/kanban_card', locals: { ar_collection: @ar_object.data[column_name].presence || [], column_name: column_name }
+  - if params[:kanban_column].present?
+    - column_name = params[:kanban_column]
+    = turbo_stream.append "kanban-cards-#{column_name}", partial: 'cm_admin/main/kanban_card', locals: { ar_collection: @ar_object.data[column_name].presence || [], column_name: column_name }
+  - else
+    = turbo_stream.update "index_records", partial: 'cm_admin/main/kanban'
+    = turbo_stream.update "custom-action-modal-container", ""
