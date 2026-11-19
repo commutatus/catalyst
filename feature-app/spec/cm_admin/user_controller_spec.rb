@@ -86,6 +86,60 @@ RSpec.describe CmAdmin::UserController, type: :controller do
     end
   end
 
+  describe "GET #index with a dashboard button" do
+    render_views
+
+    let(:actions) { Nokogiri::HTML.fragment(response.body).at_css(".entity-header__actions") }
+
+    before { get :index, params: request_params }
+
+    it "links to a dashboard declared with show_on_index: true" do
+      link = actions.at_css(".custom-action-list a[href$='/users/dashboard_user']")
+
+      expect(link.text.strip).to eq("User Dashboard")
+      expect(link["class"]).to include("btn-secondary")
+      expect(link.at_css("i")["class"]).to eq("fa-solid fa-chart-line")
+    end
+
+    it "also adds it to the actions menu used on small screens" do
+      expect(actions.at_css("#mobileActionsDropdown + ul.menu a[href$='/users/dashboard_user']")).to be_present
+    end
+
+    it "leaves out dashboards declared without it" do
+      expect(actions.at_css("a[href$='/users/dashboard_admin']")).to be_nil
+    end
+  end
+
+  describe "cm_dashboard show_on_index" do
+    let(:cm_model) { CmAdmin::Model.find_by(name: "User") }
+    let(:dashboards) { cm_model.available_actions.select { |action| action.action_type == :dashboard } }
+
+    it "is off unless asked for" do
+      expect(dashboards.to_h { |action| [action.name, action.show_on_index] })
+        .to eq("dashboard_user" => true, "dashboard_admin" => false)
+    end
+
+    it "rejects a value that is not a boolean" do
+      expect { cm_model.cm_dashboard(:dashboard_user, show_on_index: :middle) {} }
+        .to raise_error(ArgumentError, "show_on_index must be true or false, got :middle")
+    end
+  end
+
+  describe "GET #show with charts" do
+    render_views
+
+    it "draws charts from the record's own methods" do
+      get :show, params: merge_params(id: user.id)
+
+      chart = Nokogiri::HTML.fragment(response.body).at_css("[data-controller='chart'][data-chart-theme-value='cm_admin']")
+      gauge = JSON.parse(chart["data-chart-option-value"])["series"].first
+      expect(gauge).to include("type" => "gauge")
+      expect(gauge["data"].first).to include("value" => 100)
+      expect(response.body).to include("Leave usage", "No data available")
+      expect(response.body).not_to include("Error rendering chart")
+    end
+  end
+
   describe "DELETE #destroy" do
     let(:request_params) { merge_params(id: user.id) }
 

@@ -4,7 +4,7 @@ set -euo pipefail
 VERSION="$1"
 DOCS_MARKDOWN="$2"
 
-MONTH_DIR="docs-site/docs/Changelog"
+MONTH_DIR="docs-site/docs/release-notes"
 MONTH_FILE="$MONTH_DIR/$(date +%Y-%m).md"
 MONTH_LABEL=$(date +"%B %Y")
 SIDEBAR_POS=$(date +%Y%m)
@@ -60,15 +60,14 @@ else
 fi
 
 # Keep the "Recent Months" links in index.md in sync so it never points at a missing file.
-# Note: index.md is served at /docs/Changelog (no trailing slash), so relative links must
-# include the Changelog/ segment to resolve to /docs/Changelog/<month>.
+# Links point at the .md file so Docusaurus resolves them regardless of the page URL.
 INDEX_FILE="$MONTH_DIR/index.md"
 MONTH_LINK=$(basename "$MONTH_FILE" .md)
 if [ -f "$INDEX_FILE" ]; then
-  # Migrate any legacy link (./<month>) for this month to avoid duplicates
-  perl -i -pe "s|\(\./$MONTH_LINK\)|(./Changelog/$MONTH_LINK)|g" "$INDEX_FILE"
-  if ! grep -qF "](./Changelog/$MONTH_LINK)" "$INDEX_FILE"; then
-    perl -i -pe "s|^## Recent Months$|## Recent Months\n\n- [$MONTH_LABEL](./Changelog/$MONTH_LINK)|" "$INDEX_FILE"
+  # Migrate legacy links (./<month> or ./Changelog/<month>) for this month to avoid duplicates
+  perl -i -pe "s#\(\./(Changelog/)?$MONTH_LINK\)#(./$MONTH_LINK.md)#g" "$INDEX_FILE"
+  if ! grep -qF "](./$MONTH_LINK.md)" "$INDEX_FILE"; then
+    perl -i -pe "s|^## Recent Months$|## Recent Months\n\n- [$MONTH_LABEL](./$MONTH_LINK.md)|" "$INDEX_FILE"
   fi
 fi
 
