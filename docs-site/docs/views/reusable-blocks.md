@@ -47,6 +47,7 @@ use_block(name, *args, **options)
 | `name`               | `Symbol`, `Proc` | —       | Name given to `CmAdmin.define_block`, or a proc to evaluate. |
 | `*args`, `**options` | any              | —       | Passed on to the block, for per-model options.               |
 
+- `use_block` works in a model block, a page block (`cm_index`, `cm_show`, ...), `tab`, `cm_section` and `row`.
 - Define blocks in an initializer so they exist before models are configured.
 - Using an undefined name raises `CmAdmin::Error`.
 - Defining the same name twice from different places raises `ArgumentError`.
