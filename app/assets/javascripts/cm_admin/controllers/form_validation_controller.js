@@ -259,6 +259,19 @@ export default class extends Controller {
       this.saveAndContinue(form);
       return;
     }
+    this.submitForm(form);
+  }
+
+  async submitForm(form) {
+    if (
+      form.querySelector("lexxy-editor") &&
+      !customElements.get("lexxy-editor")
+    ) {
+      if (form.dataset.lexxySubmitDeferred) return;
+      form.dataset.lexxySubmitDeferred = "true";
+      await customElements.whenDefined("lexxy-editor");
+      delete form.dataset.lexxySubmitDeferred;
+    }
     HTMLFormElement.prototype.submit.call(form);
     window.hasUnsavedChanges = false;
     this.hideDropdown();
@@ -276,6 +289,7 @@ export default class extends Controller {
     const editors = [...form.querySelectorAll("lexxy-editor")].filter(
       filterActiveLexxyEditor,
     );
+    if (editors.length) await customElements.whenDefined("lexxy-editor");
     const body = new FormData(form);
     editors.forEach((editor) => {
       if (editor.name && editor.value) body.append(editor.name, editor.value);
