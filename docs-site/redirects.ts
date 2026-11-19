@@ -117,7 +117,7 @@ export const redirects: { from: string; to: string }[] = [
   { from: "/docs/HasOneTab", to: "/docs/views/has-one-tab" },
   { from: "/docs/UI", to: "/docs/customization/ui" },
   { from: "/docs/UI/UI", to: "/docs/customization/ui" },
-  { from: "/docs/UI/buttons", to: "/docs/customization/ui/buttons" },
+  { from: "/docs/UI/buttons", to: "/docs/customization/ui" },
   { from: "/docs/UI/mixins", to: "/docs/customization/ui/mixins" },
   { from: "/docs/UI/variables", to: "/docs/customization/ui/variables" },
   { from: "/docs/Upgrade Guide", to: "/docs/upgrading" },
