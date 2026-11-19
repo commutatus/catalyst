@@ -1,0 +1,12 @@
+/ stats-card, stats-heading and stats-count are kept as hooks for host apps and specs.
+.stats-card.cm-metric-card class="cm-metric-card--#{@align}"
+  - if @title.present?
+    h6.stats-heading.cm-metric-card__title = @title
+  .cm-metric-card__figure
+    h2.stats-count.cm-metric-card__value = formatted_value
+    - if @change
+      = render CmAdmin::UI::Badge::Component.new(label: change_label, color: change_color)
+  - if comparison
+    p.cm-metric-card__comparison = comparison
+  - if @description.present?
+    p.card-description = @description

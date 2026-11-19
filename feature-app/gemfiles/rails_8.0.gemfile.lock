@@ -24,7 +24,6 @@ PATH
       pagy (~> 4.11.0)
       pundit (~> 2.5.0)
       rails (>= 8.0.2)
-      rails_charts (~> 1.0)
       roo (>= 2.10.0)
       rswag-ui (~> 2.17.0)
       ruby_llm (>= 2.2.0)
@@ -460,8 +459,6 @@ GEM
     rails-html-sanitizer (1.6.2)
       loofah (~> 2.21)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
-    rails_charts (1.0.0)
-      rails
     railties (8.0.5.1)
       actionpack (= 8.0.5.1)
       activesupport (= 8.0.5.1)

@@ -1,6 +1,8 @@
 module CmAdmin
   module ViewHelpers
     module PageInfoHelper
+      DEFAULT_DASHBOARD_ICON = "fa-solid fa-chart-pie".freeze
+
       def page_title
         @action.title || @model.title || "#{@model.ar_model.name} | #{@action.name&.titleize} | Admin"
       end
@@ -61,6 +63,22 @@ module CmAdmin
           "#{base_path}/#{ar_object.id}/edit"
         when "destroy"
           "#{base_path}/#{ar_object.id}"
+        end
+      end
+
+      def index_dashboard_actions
+        @index_dashboard_actions ||= @model.available_actions.select do |action|
+          action.action_type == :dashboard && action.show_on_index &&
+            CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, action.name) &&
+            action.display_if.call(@ar_object)
+        end
+      end
+
+      def index_dashboard_link(dashboard_action, css_class)
+        name = I18n.t(dashboard_action.formatted_name, default: dashboard_action.formatted_name)
+        link_to ct_path(dashboard_action.name, @model), class: css_class do
+          concat tag.i(class: dashboard_action.icon_name.presence || DEFAULT_DASHBOARD_ICON)
+          concat name
         end
       end
 

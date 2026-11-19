@@ -18,6 +18,9 @@
   .entity-header__actions
     - if @current_action.name == 'index'
       .custom-action-list
+        - index_dashboard_actions.each do |dashboard_action|
+          = index_dashboard_link(dashboard_action, 'btn-secondary ms-3')
+
         - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
         - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
           = link_to 'Import', ct_path(:import, @model), class: 'btn-primary ms-3'
@@ -56,6 +59,9 @@
             i.fa.fa-bars.bolder
           i.fa-solid.fa-caret-down aria-hidden="true"
         ul.menu(aria-labelledby="mobileActionsDropdown")
+          - index_dashboard_actions.each do |dashboard_action|
+            li
+              = index_dashboard_link(dashboard_action, 'menu-item')
           - import_action = @model.available_actions.find{|act| act if act.action_type.eql?(:default) && act.import? && act.route_type&.to_sym == :collection}
           - if import_action && CmAdmin::Authorization.allowed?(@model.name, @model.ar_model, 'import') && import_action.display_if.call(@ar_object)
             li
