@@ -12,8 +12,6 @@ FactoryBot.define do
     duration_type { :one_day }
     reason { Faker::Lorem.sentence }
 
-    # Creating a request needs leave credited for each year it covers; tests that need a
-    # specific balance create it first and this leaves it alone.
     before(:create) do |leave_request|
       next if leave_request.leave_type.is_compensatory?
 
