@@ -113,6 +113,29 @@ RSpec.describe "Reusable cm_admin blocks" do
       expect(model.available_fields[:index].map(&:field_name)).to eq([:value])
     end
 
+    it "adds fields when used inside a section" do
+      define_block(:probe_fields) do
+        field :name
+        field :key
+      end
+      model = build_model("BlockProbeSection") do
+        cm_show { tab(:profile, "") { cm_section("Details") { use_block :probe_fields } } }
+      end
+
+      section = model.available_fields[:show].find { |s| s.section_name == "Details" }
+      expect(section_field_names(section)).to eq(%w[name key])
+    end
+
+    it "adds sections when used inside a row" do
+      model = build_model("BlockProbeRow") do
+        cm_show { tab(:profile, "") { row { use_block :probe_details } } }
+      end
+
+      row = model.available_fields[:show].find { |entity| entity.is_a?(CmAdmin::Models::Row) }
+      expect(row.sections.map(&:section_name)).to eq(["Shared Details"])
+      expect(section_field_names(row.sections.first)).to eq(["name"])
+    end
+
     it "raises a clear error for an undefined block" do
       expect { build_model("BlockProbeUndefined") { cm_index { use_block :probe_missing } } }
         .to raise_error(CmAdmin::Error, /Undefined cm_admin block :probe_missing/)

@@ -1,6 +1,8 @@
 module CmAdmin
   module Models
     class Section
+      include ReusableBlocks
+
       # Description
       # A section is like a container which holds a list of fields or form fields
       # These list of fields are iterated and displayed on show/new/edit page.

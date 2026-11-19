@@ -1,6 +1,8 @@
 module CmAdmin
   module Models
     class Row
+      include ReusableBlocks
+
       # Description
       # A row is like a container which holds a list of form_field or section.
       # These list of fields or section are iterated and displayed on new/edit page.
