@@ -184,13 +184,24 @@ module CmAdmin
 
     def mcp_actions(only: [], except: [])
       @mcp_enabled = true
-      acts = only.present? ? MCP_ALL_ACTIONS & Array(only).map(&:to_sym) : MCP_DEFAULT_ACTIONS.dup
-      acts -= Array(except).map(&:to_sym) if except.present?
-      @available_mcp_actions = acts
+      @mcp_only = Array(only).map(&:to_sym).presence
+      @mcp_except = Array(except).map(&:to_sym)
     end
 
     def available_mcp_actions
-      @available_mcp_actions ||= MCP_DEFAULT_ACTIONS
+      standard = @mcp_only ? (MCP_ALL_ACTIONS & @mcp_only) : MCP_DEFAULT_ACTIONS.dup
+      standard |= mcp_exposable_action_names & @mcp_only.to_a
+      standard - @mcp_except.to_a
+    end
+
+    def mcp_exposable_actions
+      available_actions.select { |action| mcp_exposable_action?(action) }
+    end
+
+    def mcp_submit_action_for(action)
+      return if action.display_type != :form_page
+
+      CmAdmin::Models::Action.find_by(self, name: "#{action.name}_update")&.then { |a| a if a.code_block.present? }
     end
 
     def importable(class_name:, importer_type:, sample_file_path: nil, route_type: :collection, display_if: nil, page_configuration: {},
@@ -299,6 +310,24 @@ module CmAdmin
     end
 
     private
+
+    def mcp_exposable_action_names
+      mcp_exposable_actions.map { |action| action.name.to_sym }
+    end
+
+    def mcp_exposable_action?(action)
+      case action.action_type.to_s
+      when "bulk_action"
+        action.code_block.present? && action.display_type != :page
+      when "custom"
+        return false if action.display_type == :page
+        return false if action.display_type == :route && action.name.to_s.end_with?("_update")
+
+        action.code_block.present? || mcp_submit_action_for(action).present?
+      else
+        false
+      end
+    end
 
     def extract_permitted_filter_params(permitted_params, filter_list)
       return {} if permitted_params.blank?

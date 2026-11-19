@@ -25,19 +25,28 @@ module CmAdmin
 
       attr_reader :ar_model, :entries, :nested_entries, :foreign_keys
 
-      def self.for_new_action(cm_model)
-        for_form_action(cm_model, :new)
-      end
+      class << self
+        def for_new_action(cm_model)
+          for_record_form(cm_model, :new)
+        end
 
-      def self.for_edit_action(cm_model)
-        for_form_action(cm_model, :edit, editing: true)
-      end
+        def for_edit_action(cm_model)
+          for_record_form(cm_model, :edit, editing: true)
+        end
 
-      def self.for_form_action(cm_model, action_name, editing: false)
-        entities = Array(cm_model.available_fields[action_name])
-        action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
-        entities += action.steps.flat_map(&:entities) if action&.progressive?
-        new(cm_model.ar_model, entities, editing:)
+        def for_action_fields(cm_model, action_name)
+          entities = Array(cm_model.available_fields[action_name.to_sym])
+          new(cm_model.ar_model, entities, editing: false, expose_foreign_keys: false)
+        end
+
+        private
+
+        def for_record_form(cm_model, action_name, editing: false)
+          entities = Array(cm_model.available_fields[action_name])
+          action = ::CmAdmin::Models::Action.find_by(cm_model, name: action_name.to_s)
+          entities += action.steps.flat_map(&:entities) if action&.progressive?
+          new(cm_model.ar_model, entities, editing:)
+        end
       end
 
       def initialize(ar_model, entities, editing: false, expose_foreign_keys: true)
@@ -53,6 +62,10 @@ module CmAdmin
       end
 
       def editing? = @editing
+
+      def params_for(args)
+        with_uploads(args.to_h.deep_stringify_keys)
+      end
 
       def assignable_names = entries.select(&:input?).map(&:name) + foreign_keys.keys
 

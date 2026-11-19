@@ -21,10 +21,20 @@ module CmAdmin
           annotations WRITE_ONLY_ANNOTATIONS
 
           class << self
+            def visible_to?(user = ::Current.user)
+              super && create_or_update_permitted?
+            end
+
             def perform(args, _server_context)
-              raise ::Pundit::NotAuthorizedError unless Array(::CmCurrent.user_permissions).any? { |permission| %w[create update].include?(permission.action_name) }
+              raise ::Pundit::NotAuthorizedError unless create_or_update_permitted?
 
               ::CmAdmin::Mcp::Upload.request_upload(**args.slice("filename", "content_type", "byte_size", "checksum").symbolize_keys)
+            end
+
+            private
+
+            def create_or_update_permitted?
+              Array(::CmCurrent.user_permissions).any? { |permission| %w[create update].include?(permission.action_name.to_s) }
             end
           end
         end

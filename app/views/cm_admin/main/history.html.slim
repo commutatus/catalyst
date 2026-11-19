@@ -25,6 +25,8 @@
                   span.me-1 via the
                   span.fw-bold.me-1 = action_info[:label]
                   span.me-1 = action_info[:type_label]
+                - if version.action_type.to_s.end_with?(CmAdmin::Mcp::AUDIT_MARKER)
+                  span.me-1 via MCP
                 span.fg-4.me-1 = local_time_ago(version.created_at)
               - if version.event == 'update' && version.changeset.present?
                 .history-details
