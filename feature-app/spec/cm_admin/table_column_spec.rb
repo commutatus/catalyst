@@ -51,9 +51,8 @@ RSpec.describe CmAdmin::TableColumn do
     expect(column.cell_attrs).to include(:class => "d-none", "data-column-name" => "title")
   end
 
-  it "is visible unless display_if says otherwise (viewable only hides with d-none)" do
+  it "is visible unless display_if says otherwise" do
     expect(described_class.new(name: "title")).to be_visible_to(nil)
-    expect(described_class.new(name: "title", viewable: false)).to be_visible_to(nil)
     expect(described_class.new(name: "title", display_if: ->(user) { user == :admin })).to be_visible_to(:admin)
     expect(described_class.new(name: "title", display_if: ->(user) { user == :admin })).not_to be_visible_to(:guest)
   end

@@ -2,6 +2,12 @@
 ## [Unreleased]
 ### fix: set @current_action in fetch_drawer so new/edit drawers no longer 500 in FormHelper#generate_form
 
+### refactor: mark deprecated partials `_table_rows` and `_cm_pagy_nav`
+
+- Both partials are no longer rendered by the gem — index/associated tables render
+  `CmAdmin::UI::RecordsTable::Component` and pagination renders `CmAdmin::UI::Pagination::Component`
+- Kept only for host apps that render them directly; plan to remove them in a future release
+
 
 ## v6.1.24 (2026-03-25)
 

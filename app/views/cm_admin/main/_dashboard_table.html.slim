@@ -15,7 +15,9 @@
 
 - pagy = local_assigns[:pagy]
 - pagination_frame = params[:widget_id].present? ? "dashboard_widget_#{params[:widget_id]}" : 'dashboard_records'
-= render CmAdmin::UI::RecordsTable::Component.new(viewer: Current.user, columns: table.columns || [], records: records, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: pagination_frame) if pagy&.pages.to_i > 1))
+- dashboard_columns = table.columns || []
+- non_viewable_columns = dashboard_columns.select { |column| column.is_a?(Hash) ? column[:viewable] == false : !column.viewable }
+= render CmAdmin::UI::RecordsTable::Component.new(viewer: Current.user, columns: dashboard_columns, records: records, hidden_columns: non_viewable_columns, empty_message: "No records found", pagination: (table_pagination(pagy, turbo_frame: pagination_frame) if pagy&.pages.to_i > 1))
 
 - export_model = table.associated_model_name&.constantize || table_model
 - table_method = table.source_method&.to_s&.presence

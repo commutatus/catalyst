@@ -1,3 +1,8 @@
+/ DEPRECATED: nothing in the gem renders this partial any more — index and
+/ associated tables render CmAdmin::UI::RecordsTable::Component, which owns the
+/ row markup and the first-column link logic. Host apps still rendering this
+/ partial will drift from RecordsTable; migrate to the component and remove this
+/ partial along with _cm_pagy_nav.
 tbody
   - if records.any?
     - records.each do |ar_object|

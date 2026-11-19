@@ -9,7 +9,7 @@ module CmAdmin
   # field_type: emitted as data-field-type, which the table styles key on
   # source:     the object the column was built from, handed back to link lambdas
   # renderable: object handed to the field helpers (show_field_value, copy button)
-  # hidden:     kept in the DOM with d-none (manage-columns feature)
+  # hidden:     kept in the DOM with d-none (manage-columns feature, non-viewable dashboard columns)
   # no_wrap:    skips the text-ellipsis truncation on the cell
   # html_attrs: attributes set on both the th and the td
   class TableColumn
@@ -39,7 +39,6 @@ module CmAdmin
         no_wrap: column.try(:no_wrap),
         css_class: column.try(:cm_css_class),
         display_if: column.display_if,
-        viewable: column.try(:viewable) != false,
         **overrides
       )
     end
@@ -69,13 +68,12 @@ module CmAdmin
         no_wrap: hash[:no_wrap],
         css_class: hash[:cm_css_class],
         display_if: hash[:display_if],
-        viewable: hash.fetch(:viewable, true) != false,
         **overrides
       )
     end
 
     def initialize(name:, label: nil, field_type: nil, source: nil, renderable: nil, hidden: false,
-      no_wrap: false, css_class: nil, html_attrs: {}, display_if: nil, viewable: true)
+      no_wrap: false, css_class: nil, html_attrs: {}, display_if: nil)
       @name = name
       @label = label
       @field_type = field_type
@@ -86,7 +84,6 @@ module CmAdmin
       @css_class = css_class
       @html_attrs = (html_attrs || {}).to_h
       @display_if = display_if
-      @viewable = viewable
     end
 
     def field_type
@@ -102,9 +99,9 @@ module CmAdmin
     end
 
     # `viewer` is whoever the page is rendered for (Current.user on cm_admin pages).
-    # A `viewable: false` column is still rendered — hidden with d-none through the
-    # `hidden` flag, so the manage-columns feature can toggle it; `display_if`
-    # controls true visibility.
+    # `display_if` controls true visibility; the `hidden` flag keeps a column in
+    # the DOM with d-none (manage-columns on the index page, non-viewable columns
+    # on dashboard widgets).
     def visible_to?(viewer)
       @display_if.nil? || @display_if.call(viewer)
     end

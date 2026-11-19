@@ -1,3 +1,7 @@
+/ DEPRECATED: nothing in the gem renders this partial any more — the pager links
+/ live in CmAdmin::UI::Pagination::Component. Host apps rendering this partial
+/ will drift from the component; migrate to it and remove this partial along
+/ with _table_rows.
 - turbo_frame = local_assigns[:turbo_frame].presence || 'index_records'
 - link = pagy_link_proc(pagy, link_extra: "data-turbo-frame='#{turbo_frame}' data-turbo-action='advance'")
 
