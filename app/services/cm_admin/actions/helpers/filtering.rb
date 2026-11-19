@@ -27,6 +27,7 @@ module CmAdmin
           if records.nil?
             records = CmAdmin::Authorization.policy_scope(model.name, current_action.name)
           end
+          records = preload_lazily(records)
           records = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
           filter_definition_list ||= filter_definitions
           final_data = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definition_list)
@@ -38,6 +39,10 @@ module CmAdmin
           filtered_result.parent_record = parent_record
           filtered_result.associated_model = associated_model.name if associated_model
           filtered_result
+        end
+
+        def preload_lazily(records)
+          records.is_a?(ActiveRecord::Relation) ? records.spawn.preload_associations_lazily : records
         end
 
         def estimated_pagination_count(records)
@@ -57,6 +62,7 @@ module CmAdmin
           sort_params = params[:sort]&.permit!&.to_h
 
           records = CmAdmin::Authorization.policy_scope(model.name, :index) if records.nil?
+          records = preload_lazily(records)
           records = CmAdmin::Models::Filter.filtered_data(filter_params, records, filter_definitions)
           final_data_without_sort = records
           final_data = CmAdmin::Models::Sort.apply_sorts(cm_model:, records:, sort_params:, ar_object: context_object)
