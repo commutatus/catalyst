@@ -89,7 +89,7 @@ RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
   unless method_defined?(:cm_admin_record_for)
     define_method(:cm_admin_record_for) do |cm_model|
       factory = cm_model.name.underscore.tr("/", "_").to_sym
-      FactoryBot.create(factory) if defined?(FactoryBot) && FactoryBot.factories.registered?(factory)
+      FactoryBot.create(factory) if FactoryBot.factories.registered?(factory)
     end
   end
 
