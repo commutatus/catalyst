@@ -208,7 +208,7 @@ module CmAdmin
       app.config.assets.paths << root.join("app/assets/builds")
       app.config.assets.paths << root.join("vendor/javascript")
       app.config.assets.paths << Lexxy::Engine.root.join("app/assets/stylesheets")
-      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js]
+      app.config.assets.precompile += %w[cm_admin_manifest lexxy.js local-time.es2017-esm.js]
     end
 
     rake_tasks do
