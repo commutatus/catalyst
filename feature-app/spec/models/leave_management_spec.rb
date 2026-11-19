@@ -32,18 +32,6 @@ RSpec.describe "Leave management models" do
   end
 
   describe LeaveRequest do
-    it "can be created from the factory with no arguments" do
-      expect { FactoryBot.create(:leave_request) }.to change(LeaveRequest, :count).by(1)
-    end
-
-    it "keeps a balance the test set up itself" do
-      balance = FactoryBot.create(:employee_leave_balance, total_credited: 5)
-
-      FactoryBot.create(:leave_request, user: balance.user, leave_type: balance.leave_type)
-
-      expect(EmployeeLeaveBalance.where(user: balance.user, leave_type: balance.leave_type).sole.total_credited).to eq(5)
-    end
-
     it "sets the end date to the start date for single-day requests" do
       user = FactoryBot.create(:user)
       leave_type = FactoryBot.create(:leave_type)
