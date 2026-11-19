@@ -74,7 +74,7 @@ The smoke spec closes part of the right-hand column (render-time errors, permiss
 Running both checks against `feature-app` and the engine's own models:
 
 - `CmPrompt`'s category filter targets `category_ids`, which is not a column and has no `filter_with`. Applying it raises `PG::UndefinedColumn` (confirmed).
-- Six models offer the default History action without `has_paper_trail`; the page returns 500 (confirmed for `Job`, `CtFileExport`, `DemoFormDefault`, `DemoFormDefaultFilterWith`).
+- Six models offered the default History action without `has_paper_trail`, and the page returned 500 (confirmed for `Job`, `CtFileExport`, `DemoFormDefault`, `DemoFormDefaultFilterWith`). Fixed in #1868: the action now only exists on models with PaperTrail.
 - `CmSupportTicket` references helpers, a scope and a `Task` model that only exist on the Bridge platform.
 
 A mutation check (making a host helper raise) failed the show page but **passed the index page**, because the table was empty and no column rendered. The helper now creates a record before every page. This is why factories are part of the design and not optional.
@@ -133,5 +133,5 @@ Deliberately: cm-admin's own UI behaviour in each app, non-admin roles on every 
 
 1. **Version skew.** Host apps on 8.x cannot use this until they upgrade. Either backport `lib/cm_admin/testing/` to 8.5 or make the upgrade step one of the playbook. Backport compatibility is untested.
 2. **Seeds.** Apps like dre-api define helpers and scopes from database rows. The playbook needs one rule: load the reference seeds in the test database, or stop generating methods from data.
-3. **Engine fixes.** The three findings above should be fixed or the checks made to skip them; today they are on an ignore list in `host_app_spec.rb`.
+3. **Engine fixes.** The two remaining findings above (`CmPrompt`, `CmSupportTicket`) should be fixed or the checks made to skip them; today they are on an ignore list in `host_app_spec.rb`.
 4. **Second and third host app.** Run the verifier against `uddhava-console` and `bridge` before the playbook is finalised; one app is thin evidence for the false-positive rate.

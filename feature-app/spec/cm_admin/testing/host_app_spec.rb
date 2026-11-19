@@ -6,11 +6,8 @@ RSpec.describe "cm-admin host app checks" do
   # Findings from the first run, recorded in docs/proposals/host-app-testing-strategy.md.
   known_config_issues = [
     /\ACmSupportTicket /,
-    /\ACmPrompt action :index filter :category_ids/,
-    /action :history: .* has no #versions/
+    /\ACmPrompt action :index filter :category_ids/
   ]
-  models_without_paper_trail = CmAdmin::Testing.models.reject { |cm_model| cm_model.ar_model.method_defined?(:versions) }
-  known_broken_pages = models_without_paper_trail.map { |cm_model| "#{cm_model.name}#history" }
 
   it_behaves_like "a valid cm_admin configuration", ignore: known_config_issues
 
@@ -33,6 +30,6 @@ RSpec.describe "cm-admin host app checks" do
       end
     end
 
-    it_behaves_like "cm_admin pages render", skip: known_broken_pages + ["CmSupportTicket"]
+    it_behaves_like "cm_admin pages render", skip: ["CmSupportTicket"]
   end
 end
