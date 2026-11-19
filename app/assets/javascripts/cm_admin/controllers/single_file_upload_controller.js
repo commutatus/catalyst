@@ -218,7 +218,6 @@ export default class extends Controller {
     if (!this.hasInputTarget) return;
     handleUploadDrop({
       event,
-      element: this.element,
       labelTarget: this.labelTarget,
       inputTarget: this.inputTarget,
       maxFiles: 1,

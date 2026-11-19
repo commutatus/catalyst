@@ -258,7 +258,6 @@ export const handleUploadDragLeave = ({ event, element, labelTarget }) => {
 
 export const handleUploadDrop = ({
   event,
-
   labelTarget,
   inputTarget,
   maxFiles,

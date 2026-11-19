@@ -220,7 +220,8 @@ export default class extends Controller {
             "d-none",
             hiddenNames.has(cell.dataset.columnName),
           );
-          anchor.before(cell);
+          // eslint-disable-next-line unicorn/prefer-modern-dom-apis -- insertBefore accepts a null anchor (appends); anchor.before() would throw
+          row.insertBefore(cell, anchor);
         });
     });
   }
