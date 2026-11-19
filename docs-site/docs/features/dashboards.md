@@ -392,10 +392,22 @@ row do
     table "Recent Activity", associated_model_name: "User" do
       column :full_name
       column :email
+      column :status, field_type: :badge, badge_class: { active: "cm-badge-green", disabled: "cm-badge-red" }
+      column :created_at, field_type: :date, viewable: false
     end
   end
 end
 ```
+
+The `source_method` runs on the associated model (or the dashboard's model) with `(policy_scoped_records, scoped_filters, scoped_sort)` and returns the rows to render.
+
+Table widgets use the same records table as the index page (`CmAdmin::UI::RecordsTable::Component`), so they share its look and behaviour:
+
+- **Sticky header and first column** with frozen-column shadows; the widget scrolls inside a fixed-height wrapper
+- **Columns accept the same options as `cm_index` columns** — `field_type`, `badge_class`, `format`, `header`, `viewable`, and friends
+- **`viewable: false` columns stay hidden** (rendered with `d-none`, exactly like hidden-by-default columns on the index page), so they never appear on the widget
+- **Pagination** renders only when the widget has more than one page; pager links inside a dashboard widget frame reload the widget in place without adding a history entry
+- **Export** is available from the widget toolbar when the model's export permission is granted
 
 ## Best Practices
 
