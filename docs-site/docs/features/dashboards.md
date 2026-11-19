@@ -225,6 +225,8 @@ chart :signups_by_role, chart_type: :stacked_area, title: "Signups by Role"
 chart :signups_by_role, chart_type: :stacked_horizontal_bar, title: "Signups by Role"
 ```
 
+Area charts fade out below the line in the colour of their series.
+
 #### Grade gauges
 
 A grade gauge shows one number against coloured bands and names the band it falls in. The data method returns a number, or a one-entry hash to name it:
@@ -267,7 +269,7 @@ chart :requests_by_status,
   colors: {"Escalated" => "#ee6666", "Completed" => "#3ba272"}
 ```
 
-`colors` maps a name to a colour. For a chart with several series the names are series names; for a single series, a pie they are category names. Names you leave out keep the theme's colours.
+`colors` maps a name to a colour. For a chart with several series the names are series names; for a single-series pie they are category names. Names you leave out keep the theme's colours.
 
 Zero values in a stacked bar chart and empty pie slices have their labels hidden automatically; the tooltip still shows them.
 
@@ -288,8 +290,6 @@ A `:progress_gauge` is a ring that fills up to the value, with the value in the 
 ```ruby
 chart :repeat_customer_rate, chart_type: :progress_gauge, unit: "%" # {"On track for 80% target" => 68}
 ```
-
-Area charts fade out below the line in the colour of their series.
 
 #### Animation
 
