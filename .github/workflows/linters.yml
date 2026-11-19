@@ -91,6 +91,6 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
-          filter_mode: file
+          filter_mode: added
           stylelint_input: '**/*.scss'
           packages: "stylelint@17 stylelint-config-standard-scss@17 stylelint-config-prettier-scss@1"
