@@ -11,15 +11,20 @@ module CmAdmin
         cm_permissions = Rails.cache.fetch("cm_permissions:#{cm_role.cache_key_with_version}", expires_in: PERMISSIONS_CACHE_TTL) do
           cm_role.cm_permissions.to_a
         end
-        ::CmCurrent.user_permissions = cm_permissions || []
+        ::CmCurrent.user_permissions = Array(cm_permissions)
+        # Every bucket derives from the loaded permissions, so clear them all
+        # to prevent stale answers after permissions are reloaded.
+        CmAdmin::RequestCache.clear
       end
 
       def find_permission(model_name, action_name, scope_name = nil)
-        conditions = {ar_model_name: model_name.to_s, action_name: action_name.to_s}
-        conditions[:scope_name] = scope_name if scope_name.present?
-        ::CmCurrent.user_permissions.find do |permission|
-          conditions.all? { |key, value| permission.public_send(key) == value }
-        end
+        return if ::CmCurrent.user_permissions.blank?
+
+        candidates = permissions_by_action[[model_name.to_s, action_name.to_s]]
+        return if candidates.blank?
+        return candidates.first if scope_name.blank?
+
+        candidates.find { |permission| permission.scope_name == scope_name.to_s }
       end
 
       def policy_class(model_name)
@@ -35,34 +40,31 @@ module CmAdmin
       end
 
       def allowed?(model_name, record, action_name, missing: :deny)
-        instance = policy(model_name, record)
-        return instance.send(:"#{action_name}?") if instance.respond_to?(:"#{action_name}?")
+        cache_key = allowed_cache_key(model_name, record, action_name, missing)
+        return check_allowed?(model_name, record, action_name, missing) if cache_key.nil?
 
-        missing == :allow
+        CmAdmin::RequestCache.fetch(:policy_checks, cache_key) { check_allowed?(model_name, record, action_name, missing) }
       end
 
       def display_action?(model_name, action, record = nil)
         return false if action.blank? || action.name.blank? || action.action_type.to_s == "tab_scoped"
-        return false unless cached_action_allowed?(model_name, action.name)
+        return false unless allowed?(model_name, model_name.constantize, action.name)
 
-        scoped_model = policy_scope(model_name, action.name).select(:id)
         record_in_scope = if action.route_type.to_s == "collection"
-          cached_collection_in_scope?(model_name, action.name, scoped_model)
+          collection_action_in_scope?(model_name, action.name)
         else
-          member_record_in_scope?(model_name, action.name, scoped_model, record)
+          member_record_in_scope?(model_name, action.name, record)
         end
 
         record_in_scope && action.display_if.call(record)
       end
 
       def policy_scope(model_name, action_name, relation = nil, missing: :raise)
-        relation ||= model_name.to_s.constantize
-        klass = scope_class(model_name, action_name)
-        return relation.none if missing == :none && klass.nil?
-        return relation.none if missing == :none && ::Current.user.try(:cm_role).nil?
-        return klass.new(::Current.user, relation).resolve if klass
+        return resolve_policy_scope(model_name, action_name, relation, missing) if relation
 
-        raise NameError, "uninitialized constant CmAdmin::#{model_name}Policy#{action_name.to_s.classify}Scope"
+        CmAdmin::RequestCache.fetch(:policy_scopes, [model_name.to_s, action_name.to_s, missing]) do
+          resolve_policy_scope(model_name, action_name, nil, missing)
+        end
       end
 
       def authorize!(model_name, record, action_name, missing: :allow)
@@ -144,40 +146,51 @@ module CmAdmin
 
       private
 
-      def display_action_cache
-        ::CmCurrent.display_action_cache ||= {}
-      end
-
-      def memoize_display_check(*key)
-        cache = display_action_cache
-        return cache[key] if cache.key?(key)
-
-        cache[key] = yield
-      end
-
-      def cached_action_allowed?(model_name, action_name)
-        memoize_display_check(:allowed, model_name.to_s, action_name.to_s) do
-          allowed?(model_name, model_name.constantize, action_name)
+      def permissions_by_action
+        CmAdmin::RequestCache.fetch(:permissions_by_action, :all) do
+          ::CmCurrent.user_permissions.group_by { |permission| [permission.ar_model_name, permission.action_name] }
         end
       end
 
-      def member_record_in_scope?(model_name, action_name, scoped_model, record)
+      def check_allowed?(model_name, record, action_name, missing)
+        instance = policy(model_name, record)
+        return instance.send(:"#{action_name}?") if instance.respond_to?(:"#{action_name}?")
+
+        missing == :allow
+      end
+
+      def allowed_cache_key(model_name, record, action_name, missing)
+        record_key = if record.is_a?(Class) || record.is_a?(Module)
+          record.name
+        elsif record.respond_to?(:id) && record.id.present?
+          "#{record.class.name}/#{record.id}"
+        end
+        return if record_key.nil?
+
+        [model_name.to_s, record_key, action_name.to_s, missing]
+      end
+
+      def member_record_in_scope?(model_name, action_name, record)
         return false unless record&.persisted?
+
+        scoped_model = policy_scope(model_name, action_name)
         return true if unconstrained_scope?(scoped_model)
 
-        memoize_display_check(:member_scope, model_name.to_s, action_name.to_s, record.id) do
+        CmAdmin::RequestCache.fetch(:record_in_scope, [model_name.to_s, action_name.to_s, record.id]) do
           scoped_model.exists?(record.id)
         end
       end
 
-      def cached_collection_in_scope?(model_name, action_name, scoped_model)
-        memoize_display_check(:collection_scope, model_name.to_s, action_name.to_s) do
-          scoped_model.exists?
+      def collection_action_in_scope?(model_name, action_name)
+        CmAdmin::RequestCache.fetch(:collection_action_in_scope, [model_name.to_s, action_name.to_s]) do
+          scoped_model = policy_scope(model_name, action_name)
+          unconstrained_scope?(scoped_model) || scoped_model.exists?
         end
       end
 
       def unconstrained_scope?(relation)
-        relation.where_clause.empty? &&
+        relation.is_a?(ActiveRecord::Relation) &&
+          relation.where_clause.empty? &&
           relation.joins_values.empty? &&
           relation.left_outer_joins_values.empty? &&
           relation.references_values.empty? &&
@@ -187,6 +200,16 @@ module CmAdmin
           relation.limit_value.nil? &&
           relation.offset_value.nil? &&
           relation.from_clause.empty?
+      end
+
+      def resolve_policy_scope(model_name, action_name, relation, missing)
+        relation ||= model_name.to_s.constantize
+        klass = scope_class(model_name, action_name)
+        return relation.none if missing == :none && klass.nil?
+        return relation.none if missing == :none && ::Current.user.try(:cm_role).nil?
+        return klass.new(::Current.user, relation).resolve if klass
+
+        raise NameError, "uninitialized constant CmAdmin::#{model_name}Policy#{action_name.to_s.classify}Scope"
       end
 
       def ensure_within_scope!(record, scope)
