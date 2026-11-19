@@ -1,3 +1,7 @@
+---
+description: "Use when generating a commit message or creating a git commit"
+---
+
 # Commit Message Format
 
 When generating commit messages, follow the Conventional Commits specification:
