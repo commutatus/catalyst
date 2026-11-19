@@ -2,7 +2,6 @@ require "cm_admin/testing"
 
 module CmAdmin
   module Testing
-    # Pages a signed-in admin can open with a plain GET: index, new, show, edit and every tab.
     module Smoke
       Page = Struct.new(:cm_model, :action) do
         def member? = action.path.to_s.include?(":id")
@@ -63,9 +62,7 @@ RSpec.shared_examples "a valid cm_admin configuration" do |ignore: [], probe: tr
   end
 end
 
-# Signs in a user whose role has every permission. Run it from a group with `type: :request`.
-# To change the defaults, define `cm_admin_user` or `cm_admin_record_for(cm_model)` (the record that
-# show, edit and tab pages open) in the including group, above the `it_behaves_like` line.
+# Overrides of cm_admin_user or cm_admin_record_for must come before the it_behaves_like line.
 RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
   include Warden::Test::Helpers
 

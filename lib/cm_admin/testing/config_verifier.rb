@@ -1,11 +1,5 @@
 module CmAdmin
   module Testing
-    # Checks one model's cm_admin block against the app it runs in: every attribute, association,
-    # scope, helper and partial the block names must exist. It never renders a page and needs no
-    # records, so it runs in milliseconds per model.
-    #
-    # Filter and scope checks call the scope with a sample value and run the query, because Rails
-    # does not expose a scope's lambda and so its arity cannot be read. Pass probe: false to skip that.
     class ConfigVerifier
       Issue = Struct.new(:model, :location, :message) do
         def to_s = "#{model} #{location}: #{message}"
@@ -196,6 +190,7 @@ module CmAdmin
         add(location, "#{target.table_name} has no column(s) #{missing.join(", ")}") if missing.any?
       end
 
+      # Rails does not expose a scope's lambda, so the only way to check its arity is to call it.
       def probe_filter_scope(location, filter)
         scope = filter.filter_with
         return add(location, "filter_with :#{scope} is not a scope or class method of #{@klass.name}") unless @klass.respond_to?(scope)

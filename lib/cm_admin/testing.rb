@@ -1,8 +1,6 @@
 require "cm_admin/testing/config_verifier"
 
 module CmAdmin
-  # Test support shipped to host apps. Nothing here is loaded in production:
-  # require "cm_admin/testing" (or "cm_admin/testing/rspec") from the test suite.
   module Testing
     SWALLOWED_ERROR_MARKER = "ERR: Contact Support".freeze
 
@@ -22,7 +20,6 @@ module CmAdmin
         models.flat_map { |cm_model| verify(cm_model, **) }
       end
 
-      # Gives the role every action on every configured model, with the "all" scope.
       def grant_full_access(cm_role)
         permissions = models.each_with_object({}) do |cm_model, params|
           actions = cm_model.available_actions.map(&:name) - %w[create update]
