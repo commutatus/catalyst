@@ -2,6 +2,7 @@
 title: Dashboards
 sidebar_label: 📈 Dashboards
 description: Build dashboard pages with metric cards, charts and tables using cm_dashboard.
+sidebar_position: 13
 ---
 
 # Dashboards
