@@ -97,21 +97,13 @@ Not yet handled: custom action and bulk action submissions, dashboards, exports,
 require "rails_helper"
 require "cm_admin/testing/rspec"
 
-RSpec.describe "cm-admin" do
+RSpec.describe "cm-admin", type: :request do
   it_behaves_like "a valid cm_admin configuration"
-
-  describe "pages", type: :request do
-    include Warden::Test::Helpers
-
-    before do
-      role = CmAdmin::Testing.grant_full_access(create(:cm_role))
-      login_as(create(:user, cm_role: role), scope: :user)
-    end
-
-    it_behaves_like "cm_admin pages render"
-  end
+  it_behaves_like "cm_admin pages render"
 end
 ```
+
+The smoke example signs in a user whose role has every permission, using the app's user factory. An app overrides that, or the record each page opens, by defining `cm_admin_user` or `cm_admin_record_for(cm_model)` in the same group. Anything a model needs in order to be created belongs in its factory, so the spec file never grows per model.
 
 An auto-generated spec file per model was considered and rejected: generated files drift and get edited. A shared example that reads the live configuration has nothing to regenerate. Rendering in a browser was rejected for the smoke layer on cost: the request level is roughly 0.1 s per page.
 

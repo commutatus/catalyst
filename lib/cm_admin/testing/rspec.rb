@@ -63,11 +63,28 @@ RSpec.shared_examples "a valid cm_admin configuration" do |ignore: [], probe: tr
   end
 end
 
-# The including group signs a user in (a `before` block) and may define
-# `cm_admin_record_for(cm_model)` to supply the record that show, edit and tab pages open.
+# Signs in a user whose role has every permission. Run it from a group with `type: :request`.
+# To change the defaults, define `cm_admin_user` or `cm_admin_record_for(cm_model)` (the record that
+# show, edit and tab pages open) in the including group, above the `it_behaves_like` line.
 RSpec.shared_examples "cm_admin pages render" do |skip: [], only: nil|
+  include Warden::Test::Helpers
+
   models = CmAdmin::Testing.models
   models = models.select { |cm_model| Array(only).include?(cm_model.name) } if only
+
+  unless method_defined?(:cm_admin_user)
+    define_method(:cm_admin_user) do
+      cm_role = CmAdmin::Testing.grant_full_access(FactoryBot.create(:cm_role))
+      FactoryBot.create(CmAdmin.config.user_class.model_name.singular.to_sym, cm_role:)
+    end
+  end
+
+  before do
+    user = cm_admin_user
+    login_as(user, scope: defined?(Devise) ? Devise::Mapping.find_scope!(user) : :user)
+  end
+
+  after { Warden.test_reset! }
 
   unless method_defined?(:cm_admin_record_for)
     define_method(:cm_admin_record_for) do |cm_model|
