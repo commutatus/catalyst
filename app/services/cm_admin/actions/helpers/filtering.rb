@@ -63,42 +63,55 @@ module CmAdmin
           filtered_result.data = {}
           filtered_result.paging = {}
           filtered_result.paging["next_page"] = true
+          filtered_result.column_names = kanban_column_names
 
-          column_names = kanban_column_names
-          filtered_result.column_names = column_names
           per_page = params[:per_page] || 20
           page = params[:page] || 1
+          requested_column = requested_kanban_column
 
-          requested_column = params[:kanban_column].presence
-          requested_column = nil unless column_names.include?(requested_column)
-
-          group_record_count = nil
-          unless requested_column && is_turbo_stream
-            group_column = kanban_group_column
-            group_record_count = records.group(group_column).count
-            max_page = (group_record_count.reject { |k, _v| k.nil? }.values.max.to_i / per_page.to_f).ceil
-            filtered_result.paging["next_page"] = (page.to_i < max_page)
-            filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
+          # The initial HTML request only renders column shells and counts; cards
+          # are loaded per column by turbo-stream requests.
+          if requested_column && is_turbo_stream
+            load_kanban_column(filtered_result, final_data, requested_column, page: page.to_i, per_page: per_page.to_i, is_turbo_stream:, single_column: true)
+          else
+            load_kanban_board(filtered_result, final_data, records, page: page.to_i, per_page: per_page.to_i, is_turbo_stream:)
           end
 
-          columns_to_load = requested_column ? [requested_column] : column_names
-          columns_to_load.each do |column|
-            filtered_result.data[column] = ""
-            next unless is_turbo_stream
-
-            column_scope = final_data.send(column)
-            max_page = if requested_column
-              (column_scope.count / per_page.to_f).ceil
-            else
-              (group_record_count[column].to_i / per_page.to_f).ceil
-            end
-            next if page.to_i > max_page
-
-            _, column_records = pagy(column_scope, items: per_page.to_i)
-            filtered_result.data[column] = column_records
-            filtered_result.paging["next_page"] = (page.to_i < max_page) if requested_column
-          end
           filtered_result
+        end
+
+        def requested_kanban_column
+          column = params[:kanban_column].presence
+          column if kanban_column_names.include?(column)
+        end
+
+        def load_kanban_board(filtered_result, final_data, records, page:, per_page:, is_turbo_stream:)
+          group_record_count = records.group(kanban_group_column).count
+          filtered_result.column_count = group_record_count.reject { |key, _value| key.blank? }
+          filtered_result.paging["next_page"] = next_page_available?(group_record_count, page:, per_page:)
+
+          kanban_column_names.each do |column|
+            load_kanban_column(filtered_result, final_data, column, group_record_count:, page:, per_page:, is_turbo_stream:)
+          end
+        end
+
+        def load_kanban_column(filtered_result, final_data, column, page:, per_page:, is_turbo_stream:, group_record_count: nil, single_column: false)
+          filtered_result.data[column] = ""
+
+          return unless is_turbo_stream
+
+          column_scope = final_data.send(column)
+          max_page = single_column ? (column_scope.count / per_page.to_f).ceil : (group_record_count[column].to_i / per_page.to_f).ceil
+          return if page > max_page
+
+          _, column_records = pagy(column_scope, items: per_page)
+          filtered_result.data[column] = column_records
+          filtered_result.paging["next_page"] = page < max_page if single_column
+        end
+
+        def next_page_available?(group_record_count, page:, per_page:)
+          max_count = group_record_count.reject { |key, _value| key.nil? }.values.max.to_i
+          page < (max_count / per_page.to_f).ceil
         end
 
         # Enum keys for the kanban grouping column, read from defined_enums so a
