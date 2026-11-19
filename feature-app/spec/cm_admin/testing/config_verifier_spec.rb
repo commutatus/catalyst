@@ -3,12 +3,8 @@ require "cm_admin/testing"
 
 RSpec.describe CmAdmin::Testing::ConfigVerifier do
   let(:ar_model) do
-    Class.new(ApplicationRecord) do
-      self.table_name = "blog_posts"
-
-      belongs_to :user
+    Class.new(BlogPost) do
       scope :published_between, ->(from, to) { where(published_at: from..to) }
-      scope :titled, ->(value) { where(title: value) }
       scope :bad_sql, ->(value) { where("no_such_column = ?", value) }
 
       def self.name = "VerifierProbe"
@@ -25,7 +21,7 @@ RSpec.describe CmAdmin::Testing::ConfigVerifier do
     issues = issues_for do
       actions only: %i[index show]
       cm_index do
-        filter :title, :string, filter_with: :titled
+        filter :is_featured, :single_select, filter_with: :featured_filter, collection: [["Yes", true], ["No", false]]
         column :title
         column :summary
         column :full_name, field_type: :association, association_name: :user, association_type: :belongs_to
