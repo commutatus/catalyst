@@ -164,19 +164,46 @@ bundle exec rspec spec/cm_admin/display_if_spec.rb:42
 
 ```bash
 (cd feature-app && bundle exec standardrb <changed .rb files>) # config in root .standard.yml
-npx prettier --write <changed .js/.css/.scss/.json files>
+npm run lint        # ESLint, config in eslint.config.js (`npm run lint:fix` to autofix)
+npm run format      # Prettier, config in .prettierrc.json (`npm run format:check` to check only)
 npx stylelint <changed .scss files>
 ```
 
+ESLint is a flat-config (`eslint.config.js`, using `defineConfig`/`globalIgnores` from
+`eslint/config`) setup: `eslint:recommended` plus `eqeqeq`, `no-var`, `prefer-const`,
+`no-nested-ternary`, `no-unneeded-ternary`, `prefer-template`, `dot-notation`,
+`prefer-rest-params`, `prefer-arrow-callback`, `object-shorthand`, `radix`,
+`no-else-return`, `no-lonely-if`, `operator-assignment`, `logical-assignment-operators`,
+`no-console` (warn/error allowed), `default-case`, `no-empty` (empty catch allowed),
+unused-disable-directive reporting, `eslint-plugin-import` (import ordering, `cm_admin/*` counts as internal),
+`eslint-plugin-no-unsanitized` (DOM XSS on `innerHTML`/`insertAdjacentHTML`),
+`eslint-plugin-compat` (browser APIs checked against `.browserslistrc` —
+important because the engine ships untranspiled ESM via importmap), and a few advisory
+`eslint-plugin-unicorn` modern-DOM rules plus `no-alert`/`max-depth` at `warn`. jQuery imports are banned inside
+`controllers/` (`no-restricted-imports`); the legacy jQuery modules in `modules/` are the
+allowed exception. Runtime globals (`$`, `Turbo`, `Stimulus`, `bootstrap`, `flatpickr`,
+`TomSelect`, …) are declared in `cmAdminGlobals` — add to that object when a new
+importmap pin or `window.*` global appears. Prettier is enabled with stock defaults
+(`{}`); `eslint-config-prettier` turns off conflicting rules, so never enable formatting
+rules in ESLint. Vendored code (`vendor/`, `app/assets/stylesheets/cm_admin/dependency/`,
+`*.min.*`, build outputs) is excluded via the ignore lists in `eslint.config.js`,
+`.prettierignore` and `.stylelintignore`.
+
 Stylelint is not in `package.json`; install it for local runs with
-`npm install --no-save stylelint stylelint-config-standard-scss`.
+`npm install --no-save stylelint stylelint-config-standard-scss stylelint-config-prettier-scss`.
+The `stylelint-config-prettier-scss` shareable config turns off stylelint rules that
+conflict with Prettier — Prettier owns `.scss` formatting, stylelint owns semantics.
 
 CI lints every PR (`.github/workflows/linters.yml`): StandardRB runs on the Ruby files changed in the
 PR (`.rb`, `.rake`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`) and fails the job on offenses;
-Stylelint posts reviewdog comments on issues in changed `.scss` files (config in `.stylelintrc.json`)
-but its job always passes. CI also runs Brakeman (`.github/workflows/security.yml`). A lefthook
-pre-commit hook (`lefthook.yml`) runs `standardrb --fix` on staged Ruby files. In Claude Code,
-`.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it is edited.
+Prettier `--check` runs on changed `.js/.jsx/.ts/.tsx/.css/.scss/.json` files and fails on
+unformatted code; ESLint runs via reviewdog and posts errors *and* warnings as PR
+comments, but only on lines the PR added or modified (`filter_mode: added`) — errors
+on those lines fail the job; Stylelint posts reviewdog comments on issues in changed
+`.scss` files (config in `.stylelintrc.json`) but its job always passes. CI also runs
+Brakeman (`.github/workflows/security.yml`). A lefthook pre-commit hook (`lefthook.yml`)
+runs `standardrb --fix`, `eslint --fix` and `prettier --write` on staged files. In Claude
+Code, `.claude/hooks/format.sh` runs StandardRB or Prettier on each file as it is edited.
 
 ## View components
 
@@ -241,7 +268,8 @@ maintainers; its own navbar sidebar). Conventions:
   (`feature_test_app_test`, `feature_test_app_test2`, …). After a schema change, rerun step 5.
 - **`assets:precompile` runs `npm install` in the engine root** via `CmAdminCssBundler`
   (`lib/cm_admin_css_bundler.rb`), then builds the CSS with Sass into `feature-app/app/assets/builds/`.
-  It needs Node and network access. After changing engine SCSS, rerun step 6.
+  It needs Node and network access; `devDependencies` are skipped in production (`--omit=dev`)
+  so lint tooling never bloats asset builds. After changing engine SCSS, rerun step 6.
 - **System specs need Chrome.** Capybara uses headless Chrome through Selenium
   (`feature-app/spec/support/capybara.rb`). If no Chrome is installed, Selenium Manager downloads
   Chrome and chromedriver into `~/.cache/selenium` on the first run (needs network access).
