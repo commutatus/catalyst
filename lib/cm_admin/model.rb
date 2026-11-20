@@ -41,7 +41,7 @@ module CmAdmin
     MCP_DEFAULT_ACTIONS = %i[list get aggregate].freeze
     CONFIG_OPTION_NOT_SET = Object.new.freeze
 
-    attr_accessor :available_actions, :actions_set, :available_fields, :current_action, :params, :filters,
+    attr_accessor :available_actions, :actions_set, :available_fields, :filters,
       :available_tabs, :bulk_actions, :alerts, :sort_columns, :tables
     attr_writer :additional_permitted_fields, :icon_name, :display_name, :override_policy, :visible_on_sidebar,
       :global_search_fields, :mcp_enabled, :description
@@ -60,7 +60,6 @@ module CmAdmin
       @current_action = nil
       @available_tabs ||= []
       @available_fields ||= {index: [], show: [], edit: [], new: [], import: []}.with_indifferent_access
-      @params = nil
       @override_policy = false
       @filters ||= []
       @policy_scopes ||= [{display_name: "Full Access", scope_name: "all"}]
@@ -244,20 +243,20 @@ module CmAdmin
       current_action = CmAdmin::Models::Action.find_by(self, name: action_name.to_s)
       return unless current_action
 
-      @current_action = current_action
+      self.current_action = current_action
       records_source = CmAdmin::Authorization.policy_scope(@name, current_action.name, @ar_model)
-      @ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
-      if @current_action.child_records
-        child_records = @ar_object.send(@current_action.child_records)
-        @associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(@current_action.child_records).klass.name)
-        @associated_ar_object = if child_records.is_a? ActiveRecord::Relation
+      ar_object = CmAdmin::Authorization.find_record(records_source, params[:id])
+      if current_action.child_records
+        child_records = ar_object.send(current_action.child_records)
+        associated_model = CmAdmin::Model.find_by(name: @ar_model.reflect_on_association(current_action.child_records).klass.name)
+        associated_ar_object = if child_records.is_a? ActiveRecord::Relation
           filter_by(params, child_records)
         else
           child_records
         end
-        return @ar_object, @associated_model, @associated_ar_object
+        return ar_object, associated_model, associated_ar_object
       end
-      @ar_object
+      ar_object
     end
 
     def mcp_enabled?
@@ -271,6 +270,18 @@ module CmAdmin
 
         @sort_columns << CmAdmin::Models::Sort.new(column:)
       end
+    end
+
+    def params = CmCurrent.model_params[name]
+
+    def params=(value)
+      CmCurrent.model_params[name] = value
+    end
+
+    def current_action = CmCurrent.model_actions[name]
+
+    def current_action=(action)
+      CmCurrent.model_actions[name] = action
     end
 
     def formatted_name

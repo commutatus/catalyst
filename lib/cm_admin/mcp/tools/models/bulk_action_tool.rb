@@ -52,8 +52,8 @@ module CmAdmin
 
             def run_processor(ids, args)
               cm_model.current_action = cm_action
-              cm_model.params = action_params(args, selected_ids: ids.join(","), ids:)
-              processor = CmAdmin::BulkActionProcessor.new(exec_action, cm_model, cm_model.params)
+              params = cm_model.params = action_params(args, selected_ids: ids.join(","), ids:)
+              processor = CmAdmin::BulkActionProcessor.new(exec_action, cm_model, params)
               bulk_mode? ? processor.perform_bulk_action : processor.perform_individual_action
             end
 

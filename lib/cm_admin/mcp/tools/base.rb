@@ -46,6 +46,7 @@ module CmAdmin
             Class.new(self).tap do |tool|
               tool.cm_model = cm_model
               tool.model = model
+              tool.action_suffix action_suffix
               tool.tool_name name_for(model)
               tool.annotations READ_ONLY_ANNOTATIONS
               configure(tool)

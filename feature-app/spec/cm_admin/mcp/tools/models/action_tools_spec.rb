@@ -158,7 +158,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "passes the filtered collection to the code block" do
       FactoryBot.create(:demo_form, :published, user:)
 
-      _, data = call_tool("demo_form_filtered_count", "filters" => {"status" => ["draft"]})
+      _, data = call_tool("demo_form_filtered_count", "filters" => {"status" => ["draft"], "user_id" => [user.id]})
 
       expect(data["success"]).to be(true)
       expect(data["record"]["count"]).to eq(2)
@@ -190,7 +190,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "resolves records through the index filters" do
       other = FactoryBot.create(:demo_form, :published, user:)
 
-      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["draft"]})
+      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["draft"], "user_id" => [user.id]})
 
       expect(data["success_count"]).to eq(2)
       expect(other.reload.status).to eq("published")
@@ -306,7 +306,7 @@ RSpec.describe "MCP custom and bulk action tools" do
     it "reports when the filters match no records" do
       expect(CmAdmin::BulkActionProcessor).not_to receive(:new)
 
-      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["archived"]})
+      _, data = call_tool("demo_form_bulk_approve", "filters" => {"status" => ["archived"], "user_id" => [user.id]})
 
       expect(data).to include("success" => false, "success_count" => 0, "error_message" => "No records matched the selection")
     end
@@ -359,7 +359,8 @@ RSpec.describe "MCP custom and bulk action tools" do
 
       names = advertised_tool_names
       expect(names).not_to include("demo_form_approve")
-      expect(names).to include("demo_form_activate", "demo_form_bulk_approve", "demo_form_list")
+      expect(names).to include("demo_form_activate", "demo_form_bulk_approve", "demo_form_list",
+        "demo_form_create", "demo_form_update")
     end
 
     it "still advertises permitted tools when Catalyst AI is disabled for the role" do

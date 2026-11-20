@@ -2,10 +2,6 @@ module CmAdmin
   module Mcp
     module Tools
       module Models
-        # Runs a CustomAction through the action's own code block — the same
-        # execution path as the UI submit. Member actions run on a single record
-        # selected by `id`; collection actions run on the permission-scoped
-        # records, optionally narrowed by a `filters` object.
         class CustomActionTool < ActionTool
           class << self
             def configure(tool)
