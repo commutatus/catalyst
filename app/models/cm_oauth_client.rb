@@ -35,7 +35,6 @@ class CmOauthClient < ApplicationRecord
 
   def metadata_host = (URI.parse(client_id).host if metadata_document?)
 
-  # Loopback ports are ignored (RFC 8252): Claude Code listens on an ephemeral port.
   def redirect_uri_allowed?(candidate)
     candidate_uri = self.class.parse_uri(candidate)
     return false unless candidate_uri

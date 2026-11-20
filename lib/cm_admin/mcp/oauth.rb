@@ -53,7 +53,6 @@ module CmAdmin
         }.compact
       end
 
-      # Honours Devise :lockable, :confirmable and host overrides of active_for_authentication?.
       def user_can_sign_in?(user)
         !user.respond_to?(:active_for_authentication?) || user.active_for_authentication?
       end
