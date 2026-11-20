@@ -41,4 +41,52 @@ RSpec.describe CmAdmin::Authorization do
       expect(described_class.policy_scope("DemoForm", :index, missing: :none)).to be_empty
     end
   end
+
+  describe ".save_within_scope" do
+    let(:scope) { DemoForm.where(id: DemoForm.where(is_active: true).select(:id)) }
+
+    it "keeps a record created inside an IN-based scope" do
+      record = FactoryBot.build(:demo_form, is_active: true)
+
+      expect(described_class.save_within_scope(record, scope)).to be true
+      expect(record).to be_persisted
+    end
+
+    it "rolls back a record created outside an IN-based scope" do
+      record = FactoryBot.build(:demo_form, is_active: false)
+
+      expect {
+        expect { described_class.save_within_scope(record, scope) }.to raise_error(Pundit::NotAuthorizedError)
+      }.not_to change(DemoForm, :count)
+    end
+
+    it "rolls back a record moved outside an IN-based scope" do
+      record = FactoryBot.create(:demo_form, is_active: true)
+      record.is_active = false
+
+      expect { described_class.save_within_scope(record, scope) }.to raise_error(Pundit::NotAuthorizedError)
+      expect(record.reload.is_active).to be true
+    end
+
+    it "rejects every record when the scope is empty" do
+      record = FactoryBot.build(:demo_form, is_active: true)
+
+      expect {
+        expect { described_class.save_within_scope(record, DemoForm.none) }.to raise_error(Pundit::NotAuthorizedError)
+      }.not_to change(DemoForm, :count)
+    end
+
+    it "saves without a check when the scope has no conditions" do
+      record = FactoryBot.build(:demo_form, is_active: false)
+
+      expect(described_class.save_within_scope(record, DemoForm.all)).to be true
+    end
+
+    it "returns false without raising when the record is invalid" do
+      record = FactoryBot.build(:demo_form, is_active: true)
+      allow(record).to receive(:save).and_return(false)
+
+      expect(described_class.save_within_scope(record, scope)).to be false
+    end
+  end
 end

@@ -21,46 +21,41 @@ module CmAdmin
     end
 
     def validate_otp
-      user = find_user_by_identifier
-      otp = params[:otp]
-      if user.present? && user.verify_otp?(otp)
+      result = CmAdmin::Auth::AuthenticateOtp.call(identifier: identifier_value, otp: params[:otp])
+      if result[:success]
+        user = result[:user]
         sign_in(user)
         flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
         redirect_to after_sign_in_redirect_path(user)
       else
-        flash[:alert] = "Invalid OTP"
+        flash[:alert] = result[:errors].join(", ")
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
     end
 
     def validate_password
-      user = find_user_by_identifier
-      password = params[:password]
-      if user.present? && user.valid_password?(password)
+      result = CmAdmin::Auth::AuthenticatePassword.call(identifier: identifier_value, password: params[:password])
+      if result[:success]
+        user = result[:user]
         sign_in(user)
         flash[:success] = "Logged in successfully"
         update_last_active_at(user)
         after_successful_sign_in(user)
         redirect_to after_sign_in_redirect_path(user)
       else
-        flash[:alert] = "Invalid password"
+        flash[:alert] = result[:errors].join(", ")
         redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
       end
     end
 
     def resend_otp
-      user = find_user_by_identifier
-      if user.present?
-        otp_request = user.create_otp_request(delivery_channel: OtpRequest.delivery_channel_for(identifier_value))
-        if otp_request.errors.any?
-          flash[:alert] = otp_request.errors.full_messages.join(", ")
-        else
-          flash[:success] = "OTP has been resent."
-        end
+      result = CmAdmin::Auth::RequestOtp.call(identifier: identifier_value)
+      if result[:success]
+        flash[:success] = "OTP has been resent."
       else
-        flash[:alert] = "User not found."
+        flash[:alert] = result[:errors].join(", ")
       end
       redirect_back(fallback_location: sign_in_with_credentials_path(identifier: identifier_value))
     end

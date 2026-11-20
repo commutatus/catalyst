@@ -92,8 +92,7 @@ RSpec.describe CtBotArtifact, type: :model do
     it "queues a bot reply for the posted user message" do
       artifact.answer!([{selected: ["Option A"]}])
 
-      pending_reply = conversation.ct_bot_messages.assistant.pending.last
-      expect(CtBotReplyJob).to have_received(:perform_later).with(pending_reply.id)
+      expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
     end
 
     it "returns false and keeps the artifact open when the answer is empty" do
@@ -257,7 +256,7 @@ RSpec.describe CtBotArtifact, type: :model do
         expect(confirmation.reload).not_to be_open
         expect(confirmation).to be_approved
         expect(conversation.ct_bot_messages.user.last.content.to_plain_text).to eq("Confirmed")
-        expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.ct_bot_messages.assistant.pending.last.id)
+        expect(CtBotReplyJob).to have_received(:perform_later).with(conversation.id)
       end
 
       it "records a cancellation and posts a Cancelled user message" do

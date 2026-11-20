@@ -1,30 +1,36 @@
 class CtBotMessage < ApplicationRecord
-  enum :role, {user: 0, assistant: 1}
+  enum :role, {user: "user", assistant: "assistant", system: "system", tool: "tool"}
   enum :status, {pending: 0, success: 1, failed: 2}
+
+  acts_as_message chat: :ct_bot_conversation, chat_class: "CtBotConversation",
+    chat_foreign_key: :ct_bot_conversation_id, touch_chat: true, broadcasts: false
+
+  has_many :ruby_llm_usages, -> { chronological }, as: :message, class_name: "RubyLlmUsage",
+    inverse_of: :message, dependent: :nullify
 
   include CmAdmin::CtBotMessage
 
   has_paper_trail
 
   has_rich_text :content
-  has_many_attached :files
 
   MAX_FILE_SIZE = 10.megabytes
 
-  belongs_to :ct_bot_conversation, touch: true
   has_many :ct_bot_artifacts, -> { order(:id) }, dependent: :destroy, inverse_of: :ct_bot_message
   has_many :ct_bot_transcriptions, dependent: :nullify
-  has_many :cost_trackings, -> { order(:id) }, class_name: "CtCostTracking", as: :trackable,
-    dependent: :destroy, inverse_of: :trackable
 
   monetize :total_cost_cents, allow_nil: true
 
-  validates :content, presence: true, unless: -> { (assistant? && pending?) || files.attached? }
+  validates :content, presence: true,
+    unless: -> { (assistant? && pending?) || attachments.attached? || system? || tool? }
   validate :files_within_size_limit
+  validate :previous_message_processed, on: :create, if: :user?
 
   scope :unread, -> { where(read: false) }
+  scope :visible, -> { where(role: %w[user assistant]) }
   scope :only_current_user, -> { where(ct_bot_conversation: CtBotConversation.only_current_user) }
 
+  before_save :mark_success, if: -> { pending? && (system? || tool? || finish_reason.present?) }
   before_save :set_completed_at, if: -> { !pending? && completed_at.nil? }
   after_create_commit :request_reply, if: :user?
   after_destroy_commit :refresh_conversation_total_cost
@@ -41,7 +47,7 @@ class CtBotMessage < ApplicationRecord
   end
 
   def refresh_total_cost!
-    update_column(:total_cost_cents, cost_trackings.sum(:total_cost_cents))
+    update_column(:total_cost_cents, ruby_llm_usages.sum(:total_cost) * 100)
     refresh_conversation_total_cost
   end
 
@@ -51,19 +57,29 @@ class CtBotMessage < ApplicationRecord
     self.completed_at = Time.current
   end
 
+  def mark_success
+    self.status = :success
+  end
+
   def refresh_conversation_total_cost
     ct_bot_conversation.refresh_total_cost! unless ct_bot_conversation.destroyed?
   end
 
-  def files_within_size_limit
-    return if files.none? { |file| file.blob.byte_size > MAX_FILE_SIZE }
+  def previous_message_processed
+    return if ct_bot_conversation.nil?
 
-    errors.add(:files, "must be smaller than #{MAX_FILE_SIZE / 1.megabyte}MB each")
+    processing = ct_bot_conversation.running? || ct_bot_conversation.ct_bot_messages.last&.user?
+    errors.add(:base, "cannot be sent while the previous message is still processing") if processing
+  end
+
+  def files_within_size_limit
+    return if attachments.none? { |file| file.blob.byte_size > MAX_FILE_SIZE }
+
+    errors.add(:attachments, "must be smaller than #{MAX_FILE_SIZE / 1.megabyte}MB each")
   end
 
   def request_reply
     ct_bot_conversation.ct_bot_artifacts.where(closed_at: nil).update_all(closed_at: Time.current)
-    reply = ct_bot_conversation.ct_bot_messages.create!(role: :assistant, status: :pending, content: "")
-    CtBotReplyJob.perform_later(reply.id)
+    CtBotReplyJob.perform_later(ct_bot_conversation_id)
   end
 end

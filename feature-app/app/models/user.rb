@@ -86,19 +86,46 @@ class User < ApplicationRecord
     )
   end
 
-  def self.chart_data(scope = nil)
+  def self.chart_data(scope = nil, _filters = {})
     scope ||= all
     scope.group_by_month(:created_at, format: "%B %Y").count
   end
 
-  def self.summary_data_two(scope = nil)
+  def self.recent_signup_share(scope)
+    total = scope.count
+    return if total.zero?
+
+    {"Recent" => (scope.where(created_at: 30.days.ago..).count * 100.0 / total).round}
+  end
+
+  def self.recent_activity(records, _filters = {}, _sort = {})
+    records.order(updated_at: :desc)
+  end
+
+  def self.summary_data_two(scope = nil, _filters = {})
     scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_week]
   end
 
-  def self.summary_data(scope = nil)
+  def self.summary_data(scope = nil, _filters = {})
     scope ||= all
     ModelSummaryService.new(self, scope).summary[:new_this_month]
+  end
+
+  PROFILE_FIELDS = %i[first_name last_name email cm_role_id].freeze
+
+  def profile_completeness
+    {"Profile" => (PROFILE_FIELDS.count { |field| self[field].present? } * 100.0 / PROFILE_FIELDS.size).round}
+  end
+
+  def leave_usage
+    balances = employee_leave_balances.to_a
+    return if balances.empty?
+
+    [
+      {name: "Used", data: balances.to_h { |balance| [balance.leave_type_name, balance.used_leaves.to_f] }},
+      {name: "Available", data: balances.to_h { |balance| [balance.leave_type_name, balance.available_balance.to_f] }}
+    ]
   end
 
   def cm_display_name
