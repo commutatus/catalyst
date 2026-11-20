@@ -7,7 +7,7 @@ module CmAdmin::CmRole
       mcp_actions
       icon_name "fa-solid fa-id-badge"
       display_name "Role"
-      additional_permitted_fields [:ct_user_group_ids, { ct_user_group_ids: [] }]
+      additional_permitted_fields [:ct_user_group_ids, {ct_user_group_ids: []}]
 
       cm_index do
         page_title "Roles & Permissions"

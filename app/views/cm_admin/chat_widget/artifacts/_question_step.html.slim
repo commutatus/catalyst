@@ -1,0 +1,25 @@
+- single_select = question['type'] == 'single_select'
+- required = question['is_required'] != false
+- options = question['type'] == 'text' ? [] : Array(question['options'])
+- option_input_type = single_select ? 'radio' : 'checkbox'
+- option_action = 'change->chat-question#clearOtherAnswer' if single_select
+- answer_placeholder = options.any? ? 'Other (type your own answer)' : 'Type your answer...'
+- answer_action = ['keydown.enter->chat-question#enter', ('input->chat-question#clearOptions' if single_select)].compact.join(' ')
+fieldset.chat-widget__question-step[data-chat-question-target="step" data-required=required.to_s hidden=(index > 0)]
+  - if stepped
+    legend.chat-widget__question-title class=('required-label' if required)
+      = question['question']
+      - unless required
+        span.chat-widget__question-optional = ' (Optional)'
+  - elsif !required
+    p.chat-widget__question-optional Optional
+  - if options.any?
+    .chat-widget__options
+      - options.each do |option|
+        label.chat-widget__option
+          input.chat-widget__option-input[type=option_input_type name="answers[#{index}][selected][]" value=option['label'] data-action=option_action]
+          span.chat-widget__option-text
+            span.chat-widget__option-label = option['label']
+            - if option['description'].present?
+              span.chat-widget__option-description = option['description']
+  textarea.chat-widget__answer-input.form-control.form-control-sm[name="answers[#{index}][text]" rows="2" aria-label="Your answer" placeholder=answer_placeholder data-action=answer_action]

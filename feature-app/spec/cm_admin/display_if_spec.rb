@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "DisplayIf", type: :system do
   include Warden::Test::Helpers
 
-  let(:user) { FactoryBot.create(:admin_user) }
+  let(:user) { FactoryBot.create(:admin_user, first_name: "Display", last_name: "Tester") }
 
   before do
     login_as(user)

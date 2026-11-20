@@ -195,6 +195,7 @@ RSpec.describe "Roles & Permissions - Index", type: :system do
           find(".popup-option.fg-danger", text: "Delete").click
 
           click_button "Delete"
+          expect(page).to have_content("was deleted")
           expect(page).not_to have_content("Admin Role")
           expect(CmRole.find_by(id: admin_role.id)).to be_nil
         end

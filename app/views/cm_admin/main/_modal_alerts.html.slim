@@ -1,0 +1,2 @@
+- Array(alerts).each do |alert|
+  = render CmAdmin::UI::Alert::Component.new(header: alert[:header], body: alert[:message], type: (alert[:type].to_sym == :error ? :danger : alert[:type]), icon: alert[:icon])

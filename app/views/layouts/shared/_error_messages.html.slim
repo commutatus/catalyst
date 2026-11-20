@@ -1,6 +1,8 @@
 - if alert.present? || notice.present?
-  #error_explanation[data-turbo-cache="false"]
+  #error_explanation.d-flex.flex-column.gap-5[data-turbo-cache="false"]
     - if alert.present?
-      p.alert.theme-danger = alert&.html_safe
+      .alert.theme-danger role="alert"
+        p = alert&.html_safe
     - if notice.present?
-      p.notice.alert.theme-success = notice&.html_safe
+      .notice.alert.theme-success role="status"
+        p = notice&.html_safe

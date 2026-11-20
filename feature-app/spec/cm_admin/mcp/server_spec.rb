@@ -18,7 +18,7 @@ RSpec.describe CmAdmin::Mcp::Server do
 
       it "returns the fallback instruction with the project name" do
         expect(described_class.server_instructions(project))
-          .to eq("Use these tools to read #{project.name} records (list and show only).")
+          .to eq("Use these tools to read #{project.name} records (list, get and aggregate only).")
       end
     end
 
@@ -28,7 +28,7 @@ RSpec.describe CmAdmin::Mcp::Server do
 
       it "returns the fallback instruction with the project name" do
         expect(described_class.server_instructions(project))
-          .to eq("Use these tools to read #{project.name} records (list and show only).")
+          .to eq("Use these tools to read #{project.name} records (list, get and aggregate only).")
       end
     end
   end

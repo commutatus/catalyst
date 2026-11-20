@@ -1,9 +1,13 @@
+/* stylelint-disable scss/at-extend-no-missing-placeholder -- extends vendored Bootstrap classes, which are not placeholders */
 .entity-header {
   @extend .d-flex, .justify-content-between, .align-items-start, .p-7;
+
   background-color: var(--white);
+
   &__info {
     .breadcrumb {
       @include font($size: $t4-text, $color: var(--fg-4));
+
       line-height: 22px;
       gap: 4px;
 
@@ -11,91 +15,118 @@
       margin-bottom: 16px;
     }
   }
+
   &__description {
     @include font($size: $t4-text, $color: var(--fg-3));
+
     margin-top: 4px;
     position: relative;
+
     a {
       color: var(--link-color);
+
       &:hover {
         color: var(--link-hover-color);
       }
     }
+
     &-text.is-clamped {
       max-height: 44px;
       line-height: 22px;
       overflow: hidden;
+
       > * {
         margin: 0;
       }
     }
+
     &-toggle {
       position: absolute;
       right: 0;
       bottom: 0;
       white-space: nowrap;
       line-height: 22px;
+
       a {
         text-decoration: underline;
       }
     }
+
     &-ellipsis {
       margin-right: 4px;
       position: relative;
       top: 1px;
     }
+
+    // stylelint-disable-next-line selector-class-pattern -- BEM-style class
     &.is-expanded .entity-header__description-toggle {
       position: static;
     }
   }
+
   &__icon-btn {
     margin-left: 8px;
     font-size: $t3-text;
     color: var(--link-color);
     transition: color 0.2s linear;
+
     &:hover {
       color: var(--link-hover-color);
     }
   }
+
   &__actions {
     .custom-action-list {
       @include flex($wrap: wrap, $justify: end);
+
       row-gap: 8px;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         display: none !important;
       }
     }
+
     .show-custom-action-dropdown {
       display: block !important;
     }
+
     .custom-action-dropdown {
       @extend .position-relative;
+
       display: none;
-      @media screen and (max-width: 991px) {
+
+      @media screen and (width <= 991px) {
         display: block;
       }
+
       // Hide dropdown if it doesn't have any li elements
       &:not(:has(ul.menu li)) {
         display: none !important;
       }
+
       li {
         font-size: $t4-text;
+
         a {
           display: grid;
           align-items: center;
           grid-template-columns: 14px 1fr;
-          grid-gap: 8px;
+          gap: 8px;
           width: 100%;
           padding: 8px 16px;
+
           @include font($size: $t4-text, $color: $primary-text-clr);
+
           background-color: transparent !important;
           text-align: left;
           line-height: 22px;
           transition: all 0.2s linear;
           cursor: pointer;
+
           &:hover {
             background-color: $grey-lighter-clr !important;
           }
+
           span {
             svg {
               width: 14px;
@@ -103,10 +134,12 @@
           }
         }
       }
+
       li > [class^="btn"],
       li > form > [class^="btn"] {
         @extend .menu-item;
         @include font($size: $t4-text);
+
         justify-content: flex-start !important;
         margin: 0 !important;
         padding: 8px 16px;
@@ -127,6 +160,7 @@
           background-color: var(--menu-item-hover-bg);
           border-color: transparent;
         }
+
         span:nth-child(1) {
           width: 14px;
         }

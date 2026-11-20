@@ -211,7 +211,9 @@ export default class extends Controller {
   }
 
   refreshLeaveGuard() {
-    const shouldGuard = document.querySelector(".form-page") !== null;
+    const shouldGuard =
+      document.querySelector(".form-page") !== null &&
+      !document.querySelector("[data-ct-progressive-form]");
     if (shouldGuard && !this.leaveGuardSet) {
       window.onbeforeunload = (e) => {
         if (!window.hasUnsavedChanges) return;

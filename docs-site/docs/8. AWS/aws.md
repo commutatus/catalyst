@@ -1,3 +1,0 @@
-# AWS
-
-Documentation coming soon.

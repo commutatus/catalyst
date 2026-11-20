@@ -97,8 +97,9 @@ RSpec.describe "DemoForms", type: :system do
       fill_in "demo_form_age", with: 30
     end
 
-    click_button "Discard"
-    page.driver.browser.switch_to.alert.accept if page.driver.browser.switch_to.alert.present?
+    accept_confirm do
+      click_button "Discard"
+    end
 
     expect(page).to have_current_path("/cm_admin/demo_forms")
     expect(CtFormDraft.for_owner(user).count).to eq(0)

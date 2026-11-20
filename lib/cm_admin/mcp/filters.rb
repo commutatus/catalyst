@@ -1,0 +1,34 @@
+module CmAdmin
+  module Mcp
+    class Filters
+      class << self
+        def apply(records, cm_model, filters)
+          return records if filters.blank?
+
+          index_action = ::CmAdmin::Models::Action.find_by(cm_model, name: "index")
+          return records unless index_action&.filters&.any?
+
+          ::CmAdmin::Models::Filter.filtered_data(transform(filters, index_action.filters), records, index_action.filters)
+        end
+
+        private
+
+        def transform(filters, filter_definitions)
+          filters.each_with_object({}) do |(column_name, value), acc|
+            filter_def = filter_definitions.find { |f| Array(f.db_column_name).first.to_s == column_name.to_s }
+            next unless filter_def
+
+            filter_type = filter_def.filter_type.to_s
+            value = Array(value) if filter_type == "multi_select"
+
+            if filter_type == "search"
+              acc[filter_type] = value
+            else
+              (acc[filter_type] ||= {})[column_name] = value
+            end
+          end
+        end
+      end
+    end
+  end
+end

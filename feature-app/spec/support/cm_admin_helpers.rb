@@ -88,11 +88,24 @@ module CmAdminHelpers
     )
   end
 
+  # Reads the step in one script call. Polling through a Capybara element
+  # instead races the Turbo Stream that replaces <body> on each step: once the
+  # handle goes stale, its visibility check retries for default_max_wait_time.
+  PROGRESSIVE_STEP_JS = <<~JS.freeze
+    (() => {
+      const form = document.querySelector("#new_demo_form") || document.querySelector(".cm-progressive-form");
+      return form ? form.getAttribute("data-progressive-form-step-value") : null;
+    })()
+  JS
+
+  def progressive_step_value
+    page.evaluate_script(PROGRESSIVE_STEP_JS)
+  end
+
   def click_progressive_next
     fill_progressive_step_requirements
     before_url = page.current_url
-    form_selector = page.has_selector?("#new_demo_form", wait: 0) ? "#new_demo_form" : ".cm-progressive-form"
-    step_before = page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value")
+    step_before = progressive_step_value
     find('button[name="wizard_action_next"]', visible: :all).click
     # Poll on a deadline rather than Timeout.timeout — hard-interrupting a
     # WebDriver request mid-flight desyncs the driver connection and poisons
@@ -100,7 +113,7 @@ module CmAdminHelpers
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
     loop do
       break if page.has_css?(".is-invalid", wait: 0.1) ||
-        (step_before && page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value") != step_before) ||
+        (step_before && progressive_step_value != step_before) ||
         (step_before.nil? && page.current_url != before_url) ||
         Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
@@ -127,8 +140,7 @@ module CmAdminHelpers
   end
 
   def navigate_to_progressive_step(step_index)
-    form_selector = page.has_selector?("#new_demo_form", wait: 0) ? "#new_demo_form" : ".cm-progressive-form"
-    current = page.first(form_selector, minimum: 0)&.[]("data-progressive-form-step-value").to_i
+    current = progressive_step_value.to_i
     (step_index - current).times { click_progressive_next }
   end
 
@@ -140,10 +152,19 @@ module CmAdminHelpers
   end
 
   def fill_progressive_step_requirements
-    radios = page.all("input[name*='demo_form[user_id]']", visible: :all)
+    # The current step is already rendered when this runs, and most steps have
+    # no user_id radios. Without `wait: false`, `all` waits the full
+    # default_max_wait_time for a match on every one of those steps.
+    radios = page.all("input[name*='demo_form[user_id]']", visible: :all, wait: false)
     return if radios.empty? || radios.any?(&:checked?)
 
-    page.find("label[for='#{radios.first[:id]}']").click
+    radio = radios.first
+    if page.has_selector?("label[for='#{radio[:id]}']", wait: 0)
+      page.find("label[for='#{radio[:id]}']").click
+    else
+      # Bootstrap 6 toggle buttons nest the input inside the label (no `for`).
+      radio.find(:xpath, "ancestor::label[1]").click
+    end
   end
 
   def complete_progressive_form

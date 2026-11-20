@@ -1,0 +1,15 @@
+module CmAdmin
+  module Mcp
+    class Registry
+      class << self
+        def mcp_models
+          ::CmAdmin.config.cm_admin_models.select(&:mcp_enabled?)
+        end
+
+        def find_model!(model_name)
+          mcp_models.find { |m| m.name.underscore == model_name.to_s } || raise("Model not found or MCP disabled: #{model_name}")
+        end
+      end
+    end
+  end
+end

@@ -10,6 +10,7 @@ import {
   markUploadProgressComplete,
   markUploadProgressFailed,
   updateUploadProgress,
+  ATTACHMENT_DESTROY_IDS_INPUT_NAME,
   DESTROY_ATTACHMENT_SELECTOR,
   handleUploadDragLeave,
   handleUploadDragOver,

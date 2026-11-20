@@ -5,11 +5,14 @@ require_relative "support/flatpickr_helpers"
 require_relative "support/capybara"
 require_relative "support/cm_admin_helpers"
 require_relative "support/screenshot_helper"
+require_relative "support/mcp_helpers"
+require_relative "support/error_reporting_helpers"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?
+RubyLLM.config.openrouter_api_key ||= "test"
 # Uncomment the line below in case you have `--require rails_helper` in the `.rspec` file
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
@@ -49,6 +52,10 @@ RSpec.configure do |config|
   config.include FlatpickrHelpers, type: :feature
   config.include FlatpickrHelpers, type: :system
   config.include CmAdminHelpers
+  config.include ViewComponent::TestHelpers, type: :component
+  config.include Capybara::RSpecMatchers, type: :component
+  config.include ErrorReportingHelpers
+  config.define_derived_metadata(file_path: %r{/spec/components/}) { |metadata| metadata[:type] ||= :component }
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

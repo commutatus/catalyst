@@ -1,6 +1,7 @@
 module CmAdmin
   module ApplicationHelper
     include RouteHelper
+    include BreadcrumbChainHelper
     include EnvironmentHelper
     include SupportTicketHelper
     include CmEmailLogHelper
@@ -26,7 +27,7 @@ module CmAdmin
       model_name = recognized_path[:controller].split("/").last.singularize.classify
       action_name = action(recognized_path[:action])
       @policy_model = CmAdmin::Model.find_by(name: model_name)
-      policy([:cm_admin, @policy_model&.name&.constantize]).send(:"#{action_name}?")
+      CmAdmin::Authorization.allowed?(@policy_model&.name, @policy_model&.ar_model, action_name)
     end
 
     def action(action_name)
@@ -124,75 +125,17 @@ module CmAdmin
     end
 
     def is_show_action_available(model, ar_object)
-      return has_valid_policy(ar_object, "show") if ar_object.is_a?(OpenStruct)
-
       cm_action = model && CmAdmin::Models::Action.find_by(model, name: "show")
-      display_action?(action: cm_action, record: ar_object, model: model)
+      model_name = model&.name.presence || @associated_model&.name.presence || @model.name
+      CmAdmin::Authorization.display_action?(model_name, cm_action, ar_object)
     rescue
       false
     end
 
-    def actions_filter(model, ar_object, action_type)
-      model.available_actions.select { |action| action.action_type == action_type && has_valid_policy(ar_object, action.name) }
-    end
-
-    def normalize_cm_bc(cm_bc_param)
-      return [] if cm_bc_param.blank?
-
-      if cm_bc_param.is_a?(Array)
-        return cm_bc_param.map do |e|
-          e.is_a?(ActionController::Parameters) ? e.to_unsafe_h : e
-        end
+    def actions_filter(model, record, action_type, missing: :deny)
+      model.available_actions.select do |action|
+        action.action_type == action_type && CmAdmin::Authorization.allowed?(model.name, record, action.name, missing:)
       end
-
-      hash = cm_bc_param.is_a?(ActionController::Parameters) ? cm_bc_param.to_unsafe_h : cm_bc_param
-      return [] unless hash.is_a?(Hash)
-
-      if hash.key?("model") || hash.key?(:model)
-        [hash]
-      else
-        hash.sort_by { |k, _| k.to_i }.map(&:last).select do |v|
-          v.is_a?(Hash) || v.is_a?(ActionController::Parameters)
-        end.map { |v| v.is_a?(ActionController::Parameters) ? v.to_unsafe_h : v }
-      end
-    end
-
-    def build_cm_bc_chain(new_entry, existing_cm_bc = nil)
-      chain = normalize_cm_bc(existing_cm_bc)
-      new_model = new_entry["model"] || new_entry[:model]
-      new_id = new_entry["id"] || new_entry[:id]
-      truncate_idx = chain.index do |entry|
-        (entry["model"] || entry[:model]) == new_model && (entry["id"] || entry[:id]) == new_id
-      end
-      chain = chain[0...truncate_idx] if truncate_idx
-      chain + [new_entry]
-    end
-
-    def cm_bc_query_string(chain)
-      return "" if chain.blank?
-
-      chain.each_with_index.map do |entry, idx|
-        entry.to_query("cm_bc[#{idx}]")
-      end.join("&")
-    end
-
-    def append_query_to_url(url, query_string)
-      return url if query_string.blank?
-
-      separator = url.include?("?") ? "&" : "?"
-      "#{url}#{separator}#{query_string}"
-    end
-
-    def append_cm_bc_to_url(url, chain)
-      return url if url.blank? || chain.blank?
-
-      uri = URI.parse(url)
-      query_params = Rack::Utils.parse_nested_query(uri.query)
-      query_params["cm_bc"] = chain
-      uri.query = query_params.to_query
-      uri.to_s
-    rescue URI::InvalidURIError
-      url
     end
 
     def cm_breadcrumb(model, params, ar_object)
@@ -267,7 +210,7 @@ module CmAdmin
         end
         links << {text: title_text, path: show_path}
       rescue => e
-        Airbrake.notify(e)
+        CmAdmin.report_error(e)
         links = []
         links << {text: "#{model_plural} /", path: ct_path(:index, model_name)}
         links << {text: params[:id].to_s.titleize.to_s, path: show_path} if show_path.present?
@@ -277,11 +220,10 @@ module CmAdmin
     end
 
     def render_alert_flash(header:, body:, icon:)
-      alert = CmAdmin::Models::Alert.new(header:, body:)
       render_to_string(
-        partial: "cm_admin/main/alert_banner",
+        CmAdmin::UI::Alert::Component.new(header:, body:, icon:, wrapper: false),
         formats: [:html],
-        locals: {alert:, icon_class: icon, alert_wrapper: true}
+        layout: false
       )
     end
 
@@ -309,18 +251,8 @@ module CmAdmin
     def comment_content_with_downloads(content)
       return content if content.blank?
 
-      html = content.to_s
-
-      html = html.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
-        attachment_attrs = ::Regexp.last_match(1)
-        attachment_content = ::Regexp.last_match(2)
-
-        sgid_match = attachment_tag.match(/sgid="([^"]+)"/)
-        next attachment_tag unless sgid_match
-
-        sgid = sgid_match[1]
-        blob = extract_blob_from_sgid(sgid)
-        next attachment_tag unless blob
+      transform_rich_text_attachments(content) do |blob, attachment_tag, attachment_content|
+        next render_video_player(blob) if blob.video?
 
         filename_match = attachment_tag.match(/filename="([^"]+)"/)
         filesize_match = attachment_tag.match(/filesize="(\d+)"/)
@@ -330,8 +262,8 @@ module CmAdmin
 
         download_url = blob.url(disposition: :attachment)
 
-        modified_content = attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
-          new_caption = content_tag(:figcaption, class: "attachment__caption") do
+        attachment_content.gsub(%r{<figcaption[^>]*>.*?</figcaption>}m) do |_figcaption_tag|
+          content_tag(:figcaption, class: "attachment__caption") do
             content_tag(:div, class: "attachment__info") do
               concat(
                 link_to(download_url, class: "attachment__name", title: "Download #{filename}") do
@@ -346,16 +278,36 @@ module CmAdmin
               concat(content_tag(:span, number_to_human_size(filesize), class: "attachment__size"))
             end
           end
-          new_caption
         end
-
-        "<action-text-attachment#{attachment_attrs}>#{modified_content}</action-text-attachment>"
       end
+    end
 
-      html.html_safe
+    def rich_text_content_with_video_player(content)
+      return content if content.blank?
+
+      transform_rich_text_attachments(content) do |blob, _attachment_tag, attachment_content|
+        blob.video? ? render_video_player(blob) : attachment_content
+      end
+    end
+
+    def render_video_player(blob)
+      render CmAdmin::UI::VideoPlayer::Component.new(blob:)
     end
 
     private
+
+    def transform_rich_text_attachments(content)
+      content.to_s.gsub(%r{<action-text-attachment([^>]*)>(.*?)</action-text-attachment>}m) do |attachment_tag|
+        attachment_attrs = ::Regexp.last_match(1)
+        attachment_content = ::Regexp.last_match(2)
+
+        sgid = attachment_tag[/sgid="([^"]+)"/, 1]
+        blob = sgid && extract_blob_from_sgid(sgid)
+        next attachment_tag unless blob
+
+        "<action-text-attachment#{attachment_attrs}>#{yield(blob, attachment_tag, attachment_content)}</action-text-attachment>"
+      end.html_safe
+    end
 
     def extract_blob_from_sgid(sgid)
       attachable = ActionText::Attachable.from_attachable_sgid(sgid)

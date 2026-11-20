@@ -7,7 +7,7 @@ module CmAdmin
 
     included do
       cm_admin do
-        actions only: %i[index show history]
+        actions only: %i[index show]
         icon_name "fa fa-file-export"
         display_name "File Export"
         policy_scopes [{display_name: "User Only", scope_name: :only_current_user}]
